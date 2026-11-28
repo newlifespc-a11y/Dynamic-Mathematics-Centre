@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sheet 10.1: การทดลองสุ่ม แซมเปิลสเปซ และความน่าจะเป็นพื้นฐาน</title>
+  <!-- โหลด Tailwind CSS และฟอนต์ภาษาไทย Sarabun / Noto Sans Thai -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Sarabun"', '"Noto Sans Thai"', 'sans-serif'],
+            display: ['"Noto Sans Thai"', '"Sarabun"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              800: '#1e40af',
+              900: '#1e3a8a',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* ตั้งค่าฟอนต์และขนาดอักษรพื้นฐานให้เหมาะสมกับการอ่านและการพิมพ์ */
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Sarabun', 'Noto Sans Thai', sans-serif;
+      font-size: 16px;
+      line-height: 1.65;
+      color: #0f172a;
+      background-color: #eef2f6;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* เฟรมหลักความกว้าง 1200px จัดกึ่งกลาง */
+    .sheet-container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* เส้นบรรทัดเว้นว่างสำหรับให้นักเรียนเขียนคำตอบ / แผนภาพต้นไม้ / ตาราง */
+    .write-line {
+      border-bottom: 1.5px dashed #94a3b8;
+      height: 2.15rem;
+      width: 100%;
+    }
+
+    .write-line-solid {
+      border-bottom: 1.5px solid #cbd5e1;
+      height: 2.15rem;
+      width: 100%;
+    }
+
+    /* กล่องพื้นที่วาดแผนภาพต้นไม้หรือตารางสำหรับนักเรียน */
+    .diagram-box {
+      border: 1.5px dashed #94a3b8;
+      border-radius: 0.75rem;
+      background-color: #fafcff;
+      min-height: 135px;
+      padding: 0.75rem 1rem;
+    }
+
+    /* ป้องกันการแบ่งครึ่งข้อข้ามหน้าทั้งในหน้าจอและตอนพิมพ์/บันทึก PDF */
+    .question-card,
+    .worksheet-card,
+    .section-header-card {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .keep-with-next {
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* เศษส่วนคณิตศาสตร์ที่อ่านชัดเจนทั้งบนจอและใน PDF */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.1;
+      margin: 0 0.15rem;
+      font-size: 0.9em;
+    }
+
+    .frac > span:first-child {
+      border-bottom: 1.25px solid currentColor;
+      padding: 0 0.25rem 0.08rem 0.25rem;
+    }
+
+    .frac > span:last-child {
+      padding: 0.08rem 0.25rem 0 0.25rem;
+    }
+
+    /* การตั้งค่าหน้ากระดาษและการพิมพ์ / บันทึกเป็น PDF */
+    @page {
+      size: A4 portrait;
+      margin: 12mm 12mm 14mm 12mm;
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+
+      body {
+        background-color: #ffffff !important;
+        color: #000000 !important;
+        font-size: 14.5pt;
+        line-height: 1.5;
+      }
+
+      .sheet-container {
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .paper-sheet {
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .question-card,
+      .worksheet-card,
+      .section-header-card,
+      .answer-box {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+
+      .section-break {
+        break-before: page;
+        page-break-before: always;
+      }
+
+      /* ปรับสีพื้นหลังบางส่วนให้ประหยัดหมึกและคมชัดเมื่อพิมพ์ */
+      .print-clean-bg {
+        background-color: #ffffff !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-blue-200 selection:text-blue-900">
+  <!-- แถบเครื่องมือควบคุมด้านบน (ซ่อนอัตโนมัติเมื่อพิมพ์/บันทึก PDF) -->
+  <header class="no-print sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="sheet-container px-4 sm:px-6 py-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- ข้อมูลหัวข้อและสถานะชุดข้อสอบ -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-blue-700 text-white flex items-center justify-center font-bold text-lg shrink-0 shadow-sm">
+            10.1
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-sm font-bold text-blue-900 truncate">
+                Sheet 10.1 • ความน่าจะเป็นพื้นฐาน
+              </span>
+              <span
+                id="set-badge"
+                class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200"
+              >
+                ชุดที่ #1 (ไม่ซ้ำกัน)
+              </span>
+              <span
+                id="answer-mode-badge"
+                class="hidden inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300"
+              >
+                กำลังแสดงเฉลยครู
+              </span>
+            </div>
+            <p id="status-message" class="text-xs text-slate-600 truncate">
+              ใบงานเขียนตอบ 5 ข้อ + แบบทดสอบ 4 ตัวเลือก 25 ข้อ (ง่าย 9 • กลาง 8 • ยาก 8)
+            </p>
+          </div>
+        </div>
+
+        <!-- ปุ่มสั่งการหลัก 3 ปุ่ม -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <button
+            id="btn-regenerate"
+            type="button"
+            onclick="regenerateAll()"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-blue-700 hover:bg-blue-800 active:scale-[0.99] transition shadow-sm cursor-pointer"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>สร้างแบบทดสอบใหม่</span>
+          </button>
+
+          <button
+            id="btn-toggle-answers"
+            type="button"
+            onclick="toggleAnswerKey()"
+            aria-pressed="false"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-emerald-900 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 active:scale-[0.99] transition shadow-sm cursor-pointer"
+          >
+            <svg id="eye-icon" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+            <span id="btn-answer-label">เฉลยสำหรับครู</span>
+          </button>
+
+          <button
+            id="btn-print-pdf"
+            type="button"
+            onclick="handlePrintOrPdf()"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-800 bg-white hover:bg-slate-100 border border-slate-300 active:scale-[0.99] transition shadow-sm cursor-pointer"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            <span>พิมพ์/บันทึกเป็น PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- กล่องแจ้งเตือนสถานะภายในหน้า (ไม่ใช้ alert()) -->
+      <div
+        id="toast-banner"
+        class="hidden mt-2.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium bg-blue-50 text-blue-900 border border-blue-200 flex items-center justify-between gap-2"
+      >
+        <span id="toast-text"></span>
+        <button type="button" onclick="hideToast()" class="text-blue-700 hover:text-blue-950 font-bold px-1.5 cursor-pointer">✕</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- พื้นที่เอกสารหลัก ความกว้างเฟรม 1200px -->
+  <main class="sheet-container px-3 sm:px-6 py-5 sm:py-8">
+    <article class="paper-sheet bg-white rounded-2xl shadow-lg border border-slate-200/90 p-5 sm:p-8 lg:p-10">
+      <!-- ส่วนหัวเอกสารคณิตศาสตร์ -->
+      <section class="section-header-card border-b-2 border-slate-800 pb-5 mb-6">
+        <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+          <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-blue-900 text-white mb-2">
+              <span>วิชาคณิตศาสตร์ • ระดับมัธยมศึกษาตอนปลาย</span>
+            </div>
+            <h1 class="text-xl sm:text-2xl lg:text-[26px] font-bold text-slate-900 leading-snug">
+              Sheet 10.1: การทดลองสุ่ม แซมเปิลสเปซ และความน่าจะเป็นพื้นฐาน
+            </h1>
+            <p class="text-[15.5px] sm:text-base text-slate-700 mt-1">
+              การเขียนแจกแจงผลลัพธ์ด้วย<strong>แผนภาพต้นไม้</strong> <strong>ตาราง</strong> และสูตร
+              <span class="font-semibold text-blue-900 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+                P(E) = n(E) / n(S)
+              </span>
+            </p>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-700 shrink-0 print-clean-bg">
+            <div class="font-bold text-slate-900">โครงสร้างชุดฝึก</div>
+            <div>• ใบงานเขียนตอบ: 5 ข้อ</div>
+            <div>• แบบทดสอบ 4 ตัวเลือก: 25 ข้อ</div>
+            <div class="text-xs text-slate-500 mt-0.5" id="meta-set-info">รหัสชุด: #1</div>
+          </div>
+        </div>
+
+        <!-- ช่องกรอกข้อมูลนักเรียน -->
+        <div class="mt-5 bg-slate-50/90 border border-slate-200 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5 text-[15.5px] print-clean-bg">
+          <div class="lg:col-span-5 flex items-baseline gap-2">
+            <label for="student-name" class="font-semibold text-slate-800 whitespace-nowrap">ชื่อ - สกุล:</label>
+            <input
+              id="student-name"
+              type="text"
+              placeholder="กรอกชื่อ-นามสกุลนักเรียน"
+              class="w-full bg-transparent border-b border-dotted border-slate-500 focus:border-blue-700 focus:outline-none px-1 py-0.5 text-slate-900"
+            />
+          </div>
+          <div class="lg:col-span-2 flex items-baseline gap-2">
+            <label for="student-no" class="font-semibold text-slate-800 whitespace-nowrap">เลขที่:</label>
+            <input
+              id="student-no"
+              type="text"
+              placeholder="เช่น 12"
+              class="w-full bg-transparent border-b border-dotted border-slate-500 focus:border-blue-700 focus:outline-none px-1 py-0.5 text-slate-900"
+            />
+          </div>
+          <div class="lg:col-span-3 flex items-baseline gap-2">
+            <label for="student-class" class="font-semibold text-slate-800 whitespace-nowrap">ชั้น:</label>
+            <input
+              id="student-class"
+              type="text"
+              placeholder="เช่น ม.4/1"
+              class="w-full bg-transparent border-b border-dotted border-slate-500 focus:border-blue-700 focus:outline-none px-1 py-0.5 text-slate-900"
+            />
+          </div>
+          <div class="lg:col-span-2 flex items-baseline gap-2">
+            <label for="student-date" class="font-semibold text-slate-800 whitespace-nowrap">วันที่:</label>
+            <input
+              id="student-date"
+              type="text"
+              placeholder="วว/ดด/ปป"
+              class="w-full bg-transparent border-b border-dotted border-slate-500 focus:border-blue-700 focus:outline-none px-1 py-0.5 text-slate-900"
+            />
+          </div>
+        </div>
+
+        <!-- กรอบทบทวนแนวคิดสำคัญสั้นๆ -->
+        <div class="mt-4 rounded-xl bg-blue-50/70 border border-blue-200/80 px-4 py-3 text-[15px] text-slate-800 print-clean-bg">
+          <span class="font-bold text-blue-900">ทบทวนสูตรและแนวคิดสำคัญ:</span>
+          ผลลัพธ์ทั้งหมดที่เป็นไปได้จากการทดลองสุ่มเรียกว่า <strong>แซมเปิลสเปซ (Sample Space, S)</strong>
+          สามารถแจกแจงได้โดยใช้ <strong>แผนภาพต้นไม้</strong> หรือ <strong>ตาราง</strong>
+          และถ้าผลลัพธ์แต่ละตัวมีโอกาสเกิดขึ้นเท่าๆ กัน ความน่าจะเป็นของเหตุการณ์ E คือ
+          <strong class="text-blue-900">P(E) = n(E) / n(S)</strong> เมื่อ 0 ≤ P(E) ≤ 1
+        </div>
+      </section>
+
+      <!-- ==================== ส่วนที่ 1: ใบงาน (5 ข้อ) ==================== -->
+      <section aria-labelledby="part1-heading" class="mb-10">
+        <div
+          id="part1-heading"
+          class="section-header-card keep-with-next flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-gradient-to-r from-blue-900 to-blue-700 text-white rounded-xl px-5 py-3.5 mb-5 shadow-sm"
+        >
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold">ส่วนที่ 1: ใบงานฝึกปฏิบัติ (เขียนแสดงวิธีทำและแจกแจงผลลัพธ์)</h2>
+            <p class="text-xs sm:text-sm text-blue-100">
+              จำนวน 5 ข้อ • เขียนแจกแจงผลลัพธ์ด้วยแผนภาพต้นไม้หรือตาราง หา S, n(S), n(E) และคำนวณ P(E) = n(E)/n(S)
+            </p>
+          </div>
+          <span class="inline-flex items-center self-start sm:self-center px-3 py-1 rounded-lg bg-white/15 text-xs sm:text-sm font-semibold">
+            5 ข้อ • เว้นบรรทัดเขียน
+          </span>
+        </div>
+
+        <div id="worksheet-container" class="space-y-6">
+          <!-- รายการใบงาน 5 ข้อจะถูกสร้างด้วย JavaScript -->
+        </div>
+      </section>
+
+      <!-- ==================== ส่วนที่ 2: แบบทดสอบ 4 ตัวเลือก (25 ข้อ) ==================== -->
+      <section aria-labelledby="part2-heading" class="section-break pt-2">
+        <div
+          id="part2-heading"
+          class="section-header-card keep-with-next flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-gradient-to-r from-slate-900 via-slate-800 to-blue-900 text-white rounded-xl px-5 py-3.5 mb-5 shadow-sm"
+        >
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold">ส่วนที่ 2: แบบทดสอบปรนัย (แบบ 4 ตัวเลือก ก, ข, ค, ง)</h2>
+            <p class="text-xs sm:text-sm text-slate-200">
+              จำนวน 25 ข้อ • แบ่งเป็น 3 ระดับในสัดส่วนเท่ากัน: ระดับง่าย 9 ข้อ • ระดับกลาง 8 ข้อ • ระดับยาก 8 ข้อ (สุ่มไม่ซ้ำกัน)
+            </p>
+          </div>
+          <span class="inline-flex items-center self-start sm:self-center px-3 py-1 rounded-lg bg-white/15 text-xs sm:text-sm font-semibold">
+            25 ข้อ • 4 ตัวเลือก
+          </span>
+        </div>
+
+        <div id="mcq-container" class="space-y-4">
+          <!-- รายการแบบทดสอบ 25 ข้อจะถูกสร้างด้วย JavaScript -->
+        </div>
+      </section>
+
+      <!-- ส่วนท้ายเอกสาร -->
+      <footer class="question-card mt-10 pt-4 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs sm:text-sm text-slate-500">
+        <div>Sheet 10.1: การทดลองสุ่ม แซมเปิลสเปซ และความน่าจะเป็นพื้นฐาน • P(E) = n(E)/n(S)</div>
+        <div id="footer-set-code">ชุดข้อสอบไม่ซ้ำกัน • สร้างอัตโนมัติสำหรับฝึกทักษะคณิตศาสตร์</div>
+      </footer>
+    </article>
+  </main>
+
+  <script>
+    /**
+     * ระบบสร้างใบงานและแบบทดสอบ Sheet 10.1 (การทดลองสุ่ม แซมเปิลสเปซ และความน่าจะเป็นพื้นฐาน)
+     * -----------------------------------------------------------------------------------------
+     * สถาปัตยกรรมหลัก:
+     * 1. คลังโจทย์ใบงาน (5 ข้อ) แบ่งตามทักษะหลัก (แผนภาพต้นไม้, ตารางผลลัพธ์, การหา S และ P(E))
+     * 2. คลังโจทย์ปรนัย 4 ตัวเลือก (25 ข้อ = ง่าย 9 + กลาง 8 + ยาก 8) พร้อมตัวสร้างพารามิเตอร์แบบสุ่ม
+     * 3. ตัวตรวจสอบความซ้ำ (Non-Repeating Engine) ใช้ Set ของ signature ทั้งในชุดปัจจุบันและประวัติชุดก่อนหน้า
+     * 4. โหมดเฉลยสำหรับครู (Toggle Answer Key) แสดงวิธีทำและเฉลยละเอียดโดยไม่เปลี่ยนโครงสร้างการพิมพ์
+     * 5. การพิมพ์ / บันทึกเป็น PDF ผ่าน window.print() พร้อม CSS ป้องกันข้อขาดครึ่งหน้า
+     */
+
+    // สถานะของแอปพลิเคชัน
+    const appState = {
+      setNumber: 1,
+      showAnswers: false,
+      worksheetItems: [],
+      mcqItems: [],
+      recentSignatures: new Set(),
+      selectedMcqByUser: {}, // เก็บตัวเลือกที่คลิกดูบนหน้าจอ (ไม่กระทบการพิมพ์)
+    };
+
+    // ------------------- ยูทิลิตี้อำนวยความสะดวกทางคณิตศาสตร์และการสุ่ม -------------------
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function pickRandom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function gcd(a, b) {
+      let x = Math.abs(Math.round(a));
+      let y = Math.abs(Math.round(b));
+      while (y !== 0) {
+        const t = y;
+        y = x % y;
+        x = t;
+      }
+      return x || 1;
+    }
+
+    /**
+     * คืนค่าเศษส่วนอย่างต่ำในรูป "a/b" หรือ "0" หรือ "1"
+     */
+    function formatFraction(num, den) {
+      if (num === 0) return '0';
+      if (num === den) return '1';
+      const g = gcd(num, den);
+      const n = num / g;
+      const d = den / g;
+      return d === 1 ? `${n}` : `${n}/${d}`;
+    }
+
+    /**
+     * คืนค่า HTML ของเศษส่วนที่สวยงามสำหรับแสดงผล
+     */
+    function renderFractionHtml(num, den) {
+      if (num === 0) return '<span>0</span>';
+      if (num === den) return '<span>1</span>';
+      const g = gcd(num, den);
+      const n = num / g;
+      const d = den / g;
+      if (d === 1) return `<span>${n}</span>`;
+      return `<span class="frac"><span>${n}</span><span>${d}</span></span>`;
+    }
+
+    /**
+     * สร้างตัวเลือกหลอก (Distractors) ที่ไม่ซ้ำกับคำตอบถูกและไม่ซ้ำกันเอง
+     */
+    function buildChoices(correctLabel, candidatePool, count = 4) {
+      const uniqueDistractors = [];
+      const seen = new Set([correctLabel.trim()]);
+
+      for (const cand of shuffleArray(candidatePool)) {
+        const clean = String(cand).trim();
+        if (!clean || seen.has(clean)) continue;
+        seen.add(clean);
+        uniqueDistractors.push(clean);
+        if (uniqueDistractors.length === count - 1) break;
+      }
+
+      // เติมตัวเลือกสำรองหากตัวหลอกยังไม่ครบ
+      const fallbackPool = ['1/2', '1/3', '1/4', '1/6', '2/3', '3/4', '1/8', '3/8', '5/12', '1/12', '0', '1'];
+      for (const fb of fallbackPool) {
+        if (uniqueDistractors.length === count - 1) break;
+        if (!seen.has(fb)) {
+          seen.add(fb);
+          uniqueDistractors.push(fb);
+        }
+      }
+
+      const labels = ['ก', 'ข', 'ค', 'ง'];
+      const shuffled = shuffleArray([
+        { text: correctLabel, isCorrect: true },
+        ...uniqueDistractors.slice(0, count - 1).map((text) => ({ text, isCorrect: false })),
+      ]);
+
+      return shuffled.map((item, idx) => ({
+        key: labels[idx],
+        text: item.text,
+        isCorrect: item.isCorrect,
+      }));
+    }
+
+    // ------------------- ตัวสร้างใบงาน 5 ข้อ (เขียนตอบ / แผนภาพต้นไม้ / ตาราง / สูตร) -------------------
+
+    function generateWorksheetQuestions() {
+      const generators = [
+        // ข้อที่ 1: โยนเหรียญ / ทอยลูกเต๋า 1 ครั้ง กับการแจกแจง S และคำนวณ P(E)
+        () => {
+          const diceModes = [
+            {
+              condText: 'แต้มที่เป็นจำนวนเฉพาะ',
+              predicate: (x) => [2, 3, 5].includes(x),
+              desc: 'จำนวนเฉพาะบนลูกเต๋าคือ 2, 3, 5',
+            },
+            {
+              condText: 'แต้มที่หารด้วย 3 ลงตัว',
+              predicate: (x) => x % 3 === 0,
+              desc: 'แต้มที่หารด้วย 3 ลงตัวคือ 3, 6',
+            },
+            {
+              condText: 'แต้มที่มากกว่า 4',
+              predicate: (x) => x > 4,
+              desc: 'แต้มที่มากกว่า 4 คือ 5, 6',
+            },
+            {
+              condText: 'แต้มที่เป็นจำนวนคู่',
+              predicate: (x) => x % 2 === 0,
+              desc: 'แต้มที่เป็นจำนวนคู่คือ 2, 4, 6',
+            },
+          ];
+          const mode = pickRandom(diceModes);
+          const sList = [1, 2, 3, 4, 5, 6];
+          const eList = sList.filter(mode.predicate);
+          const fracStr = formatFraction(eList.length, sList.length);
+
+          return {
+            title: 'การทดลองสุ่ม แซมเปิลสเปซ และสูตร P(E) = n(E)/n(S)',
+            prompt: `ทอยลูกเต๋าที่เที่ยงตรง 1 ลูก 1 ครั้ง จงหาแซมเปิลสเปซ (S), จำนวนสมาชิก n(S), เหตุการณ์ E ที่ได้${mode.condText}, จำนวนสมาชิก n(E) และความน่าจะเป็น P(E)`,
+            writeLines: 5,
+            showDiagramBox: false,
+            solution: [
+              `แซมเปิลสเปซ: S = {1, 2, 3, 4, 5, 6} ดังนั้น n(S) = 6`,
+              `เหตุการณ์ E (${mode.desc}): E = {${eList.join(', ')}} ดังนั้น n(E) = ${eList.length}`,
+              `จากสูตร P(E) = n(E) / n(S) = ${eList.length} / 6 = ${fracStr}`,
+            ],
+          };
+        },
+
+        // ข้อที่ 2: แผนภาพต้นไม้ (Tree Diagram) เช่น โยนเหรียญ 2 เหรียญ หรือเลือกเสื้อ-กางเกง
+        () => {
+          const scenarios = [
+            {
+              type: 'coin2',
+              prompt: 'โยนเหรียญบาทที่เที่ยงตรง 2 เหรียญพร้อมกัน (หรือโยน 1 เหรียญ 2 ครั้ง) จงเขียนแผนภาพต้นไม้แสดงผลลัพธ์ทั้งหมด พร้อมหา S, n(S) และความน่าจะเป็นที่จะออก "หัวอย่างน้อย 1 เหรียญ"',
+              sStr: 'S = {HH, HT, TH, TT}',
+              nS: 4,
+              eList: ['HH', 'HT', 'TH'],
+              treeLines: [
+                'เหรียญที่ 1: H ──▶ เหรียญที่ 2: H ได้ HH   |   เหรียญที่ 1: T ──▶ เหรียญที่ 2: H ได้ TH',
+                'เหรียญที่ 1: H ──▶ เหรียญที่ 2: T ได้ HT   |   เหรียญที่ 1: T ──▶ เหรียญที่ 2: T ได้ TT',
+              ],
+            },
+            {
+              type: 'outfit',
+              prompt: 'ก้องมีเสื้อ 2 สี (ขาว, ฟ้า) และกางเกง 2 สี (ดำ, กากี) หากสุ่มหยิบเสื้อและกางเกงอย่างละ 1 ตัว จงเขียนแผนภาพต้นไม้ หา S, n(S) และความน่าจะเป็นที่ได้ "เสื้อสีขาวคู่กับกางเกงสีดำ"',
+              sStr: 'S = {(ขาว,ดำ), (ขาว,กากี), (ฟ้า,ดำ), (ฟ้า,กากี)}',
+              nS: 4,
+              eList: ['(ขาว,ดำ)'],
+              treeLines: [
+                'เสื้อขาว ──▶ กางเกงดำ ได้ (ขาว,ดำ)   |   เสื้อฟ้า ──▶ กางเกงดำ ได้ (ฟ้า,ดำ)',
+                'เสื้อขาว ──▶ กางเกงกากี ได้ (ขาว,กากี) |   เสื้อฟ้า ──▶ กางเกงกากี ได้ (ฟ้า,กากี)',
+              ],
+            },
+          ];
+          const sc = pickRandom(scenarios);
+          const fracStr = formatFraction(sc.eList.length, sc.nS);
+
+          return {
+            title: 'การเขียนแจกแจงผลลัพธ์ด้วยแผนภาพต้นไม้ (Tree Diagram)',
+            prompt: sc.prompt,
+            writeLines: 3,
+            showDiagramBox: true,
+            diagramHint: 'พื้นที่สำหรับวาดแผนภาพต้นไม้ (Tree Diagram)',
+            solution: [
+              ...sc.treeLines,
+              `${sc.sStr} → n(S) = ${sc.nS}`,
+              `เหตุการณ์ E = {${sc.eList.join(', ')}} → n(E) = ${sc.eList.length}`,
+              `P(E) = n(E) / n(S) = ${sc.eList.length} / ${sc.nS} = ${fracStr}`,
+            ],
+          };
+        },
+
+        // ข้อที่ 3: การแจกแจงผลลัพธ์ด้วยตาราง (Table) เช่น โยนเหรียญ 1 เหรียญกับทอยลูกเต๋า 1 ลูก
+        () => {
+          const targetSum = pickRandom([5, 6, 7]);
+          const pairs = [];
+          for (let h = 1; h <= 2; h++) {
+            for (let d = 1; d <= 6; d++) {
+              const coinLabel = h === 1 ? 'H' : 'T';
+              if (d === targetSum) {
+                pairs.push(`(${coinLabel}, ${d})`);
+              }
+            }
+          }
+          const nS = 12;
+          const nE = pairs.length;
+          const fracStr = formatFraction(nE, nS);
+
+          return {
+            title: 'การเขียนแจกแจงผลลัพธ์ด้วยตาราง (Two-Way Table)',
+            prompt: `โยนเหรียญเที่ยงตรง 1 เหรียญ (H, T) ร่วมกับทอยลูกเต๋า 1 ลูก (1–6) จงสร้างตารางแสดงผลลัพธ์ทั้งหมด หา n(S) และคำนวณความน่าจะเป็นที่จะได้ "ลูกเต๋าขึ้นแต้ม ${targetSum} (ไม่ว่าเหรียญจะออกหน้าใด)"`,
+            writeLines: 3,
+            showDiagramBox: true,
+            diagramHint: 'พื้นที่สำหรับเขียนตารางแสดงผลลัพธ์ (แถว: เหรียญ H, T / คอลัมน์: แต้มลูกเต๋า 1–6)',
+            solution: [
+              `ตารางขนาด 2 × 6 มีผลลัพธ์ทั้งหมด n(S) = 2 × 6 = 12 แบบ`,
+              `เหตุการณ์ E ที่ลูกเต๋าขึ้นแต้ม ${targetSum}: E = {${pairs.join(', ')}} → n(E) = ${nE}`,
+              `P(E) = n(E) / n(S) = ${nE} / 12 = ${fracStr}`,
+            ],
+          };
+        },
+
+        // ข้อที่ 4: การหยิบสิ่งของแบบไม่คำนึงลำดับหรือหยิบทีละชิ้นจากกล่อง
+        () => {
+          const red = randInt(2, 4);
+          const blue = randInt(3, 5);
+          const total = red + blue;
+          const askRed = Math.random() < 0.5;
+          const nE = askRed ? red : blue;
+          const colorName = askRed ? 'สีแดง' : 'สีน้ำเงิน';
+          const fracStr = formatFraction(nE, total);
+
+          return {
+            title: 'การคำนวณความน่าจะเป็นจากการสุ่มหยิบสิ่งของ',
+            prompt: `ในกล่องมีลูกบอลที่เหมือนกันทุกประการยกเว้นสี เป็นสีแดง ${red} ลูก และสีน้ำเงิน ${blue} ลูก ถ้าสุ่มหยิบลูกบอลขึ้นมา 1 ลูก จงหาจำนวนสมาชิกในแซมเปิลสเปซ n(S) และความน่าจะเป็นที่จะได้ลูกบอล${colorName}`,
+            writeLines: 4,
+            showDiagramBox: false,
+            solution: [
+              `จำนวนลูกบอลทั้งหมด n(S) = ${red} + ${blue} = ${total} ลูก`,
+              `จำนวนลูกบอล${colorName} n(E) = ${nE} ลูก`,
+              `P(E) = n(E) / n(S) = ${nE} / ${total} = ${fracStr}`,
+            ],
+          };
+        },
+
+        // ข้อที่ 5: การทดลองสุ่ม 2 ขั้นตอนและการเปรียบเทียบเหตุการณ์
+        () => {
+          const cardA = [1, 2, 3];
+          const cardB = pickRandom([
+            [2, 4],
+            [1, 5],
+            [3, 6],
+          ]);
+          const outcomes = [];
+          const evenSum = [];
+          for (const a of cardA) {
+            for (const b of cardB) {
+              const pair = `(${a},${b})`;
+              outcomes.push(pair);
+              if ((a + b) % 2 === 0) {
+                evenSum.push(pair);
+              }
+            }
+          }
+          const nS = outcomes.length;
+          const nE = evenSum.length;
+          const fracStr = formatFraction(nE, nS);
+
+          return {
+            title: 'แซมเปิลสเปซของเหตุการณ์ต่อเนื่องและความน่าจะเป็น',
+            prompt: `กล่องใบที่ 1 มีบัตรหมายเลข {1, 2, 3} และกล่องใบที่ 2 มีบัตรหมายเลข {${cardB.join(', ')}} สุ่มหยิบจากกล่องที่ 1 แล้วกล่องที่ 2 กล่องละ 1 ใบ จงเขียน S, หา n(S) และหาความน่าจะเป็นที่ผลบวกของตัวเลขบนบัตรทั้งสองเป็น "จำนวนคู่"`,
+            writeLines: 5,
+            showDiagramBox: false,
+            solution: [
+              `S = {${outcomes.join(', ')}} → n(S) = ${cardA.length} × ${cardB.length} = ${nS}`,
+              `ผลบวกเป็นจำนวนคู่: E = {${evenSum.join(', ')}} → n(E) = ${nE}`,
+              `P(E) = n(E) / n(S) = ${nE} / ${nS} = ${fracStr}`,
+            ],
+          };
+        },
+      ];
+
+      return generators.map((fn, index) => {
+        const data = fn();
+        return {
+          number: index + 1,
+          ...data,
+        };
+      });
+    }
+
+    // ------------------- ตัวสร้างแบบทดสอบ 4 ตัวเลือก 25 ข้อ (ง่าย 9, กลาง 8, ยาก 8) -------------------
+
+    /**
+     * สร้างโจทย์ระดับ "ง่าย" (Easy) เน้นความเข้าใจคำศัพท์ S, n(S), ผลลัพธ์การทดลองสุ่ม และ P(E) เบื้องต้น
+     */
+    function createEasyQuestion(variantIdx) {
+      switch (variantIdx % 9) {
+        case 0: {
+          const coins = pickRandom([1, 2, 3]);
+          const nS = Math.pow(2, coins);
+          const qText = `การโยนเหรียญเที่ยงตรง ${coins} เหรียญ 1 ครั้ง มีจำนวนสมาชิกในแซมเปิลสเปซ n(S) เท่ากับข้อใด`;
+          const correct = `${nS}`;
+          const choices = buildChoices(correct, [
+            `${coins * 2}`,
+            `${nS * 2}`,
+            `${Math.max(2, nS - 2)}`,
+            `${nS + 2}`,
+          ]);
+          return {
+            sig: `easy-coin-ns-${coins}-${correct}`,
+            level: 'ง่าย',
+            prompt: qText,
+            choices,
+            explanation: `โยนเหรียญ 1 เหรียญมี 2 ผลลัพธ์ (H, T) ดังนั้นโยน ${coins} เหรียญ จะได้ n(S) = 2^${coins} = ${nS}`,
+          };
+        }
+        case 1: {
+          const diceCount = pickRandom([1, 2]);
+          const nS = Math.pow(6, diceCount);
+          const qText = `การทอยลูกเต๋าที่เที่ยงตรง ${diceCount} ลูก 1 ครั้ง มีจำนวนผลลัพธ์ทั้งหมด n(S) เท่ากับเท่าใด`;
+          const correct = `${nS}`;
+          const choices = buildChoices(correct, [
+            `${diceCount * 6}`,
+            `${nS + 6}`,
+            `${diceCount === 1 ? '12' : '24'}`,
+            `${diceCount === 1 ? '3' : '18'}`,
+          ]);
+          return {
+            sig: `easy-dice-ns-${diceCount}-${correct}`,
+            level: 'ง่าย',
+            prompt: qText,
+            choices,
+            explanation: `ลูกเต๋า 1 ลูกมี 6 หน้า ดังนั้นทอย ${diceCount} ลูก จะมี n(S) = 6^${diceCount} = ${nS}`,
+          };
+        }
+        case 2: {
+          const r = randInt(2, 5);
+          const g = randInt(2, 5);
+          const y = randInt(1, 4);
+          const total = r + g + y;
+          const targetColor = pickRandom([
+            { name: 'สีแดง', count: r },
+            { name: 'สีเขียว', count: g },
+            { name: 'สีเหลือง', count: y },
+          ]);
+          const correct = formatFraction(targetColor.count, total);
+          const qText = `ในกล่องมีลูกปิงปองสีแดง ${r} ลูก สีเขียว ${g} ลูก และสีเหลือง ${y} ลูก สุ่มหยิบขึ้นมา 1 ลูก ความน่าจะเป็นที่จะได้ลูกปิงปอง${targetColor.name}ตรงกับข้อใด`;
+          const choices = buildChoices(correct, [
+            formatFraction(total - targetColor.count, total),
+            formatFraction(1, 3),
+            formatFraction(targetColor.count, total + 1),
+            formatFraction(r, total),
+          ]);
+          return {
+            sig: `easy-ball-${r}-${g}-${y}-${targetColor.name}-${correct}`,
+            level: 'ง่าย',
+            prompt: qText,
+            choices,
+            explanation: `n(S) = ${r} + ${g} + ${y} = ${total} และ n(E) = ${targetColor.count} ดังนั้น P(E) = ${targetColor.count}/${total} = ${correct}`,
+          };
+        }
+        case 3: {
+          const nMax = pickRandom([8, 10, 12, 15, 20]);
+          const evenCount = Math.floor(nMax / 2);
+          const correct = formatFraction(evenCount, nMax);
+          const qText = `เขียนหมายเลข 1 ถึง ${nMax} ลงบนบัตรใบละ 1 ใบ แล้วสุ่มหยิบขึ้นมา 1 ใบ ความน่าจะเป็นที่จะได้บัตรหมายเลข "คู่" คือข้อใด`;
+          const choices = buildChoices(correct, [
+            formatFraction(Math.ceil(nMax / 2), nMax),
+            formatFraction(1, nMax),
+            formatFraction(evenCount, nMax + 1),
+            formatFraction(3, nMax),
+          ]);
+          return {
+            sig: `easy-card-even-${nMax}-${correct}`,
+            level: 'ง่าย',
+            prompt: qText,
+            choices,
+            explanation: `n(S) = ${nMax} และจำนวนเลขคู่ตั้งแต่ 1 ถึง ${nMax} มี ${evenCount} จำนวน ดังนั้น P(E) = ${evenCount}/${nMax} = ${correct}`,
+          };
+        }
+        case 4: {
+          const shirts = randInt(2, 4);
+          const pants = randInt(2, 4);
+          const total = shirts * pants;
+          const qText = `มีเสื้อต่างกัน ${shirts} ตัว และกางเกงต่างกัน ${pants} ตัว เมื่อใช้แผนภาพต้นไม้แสดงการแต่งกายแบบเสื้อ 1 ตัวคู่กับกางเกง 1 ตัว จะมีปลายกิ่ง (ผลลัพธ์ทั้งหมด) กี่กิ่ง`;
+          const correct = `${total}`;
+          const choices = buildChoices(correct, [
+            `${shirts + pants}`,
+            `${total + shirts}`,
+            `${Math.max(2, total - 2)}`,
+            `${shirts * 2}`,
+          ]);
+          return {
+            sig: `easy-tree-outfit-${shirts}-${pants}-${correct}`,
+            level: 'ง่าย',
+            prompt: qText,
+            choices,
+            explanation: `จากแผนภาพต้นไม้ แต่ละกิ่งของเสื้อ (${shirts} แบบ) แตกกิ่งกางเกงได้อีก ${pants} แบบ รวมเป็น ${shirts} × ${pants} = ${total} ผลลัพธ์`,
+          };
+        }
+        case 5: {
+          const qText = `การโยนเหรียญ 1 เหรียญ 1 ครั้ง ข้อใดกล่าวถึงแซมเปิลสเปซ (S) ได้ถูกต้อง`;
+          const correct = `S = {H, T} และ n(S) = 2`;
+          const choices = buildChoices(correct, [
+            `S = {H, T} และ n(S) = 1`,
+            `S = {1, 2} และ n(S) = 2`,
+            `S = {HH, TT} และ n(S) = 2`,
+          ]);
+          return {
+            sig: `easy-def-coin-s-${correct}`,
+            level: 'ง่าย',
+            prompt: qText,
+            choices,
+            explanation: `เหรียญ 1 เหรียญมีหน้าหัว (H) และก้อย (T) ดังนั้น S = {H, T} และ n(S) = 2`,
+          };
+        }
+        case 6: {
+          const qText = `จากสูตรความน่าจะเป็น P(E) = n(E) / n(S) เมื่อผลลัพธ์แต่ละตัวมีโอกาสเกิดขึ้นเท่าๆ กัน ข้อใดถูกต้อง`;
+          const correct = `ค่าความน่าจะเป็นของเหตุการณ์ใดๆ จะอยู่ระหว่าง 0 ถึง 1 เสมอ`;
+          const choices = buildChoices(correct, [
+            `ค่าความน่าจะเป็นมีค่ามากกว่า 1 ได้เสมอหาก n(E) มาก`,
+            `ค่าความน่าจะเป็นสามารถเป็นจำนวนลบได้หากเหตุการณ์ไม่เกิด`,
+            `ถ้าเหตุการณ์เกิดขึ้นแน่นอน P(E) จะเท่ากับ 0`,
+          ]);
+          return {
+            sig: `easy-formula-range-${correct}`,
+            level: 'ง่าย',
+            prompt: qText,
+            choices,
+            explanation: `เนื่องจาก 0 ≤ n(E) ≤ n(S) และ n(S) > 0 จึงได้ว่า 0 ≤ P(E) ≤ 1 เสมอ`,
+          };
+        }
+        case 7: {
+          const target = pickRandom([1, 2, 3, 4, 5, 6]);
+          const correct = `1/6`;
+          const qText = `ทอยลูกเต๋าที่เที่ยงตรง 1 ลูก 1 ครั้ง ความน่าจะเป็นที่จะได้แต้ม "${target}" เท่ากับข้อใด`;
+          const choices = buildChoices(correct, ['1/2', '1/3', '5/6', '1/4']);
+          return {
+            sig: `easy-single-dice-${target}-${correct}`,
+            level: 'ง่าย',
+            prompt: qText,
+            choices,
+            explanation: `S = {1, 2, 3, 4, 5, 6} มี n(S) = 6 และมีแต้ม ${target} เพียง 1 หน้า ดังนั้น P(E) = 1/6`,
+          };
+        }
+        default: {
+          const totalStudents = pickRandom([30, 36, 40, 45]);
+          const absent = pickRandom([2, 3, 4, 5]);
+          const correct = formatFraction(absent, totalStudents);
+          const qText = `ห้องเรียนหนึ่งมีนักเรียน ${totalStudents} คน วันนี้มาเรียนครบยกเว้นขาดเรียน ${absent} คน สุ่มเรียกชื่อนักเรียน 1 คน ความน่าจะเป็นที่จะเรียกได้คนที่ขาดเรียนคือข้อใด`;
+          const choices = buildChoices(correct, [
+            formatFraction(totalStudents - absent, totalStudents),
+            formatFraction(1, totalStudents),
+            formatFraction(absent, totalStudents - absent),
+            formatFraction(absent + 1, totalStudents),
+          ]);
+          return {
+            sig: `easy-class-${totalStudents}-${absent}-${correct}`,
+            level: 'ง่าย',
+            prompt: qText,
+            choices,
+            explanation: `n(S) = ${totalStudents} และ n(E) = ${absent} ดังนั้น P(E) = ${absent}/${totalStudents} = ${correct}`,
+          };
+        }
+      }
+    }
+
+    /**
+     * สร้างโจทย์ระดับ "กลาง" (Medium) เน้นการใช้ตาราง แผนภาพต้นไม้ และเหตุการณ์ย่อยที่ต้องนับสมาชิกอย่างระวัง
+     */
+    function createMediumQuestion(variantIdx) {
+      switch (variantIdx % 8) {
+        case 0: {
+          const correct = `3/4`;
+          const qText = `โยนเหรียญบาทที่เที่ยงตรง 2 เหรียญ 1 ครั้ง ความน่าจะเป็นที่จะออก "หัวอย่างน้อย 1 เหรียญ" ตรงกับข้อใด`;
+          const choices = buildChoices(correct, ['1/4', '1/2', '2/3', '1/3']);
+          return {
+            sig: `med-coin2-atleast1h-${correct}`,
+            level: 'กลาง',
+            prompt: qText,
+            choices,
+            explanation: `S = {HH, HT, TH, TT} มี n(S) = 4 หัวอย่างน้อย 1 เหรียญคือ {HH, HT, TH} มี n(E) = 3 ดังนั้น P(E) = 3/4`,
+          };
+        }
+        case 1: {
+          const targetSum = pickRandom([6, 7, 8, 9]);
+          const ways = [];
+          for (let a = 1; a <= 6; a++) {
+            for (let b = 1; b <= 6; b++) {
+              if (a + b === targetSum) ways.push(`(${a},${b})`);
+            }
+          }
+          const correct = formatFraction(ways.length, 36);
+          const qText = `ทอยลูกเต๋าที่เที่ยงตรง 2 ลูกพร้อมกัน 1 ครั้ง ใช้ตารางผลลัพธ์หาความน่าจะเป็นที่ "ผลบวกของแต้มบนลูกเต๋าทั้งสองเท่ากับ ${targetSum}"`;
+          const choices = buildChoices(correct, [
+            formatFraction(ways.length + 1, 36),
+            formatFraction(Math.max(1, ways.length - 1), 36),
+            formatFraction(1, 6),
+            formatFraction(5, 36),
+          ]);
+          return {
+            sig: `med-dice2-sum-${targetSum}-${correct}`,
+            level: 'กลาง',
+            prompt: qText,
+            choices,
+            explanation: `ตาราง 6 × 6 มี n(S) = 36 คู่ที่บวกกันได้ ${targetSum} คือ ${ways.join(', ')} มี n(E) = ${ways.length} ดังนั้น P(E) = ${ways.length}/36 = ${correct}`,
+          };
+        }
+        case 2: {
+          const nMax = pickRandom([10, 12, 15, 20]);
+          const primes = [2, 3, 5, 7, 11, 13, 17, 19].filter((p) => p <= nMax);
+          const correct = formatFraction(primes.length, nMax);
+          const qText = `สุ่มหยิบบัตร 1 ใบจากกล่องที่มีบัตรหมายเลข 1 ถึง ${nMax} ความน่าจะเป็นที่จะได้หมายเลขที่เป็น "จำนวนเฉพาะ" เท่ากับข้อใด`;
+          const choices = buildChoices(correct, [
+            formatFraction(primes.length + 1, nMax),
+            formatFraction(Math.max(1, primes.length - 1), nMax),
+            formatFraction(1, 2),
+            formatFraction(primes.length, nMax - 1),
+          ]);
+          return {
+            sig: `med-prime-${nMax}-${correct}`,
+            level: 'กลาง',
+            prompt: qText,
+            choices,
+            explanation: `จำนวนเฉพาะใน {1,...,${nMax}} คือ {${primes.join(', ')}} มี n(E) = ${primes.length} จาก n(S) = ${nMax} ได้ P(E) = ${correct}`,
+          };
+        }
+        case 3: {
+          const mode = pickRandom([
+            { label: 'ออกหน้าเดียวกัน', items: ['HH', 'TT'] },
+            { label: 'ออกหน้าต่างกัน', items: ['HT', 'TH'] },
+          ]);
+          const correct = formatFraction(mode.items.length, 4);
+          const qText = `โยนเหรียญเที่ยงตรง 2 เหรียญ 1 ครั้ง ความน่าจะเป็นที่เหรียญทั้งสองจะ${mode.label}คือข้อใด`;
+          const choices = buildChoices(correct, ['1/4', '3/4', '1/3', '2/3']);
+          return {
+            sig: `med-coin2-sameordiff-${mode.label}-${correct}`,
+            level: 'กลาง',
+            prompt: qText,
+            choices,
+            explanation: `S = {HH, HT, TH, TT} มี n(S) = 4 เหตุการณ์ที่${mode.label}คือ {${mode.items.join(', ')}} มี n(E) = 2 ดังนั้น P(E) = 2/4 = ${correct}`,
+          };
+        }
+        case 4: {
+          const menuA = ['ข้าวมันไก่', 'ข้าวหมูแดง'];
+          const menuB = ['ชาเย็น', 'น้ำส้ม', 'นมสด'];
+          const nS = menuA.length * menuB.length;
+          const targetDrink = pickRandom(menuB);
+          const correct = formatFraction(menuA.length, nS);
+          const qText = `ร้านอาหารมีเมนูข้าว 2 อย่าง (ข้าวมันไก่, ข้าวหมูแดง) และเครื่องดื่ม 3 อย่าง (ชาเย็น, น้ำส้ม, นมสด) หากลูกค้าสุ่มสั่งข้าว 1 จานคู่กับเครื่องดื่ม 1 แก้ว ความน่าจะเป็นที่จะได้คู่กับ "${targetDrink}" คือข้อใด`;
+          const choices = buildChoices(correct, [
+            formatFraction(1, nS),
+            formatFraction(1, menuB.length),
+            formatFraction(menuB.length, nS),
+            formatFraction(2, 5),
+          ]);
+          return {
+            sig: `med-menu-${targetDrink}-${correct}`,
+            level: 'กลาง',
+            prompt: qText,
+            choices,
+            explanation: `แผนภาพต้นไม้มีผลลัพธ์ทั้งหมด n(S) = 2 × 3 = ${nS} แบบ คู่ที่มี "${targetDrink}" มี 2 แบบ (จับกับข้าวมันไก่หรือข้าวหมูแดง) ดังนั้น P(E) = 2/${nS} = ${correct}`,
+          };
+        }
+        case 5: {
+          const nMax = pickRandom([12, 16, 20, 24]);
+          const divBy = pickRandom([3, 4, 6]);
+          const mults = [];
+          for (let i = 1; i <= nMax; i++) {
+            if (i % divBy === 0) mults.push(i);
+          }
+          const correct = formatFraction(mults.length, nMax);
+          const qText = `หมุนแป้นวงล้อที่แบ่งเป็น ${nMax} ส่วนเท่าๆ กัน หมายเลข 1 ถึง ${nMax} ความน่าจะเป็นที่ลูกศรจะชี้หมายเลขที่ "หารด้วย ${divBy} ลงตัว" คือข้อใด`;
+          const choices = buildChoices(correct, [
+            formatFraction(mults.length + 1, nMax),
+            formatFraction(Math.max(1, mults.length - 1), nMax),
+            formatFraction(1, divBy + 1),
+            formatFraction(1, 2),
+          ]);
+          return {
+            sig: `med-spinner-${nMax}-${divBy}-${correct}`,
+            level: 'กลาง',
+            prompt: qText,
+            choices,
+            explanation: `ตัวเลขที่หารด้วย ${divBy} ลงตัวใน 1 ถึง ${nMax} คือ {${mults.join(', ')}} มี n(E) = ${mults.length} จาก n(S) = ${nMax} ได้ P(E) = ${correct}`,
+          };
+        }
+        case 6: {
+          const qText = `โยนเหรียญ 1 เหรียญและทอยลูกเต๋า 1 ลูกพร้อมกัน 1 ครั้ง ความน่าจะเป็นที่จะได้ "หน้าหัว (H) และแต้มลูกเต๋าเป็นจำนวนคู่" เท่ากับข้อใด`;
+          const correct = `1/4`;
+          const choices = buildChoices(correct, ['1/2', '1/3', '1/6', '3/4']);
+          return {
+            sig: `med-coin-dice-even-${correct}`,
+            level: 'กลาง',
+            prompt: qText,
+            choices,
+            explanation: `จากตารางผลลัพธ์มี n(S) = 2 × 6 = 12 แบบ คู่ที่เป็น (H, แต้มคู่) คือ (H,2), (H,4), (H,6) มี n(E) = 3 แบบ ดังนั้น P(E) = 3/12 = 1/4`,
+          };
+        }
+        default: {
+          const good = randInt(7, 11);
+          const defective = randInt(1, 3);
+          const total = good + defective;
+          const correct = formatFraction(defective, total);
+          const qText = `กล่องสินค้ามีหลอดไฟปกติ ${good} หลอด และหลอดไฟชำรุด ${defective} หลอด สุ่มหยิบมาทดสอบ 1 หลอด ความน่าจะเป็นที่จะหยิบได้ "หลอดไฟชำรุด" คือข้อใด`;
+          const choices = buildChoices(correct, [
+            formatFraction(good, total),
+            formatFraction(defective, good),
+            formatFraction(1, total),
+            formatFraction(defective + 1, total),
+          ]);
+          return {
+            sig: `med-bulb-${good}-${defective}-${correct}`,
+            level: 'กลาง',
+            prompt: qText,
+            choices,
+            explanation: `n(S) = ${good} + ${defective} = ${total} และ n(E) = ${defective} ดังนั้น P(E) = ${defective}/${total} = ${correct}`,
+          };
+        }
+      }
+    }
+
+    /**
+     * สร้างโจทย์ระดับ "ยาก" (Hard) เน้นการวิเคราะห์เงื่อนไขซ้อน การนับแบบไม่ซ้ำ และการคำนวณ 2 ชั้น
+     */
+    function createHardQuestion(variantIdx) {
+      switch (variantIdx % 8) {
+        case 0: {
+          const correct = `7/8`;
+          const qText = `โยนเหรียญเที่ยงตรง 3 เหรียญ 1 ครั้ง ความน่าจะเป็นที่จะไม่ออก "ก้อยทั้ง 3 เหรียญ (TTT)" ตรงกับข้อใด`;
+          const choices = buildChoices(correct, ['1/8', '3/8', '1/2', '5/8']);
+          return {
+            sig: `hard-coin3-not-ttt-${correct}`,
+            level: 'ยาก',
+            prompt: qText,
+            choices,
+            explanation: `โยน 3 เหรียญมี n(S) = 8 แบบ ออกก้อยทั้ง 3 เหรียญมี 1 แบบ (TTT) ดังนั้นไม่ออก TTT มี n(E) = 8 - 1 = 7 แบบ ได้ P(E) = 7/8`,
+          };
+        }
+        case 1: {
+          const minSum = pickRandom([9, 10]);
+          const pairs = [];
+          for (let a = 1; a <= 6; a++) {
+            for (let b = 1; b <= 6; b++) {
+              if (a + b >= minSum) pairs.push(`(${a},${b})`);
+            }
+          }
+          const correct = formatFraction(pairs.length, 36);
+          const qText = `ทอยลูกเต๋าที่เที่ยงตรง 2 ลูกพร้อมกัน 1 ครั้ง ความน่าจะเป็นที่ "ผลบวกของแต้มบนลูกเต๋าทั้งสองมากกว่าหรือเท่ากับ ${minSum}" คือข้อใด`;
+          const choices = buildChoices(correct, [
+            formatFraction(pairs.length + 2, 36),
+            formatFraction(Math.max(1, pairs.length - 2), 36),
+            formatFraction(1, 4),
+            formatFraction(5, 36),
+          ]);
+          return {
+            sig: `hard-dice2-ge-${minSum}-${correct}`,
+            level: 'ยาก',
+            prompt: qText,
+            choices,
+            explanation: `จากตาราง 6 × 6 มี n(S) = 36 คู่ที่ผลบวก ≥ ${minSum} มี ${pairs.length} คู่ ดังนั้น P(E) = ${pairs.length}/36 = ${correct}`,
+          };
+        }
+        case 2: {
+          const correct = `1/6`;
+          const qText = `ทอยลูกเต๋า 2 ลูกพร้อมกัน 1 ครั้ง ความน่าจะเป็นที่ลูกเต๋าทั้งสองขึ้น "แต้มเท่ากัน" คือข้อใด`;
+          const choices = buildChoices(correct, ['1/3', '1/12', '5/6', '1/2']);
+          return {
+            sig: `hard-dice2-same-${correct}`,
+            level: 'ยาก',
+            prompt: qText,
+            choices,
+            explanation: `n(S) = 36 แต้มเท่ากันคือ (1,1), (2,2), (3,3), (4,4), (5,5), (6,6) มี n(E) = 6 แบบ ดังนั้น P(E) = 6/36 = 1/6`,
+          };
+        }
+        case 3: {
+          const nMax = pickRandom([20, 24, 30]);
+          const hits = [];
+          for (let i = 1; i <= nMax; i++) {
+            if (i % 2 === 0 && i % 3 === 0) hits.push(i);
+          }
+          const correct = formatFraction(hits.length, nMax);
+          const qText = `สุ่มหยิบจำนวนเต็ม 1 จำนวนจากเซต {1, 2, 3, ..., ${nMax}} ความน่าจะเป็นที่จะได้จำนวนที่ "หารด้วย 2 และ 3 ลงตัวพร้อมกัน" คือข้อใด`;
+          const choices = buildChoices(correct, [
+            formatFraction(Math.floor(nMax / 2), nMax),
+            formatFraction(Math.floor(nMax / 3), nMax),
+            formatFraction(hits.length + 1, nMax),
+            formatFraction(1, 3),
+          ]);
+          return {
+            sig: `hard-div2and3-${nMax}-${correct}`,
+            level: 'ยาก',
+            prompt: qText,
+            choices,
+            explanation: `หารด้วย 2 และ 3 ลงตัวพร้อมกันคือพหุคูณของ 6 ใน 1 ถึง ${nMax} ได้แก่ {${hits.join(', ')}} มี n(E) = ${hits.length} ดังนั้น P(E) = ${correct}`,
+          };
+        }
+        case 4: {
+          const setA = [2, 3, 5];
+          const setB = [1, 4];
+          const evenProducts = [];
+          for (const a of setA) {
+            for (const b of setB) {
+              if ((a * b) % 2 === 0) evenProducts.push(`${a}×${b}`);
+            }
+          }
+          const nS = setA.length * setB.length;
+          const correct = formatFraction(evenProducts.length, nS);
+          const qText = `กล่องใบที่ 1 มีบัตรเลข {2, 3, 5} และกล่องใบที่ 2 มีบัตรเลข {1, 4} สุ่มหยิบจากแต่ละกล่องอย่างละ 1 ใบ แล้วนำตัวเลขมาคูณกัน ความน่าจะเป็นที่ "ผลคูณเป็นจำนวนคู่" เท่ากับข้อใด`;
+          const choices = buildChoices(correct, [
+            formatFraction(nS - evenProducts.length, nS),
+            formatFraction(1, 2),
+            formatFraction(1, nS),
+            formatFraction(5, 6),
+          ]);
+          return {
+            sig: `hard-prod-even-${correct}`,
+            level: 'ยาก',
+            prompt: qText,
+            choices,
+            explanation: `n(S) = 3 × 2 = 6 ผลคูณจะเป็นเลขคี่เฉพาะเมื่อคูณกันทั้งคู่ (มี 3×1=3, 5×1=5 รวม 2 แบบ) ที่เหลืออีก ${evenProducts.length} แบบเป็นเลขคู่ ได้ P(E) = ${evenProducts.length}/6 = ${correct}`,
+          };
+        }
+        case 5: {
+          const diffTarget = pickRandom([3, 4]);
+          const pairs = [];
+          for (let a = 1; a <= 6; a++) {
+            for (let b = 1; b <= 6; b++) {
+              if (Math.abs(a - b) === diffTarget) pairs.push(`(${a},${b})`);
+            }
+          }
+          const correct = formatFraction(pairs.length, 36);
+          const qText = `ทอยลูกเต๋าที่เที่ยงตรง 2 ลูก 1 ครั้ง ความน่าจะเป็นที่ "ผลต่างของแต้มบนลูกเต๋าทั้งสองมีค่าเท่ากับ ${diffTarget}" คือข้อใด`;
+          const choices = buildChoices(correct, [
+            formatFraction(pairs.length + 2, 36),
+            formatFraction(Math.max(1, pairs.length - 2), 36),
+            formatFraction(1, 6),
+            formatFraction(1, 3),
+          ]);
+          return {
+            sig: `hard-diff-${diffTarget}-${correct}`,
+            level: 'ยาก',
+            prompt: qText,
+            choices,
+            explanation: `n(S) = 36 คู่ที่ |แต้ม1 - แต้ม2| = ${diffTarget} คือ ${pairs.join(', ')} มี n(E) = ${pairs.length} แบบ ดังนั้น P(E) = ${pairs.length}/36 = ${correct}`,
+          };
+        }
+        case 6: {
+          const r = 3;
+          const w = 2;
+          const b = 1;
+          const total = r + w + b;
+          const correct = formatFraction(r + b, total);
+          const qText = `ถุงทึบมีลูกแก้วสีแดง 3 ลูก สีขาว 2 ลูก และสีน้ำเงิน 1 ลูก สุ่มหยิบขึ้นมา 1 ลูก ความน่าจะเป็นที่จะได้ลูกแก้วที่ "ไม่ใช่สีขาว" เท่ากับข้อใด`;
+          const choices = buildChoices(correct, [
+            formatFraction(w, total),
+            formatFraction(r, total),
+            formatFraction(1, 3),
+            formatFraction(1, 2),
+          ]);
+          return {
+            sig: `hard-not-white-${correct}`,
+            level: 'ยาก',
+            prompt: qText,
+            choices,
+            explanation: `n(S) = 3 + 2 + 1 = 6 ลูกที่ไม่ใช่สีขาวคือสีแดงกับสีน้ำเงิน มี n(E) = 3 + 1 = 4 ลูก ดังนั้น P(E) = 4/6 = ${correct}`,
+          };
+        }
+        default: {
+          const correct = `1/4`;
+          const qText = `โยนเหรียญเที่ยงตรง 2 เหรียญพร้อมกัน 1 ครั้ง ความน่าจะเป็นที่จะออก "ก้อยทั้งสองเหรียญ (TT)" ตรงกับข้อใด`;
+          const choices = buildChoices(correct, ['1/2', '3/4', '1/3', '2/3']);
+          return {
+            sig: `hard-coin2-tt-${correct}`,
+            level: 'ยาก',
+            prompt: qText,
+            choices,
+            explanation: `S = {HH, HT, TH, TT} มี n(S) = 4 เหตุการณ์ออกก้อยทั้งสองเหรียญคือ {TT} มี n(E) = 1 ดังนั้น P(E) = 1/4`,
+          };
+        }
+      }
+    }
+
+    /**
+     * สร้างแบบทดสอบ 25 ข้อ โดยแบ่งเป็น 3 ระดับในสัดส่วนที่เท่ากันที่สุด:
+     * ระดับง่าย 9 ข้อ + ระดับกลาง 8 ข้อ + ระดับยาก 8 ข้อ = 25 ข้อ
+     * และตรวจสอบไม่ให้โจทย์หรือคำถามซ้ำกันภายในชุดและลดการซ้ำกับชุดก่อนหน้า
+     */
+    function generateMcqQuestions25() {
+      const levelPlan = [
+        ...Array.from({ length: 9 }, (_, i) => ({ level: 'ง่าย', fn: () => createEasyQuestion(i + randInt(0, 8)) })),
+        ...Array.from({ length: 8 }, (_, i) => ({ level: 'กลาง', fn: () => createMediumQuestion(i + randInt(0, 7)) })),
+        ...Array.from({ length: 8 }, (_, i) => ({ level: 'ยาก', fn: () => createHardQuestion(i + randInt(0, 7)) })),
+      ];
+
+      const usedInCurrentSet = new Set();
+      const usedPromptsInCurrentSet = new Set();
+      const results = [];
+
+      for (const item of levelPlan) {
+        let candidate = null;
+        let attempts = 0;
+
+        while (attempts < 80) {
+          attempts++;
+          const q = item.fn();
+          const promptKey = q.prompt.trim();
+          const fullKey = `${q.level}|${promptKey}|${q.choices.map((c) => c.text).join(',')}`;
+
+          const duplicateInSet = usedInCurrentSet.has(fullKey) || usedPromptsInCurrentSet.has(promptKey);
+          const duplicateRecent = appState.recentSignatures.has(q.sig);
+
+          if (!duplicateInSet && (!duplicateRecent || attempts > 45)) {
+            candidate = q;
+            usedInCurrentSet.add(fullKey);
+            usedPromptsInCurrentSet.add(promptKey);
+            appState.recentSignatures.add(q.sig);
+            break;
+          }
+        }
+
+        // กรณีฉุกเฉินหากสุ่มซ้ำจนครบ 80 รอบ ให้สร้างรูปแบบที่ไม่ซ้ำกับข้อที่สร้างแล้วในชุดปัจจุบัน
+        if (!candidate) {
+          let fallbackIdx = 0;
+          while (true) {
+            const q =
+              item.level === 'ง่าย'
+                ? createEasyQuestion(fallbackIdx++)
+                : item.level === 'กลาง'
+                ? createMediumQuestion(fallbackIdx++)
+                : createHardQuestion(fallbackIdx++);
+            const promptKey = q.prompt.trim();
+            if (!usedPromptsInCurrentSet.has(promptKey)) {
+              candidate = q;
+              usedPromptsInCurrentSet.add(promptKey);
+              break;
+            }
+          }
+        }
+
+        results.push(candidate);
+      }
+
+      // เก็บประวัติ signature ไม่ให้ยาวเกินไป
+      if (appState.recentSignatures.size > 160) {
+        const arr = Array.from(appState.recentSignatures);
+        appState.recentSignatures = new Set(arr.slice(arr.length - 100));
+      }
+
+      // เรียงลำดับข้อให้สลับระดับอย่างกลมกลืนหรือคงตามกลุ่มระดับ โดยคงหมายเลขข้อ 1-25 ชัดเจน
+      return results.map((q, idx) => ({
+        number: idx + 1,
+        ...q,
+      }));
+    }
+
+    // ------------------- การแสดงผลบนหน้าจอ (Rendering) -------------------
+
+    function getLevelBadgeClass(level) {
+      if (level === 'ง่าย') {
+        return 'bg-emerald-50 text-emerald-800 border-emerald-200';
+      }
+      if (level === 'กลาง') {
+        return 'bg-amber-50 text-amber-800 border-amber-200';
+      }
+      return 'bg-rose-50 text-rose-800 border-rose-200';
+    }
+
+    function renderWorksheet() {
+      const container = document.getElementById('worksheet-container');
+      container.innerHTML = appState.worksheetItems
+        .map((item) => {
+          const linesHtml = Array.from({ length: item.writeLines })
+            .map(() => `<div class="write-line" aria-hidden="true"></div>`)
+            .join('');
+
+          const diagramHtml = item.showDiagramBox
+            ? `
+              <div class="diagram-box mt-3">
+                <div class="text-xs font-semibold text-slate-400 select-none mb-12">${item.diagramHint}</div>
+              </div>
+            `
+            : '';
+
+          const solutionHtml = appState.showAnswers
+            ? `
+              <div class="answer-box mt-4 rounded-xl bg-emerald-50 border border-emerald-300 px-4 py-3 text-[15px] text-emerald-950">
+                <div class="font-bold text-emerald-800 mb-1 flex items-center gap-1.5">
+                  <span>✓ เฉลยและแนวทางวิธีทำ (ข้อที่ ${item.number})</span>
+                </div>
+                <ul class="list-disc list-inside space-y-1">
+                  ${item.solution.map((line) => `<li>${line}</li>`).join('')}
+                </ul>
+              </div>
+            `
+            : '';
+
+          return `
+            <div class="worksheet-card rounded-xl border border-slate-200 bg-white p-4 sm:p-5 shadow-2xs">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-blue-100 text-blue-900 font-bold text-base shrink-0">
+                    ${item.number}
+                  </span>
+                  <span class="text-xs sm:text-sm font-semibold text-blue-800 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full">
+                    ${item.title}
+                  </span>
+                </div>
+              </div>
+
+              <p class="text-[15.5px] sm:text-base text-slate-900 font-medium leading-relaxed mb-2">
+                ${item.prompt}
+              </p>
+
+              ${diagramHtml}
+
+              <div class="mt-2 space-y-0.5">
+                ${linesHtml}
+              </div>
+
+              ${solutionHtml}
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function renderMcq() {
+      const container = document.getElementById('mcq-container');
+      container.innerHTML = appState.mcqItems
+        .map((q) => {
+          const badgeStyle = getLevelBadgeClass(q.level);
+          const correctChoice = q.choices.find((c) => c.isCorrect);
+
+          const choicesHtml = q.choices
+            .map((choice) => {
+              const highlightCorrect = appState.showAnswers && choice.isCorrect;
+              const isSelectedByStudent = !appState.showAnswers && appState.selectedMcqByUser[q.number] === choice.key;
+
+              let rowClass = 'border-slate-200 bg-white hover:bg-slate-50 text-slate-800';
+              let circleClass = 'border-slate-300 bg-slate-50 text-slate-700';
+
+              if (highlightCorrect) {
+                rowClass = 'border-emerald-500 bg-emerald-50/90 text-emerald-950 font-semibold';
+                circleClass = 'border-emerald-600 bg-emerald-600 text-white';
+              } else if (isSelectedByStudent) {
+                rowClass = 'border-blue-400 bg-blue-50/70 text-blue-950';
+                circleClass = 'border-blue-600 bg-blue-600 text-white';
+              }
+
+              return `
+                <button
+                  type="button"
+                  onclick="selectChoice(${q.number}, '${choice.key}')"
+                  class="w-full text-left flex items-center gap-3 px-3.5 py-2.5 rounded-xl border transition cursor-pointer ${rowClass}"
+                >
+                  <span class="w-7 h-7 rounded-full border flex items-center justify-center text-sm font-bold shrink-0 ${circleClass}">
+                    ${choice.key}
+                  </span>
+                  <span class="text-[15.5px] leading-snug flex-1">${choice.text}</span>
+                  ${
+                    highlightCorrect
+                      ? `<span class="text-xs font-bold text-emerald-700 bg-emerald-100 border border-emerald-300 px-2 py-0.5 rounded-md shrink-0">ถูก</span>`
+                      : ''
+                  }
+                </button>
+              `;
+            })
+            .join('');
+
+          const answerDetailHtml = appState.showAnswers
+            ? `
+              <div class="answer-box mt-3 rounded-xl bg-emerald-50 border border-emerald-300 px-4 py-2.5 text-[14.5px] text-emerald-950">
+                <span class="font-bold text-emerald-800">เฉลยข้อ ${q.number}: ตัวเลือก ${correctChoice.key} (${correctChoice.text})</span>
+                <span class="text-emerald-900"> — ${q.explanation}</span>
+              </div>
+            `
+            : '';
+
+          return `
+            <div class="question-card rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+              <div class="flex items-start justify-between gap-3 mb-3">
+                <div class="flex items-start gap-2.5">
+                  <span class="inline-flex items-center justify-center min-w-[2rem] h-8 px-2 rounded-lg bg-slate-900 text-white font-bold text-sm sm:text-base shrink-0 mt-0.5">
+                    ${q.number}
+                  </span>
+                  <p class="text-[15.5px] sm:text-base font-medium text-slate-900 leading-relaxed">
+                    ${q.prompt}
+                  </p>
+                </div>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold border shrink-0 ${badgeStyle}">
+                  ระดับ${q.level}
+                </span>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 pl-0 sm:pl-10">
+                ${choicesHtml}
+              </div>
+
+              ${answerDetailHtml}
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function updateHeaderMeta() {
+      document.getElementById('set-badge').textContent = `ชุดที่ #${appState.setNumber} (ไม่ซ้ำกัน)`;
+      document.getElementById('meta-set-info').textContent = `รหัสชุด: #${appState.setNumber}`;
+      document.getElementById('footer-set-code').textContent = `ชุดที่ #${appState.setNumber} • ใบงาน 5 ข้อ + แบบทดสอบ 25 ข้อ (ง่าย 9 • กลาง 8 • ยาก 8)`;
+
+      const ansBadge = document.getElementById('answer-mode-badge');
+      const ansBtn = document.getElementById('btn-toggle-answers');
+      const ansLabel = document.getElementById('btn-answer-label');
+
+      if (appState.showAnswers) {
+        ansBadge.classList.remove('hidden');
+        ansBtn.setAttribute('aria-pressed', 'true');
+        ansBtn.classList.remove('bg-emerald-50', 'text-emerald-900', 'border-emerald-300');
+        ansBtn.classList.add('bg-emerald-700', 'text-white', 'border-emerald-800', 'hover:bg-emerald-800');
+        ansLabel.textContent = 'ซ่อนเฉลยครู';
+      } else {
+        ansBadge.classList.add('hidden');
+        ansBtn.setAttribute('aria-pressed', 'false');
+        ansBtn.classList.remove('bg-emerald-700', 'text-white', 'border-emerald-800', 'hover:bg-emerald-800');
+        ansBtn.classList.add('bg-emerald-50', 'text-emerald-900', 'border-emerald-300', 'hover:bg-emerald-100');
+        ansLabel.textContent = 'เฉลยสำหรับครู';
+      }
+    }
+
+    function showToast(message) {
+      const banner = document.getElementById('toast-banner');
+      const textEl = document.getElementById('toast-text');
+      textEl.textContent = message;
+      banner.classList.remove('hidden');
+    }
+
+    function hideToast() {
+      document.getElementById('toast-banner').classList.add('hidden');
+    }
+
+    // ------------------- คำสั่งปุ่มหลัก 3 ปุ่ม -------------------
+
+    /**
+     * ปุ่ม 1: สร้างแบบทดสอบใหม่ (สุ่มใหม่ทั้งใบงาน 5 ข้อ และแบบทดสอบ 25 ข้อ แบบไม่ซ้ำกัน)
+     */
+    function regenerateAll() {
+      try {
+        appState.setNumber += 1;
+        appState.selectedMcqByUser = {};
+        appState.worksheetItems = generateWorksheetQuestions();
+        appState.mcqItems = generateMcqQuestions25();
+
+        renderWorksheet();
+        renderMcq();
+        updateHeaderMeta();
+
+        showToast(
+          `สร้างชุดใหม่ (ชุดที่ #${appState.setNumber}) เรียบร้อยแล้ว — ใบงาน 5 ข้อ และแบบทดสอบ 25 ข้อ (ง่าย 9 / กลาง 8 / ยาก 8) ตรวจสอบไม่ซ้ำกัน`
+        );
+      } catch (err) {
+        showToast('เกิดข้อผิดพลาดระหว่างสร้างชุดข้อสอบใหม่ กรุณาลองกดอีกครั้ง');
+      }
+    }
+
+    /**
+     * ปุ่ม 2: สลับโหมดแสดง / ซ่อนเฉลยสำหรับครู
+     */
+    function toggleAnswerKey() {
+      appState.showAnswers = !appState.showAnswers;
+      renderWorksheet();
+      renderMcq();
+      updateHeaderMeta();
+
+      showToast(
+        appState.showAnswers
+          ? 'เปิดโหมด "เฉลยสำหรับครู" แล้ว สามารถตรวจคำตอบหรือสั่งพิมพ์หน้าเฉลยได้ทันที'
+          : 'ซ่อนเฉลยครูเรียบร้อยแล้ว กลับสู่หน้าใบงานและแบบทดสอบปกติ'
+      );
+    }
+
+    /**
+     * ปุ่ม 3: พิมพ์ / บันทึกเป็น PDF
+     */
+    function handlePrintOrPdf() {
+      showToast('กำลังเปิดหน้าต่างพิมพ์ / บันทึกเป็น PDF — ระบบจัดหน้าและป้องกันข้อขาดครึ่งหน้าให้อัตโนมัติ');
+      setTimeout(() => {
+        try {
+          window.print();
+        } catch (e) {
+          showToast('ไม่สามารถเปิดหน้าต่างพิมพ์ได้อัตโนมัติ กรุณาใช้เมนูพิมพ์ของเบราว์เซอร์ (Ctrl+P หรือ Cmd+P)');
+        }
+      }, 120);
+    }
+
+    /**
+     * ช่วยให้นักเรียนหรือครูคลิกเลือกตัวเลือกบนหน้าจอเพื่อทดลองทำได้
+     */
+    function selectChoice(questionNumber, choiceKey) {
+      if (appState.showAnswers) return;
+      if (appState.selectedMcqByUser[questionNumber] === choiceKey) {
+        delete appState.selectedMcqByUser[questionNumber];
+      } else {
+        appState.selectedMcqByUser[questionNumber] = choiceKey;
+      }
+      renderMcq();
+    }
+
+    // เริ่มต้นสร้างชุดข้อสอบครั้งแรกเมื่อโหลดหน้าเว็บ
+    document.addEventListener('DOMContentLoaded', () => {
+      appState.worksheetItems = generateWorksheetQuestions();
+      appState.mcqItems = generateMcqQuestions25();
+      renderWorksheet();
+      renderMcq();
+      updateHeaderMeta();
+    });
+  </script>
+</body>
+</html>

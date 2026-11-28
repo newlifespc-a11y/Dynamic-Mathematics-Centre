@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sheet 7.2 (ชิงทุน): ระบบสมการวนรอบ (Cyclic Systems) และ Cramer's Rule เบื้องต้น</title>
+    
+    <!-- โหลดฟอนต์ Sarabun และ Prompt จาก Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- โหลด Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- ตั้งค่า MathJax 3 สำหรับแสดงผลสมการ เมทริกซ์ และดีเทอร์มิแนนต์ -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']],
+                processEscapes: true
+            },
+            svg: {
+                fontCache: 'global'
+            },
+            startup: {
+                pageReady: () => {
+                    return MathJax.startup.defaultPageReady();
+                }
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+    <style>
+        :root {
+            --navy-dark: #0f172a;
+            --navy-primary: #1e293b;
+            --gold-accent: #b45309;
+            --gold-light: #fef3c7;
+            --border-color: #cbd5e1;
+            --text-main: #1e293b;
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            color: var(--text-main);
+            background-color: #e2e8f0;
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1, h2, h3, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+
+        /* เฟรมหลักความกว้าง 1200px จัดกึ่งกลางหน้าจอ */
+        .main-frame {
+            width: 1200px;
+            max-width: 1200px;
+            margin: 24px auto;
+            background-color: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 20px 35px -10px rgba(15, 23, 42, 0.14), 0 8px 15px -6px rgba(15, 23, 42, 0.06);
+            border: 1px solid #cbd5e1;
+            overflow: hidden;
+        }
+
+        /* ป้องกันไม่ให้สมการหรือเมทริกซ์ถูกตัดขึ้นบรรทัดใหม่กลางนิพจน์ */
+        mjx-container {
+            display: inline-block !important;
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+
+        /* เส้นบรรทัดสำหรับให้นักเรียนเขียนแสดงวิธีทำ */
+        .writing-lines {
+            margin-top: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+            padding-top: 18px;
+        }
+
+        .writing-line {
+            border-bottom: 1px dashed #94a3b8;
+            height: 1px;
+            width: 100%;
+        }
+
+        /* กล่องเฉลยและตารางสรุปเฉลยสำหรับครู */
+        .teacher-solution, .teacher-only-block {
+            display: none;
+        }
+
+        .teacher-solution {
+            margin-top: 14px;
+            background-color: #f0fdf4;
+            border-left: 4px solid #15803d;
+            border-radius: 0 8px 8px 0;
+            padding: 12px 16px;
+            color: #14532d;
+            font-size: 0.96rem;
+            line-height: 1.65;
+        }
+
+        body.show-answers .teacher-solution {
+            display: block;
+        }
+
+        body.show-answers .teacher-only-block {
+            display: block;
+        }
+
+        /* ไฮไลต์ตัวเลือกที่ถูกต้องเมื่อเปิดโหมดเฉลย */
+        body.show-answers .choice-item.is-correct {
+            background-color: #dcfce7 !important;
+            border-color: #16a34a !important;
+            color: #14532d !important;
+            font-weight: 600;
+        }
+
+        body.show-answers .choice-item.is-correct .choice-badge {
+            background-color: #16a34a !important;
+            color: #ffffff !important;
+            border-color: #16a34a !important;
+        }
+
+        /* ป้องกันการตัดข้อสอบ โจทย์ใบงาน หรือส่วนหัวข้ามหน้ากระดาษ */
+        .question-card, .worksheet-item, .section-header-block, .answer-key-box {
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        /* สไตล์สำหรับการพิมพ์ / บันทึกเป็น PDF */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 12mm 14mm;
+            }
+
+            body {
+                background-color: #ffffff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .main-frame {
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+                border-radius: 0 !important;
+            }
+
+            .print-container {
+                padding: 0 !important;
+            }
+
+            .worksheet-item {
+                border: 1px solid #94a3b8 !important;
+                margin-bottom: 14px !important;
+                padding: 14px 18px !important;
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+
+            .writing-lines {
+                gap: 24px !important;
+                padding-top: 16px !important;
+            }
+
+            .writing-line {
+                border-bottom: 1px solid #94a3b8 !important;
+            }
+
+            .mcq-grid {
+                display: grid !important;
+                grid-template-columns: 1fr 1fr !important;
+                gap: 12px !important;
+            }
+
+            .question-card {
+                border: 1px solid #94a3b8 !important;
+                padding: 11px 14px !important;
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+                background-color: #ffffff !important;
+            }
+
+            .page-break-before {
+                break-before: page;
+                page-break-before: always;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- แถบควบคุม 3 ปุ่มด้านบน (ซ่อนอัตโนมัติเมื่อสั่งพิมพ์) -->
+    <div class="no-print sticky top-0 z-50 bg-slate-950/95 backdrop-blur-md text-white border-b-2 border-amber-500/70 shadow-xl">
+        <div style="width: 1200px; max-width: 100%; margin: 0 auto;" class="px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 flex items-center justify-center font-heading font-bold text-lg shadow-md">
+                    7.2
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-heading font-semibold text-base tracking-wide text-white">ระบบสร้างข้อสอบระดับแข่งขัน / ชิงทุน</span>
+                        <span class="px-2 py-0.5 rounded text-[11px] font-heading font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40">OLYMPIAD & SCHOLARSHIP</span>
+                    </div>
+                    <div class="text-xs text-slate-300 mt-0.5">Sheet 7.2: ระบบสมการวนรอบ (Cyclic Systems) และ Cramer's Rule เบื้องต้น</div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <!-- ปุ่มที่ 1: สร้างแบบทดสอบใหม่ -->
+                <button id="btn-generate" onclick="generateNewExam()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white font-heading text-sm font-medium transition shadow-md cursor-pointer border border-indigo-400/30">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    สร้างแบบทดสอบใหม่
+                </button>
+
+                <!-- ปุ่มที่ 2: เฉลยสำหรับครู -->
+                <button id="btn-toggle-answer" onclick="toggleTeacherMode()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-heading text-sm font-medium transition shadow-md cursor-pointer border border-emerald-400/30">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span id="answer-btn-text">เฉลยสำหรับครู : ปิด</span>
+                </button>
+
+                <!-- ปุ่มที่ 3: พิมพ์ / บันทึกเป็น PDF -->
+                <button onclick="window.print()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 active:from-amber-500 active:to-amber-600 text-slate-950 font-heading text-sm font-bold transition shadow-md cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                    พิมพ์ / บันทึกเป็น PDF
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- กล่องแจ้งเตือนสถานะ (Toast แทน alert) -->
+    <div id="toast-box" class="no-print fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white px-5 py-3 rounded-xl shadow-2xl border border-amber-500/50 text-sm flex items-center gap-2.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+        <span id="toast-message">สร้างชุดข้อสอบชิงทุนใหม่เรียบร้อยแล้ว</span>
+    </div>
+
+    <!-- เฟรมเอกสารหลัก กว้าง 1200px -->
+    <div class="main-frame">
+        <div class="print-container p-10">
+            
+            <!-- ส่วนหัวใบงานและข้อมูลนักเรียน -->
+            <header class="section-header-block border-2 border-slate-900 rounded-2xl overflow-hidden mb-8 bg-white shadow-xs">
+                <!-- แถบหัวเรื่องโทนกรมท่า-ทอง -->
+                <div class="bg-gradient-to-r from-slate-950 via-slate-900 to-indigo-950 text-white px-6 py-5 border-b-4 border-amber-500">
+                    <div class="flex flex-wrap items-start justify-between gap-4">
+                        <div>
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="px-3 py-0.5 rounded-md bg-amber-400 text-slate-950 font-heading text-xs font-bold tracking-wider uppercase">
+                                    ชุดฝึกทักษะคณิตศาสตร์ระดับแข่งขัน / ชิงทุน
+                                </span>
+                                <span class="px-2.5 py-0.5 rounded-md bg-white/10 text-amber-200 font-heading text-xs">
+                                    Advanced Algebra & Determinants
+                                </span>
+                            </div>
+                            <h1 class="text-2xl font-bold text-white leading-snug tracking-tight">
+                                Sheet 7.2 (ชิงทุน): ระบบสมการวนรอบ (Cyclic Systems) และ Cramer's Rule เบื้องต้น
+                            </h1>
+                            <p class="text-sm text-slate-300 mt-1">
+                                หัวข้อ: การแก้ระบบสมการ 3 ตัวแปรแบบวนรอบ ($xy+x+y=k$, เศษส่วนวนรอบ) • การใช้ดีเทอร์มิแนนต์และกฎของคราเมอร์วิเคราะห์เงื่อนไขไม่มีคำตอบ
+                            </p>
+                        </div>
+
+                        <!-- กล่องรหัสชุดข้อสอบและตารางคะแนน -->
+                        <div class="flex items-stretch gap-3 shrink-0">
+                            <div class="border border-amber-400/60 rounded-xl px-4 py-2 bg-slate-900/90 text-center min-w-[120px] flex flex-col justify-center">
+                                <div class="text-[11px] text-amber-300 font-medium uppercase tracking-wider">รหัสชุด (Seed ID)</div>
+                                <div id="exam-seed-code" class="font-heading font-bold text-lg text-white mt-0.5">#72-0000</div>
+                            </div>
+                            <table class="border-collapse border border-slate-400 bg-white text-slate-900 text-xs rounded-lg overflow-hidden">
+                                <thead>
+                                    <tr class="bg-slate-100 font-heading font-semibold">
+                                        <th class="border border-slate-400 px-3 py-1">ตอนที่ 1 (20)</th>
+                                        <th class="border border-slate-400 px-3 py-1">ตอนที่ 2 (25)</th>
+                                        <th class="border border-slate-400 px-3 py-1 bg-amber-100 text-amber-950">รวม (45)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="text-center font-heading font-bold text-sm">
+                                        <td class="border border-slate-400 py-2.5"></td>
+                                        <td class="border border-slate-400 py-2.5"></td>
+                                        <td class="border border-slate-400 py-2.5 bg-amber-50/60"></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ช่องกรอกข้อมูลนักเรียน -->
+                <div class="px-6 py-4 bg-slate-50 grid grid-cols-12 gap-4 text-[15px] text-slate-800">
+                    <div class="col-span-5 flex items-baseline gap-2">
+                        <span class="font-semibold whitespace-nowrap">ชื่อ - นามสกุล :</span>
+                        <div class="border-b border-dotted border-slate-600 flex-1 h-5"></div>
+                    </div>
+                    <div class="col-span-2 flex items-baseline gap-2">
+                        <span class="font-semibold whitespace-nowrap">ชั้น :</span>
+                        <div class="border-b border-dotted border-slate-600 flex-1 h-5"></div>
+                    </div>
+                    <div class="col-span-2 flex items-baseline gap-2">
+                        <span class="font-semibold whitespace-nowrap">เลขที่ :</span>
+                        <div class="border-b border-dotted border-slate-600 flex-1 h-5"></div>
+                    </div>
+                    <div class="col-span-3 flex items-baseline gap-2">
+                        <span class="font-semibold whitespace-nowrap">วันที่ :</span>
+                        <div class="border-b border-dotted border-slate-600 flex-1 h-5"></div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- ===================================================================== -->
+            <!-- ตอนที่ 1: ใบงานแสดงวิธีทำ 5 ข้อ (20 คะแนน) -->
+            <!-- ===================================================================== -->
+            <section class="mb-10">
+                <div class="section-header-block flex flex-wrap items-center justify-between gap-2 bg-slate-900 text-white px-5 py-3 rounded-xl mb-5 border-l-4 border-amber-400">
+                    <div class="flex items-center gap-2.5">
+                        <span class="px-2.5 py-0.5 rounded bg-amber-400 text-slate-950 font-heading text-xs font-bold">ตอนที่ 1</span>
+                        <h2 class="font-heading text-lg font-semibold">ใบงานแสดงวิธีทำระดับชิงทุน (จำนวน 5 ข้อ • ข้อละ 4 คะแนน)</h2>
+                    </div>
+                    <span class="text-xs text-slate-300">คำชี้แจง: จงแสดงแนวคิดและการคำนวณอย่างละเอียดลงในช่องว่างที่กำหนด</span>
+                </div>
+
+                <div id="worksheet-container" class="space-y-5">
+                    <!-- โจทย์ใบงาน 5 ข้อ จะถูกสร้างด้วย JavaScript -->
+                </div>
+            </section>
+
+            <!-- ===================================================================== -->
+            <!-- ตอนที่ 2: แบบทดสอบปรนัย 4 ตัวเลือก 25 ข้อ (25 คะแนน) -->
+            <!-- ===================================================================== -->
+            <section class="page-break-before">
+                <div class="section-header-block flex flex-wrap items-center justify-between gap-2 bg-slate-900 text-white px-5 py-3 rounded-xl mb-4 border-l-4 border-amber-400">
+                    <div class="flex items-center gap-2.5">
+                        <span class="px-2.5 py-0.5 rounded bg-amber-400 text-slate-950 font-heading text-xs font-bold">ตอนที่ 2</span>
+                        <h2 class="font-heading text-lg font-semibold">แบบทดสอบปรนัย 4 ตัวเลือก (จำนวน 25 ข้อ • ข้อละ 1 คะแนน)</h2>
+                    </div>
+                    <div class="flex items-center gap-2.5 text-xs">
+                        <span class="px-2.5 py-0.5 rounded bg-emerald-900/90 text-emerald-200 border border-emerald-700">ระดับง่าย 8 ข้อ</span>
+                        <span class="px-2.5 py-0.5 rounded bg-amber-900/90 text-amber-200 border border-amber-700">ระดับกลาง 9 ข้อ</span>
+                        <span class="px-2.5 py-0.5 rounded bg-rose-900/90 text-rose-200 border border-rose-700">ระดับยาก 8 ข้อ</span>
+                    </div>
+                </div>
+
+                <p class="text-sm text-slate-600 mb-4 px-1">
+                    <strong>คำชี้แจง :</strong> จงเลือกคำตอบที่ถูกต้องที่สุดเพียงข้อเดียว (ก, ข, ค หรือ ง) โดยทำเครื่องหมายกากบาท ($\times$) ทับตัวอักษรหน้าคำตอบที่ต้องการ
+                </p>
+
+                <!-- ตารางแสดงข้อสอบ 2 คอลัมน์ -->
+                <div id="mcq-container" class="mcq-grid grid grid-cols-2 gap-4">
+                    <!-- ข้อสอบปรนัย 25 ข้อ จะถูกสร้างด้วย JavaScript -->
+                </div>
+            </section>
+
+            <!-- ===================================================================== -->
+            <!-- ตารางสรุปเฉลยตอนที่ 2 สำหรับครูผู้สอน (แสดงเฉพาะเมื่อเปิดโหมดครู) -->
+            <!-- ===================================================================== -->
+            <section class="teacher-only-block answer-key-box mt-8 border-2 border-emerald-700 rounded-xl overflow-hidden bg-emerald-50/40">
+                <div class="bg-emerald-800 text-white px-5 py-2.5 flex items-center justify-between">
+                    <h3 class="font-heading font-semibold text-base">ตารางสรุปเฉลยคำตอบตอนที่ 2 (สำหรับครูผู้สอน)</h3>
+                    <span id="answer-key-seed" class="text-xs text-emerald-200 font-heading">ชุดข้อสอบ #72-0000</span>
+                </div>
+                <div id="answer-key-table" class="p-4">
+                    <!-- ตารางสรุปเฉลย 25 ข้อ จะถูกสร้างด้วย JavaScript -->
+                </div>
+            </section>
+
+            <!-- ท้ายกระดาษ -->
+            <footer class="mt-8 pt-4 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+                <span>เอกสารประกอบการติวเข้มคณิตศาสตร์ระดับชิงทุน • Sheet 7.2: ระบบสมการวนรอบและ Cramer's Rule</span>
+                <span id="footer-timestamp">สร้างเมื่อ: -</span>
+            </footer>
+
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * ยูทิลิตี้คณิตศาสตร์ เมทริกซ์ และจัดรูปแบบนิพจน์ LaTeX
+         * ============================================================================
+         */
+        const MathUtil = {
+            randInt(min, max) {
+                return Math.floor(Math.random() * (max - min + 1)) + min;
+            },
+            randNonZero(min, max) {
+                let n = 0;
+                while (n === 0) n = this.randInt(min, max);
+                return n;
+            },
+            pick(arr) {
+                return arr[Math.floor(Math.random() * arr.length)];
+            },
+            shuffle(arr) {
+                const copy = [...arr];
+                for (let i = copy.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [copy[i], copy[j]] = [copy[j], copy[i]];
+                }
+                return copy;
+            },
+            gcd(a, b) {
+                a = Math.abs(a);
+                b = Math.abs(b);
+                while (b) { [a, b] = [b, a % b]; }
+                return a || 1;
+            },
+            // จัดรูปเศษส่วนอย่างต่ำในรูปแบบ LaTeX
+            frac(num, den) {
+                if (den === 0) return '\\text{ไม่นิยาม}';
+                if (num === 0) return '0';
+                const g = this.gcd(num, den);
+                let n = num / g;
+                let d = den / g;
+                if (d < 0) { n = -n; d = -d; }
+                if (d === 1) return `${n}`;
+                const sign = n < 0 ? '-' : '';
+                return `${sign}\\frac{${Math.abs(n)}}{${d}}`;
+            },
+            // จัดรูปสมการเชิงเส้น 2 ตัวแปร ax + by = c
+            eq2(a, b, c) {
+                let parts = [];
+                if (a !== 0) {
+                    parts.push(a === 1 ? 'x' : (a === -1 ? '-x' : `${a}x`));
+                }
+                if (b !== 0) {
+                    if (parts.length === 0) {
+                        parts.push(b === 1 ? 'y' : (b === -1 ? '-y' : `${b}y`));
+                    } else {
+                        if (b === 1) parts.push('+ y');
+                        else if (b === -1) parts.push('- y');
+                        else if (b > 0) parts.push(`+ ${b}y`);
+                        else parts.push(`- ${Math.abs(b)}y`);
+                    }
+                }
+                return `${parts.join(' ')} = ${c}`;
+            },
+            // จัดรูปสมการเชิงเส้น 3 ตัวแปร ax + by + cz = d
+            eq3(a, b, c, d) {
+                const terms = [
+                    { coeff: a, name: 'x' },
+                    { coeff: b, name: 'y' },
+                    { coeff: c, name: 'z' }
+                ];
+                let str = '';
+                terms.forEach(t => {
+                    if (t.coeff === 0) return;
+                    const absC = Math.abs(t.coeff);
+                    const termBody = absC === 1 ? t.name : `${absC}${t.name}`;
+                    if (str === '') {
+                        str += (t.coeff < 0 ? '-' : '') + termBody;
+                    } else {
+                        str += (t.coeff < 0 ? ` - ${termBody}` : ` + ${termBody}`);
+                    }
+                });
+                return `${str || '0'} = ${d}`;
+            },
+            // คำนวณดีเทอร์มิแนนต์ 2x2
+            det2(m) {
+                return m[0][0] * m[1][1] - m[0][1] * m[1][0];
+            },
+            // คำนวณดีเทอร์มิแนนต์ 3x3
+            det3(m) {
+                return (
+                    m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) -
+                    m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) +
+                    m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0])
+                );
+            },
+            // สร้าง LaTeX ดีเทอร์มิแนนต์ 2x2
+            vmatrix2(m) {
+                return `\\begin{vmatrix} ${m[0][0]} & ${m[0][1]} \\\\ ${m[1][0]} & ${m[1][1]} \\end{vmatrix}`;
+            },
+            // สร้าง LaTeX ดีเทอร์มิแนนต์ 3x3
+            vmatrix3(m) {
+                return `\\begin{vmatrix} ${m[0][0]} & ${m[0][1]} & ${m[0][2]} \\\\ ${m[1][0]} & ${m[1][1]} & ${m[1][2]} \\\\ ${m[2][0]} & ${m[2][1]} & ${m[2][2]} \\end{vmatrix}`;
+            }
+        };
+
+        /**
+         * ============================================================================
+         * ตอนที่ 1: ระบบสุ่มใบงานแสดงวิธีทำ 5 ข้อ (ครอบคลุมครบ 5 หัวข้อหลัก)
+         * ============================================================================
+         */
+        function generateWorksheetItems() {
+            const items = [];
+
+            // ข้อ 1: ระบบสมการวนรอบรูปแบบ xy + x + y = k1, yz + y + z = k2, zx + z + x = k3
+            {
+                // เลือกคำตอบที่เป็นจำนวนเต็มบวกเพื่อความสวยงามในการถอดรากและอธิบาย
+                const triples = [
+                    [1, 2, 3], [1, 2, 4], [1, 3, 5], [2, 3, 4], [2, 3, 5], [1, 4, 5], [2, 4, 5]
+                ];
+                const [x, y, z] = MathUtil.pick(triples);
+                const k1 = x * y + x + y;
+                const k2 = y * z + y + z;
+                const k3 = z * x + z + x;
+
+                const p1 = k1 + 1;
+                const p2 = k2 + 1;
+                const p3 = k3 + 1;
+                const prod = (x + 1) * (y + 1) * (z + 1);
+
+                items.push({
+                    num: 1,
+                    tag: 'ระบบสมการวนรอบ (เทคนิคบวก 1 แยกตัวประกอบ)',
+                    prompt: `กำหนดให้ $x, y, z$ เป็นจำนวนจริงบวกที่สอดคล้องกับระบบสมการวนรอบต่อไปนี้<br>
+                             <div class="mt-2 pl-4 text-slate-900 font-medium">
+                                $\\begin{cases} xy + x + y = ${k1} \\\\ yz + y + z = ${k2} \\\\ zx + z + x = ${k3} \\end{cases}$
+                             </div>
+                             จงหาค่าของ $(x, y, z)$ และค่าของ $x + y + z$`,
+                    lines: 6,
+                    solution: `<strong>แนวคิดและวิธีทำ:</strong> บวก $1$ ทั้งสองข้างของทุกสมการ แล้วจัดรูปแยกตัวประกอบ:<br>
+                               • $(x+1)(y+1) = ${k1} + 1 = ${p1}$ &nbsp;&nbsp;• $(y+1)(z+1) = ${k2} + 1 = ${p2}$ &nbsp;&nbsp;• $(z+1)(x+1) = ${k3} + 1 = ${p3}$<br>
+                               นำทั้งสามสมการคูณกันจะได้ $[(x+1)(y+1)(z+1)]^2 = ${p1} \\times ${p2} \\times ${p3} = ${prod * prod}$<br>
+                               เนื่องจาก $x, y, z > 0$ จะได้ $(x+1)(y+1)(z+1) = ${prod}$<br>
+                               นำสมการย่อยไปหารทีละสมการ: $z+1 = \\frac{${prod}}{${p1}} = ${z + 1} \\implies z = ${z}$, &nbsp; $x+1 = \\frac{${prod}}{${p2}} = ${x + 1} \\implies x = ${x}$, &nbsp; $y+1 = \\frac{${prod}}{${p3}} = ${y + 1} \\implies y = ${y}$<br>
+                               <strong>คำตอบ:</strong> $(x, y, z) = (${x}, ${y}, ${z})$ และ $x + y + z = ${x + y + z}$`
+                });
+            }
+
+            // ข้อ 2: ระบบสมการวนรอบเชิงบวกหรือผลคูณ
+            {
+                const mode = MathUtil.pick(['sum', 'product']);
+                if (mode === 'sum') {
+                    const x = MathUtil.randInt(2, 7);
+                    const y = MathUtil.randInt(3, 9);
+                    const z = MathUtil.randInt(1, 6);
+                    const a = x + y;
+                    const b = y + z;
+                    const c = z + x;
+                    const sumXYZ = x + y + z;
+                    items.push({
+                        num: 2,
+                        tag: 'ระบบสมการวนรอบเชิงบวก (Cyclic Sum)',
+                        prompt: `จงแก้ระบบสมการวนรอบต่อไปนี้เพื่อหาค่าของ $x, y, z$ และค่าของ $xyz$<br>
+                                 <div class="mt-2 pl-4 text-slate-900 font-medium">
+                                    $\\begin{cases} x + y = ${a} \\\\ y + z = ${b} \\\\ z + x = ${c} \\end{cases}$
+                                 </div>`,
+                        lines: 5,
+                        solution: `<strong>วิธีทำ:</strong> นำสมการทั้งสามบวกกันจะได้ $2(x + y + z) = ${a} + ${b} + ${c} = ${2 * sumXYZ} \\implies x + y + z = ${sumXYZ}$<br>
+                                   • ลบด้วย $y + z = ${b}$ จะได้ $x = ${sumXYZ} - ${b} = ${x}$<br>
+                                   • ลบด้วย $z + x = ${c}$ จะได้ $y = ${sumXYZ} - ${c} = ${y}$<br>
+                                   • ลบด้วย $x + y = ${a}$ จะได้ $z = ${sumXYZ} - ${a} = ${z}$<br>
+                                   <strong>คำตอบ:</strong> $(x, y, z) = (${x}, ${y}, ${z})$ และ $xyz = ${x * y * z}$`
+                    });
+                } else {
+                    const x = MathUtil.pick([2, 3, 4]);
+                    const y = MathUtil.pick([3, 5, 6]);
+                    const z = MathUtil.pick([2, 4, 5]);
+                    const a = x * y;
+                    const b = y * z;
+                    const c = z * x;
+                    const prod = x * y * z;
+                    items.push({
+                        num: 2,
+                        tag: 'ระบบสมการวนรอบผลคูณ (Cyclic Product)',
+                        prompt: `กำหนดให้ $x, y, z$ เป็นจำนวนจริงบวกที่สอดคล้องกับระบบสมการ $\\begin{cases} xy = ${a} \\\\ yz = ${b} \\\\ zx = ${c} \\end{cases}$ จงหาค่าของ $(x, y, z)$ และ $x + y + z$`,
+                        lines: 5,
+                        solution: `<strong>วิธีทำ:</strong> นำสมการทั้งสามคูณกันจะได้ $(xyz)^2 = ${a} \\times ${b} \\times ${c} = ${prod * prod}$ เนื่องจาก $x, y, z > 0$ จะได้ $xyz = ${prod}$<br>
+                                   • $z = \\frac{xyz}{xy} = \\frac{${prod}}{${a}} = ${z}$, &nbsp;&nbsp;• $x = \\frac{xyz}{yz} = \\frac{${prod}}{${b}} = ${x}$, &nbsp;&nbsp;• $y = \\frac{xyz}{zx} = \\frac{${prod}}{${c}} = ${y}$<br>
+                                   <strong>คำตอบ:</strong> $(x, y, z) = (${x}, ${y}, ${z})$ และ $x + y + z = ${x + y + z}$`
+                    });
+                }
+            }
+
+            // ข้อ 3: ระบบสมการเศษส่วนวนรอบ xy/(x+y) = a, yz/(y+z) = b, zx/(z+x) = c
+            {
+                // กลับเศษเป็นส่วน: 1/x + 1/y = 1/a
+                const configs = [
+                    { x: 2, y: 3, z: 6 },   // 1/2+1/3=5/6 -> a=6/5, 1/3+1/6=1/2 -> b=2, 1/6+1/2=2/3 -> c=3/2
+                    { x: 3, y: 6, z: 6 },   // 1/3+1/6=1/2 -> a=2, 1/6+1/6=1/3 -> b=3, 1/6+1/3=1/2 -> c=2
+                    { x: 4, y: 4, z: 12 },  // 1/4+1/4=1/2 -> a=2, 1/4+1/12=1/3 -> b=3, 1/12+1/4=1/3 -> c=3
+                    { x: 6, y: 12, z: 4 }   // a=4, b=3, c=12/5
+                ];
+                const cfg = MathUtil.pick(configs);
+                const aLatex = MathUtil.frac(cfg.x * cfg.y, cfg.x + cfg.y);
+                const bLatex = MathUtil.frac(cfg.y * cfg.z, cfg.y + cfg.z);
+                const cLatex = MathUtil.frac(cfg.z * cfg.x, cfg.z + cfg.x);
+
+                const invSum = MathUtil.frac(cfg.x * cfg.y + cfg.y * cfg.z + cfg.z * cfg.x, cfg.x * cfg.y * cfg.z);
+
+                items.push({
+                    num: 3,
+                    tag: 'ระบบสมการเศษส่วนวนรอบ (Reciprocal Cyclic)',
+                    prompt: `กำหนดให้ $x, y, z$ เป็นจำนวนจริงที่ไม่เป็นศูนย์ ซึ่งสอดคล้องกับระบบสมการ<br>
+                             <div class="mt-2 pl-4 text-slate-900 font-medium">
+                                $\\frac{xy}{x+y} = ${aLatex}, \\qquad \\frac{yz}{y+z} = ${bLatex}, \\qquad \\frac{zx}{z+x} = ${cLatex}$
+                             </div>
+                             จงหาค่าของ $x, y$ และ $z$`,
+                    lines: 6,
+                    solution: `<strong>วิธีทำ:</strong> กลับเศษเป็นส่วนทั้งสามสมการ จะได้ระบบสมการเชิงเส้นในรูปของ $\\frac{1}{x}, \\frac{1}{y}, \\frac{1}{z}$:<br>
+                               $\\frac{1}{x} + \\frac{1}{y} = ${MathUtil.frac(cfg.x + cfg.y, cfg.x * cfg.y)}$, &nbsp; $\\frac{1}{y} + \\frac{1}{z} = ${MathUtil.frac(cfg.y + cfg.z, cfg.y * cfg.z)}$, &nbsp; $\\frac{1}{z} + \\frac{1}{x} = ${MathUtil.frac(cfg.z + cfg.x, cfg.z * cfg.x)}$<br>
+                               นำทั้งสามสมการบวกกันแล้วหารด้วย $2$ จะได้ $\\frac{1}{x} + \\frac{1}{y} + \\frac{1}{z} = ${invSum}$<br>
+                               นำสมการย่อยไปลบออกทีละสมการจะได้ $\\frac{1}{x} = \\frac{1}{${cfg.x}}, \\frac{1}{y} = \\frac{1}{${cfg.y}}, \\frac{1}{z} = \\frac{1}{${cfg.z}}$<br>
+                               <strong>คำตอบ:</strong> $x = ${cfg.x}, \\; y = ${cfg.y}, \\; z = ${cfg.z}$`
+                });
+            }
+
+            // ข้อ 4: การคำนวณดีเทอร์มิแนนต์ 3x3 และการใช้ Cramer's Rule แก้ระบบสมการ 3 ตัวแปร
+            {
+                const x = MathUtil.randNonZero(-2, 3);
+                const y = MathUtil.randNonZero(-2, 3);
+                const z = MathUtil.randNonZero(-2, 3);
+
+                // สร้างเมทริกซ์สัมประสิทธิ์ A ที่ det(A) != 0 และค่าไม่ใหญ่เกินไป
+                const A = [
+                    [1, 1, 1],
+                    [2, -1, 1],
+                    [1, 2, -1]
+                ]; // det(A) = 1(1-2) - 1(-2-1) + 1(4+1) = -1 + 3 + 5 = 7
+                const detA = MathUtil.det3(A);
+
+                const d1 = A[0][0] * x + A[0][1] * y + A[0][2] * z;
+                const d2 = A[1][0] * x + A[1][1] * y + A[1][2] * z;
+                const d3 = A[2][0] * x + A[2][1] * y + A[2][2] * z;
+
+                const Ax = [
+                    [d1, 1, 1],
+                    [d2, -1, 1],
+                    [d3, 2, -1]
+                ];
+                const detAx = MathUtil.det3(Ax);
+
+                items.push({
+                    num: 4,
+                    tag: "กฎของคราเมอร์ (Cramer's Rule 3 ตัวแปร)",
+                    prompt: `จงใช้ <strong>กฎของคราเมอร์ (Cramer's Rule)</strong> แสดงวิธีหาค่าของ $\\det(A)$, $\\det(A_x)$ และหาคำตอบ $(x, y, z)$ ของระบบสมการต่อไปนี้<br>
+                             <div class="mt-2 pl-4 text-slate-900 font-medium">
+                                $\\begin{cases} ${MathUtil.eq3(1, 1, 1, d1)} \\\\ ${MathUtil.eq3(2, -1, 1, d2)} \\\\ ${MathUtil.eq3(1, 2, -1, d3)} \\end{cases}$
+                             </div>`,
+                    lines: 6,
+                    solution: `<strong>วิธีทำ:</strong> สร้างเมทริกซ์สัมประสิทธิ์ $A$ จะได้ $\\det(A) = ${MathUtil.vmatrix3(A)} = ${detA} \\neq 0$<br>
+                               แทนหลักที่ 1 ด้วยเวกเตอร์ค่าคงตัว: $\\det(A_x) = ${MathUtil.vmatrix3(Ax)} = ${detAx} \\implies x = \\frac{\\det(A_x)}{\\det(A)} = \\frac{${detAx}}{${detA}} = ${x}$<br>
+                               ในทำนองเดียวกัน $\\det(A_y) = ${detA * y} \\implies y = ${y}$ และ $\\det(A_z) = ${detA * z} \\implies z = ${z}$<br>
+                               <strong>คำตอบของระบบสมการคือ:</strong> $(x, y, z) = (${x}, ${y}, ${z})$`
+                });
+            }
+
+            // ข้อ 5: การวิเคราะห์เงื่อนไขระบบสมการไม่มีคำตอบ / อนันต์คำตอบ ด้วยดีเทอร์มิแนนต์
+            {
+                const a = MathUtil.pick([2, 3, 4]);
+                const b = MathUtil.pick([3, -3, 5, -5]);
+                const mult = MathUtil.pick([2, 3]);
+                const kVal = b * mult;
+                const c1 = MathUtil.randNonZero(-4, 5);
+                const c2 = c1 * mult + MathUtil.pick([3, -4, 5]);
+
+                items.push({
+                    num: 5,
+                    tag: 'การใช้ดีเทอร์มิแนนต์วิเคราะห์เงื่อนไขไม่มีคำตอบ',
+                    prompt: `กำหนดระบบสมการเชิงเส้นสองตัวแปร $\\begin{cases} ${MathUtil.eq2(a, b, c1)} \\\\ ${a * mult}x + ky = ${c2} \\end{cases}$<br>
+                             จงใช้สมบัติของ <strong>ดีเทอร์มิแนนต์ ($\\det(A) = 0$)</strong> เพื่อหาค่าของ $k$ และตรวจสอบค่า $\\det(A_x), \\det(A_y)$ เพื่อยืนยันว่าระบบสมการนี้ <strong>ไม่มีคำตอบ</strong>`,
+                    lines: 5,
+                    solution: `<strong>วิธีทำ:</strong> เมทริกซ์สัมประสิทธิ์คือ $A = \\begin{bmatrix} ${a} & ${b} \\\\ ${a * mult} & k \\end{bmatrix}$<br>
+                               1) เงื่อนไขไม่มีคำตอบจำเป็นต้องมี $\\det(A) = 0 \\implies ${a}k - (${a * mult})(${b}) = 0 \\implies ${a}k = ${a * kVal} \\implies k = ${kVal}$<br>
+                               2) ตรวจสอบตัวเศษของ Cramer's Rule เมื่อ $k = ${kVal}$:<br>
+                               &nbsp;&nbsp;&nbsp;$\\det(A_x) = \\begin{vmatrix} ${c1} & ${b} \\\\ ${c2} & ${kVal} \\end{vmatrix} = ${c1 * kVal - b * c2} \\neq 0$ และ $\\det(A_y) = \\begin{vmatrix} ${a} & ${c1} \\\\ ${a * mult} & ${c2} \\end{vmatrix} = ${a * c2 - c1 * a * mult} \\neq 0$<br>
+                               เนื่องจาก $\\det(A) = 0$ แต่ $\\det(A_x) \\neq 0$ ระบบสมการจึง <strong>ไม่มีคำตอบ</strong> เมื่อ $k = ${kVal}$`
+                });
+            }
+
+            return items;
+        }
+
+        /**
+         * ============================================================================
+         * ตอนที่ 2: คลังแม่แบบข้อสอบปรนัย 4 ตัวเลือก (ง่าย 8, กลาง 9, ยาก 8 = 25 ข้อ)
+         * มีระบบตรวจ Unique Key ป้องกันโจทย์ซ้ำและตัวเลือกซ้ำ 100%
+         * ============================================================================
+         */
+        function buildMCQBank() {
+            const bank = { easy: [], medium: [], hard: [] };
+
+            // ------------------------------------------------------------------------
+            // ระดับง่าย (EASY - 8 ข้อ)
+            // ------------------------------------------------------------------------
+            bank.easy.push(
+                // E1: คำนวณ det 2x2 พื้นฐาน
+                () => {
+                    const a = MathUtil.randNonZero(-4, 5);
+                    const b = MathUtil.randNonZero(-4, 5);
+                    const c = MathUtil.randNonZero(-4, 5);
+                    const d = MathUtil.randNonZero(-4, 5);
+                    const val = a * d - b * c;
+                    return {
+                        id: `E1_${a}_${b}_${c}_${d}`,
+                        level: 'easy',
+                        prompt: `ค่าของดีเทอร์มิแนนต์ $${MathUtil.vmatrix2([[a, b], [c, d]])}$ เท่ากับเท่าใด`,
+                        correct: `$${val}$`,
+                        distractors: [`$${a * d + b * c}$`, `$${b * c - a * d}$`, `$${a * c - b * d}$`],
+                        explanation: `ใช้สูตร $\\det = ad - bc = (${a})(${d}) - (${b})(${c}) = ${a * d} - (${b * c}) = ${val}$`
+                    };
+                },
+                // E2: คำนวณ det 3x3 พื้นฐาน (มีเลข 0 ช่วยคำนวณ)
+                () => {
+                    const a = MathUtil.randNonZero(-3, 4);
+                    const b = MathUtil.randNonZero(-3, 4);
+                    const c = MathUtil.randNonZero(-3, 4);
+                    const d = MathUtil.randNonZero(-3, 4);
+                    const e = MathUtil.randNonZero(-3, 4);
+                    const m = [
+                        [a, 0, b],
+                        [0, c, 0],
+                        [d, 0, e]
+                    ];
+                    const val = c * (a * e - b * d);
+                    return {
+                        id: `E2_${a}_${b}_${c}_${d}_${e}`,
+                        level: 'easy',
+                        prompt: `ค่าของดีเทอร์มิแนนต์ $${MathUtil.vmatrix3(m)}$ ตรงกับข้อใด`,
+                        correct: `$${val}$`,
+                        distractors: [`$${-val}$`, `$${c * (a * e + b * d)}$`, `$${a * c * e}$`],
+                        explanation: `กระจายตามแถวที่ 2 จะได้ $${c} \\times (${a}\\cdot${e} - ${b}\\cdot${d}) = ${val}$`
+                    };
+                },
+                // E3: ระบบสมการวนรอบเชิงบวก หา x + y + z
+                () => {
+                    const x = MathUtil.randInt(1, 6);
+                    const y = MathUtil.randInt(2, 7);
+                    const z = MathUtil.randInt(1, 5);
+                    const s1 = x + y, s2 = y + z, s3 = z + x;
+                    return {
+                        id: `E3_${x}_${y}_${z}`,
+                        level: 'easy',
+                        prompt: `กำหนด $\\begin{cases} x + y = ${s1} \\\\ y + z = ${s2} \\\\ z + x = ${s3} \\end{cases}$ ค่าของ $x + y + z$ เท่ากับเท่าใด`,
+                        correct: `$${x + y + z}$`,
+                        distractors: [`$${2 * (x + y + z)}$`, `$${x + y + z + 2}$`, `$${Math.abs(x - z) + y}$`],
+                        explanation: `นำทั้งสามสมการบวกกันจะได้ $2(x + y + z) = ${s1 + s2 + s3} \\implies x + y + z = ${x + y + z}$`
+                    };
+                },
+                // E4: ระบบสมการวนรอบเชิงบวก หาค่าตัวแปรเฉพาะตัว (เช่น x)
+                () => {
+                    const x = MathUtil.randInt(2, 7);
+                    const y = MathUtil.randInt(1, 6);
+                    const z = MathUtil.randInt(2, 6);
+                    const s1 = x + y, s2 = y + z, s3 = z + x;
+                    return {
+                        id: `E4_${x}_${y}_${z}`,
+                        level: 'easy',
+                        prompt: `จากระบบสมการ $\\begin{cases} x + y = ${s1} \\\\ y + z = ${s2} \\\\ z + x = ${s3} \\end{cases}$ ค่าของ $x$ ตรงกับข้อใด`,
+                        correct: `$${x}$`,
+                        distractors: [`$${y}$`, `$${z}$`, `$${x + y + z}$`],
+                        explanation: `หา $x + y + z = ${x + y + z}$ แล้วลบด้วย $y + z = ${s2}$ จะได้ $x = ${x}$`
+                    };
+                },
+                // E5: ระบบสมการวนรอบผลคูณ หา xyz (x, y, z > 0)
+                () => {
+                    const x = MathUtil.pick([2, 3, 4]);
+                    const y = MathUtil.pick([2, 3, 5]);
+                    const z = MathUtil.pick([3, 4, 5]);
+                    const p1 = x * y, p2 = y * z, p3 = z * x;
+                    return {
+                        id: `E5_${x}_${y}_${z}`,
+                        level: 'easy',
+                        prompt: `ถ้า $x, y, z > 0$ และ $\\begin{cases} xy = ${p1} \\\\ yz = ${p2} \\\\ zx = ${p3} \\end{cases}$ แล้วค่าของ $xyz$ เท่ากับเท่าใด`,
+                        correct: `$${x * y * z}$`,
+                        distractors: [`$${x * y * z * 2}$`, `$${x + y + z}$`, `$${p1 + p2 + p3}$`],
+                        explanation: `นำสมการทั้งสามคูณกันได้ $(xyz)^2 = ${p1 * p2 * p3} \\implies xyz = ${x * y * z}$`
+                    };
+                },
+                // E6: เงื่อนไข Cramer's Rule 2 ตัวแปร (det(A) = 0)
+                () => {
+                    const a = MathUtil.pick([2, 3, 4]);
+                    const b = MathUtil.pick([3, -3, 5]);
+                    const m = MathUtil.pick([2, 3]);
+                    return {
+                        id: `E6_${a}_${b}_${m}`,
+                        level: 'easy',
+                        prompt: `เมทริกซ์สัมประสิทธิ์ $A$ ของระบบสมการ $\\begin{cases} ${MathUtil.eq2(a, b, 5)} \\\\ ${MathUtil.eq2(a * m, b * m, 11)} \\end{cases}$ มีค่า $\\det(A)$ เท่ากับข้อใด`,
+                        correct: `$0$`,
+                        distractors: [`$${a * b * m}$`, `$${2 * a * b * m}$`, `$-${a * m}$`],
+                        explanation: `$\\det(A) = (${a})(${b * m}) - (${b})(${a * m}) = 0$`
+                    };
+                },
+                // E7: ใช้สูตร x = det(Ax)/det(A) โดยกำหนดค่า det มาให้โดยตรง
+                () => {
+                    const detA = MathUtil.pick([-3, -2, 2, 3, 4]);
+                    const x = MathUtil.randNonZero(-4, 5);
+                    const y = MathUtil.randNonZero(-4, 5);
+                    const detAx = detA * x;
+                    const detAy = detA * y;
+                    return {
+                        id: `E7_${detA}_${x}_${y}`,
+                        level: 'easy',
+                        prompt: `ในการแก้ระบบสมการด้วยกฎของคราเมอร์ ถ้า $\\det(A) = ${detA}$, $\\det(A_x) = ${detAx}$ และ $\\det(A_y) = ${detAy}$ แล้ว $(x, y)$ คือข้อใด`,
+                        correct: `$(${x}, ${y})$`,
+                        distractors: [`$(${y}, ${x})$`, `$(${-x}, ${-y})$`, `$(${detAx}, ${detAy})$`],
+                        explanation: `$x = \\frac{\\det(A_x)}{\\det(A)} = \\frac{${detAx}}{${detA}} = ${x}$ และ $y = \\frac{\\det(A_y)}{\\det(A)} = \\frac{${detAy}}{${detA}} = ${y}$`
+                    };
+                },
+                // E8: ทฤษฎี Cramer's Rule กรณีไม่มีคำตอบ
+                () => {
+                    return {
+                        id: `E8_cramer_no_sol_theory`,
+                        level: 'easy',
+                        prompt: `ในการแก้ระบบสมการเชิงเส้นสองตัวแปรด้วยกฎของคราเมอร์ ข้อใดเป็นเงื่อนไขที่ทำให้ระบบสมการ <strong>ไม่มีคำตอบ</strong>`,
+                        correct: `$\\det(A) = 0$ และมี $\\det(A_x) \\neq 0$ หรือ $\\det(A_y) \\neq 0$`,
+                        distractors: [
+                            `$\\det(A) \\neq 0$ และ $\\det(A_x) = \\det(A_y) = 0$`,
+                            `$\\det(A) = 0$ และ $\\det(A_x) = \\det(A_y) = 0$`,
+                            `$\\det(A) > 0$ และ $\\det(A_x) \\neq \\det(A_y)$`
+                        ],
+                        explanation: `เมื่อตัวส่วน $\\det(A) = 0$ แต่ตัวเศษไม่เป็นศูนย์ จะเกิดรูปแบบ $\\frac{c}{0}$ ซึ่งหาค่าไม่ได้ ทำให้ระบบสมการไม่มีคำตอบ`
+                    };
+                },
+                // E9: หาค่า x จากดีเทอร์มิแนนต์ 2x2 = c
+                () => {
+                    const x = MathUtil.randNonZero(-3, 5);
+                    const a = MathUtil.pick([2, 3]);
+                    const b = MathUtil.randNonZero(-3, 4);
+                    const c = MathUtil.randNonZero(-3, 4);
+                    const rhs = a * x - b * c;
+                    return {
+                        id: `E9_${x}_${a}_${b}_${c}`,
+                        level: 'easy',
+                        prompt: `ถ้า $\\begin{vmatrix} x & ${b} \\\\ ${c} & ${a} \\end{vmatrix} = ${rhs}$ แล้วค่าของ $x$ เท่ากับเท่าใด`,
+                        correct: `$${x}$`,
+                        distractors: [`$${-x}$`, `$${x + 2}$`, `$${rhs + b * c}$`],
+                        explanation: `$${a}x - (${b})(${c}) = ${rhs} \\implies ${a}x = ${rhs + b * c} \\implies x = ${x}$`
+                    };
+                }
+            );
+
+            // ------------------------------------------------------------------------
+            // ระดับกลาง (MEDIUM - 9 ข้อ)
+            // ------------------------------------------------------------------------
+            bank.medium.push(
+                // M1: ระบบสมการวนรอบ xy + x + y = k หา (x+1)(y+1)(z+1)
+                () => {
+                    const [x, y, z] = MathUtil.pick([[1, 2, 3], [1, 3, 4], [2, 3, 4], [1, 2, 5]]);
+                    const k1 = x * y + x + y;
+                    const k2 = y * z + y + z;
+                    const k3 = z * x + z + x;
+                    const ans = (x + 1) * (y + 1) * (z + 1);
+                    return {
+                        id: `M1_${x}_${y}_${z}`,
+                        level: 'medium',
+                        prompt: `กำหนด $x, y, z > 0$ ที่สอดคล้องกับ $\\begin{cases} xy + x + y = ${k1} \\\\ yz + y + z = ${k2} \\\\ zx + z + x = ${k3} \\end{cases}$ ค่าของ $(x+1)(y+1)(z+1)$ เท่ากับข้อใด`,
+                        correct: `$${ans}$`,
+                        distractors: [`$${ans * ans}$`, `$${x * y * z}$`, `$${k1 + k2 + k3}$`],
+                        explanation: `บวก 1 ทั้งสองข้างของแต่ละสมการได้ $(x+1)(y+1)=${k1 + 1}$, $(y+1)(z+1)=${k2 + 1}$, $(z+1)(x+1)=${k3 + 1}$ คูณกันแล้วถอดรากได้ $${ans}$`
+                    };
+                },
+                // M2: ระบบสมการวนรอบ xy + x + y = k หาค่า x + y + z
+                () => {
+                    const [x, y, z] = MathUtil.pick([[1, 2, 4], [2, 3, 5], [1, 4, 5], [2, 4, 5]]);
+                    const k1 = x * y + x + y;
+                    const k2 = y * z + y + z;
+                    const k3 = z * x + z + x;
+                    return {
+                        id: `M2_${x}_${y}_${z}`,
+                        level: 'medium',
+                        prompt: `ถ้า $x, y, z$ เป็นจำนวนจริงบวกซึ่ง $\\begin{cases} xy + x + y = ${k1} \\\\ yz + y + z = ${k2} \\\\ zx + z + x = ${k3} \\end{cases}$ แล้ว $x + y + z$ มีค่าเท่าใด`,
+                        correct: `$${x + y + z}$`,
+                        distractors: [`$${x + y + z + 3}$`, `$${x * y * z}$`, `$${x + y + z - 1}$`],
+                        explanation: `จัดรูป $(x+1)(y+1)(z+1) = ${(x + 1) * (y + 1) * (z + 1)}$ จะได้ $x = ${x}, y = ${y}, z = ${z}$ ผลบวกคือ $${x + y + z}$`
+                    };
+                },
+                // M3: ระบบสมการเศษส่วนวนรอบ 1/x + 1/y = a
+                () => {
+                    const [x, y, z] = MathUtil.pick([[2, 3, 6], [2, 4, 4], [3, 6, 6], [4, 4, 2]]);
+                    const s1 = MathUtil.frac(x + y, x * y);
+                    const s2 = MathUtil.frac(y + z, y * z);
+                    const s3 = MathUtil.frac(z + x, z * x);
+                    return {
+                        id: `M3_${x}_${y}_${z}`,
+                        level: 'medium',
+                        prompt: `กำหนด $\\begin{cases} \\frac{1}{x} + \\frac{1}{y} = ${s1} \\\\ \\frac{1}{y} + \\frac{1}{z} = ${s2} \\\\ \\frac{1}{z} + \\frac{1}{x} = ${s3} \\end{cases}$ ค่าของ $x + y + z$ ตรงกับข้อใด`,
+                        correct: `$${x + y + z}$`,
+                        distractors: [`$${x * y * z}$`, `$${x + y + z - 2}$`, `$${MathUtil.frac(1, x + y + z)}$`],
+                        explanation: `บวกทั้งสามสมการแล้วหารด้วย 2 เพื่อหา $\\frac{1}{x} + \\frac{1}{y} + \\frac{1}{z}$ จะได้ $x = ${x}, y = ${y}, z = ${z}$`
+                    };
+                },
+                // M4: ประยุกต์ Cramer's Rule หาค่าตัวแปร y ในระบบสมการ 2 ตัวแปร
+                () => {
+                    const x = MathUtil.randNonZero(-3, 4);
+                    const y = MathUtil.randNonZero(-3, 4);
+                    const a1 = 3, b1 = 2;
+                    const a2 = 4, b2 = -3;
+                    const c1 = a1 * x + b1 * y;
+                    const c2 = a2 * x + b2 * y;
+                    return {
+                        id: `M4_${x}_${y}`,
+                        level: 'medium',
+                        prompt: `หากใช้กฎของคราเมอร์แก้ระบบสมการ $\\begin{cases} ${MathUtil.eq2(a1, b1, c1)} \\\\ ${MathUtil.eq2(a2, b2, c2)} \\end{cases}$ ค่าของ $\\det(A_y)$ เท่ากับเท่าใด`,
+                        correct: `$${-17 * y}$`,
+                        distractors: [`$${-17 * x}$`, `$-17$`, `$${17 * y}$`],
+                        explanation: `$\\det(A_y) = \\begin{vmatrix} ${a1} & ${c1} \\\\ ${a2} & ${c2} \\end{vmatrix} = (${a1})(${c2}) - (${c1})(${a2}) = ${-17 * y}$`
+                    };
+                },
+                // M5: หาค่า k ที่ทำให้ det(A) = 0 สำหรับเมทริกซ์ 3x3
+                () => {
+                    const k = MathUtil.pick([2, 3, 4, -2, -3]);
+                    // แถวที่ 3 เป็น 2 เท่าของแถวที่ 1 เมื่อตัวสุดท้ายเป็น 2k
+                    const m = [
+                        [1, 2, k],
+                        [3, -1, 4],
+                        [2, 4, 6]
+                    ]; // det = 0 เมื่อ 2k = 6 => k = 3
+                    const realK = 3;
+                    const mult = MathUtil.pick([2, 3]);
+                    const mGen = [
+                        [1, -2, k],
+                        [2, 1, 5],
+                        [mult, -2 * mult, k * mult]
+                    ];
+                    return {
+                        id: `M5_${k}_${mult}`,
+                        level: 'medium',
+                        prompt: `ค่าของจำนวนจริง $x$ ที่ทำให้ดีเทอร์มิแนนต์ $\\begin{vmatrix} 1 & -2 & x \\\\ 2 & 1 & 5 \\\\ ${mult} & ${-2 * mult} & ${k * mult} \\end{vmatrix} = 0$ คือข้อใด`,
+                        correct: `$${k}$`,
+                        distractors: [`$${-k}$`, `$${k * mult}$`, `$${k + 1}$`],
+                        explanation: `แถวที่ 3 จะเป็น $${mult}$ เท่าของแถวที่ 1 พอดีเมื่อ $${mult}x = ${k * mult} \\implies x = ${k}$ ทำให้ดีเทอร์มิแนนต์เป็น $0$`
+                    };
+                },
+                // M6: ระบบสมการวนรอบ ax + y + z = c1, x + ay + z = c2, x + y + az = c3 (Circulant)
+                () => {
+                    const x = MathUtil.randInt(1, 4);
+                    const y = MathUtil.randInt(2, 5);
+                    const z = MathUtil.randInt(1, 4);
+                    const a = MathUtil.pick([2, 3]);
+                    const c1 = a * x + y + z;
+                    const c2 = x + a * y + z;
+                    const c3 = x + y + a * z;
+                    return {
+                        id: `M6_${x}_${y}_${z}_${a}`,
+                        level: 'medium',
+                        prompt: `กำหนด $\\begin{cases} ${a}x + y + z = ${c1} \\\\ x + ${a}y + z = ${c2} \\\\ x + y + ${a}z = ${c3} \\end{cases}$ ค่าของ $x + y + z$ เท่ากับเท่าใด`,
+                        correct: `$${x + y + z}$`,
+                        distractors: [`$${(a + 2) * (x + y + z)}$`, `$${x + y + z + a}$`, `$${c1 + c2 + c3}$`],
+                        explanation: `บวกสมการทั้งสามเข้าด้วยกันได้ $(${a + 2})(x + y + z) = ${c1 + c2 + c3} \\implies x + y + z = ${x + y + z}$`
+                    };
+                },
+                // M7: หาค่า z ในระบบสมการ 3 ตัวแปรด้วย Cramer's Rule
+                () => {
+                    const x = MathUtil.randNonZero(-2, 3);
+                    const y = MathUtil.randNonZero(-2, 3);
+                    const z = MathUtil.randNonZero(-2, 3);
+                    const d1 = x + y + z;
+                    const d2 = x - y + z;
+                    const d3 = 2 * x + y - z;
+                    return {
+                        id: `M7_${x}_${y}_${z}`,
+                        level: 'medium',
+                        prompt: `กำหนดระบบสมการ $\\begin{cases} ${MathUtil.eq3(1, 1, 1, d1)} \\\\ ${MathUtil.eq3(1, -1, 1, d2)} \\\\ ${MathUtil.eq3(2, 1, -1, d3)} \\end{cases}$ ค่าของ $y$ ตรงกับข้อใด`,
+                        correct: `$${y}$`,
+                        distractors: [`$${x}$`, `$${z}$`, `$${-y}$`],
+                        explanation: `นำสมการ (1) ลบสมการ (2) หรือใช้ Cramer's Rule จะได้ $2y = ${d1 - d2} \\implies y = ${y}$`
+                    };
+                },
+                // M8: วิเคราะห์ระบบสมการ 2 ตัวแปรที่มีพารามิเตอร์ k
+                () => {
+                    const a = MathUtil.pick([2, 3, 4]);
+                    const b = MathUtil.pick([3, 5, -3]);
+                    const m = MathUtil.pick([2, 3]);
+                    const k = b * m;
+                    return {
+                        id: `M8_${a}_${b}_${m}`,
+                        level: 'medium',
+                        prompt: `ค่าของ $k$ ในข้อใดทำให้ระบบสมการ $\\begin{cases} ${MathUtil.eq2(a, b, 4)} \\\\ ${a * m}x + ky = 9 \\end{cases}$ <strong>ไม่มีคำตอบ</strong>`,
+                        correct: `$${k}$`,
+                        distractors: [`$${-k}$`, `$${a * m}$`, `$${b}$`],
+                        explanation: `$\\det(A) = ${a}k - (${a * m})(${b}) = 0 \\implies k = ${k}$ และเมื่อแทน $k = ${k}$ พบว่า $\\det(A_x) \\neq 0$ จึงไม่มีคำตอบ`
+                    };
+                },
+                // M9: ระบบสมการวนรอบ xy = a, yz = b, zx = c หา x^2 + y^2 + z^2
+                () => {
+                    const x = MathUtil.pick([2, 3]);
+                    const y = MathUtil.pick([3, 4]);
+                    const z = MathUtil.pick([4, 5]);
+                    const a = x * y, b = y * z, c = z * x;
+                    return {
+                        id: `M9_${x}_${y}_${z}`,
+                        level: 'medium',
+                        prompt: `กำหนด $x, y, z > 0$ ที่สอดคล้องกับ $xy = ${a}$, $yz = ${b}$ และ $zx = ${c}$ ค่าของ $x^2 + y^2 + z^2$ เท่ากับเท่าใด`,
+                        correct: `$${x * x + y * y + z * z}$`,
+                        distractors: [`$${a + b + c}$`, `$${x + y + z}$`, `$${(x + y + z) * (x + y + z)}$`],
+                        explanation: `สังเกตว่า $x^2 = \\frac{(xy)(zx)}{yz} = \\frac{${a * c}}{${b}} = ${x * x}$, $y^2 = ${y * y}$, $z^2 = ${z * z}$ ผลบวกคือ $${x * x + y * y + z * z}$`
+                    };
+                },
+                // M10: ดีเทอร์มิแนนต์ของเมทริกซ์สามเหลี่ยมบน/ล่าง
+                () => {
+                    const d1 = MathUtil.randNonZero(-3, 4);
+                    const d2 = MathUtil.randNonZero(-3, 4);
+                    const d3 = MathUtil.randNonZero(-3, 4);
+                    const m = [
+                        [d1, 5, -7],
+                        [0, d2, 9],
+                        [0, 0, d3]
+                    ];
+                    return {
+                        id: `M10_${d1}_${d2}_${d3}`,
+                        level: 'medium',
+                        prompt: `ค่าของดีเทอร์มิแนนต์ $${MathUtil.vmatrix3(m)}$ เท่ากับเท่าใด`,
+                        correct: `$${d1 * d2 * d3}$`,
+                        distractors: [`$0$`, `$${d1 + d2 + d3}$`, `$${-d1 * d2 * d3}$`],
+                        explanation: `เมทริกซ์สามเหลี่ยมบนมีค่าดีเทอร์มิแนนต์เท่ากับผลคูณของสมาชิกในแนวทแยงมุมหลัก: $(${d1})(${d2})(${d3}) = ${d1 * d2 * d3}$`
+                    };
+                }
+            );
+
+            // ------------------------------------------------------------------------
+            // ระดับยาก (HARD - 8 ข้อ แนวชิงทุน/แข่งขัน)
+            // ------------------------------------------------------------------------
+            bank.hard.push(
+                // H1: วิเคราะห์เงื่อนไขระบบสมการไม่มีคำตอบ (แยกแยะระหว่างไม่มีคำตอบกับอนันต์คำตอบ)
+                () => {
+                    // (k-1)x + 2y = 4 และ 3x + (k-2)y = 6
+                    // det(A) = (k-1)(k-2) - 6 = k^2 - 3k - 4 = (k-4)(k+1) = 0 => k = 4 หรือ k = -1
+                    // เมื่อ k = 4: 3x + 2y = 4 และ 3x + 2y = 6 => ไม่มีคำตอบ!
+                    // เมื่อ k = -1: -2x + 2y = 4 และ 3x - 3y = 6 => -x+y=2 และ x-y=2 => ไม่มีคำตอบเช่นกัน!
+                    // ลองอีกรูปแบบ: kx + 2y = 4 และ 2x + ky = k + 2
+                    // det(A) = k^2 - 4 = 0 => k = 2, -2
+                    // ถ้า k = 2: 2x + 2y = 4 และ 2x + 2y = 4 (อนันต์คำตอบ)
+                    // ถ้า k = -2: -2x + 2y = 4 และ 2x - 2y = 0 => -x+y=2 กับ x-y=0 (ไม่มีคำตอบ!)
+                    return {
+                        id: `H1_k2_minus_4`,
+                        level: 'hard',
+                        prompt: `กำหนดระบบสมการ $\\begin{cases} kx + 2y = 4 \\\\ 2x + ky = k + 2 \\end{cases}$ ค่าของจำนวนจริง $k$ ที่ทำให้ระบบสมการนี้ <strong>ไม่มีคำตอบ</strong> คือข้อใด`,
+                        correct: `$k = -2$ เท่านั้น`,
+                        distractors: [`$k = 2$ เท่านั้น`, `$k = 2$ หรือ $k = -2$`, `$k = 0$ หรือ $k = -2$`],
+                        explanation: `$\\det(A) = k^2 - 4 = 0 \\implies k = 2, -2$ เมื่อแทน $k = 2$ สมการทั้งสองทับกัน (มีอนันต์คำตอบ) แต่เมื่อแทน $k = -2$ จะได้ $-2x + 2y = 4$ และ $2x - 2y = 0$ ซึ่งขนานกัน (ไม่มีคำตอบ)`
+                    };
+                },
+                // H2: อีกรูปแบบของพารามิเตอร์ k ที่แยกแยะไม่มีคำตอบ vs อนันต์คำตอบ
+                () => {
+                    // (k+1)x + 3y = 6 และ 3x + (k+1)y = k + 7
+                    // det(A) = (k+1)^2 - 9 = 0 => k+1 = 3 (k=2) หรือ k+1 = -3 (k=-4)
+                    // ถ้า k = 2: 3x + 3y = 6 และ 3x + 3y = 9 (ไม่มีคำตอบ!)
+                    // ถ้า k = -4: -3x + 3y = 6 และ 3x - 3y = 3 => -x+y=2 และ x-y=1 (ไม่มีคำตอบ!)
+                    // ลอง: kx + 3y = 6 และ 3x + ky = k + 3
+                    // k = 3: 3x + 3y = 6 และ 3x + 3y = 6 (อนันต์คำตอบ)
+                    // k = -3: -3x + 3y = 6 และ 3x - 3y = 0 (ไม่มีคำตอบ!)
+                    const p = MathUtil.pick([3, 4, 5]);
+                    return {
+                        id: `H2_param_${p}`,
+                        level: 'hard',
+                        prompt: `ระบบสมการ $\\begin{cases} kx + ${p}y = ${2 * p} \\\\ ${p}x + ky = k + ${p} \\end{cases}$ จะ <strong>ไม่มีคำตอบ</strong> เมื่อ $k$ มีค่าตรงกับข้อใด`,
+                        correct: `$k = -${p}$`,
+                        distractors: [`$k = ${p}$`, `$k = \\pm ${p}$`, `$k = -${2 * p}$`],
+                        explanation: `$\\det(A) = k^2 - ${p * p} = 0 \\implies k = \\pm ${p}$ แต่ $k = ${p}$ ทำให้สมการซ้ำกัน (อนันต์คำตอบ) จึงมีเพียง $k = -${p}$ ที่ทำให้ไม่มีคำตอบ`
+                    };
+                },
+                // H3: ระบบสมการวนรอบกำลังสอง x(x+y+z) = a, y(x+y+z) = b, z(x+y+z) = c
+                () => {
+                    const x = MathUtil.pick([2, 3, 4]);
+                    const y = MathUtil.pick([3, 4, 5]);
+                    const z = MathUtil.pick([4, 5, 6]);
+                    const s = x + y + z;
+                    const a = x * s, b = y * s, c = z * s;
+                    return {
+                        id: `H3_${x}_${y}_${z}`,
+                        level: 'hard',
+                        prompt: `กำหนด $x, y, z > 0$ ที่สอดคล้องกับ $\\begin{cases} x(x + y + z) = ${a} \\\\ y(x + y + z) = ${b} \\\\ z(x + y + z) = ${c} \\end{cases}$ ค่าของ $xyz$ เท่ากับเท่าใด`,
+                        correct: `$${x * y * z}$`,
+                        distractors: [`$${s}$`, `$${x * y * z * s}$`, `$${a + b + c}$`],
+                        explanation: `นำสมการทั้งสามบวกกันได้ $(x+y+z)^2 = ${a + b + c} \\implies x+y+z = ${s}$ แล้วหารแต่ละสมการด้วย $${s}$ ได้ $x=${x}, y=${y}, z=${z}$`
+                    };
+                },
+                // H4: ระบบสมการวนรอบ xy + x + y = k กรณีจำนวนจริงลบด้วย (หาผลบวกค่าที่เป็นไปได้ทั้งหมดของ x+y+z)
+                () => {
+                    const [x, y, z] = MathUtil.pick([[1, 2, 3], [1, 3, 5], [2, 3, 4]]);
+                    const k1 = x * y + x + y;
+                    const k2 = y * z + y + z;
+                    const k3 = z * x + z + x;
+                    // กรณีบวก: (x+1, y+1, z+1) = (p, q, r) => x+y+z = p+q+r - 3
+                    // กรณีลบ: (x+1, y+1, z+1) = (-p, -q, -r) => x+y+z = -(p+q+r) - 3
+                    const sumPos = x + y + z;
+                    const sumNeg = -(x + 1) - (y + 1) - (z + 1) - 3;
+                    return {
+                        id: `H4_${x}_${y}_${z}`,
+                        level: 'hard',
+                        prompt: `กำหนด $x, y, z$ เป็นจำนวนจริงใดๆ ที่สอดคล้องกับ $\\begin{cases} xy + x + y = ${k1} \\\\ yz + y + z = ${k2} \\\\ zx + z + x = ${k3} \\end{cases}$ ผลบวกของค่า $x + y + z$ ที่เป็นไปได้ทั้งหมดเท่ากับเท่าใด`,
+                        correct: `$-6$`,
+                        distractors: [`$0$`, `$${sumPos}$`, `$-3$`],
+                        explanation: `จาก $(x+1)(y+1)(z+1) = \\pm ${(x + 1) * (y + 1) * (z + 1)}$ จะได้ 2 ชุดคำตอบคือ $x+y+z = ${sumPos}$ และ $x+y+z = ${sumNeg}$ ผลบวกจึงเท่ากับ $${sumPos} + (${sumNeg}) = -6$`
+                    };
+                },
+                // H5: ระบบสมการวนรอบผสม x + y + xy = k และหา x^2 + y^2 + z^2
+                () => {
+                    const [x, y, z] = MathUtil.pick([[1, 2, 3], [1, 2, 4], [2, 3, 4]]);
+                    const k1 = x * y + x + y;
+                    const k2 = y * z + y + z;
+                    const k3 = z * x + z + x;
+                    const sq = x * x + y * y + z * z;
+                    return {
+                        id: `H5_${x}_${y}_${z}`,
+                        level: 'hard',
+                        prompt: `ถ้า $x, y, z > 0$ สอดคล้องกับ $xy + x + y = ${k1}$, $yz + y + z = ${k2}$ และ $zx + z + x = ${k3}$ แล้วค่าของ $x^2 + y^2 + z^2$ เท่ากับเท่าใด`,
+                        correct: `$${sq}$`,
+                        distractors: [`$${(x + y + z) * (x + y + z)}$`, `$${sq + 3}$`, `$${x * y * z}$`],
+                        explanation: `แยกตัวประกอบได้ $x = ${x}, y = ${y}, z = ${z}$ ดังนั้น $x^2 + y^2 + z^2 = ${x}^2 + ${y}^2 + ${z}^2 = ${sq}$`
+                    };
+                },
+                // H6: ใช้ดีเทอร์มิแนนต์ 3x3 วิเคราะห์ระบบสมการเอกพันธุ์ (Homogeneous System) ที่มีคำตอบไม่ชัดแจ้ง (Non-trivial)
+                () => {
+                    // | 1  1  1 |
+                    // | 1  k  2 | = 0 => 1(k^2 - 4) - 1(k - 2) + 1(2 - k) = k^2 - 2k = k(k - 2) = 0 => k = 0, 2
+                    // | 1  2  k |
+                    return {
+                        id: `H6_homog_3x3`,
+                        level: 'hard',
+                        prompt: `ระบบสมการ $\\begin{cases} x + y + z = 0 \\\\ x + ky + 2z = 0 \\\\ x + 2y + kz = 0 \\end{cases}$ จะมีคำตอบอื่นนอกจาก $(0, 0, 0)$ เมื่อค่าของ $k$ ตรงกับข้อใด`,
+                        correct: `$k = 0$ หรือ $k = 2$`,
+                        distractors: [`$k = 2$ เท่านั้น`, `$k = -2$ หรือ $k = 2$`, `$k = 1$ หรือ $k = 2$`],
+                        explanation: `ระบบสมการเอกพันธุ์มีคำตอบไม่ชัดแจ้งเมื่อ $\\det(A) = 0$: $\\begin{vmatrix} 1 & 1 & 1 \\\\ 1 & k & 2 \\\\ 1 & 2 & k \\end{vmatrix} = k^2 - 2k = 0 \\implies k = 0, 2$`
+                    };
+                },
+                // H7: ระบบสมการเศษส่วนวนรอบซับซ้อน (x+y)/(xy) = a
+                () => {
+                    const [x, y, z] = MathUtil.pick([[2, 3, 6], [3, 6, 6], [2, 4, 4]]);
+                    const r1 = MathUtil.frac(x + y, x * y);
+                    const r2 = MathUtil.frac(y + z, y * z);
+                    const r3 = MathUtil.frac(z + x, z * x);
+                    return {
+                        id: `H7_${x}_${y}_${z}`,
+                        level: 'hard',
+                        prompt: `กำหนด $x, y, z \\neq 0$ ที่สอดคล้องกับ $\\frac{x+y}{xy} = ${r1}$, $\\frac{y+z}{yz} = ${r2}$ และ $\\frac{z+x}{zx} = ${r3}$ ค่าของ $\\frac{xyz}{xy + yz + zx}$ เท่ากับเท่าใด`,
+                        correct: `$${MathUtil.frac(x * y * z, x * y + y * z + z * x)}$`,
+                        distractors: [
+                            `$${MathUtil.frac(x * y + y * z + z * x, x * y * z)}$`,
+                            `$${x + y + z}$`,
+                            `$${MathUtil.frac(x * y * z, 2)}$`
+                        ],
+                        explanation: `สังเกตว่า $\\frac{xy+yz+zx}{xyz} = \\frac{1}{x} + \\frac{1}{y} + \\frac{1}{z} = \\frac{1}{2}\\left(${r1} + ${r2} + ${r3}\\right)$ แล้วกลับเศษเป็นส่วน`
+                    };
+                },
+                // H8: วิเคราะห์เงื่อนไขระบบสมการ 3 ตัวแปรไม่มีคำตอบเมื่อ det(A) = 0
+                () => {
+                    // x + y + z = 3
+                    // x + 2y + 3z = 6
+                    // 2x + 3y + kz = 10
+                    // แถว 1 + แถว 2 = 2x + 3y + 4z = 9 ดังนั้นเมื่อ k = 4 จะได้ 2x + 3y + 4z = 10 ขัดแย้งกับ 9 => ไม่มีคำตอบ!
+                    const c1 = MathUtil.randInt(2, 5);
+                    const c2 = MathUtil.randInt(4, 8);
+                    const wrongSum = c1 + c2 + MathUtil.pick([1, 2, -2]);
+                    return {
+                        id: `H8_3var_nosol_${c1}_${c2}`,
+                        level: 'hard',
+                        prompt: `กำหนดระบบสมการ $\\begin{cases} x + y + z = ${c1} \\\\ x + 2y + 3z = ${c2} \\\\ 2x + 3y + kz = ${wrongSum} \\end{cases}$ ค่าของ $k$ ที่ทำให้ระบบสมการนี้ <strong>ไม่มีคำตอบ</strong> คือข้อใด`,
+                        correct: `$4$`,
+                        distractors: [`$3$`, `$5$`, `$-4$`],
+                        explanation: `นำสมการ (1) + (2) จะได้ $2x + 3y + 4z = ${c1 + c2}$ เมื่อ $k = 4$ สมการที่ (3) คือ $2x + 3y + 4z = ${wrongSum}$ ซึ่งขัดแย้งกัน จึงไม่มีคำตอบ`
+                    };
+                },
+                // H9: หาค่าของ x^3 + y^3 + z^3 - 3xyz จากระบบสมการวนรอบ
+                () => {
+                    // ใช้เอกลักษณ์ x^3 + y^3 + z^3 - 3xyz = (x+y+z)(x^2+y^2+z^2 - xy - yz - zx)
+                    const x = MathUtil.pick([1, 2]);
+                    const y = MathUtil.pick([2, 3]);
+                    const z = MathUtil.pick([3, 4]);
+                    const s1 = x + y, s2 = y + z, s3 = z + x;
+                    const val = Math.pow(x, 3) + Math.pow(y, 3) + Math.pow(z, 3) - 3 * x * y * z;
+                    return {
+                        id: `H9_${x}_${y}_${z}`,
+                        level: 'hard',
+                        prompt: `ถ้า $x + y = ${s1}$, $y + z = ${s2}$ และ $z + x = ${s3}$ แล้วค่าของ $x^3 + y^3 + z^3 - 3xyz$ เท่ากับเท่าใด`,
+                        correct: `$${val}$`,
+                        distractors: [`$${val + 6}$`, `$${x * y * z}$`, `$${(x + y + z) * 3}$`],
+                        explanation: `แก้ระบบสมการวนรอบได้ $x = ${x}, y = ${y}, z = ${z}$ แทนค่าใน $x^3 + y^3 + z^3 - 3xyz = ${val}$`
+                    };
+                }
+            );
+
+            return bank;
+        }
+
+        /**
+         * ============================================================================
+         * คัดเลือกข้อสอบปรนัย 25 ข้อ (ง่าย 8, กลาง 9, ยาก 8) และเช็กห้ามซ้ำ 100%
+         * ============================================================================
+         */
+        function generateUniqueMCQs() {
+            const bank = buildMCQBank();
+            const quotas = [
+                { level: 'easy', count: 8 },
+                { level: 'medium', count: 9 },
+                { level: 'hard', count: 8 }
+            ];
+
+            const selected = [];
+            const usedIds = new Set();
+            const usedPrompts = new Set();
+
+            for (const q of quotas) {
+                const generators = bank[q.level];
+                let count = 0;
+                let attempts = 0;
+
+                while (count < q.count && attempts < 600) {
+                    attempts++;
+                    const genFn = generators[attempts % generators.length];
+                    const item = genFn();
+
+                    if (!usedIds.has(item.id) && !usedPrompts.has(item.prompt)) {
+                        const allChoices = [item.correct, ...item.distractors];
+                        if (new Set(allChoices).size === 4) {
+                            usedIds.add(item.id);
+                            usedPrompts.add(item.prompt);
+
+                            const shuffledChoices = MathUtil.shuffle(allChoices).map(text => ({
+                                text,
+                                isCorrect: text === item.correct
+                            }));
+
+                            selected.push({
+                                level: item.level,
+                                prompt: item.prompt,
+                                choices: shuffledChoices,
+                                explanation: item.explanation
+                            });
+                            count++;
+                        }
+                    }
+                }
+            }
+
+            return selected;
+        }
+
+        /**
+         * ============================================================================
+         * เรนเดอร์ใบงาน แบบทดสอบ และตารางสรุปเฉลยสำหรับครู
+         * ============================================================================
+         */
+        function renderWorksheet(items) {
+            const container = document.getElementById('worksheet-container');
+            container.innerHTML = items.map(item => {
+                const linesHTML = Array.from({ length: item.lines })
+                    .map(() => `<div class="writing-line"></div>`)
+                    .join('');
+
+                return `
+                    <div class="worksheet-item border border-slate-300 rounded-xl p-5 bg-white shadow-2xs">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="text-base text-slate-900 leading-relaxed flex-1">
+                                <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-900 text-amber-400 font-heading font-bold text-sm mr-2">
+                                    ${item.num}
+                                </span>
+                                ${item.prompt}
+                            </div>
+                            <span class="shrink-0 px-2.5 py-1 rounded-md bg-amber-50 text-amber-900 text-xs font-semibold border border-amber-200">
+                                ${item.tag} (4 คะแนน)
+                            </span>
+                        </div>
+
+                        <!-- เส้นบรรทัดว่างสำหรับนักเรียนเขียนแสดงวิธีทำ -->
+                        <div class="writing-lines">
+                            ${linesHTML}
+                        </div>
+
+                        <!-- เฉลยละเอียดสำหรับครู -->
+                        <div class="teacher-solution">
+                            ${item.solution}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderMCQs(questions) {
+            const container = document.getElementById('mcq-container');
+            const choiceLabels = ['ก', 'ข', 'ค', 'ง'];
+
+            const levelMeta = {
+                easy: { label: 'ง่าย', badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+                medium: { label: 'กลาง', badgeClass: 'bg-amber-50 text-amber-800 border-amber-300' },
+                hard: { label: 'ยาก', badgeClass: 'bg-rose-50 text-rose-700 border-rose-200' }
+            };
+
+            container.innerHTML = questions.map((q, index) => {
+                const meta = levelMeta[q.level];
+                const choicesHTML = q.choices.map((c, cIdx) => `
+                    <div class="choice-item ${c.isCorrect ? 'is-correct' : ''} flex items-start gap-2 px-2.5 py-1.5 rounded-lg border border-transparent text-sm text-slate-800">
+                        <span class="choice-badge shrink-0 w-5 h-5 rounded-full border border-slate-400 flex items-center justify-center text-xs font-semibold text-slate-700 mt-0.5">
+                            ${choiceLabels[cIdx]}
+                        </span>
+                        <span class="leading-snug">${c.text}</span>
+                    </div>
+                `).join('');
+
+                return `
+                    <div class="question-card border border-slate-300 rounded-xl p-4 bg-white flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-2">
+                                <div class="text-[15px] text-slate-900 leading-relaxed font-medium">
+                                    <span class="font-heading font-bold text-slate-900 mr-1">${index + 1}.</span>
+                                    ${q.prompt}
+                                </div>
+                                <span class="shrink-0 px-2 py-0.5 rounded text-[11px] font-semibold border ${meta.badgeClass}">
+                                    [${meta.label}]
+                                </span>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-x-2 gap-y-1 mt-2">
+                                ${choicesHTML}
+                            </div>
+                        </div>
+
+                        <div class="teacher-solution text-xs mt-2.5 py-2 px-3">
+                            <strong>แนวคิด:</strong> ${q.explanation}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // สร้างตารางสรุปเฉลย 25 ข้อท้ายชุดข้อสอบ
+            renderAnswerKeyTable(questions, choiceLabels);
+        }
+
+        function renderAnswerKeyTable(questions, choiceLabels) {
+            const tableContainer = document.getElementById('answer-key-table');
+            // แบ่งตารางเป็น 5 แถว x 5 คอลัมน์ (1-5, 6-10, 11-15, 16-20, 21-25)
+            let rowsHTML = '';
+            for (let row = 0; row < 5; row++) {
+                let cells = '';
+                for (let col = 0; col < 5; col++) {
+                    const idx = col * 5 + row;
+                    const q = questions[idx];
+                    const correctIdx = q.choices.findIndex(c => c.isCorrect);
+                    const letter = choiceLabels[correctIdx];
+                    cells += `
+                        <td class="border border-emerald-300 px-3 py-1.5 text-center bg-white">
+                            <span class="font-heading font-bold text-slate-700">ข้อ ${idx + 1} :</span>
+                            <span class="inline-block ml-1 px-2 py-0.2 rounded bg-emerald-600 text-white font-heading font-bold text-xs">${letter}</span>
+                        </td>
+                    `;
+                }
+                rowsHTML += `<tr>${cells}</tr>`;
+            }
+
+            tableContainer.innerHTML = `
+                <table class="w-full border-collapse text-sm">
+                    <tbody>${rowsHTML}</tbody>
+                </table>
+            `;
+        }
+
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            const text = document.getElementById('toast-message');
+            text.textContent = msg;
+            box.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                box.classList.add('translate-y-20', 'opacity-0');
+            }, 2600);
+        }
+
+        function generateNewExam(isInitial = false) {
+            const seed = MathUtil.randInt(1000, 9999);
+            const seedStr = `#72-${seed}`;
+            document.getElementById('exam-seed-code').textContent = seedStr;
+            document.getElementById('answer-key-seed').textContent = `ชุดข้อสอบ ${seedStr}`;
+
+            const now = new Date();
+            const thaiDate = now.toLocaleDateString('th-TH', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+            document.getElementById('footer-timestamp').textContent = `สร้างชุดข้อสอบเมื่อ: ${thaiDate} น.`;
+
+            const worksheetData = generateWorksheetItems();
+            const mcqData = generateUniqueMCQs();
+
+            renderWorksheet(worksheetData);
+            renderMCQs(mcqData);
+
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                window.MathJax.typesetClear();
+                window.MathJax.typesetPromise().catch(err => console.error('MathJax error:', err));
+            }
+
+            if (!isInitial) {
+                showToast(`สร้างชุดข้อสอบชิงทุนใหม่เรียบร้อยแล้ว (รหัสชุด ${seedStr})`);
+            }
+        }
+
+        function toggleTeacherMode() {
+            const body = document.body;
+            const btn = document.getElementById('btn-toggle-answer');
+            const btnText = document.getElementById('answer-btn-text');
+
+            body.classList.toggle('show-answers');
+            const isShowing = body.classList.contains('show-answers');
+
+            if (isShowing) {
+                btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
+                btn.classList.add('bg-rose-600', 'hover:bg-rose-500');
+                btnText.textContent = 'เฉลยสำหรับครู : เปิด';
+                showToast('เปิดโหมดเฉลยสำหรับครู พร้อมตารางสรุปคำตอบท้ายชุดแล้ว');
+            } else {
+                btn.classList.remove('bg-rose-600', 'hover:bg-rose-500');
+                btn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+                btnText.textContent = 'เฉลยสำหรับครู : ปิด';
+                showToast('ซ่อนเฉลยกลับสู่โหมดใบงานสำหรับนักเรียนแล้ว');
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            generateNewExam(true);
+        });
+    </script>
+</body>
+</html>

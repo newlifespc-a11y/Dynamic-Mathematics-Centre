@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sheet 3.2 (ชิงทุน): การคลี่รูปหาระยะทางสั้นที่สุดและทรงกระบอกเอียง</title>
+    
+    <!-- โหลด Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- โหลดฟอนต์ภาษาไทย Sarabun, Prompt และฟอนต์คณิตศาสตร์ STIX Two Text -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- โหลด Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #e2e8f0;
+            color: #1e293b;
+            font-size: 16px;
+            line-height: 1.7;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        h1, h2, h3, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+
+        /* คลาสสำหรับสมการและตัวแปรทางคณิตศาสตร์ให้คมชัดระดับตำราเรียน */
+        .math {
+            font-family: 'STIX Two Text', 'Times New Roman', serif;
+            font-size: 1.08em;
+            letter-spacing: 0.01em;
+            display: inline-block;
+            vertical-align: baseline;
+        }
+        .math var {
+            font-style: italic;
+            font-weight: 500;
+        }
+
+        .main-frame {
+            width: 100%;
+            max-width: 1200px;
+            margin: 24px auto;
+            background-color: #ffffff;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        /* รูปแบบเศษส่วนแนวตั้งทางคณิตศาสตร์ที่คมชัด ไม่เบี้ยว */
+        .frac {
+            font-family: 'STIX Two Text', 'Times New Roman', serif;
+            display: inline-flex;
+            flex-direction: column;
+            vertical-align: middle;
+            text-align: center;
+            margin: 0 4px;
+            font-size: 0.94em;
+            line-height: 1.15;
+        }
+        .frac > span.num {
+            border-bottom: 1.35px solid currentColor;
+            padding: 1px 6px 2px 6px;
+            display: block;
+        }
+        .frac > span.den {
+            padding: 2px 6px 1px 6px;
+            display: block;
+        }
+
+        /* รูปแบบเครื่องหมายกรณฑ์ที่สอง (Square Root) ที่มีเส้นบาร์บนครอบคลุมเลขยกกำลังได้พอดี */
+        .sqrt-wrap {
+            font-family: 'STIX Two Text', 'Times New Roman', serif;
+            display: inline-flex;
+            align-items: stretch;
+            vertical-align: baseline;
+            margin: 0 2px;
+        }
+        .sqrt-sym {
+            font-size: 1.15em;
+            line-height: 1;
+            padding-right: 1px;
+            display: inline-flex;
+            align-items: center;
+            transform: translateY(1px);
+        }
+        .sqrt-rad {
+            border-top: 1.35px solid currentColor;
+            padding: 2px 4px 0 2px;
+            line-height: 1.25;
+            display: inline-block;
+        }
+
+        /* เลขยกกำลังและตัวห้อยไม่ให้ดันบรรทัด */
+        sup, sub {
+            font-family: 'STIX Two Text', 'Times New Roman', serif;
+            font-size: 0.74em;
+            line-height: 0;
+            position: relative;
+            vertical-align: baseline;
+        }
+        sup { top: -0.48em; }
+        sub { bottom: -0.22em; }
+
+        .writing-line {
+            border-bottom: 1.5px dashed #94a3b8;
+            height: 36px;
+            width: 100%;
+            margin-bottom: 4px;
+        }
+
+        .badge-easy { background-color: #dcfce7; color: #166534; border: 1px solid #86efac; }
+        .badge-medium { background-color: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
+        .badge-hard { background-color: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+        .question-card, .concept-box, .header-box, .geom-box, .worksheet-lines, .choices-grid, .answer-key-section {
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 11mm 13mm;
+            }
+            body {
+                background-color: #ffffff !important;
+                margin: 0;
+                padding: 0;
+                font-size: 13.5px;
+            }
+            .no-print, .control-bar { display: none !important; }
+            .main-frame {
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                box-shadow: none !important;
+                border-radius: 0 !important;
+                border: none !important;
+            }
+            .content-padding { padding: 0 !important; }
+            .page-break-before {
+                break-before: page;
+                page-break-before: always;
+            }
+            .mcq-grid {
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 10px !important;
+            }
+            .writing-line {
+                height: 29px;
+                border-bottom: 1px dashed #64748b;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- แถบปุ่มสั่งการด้านบน -->
+    <div class="control-bar no-print sticky top-0 z-50 bg-slate-900/95 backdrop-blur-md text-white shadow-lg border-b border-slate-700">
+        <div class="max-w-[1200px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-teal-600 p-2.5 rounded-xl shadow-inner">
+                    <i class="fa-solid fa-layer-group text-xl text-white"></i>
+                </div>
+                <div>
+                    <div class="font-heading font-semibold text-base sm:text-lg leading-tight text-white">
+                        ระบบสร้างใบงาน &amp; แบบทดสอบคณิตศาสตร์ (ชิงทุน)
+                    </div>
+                    <div class="text-xs text-slate-300 flex items-center gap-2 mt-0.5">
+                        <span id="seedBadge" class="bg-slate-800 px-2 py-0.5 rounded text-teal-300 font-mono">ชุดที่ #1 (SET-32-3201)</span>
+                        <span>• ใบงาน 5 ข้อ + ปรนัย 25 ข้อ (สุ่มไม่ซ้ำกัน 100%)</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+                <button id="btnRegenerate" onclick="generateNewSheet()" 
+                    class="flex items-center gap-2 bg-teal-600 hover:bg-teal-500 active:scale-95 text-white font-heading font-medium px-4 py-2.5 rounded-xl shadow-md transition-all cursor-pointer text-sm sm:text-base">
+                    <i class="fa-solid fa-shuffle"></i>
+                    <span>สร้างแบบทดสอบใหม่</span>
+                </button>
+
+                <button id="btnToggleKey" onclick="toggleAnswerKey()" 
+                    class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-heading font-medium px-4 py-2.5 rounded-xl shadow-md transition-all cursor-pointer text-sm sm:text-base">
+                    <i id="iconToggleKey" class="fa-solid fa-eye"></i>
+                    <span id="textToggleKey">เฉลยสำหรับครู (ปิดอยู่)</span>
+                </button>
+
+                <button onclick="printSheet()" 
+                    class="flex items-center gap-2 bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-heading font-semibold px-4 py-2.5 rounded-xl shadow-md transition-all cursor-pointer text-sm sm:text-base">
+                    <i class="fa-solid fa-print"></i>
+                    <span>พิมพ์ / บันทึกเป็น PDF</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- กล่องแจ้งเตือนสถานะ -->
+    <div id="toastNotification" class="no-print fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-800 text-white px-5 py-3 rounded-xl shadow-2xl border border-slate-700 flex items-center gap-3">
+            <i class="fa-solid fa-circle-check text-teal-400 text-lg"></i>
+            <span id="toastMessage" class="text-sm font-medium">สร้างชุดโจทย์ใหม่เรียบร้อยแล้ว</span>
+        </div>
+    </div>
+
+    <!-- เฟรมกระดาษหลัก -->
+    <main class="main-frame border border-slate-200">
+        <div class="content-padding p-6 sm:p-10">
+
+            <!-- ================= ส่วนหัวกระดาษ ================= -->
+            <header class="header-box border-2 border-slate-800 rounded-2xl p-6 mb-6 bg-gradient-to-r from-slate-50 via-white to-teal-50/50">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b-2 border-slate-200 pb-4">
+                    <div>
+                        <div class="inline-flex items-center gap-2 bg-teal-900 text-white text-xs font-heading font-semibold px-3 py-1 rounded-full mb-2">
+                            <i class="fa-solid fa-trophy text-amber-300"></i>
+                            <span>เอกสารฝึกทักษะคณิตศาสตร์ขั้นสูง (ชิงทุน / แข่งขัน)</span>
+                        </div>
+                        <h1 class="font-heading text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+                            Sheet 3.2 (ชิงทุน): การคลี่รูปหาระยะทางสั้นที่สุดและทรงกระบอกเอียง
+                        </h1>
+                        <p class="text-sm sm:text-base text-slate-600 mt-1">
+                            เนื้อหา: เส้นทางสั้นที่สุดบนผิวด้านนอกของทรงกระบอก ปริซึม และกรวย (Surface Shortest Path) • การคำนวณปริมาตรของเหลวในทรงกระบอกที่วางเอียงทำมุม
+                        </p>
+                    </div>
+                    <div class="flex md:flex-col items-center md:items-end justify-between bg-white border border-slate-300 rounded-xl px-4 py-2.5 shrink-0">
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">รหัสชุดข้อสอบ</span>
+                        <span id="headerSetCode" class="font-mono text-lg font-bold text-teal-700">SET-32-3201</span>
+                    </div>
+                </div>
+
+                <!-- ช่องกรอกข้อมูลนักเรียน -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 pt-4 text-base">
+                    <div class="sm:col-span-5 flex items-end gap-2">
+                        <span class="font-semibold text-slate-700 whitespace-nowrap">ชื่อ - นามสกุล:</span>
+                        <div class="border-b border-dotted border-slate-500 flex-1 h-6"></div>
+                    </div>
+                    <div class="sm:col-span-2 flex items-end gap-2">
+                        <span class="font-semibold text-slate-700 whitespace-nowrap">ชั้น:</span>
+                        <div class="border-b border-dotted border-slate-500 flex-1 h-6"></div>
+                    </div>
+                    <div class="sm:col-span-2 flex items-end gap-2">
+                        <span class="font-semibold text-slate-700 whitespace-nowrap">เลขที่:</span>
+                        <div class="border-b border-dotted border-slate-500 flex-1 h-6"></div>
+                    </div>
+                    <div class="sm:col-span-3 flex items-end gap-2">
+                        <span class="font-semibold text-slate-700 whitespace-nowrap">วันที่:</span>
+                        <div class="border-b border-dotted border-slate-500 flex-1 h-6"></div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- กล่องสรุปสูตรและภาพประกอบ SVG -->
+            <section class="concept-box bg-slate-50 border border-slate-200 rounded-xl p-4 mb-7 text-sm text-slate-700">
+                <div class="font-heading font-semibold text-slate-900 mb-2.5 flex items-center gap-2">
+                    <i class="fa-solid fa-lightbulb text-amber-500"></i>
+                    <span>สรุปหลักการคลี่รูปหาระยะทางสั้นที่สุดและปริมาตรทรงกระบอกเอียง (Key Concepts):</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
+                    <!-- 1. การคลี่รูปหาระยะทางสั้นที่สุด -->
+                    <div class="bg-white p-3.5 rounded-xl border border-slate-200 flex flex-col justify-between">
+                        <div>
+                            <strong class="text-teal-700 text-base">1. เส้นทางสั้นที่สุดบนผิวด้านนอก (Surface Shortest Path):</strong>
+                            <div class="mt-1.5 leading-relaxed space-y-1.5">
+                                <div>• <strong>ทรงกระบอก (รัศมี <span class="math"><var>r</var></span>, สูง <span class="math"><var>h</var></span>):</strong> คลี่ผิวข้างเป็นสี่เหลี่ยมผืนผ้า<br>
+                                &nbsp;&nbsp;— พันรอบลำตัว <strong><span class="math"><var>n</var></span> รอบ</strong>: 
+                                    <span class="math font-semibold"><var>d</var> = <span class="sqrt-wrap"><span class="sqrt-sym">√</span><span class="sqrt-rad"><var>h</var><sup>2</sup> + (2π<var>rn</var>)<sup>2</sup></span></span></span><br>
+                                &nbsp;&nbsp;— อ้อมครึ่งรอบ (ขอบล่างไปขอบบนฝั่งตรงข้าม): 
+                                    <span class="math font-semibold"><var>d</var> = <span class="sqrt-wrap"><span class="sqrt-sym">√</span><span class="sqrt-rad"><var>h</var><sup>2</sup> + (π<var>r</var>)<sup>2</sup></span></span></span></div>
+                                <div>• <strong>ปริซึมมุมฉาก <span class="math">(<var>l</var> × <var>w</var> × <var>h</var>)</span>:</strong> เลือกค่าต่ำสุดจาก 3 วิธีคลี่:<br>
+                                &nbsp;&nbsp;<span class="math font-semibold"><var>d</var> = min{ 
+                                    <span class="sqrt-wrap"><span class="sqrt-sym">√</span><span class="sqrt-rad">(<var>l</var>+<var>w</var>)<sup>2</sup>+<var>h</var><sup>2</sup></span></span>, 
+                                    <span class="sqrt-wrap"><span class="sqrt-sym">√</span><span class="sqrt-rad">(<var>l</var>+<var>h</var>)<sup>2</sup>+<var>w</var><sup>2</sup></span></span>, 
+                                    <span class="sqrt-wrap"><span class="sqrt-sym">√</span><span class="sqrt-rad">(<var>w</var>+<var>h</var>)<sup>2</sup>+<var>l</var><sup>2</sup></span></span> 
+                                }</span></div>
+                                <div>• <strong>กรวยกลมตรง (รัศมี <span class="math"><var>r</var></span>, สูงเอียง <span class="math"><var>l</var></span>):</strong> คลี่เป็นเซกเตอร์มุม 
+                                    <span class="math font-semibold"><var>θ</var> = (<span class="frac"><span class="num"><var>r</var></span><span class="den"><var>l</var></span></span>) × 360°</span> แล้วใช้กฎของโคไซน์</div>
+                            </div>
+                        </div>
+                        <div class="mt-2.5 pt-2 border-t border-slate-100 flex justify-center">
+                            <svg width="310" height="84" viewBox="0 0 310 84" class="select-none">
+                                <ellipse cx="46" cy="18" rx="22" ry="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.3" />
+                                <path d="M 24,18 L 24,66 A 22,6 0 0,0 68,66 L 68,18" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.3" />
+                                <path d="M 24,66 Q 46,56 68,42" fill="none" stroke="#e11d48" stroke-width="1.8" />
+                                <path d="M 68,42 Q 46,32 24,18" fill="none" stroke="#e11d48" stroke-width="1.5" stroke-dasharray="3,2" />
+                                <circle cx="24" cy="66" r="2.8" fill="#be123c" />
+                                <circle cx="24" cy="18" r="2.8" fill="#be123c" />
+                                <text x="46" y="81" text-anchor="middle" font-family="Prompt, sans-serif" font-size="9" font-weight="600" fill="#115e59">พันรอบผิว 1 รอบ</text>
+
+                                <text x="104" y="46" text-anchor="middle" font-family="Prompt, sans-serif" font-size="11" font-weight="700" fill="#0f766e">คลี่รูป →</text>
+
+                                <rect x="142" y="18" width="128" height="48" fill="#fef3c7" stroke="#b45309" stroke-width="1.3" />
+                                <line x1="142" y1="66" x2="270" y2="18" stroke="#e11d48" stroke-width="2" />
+                                <circle cx="142" cy="66" r="2.8" fill="#be123c" />
+                                <circle cx="270" cy="18" r="2.8" fill="#be123c" />
+                                <text x="206" y="79" text-anchor="middle" font-family="Prompt, sans-serif" font-size="9" font-weight="700" fill="#92400e">2πrn (เส้นรอบวง × จำนวนรอบ)</text>
+                                <text x="276" y="45" font-family="STIX Two Text, serif" font-style="italic" font-size="11" font-weight="700" fill="#0f172a">h</text>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- 2. ปริมาตรของเหลวในทรงกระบอกที่วางเอียง -->
+                    <div class="bg-white p-3.5 rounded-xl border border-slate-200 flex flex-col justify-between">
+                        <div>
+                            <strong class="text-indigo-700 text-base">2. ปริมาตรของเหลวในทรงกระบอกที่วางเอียง (Tilted Cylinder):</strong>
+                            <div class="mt-1.5 leading-relaxed space-y-1.5">
+                                <div>• <strong>กรณีผิวน้ำไม่ตัดฐานล่าง (<span class="math"><var>h</var><sub>max</sub> ≤ <var>H</var></span>):</strong> โดยหลักสมมาตร<br>
+                                &nbsp;&nbsp;<span class="math font-semibold"><var>V</var> = π<var>r</var><sup>2</sup> × (<span class="frac"><span class="num"><var>h</var><sub>1</sub> + <var>h</var><sub>2</sub></span><span class="den">2</span></span>)</span> &nbsp;(ความสูงเฉลี่ย = กึ่งกลางผิวน้ำ)</div>
+                                <div>• <strong>ความสัมพันธ์มุมเอียง <span class="math"><var>θ</var></span> กับแนวระดับ:</strong><br>
+                                &nbsp;&nbsp;<span class="math font-semibold">tan <var>θ</var> = <span class="frac"><span class="num">|<var>h</var><sub>2</sub> − <var>h</var><sub>1</sub>|</span><span class="den">2<var>r</var></span></span></span> &nbsp;หรือ&nbsp; <span class="math font-semibold">|<var>h</var><sub>2</sub> − <var>h</var><sub>1</sub>| = 2<var>r</var>·tan <var>θ</var></span></div>
+                                <div>• <strong>เอียงจนผิวน้ำพาดผ่านขอบปากบนและขอบฐานล่างพอดี (<span class="math"><var>h</var><sub>1</sub> = 0, <var>h</var><sub>2</sub> = <var>H</var></span>):</strong><br>
+                                &nbsp;&nbsp;ปริมาตรที่เหลือ = <span class="math font-semibold"><span class="frac"><span class="num">1</span><span class="den">2</span></span>π<var>r</var><sup>2</sup><var>H</var></span> (เหลือครึ่งถังพอดี)</div>
+                            </div>
+                        </div>
+                        <div class="mt-2.5 pt-2 border-t border-slate-100 flex justify-center">
+                            <svg width="310" height="84" viewBox="0 0 310 84" class="select-none">
+                                <path d="M 38,14 L 38,68 A 24,6 0 0,0 86,68 L 86,14" fill="#f8fafc" stroke="#334155" stroke-width="1.3" />
+                                <ellipse cx="62" cy="14" rx="24" ry="6" fill="none" stroke="#334155" stroke-width="1.3" />
+                                <path d="M 38,48 L 86,28 L 86,68 A 24,6 0 0,1 38,68 Z" fill="#38bdf8" fill-opacity="0.45" />
+                                <ellipse cx="62" cy="38" rx="26" ry="5" transform="rotate(-22.6 62 38)" fill="#0284c7" fill-opacity="0.35" stroke="#0369a1" stroke-width="1.3" />
+                                <text x="33" y="59" text-anchor="end" font-family="STIX Two Text, serif" font-size="10.5" font-weight="700" fill="#0369a1"><tspan font-style="italic">h</tspan><tspan dy="2.5" font-size="7.5">1</tspan></text>
+                                <text x="91" y="49" text-anchor="start" font-family="STIX Two Text, serif" font-size="10.5" font-weight="700" fill="#0369a1"><tspan font-style="italic">h</tspan><tspan dy="2.5" font-size="7.5">2</tspan></text>
+                                <text x="62" y="81" text-anchor="middle" font-family="STIX Two Text, serif" font-size="9.5" font-weight="700" fill="#1e3a8a">V = πr²(h₁+h₂)/2</text>
+
+                                <g transform="translate(198, 42) rotate(32)">
+                                    <rect x="-18" y="-34" width="36" height="68" fill="#f8fafc" stroke="#334155" stroke-width="1.3" />
+                                    <polygon points="-18,-34 18,34 -18,34" fill="#38bdf8" fill-opacity="0.5" />
+                                    <line x1="-18" y1="-34" x2="18" y2="34" stroke="#0284c7" stroke-width="1.5" />
+                                </g>
+                                <text x="242" y="81" text-anchor="middle" font-family="Prompt, sans-serif" font-size="9" font-weight="600" fill="#be123c">ผิวน้ำพาดมุม = ครึ่งถัง</text>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= ส่วนที่ 1: ใบงานฝึกทักษะ ================= -->
+            <section class="mb-8">
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-800 text-white px-5 py-3 rounded-xl mb-5">
+                    <div class="flex items-center gap-2.5">
+                        <span class="bg-amber-400 text-slate-900 font-heading font-bold px-2.5 py-0.5 rounded-lg text-sm">ส่วนที่ 1</span>
+                        <h2 class="font-heading text-lg sm:text-xl font-semibold">ใบงานฝึกทักษะ: แสดงวิธีทำอย่างละเอียด (จำนวน 5 ข้อ)</h2>
+                    </div>
+                    <span class="text-xs sm:text-sm text-slate-300">คำชี้แจง: จงแสดงวิธีทำและหาคำตอบลงในช่องว่างที่กำหนด</span>
+                </div>
+
+                <div id="worksheetContainer" class="space-y-5"></div>
+            </section>
+
+            <!-- ================= ส่วนที่ 2: แบบทดสอบปรนัย 25 ข้อ ================= -->
+            <section class="page-break-before">
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-teal-900 text-white px-5 py-3 rounded-xl mb-5">
+                    <div class="flex items-center gap-2.5">
+                        <span class="bg-amber-400 text-slate-900 font-heading font-bold px-2.5 py-0.5 rounded-lg text-sm">ส่วนที่ 2</span>
+                        <h2 class="font-heading text-lg sm:text-xl font-semibold">แบบทดสอบปรนัย 4 ตัวเลือก (จำนวน 25 ข้อ)</h2>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs sm:text-sm text-teal-100">
+                        <span>สัดส่วนความยาก: ง่าย 8 ข้อ • ปานกลาง 9 ข้อ • ยาก 8 ข้อ</span>
+                    </div>
+                </div>
+
+                <div id="mcqContainer" class="mcq-grid grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </section>
+
+            <!-- ================= ส่วนที่ 3: ตารางสรุปเฉลยสำหรับครู ================= -->
+            <section id="teacherSummarySection" class="answer-key-section hidden page-break-before mt-8 pt-6 border-t-2 border-emerald-600">
+                <div class="bg-emerald-900 text-white px-5 py-3 rounded-xl mb-4 flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-key text-amber-300"></i>
+                        <h2 class="font-heading text-lg sm:text-xl font-semibold">ตารางสรุปเฉลยแบบทดสอบปรนัย 25 ข้อ (สำหรับครูผู้สอน)</h2>
+                    </div>
+                    <span id="summarySetCode" class="font-mono text-sm bg-emerald-800 px-3 py-1 rounded-lg">SET-32-3201</span>
+                </div>
+                
+                <div id="answerKeyGrid" class="grid grid-cols-5 gap-2.5 text-center"></div>
+            </section>
+
+            <!-- ท้ายกระดาษ -->
+            <footer class="mt-8 pt-4 border-t border-slate-200 text-center text-xs text-slate-400 flex justify-between items-center">
+                <span>Sheet 3.2 (ชิงทุน): การคลี่รูปหาระยะทางสั้นที่สุดและทรงกระบอกเอียง</span>
+                <span>สร้างโดยระบบสุ่มโจทย์เรขาคณิต 3 มิติ SVG อัจฉริยะ (ไม่ซ้ำข้อ)</span>
+            </footer>
+
+        </div>
+    </main>
+
+    <script>
+        let showAnswers = false;
+        let sheetCounter = 0;
+        let currentSetId = 3201;
+        let currentWorksheetProblems = [];
+        let currentMcqProblems = [];
+
+        // ตัวช่วยสร้าง HTML คณิตศาสตร์ให้คมชัด
+        function m(expr) {
+            return `<span class="math">${expr}</span>`;
+        }
+
+        function fracHtml(num, den) {
+            return `<span class="frac"><span class="num">${num}</span><span class="den">${den}</span></span>`;
+        }
+
+        function sqrtHtml(rad) {
+            return `<span class="sqrt-wrap"><span class="sqrt-sym">√</span><span class="sqrt-rad">${rad}</span></span>`;
+        }
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function pick(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function buildChoices(correctItem, distractorPool) {
+            const seen = new Set([correctItem.raw]);
+            const items = [correctItem];
+
+            for (const d of distractorPool) {
+                if (d && d.raw && !seen.has(d.raw)) {
+                    seen.add(d.raw);
+                    items.push(d);
+                }
+                if (items.length === 4) break;
+            }
+
+            while (items.length < 4) {
+                const fb = randInt(10, 95);
+                const key = `fb_${fb}`;
+                if (!seen.has(key)) {
+                    seen.add(key);
+                    items.push({ raw: key, html: m(`${fb}`) });
+                }
+            }
+
+            const shuffled = shuffle(items);
+            const correctIndex = shuffled.findIndex(x => x.raw === correctItem.raw);
+            return {
+                choicesHtml: shuffled.map(x => x.html),
+                correctText: correctItem.html,
+                correctIndex
+            };
+        }
+
+        /**
+         * ระบบวาดรูปเรขาคณิต 3 มิติ SVG แบบไดนามิก
+         */
+        function renderCylinderHelixSVG(rLabel, hLabel, turns = 1, width = 230, height = 170) {
+            let helixSvg = '';
+            if (turns === 0.5) {
+                helixSvg = `
+                    <path d="M 56,128 Q 102,102 148,34" fill="none" stroke="#e11d48" stroke-width="2.2" />
+                    <circle cx="56" cy="128" r="3.6" fill="#be123c" />
+                    <circle cx="148" cy="34" r="3.6" fill="#be123c" />
+                    <text x="45" y="135" text-anchor="end" font-family="STIX Two Text, serif" font-style="italic" font-size="12" font-weight="700" fill="#be123c">A</text>
+                    <text x="155" y="34" text-anchor="start" font-family="STIX Two Text, serif" font-style="italic" font-size="12" font-weight="700" fill="#be123c">B</text>
+                `;
+            } else if (turns === 1) {
+                helixSvg = `
+                    <path d="M 56,128 Q 102,110 148,81" fill="none" stroke="#e11d48" stroke-width="2.2" />
+                    <path d="M 148,81 Q 102,60 56,34" fill="none" stroke="#e11d48" stroke-width="1.6" stroke-dasharray="4,2" />
+                    <circle cx="56" cy="128" r="3.6" fill="#be123c" />
+                    <circle cx="56" cy="34" r="3.6" fill="#be123c" />
+                    <text x="45" y="135" text-anchor="end" font-family="STIX Two Text, serif" font-style="italic" font-size="12" font-weight="700" fill="#be123c">A</text>
+                    <text x="45" y="35" text-anchor="end" font-family="STIX Two Text, serif" font-style="italic" font-size="12" font-weight="700" fill="#be123c">B</text>
+                `;
+            } else {
+                helixSvg = `
+                    <path d="M 56,128 Q 102,118 148,104" fill="none" stroke="#e11d48" stroke-width="2" />
+                    <path d="M 148,104 Q 102,92 56,81" fill="none" stroke="#e11d48" stroke-width="1.5" stroke-dasharray="3,2" />
+                    <path d="M 56,81 Q 102,69 148,57" fill="none" stroke="#e11d48" stroke-width="2" />
+                    <path d="M 148,57 Q 102,45 56,34" fill="none" stroke="#e11d48" stroke-width="1.5" stroke-dasharray="3,2" />
+                    <circle cx="56" cy="128" r="3.6" fill="#be123c" />
+                    <circle cx="56" cy="34" r="3.6" fill="#be123c" />
+                    <text x="45" y="135" text-anchor="end" font-family="STIX Two Text, serif" font-style="italic" font-size="12" font-weight="700" fill="#be123c">A</text>
+                    <text x="45" y="35" text-anchor="end" font-family="STIX Two Text, serif" font-style="italic" font-size="12" font-weight="700" fill="#be123c">B</text>
+                `;
+            }
+
+            return `
+                <div class="geom-box flex justify-center">
+                    <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" class="bg-white border border-slate-200 rounded-xl shadow-xs select-none">
+                        <path d="M 56,34 L 56,128 A 46,12 0 0,0 148,128 L 148,34" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.6" />
+                        <path d="M 56,128 A 46,12 0 0,1 148,128" fill="none" stroke="#0f766e" stroke-width="1" stroke-dasharray="4,3" />
+                        <ellipse cx="102" cy="34" rx="46" ry="12" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.6" />
+                        <line x1="102" y1="34" x2="148" y2="34" stroke="#0284c7" stroke-width="1.4" />
+                        <text x="125" y="29" text-anchor="middle" font-family="Prompt, sans-serif" font-size="10.5" font-weight="700" fill="#0369a1">${rLabel}</text>
+                        <text x="155" y="84" text-anchor="start" font-family="Prompt, sans-serif" font-size="11" font-weight="700" fill="#0f172a">${hLabel}</text>
+                        ${helixSvg}
+                    </svg>
+                </div>
+            `;
+        }
+
+        function renderPrismShortestPathSVG(lLabel, wLabel, hLabel, width = 230, height = 170) {
+            return `
+                <div class="geom-box flex justify-center">
+                    <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" class="bg-white border border-slate-200 rounded-xl shadow-xs select-none">
+                        <polygon points="44,54 140,54 174,30 78,30" fill="#e0e7ff" stroke="#3730a3" stroke-width="1.5" />
+                        <polygon points="140,54 174,30 174,114 140,138" fill="#c7d2fe" stroke="#3730a3" stroke-width="1.5" />
+                        <rect x="44" y="54" width="96" height="84" fill="#eef2ff" stroke="#3730a3" stroke-width="1.5" />
+                        <polyline points="44,138 140,86 174,30" fill="none" stroke="#e11d48" stroke-width="2.2" stroke-dasharray="5,3" />
+                        <circle cx="44" cy="138" r="3.8" fill="#be123c" />
+                        <circle cx="174" cy="30" r="3.8" fill="#be123c" />
+                        <text x="34" y="142" text-anchor="end" font-family="STIX Two Text, serif" font-style="italic" font-size="12" font-weight="700" fill="#be123c">A</text>
+                        <text x="180" y="30" font-family="STIX Two Text, serif" font-style="italic" font-size="12" font-weight="700" fill="#be123c">B</text>
+                        <text x="92" y="154" text-anchor="middle" font-family="Prompt, sans-serif" font-size="10.5" font-weight="700" fill="#0f172a">${lLabel}</text>
+                        <text x="164" y="132" text-anchor="start" font-family="Prompt, sans-serif" font-size="10.5" font-weight="700" fill="#0f172a">${wLabel}</text>
+                        <text x="38" y="98" text-anchor="end" font-family="Prompt, sans-serif" font-size="10.5" font-weight="700" fill="#3730a3">${hLabel}</text>
+                    </svg>
+                </div>
+            `;
+        }
+
+        function renderTiltedCylinderSVG(options = {}) {
+            const {
+                rLabel = 'r',
+                h1Label = 'h₁',
+                h2Label = 'h₂',
+                HLabel = '',
+                mode = 'general',
+                width = 235,
+                height = 175
+            } = options;
+
+            if (mode === 'half_corner') {
+                return `
+                    <div class="geom-box flex justify-center">
+                        <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" class="bg-white border border-slate-200 rounded-xl shadow-xs select-none">
+                            <line x1="20" y1="150" x2="215" y2="150" stroke="#64748b" stroke-width="1.5" />
+                            <g transform="translate(115, 86) rotate(35)">
+                                <rect x="-32" y="-56" width="64" height="112" fill="#f8fafc" stroke="#1e293b" stroke-width="1.7" />
+                                <polygon points="-32,-56 32,56 -32,56" fill="#38bdf8" fill-opacity="0.48" />
+                                <line x1="-32" y1="-56" x2="32" y2="56" stroke="#0284c7" stroke-width="2" />
+                                <text x="-38" y="4" text-anchor="end" font-family="Prompt, sans-serif" font-size="10.5" font-weight="700" fill="#0f172a">${HLabel}</text>
+                                <text x="0" y="70" text-anchor="middle" font-family="Prompt, sans-serif" font-size="10.5" font-weight="700" fill="#dc2626">${rLabel}</text>
+                            </g>
+                            <text x="118" y="166" text-anchor="middle" font-family="Prompt, sans-serif" font-size="10" font-weight="600" fill="#0369a1">ผิวน้ำพาดผ่านขอบปากและขอบฐานล่างพอดี</text>
+                        </svg>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="geom-box flex justify-center">
+                    <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" class="bg-white border border-slate-200 rounded-xl shadow-xs select-none">
+                        <path d="M 62,24 L 62,134 A 46,11 0 0,0 154,134 L 154,24" fill="#f8fafc" stroke="#334155" stroke-width="1.6" />
+                        <ellipse cx="108" cy="24" rx="46" ry="11" fill="none" stroke="#334155" stroke-width="1.6" />
+                        <path d="M 62,96 L 154,54 L 154,134 A 46,11 0 0,1 62,134 Z" fill="#38bdf8" fill-opacity="0.45" />
+                        <ellipse cx="108" cy="75" rx="50" ry="9" transform="rotate(-24.5 108 75)" fill="#0284c7" fill-opacity="0.32" stroke="#0369a1" stroke-width="1.6" />
+                        <line x1="62" y1="96" x2="154" y2="96" stroke="#0369a1" stroke-width="1.1" stroke-dasharray="3,2" />
+                        <line x1="108" y1="24" x2="154" y2="24" stroke="#dc2626" stroke-width="1.4" />
+                        <text x="131" y="19" text-anchor="middle" font-family="Prompt, sans-serif" font-size="10" font-weight="700" fill="#dc2626">${rLabel}</text>
+                        <text x="55" y="118" text-anchor="end" font-family="Prompt, sans-serif" font-size="10.5" font-weight="700" fill="#0369a1">${h1Label}</text>
+                        <text x="160" y="98" text-anchor="start" font-family="Prompt, sans-serif" font-size="10.5" font-weight="700" fill="#0369a1">${h2Label}</text>
+                        ${HLabel ? `<text x="160" y="38" text-anchor="start" font-family="Prompt, sans-serif" font-size="9.5" font-weight="600" fill="#475569">${HLabel}</text>` : ''}
+                    </svg>
+                </div>
+            `;
+        }
+
+        /**
+         * คลังตัวสร้างโจทย์แยกตามระดับความยาก
+         */
+        function genEasyProblem() {
+            const type = randInt(1, 4);
+
+            if (type === 1) {
+                const triples = [
+                    { twoR: 6, k: 8, dCoef: 10 },
+                    { twoR: 8, k: 6, dCoef: 10 },
+                    { twoR: 10, k: 24, dCoef: 26 },
+                    { twoR: 8, k: 15, dCoef: 17 },
+                    { twoR: 12, k: 16, dCoef: 20 },
+                    { twoR: 12, k: 5, dCoef: 13 }
+                ];
+                const t = pick(triples);
+                const r = t.twoR / 2;
+                const svg = renderCylinderHelixSVG(`r = ${r}`, `h = ${t.k}π`, 1);
+
+                const correct = { raw: `${t.dCoef}pi`, html: `${m(`${t.dCoef}π`)} ซม.` };
+                const distractors = [
+                    { raw: `${t.twoR + t.k}pi`, html: `${m(`${t.twoR + t.k}π`)} ซม.` },
+                    { raw: `${t.dCoef + 2}pi`, html: `${m(`${t.dCoef + 2}π`)} ซม.` },
+                    { raw: `${Math.max(4, t.dCoef - 2)}pi`, html: `${m(`${Math.max(4, t.dCoef - 2)}π`)} ซม.` },
+                    { raw: `${r + t.k}pi`, html: `${m(`${r + t.k}π`)} ซม.` }
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `E1_cyl1_${r}_${t.k}`,
+                    difficulty: 'easy',
+                    questionHtml: `<div>ทรงกระบอกตันสูง <strong>${m(`${t.k}π`)} ซม.</strong> และมีรัศมีของฐานยาว <strong>${m(r)} ซม.</strong> มดตัวหนึ่งไต่ตามผิวข้างของทรงกระบอกจากจุด ${m('<var>A</var>')} ที่ขอบล่างขึ้นไปยังจุด ${m('<var>B</var>')} ที่ขอบบนในแนวตรงกันโดย<strong>วนรอบลำตัวครบ ${m(1)} รอบพอดี</strong> ดังรูป ระยะทางที่สั้นที่สุดเท่ากับกี่เซนติเมตร</div><div class="my-1.5">${svg}</div>`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `คลี่ผิวข้างทรงกระบอกเป็นสี่เหลี่ยมผืนผ้ากว้าง ${m(`2π<var>r</var> = ${t.twoR}π`)} ซม. สูง ${m(`${t.k}π`)} ซม. เส้นทแยงมุม ${m(`<var>d</var> = ${sqrtHtml(`(${t.twoR}π)<sup>2</sup> + (${t.k}π)<sup>2</sup>`)} =`)} <strong>${m(`${t.dCoef}π`)} ซม.</strong>`
+                };
+            }
+            else if (type === 2) {
+                const presets = [
+                    { l: 6, w: 2, h: 6, ans: 10 },
+                    { l: 4, w: 2, h: 8, ans: 10 },
+                    { l: 3, w: 2, h: 12, ans: 13 },
+                    { l: 5, w: 3, h: 15, ans: 17 },
+                    { l: 4, w: 3, h: 24, ans: 25 }
+                ];
+                const p = pick(presets);
+                const svg = renderPrismShortestPathSVG(`ยาว ${p.l}`, `กว้าง ${p.w}`, `สูง ${p.h}`);
+
+                const correct = { raw: `${p.ans}`, html: `${m(p.ans)} ซม.` };
+                const distractors = [
+                    { raw: `${p.l + p.w + p.h}`, html: `${m(p.l + p.w + p.h)} ซม.` },
+                    { raw: `${p.ans + 2}`, html: `${m(p.ans + 2)} ซม.` },
+                    { raw: `${Math.max(5, p.ans - 2)}`, html: `${m(Math.max(5, p.ans - 2))} ซม.` },
+                    { raw: `${p.ans + 4}`, html: `${m(p.ans + 4)} ซม.` }
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `E2_box_${p.l}_${p.w}_${p.h}`,
+                    difficulty: 'easy',
+                    questionHtml: `<div>กล่องทรงสี่เหลี่ยมมุมฉากปิดทึบกว้าง <strong>${m(p.w)} ซม.</strong> ยาว <strong>${m(p.l)} ซม.</strong> และสูง <strong>${m(p.h)} ซม.</strong> ดังรูป เส้นทางที่สั้นที่สุดบนผิวกล่องจากมุม ${m('<var>A</var>')} ไปยังมุม ${m('<var>B</var>')} ตรงข้ามกันยาวกี่เซนติเมตร</div><div class="my-1.5">${svg}</div>`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `คลี่หน้ากล่องโดยจับคู่สองด้านที่สั้นที่สุดบวกกัน (${m(`${p.l} + ${p.w} = ${p.l + p.w}`)}) แล้วใช้ทฤษฎีบทพีทาโกรัสกับด้านที่เหลือ (${m(p.h)}): ${m(`<var>d</var> = ${sqrtHtml(`${p.l + p.w}<sup>2</sup> + ${p.h}<sup>2</sup>`)} =`)} <strong>${m(p.ans)} ซม.</strong>`
+                };
+            }
+            else if (type === 3) {
+                const r = pick([3, 4, 5, 6]);
+                const h1 = randInt(4, 10);
+                const h2 = h1 + pick([2, 4, 6, 8]);
+                const avgH = (h1 + h2) / 2;
+                const volPi = r * r * avgH;
+
+                const svg = renderTiltedCylinderSVG({
+                    rLabel: `r = ${r}`,
+                    h1Label: `h1 = ${h1}`,
+                    h2Label: `h2 = ${h2}`,
+                    mode: 'general'
+                });
+
+                const correct = { raw: `${volPi}pi`, html: `${m(`${volPi}π`)} ลบ.ซม.` };
+                const distractors = [
+                    { raw: `${r * r * h2}pi`, html: `${m(`${r * r * h2}π`)} ลบ.ซม.` },
+                    { raw: `${r * r * h1}pi`, html: `${m(`${r * r * h1}π`)} ลบ.ซม.` },
+                    { raw: `${r * r * (h1 + h2)}pi`, html: `${m(`${r * r * (h1 + h2)}π`)} ลบ.ซม.` },
+                    { raw: `${volPi + r * r}pi`, html: `${m(`${volPi + r * r}π`)} ลบ.ซม.` }
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `E3_tilt_vol_${r}_${h1}_${h2}`,
+                    difficulty: 'easy',
+                    questionHtml: `<div>แก้วทรงกระบอกรัศมี <strong>${m(r)} ซม.</strong> บรรจุน้ำไว้ เมื่อวางแก้วเอียงทำมุมกับแนวระดับ พบว่าระดับน้ำด้านต่ำสุดสูง <strong>${m(h1)} ซม.</strong> และด้านสูงสุดสูง <strong>${m(h2)} ซม.</strong> ดังรูป ปริมาตรของน้ำในแก้วนี้เท่ากับกี่ลูกบาศก์เซนติเมตร</div><div class="my-1.5">${svg}</div>`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `ความสูงเฉลี่ยของน้ำ ${m(`= (${h1} + ${h2}) ÷ 2 = ${avgH}`)} ซม. ปริมาตรน้ำ ${m(`= π<var>r</var><sup>2</sup><var>h</var><sub>เฉลี่ย</sub> = π(${r}<sup>2</sup>)(${avgH}) =`)} <strong>${m(`${volPi}π`)} ลบ.ซม.</strong>`
+                };
+            }
+            else {
+                const r = pick([4, 5, 6, 8]);
+                const H = pick([10, 12, 14, 16]);
+                const remainPi = (r * r * H) / 2;
+
+                const svg = renderTiltedCylinderSVG({
+                    rLabel: `r = ${r}`,
+                    HLabel: `H = ${H}`,
+                    mode: 'half_corner'
+                });
+
+                const correct = { raw: `${remainPi}pi`, html: `${m(`${remainPi}π`)} ลบ.ซม.` };
+                const distractors = [
+                    { raw: `${r * r * H}pi`, html: `${m(`${r * r * H}π`)} ลบ.ซม.` },
+                    { raw: `${remainPi / 2}pi`, html: `${m(`${remainPi / 2}π`)} ลบ.ซม.` },
+                    { raw: `${remainPi + 20}pi`, html: `${m(`${remainPi + 20}π`)} ลบ.ซม.` },
+                    { raw: `${Math.max(10, remainPi - 20)}pi`, html: `${m(`${Math.max(10, remainPi - 20)}π`)} ลบ.ซม.` }
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `E4_half_tilt_${r}_${H}`,
+                    difficulty: 'easy',
+                    questionHtml: `<div>กระป๋องทรงกระบอกรัศมี <strong>${m(r)} ซม.</strong> สูง <strong>${m(H)} ซม.</strong> บรรจุน้ำเต็มกระป๋อง ค่อยๆ เอียงกระป๋องเทน้ำออกจนผิวน้ำพาดผ่านขอบปากบนและขอบฐานล่างพอดี ดังรูป จะเหลือน้ำอยู่ในกระป๋องกี่ลูกบาศก์เซนติเมตร</div><div class="my-1.5">${svg}</div>`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `เมื่อผิวน้ำพาดผ่านขอบปากบนและขอบฐานล่างพอดี ปริมาตรน้ำที่เหลือจะเท่ากับ<strong>ครึ่งหนึ่งของทรงกระบอก</strong> ${m(`= ${fracHtml(1, 2)}π(${r}<sup>2</sup>)(${H}) =`)} <strong>${m(`${remainPi}π`)} ลบ.ซม.</strong>`
+                };
+            }
+        }
+
+        function genMediumProblem() {
+            const type = randInt(1, 5);
+
+            if (type === 1) {
+                const sub = randInt(1, 2);
+                if (sub === 1) {
+                    const presets = [
+                        { r: 2, n: 2, hCoef: 6, dCoef: 10 },
+                        { r: 3, n: 2, hCoef: 5, dCoef: 13 },
+                        { r: 2, n: 3, hCoef: 5, dCoef: 13 },
+                        { r: 2, n: 2, hCoef: 15, dCoef: 17 },
+                        { r: 3, n: 2, hCoef: 16, dCoef: 20 }
+                    ];
+                    const p = pick(presets);
+                    const svg = renderCylinderHelixSVG(`r = ${p.r}`, `h = ${p.hCoef}π`, p.n);
+
+                    const correct = { raw: `${p.dCoef}pi`, html: `${m(`${p.dCoef}π`)} ซม.` };
+                    const oneTurnWrong = Math.round(Math.sqrt((2 * p.r) ** 2 + p.hCoef ** 2) * 10) / 10;
+                    const distractors = [
+                        { raw: `${2 * p.r * p.n + p.hCoef}pi`, html: `${m(`${2 * p.r * p.n + p.hCoef}π`)} ซม.` },
+                        { raw: `${p.dCoef + 3}pi`, html: `${m(`${p.dCoef + 3}π`)} ซม.` },
+                        { raw: `${Math.max(5, p.dCoef - 3)}pi`, html: `${m(`${Math.max(5, p.dCoef - 3)}π`)} ซม.` },
+                        { raw: `${oneTurnWrong}pi`, html: `${m(`${oneTurnWrong}π`)} ซม.` }
+                    ];
+                    const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                    return {
+                        key: `M1_helix_${p.r}_${p.n}_${p.hCoef}`,
+                        difficulty: 'medium',
+                        questionHtml: `<div>เสาทรงกระบอกต้นหนึ่งมีรัศมี <strong>${m(p.r)} ซม.</strong> และสูง <strong>${m(`${p.hCoef}π`)} ซม.</strong> ต้องการพันสายไฟตามผิวเสาจากจุด ${m('<var>A</var>')} ด้านล่างขึ้นไปยังจุด ${m('<var>B</var>')} ด้านบนในแนวตรงกันโดยพันรอบเสาทั้งหมด <strong>${m(p.n)} รอบ</strong> ดังรูป สายไฟที่สั้นที่สุดยาวกี่เซนติเมตร</div><div class="my-1.5">${svg}</div>`,
+                        choicesHtml,
+                        correctText,
+                        correctIndex,
+                        explanationHtml: `คลี่ผิวข้าง ${m(p.n)} รอบได้ความยาวฐาน ${m(`= ${p.n} × 2π(${p.r}) = ${2 * p.r * p.n}π`)} ซม. สูง ${m(`${p.hCoef}π`)} ซม. ใช้พีทาโกรัสได้ ${m(`<var>d</var> = ${sqrtHtml(`(${2 * p.r * p.n}π)<sup>2</sup> + (${p.hCoef}π)<sup>2</sup>`)} =`)} <strong>${m(`${p.dCoef}π`)} ซม.</strong>`
+                    };
+                } else {
+                    const presets = [
+                        { r: 6, hCoef: 8, dCoef: 10 },
+                        { r: 8, hCoef: 6, dCoef: 10 },
+                        { r: 5, hCoef: 12, dCoef: 13 },
+                        { r: 8, hCoef: 15, dCoef: 17 },
+                        { r: 7, hCoef: 24, dCoef: 25 }
+                    ];
+                    const p = pick(presets);
+                    const svg = renderCylinderHelixSVG(`r = ${p.r}`, `h = ${p.hCoef}π`, 0.5);
+
+                    const correct = { raw: `${p.dCoef}pi`, html: `${m(`${p.dCoef}π`)} ซม.` };
+                    const distractors = [
+                        { raw: `${p.r + p.hCoef}pi`, html: `${m(`${p.r + p.hCoef}π`)} ซม.` },
+                        { raw: `${p.dCoef + 4}pi`, html: `${m(`${p.dCoef + 4}π`)} ซม.` },
+                        { raw: `${Math.max(4, p.dCoef - 2)}pi`, html: `${m(`${Math.max(4, p.dCoef - 2)}π`)} ซม.` },
+                        { raw: `${2 * p.dCoef}pi`, html: `${m(`${2 * p.dCoef}π`)} ซม.` }
+                    ];
+                    const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                    return {
+                        key: `M1_half_${p.r}_${p.hCoef}`,
+                        difficulty: 'medium',
+                        questionHtml: `<div>ทรงกระบอกตันมีรัศมี <strong>${m(p.r)} ซม.</strong> สูง <strong>${m(`${p.hCoef}π`)} ซม.</strong> มดตัวหนึ่งอยู่ที่จุด ${m('<var>A</var>')} ขอบล่างด้านซ้าย ต้องการไต่ตามผิวข้างไปยังจุด ${m('<var>B</var>')} ที่<strong>ขอบบนฝั่งตรงข้าม</strong> ดังรูป ระยะทางที่สั้นที่สุดเท่ากับกี่เซนติเมตร</div><div class="my-1.5">${svg}</div>`,
+                        choicesHtml,
+                        correctText,
+                        correctIndex,
+                        explanationHtml: `ไต่ไปขอบบนฝั่งตรงข้ามคิดเป็นการอ้อมครึ่งรอบของเส้นรอบวง ${m(`= π<var>r</var> = ${p.r}π`)} ซม. สูง ${m(`${p.hCoef}π`)} ซม. ระยะทางสั้นสุด ${m(`= ${sqrtHtml(`(${p.r}π)<sup>2</sup> + (${p.hCoef}π)<sup>2</sup>`)} =`)} <strong>${m(`${p.dCoef}π`)} ซม.</strong>`
+                    };
+                }
+            }
+            else if (type === 2) {
+                const sub = randInt(1, 2);
+                if (sub === 1) {
+                    const r = pick([3, 4, 5, 6]);
+                    const hAvg = randInt(r + 3, r + 10);
+                    const h2 = hAvg + r;
+                    const h1 = hAvg - r;
+
+                    const correct = { raw: `${h2}`, html: `${m(h2)} ซม.` };
+                    const distractors = [
+                        { raw: `${h1}`, html: `${m(h1)} ซม.` },
+                        { raw: `${hAvg + 2 * r}`, html: `${m(hAvg + 2 * r)} ซม.` },
+                        { raw: `${h2 + 2}`, html: `${m(h2 + 2)} ซม.` },
+                        { raw: `${hAvg}`, html: `${m(hAvg)} ซม.` }
+                    ];
+                    const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                    return {
+                        key: `M2_tilt45_${r}_${hAvg}`,
+                        difficulty: 'medium',
+                        questionHtml: `แก้วทรงกระบอกรัศมี <strong>${m(r)} ซม.</strong> สูง ${m(20)} ซม. บรรจุน้ำไว้ซึ่งเมื่อตั้งตรงน้ำจะสูง <strong>${m(hAvg)} ซม.</strong> หากเอียงแก้วทำมุม <strong>${m('45°')}</strong> กับแนวระดับ (โดยน้ำไม่หกและไม่พ้นก้นแก้ว) ระดับน้ำด้านที่สูงที่สุดจะอยู่สูงจากก้นแก้วกี่เซนติเมตร`,
+                        choicesHtml,
+                        correctText,
+                        correctIndex,
+                        explanationHtml: `จาก ${m(`tan 45° = ${fracHtml('<var>h</var><sub>2</sub> − <var>h</var><sub>1</sub>', '2<var>r</var>')} = 1`)} ⇒ ${m(`<var>h</var><sub>2</sub> − <var>h</var><sub>1</sub> = 2(${r}) = ${2 * r}`)} ซม. ร่วมกับ ${m(`${fracHtml('<var>h</var><sub>1</sub> + <var>h</var><sub>2</sub>', 2)} = ${hAvg}`)} ⇒ ${m(`<var>h</var><sub>1</sub> + <var>h</var><sub>2</sub> = ${2 * hAvg}`)} แก้สมการได้ <strong>${m(`<var>h</var><sub>2</sub> = ${h2}`)} ซม.</strong>`
+                    };
+                } else {
+                    const r = pick([4, 5, 6, 7]);
+                    const h1 = randInt(3, 8);
+                    const h2 = h1 + 2 * r;
+
+                    const correct = { raw: `45`, html: m('45°') };
+                    const distractors = [
+                        { raw: `30`, html: m('30°') },
+                        { raw: `60`, html: m('60°') },
+                        { raw: `37`, html: m('37°') },
+                        { raw: `53`, html: m('53°') }
+                    ];
+                    const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                    return {
+                        key: `M2_find_ang_${r}_${h1}`,
+                        difficulty: 'medium',
+                        questionHtml: `ภาชนะทรงกระบอกรัศมี <strong>${m(r)} ซม.</strong> บรรจุน้ำไว้ เมื่อวางเอียงพบว่าระดับน้ำด้านต่ำสุดสูง <strong>${m(h1)} ซม.</strong> และด้านสูงสุดสูง <strong>${m(h2)} ซม.</strong> ภาชนะใบนี้ถูกวางเอียงทำมุมกี่องศากับแนวระดับ`,
+                        choicesHtml,
+                        correctText,
+                        correctIndex,
+                        explanationHtml: `${m(`tan <var>θ</var> = ${fracHtml('|<var>h</var><sub>2</sub> − <var>h</var><sub>1</sub>|', '2<var>r</var>')} = ${fracHtml(`${h2} − ${h1}`, `2(${r})`)} = ${fracHtml(2 * r, 2 * r)} = 1`)} ดังนั้น <strong>${m('<var>θ</var> = 45°')}</strong>`
+                    };
+                }
+            }
+            else if (type === 3) {
+                const conePresets = [
+                    { r: 2, l: 12, deg: 60,  ansRaw: '12_ซม.', ansHtml: `${m(12)} ซม.` },
+                    { r: 3, l: 12, deg: 90,  ansRaw: '12sqrt2_ซม.', ansHtml: `${m(`12${sqrtHtml(2)}`)} ซม.` },
+                    { r: 2, l: 8,  deg: 90,  ansRaw: '8sqrt2_ซม.', ansHtml: `${m(`8${sqrtHtml(2)}`)} ซม.` },
+                    { r: 4, l: 12, deg: 120, ansRaw: '12sqrt3_ซม.', ansHtml: `${m(`12${sqrtHtml(3)}`)} ซม.` },
+                    { r: 3, l: 9,  deg: 120, ansRaw: '9sqrt3_ซม.', ansHtml: `${m(`9${sqrtHtml(3)}`)} ซม.` },
+                    { r: 5, l: 10, deg: 180, ansRaw: '20_ซม.', ansHtml: `${m(20)} ซม.` }
+                ];
+                const cp = pick(conePresets);
+                const correct = { raw: cp.ansRaw, html: cp.ansHtml };
+                const distractors = [
+                    { raw: `${cp.l}_ซม.`, html: `${m(cp.l)} ซม.` },
+                    { raw: `${2 * cp.l}_ซม.`, html: `${m(2 * cp.l)} ซม.` },
+                    { raw: `${cp.l}sqrt2_ซม.`, html: `${m(`${cp.l}${sqrtHtml(2)}`)} ซม.` },
+                    { raw: `${cp.l}sqrt3_ซม.`, html: `${m(`${cp.l}${sqrtHtml(3)}`)} ซม.` }
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `M3_cone_${cp.r}_${cp.l}`,
+                    difficulty: 'medium',
+                    questionHtml: `กรวยกลมตรงรูปหนึ่งมีรัศมีของฐานยาว <strong>${m(cp.r)} ซม.</strong> และสูงเอียงยาว <strong>${m(cp.l)} ซม.</strong> มดตัวหนึ่งอยู่ที่จุด ${m('<var>A</var>')} บนขอบฐาน ต้องการไต่ตามผิวข้างของกรวย<strong>วนรอบกรวย ${m(1)} รอบกลับมาที่จุด ${m('<var>A</var>')} เดิม</strong> ระยะทางที่สั้นที่สุดเท่ากับกี่เซนติเมตร`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `คลี่ผิวข้างกรวยได้เซกเตอร์รัศมี ${m(`<var>l</var> = ${cp.l}`)} ซม. มุมที่จุดยอด ${m(`<var>θ</var> = (${fracHtml(cp.r, cp.l)}) × 360° = ${cp.deg}°`)} ใช้กฎของโคไซน์หาระยะเชื่อมปลายทั้งสองได้ <strong>${cp.ansHtml}</strong>`
+                };
+            }
+            else if (type === 4) {
+                const r = pick([4, 6, 8]);
+                const H = pick([12, 14, 16, 18]);
+                const spilledPi = (r * r * H) / 2;
+
+                const correct = { raw: `${spilledPi}pi`, html: `${m(`${spilledPi}π`)} ลบ.ซม.` };
+                const distractors = [
+                    { raw: `${r * r * H}pi`, html: `${m(`${r * r * H}π`)} ลบ.ซม.` },
+                    { raw: `${spilledPi / 2}pi`, html: `${m(`${spilledPi / 2}π`)} ลบ.ซม.` },
+                    { raw: `${spilledPi + 16}pi`, html: `${m(`${spilledPi + 16}π`)} ลบ.ซม.` },
+                    { raw: `${Math.max(12, spilledPi - 16)}pi`, html: `${m(`${Math.max(12, spilledPi - 16)}π`)} ลบ.ซม.` }
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `M4_spill_${r}_${H}`,
+                    difficulty: 'medium',
+                    questionHtml: `ถังทรงกระบอกรัศมี <strong>${m(r)} ซม.</strong> สูง <strong>${m(H)} ซม.</strong> บรรจุน้ำเต็มถัง หากค่อยๆ เอียงถังเทน้ำออกจนผิวน้ำอยู่ในแนวเดียวกับขอบปากบนและขอบฐานล่างพอดี ปริมาตรของน้ำที่<strong>ไหลหกออกไป</strong>ทั้งหมดเท่ากับกี่ลูกบาศก์เซนติเมตร`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `น้ำที่เหลือในถังคิดเป็น ${m(fracHtml(1, 2))} ของความจุถัง ดังนั้นน้ำที่ไหลหกออกไปก็เท่ากับ ${m(fracHtml(1, 2))} ของความจุถัง ${m(`= ${fracHtml(1, 2)}π(${r}<sup>2</sup>)(${H}) =`)} <strong>${m(`${spilledPi}π`)} ลบ.ซม.</strong>`
+                };
+            }
+            else {
+                const h1 = randInt(5, 13);
+                const h2 = h1 + pick([4, 6, 8, 10]);
+                const hVert = (h1 + h2) / 2;
+
+                const correct = { raw: `${hVert}`, html: `${m(hVert)} ซม.` };
+                const distractors = [
+                    { raw: `${h1 + h2}`, html: `${m(h1 + h2)} ซม.` },
+                    { raw: `${hVert + 2}`, html: `${m(hVert + 2)} ซม.` },
+                    { raw: `${Math.max(2, hVert - 2)}`, html: `${m(Math.max(2, hVert - 2))} ซม.` },
+                    { raw: `${h2 - h1}`, html: `${m(h2 - h1)} ซม.` }
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `M5_vert_h_${h1}_${h2}`,
+                    difficulty: 'medium',
+                    questionHtml: `ขวดทรงกระบอกใบหนึ่งมีน้ำบรรจุอยู่ เมื่อวางเอียงพบว่าระดับน้ำด้านต่ำสุดสูง <strong>${m(h1)} ซม.</strong> และด้านสูงสุดสูง <strong>${m(h2)} ซม.</strong> (ผิวน้ำไม่ตัดก้นขวด) หากจับขวดตั้งตรงในแนวดิ่ง ระดับน้ำในขวดจะสูงกี่เซนติเมตร`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `โดยหลักสมมาตร ปริมาตรน้ำคงที่เมื่อจับขวดตั้งตรงจะได้ความสูงเฉลี่ย ${m(`<var>h</var> = ${fracHtml(`${h1} + ${h2}`, 2)} =`)} <strong>${m(hVert)} ซม.</strong>`
+                };
+            }
+        }
+
+        function genHardProblem() {
+            const type = randInt(1, 4);
+
+            if (type === 1) {
+                const cases = [
+                    {
+                        q: `กล่องทรงสี่เหลี่ยมมุมฉากกว้าง <strong>${m(12)} ซม.</strong> ยาว <strong>${m(8)} ซม.</strong> และสูง <strong>${m(9)} ซม.</strong> มดตัวหนึ่งอยู่ที่มุมล่างซ้ายของหน้าด้านหน้า ต้องการไต่บนผิวกล่องไปยัง<strong>จุดกึ่งกลางของขอบบนด้านหลัง</strong> ระยะทางที่สั้นที่สุดเท่ากับกี่เซนติเมตร`,
+                        ans: { raw: '17_ซม.', html: `${m(17)} ซม.` },
+                        d: [
+                            { raw: '15_ซม.', html: `${m(15)} ซม.` },
+                            { raw: '19_ซม.', html: `${m(19)} ซม.` },
+                            { raw: 'sqrt337_ซม.', html: `${m(sqrtHtml(337))} ซม.` }
+                        ],
+                        exp: `คลี่หน้าด้านหน้าต่อกับหน้าด้านบนเป็นสี่เหลี่ยมผืนผ้ากว้าง ${m(8)} ซม. และยาว ${m('9 + (12 ÷ 2) = 15')} ซม. ใช้พีทาโกรัสได้ ${m(`<var>d</var> = ${sqrtHtml('8<sup>2</sup> + 15<sup>2</sup>')} = ${sqrtHtml(289)} =`)} <strong>${m(17)} ซม.</strong>`
+                    },
+                    {
+                        q: `กล่องทรงลูกบาศก์ยาวด้านละ <strong>${m(12)} ซม.</strong> มดตัวหนึ่งอยู่ที่มุมล่างซ้ายของหน้าด้านหน้า ต้องการไต่ตามผิวกล่องไปยังจุดที่อยู่<strong>สูงจากพื้น ${m(7)} ซม. บนสันแนวตั้งมุมขวาหลัง</strong> ระยะทางที่สั้นที่สุดเท่ากับกี่เซนติเมตร`,
+                        ans: { raw: '25_ซม.', html: `${m(25)} ซม.` },
+                        d: [
+                            { raw: '24_ซม.', html: `${m(24)} ซม.` },
+                            { raw: '29_ซม.', html: `${m(29)} ซม.` },
+                            { raw: '19_ซม.', html: `${m(19)} ซม.` }
+                        ],
+                        exp: `คลี่หน้าด้านหน้าต่อกับหน้าด้านขวาเป็นสี่เหลี่ยมผืนผ้ายาว ${m('12 + 12 = 24')} ซม. และสูง ${m(7)} ซม. ใช้พีทาโกรัสได้ ${m(`<var>d</var> = ${sqrtHtml('24<sup>2</sup> + 7<sup>2</sup>')} = ${sqrtHtml(625)} =`)} <strong>${m(25)} ซม.</strong>`
+                    }
+                ];
+                const sc = pick(cases);
+                const { choicesHtml, correctText, correctIndex } = buildChoices(sc.ans, sc.d);
+
+                return {
+                    key: `H1_box_mid_${sc.ans.raw}_${sc.q.length}`,
+                    difficulty: 'hard',
+                    questionHtml: sc.q,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: sc.exp
+                };
+            }
+            else if (type === 2) {
+                const coneMidPresets = [
+                    { r: 2, l: 8,  deg: 90, ansRaw: '4sqrt5_ซม.', ansHtml: `${m(`4${sqrtHtml(5)}`)} ซม.`, exp: `คลี่เป็นเซกเตอร์มุม ${m('90°')} จากขอบฐาน ${m('<var>A</var>')} ไปจุดกึ่งกลางสูงเอียงฝั่งตรงข้าม (ยาว ${m(4)} ซม.) เกิดสามเหลี่ยมมุมฉากด้านประกอบ ${m(8)} และ ${m(4)} ซม. ได้ ${m(`<var>d</var> = ${sqrtHtml('8<sup>2</sup> + 4<sup>2</sup>')} = ${sqrtHtml(80)} =`)} <strong>${m(`4${sqrtHtml(5)}`)} ซม.</strong>` },
+                    { r: 3, l: 12, deg: 90, ansRaw: '6sqrt5_ซม.', ansHtml: `${m(`6${sqrtHtml(5)}`)} ซม.`, exp: `คลี่เป็นเซกเตอร์มุม ${m('90°')} เกิดสามเหลี่ยมมุมฉากด้านประกอบ ${m(12)} และ ${m(6)} ซม. ได้ ${m(`<var>d</var> = ${sqrtHtml('12<sup>2</sup> + 6<sup>2</sup>')} = ${sqrtHtml(180)} =`)} <strong>${m(`6${sqrtHtml(5)}`)} ซม.</strong>` },
+                    { r: 2, l: 12, deg: 60, ansRaw: '6sqrt3_ซม.', ansHtml: `${m(`6${sqrtHtml(3)}`)} ซม.`, exp: `คลี่เป็นเซกเตอร์มุม ${m('60°')} ด้านประกอบมุม ${m('60°')} ยาว ${m(12)} ซม. และ ${m(6)} ซม. ได้ ${m('<var>d</var> =')} <strong>${m(`6${sqrtHtml(3)}`)} ซม.</strong>` },
+                    { r: 3, l: 18, deg: 60, ansRaw: '9sqrt3_ซม.', ansHtml: `${m(`9${sqrtHtml(3)}`)} ซม.`, exp: `คลี่เป็นเซกเตอร์มุม ${m('60°')} ด้านประกอบมุม ${m('60°')} ยาว ${m(18)} ซม. และ ${m(9)} ซม. ได้ระยะทางสั้นสุด = <strong>${m(`9${sqrtHtml(3)}`)} ซม.</strong>` }
+                ];
+                const cp = pick(coneMidPresets);
+                const correct = { raw: cp.ansRaw, html: cp.ansHtml };
+                const distractors = [
+                    { raw: `${cp.l}sqrt2_ซม.`, html: `${m(`${cp.l}${sqrtHtml(2)}`)} ซม.` },
+                    { raw: `${cp.l}_ซม.`, html: `${m(cp.l)} ซม.` },
+                    { raw: `${cp.l / 2}sqrt2_ซม.`, html: `${m(`${cp.l / 2}${sqrtHtml(2)}`)} ซม.` },
+                    { raw: `${cp.l + cp.r}_ซม.`, html: `${m(cp.l + cp.r)} ซม.` }
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `H2_cone_mid_${cp.r}_${cp.l}`,
+                    difficulty: 'hard',
+                    questionHtml: `กรวยกลมตรงรัศมี <strong>${m(cp.r)} ซม.</strong> สูงเอียง <strong>${m(cp.l)} ซม.</strong> มดตัวหนึ่งอยู่ที่จุด ${m('<var>A</var>')} บนขอบฐาน ต้องการไต่ตามผิวข้างไปยัง<strong>จุดกึ่งกลางของเส้นสูงเอียงฝั่งตรงข้าม</strong> ระยะทางที่สั้นที่สุดเท่ากับกี่เซนติเมตร`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: cp.exp
+                };
+            }
+            else if (type === 3) {
+                const r = pick([3, 4, 5, 6]);
+                const H = pick([10, 12, 14, 15]);
+                const spillPi = r * r * r;
+                const remainPi = r * r * (H - r);
+                const askRemain = randInt(0, 1) === 1;
+
+                const ansPi = askRemain ? remainPi : spillPi;
+                const correct = { raw: `${ansPi}pi`, html: `${m(`${ansPi}π`)} ลบ.ซม.` };
+                const distractors = [
+                    { raw: `${askRemain ? spillPi : remainPi}pi`, html: `${m(`${askRemain ? spillPi : remainPi}π`)} ลบ.ซม.` },
+                    { raw: `${(r * r * H) / 2}pi`, html: `${m(`${(r * r * H) / 2}π`)} ลบ.ซม.` },
+                    { raw: `${ansPi + r * r}pi`, html: `${m(`${ansPi + r * r}π`)} ลบ.ซม.` },
+                    { raw: `${r * r * H}pi`, html: `${m(`${r * r * H}π`)} ลบ.ซม.` }
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `H3_tilt45_spill_${r}_${H}_${askRemain}`,
+                    difficulty: 'hard',
+                    questionHtml: `ถังทรงกระบอกรัศมี <strong>${m(r)} ซม.</strong> สูง <strong>${m(H)} ซม.</strong> บรรจุน้ำเต็มถัง ค่อยๆ เอียงถังจนทำมุม <strong>${m('45°')}</strong> กับแนวระดับให้น้ำส่วนเกินไหลหกออกไปจนนิ่ง อยากทราบว่ามีปริมาตรน้ำ<strong>${askRemain ? 'เหลืออยู่ในถัง' : 'ไหลหกออกไป'}</strong>กี่ลูกบาศก์เซนติเมตร`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `ที่มุม ${m('45°')} ผลต่างระดับผิวน้ำ ${m(`Δ<var>h</var> = 2<var>r</var>·tan 45° = 2(${r}) = ${2 * r}`)} ซม. ปริมาตรส่วนว่างด้านบน ${m(`= π<var>r</var><sup>2</sup>(${fracHtml('Δ<var>h</var>', 2)}) = π<var>r</var><sup>3</sup> = ${spillPi}π`)} ลบ.ซม. และน้ำที่เหลือ ${m(`= π<var>r</var><sup>2</sup>(${H} − ${r}) = ${remainPi}π`)} ลบ.ซม. ตอบ <strong>${m(`${ansPi}π`)} ลบ.ซม.</strong>`
+                };
+            }
+            else {
+                const presets = [
+                    { r: 6, H: 8,  tanStr: '4/3', ansHtml: m(fracHtml(4, 3)), ansRaw: '4/3' },
+                    { r: 5, H: 12, tanStr: '12/5', ansHtml: m(fracHtml(12, 5)), ansRaw: '12/5' },
+                    { r: 8, H: 6,  tanStr: '3/4', ansHtml: m(fracHtml(3, 4)), ansRaw: '3/4' },
+                    { r: 4, H: 10, tanStr: '5/2', ansHtml: m(fracHtml(5, 2)), ansRaw: '5/2' }
+                ];
+                const p = pick(presets);
+                const correct = { raw: p.ansRaw, html: p.ansHtml };
+                const distractors = [
+                    { raw: `${p.r}/${p.H}`, html: m(fracHtml(p.r, p.H)) },
+                    { raw: `${p.H}/${2 * p.r}`, html: m(fracHtml(p.H, 2 * p.r)) },
+                    { raw: `${2 * p.r}/${p.H}`, html: m(fracHtml(2 * p.r, p.H)) },
+                    { raw: `1`, html: m(1) }
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `H4_tan_center_${p.r}_${p.H}`,
+                    difficulty: 'hard',
+                    questionHtml: `แก้วทรงกระบอกรัศมี <strong>${m(p.r)} ซม.</strong> สูง <strong>${m(p.H)} ซม.</strong> บรรจุน้ำไว้ เมื่อวางเอียงพบว่าผิวน้ำพาดผ่าน<strong>ขอบปากบนด้านหนึ่ง</strong>และ<strong>จุดศูนย์กลางของฐานล่าง</strong>พอดี จงหาค่าของ <strong>${m('tan <var>θ</var>')}</strong> เมื่อ ${m('<var>θ</var>')} คือมุมที่แก้วเอียงทำกับแนวระดับ`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `ระยะในแนวตั้งตามความสูงของแก้วคือ ${m(`<var>H</var> = ${p.H}`)} ซม. และระยะในแนวรัศมีจากจุดศูนย์กลางถึงขอบปากคือ ${m(`<var>r</var> = ${p.r}`)} ซม. ดังนั้น ${m(`tan <var>θ</var> = ${fracHtml('<var>H</var>', '<var>r</var>')} = ${fracHtml(p.H, p.r)} =`)} <strong>${p.ansHtml}</strong>`
+                };
+            }
+        }
+
+        /**
+         * สร้างใบงานแสดงวิธีทำ 5 ข้อ
+         */
+        function generateWorksheetProblems(usedKeys) {
+            const ws = [];
+
+            // ข้อ 1
+            usedKeys.add('WS1_cyl_1turn');
+            ws.push({
+                difficulty: 'easy',
+                questionHtml: `ทรงกระบอกตันรูปหนึ่งมีรัศมีของฐานยาว <strong>${m(4)} เซนติเมตร</strong> และมีความสูง <strong>${m('15π')} เซนติเมตร</strong> มดตัวหนึ่งอยู่ที่จุด ${m('<var>A</var>')} บนขอบฐานล่าง ต้องการไต่ตามผิวข้างของทรงกระบอกไปยังจุด ${m('<var>B</var>')} บนขอบฐานบนในแนวตั้งตรงกัน โดย<strong>พันรอบทรงกระบอก ${m(1)} รอบพอดี</strong> ดังรูป จงแสดงวิธีคลี่รูปเพื่อหาระยะทางที่สั้นที่สุด`,
+                diagramHtml: renderCylinderHelixSVG('r = 4 ซม.', 'h = 15π ซม.', 1),
+                answerText: `${m('17π')} เซนติเมตร`,
+                explanationHtml: `1. คลี่ผิวข้างทรงกระบอกออกเป็นรูปสี่เหลี่ยมผืนผ้า กว้างเท่ากับเส้นรอบวงฐาน ${m('= 2π(4) =')} <strong>${m('8π')} ซม.</strong> และสูง = <strong>${m('15π')} ซม.</strong><br>2. ระยะทางที่สั้นที่สุดคือเส้นทแยงมุม ${m(`<var>d</var> = ${sqrtHtml('(8π)<sup>2</sup> + (15π)<sup>2</sup>')} = ${sqrtHtml('64π<sup>2</sup> + 225π<sup>2</sup>')} = ${sqrtHtml('289π<sup>2</sup>')} =`)} <strong>${m('17π')} เซนติเมตร</strong>`
+            });
+
+            // ข้อ 2
+            usedKeys.add('WS2_cyl_2turns');
+            ws.push({
+                difficulty: 'medium',
+                questionHtml: `เสาทรงกระบอกต้นหนึ่งมีรัศมี <strong>${m(3)} เซนติเมตร</strong> และสูง <strong>${m('5π')} เซนติเมตร</strong> ต้องการพันริบบิ้นจากจุด ${m('<var>A</var>')} ที่โคนเสาขึ้นไปยังจุด ${m('<var>B</var>')} ที่ยอดเสาในแนวตรงกัน โดยพันรอบเสาทั้งหมด <strong>${m(2)} รอบพอดี</strong> ดังรูป จงแสดงวิธีคำนวณหาความยาวริบบิ้นที่สั้นที่สุด`,
+                diagramHtml: renderCylinderHelixSVG('r = 3 ซม.', 'h = 5π ซม.', 2),
+                answerText: `${m('13π')} เซนติเมตร`,
+                explanationHtml: `1. คลี่ผิวข้างทรงกระบอกต่อเนื่องกัน ${m(2)} รอบ ได้ความยาวฐาน ${m('= 2 × 2π(3) =')} <strong>${m('12π')} ซม.</strong> และความสูง = <strong>${m('5π')} ซม.</strong><br>2. ใช้ทฤษฎีบทพีทาโกรัสหาเส้นทแยงมุม: ${m(`<var>d</var> = ${sqrtHtml('(12π)<sup>2</sup> + (5π)<sup>2</sup>')} = ${sqrtHtml('144π<sup>2</sup> + 25π<sup>2</sup>')} = ${sqrtHtml('169π<sup>2</sup>')} =`)} <strong>${m('13π')} เซนติเมตร</strong>`
+            });
+
+            // ข้อ 3
+            usedKeys.add('WS3_box_3cases');
+            ws.push({
+                difficulty: 'medium',
+                questionHtml: `กล่องทรงสี่เหลี่ยมมุมฉากปิดทึบกว้าง <strong>${m(3)} ซม.</strong> ยาว <strong>${m(4)} ซม.</strong> และสูง <strong>${m(12)} ซม.</strong> ดังรูป มดตัวหนึ่งต้องการไต่<strong>ไปตามผิวด้านนอกของกล่อง</strong>จากมุม ${m('<var>A</var>')} ไปยังมุม ${m('<var>B</var>')} ที่อยู่ตรงข้ามกัน จงแสดงวิธีเปรียบเทียบการคลี่หน้ากล่องทั้ง ${m(3)} แบบเพื่อหาระยะทางที่สั้นที่สุด`,
+                diagramHtml: renderPrismShortestPathSVG('ยาว 4 ซม.', 'กว้าง 3 ซม.', 'สูง 12 ซม.'),
+                answerText: `${m(sqrtHtml(193))} เซนติเมตร (ประมาณ ${m(13.89)} ซม.)`,
+                explanationHtml: `1. คลี่แบบที่ 1 (รวมกว้าง ${m('3 + 4 = 7')}): ${m(`<var>d</var><sub>1</sub> = ${sqrtHtml('7<sup>2</sup> + 12<sup>2</sup>')} = ${sqrtHtml('49 + 144')} =`)} <strong>${m(sqrtHtml(193))} ซม.</strong><br>2. คลี่แบบที่ 2 (รวมกว้าง ${m('3 + 12 = 15')}): ${m(`<var>d</var><sub>2</sub> = ${sqrtHtml('15<sup>2</sup> + 4<sup>2</sup>')} = ${sqrtHtml('225 + 16')} = ${sqrtHtml(241)}`)} ซม.<br>3. คลี่แบบที่ 3 (รวมยาว ${m('4 + 12 = 16')}): ${m(`<var>d</var><sub>3</sub> = ${sqrtHtml('16<sup>2</sup> + 3<sup>2</sup>')} = ${sqrtHtml('256 + 9')} = ${sqrtHtml(265)}`)} ซม.<br>ดังนั้นระยะทางที่สั้นที่สุดคือ <strong>${m(sqrtHtml(193))} เซนติเมตร</strong>`
+            });
+
+            // ข้อ 4
+            usedKeys.add('WS4_tilted_vol');
+            ws.push({
+                difficulty: 'hard',
+                questionHtml: `แก้วทรงกระบอกรัศมี <strong>${m(5)} เซนติเมตร</strong> บรรจุน้ำไว้ เมื่อวางเอียงทำมุมกับแนวระดับ พบว่าระดับน้ำด้านต่ำสุดสูง <strong>${m(6)} เซนติเมตร</strong> และด้านสูงสุดสูง <strong>${m(14)} เซนติเมตร</strong> ดังรูป จงแสดงวิธีคำนวณหา <strong>(1) ปริมาตรของน้ำในแก้ว</strong> (ตอบติดค่า ${m('π')}) และ <strong>(2) ค่า ${m('tan <var>θ</var>')}</strong> เมื่อ ${m('<var>θ</var>')} คือมุมที่แก้วเอียงทำกับแนวระดับ`,
+                diagramHtml: renderTiltedCylinderSVG({
+                    rLabel: 'r = 5 ซม.',
+                    h1Label: 'h1 = 6 ซม.',
+                    h2Label: 'h2 = 14 ซม.',
+                    mode: 'general'
+                }),
+                answerText: `ปริมาตรน้ำ = ${m('250π')} ลบ.ซม., ${m(`tan <var>θ</var> = ${fracHtml(4, 5)}`)}`,
+                explanationHtml: `1. ความสูงเฉลี่ยของน้ำ ${m(`= ${fracHtml('6 + 14', 2)} = 10`)} ซม. ดังนั้น <strong>ปริมาตรน้ำ</strong> ${m('= π(5<sup>2</sup>)(10) =')} <strong>${m('250π')} ลูกบาศก์เซนติเมตร</strong><br>2. หาความชันผิวน้ำ: ${m(`tan <var>θ</var> = ${fracHtml('<var>h</var><sub>2</sub> − <var>h</var><sub>1</sub>', '2<var>r</var>')} = ${fracHtml('14 − 6', '2(5)')} = ${fracHtml(8, 10)} =`)} <strong>${m(fracHtml(4, 5))}</strong>`
+            });
+
+            // ข้อ 5
+            usedKeys.add('WS5_tilted_45_spill');
+            ws.push({
+                difficulty: 'hard',
+                questionHtml: `ถังทรงกระบอกรัศมี <strong>${m(6)} เซนติเมตร</strong> สูง <strong>${m(15)} เซนติเมตร</strong> บรรจุน้ำเต็มถัง หากค่อยๆ เอียงถังจนทำมุม <strong>${m('45°')}</strong> กับแนวระดับให้น้ำส่วนเกินไหลหกออกไปจนนิ่ง จงแสดงวิธีคำนวณหา<strong>ปริมาตรน้ำที่ไหลหกออกไป</strong>และ<strong>ปริมาตรน้ำที่เหลืออยู่ในถัง</strong> (ตอบติดค่า ${m('π')})`,
+                diagramHtml: null,
+                answerText: `น้ำที่หกออก = ${m('216π')} ลบ.ซม., น้ำที่เหลืออยู่ = ${m('324π')} ลบ.ซม.`,
+                explanationHtml: `1. ความจุเต็มถัง ${m('= π(6<sup>2</sup>)(15) =')} <strong>${m('540π')} ลบ.ซม.</strong><br>2. ที่มุมเอียง ${m('45°')} ผลต่างระดับน้ำด้านบน ${m('Δ<var>h</var> = 2<var>r</var>·tan 45° = 2(6)(1) = 12')} ซม.<br>3. ส่วนว่างด้านบนเป็นลิ่มทรงกระบอกครึ่งหนึ่งของสูง ${m(12)} ซม. มีปริมาตร (= <strong>น้ำที่ไหลหกออก</strong>) ${m(`= π(6<sup>2</sup>)(${fracHtml(12, 2)}) =`)} <strong>${m('216π')} ลบ.ซม.</strong><br>4. ดังนั้น <strong>ปริมาตรน้ำที่เหลืออยู่ในถัง</strong> ${m('= 540π − 216π =')} <strong>${m('324π')} ลบ.ซม.</strong>`
+            });
+
+            return ws;
+        }
+
+        function generateUniqueProblemSet() {
+            const usedKeys = new Set();
+
+            function pullUnique(generatorFn) {
+                let attempts = 0;
+                while (attempts < 800) {
+                    const prob = generatorFn();
+                    if (!usedKeys.has(prob.key)) {
+                        usedKeys.add(prob.key);
+                        return prob;
+                    }
+                    attempts++;
+                }
+                return generatorFn();
+            }
+
+            const worksheet = generateWorksheetProblems(usedKeys);
+            const mcq = [];
+            for (let i = 0; i < 8; i++) mcq.push(pullUnique(genEasyProblem));
+            for (let i = 0; i < 9; i++) mcq.push(pullUnique(genMediumProblem));
+            for (let i = 0; i < 8; i++) mcq.push(pullUnique(genHardProblem));
+
+            return { worksheet, mcq };
+        }
+
+        function getDifficultyBadge(diff) {
+            if (diff === 'easy') {
+                return `<span class="badge-easy text-xs font-heading font-semibold px-2.5 py-0.5 rounded-full">ระดับ: ง่าย</span>`;
+            } else if (diff === 'medium') {
+                return `<span class="badge-medium text-xs font-heading font-semibold px-2.5 py-0.5 rounded-full">ระดับ: ปานกลาง</span>`;
+            } else {
+                return `<span class="badge-hard text-xs font-heading font-semibold px-2.5 py-0.5 rounded-full">ระดับ: ยาก</span>`;
+            }
+        }
+
+        function renderWorksheet() {
+            const container = document.getElementById('worksheetContainer');
+
+            container.innerHTML = currentWorksheetProblems.map((prob, index) => {
+                const hasDiagram = Boolean(prob.diagramHtml);
+                const writingArea = `
+                    <div class="worksheet-lines ${showAnswers ? 'hidden' : 'block'} mt-1">
+                        <div class="text-xs font-semibold text-slate-400 mb-1">วิธีทำ:</div>
+                        <div class="writing-line"></div>
+                        <div class="writing-line"></div>
+                        <div class="writing-line"></div>
+                        <div class="writing-line"></div>
+                        <div class="flex items-center justify-end gap-2 mt-2 text-sm font-semibold text-slate-700">
+                            <span>ตอบ:</span>
+                            <div class="border-b-2 border-slate-400 w-72 h-6"></div>
+                        </div>
+                    </div>
+
+                    <div class="worksheet-lines ${showAnswers ? 'block' : 'hidden'} mt-2 bg-emerald-50/90 border border-emerald-300 rounded-xl p-4 text-sm sm:text-base text-emerald-950">
+                        <div class="font-heading font-semibold text-emerald-800 flex items-center gap-2 mb-1">
+                            <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                            <span>เฉลยวิธีคิดสำหรับครู:</span>
+                        </div>
+                        <div class="pl-4 leading-relaxed">
+                            ${prob.explanationHtml}
+                            <div class="mt-2.5 inline-flex items-center gap-2 bg-emerald-700 text-white font-heading font-semibold px-3 py-1 rounded-lg text-sm">
+                                <span>คำตอบที่ถูกต้อง:</span>
+                                <span class="bg-white text-emerald-900 px-2.5 py-0.5 rounded">${prob.answerText}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                return `
+                    <div class="question-card border border-slate-300 rounded-xl p-5 bg-white shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <div class="text-base sm:text-lg font-medium text-slate-900">
+                                <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-800 text-white font-heading font-bold text-sm mr-2">${index + 1}</span>
+                                ${prob.questionHtml}
+                            </div>
+                            ${getDifficultyBadge(prob.difficulty)}
+                        </div>
+
+                        ${hasDiagram ? `
+                            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center mt-2">
+                                <div class="md:col-span-4 flex justify-center bg-slate-50/70 rounded-xl p-2 border border-slate-200">
+                                    ${prob.diagramHtml}
+                                </div>
+                                <div class="md:col-span-8">
+                                    ${writingArea}
+                                </div>
+                            </div>
+                        ` : writingArea}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderMcq() {
+            const container = document.getElementById('mcqContainer');
+            const summaryGrid = document.getElementById('answerKeyGrid');
+            const thaiChoices = ['ก.', 'ข.', 'ค.', 'ง.'];
+
+            container.innerHTML = currentMcqProblems.map((prob, index) => {
+                const choicesHtml = prob.choicesHtml.map((choiceHtml, cIdx) => {
+                    const isCorrect = cIdx === prob.correctIndex;
+                    const highlightClass = (showAnswers && isCorrect)
+                        ? 'bg-emerald-100 border-emerald-500 text-emerald-950 font-bold ring-1 ring-emerald-500'
+                        : 'bg-slate-50/70 border-slate-200 text-slate-800';
+                    const checkIcon = (showAnswers && isCorrect)
+                        ? `<i class="fa-solid fa-check text-emerald-600 ml-auto"></i>`
+                        : '';
+
+                    return `
+                        <div class="flex items-center gap-2 px-3 py-2 rounded-lg border text-sm sm:text-base ${highlightClass}">
+                            <span class="font-heading font-semibold text-slate-600 shrink-0">${thaiChoices[cIdx]}</span>
+                            <span class="leading-tight">${choiceHtml}</span>
+                            ${checkIcon}
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="question-card border border-slate-300 rounded-xl p-4 bg-white flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-2.5">
+                                <div class="text-base text-slate-900 leading-snug flex-1">
+                                    <span class="font-heading font-bold text-teal-800 mr-1">${index + 1}.</span>
+                                    ${prob.questionHtml}
+                                </div>
+                                <div class="shrink-0 mt-0.5">
+                                    ${getDifficultyBadge(prob.difficulty)}
+                                </div>
+                            </div>
+
+                            <div class="choices-grid grid grid-cols-2 gap-2 mt-2">
+                                ${choicesHtml}
+                            </div>
+                        </div>
+
+                        <div class="${showAnswers ? 'block' : 'hidden'} mt-3 pt-2.5 border-t border-emerald-200 text-xs sm:text-sm text-emerald-900 bg-emerald-50/70 p-2.5 rounded-lg">
+                            <strong class="text-emerald-800">วิธีคิด:</strong> ${prob.explanationHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            summaryGrid.innerHTML = currentMcqProblems.map((prob, index) => {
+                const letter = thaiChoices[prob.correctIndex].replace('.', '');
+                return `
+                    <div class="border border-emerald-200 bg-emerald-50/60 rounded-lg py-2 px-2 flex flex-col items-center justify-center">
+                        <div class="text-xs text-slate-500 font-semibold">ข้อ ${index + 1}</div>
+                        <div class="font-heading font-bold text-emerald-800 text-base mt-0.5">
+                            ${letter} <span class="text-xs font-normal text-slate-700 ml-1">(${prob.correctText})</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toastNotification');
+            const textEl = document.getElementById('toastMessage');
+            textEl.textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2600);
+        }
+
+        function generateNewSheet() {
+            sheetCounter += 1;
+            currentSetId = randInt(3200, 9999);
+            const setCode = `SET-32-${currentSetId}`;
+            document.getElementById('seedBadge').textContent = `ชุดที่ #${sheetCounter} (${setCode})`;
+            document.getElementById('headerSetCode').textContent = setCode;
+            document.getElementById('summarySetCode').textContent = setCode;
+
+            const generated = generateUniqueProblemSet();
+            currentWorksheetProblems = generated.worksheet;
+            currentMcqProblems = generated.mcq;
+
+            renderWorksheet();
+            renderMcq();
+            showToast(`สร้างแบบทดสอบชุดที่ #${sheetCounter} (${setCode}) จำนวน 30 ข้อไม่ซ้ำกันแล้ว!`);
+        }
+
+        function toggleAnswerKey() {
+            showAnswers = !showAnswers;
+            const btn = document.getElementById('btnToggleKey');
+            const icon = document.getElementById('iconToggleKey');
+            const text = document.getElementById('textToggleKey');
+            const summarySec = document.getElementById('teacherSummarySection');
+
+            if (showAnswers) {
+                btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
+                btn.classList.add('bg-rose-600', 'hover:bg-rose-500');
+                icon.className = 'fa-solid fa-eye-slash';
+                text.textContent = 'ซ่อนเฉลยสำหรับครู (เปิดอยู่)';
+                summarySec.classList.remove('hidden');
+                showToast('เปิดโหมดเฉลยสำหรับครูแล้ว');
+            } else {
+                btn.classList.remove('bg-rose-600', 'hover:bg-rose-500');
+                btn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+                icon.className = 'fa-solid fa-eye';
+                text.textContent = 'เฉลยสำหรับครู (ปิดอยู่)';
+                summarySec.classList.add('hidden');
+                showToast('ปิดโหมดเฉลยกลับสู่มุมมองนักเรียน');
+            }
+
+            renderWorksheet();
+            renderMcq();
+        }
+
+        function printSheet() {
+            window.print();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            generateNewSheet();
+        });
+    </script>
+</body>
+</html>

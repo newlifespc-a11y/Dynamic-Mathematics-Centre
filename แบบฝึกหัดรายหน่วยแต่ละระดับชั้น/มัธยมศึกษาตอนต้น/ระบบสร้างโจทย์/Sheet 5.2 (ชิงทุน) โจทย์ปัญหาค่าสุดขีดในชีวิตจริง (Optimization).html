@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sheet 5.2 (ชิงทุน): โจทย์ปัญหาค่าสุดขีดในชีวิตจริง (Optimization)</title>
+    
+    <!-- Google Fonts: Sarabun -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- MathJax 3 Configuration & Library -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            svg: {
+                fontCache: 'none'
+            },
+            startup: {
+                typeset: false
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+    <style>
+        /* Base Typography & Layout */
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f1f5f9;
+            color: #1e293b;
+            line-height: 1.65;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        /* ป้องกันไม่ให้ Tailwind CSS ไปรีเซ็ตขนาดหรือการจัดวางของ MathJax SVG */
+        mjx-container {
+            display: inline-block !important;
+            line-height: normal !important;
+            vertical-align: middle;
+        }
+        mjx-container[display="true"] {
+            display: block !important;
+            margin: 0.75em 0 !important;
+            text-align: center;
+        }
+        mjx-container svg {
+            display: inline !important;
+            max-width: none !important;
+        }
+
+        /* 1200px Main Document Frame */
+        .document-frame {
+            max-width: 1200px;
+            width: 100%;
+            margin: 24px auto;
+            background-color: #ffffff;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+            border-radius: 16px;
+            padding: 40px 48px;
+            border: 1px solid #e2e8f0;
+        }
+
+        /* Writing Lines for Worksheet (6 lines) */
+        .writing-lines {
+            background-image: repeating-linear-gradient(
+                to bottom,
+                transparent 0px,
+                transparent 31px,
+                #cbd5e1 32px
+            );
+            line-height: 32px;
+            min-height: 192px; /* 6 lines */
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        /* Prevent page break inside items */
+        .avoid-break {
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        /* Custom Print Styles for A4 */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 12mm 14mm 14mm 14mm;
+            }
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            body {
+                background-color: #ffffff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                font-size: 13.5px !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .document-frame {
+                max-width: 100% !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+                border-radius: 0 !important;
+            }
+            .page-break-before {
+                page-break-before: always;
+                break-before: page;
+            }
+            .writing-lines {
+                min-height: 160px; /* 5 lines in print for clean A4 layout */
+                background-image: repeating-linear-gradient(
+                    to bottom,
+                    transparent 0px,
+                    transparent 31px,
+                    #94a3b8 32px
+                );
+            }
+            /* บังคับให้สัญลักษณ์คณิตศาสตร์ MathJax คมชัดและไม่หายตอนสั่งพิมพ์ */
+            mjx-container svg,
+            mjx-container svg * {
+                fill: currentColor !important;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .document-frame {
+                padding: 20px 16px;
+                margin: 0;
+                border-radius: 0;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Top Control Bar (Hidden on Print) -->
+    <div class="no-print sticky top-0 z-50 bg-slate-900/95 backdrop-blur-md text-white shadow-lg border-b border-slate-700">
+        <div class="max-w-[1200px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-amber-500 text-slate-950 p-2 rounded-lg font-extrabold text-base sm:text-lg tracking-wider shadow-inner">
+                    MATH 5.2 ★
+                </div>
+                <div>
+                    <h2 class="font-bold text-base sm:text-lg leading-tight">ระบบสร้างใบงานและข้อสอบระดับชิงทุน</h2>
+                    <p class="text-xs text-slate-300">โจทย์ปัญหาค่าสุดขีด &amp; สมการจุดตัดแกน X (สุ่มโจทย์ไม่ซ้ำ • ใบงาน 5 ข้อ • ปรนัย 25 ข้อ)</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                <!-- Button 1: Generate New Quiz -->
+                <button onclick="generateAll()" class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white font-semibold px-4 py-2.5 rounded-xl shadow transition-all cursor-pointer text-sm sm:text-base">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    <span>สร้างแบบทดสอบใหม่</span>
+                </button>
+
+                <!-- Button 2: Teacher Answer Key Toggle -->
+                <button id="btn-toggle-key" onclick="toggleTeacherMode()" class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-semibold px-4 py-2.5 rounded-xl shadow transition-all cursor-pointer text-sm sm:text-base">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                    <span id="text-toggle-key">เฉลยสำหรับครู: ปิด</span>
+                </button>
+
+                <!-- Button 3: Print / Save PDF -->
+                <button onclick="printDocument()" class="flex items-center gap-2 bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-slate-950 font-bold px-4 py-2.5 rounded-xl shadow transition-all cursor-pointer text-sm sm:text-base">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                    <span>พิมพ์ / บันทึกเป็น PDF</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main 1200px Document Container -->
+    <main class="document-frame" id="document-area">
+        
+        <!-- Document Header -->
+        <header class="border-b-2 border-slate-800 pb-4 mb-6 avoid-break">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-1.5 bg-amber-50 text-amber-900 border border-amber-300 font-bold px-3 py-1 rounded-md text-sm mb-2">
+                        <span>🏆 โครงการพัฒนาอัจฉริยภาพทางคณิตศาสตร์ • ระดับแข่งขัน / สอบชิงทุน</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">
+                        Sheet 5.2 (ชิงทุน): โจทย์ปัญหาค่าสุดขีดในชีวิตจริง (Optimization)
+                    </h1>
+                    <p class="text-slate-600 text-base mt-1">
+                        การหาพื้นที่มากที่สุด ต้นทุนต่ำสุด กำไรสูงสุด และการตั้งสมการพาราโบลาจากจุดตัดแกน $X$: $y = a(x - r_1)(x - r_2)$
+                    </p>
+                </div>
+                <div class="text-left md:text-right bg-slate-50 p-3 rounded-xl border border-slate-200 min-w-[220px]">
+                    <div class="text-xs text-slate-500 font-semibold uppercase">รหัสชุดข้อสอบ (Seed ID)</div>
+                    <div id="set-id-display" class="font-mono font-bold text-indigo-700 text-lg">#OPT-0000</div>
+                    <div class="text-xs text-slate-500 mt-0.5">คะแนนเต็ม: ใบงาน 25 | ปรนัย 25</div>
+                </div>
+            </div>
+
+            <!-- Student Info Fields -->
+            <div class="mt-5 pt-4 border-t border-dashed border-slate-300 grid grid-cols-1 sm:grid-cols-12 gap-4 text-base">
+                <div class="sm:col-span-6 flex items-baseline gap-2">
+                    <span class="font-semibold whitespace-nowrap text-slate-800">ชื่อ - นามสกุล:</span>
+                    <div class="border-b border-dotted border-slate-500 flex-grow h-6"></div>
+                </div>
+                <div class="sm:col-span-3 flex items-baseline gap-2">
+                    <span class="font-semibold whitespace-nowrap text-slate-800">ชั้น:</span>
+                    <div class="border-b border-dotted border-slate-500 flex-grow h-6"></div>
+                </div>
+                <div class="sm:col-span-3 flex items-baseline gap-2">
+                    <span class="font-semibold whitespace-nowrap text-slate-800">เลขที่:</span>
+                    <div class="border-b border-dotted border-slate-500 flex-grow h-6"></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Key Concepts & Formulas Summary Box -->
+        <section class="mb-8 bg-slate-50 border border-slate-300 rounded-xl p-5 avoid-break">
+            <div class="flex items-center gap-2 mb-3">
+                <span class="bg-slate-800 text-white text-xs font-bold px-2.5 py-1 rounded">สรุปกลยุทธ์และสูตรสำคัญ</span>
+                <h2 class="font-bold text-lg text-slate-900">หลักการแก้โจทย์ค่าสุดขีด (Optimization) และสมการรูปจุดตัดแกน $X$</h2>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm sm:text-base">
+                <!-- Intercept Form Card -->
+                <div class="bg-white p-4 rounded-lg border border-slate-200 shadow-2xs">
+                    <h3 class="font-bold text-indigo-700 mb-1.5 border-b border-slate-100 pb-1">
+                        1. การตั้งสมการพาราโบลาจากจุดตัดแกน $X$ (Intercept Form)
+                    </h3>
+                    <ul class="space-y-1.5 text-slate-700 list-disc list-inside">
+                        <li>เมื่อกราฟตัดแกน $X$ ที่จุด $(r_1, 0)$ และ $(r_2, 0)$ จะตั้งสมการได้ว่า:
+                            <div class="my-1 pl-4 font-semibold text-indigo-950">
+                                $$y = a(x - r_1)(x - r_2)$$
+                            </div>
+                        </li>
+                        <li><strong>แกนสมมาตร (ค่า $x$ ที่ให้จุดยอด):</strong> อยู่กึ่งกลางระหว่างจุดตัดแกน $X$ เสมอ
+                            <div class="my-1 pl-4 font-semibold text-slate-800">
+                                $h = \dfrac{r_1 + r_2}{2}$ &nbsp;และค่าสุดขีดคือ $k = a(h - r_1)(h - r_2)$
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Optimization Modeling Card -->
+                <div class="bg-white p-4 rounded-lg border border-slate-200 shadow-2xs">
+                    <h3 class="font-bold text-emerald-700 mb-1.5 border-b border-slate-100 pb-1">
+                        2. การประยุกต์หาค่าสุดขีดในชีวิตจริง ($y = ax^2 + bx + c$)
+                    </h3>
+                    <ul class="space-y-1.5 text-slate-700 list-disc list-inside">
+                        <li><strong>พื้นที่มากที่สุด ($a < 0$):</strong> สร้างฟังก์ชันพื้นที่ $A(x)$ ในรูปตัวแปรเดียว แล้วหาค่าสูงสุดที่ $x = -\dfrac{b}{2a}$</li>
+                        <li><strong>ต้นทุนต่ำสุด ($a > 0$):</strong> ฟังก์ชันต้นทุน $C(x) = ax^2 + bx + c$ มีจุดต่ำสุดที่จำนวนผลิต $x = -\dfrac{b}{2a}$</li>
+                        <li><strong>กำไรสูงสุด ($a < 0$):</strong> $\text{กำไร } P(x) = \text{รายรับ } R(x) - \text{ต้นทุน } C(x)$ โดย $\text{รายรับ} = (\text{ราคาต่อหน่วย}) \times (\text{จำนวนขาย})$</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- PART 1: WORKSHEET (5 Competitive Subjective Questions with SVG Diagrams) -->
+        <section class="mb-10">
+            <div class="flex items-center justify-between border-b-2 border-indigo-600 pb-2 mb-5 avoid-break">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900">ตอนที่ 1: ใบงานฝึกทักษะระดับแข่งขันและการแสดงวิธีทำ (จำนวน 5 ข้อ)</h2>
+                    <p class="text-sm text-slate-600">คำชี้แจง: วิเคราะห์สถานการณ์และภาพประกอบ แล้วแสดงวิธีทำอย่างละเอียดในช่องว่างที่กำหนดให้</p>
+                </div>
+                <span class="bg-indigo-100 text-indigo-800 font-bold px-3 py-1 rounded-full text-sm">25 คะแนน (ข้อละ 5 คะแนน)</span>
+            </div>
+
+            <div id="worksheet-container" class="space-y-6">
+                <!-- Dynamically Populated Worksheet Items -->
+            </div>
+        </section>
+
+        <!-- PART 2: MULTIPLE CHOICE TEST (25 Questions) -->
+        <section class="page-break-before">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-emerald-600 pb-2 mb-5 avoid-break">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900">ตอนที่ 2: แบบทดสอบปรนัย 4 ตัวเลือก (จำนวน 25 ข้อ)</h2>
+                    <p class="text-sm text-slate-600">
+                        คำชี้แจง: เลือกคำตอบที่ถูกต้องที่สุดเพียงข้อเดียว (แบ่งระดับความยาก: <span class="text-emerald-700 font-semibold">ง่าย 8 ข้อ</span> • <span class="text-amber-700 font-semibold">ปานกลาง 9 ข้อ</span> • <span class="text-rose-700 font-semibold">ยาก 8 ข้อ</span>)
+                    </p>
+                </div>
+                <span class="bg-emerald-100 text-emerald-800 font-bold px-3 py-1 rounded-full text-sm">25 คะแนน</span>
+            </div>
+
+            <!-- 25 MCQ Items Container -->
+            <div id="quiz-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Dynamically Populated 25 MCQ Items -->
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="mt-10 pt-4 border-t border-slate-200 text-center text-xs text-slate-400 avoid-break">
+            เอกสารประกอบการเรียนการสอนคณิตศาสตร์ระดับแข่งขัน • Sheet 5.2 (ชิงทุน): โจทย์ปัญหาค่าสุดขีดในชีวิตจริง (Optimization) • ระบบสุ่มโจทย์ไม่ซ้ำอัตโนมัติ
+        </footer>
+
+    </main>
+
+    <script>
+        /**
+         * Global State & Deduplication Registry
+         */
+        let teacherMode = false;
+        let usedSignatures = new Set();
+
+        /**
+         * Utility Functions
+         */
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function randNonZero(min, max) {
+            let val = 0;
+            while (val === 0) {
+                val = randInt(min, max);
+            }
+            return val;
+        }
+
+        function randChoice(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function formatNumber(n) {
+            return n.toLocaleString('th-TH');
+        }
+
+        // Format Intercept Form: y = a(x - r1)(x - r2)
+        function formatIntercept(a, r1, r2) {
+            let aStr = a === 1 ? "" : (a === -1 ? "-" : `${a}`);
+            let p1 = r1 === 0 ? "x" : (r1 > 0 ? `(x - ${r1})` : `(x + ${Math.abs(r1)})`);
+            let p2 = r2 === 0 ? "x" : (r2 > 0 ? `(x - ${r2})` : `(x + ${Math.abs(r2)})`);
+            return `y = ${aStr}${p1}${p2}`;
+        }
+
+        // Format General Form: y = ax^2 + bx + c
+        function formatGeneral(a, b, c) {
+            let aStr = a === 1 ? "x^2" : (a === -1 ? "-x^2" : `${a}x^2`);
+            let bStr = "";
+            if (b === 1) bStr = " + x";
+            else if (b === -1) bStr = " - x";
+            else if (b > 0) bStr = ` + ${b}x`;
+            else if (b < 0) bStr = ` - ${Math.abs(b)}x`;
+
+            let cStr = "";
+            if (c > 0) cStr = ` + ${c}`;
+            else if (c < 0) cStr = ` - ${Math.abs(c)}`;
+
+            return `y = ${aStr}${bStr}${cStr}`;
+        }
+
+        /**
+         * Dynamic SVG Generators for Worksheet Diagrams
+         */
+        function createRiverFarmSVG(totalFence, subPartitions = 1) {
+            const w = 280, h = 155;
+            let dividerLines = "";
+            if (subPartitions === 2) {
+                dividerLines = `
+                    <line x1="140" y1="42" x2="140" y2="118" stroke="#4f46e5" stroke-width="2" stroke-dasharray="5,3"/>
+                    <text x="145" y="84" font-size="11" fill="#4f46e5" font-weight="bold">x</text>
+                `;
+            }
+            return `
+            <div class="my-2 flex justify-center shrink-0">
+                <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" class="border border-slate-200 rounded-xl bg-slate-50/70">
+                    <!-- River -->
+                    <rect x="10" y="10" width="${w - 20}" height="32" rx="6" fill="#bae6fd"/>
+                    <path d="M 25 22 Q 45 16, 65 22 T 105 22 T 145 22 T 185 22 T 225 22 T 255 22" fill="none" stroke="#0284c7" stroke-width="1.5"/>
+                    <text x="${w / 2}" y="30" text-anchor="middle" font-size="12" font-weight="bold" fill="#0369a1" font-family="Sarabun, sans-serif">แนวตลิ่งแม่น้ำ (ไม่ต้องกั้นรั้ว)</text>
+                    
+                    <!-- Fence 3 sides -->
+                    <polyline points="55,42 55,118 225,118 225,42" fill="rgba(167, 243, 208, 0.35)" stroke="#059669" stroke-width="3" stroke-linejoin="round"/>
+                    ${dividerLines}
+                    
+                    <!-- Labels -->
+                    <text x="42" y="84" text-anchor="end" font-size="13" font-weight="bold" fill="#065f46" font-family="Sarabun, sans-serif">x</text>
+                    <text x="238" y="84" text-anchor="start" font-size="13" font-weight="bold" fill="#065f46" font-family="Sarabun, sans-serif">x</text>
+                    <text x="140" y="138" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#065f46" font-family="Sarabun, sans-serif">ความยาวรั้วรวม = ${totalFence} ม.</text>
+                </svg>
+            </div>`;
+        }
+
+        function createInterceptParabolaSVG(r1, r2, h, k, px, py) {
+            const w = 280, height = 165;
+            const minX = Math.min(0, r1, px) - 1.5;
+            const maxX = Math.max(0, r2, px) + 1.5;
+            const maxY = Math.max(k, py, 2) * 1.25;
+            const minY = Math.min(0, py, -maxY * 0.25);
+
+            const mapX = (x) => 25 + ((x - minX) / (maxX - minX)) * (w - 50);
+            const mapY = (y) => height - 25 - ((y - minY) / (maxY - minY)) * (height - 45);
+
+            const ox = mapX(0);
+            const oy = mapY(0);
+            const a = k / ((h - r1) * (h - r2));
+
+            let pathD = "";
+            let first = true;
+            const step = (maxX - minX) / 80;
+            for (let x = minX; x <= maxX; x += step) {
+                const y = a * (x - r1) * (x - r2);
+                const sx = mapX(x);
+                const sy = mapY(y);
+                if (sy >= 8 && sy <= height - 8) {
+                    pathD += `${first ? 'M' : 'L'} ${sx.toFixed(1)} ${sy.toFixed(1)} `;
+                    first = false;
+                }
+            }
+
+            const sx1 = mapX(r1), sx2 = mapX(r2);
+            const sh = mapX(h), sk = mapY(k);
+            const spx = mapX(px), spy = mapY(py);
+
+            return `
+            <div class="my-2 flex justify-center shrink-0">
+                <svg width="${w}" height="${height}" viewBox="0 0 ${w} ${height}" class="border border-slate-200 rounded-xl bg-white">
+                    <line x1="12" y1="${oy}" x2="${w - 12}" y2="${oy}" stroke="#64748b" stroke-width="1.3"/>
+                    <line x1="${ox}" y1="10" x2="${ox}" y2="${height - 10}" stroke="#64748b" stroke-width="1.3"/>
+                    <line x1="${sh}" y1="14" x2="${sh}" y2="${oy}" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="4,3"/>
+                    <path d="${pathD}" fill="none" stroke="#4f46e5" stroke-width="2.5"/>
+                    <circle cx="${sx1}" cy="${oy}" r="3.8" fill="#059669"/>
+                    <text x="${sx1}" y="${oy + 14}" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#065f46" font-family="Sarabun, sans-serif">(${r1}, 0)</text>
+                    <circle cx="${sx2}" cy="${oy}" r="3.8" fill="#059669"/>
+                    <text x="${sx2}" y="${oy + 14}" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#065f46" font-family="Sarabun, sans-serif">(${r2}, 0)</text>
+                    <circle cx="${spx}" cy="${spy}" r="3.8" fill="#0284c7"/>
+                    <text x="${spx + (px < h ? -6 : 6)}" y="${spy - 6}" text-anchor="${px < h ? 'end' : 'start'}" font-size="10.5" font-weight="bold" fill="#0369a1" font-family="Sarabun, sans-serif">(${px}, ${py})</text>
+                    <circle cx="${sh}" cy="${sk}" r="4.2" fill="#e11d48"/>
+                    <text x="${sh}" y="${sk - 7}" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#be123c" font-family="Sarabun, sans-serif">จุดยอด (${h}, ?)</text>
+                </svg>
+            </div>`;
+        }
+
+        function createOptimizationCurveSVG(isMax, optX, labelX, labelY) {
+            const w = 270, h = 155;
+            const pathD = isMax
+                ? "M 45 130 Q 135 12, 225 130"
+                : "M 45 25 Q 135 135, 225 25";
+            const vy = isMax ? 71 : 80;
+            const pointColor = isMax ? "#059669" : "#e11d48";
+
+            return `
+            <div class="my-2 flex justify-center shrink-0">
+                <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" class="border border-slate-200 rounded-xl bg-slate-50/70">
+                    <line x1="30" y1="135" x2="250" y2="135" stroke="#64748b" stroke-width="1.4"/>
+                    <line x1="30" y1="15" x2="30" y2="135" stroke="#64748b" stroke-width="1.4"/>
+                    <text x="248" y="148" text-anchor="end" font-size="10.5" font-weight="bold" fill="#475569" font-family="Sarabun, sans-serif">${labelX}</text>
+                    <text x="36" y="22" text-anchor="start" font-size="10.5" font-weight="bold" fill="#475569" font-family="Sarabun, sans-serif">${labelY}</text>
+                    <path d="${pathD}" fill="none" stroke="#4f46e5" stroke-width="2.5"/>
+                    <line x1="135" y1="${vy}" x2="135" y2="135" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4,3"/>
+                    <line x1="30" y1="${vy}" x2="135" y2="${vy}" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4,3"/>
+                    <circle cx="135" cy="${vy}" r="4.5" fill="${pointColor}" stroke="#ffffff" stroke-width="1.2"/>
+                    <text x="135" y="${isMax ? vy - 10 : vy + 18}" text-anchor="middle" font-size="11" font-weight="bold" fill="${pointColor}" font-family="Sarabun, sans-serif">
+                        ${isMax ? 'จุดสูงสุด' : 'จุดต่ำสุด'} (${optX}, ?)
+                    </text>
+                </svg>
+            </div>`;
+        }
+
+        /**
+         * Generate 5 Competitive Worksheet Questions (Subjective + SVG Diagrams)
+         */
+        function generateWorksheetQuestions() {
+            const worksheet = [];
+
+            // ข้อ 1: การหาพื้นที่มากที่สุด
+            while (worksheet.length < 1) {
+                const subMode = randChoice([1, 2]);
+                if (subMode === 1) {
+                    const xOpt = randChoice([15, 20, 25, 30, 35, 40, 45, 50]);
+                    const totalFence = 4 * xOpt;
+                    const sig = `WS1_M1_${totalFence}`;
+                    if (usedSignatures.has(sig)) continue;
+                    usedSignatures.add(sig);
+
+                    const yOpt = totalFence - 2 * xOpt;
+                    const maxArea = xOpt * yOpt;
+
+                    worksheet.push({
+                        num: 1,
+                        title: `เกษตรกรต้องการกั้นรั้วล้อมแปลงเกษตรรูปสี่เหลี่ยมมุมฉากริมแม่น้ำ โดยด้านที่ติดแม่น้ำไม่ต้องกั้นรั้ว หากมีวัสดุทำรั้วยาวทั้งหมด $${totalFence}$ เมตร จงหาขนาดของความกว้างและความยาวของแปลงเกษตรที่จะทำให้ได้<strong>พื้นที่มากที่สุด</strong> พร้อมระบุพื้นที่มากที่สุดนั้น`,
+                        svg: createRiverFarmSVG(totalFence, 1),
+                        solution: `ให้ด้านกว้าง (ตั้งฉากกับแม่น้ำ) ยาว $x$ เมตร จะได้ว่าด้านยาว (ขนานกับแม่น้ำ) ยาว $${totalFence} - 2x$ เมตร<br>
+                        ตั้งสมการพื้นที่: $A(x) = x(${totalFence} - 2x) = -2x^2 + ${totalFence}x$<br>
+                        หาจุดยอดของพาราโบลาคว่ำ ($a = -2, b = ${totalFence}$): $x = -\\dfrac{b}{2a} = -\\dfrac{${totalFence}}{2(-2)} = ${xOpt}$ เมตร<br>
+                        ดังนั้น ด้านยาวยาว $${totalFence} - 2(${xOpt}) = ${yOpt}$ เมตร และได้<strong>พื้นที่มากที่สุด</strong>เท่ากับ $${xOpt} \\times ${yOpt} = ${formatNumber(maxArea)}$ ตารางเมตร`
+                    });
+                } else {
+                    const xOpt = randChoice([10, 12, 16, 20, 24, 30]);
+                    const totalFence = 6 * xOpt;
+                    const sig = `WS1_M2_${totalFence}`;
+                    if (usedSignatures.has(sig)) continue;
+                    usedSignatures.add(sig);
+
+                    const yOpt = totalFence - 3 * xOpt;
+                    const maxArea = xOpt * yOpt;
+
+                    worksheet.push({
+                        num: 1,
+                        title: `ฟาร์มแห่งหนึ่งต้องการล้อมรั้วริมแม่น้ำเป็นรูปสี่เหลี่ยมมุมฉาก และกั้นรั้วแบ่งตรงกลางขนานกับด้านกว้างออกเป็น $2$ แปลงย่อยเท่าๆ กัน (ด้านติดแม่น้ำไม่ต้องกั้นรั้ว) หากมีรั้วยาวรวม $${totalFence}$ เมตร จงหาขนาดความกว้าง $x$ และพื้นที่รวมมากที่สุด`,
+                        svg: createRiverFarmSVG(totalFence, 2),
+                        solution: `มีรั้วด้านกว้างและรั้วกั้นกลางรวม $3$ เส้น ยาวเส้นละ $x$ เมตร เหลือรั้วด้านยาว $${totalFence} - 3x$ เมตร<br>
+                        สมการพื้นที่รวม: $A(x) = x(${totalFence} - 3x) = -3x^2 + ${totalFence}x$<br>
+                        หาค่า $x$ ที่ทำให้เกิดค่าสูงสุด: $x = -\\dfrac{${totalFence}}{2(-3)} = ${xOpt}$ เมตร (ด้านยาว $= ${totalFence} - 3(${xOpt}) = ${yOpt}$ เมตร)<br>
+                        ดังนั้น จะได้<strong>พื้นที่รวมมากที่สุด</strong>เท่ากับ $${xOpt} \\times ${yOpt} = ${formatNumber(maxArea)}$ ตารางเมตร`
+                    });
+                }
+            }
+
+            // ข้อ 2: การตั้งสมการพาราโบลาจากจุดตัดแกน X และจุดผ่าน
+            while (worksheet.length < 2) {
+                const r1 = randChoice([-4, -3, -2, -1, 1, 2]);
+                const halfSpan = randChoice([2, 3, 4, 5]);
+                const r2 = r1 + 2 * halfSpan;
+                const h = (r1 + r2) / 2;
+                const a = randChoice([-2, -1, 2]);
+                const k = a * (h - r1) * (h - r2);
+                
+                const dx = randChoice([1, -1, 2, -2].filter(d => Math.abs(d) !== halfSpan));
+                const px = h + dx;
+                const py = a * (px - r1) * (px - r2);
+
+                const sig = `WS2_${a}_${r1}_${r2}_${px}`;
+                if (usedSignatures.has(sig)) continue;
+                usedSignatures.add(sig);
+
+                const interceptEq = formatIntercept(a, r1, r2);
+                const b = -a * (r1 + r2);
+                const c = a * r1 * r2;
+                const generalEq = formatGeneral(a, b, c);
+                const extremeWord = a < 0 ? "สูงสุด" : "ต่ำสุด";
+
+                worksheet.push({
+                    num: 2,
+                    title: `กราฟพาราโบลาเส้นหนึ่งตัดแกน $X$ ที่จุด $(${r1}, 0)$ และ $(${r2}, 0)$ และกราฟผ่านจุด $(${px}, ${py})$ ดังรูป จงตั้งสมการพาราโบลาในรูปจุดตัดแกน $X$ และรูปทั่วไป พร้อมหาพิกัดจุดยอด`,
+                    svg: createInterceptParabolaSVG(r1, r2, h, k, px, py),
+                    solution: `ตั้งสมการจากจุดตัดแกน $X$: $y = a(x ${r1 > 0 ? '- ' + r1 : '+ ' + Math.abs(r1)})(x ${r2 > 0 ? '- ' + r2 : '+ ' + Math.abs(r2)})$<br>
+                    แทนจุดผ่าน $(${px}, ${py})$: $${py} = a(${px} - (${r1}))(${px} - (${r2})) \\Rightarrow ${py} = a(${px - r1})(${px - r2}) \\Rightarrow a = ${a}$<br>
+                    ดังนั้น สมการรูปจุดตัดแกน $X$ คือ <strong>$${interceptEq}$</strong> และรูปทั่วไปคือ <strong>$${generalEq}$</strong><br>
+                    หาจุดยอด: $h = \\dfrac{${r1} + (${r2})}{2} = ${h}$, แทน $x = ${h}$ ได้ $y = ${k}$ จุดยอดคือ <strong>$(${h}, ${k})$</strong> (ค่า${extremeWord} $= ${k}$)`
+                });
+            }
+
+            // ข้อ 3: โจทย์ประยุกต์สะพานโค้งพาราโบลา
+            while (worksheet.length < 3) {
+                const span = randChoice([20, 24, 30, 32, 40]);
+                const h = span / 2;
+                const maxHeight = randChoice([15, 18, 20, 24, 25, 30]);
+                const d = randChoice([4, 5, 6, 8, 10].filter(val => val < h));
+                const num = maxHeight * (h * h - (h - d) * (h - d));
+                const den = h * h;
+                if (num % den !== 0) continue;
+                const pillarHeight = num / den;
+
+                const sig = `WS3_BRIDGE_${span}_${maxHeight}_${d}`;
+                if (usedSignatures.has(sig)) continue;
+                usedSignatures.add(sig);
+
+                worksheet.push({
+                    num: 3,
+                    title: `ซุ้มประตูโค้งรูปพาราโบลามีฐานกว้าง $${span}$ เมตร (กำหนดให้จุดปลายฐานอยู่ที่ $(0, 0)$ และ $(${span}, 0)$) และจุดกึ่งกลางซุ้มประตูมีความสูงสูงสุด $${maxHeight}$ เมตร จงหาความสูงของเสาค้ำยันที่ตั้งห่างจากขอบฐานด้านซ้ายเข้ามา $${d}$ เมตร`,
+                    svg: createInterceptParabolaSVG(0, span, h, maxHeight, d, pillarHeight),
+                    solution: `จากจุดตัดแกน $X$ ที่ $(0, 0)$ และ $(${span}, 0)$ ตั้งสมการได้: $y = a(x - 0)(x - ${span}) = ax(x - ${span})$<br>
+                    จุดยอดอยู่ที่ $h = \\dfrac{0 + ${span}}{2} = ${h}$ และมีความสูง $k = ${maxHeight}$ แทนจุด $(${h}, ${maxHeight})$:<br>
+                    $${maxHeight} = a(${h})(${h} - ${span}) = -${h * h}a \\Rightarrow a = -\\dfrac{${maxHeight}}{${h * h}}$<br>
+                    เมื่อ $x = ${d}$ จะได้ความสูง $y = -\\dfrac{${maxHeight}}{${h * h}}(${d})(${d} - ${span}) = \\dfrac{${maxHeight} \\times ${d} \\times ${span - d}}{${h * h}} = ${pillarHeight}$ เมตร`
+                });
+            }
+
+            // ข้อ 4: โจทย์รายรับสูงสุด
+            while (worksheet.length < 4) {
+                const basePrice = randChoice([40, 50, 60, 80, 100]);
+                const baseQty = randChoice([100, 120, 150, 200, 240]);
+                const dP = randChoice([2, 5, 10]);
+                const dQ = randChoice([4, 5, 10]);
+                
+                if (basePrice % dP !== 0 || baseQty % dQ !== 0) continue;
+                const r1 = -basePrice / dP;
+                const r2 = baseQty / dQ;
+                if ((r1 + r2) % 2 !== 0) continue;
+                const xOpt = (r1 + r2) / 2;
+                if (xOpt <= 0) continue;
+
+                const sig = `WS4_PROFIT_${basePrice}_${baseQty}_${dP}_${dQ}`;
+                if (usedSignatures.has(sig)) continue;
+                usedSignatures.add(sig);
+
+                const bestPrice = basePrice + dP * xOpt;
+                const bestQty = baseQty - dQ * xOpt;
+                const maxRev = bestPrice * bestQty;
+
+                worksheet.push({
+                    num: 4,
+                    title: `ร้านค้าแห่งหนึ่งขายสินค้าชิ้นละ $${basePrice}$ บาท จะขายได้วันละ $${baseQty}$ ชิ้น จากการสำรวจพบว่าทุกๆ การปรับราคาเพิ่มขึ้น $${dP}$ บาท จะทำให้ยอดขายลดลง $${dQ}$ ชิ้น จงหาว่าต้องตั้งราคาขายชิ้นละกี่บาทจึงจะทำให้มี<strong>รายรับมากที่สุด</strong> และรายรับมากที่สุดเป็นเงินกี่บาท`,
+                    svg: createOptimizationCurveSVG(true, `${bestPrice} บาท`, 'ราคา (บาท)', 'รายรับ (บาท)'),
+                    solution: `ให้ปรับราคาเพิ่มขึ้น $x$ ครั้ง (ครั้งละ $${dP}$ บาท) ราคาใหม่คือ $(${basePrice} + ${dP}x)$ บาท และจำนวนขายคือ $(${baseQty} - ${dQ}x)$ ชิ้น<br>
+                    สมการรายรับ: $R(x) = (${basePrice} + ${dP}x)(${baseQty} - ${dQ}x)$<br>
+                    หาจุดตัดแกน $X$: $x_1 = -\\dfrac{${basePrice}}{${dP}} = ${r1}$ และ $x_2 = \\dfrac{${baseQty}}{${dQ}} = ${r2}$<br>
+                    จุดยอดอยู่ที่ $x = \\dfrac{${r1} + ${r2}}{2} = ${xOpt}$ ครั้ง ดังนั้นต้องตั้งราคาขาย $= ${basePrice} + ${dP}(${xOpt}) = ${bestPrice}$ บาท/ชิ้น<br>
+                    ขายได้ $${bestQty}$ ชิ้น คิดเป็น<strong>รายรับมากที่สุด</strong>เท่ากับ $${bestPrice} \\times ${bestQty} = ${formatNumber(maxRev)}$ บาท`
+                });
+            }
+
+            // ข้อ 5: โจทย์ต้นทุนการผลิตต่ำสุด
+            while (worksheet.length < 5) {
+                const a = randChoice([2, 3, 4, 5]);
+                const xOpt = randChoice([15, 20, 25, 30, 40, 50]);
+                const b = -2 * a * xOpt;
+                const minCost = randChoice([800, 1200, 1500, 2000, 2500, 3000]);
+                const c = minCost + a * xOpt * xOpt;
+
+                const sig = `WS5_COST_${a}_${xOpt}_${minCost}`;
+                if (usedSignatures.has(sig)) continue;
+                usedSignatures.add(sig);
+
+                const costEq = `C(x) = ${a}x^2 - ${Math.abs(b)}x + ${formatNumber(c)}`;
+
+                worksheet.push({
+                    num: 5,
+                    title: `โรงงานผลิตชิ้นส่วนอิเล็กทรอนิกส์แห่งหนึ่งมีฟังก์ชันต้นทุนการผลิตต่อวันคือ $${costEq}$ บาท เมื่อ $x$ แทนจำนวนชิ้นส่วนที่ผลิตได้ในแต่ละวัน จงหาว่าโรงงานต้องผลิตวันละกี่ชิ้นจึงจะเสีย<strong>ต้นทุนต่ำสุด</strong> และต้นทุนต่ำสุดวันละกี่บาท`,
+                    svg: createOptimizationCurveSVG(false, `${xOpt} ชิ้น`, 'จำนวนผลิต (ชิ้น)', 'ต้นทุน (บาท)'),
+                    solution: `จากฟังก์ชันต้นทุน $C(x) = ${a}x^2 - ${Math.abs(b)}x + ${formatNumber(c)}$ เป็นพาราโบลาหงาย ($a = ${a} > 0$)<br>
+                    จำนวนผลิตที่ทำให้ต้นทุนต่ำสุดคือ $x = -\\dfrac{b}{2a} = -\\dfrac{${b}}{2(${a})} = ${xOpt}$ ชิ้น<br>
+                    แทน $x = ${xOpt}$ ลงในสมการต้นทุน:<br>
+                    $C(${xOpt}) = ${a}(${xOpt})^2 - ${Math.abs(b)}(${xOpt}) + ${formatNumber(c)} = ${formatNumber(a * xOpt * xOpt)} - ${formatNumber(Math.abs(b) * xOpt)} + ${formatNumber(c)} = ${formatNumber(minCost)}$ บาท`
+                });
+            }
+
+            return worksheet;
+        }
+
+        /**
+         * Helper to build 4 shuffled distinct choices
+         */
+        function buildChoices(correctText, distractorsPool, explanationText) {
+            const uniqueDistractors = [];
+            for (const d of distractorsPool) {
+                if (d !== correctText && !uniqueDistractors.includes(d)) {
+                    uniqueDistractors.push(d);
+                }
+                if (uniqueDistractors.length === 3) break;
+            }
+            let pad = 1;
+            while (uniqueDistractors.length < 3) {
+                const candidate = `${correctText} (ตัวเลือกที่ ${pad++})`;
+                if (!uniqueDistractors.includes(candidate)) uniqueDistractors.push(candidate);
+            }
+
+            const rawChoices = [
+                { text: correctText, isCorrect: true },
+                { text: uniqueDistractors[0], isCorrect: false },
+                { text: uniqueDistractors[1], isCorrect: false },
+                { text: uniqueDistractors[2], isCorrect: false }
+            ];
+
+            const shuffled = shuffleArray(rawChoices);
+            const labels = ['ก.', 'ข.', 'ค.', 'ง.'];
+            let correctLabel = '';
+            shuffled.forEach((c, idx) => {
+                c.label = labels[idx];
+                if (c.isCorrect) correctLabel = labels[idx];
+            });
+
+            return {
+                choices: shuffled,
+                correctLabel,
+                explanation: explanationText
+            };
+        }
+
+        /**
+         * Generate 25 Unique Competitive MCQs:
+         * Easy: 8 questions (1-8)
+         * Medium: 9 questions (9-17)
+         * Hard: 8 questions (18-25)
+         */
+        function generateMCQQuestions() {
+            const questions = [];
+
+            // LEVEL 1: EASY (8 Questions)
+            while (questions.length < 8) {
+                const subType = questions.length % 4;
+
+                if (subType === 0) {
+                    const a = randChoice([-3, -2, -1, 1, 2, 3]);
+                    let r1 = randNonZero(-8, 4);
+                    let r2 = r1 + randChoice([2, 4, 6, 8]);
+                    if (r2 === 0) r2 += 2;
+                    const sig = `E0_${a}_${r1}_${r2}`;
+                    if (usedSignatures.has(sig)) continue;
+                    usedSignatures.add(sig);
+
+                    const h = (r1 + r2) / 2;
+                    const eq = formatIntercept(a, r1, r2);
+                    const correct = `เส้นตรง $x = ${h}$`;
+                    const distractors = [
+                        `เส้นตรง $x = ${-h}$`,
+                        `เส้นตรง $x = ${r1 + r2}$`,
+                        `เส้นตรง $y = ${h}$`,
+                        `เส้นตรง $x = ${(r2 - r1) / 2}$`
+                    ];
+                    const built = buildChoices(
+                        correct,
+                        distractors,
+                        `กราฟตัดแกน $X$ ที่ $x = ${r1}$ และ $x = ${r2}$ ดังนั้นแกนสมมาตรคือ $x = \\frac{${r1} + (${r2})}{2} = ${h}$`
+                    );
+                    questions.push({
+                        difficulty: 'easy',
+                        diffLabel: 'ง่าย',
+                        stem: `สมการแกนสมมาตรของพาราโบลา $${eq}$ ตรงกับข้อใด`,
+                        ...built
+                    });
+                } else if (subType === 1) {
+                    const a = randChoice([-2, -1, 1, 2]);
+                    let r1 = randNonZero(-6, 2);
+                    let r2 = r1 + randChoice([2, 4, 6]);
+                    if (r2 === 0) r2 += 2;
+                    const sig = `E1_${a}_${r1}_${r2}`;
+                    if (usedSignatures.has(sig)) continue;
+                    usedSignatures.add(sig);
+
+                    const h = (r1 + r2) / 2;
+                    const k = a * (h - r1) * (h - r2);
+                    const eq = formatIntercept(a, r1, r2);
+                    const typeStr = a > 0 ? "ค่าต่ำสุด" : "ค่าสูงสุด";
+
+                    const correct = `${typeStr} เท่ากับ $${k}$`;
+                    const distractors = [
+                        `${a > 0 ? "ค่าสูงสุด" : "ค่าต่ำสุด"} เท่ากับ $${k}$`,
+                        `${typeStr} เท่ากับ $${-k}$`,
+                        `${typeStr} เท่ากับ $${h}$`,
+                        `${typeStr} เท่ากับ $${a * r1 * r2}$`
+                    ];
+                    const built = buildChoices(
+                        correct,
+                        distractors,
+                        `จุดยอดอยู่ที่ $x = \\frac{${r1}+(${r2})}{2} = ${h}$ แทนค่าได้ $y = ${a}(${h}-${r1})(${h}-${r2}) = ${k}$ และ $a=${a}$ จึงมี${typeStr}เท่ากับ $${k}$`
+                    );
+                    questions.push({
+                        difficulty: 'easy',
+                        diffLabel: 'ง่าย',
+                        stem: `พาราโบลา $${eq}$ มีค่าสูงสุดหรือค่าต่ำสุดตรงกับข้อใด`,
+                        ...built
+                    });
+                } else if (subType === 2) {
+                    const sumVal = randChoice([16, 20, 24, 30, 36, 40, 50]);
+                    const sig = `E2_SUM_${sumVal}`;
+                    if (usedSignatures.has(sig)) continue;
+                    usedSignatures.add(sig);
+
+                    const half = sumVal / 2;
+                    const maxProd = half * half;
+                    const correct = `$${maxProd}$`;
+                    const distractors = [
+                        `$${maxProd - 1}$`,
+                        `$${sumVal * 2}$`,
+                        `$${maxProd - 4}$`,
+                        `$${half * 10}$`
+                    ];
+                    const built = buildChoices(
+                        correct,
+                        distractors,
+                        `ให้จำนวนแรกคือ $x$ อีกจำนวนคือ $${sumVal} - x$ ผลคูณ $P(x) = x(${sumVal} - x)$ มีค่าสูงสุดเมื่อ $x = ${half}$ ได้ผลคูณเท่ากับ $${half} \\times ${half} = ${maxProd}$`
+                    );
+                    questions.push({
+                        difficulty: 'easy',
+                        diffLabel: 'ง่าย',
+                        stem: `จำนวนจริงสองจำนวนมีผลบวกเท่ากับ $${sumVal}$ ผลคูณของจำนวนทั้งสองจะมีค่ามากที่สุดเท่าใด`,
+                        ...built
+                    });
+                } else {
+                    const a = randChoice([-3, -2, 2, 3, 4]);
+                    const r1 = randNonZero(-6, -1);
+                    const r2 = randNonZero(1, 7);
+                    const sig = `E3_EQ_${a}_${r1}_${r2}`;
+                    if (usedSignatures.has(sig)) continue;
+                    usedSignatures.add(sig);
+
+                    const correct = `$${formatIntercept(a, r1, r2)}$`;
+                    const distractors = [
+                        `$${formatIntercept(a, -r1, -r2)}$`,
+                        `$${formatIntercept(-a, r1, r2)}$`,
+                        `$${formatIntercept(a, r1, -r2)}$`,
+                        `$${formatIntercept(1, r1, r2)}$`
+                    ];
+                    const built = buildChoices(
+                        correct,
+                        distractors,
+                        `แทนจุดตัดแกน $X$ คือ $r_1 = ${r1}, r_2 = ${r2}$ และ $a = ${a}$ ลงใน $y = a(x - r_1)(x - r_2)$ จะได้ ${correct}`
+                    );
+                    questions.push({
+                        difficulty: 'easy',
+                        diffLabel: 'ง่าย',
+                        stem: `สมการพาราโบลาที่มีสัมประสิทธิ์นำ $a = ${a}$ และกราฟตัดแกน $X$ ที่จุด $(${r1}, 0)$ กับ $(${r2}, 0)$ คือข้อใด`,
+                        ...built
+                    });
+                }
+            }
+
+            // LEVEL 2: MEDIUM (9 Questions)
+            while (questions.length < 17) {
+                const subType = (questions.length - 8) % 4;
+
+                if (subType === 0) {
+                    const r1 = randChoice([-4, -3, -2, 1, 2]);
+                    const r2 = randChoice([3, 4, 5, 6].filter(v => v !== r1));
+                    const a = randChoice([-2, -1, 2, 3]);
+                    const yInt = a * (-r1) * (-r2);
+                    const sig = `M0_${a}_${r1}_${r2}`;
+                    if (usedSignatures.has(sig)) continue;
+                    usedSignatures.add(sig);
+
+                    const b = -a * (r1 + r2);
+                    const c = yInt;
+                    const correct = `$${formatGeneral(a, b, c)}$`;
+                    const distractors = [
+                        `$${formatGeneral(-a, -b, c)}$`,
+                        `$${formatGeneral(1, -(r1 + r2), r1 * r2)}$`,
+                        `$${formatGeneral(a, -b, c)}$`,
+                        `$${formatGeneral(a, b, -c)}$`
+                    ];
+                    const built = buildChoices(
+                        correct,
+                        distractors,
+                        `จาก $y = a(x - (${r1}))(x - (${r2}))$ แทนจุด $(0, ${yInt})$ ได้ $${yInt} = a(${-r1})(${-r2}) \\Rightarrow a = ${a}$ กระจายรูปได้ ${correct}`
+                    );
+                    questions.push({
+                        difficulty: 'medium',
+                        diffLabel: 'ปานกลาง',
+                        stem: `พาราโบลาตัดแกน $X$ ที่จุด $(${r1}, 0)$ และ $(${r2}, 0)$ และตัดแกน $Y$ ที่จุด $(0, ${yInt})$ สมการพาราโบลาคือข้อใด`,
+                        ...built
+                    });
+                } else if (subType === 1) {
+                    const xOpt = randChoice([12, 15, 18, 22, 25, 30, 35]);
+                    const fence = 4 * xOpt;
+                    const sig = `M1_WALL_${fence}`;
+                    if (usedSignatures.has(sig)) continue;
+                    usedSignatures.add(sig);
+
+                    const maxArea = xOpt * (2 * xOpt);
+                    const correct = `$${formatNumber(maxArea)}$ ตารางเมตร`;
+                    const distractors = [
+                        `$${formatNumber((fence / 4) * (fence / 4))}$ ตารางเมตร`,
+                        `$${formatNumber(maxArea + 100)}$ ตารางเมตร`,
+                        `$${formatNumber(xOpt * xOpt)}$ ตารางเมตร`,
+                        `$${formatNumber(fence * 10)}$ ตารางเมตร`
+                    ];
+                    const built = buildChoices(
+                        correct,
+                        distractors,
+                        `ให้ด้านตั้งฉากกำแพงยาว $x$ ม. ด้านขนานกำแพงยาว $${fence} - 2x$ ม. พื้นที่สูงสุดเกิดเมื่อ $x = \\frac{${fence}}{4} = ${xOpt}$ ม. ได้พื้นที่ $${xOpt} \\times ${2 * xOpt} = ${formatNumber(maxArea)}$ ตร.ม.`
+                    );
+                    questions.push({
+                        difficulty: 'medium',
+                        diffLabel: 'ปานกลาง',
+                        stem: `ต้องการล้อมรั้วรูปสี่เหลี่ยมมุมฉากติดกับกำแพงบ้าน (ด้านติดกำแพงไม่ต้องกั้นรั้ว) ด้วยรั้วยาว $${fence}$ เมตร จะได้พื้นที่มากที่สุดกี่ตารางเมตร`,
+                        ...built
+                    });
+                } else if (subType === 2) {
+                    const a = randChoice([2, 3, 4, 5]);
+                    const xOpt = randChoice([10, 15, 20, 25, 30]);
+                    const b = -2 * a * xOpt;
+                    const minCost = randChoice([500, 800, 1000, 1200, 1500]);
+                    const c = minCost + a * xOpt * xOpt;
+                    const sig = `M2_COST_${a}_${xOpt}_${minCost}`;
+                    if (usedSignatures.has(sig)) continue;
+                    usedSignatures.add(sig);
+
+                    const correct = `$${formatNumber(minCost)}$ บาท`;
+                    const distractors = [
+                        `$${formatNumber(c)}$ บาท`,
+                        `$${formatNumber(minCost + a * xOpt)}$ บาท`,
+                        `$${formatNumber(xOpt)}$ บาท`,
+                        `$${formatNumber(minCost - 100)}$ บาท`
+                    ];
+                    const built = buildChoices(
+                        correct,
+                        distractors,
+                        `ต้นทุนต่ำสุดเกิดที่ $x = -\\frac{${b}}{2(${a})} = ${xOpt}$ ชิ้น แทนค่าได้ $C(${xOpt}) = ${a}(${xOpt})^2 - ${Math.abs(b)}(${xOpt}) + ${c} = ${formatNumber(minCost)}$ บาท`
+                    );
+                    questions.push({
+                        difficulty: 'medium',
+                        diffLabel: 'ปานกลาง',
+                        stem: `ต้นทุนการผลิตสินค้า $x$ ชิ้น กำหนดโดย $C(x) = ${a}x^2 - ${Math.abs(b)}x + ${c}$ บาท ต้นทุนการผลิตต่ำสุดมีค่าเท่าใด`,
+                        ...built
+                    });
+                } else {
+                    const tPeak = randChoice([2, 3, 4, 5]);
+                    const maxH = randChoice([20, 45, 80, 125]);
+                    const sig = `M3_BALL_${tPeak}_${maxH}`;
+                    if (usedSignatures.has(sig)) continue;
+                    usedSignatures.add(sig);
+
+                    const totalTime = tPeak * 2;
+                    const correct = `$${totalTime}$ วินาที`;
+                    const distractors = [
+                        `$${tPeak}$ วินาที`,
+                        `$${totalTime + 2}$ วินาที`,
+                        `$${maxH / 5}$ วินาที`,
+                        `$${tPeak + 1}$ วินาที`
+                    ];
+                    const built = buildChoices(
+                        correct,
+                        distractors,
+                        `ลูกบอลถูกยิงจากพื้น ($t = 0$) และขึ้นถึงจุดสูงสุดที่ $t = ${tPeak}$ วินาที โดยสมบัติความสมมาตรของพาราโบลา ลูกบอลจะตกถึงพื้นอีกครั้งที่ $t = 2(${tPeak}) = ${totalTime}$ วินาที`
+                    );
+                    questions.push({
+                        difficulty: 'medium',
+                        diffLabel: 'ปานกลาง',
+                        stem: `ยิงลูกบอลขึ้นจากพื้นดินในแนวดิ่ง ลูกบอลขึ้นไปได้สูงสุด $${maxH}$ เมตร เมื่อเวลาผ่านไป $${tPeak}$ วินาที นับจากเริ่มยิง ลูกบอลจะตกกลับถึงพื้นดินเมื่อเวลาผ่านไปกี่วินาที`,
+                        ...built
+                    });
+                }
+            }
+
+            // LEVEL 3: HARD (8 Questions - Scholarship Level)
+            while (questions.length < 25) {
+                const subType = (questions.length - 17) % 4;
+
+                if (subType === 0) {
+                    const p0 = randChoice([20, 30, 40, 50]);
+                    const q0 = randChoice([80, 100, 120, 160]);
+                    const dp = randChoice([2, 5]);
+                    const dq = randChoice([4, 5, 10]);
+                    if (p0 % dp !== 0 || q0 % dq !== 0) continue;
+                    const r1 = -p0 / dp;
+                    const r2 = q0 / dq;
+                    if ((r1 + r2) % 2 !== 0) continue;
+                    const xOpt = (r1 + r2) / 2;
+                    if (xOpt <= 0) continue;
+
+                    const sig = `H0_PRICE_${p0}_${q0}_${dp}_${dq}`;
+                    if (usedSignatures.has(sig)) continue;
+                    usedSignatures.add(sig);
+
+                    const bestPrice = p0 + dp * xOpt;
+                    const correct = `$${bestPrice}$ บาท`;
+                    const distractors = [
+                        `$${p0 + dp * (xOpt + 1)}$ บาท`,
+                        `$${p0 + dp * (xOpt - 1)}$ บาท`,
+                        `$${xOpt}$ บาท`,
+                        `$${bestPrice + dp * 2}$ บาท`
+                    ];
+                    const built = buildChoices(
+                        correct,
+                        distractors,
+                        `ตั้งสมการรายรับ $R(x) = (${p0} + ${dp}x)(${q0} - ${dq}x)$ จุดตัดแกน $X$ คือ $x = ${r1}$ และ $x = ${r2}$ จุดยอดอยู่ที่ $x = \\frac{${r1}+${r2}}{2} = ${xOpt}$ ดังนั้นราคาขายที่เหมาะสมคือ $${p0} + ${dp}(${xOpt}) = ${bestPrice}$ บาท`
+                    );
+                    questions.push({
+                        difficulty: 'hard',
+                        diffLabel: 'ยาก',
+                        stem: `โรงภาพยนตร์ขายตั๋วใบละ $${p0}$ บาท มีผู้ชมเฉลี่ยรอบละ $${q0}$ คน หากขึ้นราคาตั๋วทุกๆ $${dp}$ บาท ผู้ชมจะลดลงรอบละ $${dq}$ คน ควรตั้งราคาตั๋วใบละกี่บาทจึงจะมีรายได้มากที่สุด`,
+                        ...built
+                    });
+                } else if (subType === 1) {
+                    const unitPrice = randChoice([100, 120, 150, 200]);
+                    const a = randChoice([1, 2, 3]);
+                    const xOpt = randChoice([20, 25, 30, 40]);
+                    const bCost = unitPrice - 2 * a * xOpt;
+                    if (bCost <= 0) continue;
+                    const fixedCost = randChoice([200, 300, 400, 500]);
+                    const sig = `H1_PROFIT_${unitPrice}_${a}_${xOpt}_${fixedCost}`;
+                    if (usedSignatures.has(sig)) continue;
+                    usedSignatures.add(sig);
+
+                    const maxProfit = -a * xOpt * xOpt + (unitPrice - bCost) * xOpt - fixedCost;
+                    const correct = `$${formatNumber(maxProfit)}$ บาท`;
+                    const distractors = [
+                        `$${formatNumber(maxProfit + fixedCost)}$ บาท`,
+                        `$${formatNumber(unitPrice * xOpt)}$ บาท`,
+                        `$${formatNumber(maxProfit - 150)}$ บาท`,
+                        `$${formatNumber(xOpt)}$ บาท`
+                    ];
+                    const built = buildChoices(
+                        correct,
+                        distractors,
+                        `ฟังก์ชันกำไร $P(x) = R(x) - C(x) = ${unitPrice}x - (${a}x^2 + ${bCost}x + ${fixedCost}) = -${a}x^2 + ${unitPrice - bCost}x - ${fixedCost}$ มีค่าสูงสุดเมื่อ $x = ${xOpt}$ แทนค่าได้กำไรสูงสุด $${formatNumber(maxProfit)}$ บาท`
+                    );
+                    questions.push({
+                        difficulty: 'hard',
+                        diffLabel: 'ยาก',
+                        stem: `สินค้าชนิดหนึ่งขายได้ราคาชิ้นละ $${unitPrice}$ บาท โดยมีต้นทุนรวมในการผลิต $x$ ชิ้น คือ $C(x) = ${a}x^2 + ${bCost}x + ${fixedCost}$ บาท โรงงานจะได้กำไรสูงสุดกี่บาท`,
+                        ...built
+                    });
+                } else if (subType === 2) {
+                    const xOpt = randChoice([10, 12, 15, 18, 20, 25]);
+                    const totalFence = 8 * xOpt;
+                    const sig = `H2_3PENS_${totalFence}`;
+                    if (usedSignatures.has(sig)) continue;
+                    usedSignatures.add(sig);
+
+                    const yOpt = (totalFence - 4 * xOpt) / 2;
+                    const maxArea = xOpt * yOpt;
+                    const correct = `$${formatNumber(maxArea)}$ ตารางเมตร`;
+                    const distractors = [
+                        `$${formatNumber((totalFence / 4) * (totalFence / 4))}$ ตารางเมตร`,
+                        `$${formatNumber(maxArea * 2)}$ ตารางเมตร`,
+                        `$${formatNumber(xOpt * xOpt)}$ ตารางเมตร`,
+                        `$${formatNumber(maxArea - 50)}$ ตารางเมตร`
+                    ];
+                    const built = buildChoices(
+                        correct,
+                        distractors,
+                        `ต้องใช้รั้วแนวตั้ง $4$ เส้น (ยาว $4x$) และแนวนอน $2$ เส้น (ยาว $2y$) จะได้ $4x + 2y = ${totalFence} \\Rightarrow y = ${totalFence / 2} - 2x$ พื้นที่ $A(x) = x(${totalFence / 2} - 2x)$ มีค่าสูงสุดที่ $x = ${xOpt}$ ม. ได้พื้นที่ $${xOpt} \\times ${yOpt} = ${formatNumber(maxArea)}$ ตร.ม.`
+                    );
+                    questions.push({
+                        difficulty: 'hard',
+                        diffLabel: 'ยาก',
+                        stem: `ต้องการล้อมรั้วรูปสี่เหลี่ยมมุมฉากและกั้นรั้วภายในแบ่งเป็น $3$ คอกย่อยขนาดเท่ากันเรียงต่อกัน หากมีรั้วยาวทั้งหมด $${totalFence}$ เมตร จะล้อมพื้นที่รวมได้มากที่สุดกี่ตารางเมตร`,
+                        ...built
+                    });
+                } else {
+                    const halfWidth = randChoice([6, 8, 10, 12]);
+                    const maxH = randChoice([9, 12, 16, 18, 20]);
+                    const truckHalfW = halfWidth / 2;
+                    if ((3 * maxH) % 4 !== 0) continue;
+                    const clearance = (3 * maxH) / 4;
+                    const sig = `H3_TUNNEL_${halfWidth}_${maxH}`;
+                    if (usedSignatures.has(sig)) continue;
+                    usedSignatures.add(sig);
+
+                    const correct = `$${clearance}$ เมตร`;
+                    const distractors = [
+                        `$${maxH / 2}$ เมตร`,
+                        `$${maxH}$ เมตร`,
+                        `$${clearance - 1}$ เมตร`,
+                        `$${clearance + 2}$ เมตร`
+                    ];
+                    const built = buildChoices(
+                        correct,
+                        distractors,
+                        `ตั้งแกนพิกัดให้จุดกึ่งกลางฐานอยู่ที่ $(0,0)$ อุโมงค์ตัดแกน $X$ ที่ $(-${halfWidth}, 0)$ และ $(${halfWidth}, 0)$ สมการคือ $y = -\\frac{${maxH}}{${halfWidth * halfWidth}}(x^2 - ${halfWidth * halfWidth})$ ที่ระยะห่างจากกึ่งกลาง $x = ${truckHalfW}$ ม. จะสูง $y = ${clearance}$ ม.`
+                    );
+                    questions.push({
+                        difficulty: 'hard',
+                        diffLabel: 'ยาก',
+                        stem: `อุโมงค์ทางลอดรูปพาราโบลามีฐานกว้าง $${halfWidth * 2}$ เมตร และจุดกึ่งกลางอุโมงค์สูง $${maxH}$ เมตร หากรถบรรทุกกว้าง $${truckHalfW * 2}$ เมตร วิ่งชิดกึ่งกลางอุโมงค์ รถบรรทุกจะสามารถสูงได้มากที่สุดกี่เมตรจึงจะลอดผ่านได้`,
+                        ...built
+                    });
+                }
+            }
+
+            return questions;
+        }
+
+        /**
+         * Typeset MathJax Safely
+         */
+        async function typesetMath() {
+            if (window.MathJax && window.MathJax.startup) {
+                try {
+                    await window.MathJax.startup.promise;
+                    const docArea = document.getElementById('document-area');
+                    if (window.MathJax.typesetClear) {
+                        window.MathJax.typesetClear([docArea]);
+                    }
+                    await window.MathJax.typesetPromise([docArea]);
+                } catch (err) {
+                    console.error('MathJax typeset error:', err);
+                }
+            }
+        }
+
+        /**
+         * Render Worksheet & Quiz to the DOM
+         */
+        async function renderDocument(worksheetData, mcqData) {
+            const wsContainer = document.getElementById('worksheet-container');
+            wsContainer.innerHTML = worksheetData.map(item => `
+                <div class="border border-slate-300 rounded-xl p-4 sm:p-5 bg-white avoid-break">
+                    <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
+                        <div class="flex items-start gap-2.5 flex-grow">
+                            <span class="bg-indigo-600 text-white font-bold text-sm px-2.5 py-0.5 rounded-md mt-0.5 shrink-0">
+                                ข้อที่ ${item.num}
+                            </span>
+                            <div class="text-slate-900 font-medium text-base leading-relaxed">
+                                ${item.title}
+                            </div>
+                        </div>
+                        ${item.svg ? item.svg : ''}
+                    </div>
+
+                    <!-- Writing lines for student -->
+                    <div class="writing-lines mt-2" aria-label="พื้นที่แสดงวิธีทำ"></div>
+
+                    <!-- Teacher Solution Box -->
+                    <div class="teacher-solution ${teacherMode ? '' : 'hidden'} mt-3 p-3.5 bg-emerald-50 border-l-4 border-emerald-600 rounded-r-lg text-sm sm:text-base text-emerald-950">
+                        <div class="font-bold text-emerald-800 mb-1 flex items-center gap-1.5">
+                            <span>เฉลยและแนวคิดระดับชิงทุน (สำหรับครู):</span>
+                        </div>
+                        <div class="leading-relaxed">${item.solution}</div>
+                    </div>
+                </div>
+            `).join('');
+
+            const quizContainer = document.getElementById('quiz-container');
+            quizContainer.innerHTML = mcqData.map((q, index) => {
+                const qNum = index + 1;
+                let badgeStyle = "bg-emerald-100 text-emerald-800 border-emerald-200";
+                if (q.difficulty === 'medium') badgeStyle = "bg-amber-100 text-amber-800 border-amber-200";
+                if (q.difficulty === 'hard') badgeStyle = "bg-rose-100 text-rose-800 border-rose-200";
+
+                const choicesHtml = q.choices.map(c => {
+                    const highlightClass = (teacherMode && c.isCorrect)
+                        ? 'bg-emerald-100 border-emerald-500 text-emerald-950 font-bold ring-1 ring-emerald-500'
+                        : 'bg-slate-50/70 border-slate-200 text-slate-800';
+                    return `
+                        <div class="choice-item flex items-baseline gap-2 px-3 py-1.5 rounded-lg border text-sm sm:text-base transition-colors ${highlightClass}" data-correct="${c.isCorrect}">
+                            <span class="font-bold shrink-0">${c.label}</span>
+                            <span>${c.text}</span>
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                <div class="border border-slate-300 rounded-xl p-4 bg-white flex flex-col justify-between avoid-break">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="font-bold text-slate-900 text-base">ข้อที่ ${qNum}.</span>
+                            <span class="text-xs font-bold px-2 py-0.5 rounded border ${badgeStyle}">
+                                ระดับ${q.diffLabel}
+                            </span>
+                        </div>
+                        <div class="text-slate-800 text-sm sm:text-base mb-3 leading-relaxed">
+                            ${q.stem}
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-1">
+                            ${choicesHtml}
+                        </div>
+
+                        <!-- Teacher Explanation Box -->
+                        <div class="teacher-solution ${teacherMode ? '' : 'hidden'} mt-3 p-2.5 bg-emerald-50 border border-emerald-300 rounded-lg text-xs sm:text-sm text-emerald-950">
+                            <span class="font-bold text-emerald-800">เฉลย ${q.correctLabel}:</span> ${q.explanation}
+                        </div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+
+            await typesetMath();
+        }
+
+        /**
+         * Toggle Teacher Answer Key Mode
+         */
+        async function toggleTeacherMode() {
+            teacherMode = !teacherMode;
+            const btn = document.getElementById('btn-toggle-key');
+            const label = document.getElementById('text-toggle-key');
+
+            if (teacherMode) {
+                btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
+                btn.classList.add('bg-rose-600', 'hover:bg-rose-500');
+                label.textContent = 'เฉลยสำหรับครู: เปิด';
+            } else {
+                btn.classList.remove('bg-rose-600', 'hover:bg-rose-500');
+                btn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+                label.textContent = 'เฉลยสำหรับครู: ปิด';
+            }
+
+            document.querySelectorAll('.teacher-solution').forEach(el => {
+                el.classList.toggle('hidden', !teacherMode);
+            });
+
+            document.querySelectorAll('.choice-item[data-correct="true"]').forEach(el => {
+                if (teacherMode) {
+                    el.classList.remove('bg-slate-50/70', 'border-slate-200', 'text-slate-800');
+                    el.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-950', 'font-bold', 'ring-1', 'ring-emerald-500');
+                } else {
+                    el.classList.add('bg-slate-50/70', 'border-slate-200', 'text-slate-800');
+                    el.classList.remove('bg-emerald-100', 'border-emerald-500', 'text-emerald-950', 'font-bold', 'ring-1', 'ring-emerald-500');
+                }
+            });
+
+            await typesetMath();
+        }
+
+        /**
+         * Ensure MathJax is completely rendered before printing
+         */
+        async function printDocument() {
+            await typesetMath();
+            setTimeout(() => {
+                window.print();
+            }, 200);
+        }
+
+        /**
+         * Generate Complete New Set (Deduplicated)
+         */
+        async function generateAll() {
+            usedSignatures.clear();
+            
+            const seedCode = Math.floor(1000 + Math.random() * 9000);
+            document.getElementById('set-id-display').textContent = `#OPT-${seedCode}`;
+
+            const worksheetData = generateWorksheetQuestions();
+            const mcqData = generateMCQQuestions();
+            await renderDocument(worksheetData, mcqData);
+        }
+
+        // Initialize on Page Load once MathJax is ready
+        window.addEventListener('DOMContentLoaded', () => {
+            const checkMathJax = setInterval(() => {
+                if (window.MathJax && window.MathJax.startup) {
+                    clearInterval(checkMathJax);
+                    generateAll();
+                }
+            }, 100);
+        });
+    </script>
+</body>
+</html>

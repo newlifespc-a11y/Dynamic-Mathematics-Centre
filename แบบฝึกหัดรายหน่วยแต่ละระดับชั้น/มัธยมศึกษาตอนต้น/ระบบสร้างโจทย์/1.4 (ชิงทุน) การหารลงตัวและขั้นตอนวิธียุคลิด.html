@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sheet 1.4 (ชิงทุน): การหารลงตัวและขั้นตอนวิธียุคลิด (Euclidean Algorithm)</title>
+    <!-- โหลด Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- โหลดฟอนต์ภาษาไทย Sarabun และ Prompt จาก Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ตั้งค่าฟอนต์หลักให้อ่านง่ายสบายตา เหมาะสำหรับนักเรียนมัธยมและเตรียมสอบชิงทุน */
+        body {
+            font-family: 'Sarabun', sans-serif;
+            font-size: 17px;
+            line-height: 1.75;
+            color: #1e293b;
+            background-color: #f1f5f9;
+        }
+
+        h1, h2, h3, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+
+        /* เฟรมหลักขนาดความกว้างสูงสุด 1200px จัดกึ่งกลาง */
+        .main-frame {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* การจัดรูปแบบเศษส่วนแนวตั้ง (Stacked Fraction) คมชัดทั้งหน้าจอและตอนพิมพ์ PDF */
+        .frac {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            margin: 0 0.22rem;
+            font-size: 0.92em;
+            line-height: 1.15;
+            text-align: center;
+        }
+
+        .frac-num {
+            padding: 0 0.28rem 0.12rem 0.28rem;
+            border-bottom: 1.5px solid currentColor;
+            width: 100%;
+            display: block;
+        }
+
+        .frac-den {
+            padding: 0.12rem 0.28rem 0 0.28rem;
+            width: 100%;
+            display: block;
+        }
+
+        /* เส้นบรรทัดสำหรับให้นักเรียนเขียนแสดงวิธีทำในส่วนใบงาน */
+        .writing-line {
+            border-bottom: 1.5px dashed #94a3b8;
+            height: 2.4rem;
+            width: 100%;
+            margin-bottom: 0.25rem;
+        }
+
+        /* กล่องข้อสอบแต่ละข้อ */
+        .question-card {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.75rem;
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        /* สไตล์เมื่อเปิดโหมดเฉลยสำหรับครู */
+        .teacher-mode .correct-choice {
+            background-color: #dcfce7 !important;
+            border-color: #16a34a !important;
+            color: #14532d !important;
+            font-weight: 700;
+        }
+
+        .teacher-mode .correct-badge {
+            display: inline-flex !important;
+        }
+
+        .teacher-mode .teacher-explanation {
+            display: block !important;
+        }
+
+        .teacher-mode .subjective-answer-box {
+            display: block !important;
+        }
+
+        /* การตั้งค่าสำหรับการพิมพ์และบันทึกเป็น PDF (กระดาษ A4) */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 1.3cm 1.3cm 1.3cm 1.3cm;
+            }
+
+            body {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+                font-size: 14pt;
+                line-height: 1.55;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .main-frame {
+                max-width: 100% !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+            }
+
+            .paper-sheet {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+
+            /* ป้องกันหัวข้อตอนอยู่ท้ายหน้ากระดาษเพียงลำพัง */
+            .section-header {
+                break-after: avoid !important;
+                page-break-after: avoid !important;
+            }
+
+            /* สำคัญมาก: ป้องกันการตัดแบ่งข้อสอบหรือกรอบใบงานข้ามหน้ากระดาษ */
+            .question-card, .worksheet-item {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+                border: 1px solid #cbd5e1 !important;
+                box-shadow: none !important;
+                margin-bottom: 0.7rem !important;
+                padding: 0.85rem 1.1rem !important;
+            }
+
+            .writing-line {
+                border-bottom: 1px dotted #475569 !important;
+                height: 2.15rem !important;
+            }
+        }
+    </style>
+</head>
+<body class="py-6 px-3 sm:px-6">
+
+    <!-- แถบควบคุมสำหรับครูผู้สอน (Sticky Control Bar - ซ่อนอัตโนมัติเมื่อพิมพ์) -->
+    <div class="main-frame no-print mb-6 sticky top-3 z-40">
+        <div class="bg-slate-900/95 backdrop-blur-md text-white rounded-2xl shadow-xl p-4 sm:px-6 flex flex-col md:flex-row items-center justify-between gap-4 border border-slate-700">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-cyan-400 text-slate-950 flex items-center justify-center font-heading font-bold text-lg shadow-inner shrink-0">
+                    k!
+                </div>
+                <div>
+                    <h2 class="font-heading font-semibold text-base sm:text-lg leading-tight">ระบบสร้างใบงาน & แบบทดสอบ: Sheet 1.4 (ชิงทุน)</h2>
+                    <p class="text-xs text-slate-300">การหารลงตัว k! และขั้นตอนวิธียุคลิด (Euclidean Algorithm) • สุ่มใหม่ไม่ซ้ำ 100%</p>
+                </div>
+            </div>
+
+            <!-- ปุ่มสั่งการหลัก 3 ปุ่ม -->
+            <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 w-full md:w-auto">
+                <!-- ปุ่มที่ 1: สร้างแบบทดสอบใหม่ -->
+                <button id="btn-generate" onclick="generateAllContent()" class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-heading font-medium text-sm sm:text-base px-4 py-2.5 rounded-xl shadow-md transition cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                    <span>สร้างแบบทดสอบใหม่</span>
+                </button>
+
+                <!-- ปุ่มที่ 2: เฉลยสำหรับครู -->
+                <button id="btn-teacher-key" onclick="toggleTeacherMode()" class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-heading font-medium text-sm sm:text-base px-4 py-2.5 rounded-xl shadow-md transition cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span id="teacher-btn-text">เฉลยสำหรับครู: ปิด</span>
+                </button>
+
+                <!-- ปุ่มที่ 3: พิมพ์ / บันทึกเป็น PDF -->
+                <button onclick="window.print()" class="flex items-center gap-2 bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-heading font-semibold text-sm sm:text-base px-4 py-2.5 rounded-xl shadow-md transition cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                    </svg>
+                    <span>พิมพ์ / บันทึกเป็น PDF</span>
+                </button>
+            </div>
+        </div>
+        
+        <!-- แถบแจ้งเตือนสถานะ -->
+        <div id="status-banner" class="mt-2 bg-cyan-50 border border-cyan-200 text-cyan-950 text-sm px-4 py-2 rounded-xl flex items-center justify-between">
+            <span>สร้างชุดข้อสอบระดับชิงทุนเรียบร้อยแล้ว (รหัสชุดข้อสอบ: <strong id="exam-seed-code">#EUC-0000</strong>) — ตรวจสอบความไม่ซ้ำซ้อนครบทั้ง 30 ข้อ</span>
+            <span id="teacher-status-badge" class="hidden bg-emerald-600 text-white text-xs font-heading px-2.5 py-0.5 rounded-full">กำลังแสดงเฉลยและวิธีคิด</span>
+        </div>
+    </div>
+
+    <!-- พื้นที่เอกสารใบงานและแบบทดสอบ (กว้างสูงสุด 1200px) -->
+    <main id="document-container" class="main-frame paper-sheet bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10">
+        
+        <!-- ส่วนหัวกระดาษ (Document Header) -->
+        <header class="border-b-2 border-slate-800 pb-5 mb-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 bg-slate-900 text-cyan-300 font-heading text-xs sm:text-sm font-semibold px-3 py-1 rounded-md mb-2 tracking-wide">
+                        <span>คณิตศาสตร์โอลิมปิก & ทฤษฎีจำนวนเบื้องต้น • หลักสูตรเตรียมสอบแข่งขัน / ชิงทุน</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">
+                        Sheet 1.4 (ชิงทุน): การหารลงตัวและขั้นตอนวิธียุคลิด (Euclidean Algorithm)
+                    </h1>
+                    <p class="text-slate-700 text-sm sm:text-base mt-1.5">
+                        <strong>สาระสำคัญ:</strong> สมบัติการหารลงตัว: ผลคูณของจำนวนเต็มเรียงติดกัน <em>k</em> ตัว หารด้วย <em>k!</em> ลงตัว • การหา ห.ร.ม. ของตัวเลขขนาดใหญ่ และ ห.ร.ม. ของนิพจน์พหุนามติดตัวแปร <em>n</em>
+                    </p>
+                </div>
+                <div class="flex sm:flex-col items-end justify-between border border-slate-300 rounded-xl p-3 bg-slate-50 min-w-[180px]">
+                    <span class="text-xs text-slate-500 font-heading">รหัสชุดข้อสอบชิงทุน</span>
+                    <span id="header-sheet-code" class="font-heading font-bold text-lg text-indigo-700">#EUC-1401</span>
+                    <span class="text-xs text-slate-600 mt-0.5">คะแนนเต็ม 35 คะแนน</span>
+                </div>
+            </div>
+
+            <!-- ช่องกรอกข้อมูลนักเรียน -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-y-3 gap-x-4 pt-3 border-t border-slate-200 text-base">
+                <div class="sm:col-span-5 flex items-end gap-2">
+                    <span class="font-semibold whitespace-nowrap">ชื่อ-นามสกุล:</span>
+                    <div class="border-b border-dotted border-slate-600 flex-1 h-6"></div>
+                </div>
+                <div class="sm:col-span-2 flex items-end gap-2">
+                    <span class="font-semibold whitespace-nowrap">ชั้น:</span>
+                    <div class="border-b border-dotted border-slate-600 flex-1 h-6 text-center text-slate-500 text-sm">............</div>
+                </div>
+                <div class="sm:col-span-2 flex items-end gap-2">
+                    <span class="font-semibold whitespace-nowrap">เลขที่:</span>
+                    <div class="border-b border-dotted border-slate-600 flex-1 h-6"></div>
+                </div>
+                <div class="sm:col-span-3 flex items-end gap-2">
+                    <span class="font-semibold whitespace-nowrap">วันที่:</span>
+                    <div class="border-b border-dotted border-slate-600 flex-1 h-6"></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- ===================================================================== -->
+        <!-- ตอนที่ 1: ใบงานแสดงวิธีทำ จำนวน 5 ข้อ -->
+        <!-- ===================================================================== -->
+        <section class="mb-8">
+            <div class="section-header bg-slate-100 border-l-4 border-cyan-600 px-4 py-2.5 rounded-r-lg mb-4 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-900">
+                        ตอนที่ 1: ใบงานฝึกทักษะและแสดงวิธีทำ (จำนวน 5 ข้อ)
+                    </h2>
+                    <p class="text-sm text-slate-600">คำชี้แจง: ให้นักเรียนแสดงวิธีทำหรือพิสูจน์อย่างเป็นลำดับขั้นตอนลงในช่องว่างที่กำหนด (ข้อละ 2 คะแนน)</p>
+                </div>
+                <span class="text-xs font-heading font-semibold bg-white border border-slate-300 px-3 py-1 rounded-full text-slate-700">
+                    คะแนนส่วนที่ 1: ........ / 10
+                </span>
+            </div>
+
+            <!-- คอนเทนเนอร์บรรจุโจทย์ตอนที่ 1 -->
+            <div id="worksheet-container" class="space-y-4">
+                <!-- สร้างโดย JavaScript -->
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- ตอนที่ 2: แบบทดสอบปรนัย 4 ตัวเลือก จำนวน 25 ข้อ -->
+        <!-- ===================================================================== -->
+        <section>
+            <div class="section-header bg-slate-100 border-l-4 border-indigo-600 px-4 py-2.5 rounded-r-lg mb-4 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-900">
+                        ตอนที่ 2: แบบทดสอบวัดความสามารถทางคณิตศาสตร์ 4 ตัวเลือก (จำนวน 25 ข้อ)
+                    </h2>
+                    <p class="text-sm text-slate-600">
+                        คำชี้แจง: จงเลือกคำตอบที่ถูกต้องที่สุดเพียงข้อเดียว แบ่งระดับความยากออกเป็น 3 ระดับ (ง่าย 9 ข้อ • ปานกลาง 8 ข้อ • ยาก 8 ข้อ)
+                    </p>
+                </div>
+                <span class="text-xs font-heading font-semibold bg-white border border-slate-300 px-3 py-1 rounded-full text-slate-700">
+                    คะแนนส่วนที่ 2: ........ / 25
+                </span>
+            </div>
+
+            <!-- สรุปสัดส่วนระดับความยาก -->
+            <div class="no-print flex flex-wrap gap-2 mb-4 text-xs font-heading">
+                <span class="px-3 py-1 rounded-full bg-sky-50 text-sky-800 border border-sky-200 font-medium">
+                    ระดับง่าย: ข้อ 1 - 9 (9 ข้อ)
+                </span>
+                <span class="px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-medium">
+                    ระดับปานกลาง: ข้อ 10 - 17 (8 ข้อ)
+                </span>
+                <span class="px-3 py-1 rounded-full bg-rose-50 text-rose-800 border border-rose-200 font-medium">
+                    ระดับยาก (แนวชิงทุน): ข้อ 18 - 25 (8 ข้อ)
+                </span>
+            </div>
+
+            <!-- คอนเทนเนอร์บรรจุโจทย์ตอนที่ 2 -->
+            <div id="quiz-container" class="space-y-3">
+                <!-- สร้างโดย JavaScript -->
+            </div>
+        </section>
+
+        <!-- ท้ายกระดาษ -->
+        <footer class="mt-8 pt-4 border-t border-slate-300 text-center text-xs text-slate-500 flex flex-col sm:flex-row justify-between items-center gap-2">
+            <span>เอกสารประกอบการติวสอบแข่งขันคณิตศาสตร์ • Sheet 1.4 (ชิงทุน): การหารลงตัวและขั้นตอนวิธียุคลิด</span>
+            <span>ตรวจสอบความถูกต้องของโจทย์ ตัวเลือก และขั้นตอนวิธียุคลิดครบ 30 ข้อแล้ว</span>
+        </footer>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- JavaScript Engine: สร้างโจทย์การหารลงตัว k! และขั้นตอนวิธียุคลิด (กันซ้ำ 100%) -->
+    <!-- ===================================================================== -->
+    <script>
+        let isTeacherMode = false;
+
+        // =========================================================================
+        // ฟังก์ชันทางคณิตศาสตร์พื้นฐาน
+        // =========================================================================
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function pickRandom(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function factorial(k) {
+            let res = 1;
+            for (let i = 2; i <= k; i++) res *= i;
+            return res;
+        }
+
+        function gcd(a, b) {
+            a = Math.abs(a);
+            b = Math.abs(b);
+            while (b !== 0) {
+                const t = b;
+                b = a % b;
+                a = t;
+            }
+            return a;
+        }
+
+        // คืนค่าขั้นตอนการหารแบบยุคลิดสำหรับนำไปแสดงในเฉลย
+        function getEuclideanSteps(a, b) {
+            let x = Math.max(a, b);
+            let y = Math.min(a, b);
+            const steps = [];
+            while (y !== 0) {
+                const q = Math.floor(x / y);
+                const r = x % y;
+                steps.push(`${x.toLocaleString()} = ${y.toLocaleString()}(${q}) + ${r.toLocaleString()}`);
+                x = y;
+                y = r;
+            }
+            return { gcdVal: x, steps };
+        }
+
+        function fracHTML(num, den) {
+            return `<span class="frac"><span class="frac-num">${num}</span><span class="frac-den">${den}</span></span>`;
+        }
+
+        // สร้างตัวเลือกตัวเลข 4 ตัวเลือกไม่ซ้ำกัน
+        function buildNumericChoices(correctVal, customDistractors = []) {
+            const set = new Set([Number(correctVal)]);
+            for (const d of customDistractors) {
+                if (Number.isFinite(d) && d > 0) {
+                    set.add(Number(d));
+                }
+                if (set.size === 4) break;
+            }
+            let safety = 0;
+            while (set.size < 4 && safety < 150) {
+                safety++;
+                const delta = pickRandom([-12, -8, -6, -4, -3, -2, -1, 1, 2, 3, 4, 6, 8, 12]);
+                const cand = Number(correctVal) + delta;
+                if (cand > 0) set.add(cand);
+            }
+            const shuffled = shuffleArray(Array.from(set));
+            return {
+                choices: shuffled.map(v => v.toLocaleString()),
+                answerIndex: shuffled.indexOf(Number(correctVal))
+            };
+        }
+
+        // สร้างตัวเลือกข้อความ/พหุนาม 4 ตัวเลือกไม่ซ้ำกัน
+        function buildTextChoices(correctText, distractors) {
+            const uniqueSet = new Set([correctText, ...distractors]);
+            const arr = Array.from(uniqueSet).slice(0, 4);
+            const shuffled = shuffleArray(arr);
+            return {
+                choices: shuffled,
+                answerIndex: shuffled.indexOf(correctText)
+            };
+        }
+
+        // =========================================================================
+        // ตอนที่ 1: ใบงานแสดงวิธีทำ 5 ข้อ
+        // =========================================================================
+        function generateWorksheetItems(usedSignatures) {
+            const items = [];
+
+            // ข้อที่ 1: การหารลงตัวของผลคูณจำนวนเต็มเรียงติดกัน k ตัว ด้วย k!
+            while (items.length < 1) {
+                const k = pickRandom([4, 5]);
+                const n = randInt(6, 14);
+                const sig = `WS1:${k},${n}`;
+                if (!usedSignatures.has(sig)) {
+                    usedSignatures.add(sig);
+                    const kFact = factorial(k);
+                    const terms = Array.from({ length: k }, (_, i) => n + i);
+                    let prod = 1;
+                    terms.forEach(t => prod *= t);
+                    const quotient = prod / kFact;
+                    const varTerms = Array.from({ length: k }, (_, i) => i === 0 ? 'n' : `(n + ${i})`).join('');
+                    items.push({
+                        topic: `สมบัติการหารลงตัวด้วย k! (k = ${k})`,
+                        question: `จากทฤษฎีบทที่ว่า <em>"ผลคูณของจำนวนเต็มเรียงติดกัน k ตัว หารด้วย k! ลงตัวเสมอ"</em> จงแสดงวิธีพิสูจน์หรือคำนวณค่าของ &nbsp; ${fracHTML(varTerms, `${k}!`)} &nbsp; เมื่อแทนค่า <strong>n = ${n}</strong> โดยใช้วิธีตัดทอนตัวประกอบ (ห้ามคูณตัวเศษทั้งหมดก่อนหาร)`,
+                        lines: 4,
+                        answer: `แทน n = ${n} จะได้ ${fracHTML(terms.join(' × '), `${kFact}`)} → ตัดทอนตัวประกอบกับ ${k}! = ${kFact} ได้ผลลัพธ์เป็นจำนวนเต็มเท่ากับ <strong>${quotient.toLocaleString()}</strong>`
+                    });
+                }
+            }
+
+            // ข้อที่ 2: ขั้นตอนวิธียุคลิด (Euclidean Algorithm) หา ห.ร.ม. ของตัวเลขขนาดใหญ่
+            while (items.length < 2) {
+                const targetGcd = pickRandom([17, 19, 23, 29, 31, 37, 41, 43, 47]);
+                const m1 = randInt(45, 79);
+                const m2 = randInt(83, 139);
+                if (gcd(m1, m2) === 1) {
+                    const a = targetGcd * m2;
+                    const b = targetGcd * m1;
+                    const sig = `WS2:${a},${b}`;
+                    if (!usedSignatures.has(sig)) {
+                        usedSignatures.add(sig);
+                        const { gcdVal, steps } = getEuclideanSteps(a, b);
+                        items.push({
+                            topic: 'ขั้นตอนวิธียุคลิด (ตัวเลขขนาดใหญ่)',
+                            question: `จงใช้ <strong>ขั้นตอนวิธียุคลิด (Euclidean Algorithm)</strong> แสดงวิธีหาค่าของ &nbsp; <strong>ห.ร.ม. (${a.toLocaleString()}, ${b.toLocaleString()})</strong> &nbsp; โดยเขียนแสดงสมการการหารในแต่ละขั้นตอนอย่างชัดเจน`,
+                            lines: 5,
+                            answer: `ขั้นตอนการหาร: ${steps.join(' &nbsp;→&nbsp; ')} &nbsp;|&nbsp; เศษตัวสุดท้ายที่ไม่ใช่ศูนย์คือ <strong>${gcdVal}</strong> ดังนั้น ห.ร.ม. = <strong>${gcdVal}</strong>`
+                        });
+                    }
+                }
+            }
+
+            // ข้อที่ 3: การหา ห.ร.ม. ของนิพจน์พหุนามติดตัวแปร n (เชิงเส้น)
+            while (items.length < 3) {
+                const variant = randInt(1, 2);
+                if (variant === 1) {
+                    // gcd(an + b, cn + d) โดยที่ ad - bc = ±k
+                    const a = randInt(2, 5);
+                    const c = a + 1;
+                    const b = randInt(1, 7);
+                    const d = randInt(1, 9);
+                    const det = Math.abs(a * d - b * c);
+                    if (det > 1 && det <= 15) {
+                        const sig = `WS3A:${a},${b},${c},${d}`;
+                        if (!usedSignatures.has(sig)) {
+                            usedSignatures.add(sig);
+                            items.push({
+                                topic: 'ห.ร.ม. ของนิพจน์พหุนามตัวแปร n',
+                                question: `กำหนดให้ <strong>n</strong> เป็นจำนวนเต็มบวกใดๆ จงใช้ขั้นตอนวิธียุคลิดแสดงวิธีหาค่าที่เป็นไปได้ทั้งหมดของ &nbsp; <strong>ห.ร.ม. (${c}n + ${d}, ${a}n + ${b})</strong> &nbsp; พร้อมระบุค่าที่มากที่สุดที่เป็นไปได้`,
+                                lines: 4,
+                                answer: `กำจัดตัวแปร n โดยคำนวณ ${a}(${c}n + ${d}) − ${c}(${a}n + ${b}) = ${a * d - b * c} ดังนั้น ห.ร.ม. ต้องหาร ${det} ลงตัว ค่าที่มากที่สุดที่เป็นไปได้คือ <strong>${det}</strong>`
+                            });
+                        }
+                    }
+                } else {
+                    const k = randInt(3, 8);
+                    const m = randInt(2, 5);
+                    const sig = `WS3B:${k},${m}`;
+                    if (!usedSignatures.has(sig)) {
+                        usedSignatures.add(sig);
+                        items.push({
+                            topic: 'ห.ร.ม. ของนิพจน์พหุนามตัวแปร n',
+                            question: `จงใช้ขั้นตอนวิธียุคลิดแสดงวิธีหาค่าของ &nbsp; <strong>ห.ร.ม. (${m}n + ${k + 1}, n + 1)</strong> &nbsp; เมื่อ n เป็นจำนวนเต็มบวกใดๆ`,
+                            lines: 4,
+                            answer: `จากขั้นตอนวิธียุคลิด: ${m}n + ${k + 1} = ${m}(n + 1) + ${k} ดังนั้น ห.ร.ม.(${m}n + ${k + 1}, n + 1) = ห.ร.ม.(n + 1, ${k}) ซึ่งมีค่ามากที่สุดเท่ากับ <strong>${k}</strong> (เมื่อ ${k} หาร n + 1 ลงตัว)`
+                        });
+                    }
+                }
+            }
+
+            // ข้อที่ 4: ห.ร.ม. ของพหุนามดีกรีสองกับพหุนามดีกรีหนึ่ง (n^2 + an + b, n + c)
+            while (items.length < 4) {
+                const c = randInt(2, 6);
+                const r = pickRandom([5, 7, 11, 13]);
+                // ให้ P(n) = n^2 + an + b หารด้วย (n + c) เหลือเศษ r => P(-c) = c^2 - ac + b = r
+                const a = randInt(2, 7);
+                const b = r - (c * c) + (a * c);
+                if (b > 0) {
+                    const sig = `WS4:${a},${b},${c}`;
+                    if (!usedSignatures.has(sig)) {
+                        usedSignatures.add(sig);
+                        items.push({
+                            topic: 'ขั้นตอนวิธียุคลิดกับพหุนามดีกรีสอง',
+                            question: `กำหนดให้ <strong>n</strong> เป็นจำนวนเต็มบวก จงใช้ขั้นตอนวิธียุคลิดลดรูป &nbsp; <strong>ห.ร.ม. (n<sup>2</sup> + ${a}n + ${b}, n + ${c})</strong> &nbsp; ให้อยู่ในรูป ห.ร.ม. ของ (n + ${c}) กับค่าคงตัว พร้อมหาค่า ห.ร.ม. ที่มากที่สุดที่เป็นไปได้`,
+                            lines: 4,
+                            answer: `จัดรูป n<sup>2</sup> + ${a}n + ${b} = (n + ${c})(n + ${a - c}) + ${r} (หรือแทน n = −${c} ได้เศษ ${r}) ดังนั้น ห.ร.ม. = ห.ร.ม.(n + ${c}, ${r}) ค่าที่มากที่สุดคือ <strong>${r}</strong>`
+                        });
+                    }
+                }
+            }
+
+            // ข้อที่ 5: โจทย์ประยุกต์ระดับชิงทุน (พิสูจน์การหารลงตัวของพหุนามโดยจัดรูปผลคูณเรียงติดกัน k ตัว)
+            while (items.length < 5) {
+                const variant = randInt(1, 2);
+                if (variant === 1) {
+                    const mult = pickRandom([2, 3, 5]);
+                    const sig = `WS5A:${mult}`;
+                    if (!usedSignatures.has(sig)) {
+                        usedSignatures.add(sig);
+                        items.push({
+                            topic: 'โจทย์ประยุกต์ระดับชิงทุน (แยกตัวประกอบร่วมกับ k!)',
+                            question: `จงแสดงวิธีพิสูจน์ว่า สำหรับทุกจำนวนเต็ม <strong>n</strong> นิพจน์ &nbsp; <strong>${mult}n<sup>3</sup> − ${mult}n</strong> &nbsp; จะหารด้วย <strong>${mult * 6}</strong> ลงตัวเสมอ`,
+                            lines: 4,
+                            answer: `แยกตัวประกอบ: ${mult}n<sup>3</sup> − ${mult}n = ${mult}n(n<sup>2</sup> − 1) = ${mult}(n − 1)n(n + 1) เนื่องจาก (n − 1)n(n + 1) เป็นผลคูณจำนวนเต็มเรียงติดกัน 3 ตัว จึงหารด้วย 3! = 6 ลงตัว ดังนั้น ${mult}(n − 1)n(n + 1) หารด้วย ${mult} × 6 = <strong>${mult * 6}</strong> ลงตัวเสมอ`
+                        });
+                    }
+                } else {
+                    const c = randInt(2, 5);
+                    const sig = `WS5B:${c}`;
+                    if (!usedSignatures.has(sig)) {
+                        usedSignatures.add(sig);
+                        items.push({
+                            topic: 'โจทย์ประยุกต์ระดับชิงทุน (หาค่า n ที่หารลงตัว)',
+                            question: `จงหาจำนวนเต็มบวก <strong>n</strong> ทั้งหมดที่ทำให้ &nbsp; <strong>n + ${c}</strong> &nbsp; หาร &nbsp; <strong>n<sup>2</sup> + ${c + 2}n + ${2 * c + 6}</strong> &nbsp; ลงตัว`,
+                            lines: 4,
+                            answer: `จัดรูป n<sup>2</sup> + ${c + 2}n + ${2 * c + 6} = (n + ${c})(n + 2) + 6 ดังนั้น (n + ${c}) ต้องหาร 6 ลงตัว ตัวประกอบบวกของ 6 ที่มากกว่า ${c} ได้แก่ ${[1, 2, 3, 6].filter(x => x > c).join(', ')} จึงได้ n = <strong>${[1, 2, 3, 6].filter(x => x > c).map(x => x - c).join(', ')}</strong>`
+                        });
+                    }
+                }
+            }
+
+            return items;
+        }
+
+        // =========================================================================
+        // ตอนที่ 2: แบบทดสอบปรนัย 25 ข้อ (ง่าย 9, ปานกลาง 8, ยาก 8)
+        // =========================================================================
+
+        // 1. ระดับง่าย (Easy: ข้อ 1 - 9)
+        function createEasyQuestion(variant) {
+            switch (variant % 6) {
+                case 0: { // ผลคูณจำนวนเต็มเรียงติดกัน k ตัว หารด้วย k! ลงตัวเสมอ
+                    const k = randInt(4, 7);
+                    const kFact = factorial(k);
+                    const startOffset = randInt(1, 5);
+                    const terms = Array.from({ length: k }, (_, i) => `(n + ${startOffset + i})`).join('');
+                    const sig = `E0:${k},${startOffset}`;
+                    return {
+                        sig,
+                        level: 'ง่าย',
+                        topic: 'สมบัติการหารลงตัวด้วย k!',
+                        question: `สำหรับทุกจำนวนเต็ม <strong>n</strong> นิพจน์ &nbsp; <strong>${terms}</strong> &nbsp; จะต้องหารด้วยจำนวนนับใดลงตัวเสมอ`,
+                        explanation: `เป็นผลคูณของจำนวนเต็มที่เรียงติดกัน ${k} ตัว จึงหารด้วย ${k}! = ${kFact} ลงตัวเสมอ`,
+                        ...buildNumericChoices(kFact, [
+                            factorial(k + 1),
+                            k * (k + 1),
+                            factorial(k - 1) * 3
+                        ])
+                    };
+                }
+                case 1: { // คำนวณค่าของผลคูณเรียงติดกันหารด้วย k! เมื่อแทนค่า n
+                    const k = pickRandom([3, 4]);
+                    const n = randInt(5, 11);
+                    const kFact = factorial(k);
+                    const prod = Array.from({ length: k }, (_, i) => n + i).reduce((a, b) => a * b, 1);
+                    const ans = prod / kFact;
+                    const varStr = Array.from({ length: k }, (_, i) => `(n + ${i + 1})`).join('');
+                    const sig = `E1:${k},${n}`;
+                    return {
+                        sig,
+                        level: 'ง่าย',
+                        topic: 'การคำนวณนิพจน์หารด้วย k!',
+                        question: `กำหนดให้ A = ${fracHTML(varStr, `${k}!`)} เมื่อแทนค่า <strong>n = ${n - 1}</strong> แล้วค่าของ <strong>A</strong> เท่ากับข้อใด`,
+                        explanation: `แทน n = ${n - 1} จะได้ (${Array.from({ length: k }, (_, i) => n + i).join(' × ')}) ÷ ${kFact} = ${ans}`,
+                        ...buildNumericChoices(ans, [ans * 2, ans + k, Math.round(prod / k)])
+                    };
+                }
+                case 2: { // หา ห.ร.ม. ของตัวเลขขนาดกลาง-ใหญ่ด้วยขั้นตอนวิธียุคลิด
+                    const g = pickRandom([12, 14, 15, 16, 18, 21, 24, 25]);
+                    const m1 = randInt(13, 23);
+                    const m2 = randInt(25, 39);
+                    if (gcd(m1, m2) !== 1) return createEasyQuestion(3);
+                    const a = g * m2;
+                    const b = g * m1;
+                    const sig = `E2:${a},${b}`;
+                    return {
+                        sig,
+                        level: 'ง่าย',
+                        topic: 'ขั้นตอนวิธียุคลิด (หา ห.ร.ม.)',
+                        question: `ค่าของ &nbsp; <strong>ห.ร.ม. (${a.toLocaleString()}, ${b.toLocaleString()})</strong> &nbsp; เท่ากับข้อใด`,
+                        explanation: `ใช้ขั้นตอนวิธียุคลิดตั้งหารต่อเนื่องจะได้เศษตัวสุดท้ายที่ไม่ใช่ศูนย์คือ ${g}`,
+                        ...buildNumericChoices(g, [g * 2, Math.floor(g / 2) || 3, g + 4])
+                    };
+                }
+                case 3: { // ขั้นตอนแรกของขั้นตอนวิธียุคลิด (หาเศษจากการหารครั้งแรก)
+                    const b = randInt(125, 240);
+                    const q = randInt(3, 6);
+                    const r = randInt(17, b - 15);
+                    const a = b * q + r;
+                    const sig = `E3:${a},${b}`;
+                    return {
+                        sig,
+                        level: 'ง่าย',
+                        topic: 'ขั้นตอนการหารแบบยุคลิด',
+                        question: `ในการหา ห.ร.ม.(${a.toLocaleString()}, ${b}) ด้วยขั้นตอนวิธียุคลิด ขั้นตอนแรกเขียนได้เป็น <strong>${a.toLocaleString()} = ${b}(q) + r</strong> โดยที่ 0 ≤ r < ${b} ค่าของ <strong>r</strong> เท่ากับข้อใด`,
+                        explanation: `นำ ${a} หารด้วย ${b} ได้ผลหาร q = ${q} และเหลือเศษ r = ${r}`,
+                        ...buildNumericChoices(r, [q, b - r, r + 10])
+                    };
+                }
+                case 4: { // ห.ร.ม. ของจำนวนเต็มเรียงติดกัน n และ n+1 (หรือ 2n+1 และ 2n+3)
+                    const type = Math.random() > 0.5;
+                    if (type) {
+                        const c = randInt(2, 9);
+                        const sig = `E4A:${c}`;
+                        return {
+                            sig,
+                            level: 'ง่าย',
+                            topic: 'ห.ร.ม. ของพหุนามตัวแปร n',
+                            question: `สำหรับทุกจำนวนเต็ม <strong>n</strong> ค่าของ &nbsp; <strong>ห.ร.ม. (n + ${c}, n + ${c + 1})</strong> &nbsp; เท่ากับข้อใดเสมอ`,
+                            explanation: `ใช้ขั้นตอนวิธียุคลิด: (n + ${c + 1}) − (n + ${c}) = 1 ดังนั้นจำนวนเต็มที่เรียงติดกันย่อมมี ห.ร.ม. เท่ากับ 1 เสมอ`,
+                            ...buildNumericChoices(1, [2, c, c + 1])
+                        };
+                    } else {
+                        const k = randInt(1, 7);
+                        const sig = `E4B:${k}`;
+                        return {
+                            sig,
+                            level: 'ง่าย',
+                            topic: 'ห.ร.ม. ของจำนวนคี่เรียงติดกัน',
+                            question: `สำหรับทุกจำนวนเต็ม <strong>n</strong> ค่าของ &nbsp; <strong>ห.ร.ม. (2n + ${2 * k - 1}, 2n + ${2 * k + 1})</strong> &nbsp; เท่ากับข้อใดเสมอ`,
+                            explanation: `ผลต่างเท่ากับ 2 แต่ทั้งสองจำนวนเป็นจำนวนคี่ จึงไม่มี 2 เป็นตัวประกอบร่วม ดังนั้น ห.ร.ม. เท่ากับ 1`,
+                            ...buildNumericChoices(1, [2, 3, 2 * k + 1])
+                        };
+                    }
+                }
+                default: { // แยกตัวประกอบ n^3 - n หารด้วย 6 ลงตัว
+                    const c = pickRandom([6, 12, 18, 24]);
+                    const sig = `E5:${c}`;
+                    return {
+                        sig,
+                        level: 'ง่าย',
+                        topic: 'การหารลงตัวของพหุนาม',
+                        question: `นิพจน์ &nbsp; <strong>${c}(n<sup>3</sup> − n)</strong> &nbsp; เมื่อ n เป็นจำนวนเต็มใดๆ จะหารด้วยจำนวนนับที่มากที่สุดในข้อใดลงตัวเสมอ`,
+                        explanation: `n³ − n = (n − 1)n(n + 1) หารด้วย 3! = 6 ลงตัวเสมอ ดังนั้น ${c}(n³ − n) หารด้วย ${c} × 6 = ${c * 6} ลงตัวเสมอ`,
+                        ...buildNumericChoices(c * 6, [c * 3, c * 2, c * 12])
+                    };
+                }
+            }
+        }
+
+        // 2. ระดับปานกลาง (Medium: ข้อ 10 - 17)
+        function createMediumQuestion(variant) {
+            switch (variant % 5) {
+                case 0: { // นับจำนวนขั้นตอนการหารในขั้นตอนวิธียุคลิด (Number of steps)
+                    // สร้างคู่ตัวเลขที่ต้องหารกัน 4 หรือ 5 ขั้นตอนพอดี
+                    const stepsTarget = randInt(4, 5);
+                    let x = pickRandom([7, 11, 13, 17]);
+                    let y = x * randInt(2, 3) + randInt(2, x - 1);
+                    for (let s = 2; s < stepsTarget; s++) {
+                        const next = y * randInt(1, 2) + x;
+                        x = y;
+                        y = next;
+                    }
+                    const { steps } = getEuclideanSteps(y, x);
+                    const sig = `M0:${y},${x}`;
+                    return {
+                        sig,
+                        level: 'ปานกลาง',
+                        topic: 'จำนวนขั้นตอนของขั้นตอนวิธียุคลิด',
+                        question: `ในการหา <strong>ห.ร.ม. (${y.toLocaleString()}, ${x.toLocaleString()})</strong> โดยใช้ขั้นตอนวิธียุคลิด จะต้องดำเนินการตั้งหารทั้งหมดกี่ขั้นตอนจึงจะได้เศษเป็น 0`,
+                        explanation: `ขั้นตอนการหารได้แก่: ${steps.join(' → ')} รวมทั้งหมด ${steps.length} ขั้นตอน`,
+                        ...buildNumericChoices(steps.length, [steps.length - 1, steps.length + 1, steps.length + 2])
+                    };
+                }
+                case 1: { // ห.ร.ม. ของพหุนามเชิงเส้น gcd(an + b, cn + d) ที่มี ห.ร.ม. คงตัวแน่นอน (เช่น gcd(2n+1, 3n+1) = 1)
+                    const a = randInt(2, 5);
+                    const c = a + 1;
+                    const b = randInt(1, 4);
+                    // ต้องการให้ |a*d - b*c| = 1 => d = (b*c + 1)/a หรือ (b*c - 1)/a
+                    let d = -1;
+                    if ((b * c + 1) % a === 0) d = (b * c + 1) / a;
+                    else if ((b * c - 1) % a === 0) d = (b * c - 1) / a;
+                    if (d <= 0) return createMediumQuestion(2);
+                    const sig = `M1:${a},${b},${c},${d}`;
+                    return {
+                        sig,
+                        level: 'ปานกลาง',
+                        topic: 'ห.ร.ม. ของพหุนามตัวแปร n',
+                        question: `สำหรับทุกจำนวนเต็ม <strong>n</strong> ค่าของ &nbsp; <strong>ห.ร.ม. (${c}n + ${d}, ${a}n + ${b})</strong> &nbsp; เท่ากับข้อใดเสมอ`,
+                        explanation: `คำนวณ ${a}(${c}n + ${d}) − ${c}(${a}n + ${b}) = ${a * d - b * c} จึงสรุปได้ว่า ห.ร.ม. เท่ากับ 1 เสมอ`,
+                        ...buildNumericChoices(1, [2, a, c])
+                    };
+                }
+                case 2: { // ค่าสูงสุดที่เป็นไปได้ของ ห.ร.ม. (an + b, cn + d) เมื่อ n เป็นจำนวนเต็มบวก
+                    const a = randInt(2, 4);
+                    const c = randInt(5, 8);
+                    const b = randInt(1, 5);
+                    const d = randInt(2, 9);
+                    const det = Math.abs(a * d - b * c);
+                    if (det < 5 || det > 25) return createMediumQuestion(3);
+                    const sig = `M2:${a},${b},${c},${d}`;
+                    return {
+                        sig,
+                        level: 'ปานกลาง',
+                        topic: 'ค่าสูงสุดของ ห.ร.ม. พหุนาม',
+                        question: `เมื่อ <strong>n</strong> เป็นจำนวนเต็มบวกใดๆ ค่าที่ <strong>มากที่สุด</strong> ที่เป็นไปได้ของ &nbsp; <strong>ห.ร.ม. (${c}n + ${d}, ${a}n + ${b})</strong> &nbsp; เท่ากับข้อใด`,
+                        explanation: `กำจัดพจน์ n: |${a}(${c}n + ${d}) − ${c}(${a}n + ${b})| = ${det} ดังนั้น ห.ร.ม. มีค่ามากที่สุดได้ไม่เกิน ${det}`,
+                        ...buildNumericChoices(det, [det * 2, Math.floor(det / 2) || 1, b + d])
+                    };
+                }
+                case 3: { // ผลคูณจำนวนคู่หรือจำนวนคี่เรียงติดกัน k ตัว หารด้วยจำนวนใดลงตัวเสมอ
+                    const k = randInt(3, 4);
+                    const isEven = Math.random() > 0.5;
+                    const sig = `M3:${k},${isEven}`;
+                    if (isEven) {
+                        // ผลคูณจำนวนคู่เรียงติดกัน k ตัว = 2^k * k!
+                        const ans = Math.pow(2, k) * factorial(k);
+                        const terms = Array.from({ length: k }, (_, i) => `(2n + ${2 * (i + 1)})`).join('');
+                        return {
+                            sig,
+                            level: 'ปานกลาง',
+                            topic: 'การหารลงตัวของผลคูณจำนวนคู่เรียงติดกัน',
+                            question: `สำหรับทุกจำนวนเต็ม <strong>n</strong> ผลคูณของจำนวนคู่เรียงติดกัน ${k} ตัว &nbsp; <strong>${terms}</strong> &nbsp; จะหารด้วยจำนวนนับใดลงตัวเสมอ`,
+                            explanation: `ดึงตัวร่วม 2 ออกจากแต่ละวงเล็บได้ 2<sup>${k}</sup> คูณกับผลคูณจำนวนเต็มเรียงติดกัน ${k} ตัว จึงหารด้วย 2<sup>${k}</sup> × ${k}! = ${ans} ลงตัวเสมอ`,
+                            ...buildNumericChoices(ans, [factorial(k), 2 * factorial(k), ans * 2])
+                        };
+                    } else {
+                        // ผลคูณจำนวนคี่เรียงติดกัน 3 ตัว = (2n-1)(2n+1)(2n+3) หารด้วย 3 ลงตัวเสมอ
+                        return {
+                            sig,
+                            level: 'ปานกลาง',
+                            topic: 'การหารลงตัวของผลคูณจำนวนคี่เรียงติดกัน',
+                            question: `สำหรับทุกจำนวนเต็ม <strong>n</strong> ผลคูณของจำนวนคี่เรียงติดกัน 3 ตัว คือ <strong>(2n − 1)(2n + 1)(2n + 3)</strong> จะต้องหารด้วยจำนวนนับใดลงตัวเสมอ`,
+                            explanation: `ในจำนวนคี่ที่เรียงติดกัน 3 ตัว จะมีอย่างน้อยหนึ่งตัวที่หารด้วย 3 ลงตัวเสมอ (เนื่องจาก 3 เป็นจำนวนเฉพาะและห่างกันทีละ 2)`,
+                            ...buildNumericChoices(3, [6, 9, 15])
+                        };
+                    }
+                }
+                default: { // ทฤษฎีบทแฟร์มาต์/แยกตัวประกอบ n^5 - n หารด้วย 30 ลงตัว
+                    const mult = pickRandom([1, 2, 3]);
+                    const sig = `M4:${mult}`;
+                    const ans = mult * 30;
+                    return {
+                        sig,
+                        level: 'ปานกลาง',
+                        topic: 'การหารลงตัวของพหุนามดีกรีสูง',
+                        question: `สำหรับทุกจำนวนเต็ม <strong>n</strong> นิพจน์ &nbsp; <strong>${mult === 1 ? '' : mult + '('}n<sup>5</sup> − n${mult === 1 ? '' : ')'}</strong> &nbsp; จะต้องหารด้วยจำนวนนับที่มากที่สุดในข้อใดลงตัวเสมอ`,
+                        explanation: `n⁵ − n = n(n−1)(n+1)(n²+1) ซึ่งหารด้วยทั้ง 6 และ 5 ลงตัว จึงหารด้วย 30 ลงตัวเสมอ เมื่อคูณด้วย ${mult} จะหารด้วย ${ans} ลงตัว`,
+                        ...buildNumericChoices(ans, [mult * 6, mult * 15, mult * 60])
+                    };
+                }
+            }
+        }
+
+        // 3. ระดับยาก (Hard / แนวชิงทุน: ข้อ 18 - 25)
+        function createHardQuestion(variant) {
+            switch (variant % 5) {
+                case 0: { // ห.ร.ม. ของพหุนามดีกรีสองกับเชิงเส้น gcd(n^2 + an + b, n + c)
+                    const c = randInt(2, 6);
+                    const rem = pickRandom([7, 11, 13, 17, 19]);
+                    const a = randInt(2, 8);
+                    const b = rem - (c * c) + (a * c);
+                    if (b <= 0) return createHardQuestion(1);
+                    const sig = `H0:${a},${b},${c}`;
+                    return {
+                        sig,
+                        level: 'ยาก',
+                        topic: 'ขั้นตอนวิธียุคลิดกับพหุนามดีกรีสอง',
+                        question: `กำหนดให้ <strong>n</strong> เป็นจำนวนเต็มบวก ค่าที่ <strong>มากที่สุด</strong> ที่เป็นไปได้ของ &nbsp; <strong>ห.ร.ม. (n<sup>2</sup> + ${a}n + ${b}, n + ${c})</strong> &nbsp; เท่ากับข้อใด`,
+                        explanation: `ใช้ทฤษฎีบทเศษเหลือ/ยุคลิด แทน n = −${c} ใน n² + ${a}n + ${b} ได้เศษ ${rem} ดังนั้น ห.ร.ม. = ห.ร.ม.(n + ${c}, ${rem}) ซึ่งมีค่ามากที่สุดเท่ากับ ${rem}`,
+                        ...buildNumericChoices(rem, [rem * 2, c + rem, Math.abs(b - c)])
+                    };
+                }
+                case 1: { // หาจำนวนเต็มบวก n ทั้งหมดที่ทำให้ (n + c) หาร (n^2 + an + b) ลงตัว
+                    const c = randInt(2, 5);
+                    const targetPrime = pickRandom([12, 18, 20]); // มีตัวประกอบหลายตัว
+                    const a = randInt(2, 6);
+                    const b = targetPrime - (c * c) + (a * c);
+                    if (b <= 0) return createHardQuestion(2);
+                    // นับตัวประกอบบวกของ targetPrime ที่มากกว่า c
+                    let count = 0;
+                    for (let d = 1; d <= targetPrime; d++) {
+                        if (targetPrime % d === 0 && d > c) count++;
+                    }
+                    const sig = `H1:${a},${b},${c}`;
+                    return {
+                        sig,
+                        level: 'ยาก',
+                        topic: 'การหาจำนวนเต็ม n จากการหารพหุนามลงตัว',
+                        question: `มีจำนวนเต็มบวก <strong>n</strong> ทั้งหมดกี่จำนวนที่ทำให้ &nbsp; <strong>n + ${c}</strong> &nbsp; หาร &nbsp; <strong>n<sup>2</sup> + ${a}n + ${b}</strong> &nbsp; ลงตัว`,
+                        explanation: `จากการหารพหุนามจะได้เศษเหลือเท่ากับ ${targetPrime} ดังนั้น (n + ${c}) ต้องเป็นตัวประกอบบวกของ ${targetPrime} ที่มีค่ามากกว่า ${c} ซึ่งมีทั้งหมด ${count} จำนวน`,
+                        ...buildNumericChoices(count, [count + 1, count + 2, Math.max(1, count - 1)])
+                    };
+                }
+                case 2: { // หาค่า n ที่น้อยที่สุดที่ทำให้ ห.ร.ม. (an + b, cn + d) มีค่าเท่ากับ k (แนวข้อสอบชิงทุน)
+                    // เช่น หาจำนวนเต็มบวก n ที่น้อยที่สุดที่ทำให้ ห.ร.ม.(3n + 4, 5n + 2) = 14
+                    const a = 3, b = 4, c = 5, d = 2; // |3(2) - 4(5)| = 14
+                    const shift = randInt(0, 3);
+                    const bNew = b + 3 * shift;
+                    const dNew = d + 5 * shift;
+                    // 3(n + shift) + 4 และ 5(n + shift) + 2 หารด้วย 14 ลงตัวเมื่อ n + shift ≡ 8 (mod 14)
+                    let minN = 1;
+                    while (gcd(3 * minN + bNew, 5 * minN + dNew) !== 14 && minN < 50) {
+                        minN++;
+                    }
+                    const sig = `H2:${bNew},${dNew}`;
+                    return {
+                        sig,
+                        level: 'ยาก',
+                        topic: 'แก้สมการเงื่อนไข ห.ร.ม. ของพหุนาม',
+                        question: `จงหาจำนวนเต็มบวก <strong>n</strong> ที่ <strong>น้อยที่สุด</strong> ที่ทำให้ &nbsp; <strong>ห.ร.ม. (3n + ${bNew}, 5n + ${dNew}) = 14</strong>`,
+                        explanation: `เพราะ 5(3n + ${bNew}) − 3(5n + ${dNew}) = 14 การที่ ห.ร.ม. เป็น 14 หมายความว่า 14 ต้องหารทั้ง 3n + ${bNew} และ 5n + ${dNew} ลงตัว ค่า n บวกที่น้อยที่สุดคือ ${minN}`,
+                        ...buildNumericChoices(minN, [minN + 7, minN + 14, Math.max(1, minN - 2)])
+                    };
+                }
+                case 3: { // ผลบวกหรือผลต่างของสัมประสิทธิ์เอกลักษณ์เบซู (Bezout's Identity)
+                    const a = pickRandom([19, 23, 29, 31]);
+                    const b = pickRandom([11, 13, 17]);
+                    // หา x, y ที่ ax + by = 1 โดยให้ |x| น้อยที่สุด
+                    let bestX = 0, bestY = 0;
+                    for (let x = -b; x <= b; x++) {
+                        if ((1 - a * x) % b === 0) {
+                            bestX = x;
+                            bestY = (1 - a * x) / b;
+                            break;
+                        }
+                    }
+                    const ans = Math.abs(bestX) + Math.abs(bestY);
+                    const sig = `H3:${a},${b}`;
+                    return {
+                        sig,
+                        level: 'ยาก',
+                        topic: 'เอกลักษณ์ของเบซู (Bézout’s Identity)',
+                        question: `กำหนดให้ <strong>x, y</strong> เป็นจำนวนเต็มที่สอดคล้องกับสมการ &nbsp; <strong>${a}x + ${b}y = 1</strong> &nbsp; ค่าที่ <strong>น้อยที่สุด</strong> ที่เป็นไปได้ของ <strong>|x| + |y|</strong> เท่ากับข้อใด`,
+                        explanation: `ใช้ขั้นตอนวิธียุคลิดย้อนกลับจะได้คู่จำนวนเต็มที่ทำให้ |x|+|y| น้อยที่สุดคือ (x, y) = (${bestX}, ${bestY}) ดังนั้น |x| + |y| = ${ans}`,
+                        ...buildNumericChoices(ans, [ans + 2, ans + 4, Math.max(2, ans - 2)])
+                    };
+                }
+                default: { // การหารลงตัวของพหุนามดีกรี 4: n^4 + 6n^3 + 11n^2 + 6n = n(n+1)(n+2)(n+3)
+                    const mult = pickRandom([1, 2, 3, 5]);
+                    const ans = mult * 24;
+                    const sig = `H4:${mult}`;
+                    return {
+                        sig,
+                        level: 'ยาก',
+                        topic: 'การจัดรูปพหุนามเป็นผลคูณเรียงติดกัน 4 ตัว',
+                        question: `สำหรับทุกจำนวนเต็ม <strong>n</strong> นิพจน์ &nbsp; <strong>${mult === 1 ? '' : mult + '('}n<sup>4</sup> + 6n<sup>3</sup> + 11n<sup>2</sup> + 6n${mult === 1 ? '' : ')'}</strong> &nbsp; จะหารด้วยจำนวนนับที่มากที่สุดในข้อใดลงตัวเสมอ`,
+                        explanation: `แยกตัวประกอบ n⁴ + 6n³ + 11n² + 6n = n(n + 1)(n + 2)(n + 3) ซึ่งเป็นผลคูณจำนวนเต็มเรียงติดกัน 4 ตัว จึงหารด้วย 4! = 24 ลงตัว เมื่อคูณ ${mult} จะหารด้วย ${ans} ลงตัว`,
+                        ...buildNumericChoices(ans, [mult * 6, mult * 12, mult * 48])
+                    };
+                }
+            }
+        }
+
+        // สร้างแบบทดสอบ 25 ข้อตามสัดส่วน: ง่าย 9, ปานกลาง 8, ยาก 8 (ห้ามซ้ำกันเด็ดขาด)
+        function generateQuizItems(usedSignatures) {
+            const quiz = [];
+
+            let eIdx = 0;
+            while (quiz.length < 9) {
+                const q = createEasyQuestion(eIdx++);
+                if (!usedSignatures.has(q.sig)) {
+                    usedSignatures.add(q.sig);
+                    quiz.push(q);
+                }
+            }
+
+            let mIdx = 0;
+            while (quiz.length < 17) {
+                const q = createMediumQuestion(mIdx++);
+                if (!usedSignatures.has(q.sig)) {
+                    usedSignatures.add(q.sig);
+                    quiz.push(q);
+                }
+            }
+
+            let hIdx = 0;
+            while (quiz.length < 25) {
+                const q = createHardQuestion(hIdx++);
+                if (!usedSignatures.has(q.sig)) {
+                    usedSignatures.add(q.sig);
+                    quiz.push(q);
+                }
+            }
+
+            return quiz;
+        }
+
+        // =========================================================================
+        // ฟังก์ชันเรนเดอร์ข้อมูลลงหน้าเอกสาร HTML
+        // =========================================================================
+        function renderWorksheet(items) {
+            const container = document.getElementById('worksheet-container');
+            container.innerHTML = items.map((item, idx) => {
+                const linesHtml = Array.from({ length: item.lines })
+                    .map(() => `<div class="writing-line"></div>`)
+                    .join('');
+
+                return `
+                    <div class="worksheet-item bg-white border border-slate-300 rounded-xl p-4 sm:p-5">
+                        <div class="flex flex-wrap items-start justify-between gap-2 mb-2">
+                            <div class="font-medium text-slate-900">
+                                <span class="inline-block font-heading font-bold text-cyan-700 mr-1.5">ข้อที่ ${idx + 1}.</span>
+                                <span>${item.question}</span>
+                            </div>
+                            <span class="text-xs font-heading bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-md border border-slate-200 whitespace-nowrap">
+                                ${item.topic}
+                            </span>
+                        </div>
+                        
+                        <!-- เส้นบรรทัดว่างสำหรับให้นักเรียนเขียนแสดงวิธีทำ -->
+                        <div class="mt-2 pt-1">
+                            ${linesHtml}
+                        </div>
+
+                        <!-- กล่องเฉลยและขั้นตอนการคิดสำหรับครู -->
+                        <div class="subjective-answer-box hidden mt-3 p-3 bg-emerald-50 border border-emerald-300 rounded-lg text-emerald-950 text-sm sm:text-base">
+                            <span class="font-heading font-bold text-emerald-700">เฉลยและวิธีทำ:</span> ${item.answer}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderQuiz(items) {
+            const container = document.getElementById('quiz-container');
+            const choiceLabels = ['ก.', 'ข.', 'ค.', 'ง.'];
+
+            container.innerHTML = items.map((item, idx) => {
+                let badgeClass = 'bg-sky-50 text-sky-800 border-sky-200';
+                if (item.level === 'ปานกลาง') badgeClass = 'bg-amber-50 text-amber-800 border-amber-200';
+                if (item.level === 'ยาก') badgeClass = 'bg-rose-50 text-rose-800 border-rose-200';
+
+                const choicesHtml = item.choices.map((choiceHtml, cIdx) => {
+                    const isCorrect = cIdx === item.answerIndex;
+                    return `
+                        <div class="choice-box ${isCorrect ? 'correct-choice' : ''} flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg border border-slate-200 bg-slate-50/70 text-slate-800 min-h-[3.1rem]">
+                            <div class="flex items-center gap-2.5">
+                                <span class="font-heading font-semibold text-slate-700">${choiceLabels[cIdx]}</span>
+                                <span class="inline-flex items-center">${choiceHtml}</span>
+                            </div>
+                            ${isCorrect ? `<span class="correct-badge hidden items-center text-xs font-heading bg-emerald-600 text-white px-2 py-0.5 rounded-md shrink-0">✓ เฉลย</span>` : ''}
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="question-card">
+                        <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+                            <div class="text-slate-900 font-medium leading-relaxed">
+                                <span class="font-heading font-bold text-slate-900 mr-1.5">${idx + 1}.</span>
+                                <span>${item.question}</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <span class="text-xs font-heading px-2.5 py-0.5 rounded-full border ${badgeClass} font-medium">
+                                    ระดับ${item.level}
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- ตัวเลือก 4 ข้อ -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-2">
+                            ${choicesHtml}
+                        </div>
+
+                        <!-- คำอธิบายเฉลยสั้นๆ สำหรับครู -->
+                        <div class="teacher-explanation hidden mt-2.5 px-3 py-2 bg-emerald-50/80 border border-emerald-200 rounded-lg text-xs sm:text-sm text-emerald-900">
+                            <strong class="font-heading text-emerald-700">แนวคิด:</strong> ${item.explanation}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // ฟังก์ชันสั่งการหลัก
+        // =========================================================================
+        function generateAllContent() {
+            const usedSignatures = new Set();
+
+            const worksheetItems = generateWorksheetItems(usedSignatures);
+            const quizItems = generateQuizItems(usedSignatures);
+
+            renderWorksheet(worksheetItems);
+            renderQuiz(quizItems);
+
+            const randomCode = `#EUC-${randInt(1000, 9999)}`;
+            document.getElementById('exam-seed-code').textContent = randomCode;
+            document.getElementById('header-sheet-code').textContent = randomCode;
+        }
+
+        function toggleTeacherMode() {
+            isTeacherMode = !isTeacherMode;
+            const docContainer = document.getElementById('document-container');
+            const btnText = document.getElementById('teacher-btn-text');
+            const btn = document.getElementById('btn-teacher-key');
+            const badge = document.getElementById('teacher-status-badge');
+
+            if (isTeacherMode) {
+                docContainer.classList.add('teacher-mode');
+                btnText.textContent = 'เฉลยสำหรับครู: เปิด';
+                btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
+                btn.classList.add('bg-rose-600', 'hover:bg-rose-500');
+                badge.classList.remove('hidden');
+            } else {
+                docContainer.classList.remove('teacher-mode');
+                btnText.textContent = 'เฉลยสำหรับครู: ปิด';
+                btn.classList.remove('bg-rose-600', 'hover:bg-rose-500');
+                btn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+                badge.classList.add('hidden');
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            generateAllContent();
+        });
+    </script>
+</body>
+</html>

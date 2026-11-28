@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sheet 3.2 (ชิงทุน): สูตรของเวียตา (Vieta's Formulas) และนิพจน์สมมาตรของราก</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Sarabun & Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+    <!-- MathJax 3 Configuration -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre']
+            },
+            startup: {
+                pageReady: () => {
+                    return MathJax.startup.defaultPageReady();
+                }
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #eef2f6;
+            color: #1e293b;
+            font-size: 16px;
+            -webkit-font-smoothing: antialiased;
+        }
+        h1, h2, h3, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+
+        /* เส้นบรรทัดเขียนตอบสำหรับนักเรียน 6 บรรทัด */
+        .writing-lines-6 {
+            background-image: repeating-linear-gradient(
+                transparent,
+                transparent 31px,
+                #94a3b8 31px,
+                #94a3b8 32px
+            );
+            line-height: 32px;
+            min-height: 192px; /* 32px * 6 บรรทัด */
+        }
+
+        /* เส้นประกรอกข้อมูลส่วนหัว */
+        .student-input-line {
+            border-bottom: 1.5px dotted #64748b;
+            display: inline-block;
+            min-width: 110px;
+            height: 1.4em;
+            vertical-align: bottom;
+        }
+
+        /* การจัดการหน้ากระดาษสำหรับพิมพ์ / บันทึกเป็น PDF */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 12mm 14mm;
+            }
+            body {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                font-size: 11pt !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .main-frame {
+                max-width: 100% !important;
+                width: 100% !important;
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                border-radius: 0 !important;
+            }
+            /* ป้องกันการตัดข้อหรือบรรทัดเขียนตอบข้ามหน้ากระดาษ */
+            .question-card, .worksheet-item, .formula-box, .section-header {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+            .section-header {
+                break-after: avoid !important;
+                page-break-after: avoid !important;
+            }
+            .page-break-before {
+                break-before: page !important;
+                page-break-before: page !important;
+            }
+            .writing-lines-6 {
+                background-image: repeating-linear-gradient(
+                    transparent,
+                    transparent 29px,
+                    #475569 29px,
+                    #475569 30px
+                ) !important;
+                line-height: 30px !important;
+                min-height: 180px !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .print-preserve-bg {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+        }
+    </style>
+</head>
+<body class="py-6 px-3 sm:px-6">
+
+    <!-- แถบปุ่มสั่งการด้านบน (ซ่อนอัตโนมัติเมื่อพิมพ์) -->
+    <div class="no-print max-w-[1200px] w-full mx-auto mb-5 bg-white/95 backdrop-blur sticky top-3 z-40 rounded-2xl shadow-md border border-slate-200 p-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-700 text-white flex items-center justify-center shadow-sm font-heading font-bold text-lg">
+                &Sigma;
+            </div>
+            <div>
+                <div class="font-heading font-semibold text-slate-900 text-sm sm:text-base leading-tight">
+                    ระบบสร้างใบงาน &amp; แบบทดสอบระดับชิงทุน (Sheet 3.2)
+                </div>
+                <div class="text-xs text-slate-500">
+                    สุ่มโจทย์ใหม่ 30 ข้อไม่ซ้ำกัน • ตั้งค่า A4 ไม่ตัดข้อข้ามหน้า
+                </div>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+            <!-- ปุ่ม 1: สร้างแบบทดสอบใหม่ -->
+            <button id="btn-regenerate" onclick="generateAll()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white font-heading font-medium text-sm shadow-sm transition cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                สร้างแบบทดสอบใหม่
+            </button>
+
+            <!-- ปุ่ม 2: เฉลยสำหรับครู -->
+            <button id="btn-toggle-key" onclick="toggleAnswerKey()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 active:scale-[0.98] font-heading font-medium text-sm shadow-sm transition cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+                <span id="text-toggle-key">เฉลยสำหรับครู: ปิด</span>
+            </button>
+
+            <!-- ปุ่ม 3: พิมพ์ / บันทึกเป็น PDF -->
+            <button onclick="window.print()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 active:scale-[0.98] text-white font-heading font-medium text-sm shadow-sm transition cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                </svg>
+                พิมพ์ / บันทึกเป็น PDF
+            </button>
+        </div>
+    </div>
+
+    <!-- กล่องแจ้งเตือนแบบ Toast -->
+    <div id="toast-box" class="no-print fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-sm flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span id="toast-message">สร้างแบบทดสอบชุดใหม่เรียบร้อยแล้ว</span>
+    </div>
+
+    <!-- เฟรมเอกสารหลักความกว้าง 1200px -->
+    <main class="main-frame max-w-[1200px] w-full mx-auto bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10">
+
+        <!-- ส่วนหัวเอกสาร -->
+        <header class="border-b-2 border-slate-800 pb-5 mb-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+                <div>
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-50 text-violet-800 border border-violet-200 text-xs font-heading font-semibold tracking-wide mb-1.5 print-preserve-bg">
+                        <span>คณิตศาสตร์เข้มข้น / เตรียมสอบแข่งขัน &amp; ชิงทุน</span>
+                    </div>
+                    <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold text-slate-900 tracking-tight">
+                        Sheet 3.2 (ระดับชิงทุน): สูตรของเวียตา (Vieta's Formulas) และนิพจน์สมมาตรของราก
+                    </h1>
+                </div>
+                <div class="flex items-center gap-3 self-start md:self-center shrink-0">
+                    <div class="border-2 border-slate-700 rounded-xl px-4 py-2 text-center min-w-[105px]">
+                        <div class="text-xs text-slate-500 font-semibold">คะแนนใบงาน</div>
+                        <div class="text-base font-bold text-slate-800 mt-0.5">____ / 25</div>
+                    </div>
+                    <div class="border-2 border-slate-700 rounded-xl px-4 py-2 text-center min-w-[105px]">
+                        <div class="text-xs text-slate-500 font-semibold">คะแนนทดสอบ</div>
+                        <div class="text-base font-bold text-slate-800 mt-0.5">____ / 25</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ช่องกรอกข้อมูลนักเรียน -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-y-2.5 gap-x-4 text-sm sm:text-base text-slate-800 bg-slate-50 p-3.5 rounded-xl border border-slate-200 print-preserve-bg">
+                <div class="sm:col-span-5 flex items-baseline gap-1.5">
+                    <span class="font-semibold whitespace-nowrap">ชื่อ-สกุล:</span>
+                    <span class="student-input-line flex-1"></span>
+                </div>
+                <div class="sm:col-span-2 flex items-baseline gap-1.5">
+                    <span class="font-semibold whitespace-nowrap">ชั้น:</span>
+                    <span class="student-input-line flex-1 min-w-[50px]"></span>
+                </div>
+                <div class="sm:col-span-2 flex items-baseline gap-1.5">
+                    <span class="font-semibold whitespace-nowrap">เลขที่:</span>
+                    <span class="student-input-line flex-1 min-w-[40px]"></span>
+                </div>
+                <div class="sm:col-span-3 flex items-baseline gap-1.5">
+                    <span class="font-semibold whitespace-nowrap">วันที่:</span>
+                    <span class="student-input-line flex-1 min-w-[80px]"></span>
+                </div>
+            </div>
+
+            <!-- กล่องสรุปสูตรสำคัญ (Key Formulas) -->
+            <div class="formula-box mt-4 bg-gradient-to-r from-indigo-50/80 via-violet-50/60 to-slate-50 border border-indigo-200 rounded-xl p-4 print-preserve-bg">
+                <div class="font-heading font-semibold text-indigo-950 text-sm sm:text-base mb-2.5 flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+                    สรุปสูตรสำคัญ (Key Formulas): สมการกำลังสอง $ax^2 + bx + c = 0$ ($a \neq 0$) มีรากคือ $\alpha, \beta$
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 text-sm text-slate-800">
+                    <!-- สูตรพื้นฐานของเวียตา -->
+                    <div class="lg:col-span-4 bg-white/95 rounded-lg p-3 border border-indigo-100 flex flex-col justify-between">
+                        <div>
+                            <div class="font-heading font-semibold text-indigo-800 mb-1.5">1. สูตรของเวียตาพื้นฐาน</div>
+                            <div class="space-y-1.5 text-slate-900">
+                                <div>• ผลบวกราก: $\alpha + \beta = -\dfrac{b}{a}$</div>
+                                <div>• ผลคูณราก: $\alpha\beta = \dfrac{c}{a}$</div>
+                            </div>
+                        </div>
+                        <div class="mt-2 pt-2 border-t border-slate-100 text-xs text-slate-600">
+                            • สร้างสมการใหม่ที่มีราก $r_1, r_2$:<br>
+                            <span class="text-slate-900 font-medium">$x^2 - (r_1 + r_2)x + r_1 r_2 = 0$</span>
+                        </div>
+                    </div>
+
+                    <!-- เอกลักษณ์นิพจน์สมมาตร -->
+                    <div class="lg:col-span-8 bg-white/95 rounded-lg p-3 border border-indigo-100">
+                        <div class="font-heading font-semibold text-indigo-800 mb-1.5">2. เอกลักษณ์นิพจน์สมมาตรของรากที่พบบ่อยในข้อสอบชิงทุน</div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-slate-900">
+                            <div>• $\alpha^2 + \beta^2 = (\alpha + \beta)^2 - 2\alpha\beta$</div>
+                            <div>• $\alpha^3 + \beta^3 = (\alpha + \beta)^3 - 3\alpha\beta(\alpha + \beta)$</div>
+                            <div>• $|\alpha - \beta| = \sqrt{(\alpha + \beta)^2 - 4\alpha\beta} = \dfrac{\sqrt{b^2 - 4ac}}{|a|}$</div>
+                            <div>• $\dfrac{1}{\alpha^2} + \dfrac{1}{\beta^2} = \dfrac{\alpha^2 + \beta^2}{(\alpha\beta)^2} = \dfrac{(\alpha + \beta)^2 - 2\alpha\beta}{(\alpha\beta)^2}$</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- =========================================================
+             ส่วนที่ 1: ใบงานแสดงวิธีทำ (5 ข้อ)
+             ========================================================= -->
+        <section class="mb-8">
+            <div class="section-header flex flex-wrap items-center justify-between gap-2 bg-slate-800 text-white px-4 py-2.5 rounded-xl mb-4 print-preserve-bg">
+                <h2 class="font-heading font-semibold text-base sm:text-lg">
+                    ส่วนที่ 1: ใบงานแสดงวิธีทำระดับชิงทุน (จำนวน 5 ข้อ — 25 คะแนน)
+                </h2>
+                <span class="text-xs sm:text-sm text-slate-200">คำชี้แจง: จงแสดงวิธีทำอย่างละเอียดโดยใช้สูตรของเวียตาและเอกลักษณ์พีชคณิต</span>
+            </div>
+
+            <div id="worksheet-container" class="space-y-5">
+                <!-- สร้างด้วย JavaScript -->
+            </div>
+        </section>
+
+        <!-- =========================================================
+             ส่วนที่ 2: แบบทดสอบปรนัย 4 ตัวเลือก (25 ข้อ)
+             ========================================================= -->
+        <section class="page-break-before pt-2">
+            <div class="section-header flex flex-wrap items-center justify-between gap-2 bg-indigo-950 text-white px-4 py-2.5 rounded-xl mb-3 print-preserve-bg">
+                <h2 class="font-heading font-semibold text-base sm:text-lg">
+                    ส่วนที่ 2: แบบทดสอบปรนัย 4 ตัวเลือก (จำนวน 25 ข้อ — 25 คะแนน)
+                </h2>
+                <span class="text-xs sm:text-sm text-indigo-200">คำชี้แจง: จงเลือกคำตอบที่ถูกต้องที่สุดเพียงข้อเดียว (ก, ข, ค หรือ ง)</span>
+            </div>
+
+            <!-- แถบแสดงโครงสร้างระดับความยาก -->
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-slate-600 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 mb-4 print-preserve-bg">
+                <div class="font-medium text-slate-700">สัดส่วนระดับความยาก (รวม 25 ข้อ ไม่ซ้ำกัน):</div>
+                <div class="flex flex-wrap items-center gap-3">
+                    <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> ระดับง่าย: 8 ข้อ</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> ระดับกลาง: 9 ข้อ</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-600"></span> ระดับยาก (ชิงทุน): 8 ข้อ</span>
+                </div>
+            </div>
+
+            <!-- รายการข้อสอบ 25 ข้อ -->
+            <div id="quiz-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- สร้างด้วย JavaScript -->
+            </div>
+        </section>
+
+        <!-- ท้ายกระดาษ -->
+        <footer class="mt-8 pt-4 border-t border-slate-200 text-center text-xs text-slate-400 flex flex-col sm:flex-row justify-between items-center gap-2">
+            <span>Sheet 3.2 (ระดับชิงทุน): สูตรของเวียตา (Vieta's Formulas) และนิพจน์สมมาตรของราก</span>
+            <span id="set-id-display">รหัสชุดข้อสอบ: #V32-0000</span>
+        </footer>
+    </main>
+
+    <script>
+        // ============================================================================
+        // 1. คลาสและฟังก์ชันจัดการเศษส่วนและพีชคณิตแม่นยำ (Exact Fraction & Math Helpers)
+        // ============================================================================
+        let showAnswerKey = false;
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function randNonZero(min, max) {
+            let v = 0;
+            while (v === 0) v = randInt(min, max);
+            return v;
+        }
+
+        function gcd(a, b) {
+            a = Math.abs(a);
+            b = Math.abs(b);
+            while (b !== 0) {
+                let t = b;
+                b = a % b;
+                a = t;
+            }
+            return a;
+        }
+
+        // คลาสเศษส่วนอย่างต่ำ เพื่อความแม่นยำ 100% ในการคำนวณนิพจน์สมมาตร
+        class Frac {
+            constructor(num, den = 1) {
+                if (den === 0) throw new Error("Division by zero");
+                if (den < 0) { num = -num; den = -den; }
+                if (num === 0) {
+                    this.n = 0;
+                    this.d = 1;
+                } else {
+                    const g = gcd(num, den);
+                    this.n = num / g;
+                    this.d = den / g;
+                }
+            }
+            add(o) { return new Frac(this.n * o.d + o.n * this.d, this.d * o.d); }
+            sub(o) { return new Frac(this.n * o.d - o.n * this.d, this.d * o.d); }
+            mul(o) { return new Frac(this.n * o.n, this.d * o.d); }
+            div(o) { return new Frac(this.n * o.d, this.d * o.n); }
+            pow(k) {
+                if (k === 0) return new Frac(1, 1);
+                if (k > 0) return new Frac(Math.pow(this.n, k), Math.pow(this.d, k));
+                return new Frac(Math.pow(this.d, -k), Math.pow(this.n, -k));
+            }
+            neg() { return new Frac(-this.n, this.d); }
+            abs() { return new Frac(Math.abs(this.n), this.d); }
+            equals(o) { return this.n === o.n && this.d === o.d; }
+            toTex() {
+                if (this.d === 1) return `${this.n}`;
+                if (this.n < 0) return `-\\frac{${Math.abs(this.n)}}{${this.d}}`;
+                return `\\frac{${this.n}}{${this.d}}`;
+            }
+            toParenTex() {
+                if (this.n < 0 || this.d !== 1) return `\\left(${this.toTex()}\\right)`;
+                return `${this.n}`;
+            }
+        }
+
+        // ลดรูปค่ารากที่สอง sqrt(n) -> coef * sqrt(rad)
+        function simplifyRadical(n) {
+            if (n === 0) return { coef: 0, rad: 0 };
+            let coef = 1;
+            let rad = n;
+            for (let i = 2; i * i <= rad; i++) {
+                while (rad % (i * i) === 0) {
+                    coef *= i;
+                    rad /= (i * i);
+                }
+            }
+            return { coef, rad };
+        }
+
+        // จัดรูป sqrt(num/den) เป็นรูปแบบอย่างต่ำใน LaTeX
+        function formatSqrtFraction(num, den) {
+            // sqrt(num / den) = sqrt(num * den) / den
+            const g0 = gcd(num, den);
+            num /= g0;
+            den /= g0;
+            if (num === 0) return "0";
+            const { coef, rad } = simplifyRadical(num * den);
+            if (rad === 1) {
+                return new Frac(coef, den).toTex();
+            }
+            const g = gcd(coef, den);
+            const cOut = coef / g;
+            const dOut = den / g;
+            const radStr = cOut === 1 ? `\\sqrt{${rad}}` : `${cOut}\\sqrt{${rad}}`;
+            if (dOut === 1) return radStr;
+            return `\\frac{${radStr}}{${dOut}}`;
+        }
+
+        // จัดรูปสมการกำลังสอง ax^2 + bx + c = rhs
+        function formatQuadratic(a, b, c, rhs = 0) {
+            let terms = [];
+            if (a !== 0) {
+                if (a === 1) terms.push("x^2");
+                else if (a === -1) terms.push("-x^2");
+                else terms.push(`${a}x^2`);
+            }
+            if (b !== 0) {
+                if (terms.length === 0) {
+                    if (b === 1) terms.push("x");
+                    else if (b === -1) terms.push("-x");
+                    else terms.push(`${b}x`);
+                } else {
+                    if (b === 1) terms.push("+ x");
+                    else if (b === -1) terms.push("- x");
+                    else if (b > 0) terms.push(`+ ${b}x`);
+                    else terms.push(`- ${Math.abs(b)}x`);
+                }
+            }
+            if (c !== 0) {
+                if (terms.length === 0) {
+                    terms.push(`${c}`);
+                } else {
+                    if (c > 0) terms.push(`+ ${c}`);
+                    else terms.push(`- ${Math.abs(c)}`);
+                }
+            }
+            if (terms.length === 0) terms.push("0");
+            return `${terms.join(" ")} = ${rhs}`;
+        }
+
+        // สร้างสมการกำลังสองสัมประสิทธิ์จำนวนเต็มจากผลบวกราก S (Frac) และผลคูณราก P (Frac)
+        function buildIntQuadraticFromSP(S, P) {
+            // x^2 - Sx + P = 0 => คูณด้วย ค.ร.น. ของตัวส่วน
+            const lcmDen = (S.d * P.d) / gcd(S.d, P.d);
+            let a = lcmDen;
+            let b = -S.n * (lcmDen / S.d);
+            let c = P.n * (lcmDen / P.d);
+            const gAll = gcd(gcd(a, Math.abs(b)), Math.abs(c));
+            a /= gAll;
+            b /= gAll;
+            c /= gAll;
+            return formatQuadratic(a, b, c, 0);
+        }
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // สร้างตัวเลือก 4 ข้อไม่ซ้ำกัน
+        function buildChoices(correctLatex, distractorsLatex) {
+            const uniqueSet = new Set();
+            uniqueSet.add(correctLatex);
+            for (const d of distractorsLatex) {
+                if (d && d !== correctLatex) {
+                    uniqueSet.add(d);
+                }
+                if (uniqueSet.size === 4) break;
+            }
+            let guard = 1;
+            while (uniqueSet.size < 4) {
+                uniqueSet.add(`$${guard * 3 + 5}$`);
+                guard++;
+            }
+            const shuffled = shuffleArray(Array.from(uniqueSet));
+            const labels = ['ก', 'ข', 'ค', 'ง'];
+            const correctIndex = shuffled.indexOf(correctLatex);
+            return {
+                options: shuffled.map((text, idx) => ({ label: labels[idx], text })),
+                correctIndex,
+                correctLabel: labels[correctIndex]
+            };
+        }
+
+        // ============================================================================
+        // 2. ส่วนที่ 1: ตัวสร้างใบงานแสดงวิธีทำ 5 ข้อ (ระดับเข้มข้น/ชิงทุน)
+        // ============================================================================
+        function generateWorksheetItems(usedSignatures) {
+            const items = [];
+
+            // ข้อ 1: หาค่าของ \alpha^2 + \beta^2 และ 1/\alpha^2 + 1/\beta^2
+            while (items.length < 1) {
+                const a = randInt(2, 4);
+                const b = randNonZero(-9, 9);
+                const c = randNonZero(-7, 7);
+                if (gcd(gcd(a, Math.abs(b)), Math.abs(c)) !== 1) continue;
+                const eq = formatQuadratic(a, b, c, 0);
+                const sig = `WS1:${eq}`;
+                if (usedSignatures.has(sig)) continue;
+                usedSignatures.add(sig);
+
+                const S = new Frac(-b, a);
+                const P = new Frac(c, a);
+                const sumSq = S.pow(2).sub(P.mul(new Frac(2)));
+                const invSq = sumSq.div(P.pow(2));
+
+                items.push({
+                    number: 1,
+                    topicTag: "นิพจน์กำลังสองและส่วนกลับ",
+                    prompt: `กำหนดให้ $\\alpha$ และ $\\beta$ เป็นรากของสมการ $${eq}$ จงหาค่าของ $\\alpha^2 + \\beta^2$ และ $\\dfrac{1}{\\alpha^2} + \\dfrac{1}{\\beta^2}$`,
+                    solution: `
+                        <div><strong>วิธีทำ:</strong> จากสมการ $${eq}$ จะได้ $a = ${a},\\; b = ${b},\\; c = ${c}$</div>
+                        <div class="pl-4">โดยสูตรของเวียตา: $\\alpha + \\beta = -\\dfrac{b}{a} = ${S.toTex()}$ &nbsp;และ&nbsp; $\\alpha\\beta = \\dfrac{c}{a} = ${P.toTex()}$</div>
+                        <div class="pl-4">1) $\\alpha^2 + \\beta^2 = (\\alpha + \\beta)^2 - 2\\alpha\\beta = ${S.toParenTex()}^2 - 2${P.toParenTex()} = ${S.pow(2).toTex()} - ${P.mul(new Frac(2)).toParenTex()} = ${sumSq.toTex()}$</div>
+                        <div class="pl-4">2) $\\dfrac{1}{\\alpha^2} + \\dfrac{1}{\\beta^2} = \\dfrac{\\alpha^2 + \\beta^2}{(\\alpha\\beta)^2} = \\dfrac{${sumSq.toTex()}}{${P.toParenTex()}^2} = ${sumSq.toTex()} \\div ${P.pow(2).toTex()} = ${invSq.toTex()}$</div>
+                        <div class="mt-1 font-semibold text-emerald-900">ตอบ $\\alpha^2 + \\beta^2 = ${sumSq.toTex()}$ และ $\\dfrac{1}{\\alpha^2} + \\dfrac{1}{\\beta^2} = ${invSq.toTex()}$</div>
+                    `
+                });
+            }
+
+            // ข้อ 2: หาค่าของ \alpha^3 + \beta^3 และ |\alpha - \beta|
+            while (items.length < 2) {
+                const a = randInt(1, 3);
+                const b = randNonZero(-8, 8);
+                const c = randNonZero(-6, 6);
+                const disc = b * b - 4 * a * c;
+                if (disc <= 0 || gcd(gcd(a, Math.abs(b)), Math.abs(c)) !== 1) continue;
+                const eq = formatQuadratic(a, b, c, 0);
+                const sig = `WS2:${eq}`;
+                if (usedSignatures.has(sig)) continue;
+                usedSignatures.add(sig);
+
+                const S = new Frac(-b, a);
+                const P = new Frac(c, a);
+                const sumCube = S.pow(3).sub(P.mul(S).mul(new Frac(3)));
+                const diffSq = S.pow(2).sub(P.mul(new Frac(4)));
+                const absDiffTex = formatSqrtFraction(diffSq.n, diffSq.d);
+
+                items.push({
+                    number: 2,
+                    topicTag: "ผลบวกกำลังสามและผลต่างราก",
+                    prompt: `กำหนดให้ $\\alpha$ และ $\\beta$ เป็นรากของสมการ $${eq}$ จงหาค่าของ $\\alpha^3 + \\beta^3$ และ $|\\alpha - \\beta|$`,
+                    solution: `
+                        <div><strong>วิธีทำ:</strong> จากสมการ $${eq}$ จะได้ $\\alpha + \\beta = ${S.toTex()}$ และ $\\alpha\\beta = ${P.toTex()}$</div>
+                        <div class="pl-4">1) $\\alpha^3 + \\beta^3 = (\\alpha + \\beta)^3 - 3\\alpha\\beta(\\alpha + \\beta) = ${S.toParenTex()}^3 - 3${P.toParenTex()}${S.toParenTex()} = ${S.pow(3).toTex()} - ${P.mul(S).mul(new Frac(3)).toParenTex()} = ${sumCube.toTex()}$</div>
+                        <div class="pl-4">2) $(\\alpha - \\beta)^2 = (\\alpha + \\beta)^2 - 4\\alpha\\beta = ${S.toParenTex()}^2 - 4${P.toParenTex()} = ${diffSq.toTex()}$</div>
+                        <div class="pl-4">ถอดรากที่สองทั้งสองข้าง จะได้ $|\\alpha - \\beta| = \\sqrt{${diffSq.toTex()}} = ${absDiffTex}$</div>
+                        <div class="mt-1 font-semibold text-emerald-900">ตอบ $\\alpha^3 + \\beta^3 = ${sumCube.toTex()}$ และ $|\\alpha - \\beta| = ${absDiffTex}$</div>
+                    `
+                });
+            }
+
+            // ข้อ 3: การหาค่าพารามิเตอร์ k เมื่อกำหนดเงื่อนไขความสัมพันธ์ของราก
+            while (items.length < 3) {
+                // เลือกรูปแบบเงื่อนไข: 1) \alpha^2 + \beta^2 = M, 2) \alpha/\beta + \beta/\alpha = R
+                const mode = randInt(1, 2);
+                if (mode === 1) {
+                    const kTrue = randNonZero(-6, 6);
+                    const c = randNonZero(-8, 8);
+                    // สมการ x^2 - kx + c = 0 => \alpha + \beta = k, \alpha\beta = c => \alpha^2 + \beta^2 = k^2 - 2c = M
+                    const M = kTrue * kTrue - 2 * c;
+                    if (M <= 0 || kTrue * kTrue < 4 * c) continue; // ให้รากเป็นจำนวนจริง
+                    const sig = `WS3:mode1:${c}:${M}`;
+                    if (usedSignatures.has(sig)) continue;
+                    usedSignatures.add(sig);
+
+                    const eqStr = `x^2 - kx ${c > 0 ? '+ ' + c : '- ' + Math.abs(c)} = 0`;
+                    const kAbs = Math.abs(kTrue);
+                    items.push({
+                        number: 3,
+                        topicTag: "การหาค่าพารามิเตอร์จากเงื่อนไขราก",
+                        prompt: `กำหนดให้ $\\alpha$ และ $\\beta$ เป็นรากที่เป็นจำนวนจริงของสมการ $${eqStr}$ โดยที่ $\\alpha^2 + \\beta^2 = ${M}$ จงหาค่าของ $k$ ที่เป็นไปได้ทั้งหมด`,
+                        solution: `
+                            <div><strong>วิธีทำ:</strong> จากสมการ $${eqStr}$ จะได้ $\\alpha + \\beta = k$ และ $\\alpha\\beta = ${c}$</div>
+                            <div class="pl-4">จากเอกลักษณ์ $\\alpha^2 + \\beta^2 = (\\alpha + \\beta)^2 - 2\\alpha\\beta = ${M}$</div>
+                            <div class="pl-4">แทนค่าจะได้ $k^2 - 2(${c}) = ${M} \\implies k^2 ${-2*c >= 0 ? '+ ' + (-2*c) : '- ' + Math.abs(-2*c)} = ${M} \\implies k^2 = ${kAbs * kAbs}$</div>
+                            <div class="pl-4">ดังนั้น $k = ${kAbs}$ หรือ $k = -${kAbs}$ (ตรวจสอบค่าดิสคริมิแนนต์ $\\Delta = k^2 - 4(${c}) = ${kAbs*kAbs - 4*c} \\ge 0$ เป็นจริงทั้งสองค่า)</div>
+                            <div class="mt-1 font-semibold text-emerald-900">ตอบ $k = ${kAbs}$ หรือ $k = -${kAbs}$</div>
+                        `
+                    });
+                } else {
+                    const S = randNonZero(-7, 7);
+                    const P = randNonZero(-5, 5);
+                    if (S * S - 4 * P < 0) continue;
+                    // สมการ x^2 - Sx + k = 0 และ \alpha/\beta + \beta/\alpha = R
+                    const R = new Frac(S * S - 2 * P, P);
+                    if (R.d > 6) continue;
+                    const sig = `WS3:mode2:${S}:${P}`;
+                    if (usedSignatures.has(sig)) continue;
+                    usedSignatures.add(sig);
+
+                    const eqStr = formatQuadratic(1, -S, 0, 0).replace("= 0", "+ k = 0");
+                    items.push({
+                        number: 3,
+                        topicTag: "การหาค่าพารามิเตอร์จากเงื่อนไขราก",
+                        prompt: `กำหนดให้ $\\alpha$ และ $\\beta$ เป็นรากของสมการ $${eqStr}$ ถ้า $\\dfrac{\\alpha}{\\beta} + \\dfrac{\\beta}{\\alpha} = ${R.toTex()}$ จงหาค่าของ $k$`,
+                        solution: `
+                            <div><strong>วิธีทำ:</strong> จากสมการ $${eqStr}$ จะได้ $\\alpha + \\beta = ${S}$ และ $\\alpha\\beta = k$ (เมื่อ $k \\neq 0$)</div>
+                            <div class="pl-4">จัดรูปเงื่อนไข: $\\dfrac{\\alpha}{\\beta} + \\dfrac{\\beta}{\\alpha} = \\dfrac{\\alpha^2 + \\beta^2}{\\alpha\\beta} = \\dfrac{(\\alpha + \\beta)^2 - 2\\alpha\\beta}{\\alpha\\beta} = ${R.toTex()}$</div>
+                            <div class="pl-4">แทนค่า $\\alpha + \\beta = ${S}$ และ $\\alpha\\beta = k$: $\\dfrac{${S*S} - 2k}{k} = ${R.toTex()}$</div>
+                            <div class="pl-4">คูณไขว้แก้สมการ: $${R.d}(${S*S} - 2k) = ${R.n}k \\implies ${R.d * S * S} = ${R.n + 2 * R.d}k \\implies k = ${P}$</div>
+                            <div class="mt-1 font-semibold text-emerald-900">ตอบ $k = ${P}$</div>
+                        `
+                    });
+                }
+            }
+
+            // ข้อ 4: การสร้างสมการกำลังสองใหม่ที่มีรากเป็นฟังก์ชันสมมาตรของรากเดิม
+            while (items.length < 4) {
+                const a = randInt(1, 3);
+                const b = randNonZero(-6, 6);
+                const c = randNonZero(-5, 5);
+                if (gcd(gcd(a, Math.abs(b)), Math.abs(c)) !== 1) continue;
+                const eq = formatQuadratic(a, b, c, 0);
+                const subType = randInt(1, 2); // 1: \alpha^2, \beta^2 | 2: \alpha + 1/\beta, \beta + 1/\alpha
+                const sig = `WS4:${subType}:${eq}`;
+                if (usedSignatures.has(sig)) continue;
+                usedSignatures.add(sig);
+
+                const S = new Frac(-b, a);
+                const P = new Frac(c, a);
+
+                if (subType === 1) {
+                    const newS = S.pow(2).sub(P.mul(new Frac(2)));
+                    const newP = P.pow(2);
+                    const newEq = buildIntQuadraticFromSP(newS, newP);
+                    items.push({
+                        number: 4,
+                        topicTag: "การสร้างสมการกำลังสองใหม่",
+                        prompt: `กำหนดให้ $\\alpha$ และ $\\beta$ เป็นรากของสมการ $${eq}$ จงสร้างสมการกำลังสองที่มีสัมประสิทธิ์เป็นจำนวนเต็มและมีรากเป็น $\\alpha^2$ และ $\\beta^2$`,
+                        solution: `
+                            <div><strong>วิธีทำ:</strong> จากสมการเดิมจะได้ $\\alpha + \\beta = ${S.toTex()}$ และ $\\alpha\\beta = ${P.toTex()}$</div>
+                            <div class="pl-4">• ผลบวกรากใหม่: $S_{\\text{ใหม่}} = \\alpha^2 + \\beta^2 = (\\alpha + \\beta)^2 - 2\\alpha\\beta = ${S.toParenTex()}^2 - 2${P.toParenTex()} = ${newS.toTex()}$</div>
+                            <div class="pl-4">• ผลคูณรากใหม่: $P_{\\text{ใหม่}} = \\alpha^2 \\beta^2 = (\\alpha\\beta)^2 = ${P.toParenTex()}^2 = ${newP.toTex()}$</div>
+                            <div class="pl-4">แทนในสมการ $x^2 - S_{\\text{ใหม่}}x + P_{\\text{ใหม่}} = 0$ จะได้ $x^2 - ${newS.toParenTex()}x + ${newP.toParenTex()} = 0$</div>
+                            <div class="mt-1 font-semibold text-emerald-900">ตอบ สมการกำลังสองใหม่คือ $${newEq}$</div>
+                        `
+                    });
+                } else {
+                    // รากใหม่คือ \alpha + 1/\beta และ \beta + 1/\alpha
+                    // S_new = (\alpha + \beta)(1 + 1/P), P_new = (\alpha\beta + 2 + 1/(\alpha\beta)) = (P + 1)^2 / P
+                    const one = new Frac(1);
+                    const newS = S.mul(one.add(one.div(P)));
+                    const newP = P.add(one).pow(2).div(P);
+                    const newEq = buildIntQuadraticFromSP(newS, newP);
+                    items.push({
+                        number: 4,
+                        topicTag: "การสร้างสมการกำลังสองใหม่",
+                        prompt: `กำหนดให้ $\\alpha$ และ $\\beta$ เป็นรากของสมการ $${eq}$ จงสร้างสมการกำลังสองที่มีสัมประสิทธิ์เป็นจำนวนเต็มและมีรากเป็น $\\alpha + \\dfrac{1}{\\beta}$ และ $\\beta + \\dfrac{1}{\\alpha}$`,
+                        solution: `
+                            <div><strong>วิธีทำ:</strong> จากสมการเดิมจะได้ $\\alpha + \\beta = ${S.toTex()}$ และ $\\alpha\\beta = ${P.toTex()}$</div>
+                            <div class="pl-4">• ผลบวกรากใหม่: $S_{\\text{ใหม่}} = \\left(\\alpha + \\dfrac{1}{\\beta}\\right) + \\left(\\beta + \\dfrac{1}{\\alpha}\\right) = (\\alpha + \\beta) + \\dfrac{\\alpha + \\beta}{\\alpha\\beta} = (\\alpha + \\beta)\\left(1 + \\dfrac{1}{\\alpha\\beta}\\right) = ${newS.toTex()}$</div>
+                            <div class="pl-4">• ผลคูณรากใหม่: $P_{\\text{ใหม่}} = \\left(\\alpha + \\dfrac{1}{\\beta}\\right)\\left(\\beta + \\dfrac{1}{\\alpha}\\right) = \\alpha\\beta + 2 + \\dfrac{1}{\\alpha\\beta} = \\dfrac{(\\alpha\\beta + 1)^2}{\\alpha\\beta} = ${newP.toTex()}$</div>
+                            <div class="pl-4">นำมาสร้างสมการ $x^2 - S_{\\text{ใหม่}}x + P_{\\text{ใหม่}} = 0$ และคูณด้วย ค.ร.น. ของตัวส่วน</div>
+                            <div class="mt-1 font-semibold text-emerald-900">ตอบ สมการกำลังสองใหม่คือ $${newEq}$</div>
+                        `
+                    });
+                }
+            }
+
+            // ข้อ 5: โจทย์ประยุกต์ระดับชิงทุน (ลดทอนกำลังสูง \alpha^4 + \beta^4 หรือ \alpha^2/\beta + \beta^2/\alpha)
+            while (items.length < 5) {
+                const a = randInt(1, 2);
+                const b = randNonZero(-5, 5);
+                const c = randNonZero(-4, 4);
+                if (gcd(gcd(a, Math.abs(b)), Math.abs(c)) !== 1) continue;
+                const eq = formatQuadratic(a, b, c, 0);
+                const mode = randInt(1, 2);
+                const sig = `WS5:${mode}:${eq}`;
+                if (usedSignatures.has(sig)) continue;
+                usedSignatures.add(sig);
+
+                const S = new Frac(-b, a);
+                const P = new Frac(c, a);
+                const sumSq = S.pow(2).sub(P.mul(new Frac(2)));
+
+                if (mode === 1) {
+                    const sumFourth = sumSq.pow(2).sub(P.pow(2).mul(new Frac(2)));
+                    items.push({
+                        number: 5,
+                        topicTag: "โจทย์ชิงทุน: นิพจน์กำลังสี่",
+                        prompt: `กำหนดให้ $\\alpha$ และ $\\beta$ เป็นรากของสมการ $${eq}$ จงแสดงวิธีหาค่าของ $\\alpha^4 + \\beta^4$`,
+                        solution: `
+                            <div><strong>วิธีทำ:</strong> จากสมการ $${eq}$ จะได้ $\\alpha + \\beta = ${S.toTex()}$ และ $\\alpha\\beta = ${P.toTex()}$</div>
+                            <div class="pl-4">ขั้นที่ 1 หา $\\alpha^2 + \\beta^2 = (\\alpha + \\beta)^2 - 2\\alpha\\beta = ${S.toParenTex()}^2 - 2${P.toParenTex()} = ${sumSq.toTex()}$</div>
+                            <div class="pl-4">ขั้นที่ 2 ใช้เอกลักษณ์ $\\alpha^4 + \\beta^4 = (\\alpha^2 + \\beta^2)^2 - 2(\\alpha\\beta)^2$</div>
+                            <div class="pl-4">แทนค่าจะได้ $\\alpha^4 + \\beta^4 = ${sumSq.toParenTex()}^2 - 2${P.toParenTex()}^2 = ${sumSq.pow(2).toTex()} - ${P.pow(2).mul(new Frac(2)).toParenTex()} = ${sumFourth.toTex()}$</div>
+                            <div class="mt-1 font-semibold text-emerald-900">ตอบ $\\alpha^4 + \\beta^4 = ${sumFourth.toTex()}$</div>
+                        `
+                    });
+                } else {
+                    const sumCube = S.pow(3).sub(P.mul(S).mul(new Frac(3)));
+                    const targetVal = sumCube.div(P);
+                    items.push({
+                        number: 5,
+                        topicTag: "โจทย์ชิงทุน: เศษส่วนพหุนามสมมาตร",
+                        prompt: `กำหนดให้ $\\alpha$ และ $\\beta$ เป็นรากของสมการ $${eq}$ จงหาค่าของ $\\dfrac{\\alpha^2}{\\beta} + \\dfrac{\\beta^2}{\\alpha}$`,
+                        solution: `
+                            <div><strong>วิธีทำ:</strong> จากสมการ $${eq}$ จะได้ $\\alpha + \\beta = ${S.toTex()}$ และ $\\alpha\\beta = ${P.toTex()}$</div>
+                            <div class="pl-4">จัดรูปนิพจน์ที่ต้องการหา: $\\dfrac{\\alpha^2}{\\beta} + \\dfrac{\\beta^2}{\\alpha} = \\dfrac{\\alpha^3 + \\beta^3}{\\alpha\\beta}$</div>
+                            <div class="pl-4">หาตัวเศษ: $\\alpha^3 + \\beta^3 = (\\alpha + \\beta)^3 - 3\\alpha\\beta(\\alpha + \\beta) = ${S.toParenTex()}^3 - 3${P.toParenTex()}${S.toParenTex()} = ${sumCube.toTex()}$</div>
+                            <div class="pl-4">นำไปหารด้วย $\\alpha\\beta$: $\\dfrac{\\alpha^3 + \\beta^3}{\\alpha\\beta} = ${sumCube.toTex()} \\div ${P.toParenTex()} = ${targetVal.toTex()}$</div>
+                            <div class="mt-1 font-semibold text-emerald-900">ตอบ $\\dfrac{\\alpha^2}{\\beta} + \\dfrac{\\beta^2}{\\alpha} = ${targetVal.toTex()}$</div>
+                        `
+                    });
+                }
+            }
+
+            return items;
+        }
+
+        // ============================================================================
+        // 3. ส่วนที่ 2: ตัวสร้างแบบทดสอบปรนัย 25 ข้อ (ง่าย 8, กลาง 9, ยาก/ชิงทุน 8)
+        // ============================================================================
+
+        // --- ระดับง่าย (Easy: 8 ข้อ) ---
+        function generateEasyQuestion(usedSignatures) {
+            while (true) {
+                const type = randInt(1, 5);
+
+                if (type === 1) {
+                    // หา \alpha + \beta หรือ \alpha\beta จากสมการที่ยังไม่จัดรูป ax^2 + bx = -c
+                    const a = randInt(2, 6);
+                    const b = randNonZero(-11, 11);
+                    const c = randNonZero(-9, 9);
+                    if (gcd(gcd(a, Math.abs(b)), Math.abs(c)) !== 1) continue;
+                    const askSum = Math.random() < 0.5;
+                    const sig = `E1:${askSum ? 'S' : 'P'}:${a}:${b}:${c}`;
+                    if (usedSignatures.has(sig)) continue;
+                    usedSignatures.add(sig);
+
+                    const lhs = formatQuadratic(a, b, 0, -c);
+                    const S = new Frac(-b, a);
+                    const P = new Frac(c, a);
+                    if (askSum) {
+                        const correct = `$${S.toTex()}$`;
+                        const d1 = `$${S.neg().toTex()}$`;
+                        const d2 = `$${P.toTex()}$`;
+                        const d3 = `$${new Frac(-b, 1).toTex()}$`;
+                        return {
+                            difficulty: 'easy',
+                            question: `ถ้า $\\alpha$ และ $\\beta$ เป็นรากของสมการ $${lhs}$ แล้วค่าของ $\\alpha + \\beta$ เท่ากับข้อใด`,
+                            ...buildChoices(correct, [d1, d2, d3]),
+                            explanation: `จัดรูปเป็น $${formatQuadratic(a, b, c, 0)}$ จะได้ $\\alpha + \\beta = -\\frac{b}{a} = ${S.toTex()}$`
+                        };
+                    } else {
+                        const correct = `$${P.toTex()}$`;
+                        const d1 = `$${P.neg().toTex()}$`;
+                        const d2 = `$${S.toTex()}$`;
+                        const d3 = `$${new Frac(c, 1).toTex()}$`;
+                        return {
+                            difficulty: 'easy',
+                            question: `ถ้า $\\alpha$ และ $\\beta$ เป็นรากของสมการ $${lhs}$ แล้วค่าของ $\\alpha\\beta$ เท่ากับข้อใด`,
+                            ...buildChoices(correct, [d1, d2, d3]),
+                            explanation: `จัดรูปเป็น $${formatQuadratic(a, b, c, 0)}$ จะได้ $\\alpha\\beta = \\frac{c}{a} = ${P.toTex()}$`
+                        };
+                    }
+                }
+
+                if (type === 2) {
+                    // หา 1/\alpha + 1/\beta
+                    const a = randInt(1, 5);
+                    const b = randNonZero(-9, 9);
+                    const c = randNonZero(-8, 8);
+                    if (gcd(gcd(a, Math.abs(b)), Math.abs(c)) !== 1) continue;
+                    const eq = formatQuadratic(a, b, c, 0);
+                    const sig = `E2:invSum:${eq}`;
+                    if (usedSignatures.has(sig)) continue;
+                    usedSignatures.add(sig);
+
+                    const ans = new Frac(-b, c);
+                    const correct = `$${ans.toTex()}$`;
+                    const d1 = `$${ans.neg().toTex()}$`;
+                    const d2 = `$${new Frac(-c, b).toTex()}$`;
+                    const d3 = `$${new Frac(-b, a).toTex()}$`;
+                    return {
+                        difficulty: 'easy',
+                        question: `กำหนดให้ $\\alpha$ และ $\\beta$ เป็นรากของสมการ $${eq}$ แล้วค่าของ $\\dfrac{1}{\\alpha} + \\dfrac{1}{\\beta}$ เท่ากับข้อใด`,
+                        ...buildChoices(correct, [d1, d2, d3]),
+                        explanation: `$\\frac{1}{\\alpha} + \\frac{1}{\\beta} = \\frac{\\alpha + \\beta}{\\alpha\\beta} = \\frac{-b/a}{c/a} = -\\frac{b}{c} = ${ans.toTex()}$`
+                    };
+                }
+
+                if (type === 3) {
+                    // หา \alpha^2 + \beta^2 พื้นฐาน (a = 1)
+                    const b = randNonZero(-8, 8);
+                    const c = randNonZero(-7, 7);
+                    const eq = formatQuadratic(1, b, c, 0);
+                    const sig = `E3:sq:${eq}`;
+                    if (usedSignatures.has(sig)) continue;
+                    usedSignatures.add(sig);
+
+                    const S = -b;
+                    const P = c;
+                    const ans = S * S - 2 * P;
+                    const d1 = S * S + 2 * P;
+                    const d2 = S * S - P;
+                    const d3 = Math.abs(S - 2 * P);
+                    return {
+                        difficulty: 'easy',
+                        question: `ถ้า $\\alpha$ และ $\\beta$ เป็นรากของสมการ $${eq}$ แล้วค่าของ $\\alpha^2 + \\beta^2$ เท่ากับข้อใด`,
+                        ...buildChoices(`$${ans}$`, [`$${d1}$`, `$${d2}$`, `$${d3}$`]),
+                        explanation: `$\\alpha + \\beta = ${S},\\; \\alpha\\beta = ${P} \\implies \\alpha^2 + \\beta^2 = (${S})^2 - 2(${P}) = ${ans}$`
+                    };
+                }
+
+                if (type === 4) {
+                    // หา |\alpha - \beta| ที่ถอดรากลงตัว
+                    const diff = randInt(2, 9);
+                    const S = randNonZero(-8, 8);
+                    // S^2 - 4P = diff^2 => เลือก S และ diff ที่มี parity เดียวกัน
+                    if ((S * S - diff * diff) % 4 !== 0) continue;
+                    const P = (S * S - diff * diff) / 4;
+                    if (P === 0) continue;
+                    const eq = formatQuadratic(1, -S, P, 0);
+                    const sig = `E4:diff:${eq}`;
+                    if (usedSignatures.has(sig)) continue;
+                    usedSignatures.add(sig);
+
+                    return {
+                        difficulty: 'easy',
+                        question: `กำหนดให้ $\\alpha$ และ $\\beta$ เป็นรากของสมการ $${eq}$ แล้วค่าของ $|\\alpha - \\beta|$ เท่ากับข้อใด`,
+                        ...buildChoices(`$${diff}$`, [`$${diff * diff}$`, `$${Math.abs(S)}$`, `$${diff + 2}$`]),
+                        explanation: `$|\\alpha - \\beta| = \\sqrt{(\\alpha+\\beta)^2 - 4\\alpha\\beta} = \\sqrt{(${S})^2 - 4(${P})} = \\sqrt{${diff*diff}} = ${diff}$`
+                    };
+                }
+
+                if (type === 5) {
+                    // สร้างสมการกำลังสองจากผลบวกรากและผลคูณรากที่กำหนดให้โดยตรง
+                    const S = randNonZero(-9, 9);
+                    const P = randNonZero(-9, 9);
+                    const sig = `E5:build:${S}:${P}`;
+                    if (usedSignatures.has(sig)) continue;
+                    usedSignatures.add(sig);
+
+                    const correct = `$${formatQuadratic(1, -S, P, 0)}$`;
+                    const d1 = `$${formatQuadratic(1, S, P, 0)}$`;
+                    const d2 = `$${formatQuadratic(1, -S, -P, 0)}$`;
+                    const d3 = `$${formatQuadratic(1, -P, S, 0)}$`;
+                    return {
+                        difficulty: 'easy',
+                        question: `สมการกำลังสองที่มีผลบวกของรากเท่ากับ $${S}$ และผลคูณของรากเท่ากับ $${P}$ คือสมการในข้อใด`,
+                        ...buildChoices(correct, [d1, d2, d3]),
+                        explanation: `ใช้สูตร $x^2 - (\\text{ผลบวกราก})x + (\\text{ผลคูณราก}) = 0$ จะได้ $${formatQuadratic(1, -S, P, 0)}$`
+                    };
+                }
+            }
+        }
+
+        // --- ระดับกลาง (Medium: 9 ข้อ) ---
+        function generateMediumQuestion(usedSignatures) {
+            while (true) {
+                const type = randInt(1, 5);
+
+                if (type === 1) {
+                    // หา \alpha^3 + \beta^3
+                    const b = randNonZero(-6, 6);
+                    const c = randNonZero(-5, 5);
+                    const eq = formatQuadratic(1, b, c, 0);
+                    const sig = `M1:cube:${eq}`;
+                    if (usedSignatures.has(sig)) continue;
+                    usedSignatures.add(sig);
+
+                    const S = -b;
+                    const P = c;
+                    const ans = S * S * S - 3 * P * S;
+                    const d1 = S * S * S + 3 * P * S;
+                    const d2 = S * S * S - 3 * P;
+                    const d3 = S * S * S - P * S;
+                    return {
+                        difficulty: 'medium',
+                        question: `กำหนดให้ $\\alpha$ และ $\\beta$ เป็นรากของสมการ $${eq}$ แล้วค่าของ $\\alpha^3 + \\beta^3$ เท่ากับข้อใด`,
+                        ...buildChoices(`$${ans}$`, [`$${d1}$`, `$${d2}$`, `$${d3}$`]),
+                        explanation: `$\\alpha^3 + \\beta^3 = (\\alpha+\\beta)^3 - 3\\alpha\\beta(\\alpha+\\beta) = (${S})^3 - 3(${P})(${S}) = ${ans}$`
+                    };
+                }
+
+                if (type === 2) {
+                    // หา 1/\alpha^2 + 1/\beta^2
+                    const a = randInt(1, 3);
+                    const b = randNonZero(-7, 7);
+                    const c = randNonZero(-5, 5);
+                    if (gcd(gcd(a, Math.abs(b)), Math.abs(c)) !== 1) continue;
+                    const eq = formatQuadratic(a, b, c, 0);
+                    const sig = `M2:invSq:${eq}`;
+                    if (usedSignatures.has(sig)) continue;
+                    usedSignatures.add(sig);
+
+                    // 1/\alpha^2 + 1/\beta^2 = (b^2 - 2ac) / c^2
+                    const ans = new Frac(b * b - 2 * a * c, c * c);
+                    const d1 = new Frac(b * b + 2 * a * c, c * c);
+                    const d2 = new Frac(b * b - 2 * a * c, a * a);
+                    const d3 = new Frac(b * b, c * c);
+                    return {
+                        difficulty: 'medium',
+                        question: `ถ้า $\\alpha$ และ $\\beta$ เป็นรากของสมการ $${eq}$ แล้วค่าของ $\\dfrac{1}{\\alpha^2} + \\dfrac{1}{\\beta^2}$ เท่ากับข้อใด`,
+                        ...buildChoices(`$${ans.toTex()}$`, [`$${d1.toTex()}$`, `$${d2.toTex()}$`, `$${d3.toTex()}$`]),
+                        explanation: `$\\frac{1}{\\alpha^2} + \\frac{1}{\\beta^2} = \\frac{(\\alpha+\\beta)^2 - 2\\alpha\\beta}{(\\alpha\\beta)^2} = \\frac{b^2 - 2ac}{c^2} = ${ans.toTex()}$`
+                    };
+                }
+
+                if (type === 3) {
+                    // หา \alpha/\beta + \beta/\alpha
+                    const a = randInt(1, 4);
+                    const b = randNonZero(-8, 8);
+                    const c = randNonZero(-6, 6);
+                    if (gcd(gcd(a, Math.abs(b)), Math.abs(c)) !== 1) continue;
+                    const eq = formatQuadratic(a, b, c, 0);
+                    const sig = `M3:ratio:${eq}`;
+                    if (usedSignatures.has(sig)) continue;
+                    usedSignatures.add(sig);
+
+                    // (\alpha^2 + \beta^2) / (\alpha\beta) = (b^2 - 2ac) / (ac)
+                    const ans = new Frac(b * b - 2 * a * c, a * c);
+                    const d1 = new Frac(b * b + 2 * a * c, a * c);
+                    const d2 = new Frac(b * b - 2 * a * c, c * c);
+                    const d3 = ans.neg();
+                    return {
+                        difficulty: 'medium',
+                        question: `กำหนดให้ $\\alpha$ และ $\\beta$ เป็นรากของสมการ $${eq}$ แล้วค่าของ $\\dfrac{\\alpha}{\\beta} + \\dfrac{\\beta}{\\alpha}$ เท่ากับข้อใด`,
+                        ...buildChoices(`$${ans.toTex()}$`, [`$${d1.toTex()}$`, `$${d2.toTex()}$`, `$${d3.toTex()}$`]),
+                        explanation: `$\\frac{\\alpha}{\\beta} + \\frac{\\beta}{\\alpha} = \\frac{\\alpha^2 + \\beta^2}{\\alpha\\beta} = \\frac{b^2 - 2ac}{ac} = ${ans.toTex()}$`
+                    };
+                }
+
+                if (type === 4) {
+                    // หาค่า (\alpha - m)(\beta - m) หรือ (\alpha + m)(\beta + m)
+                    const a = randInt(2, 4);
+                    const b = randNonZero(-9, 9);
+                    const c = randNonZero(-7, 7);
+                    const m = randNonZero(-3, 3);
+                    if (gcd(gcd(a, Math.abs(b)), Math.abs(c)) !== 1) continue;
+                    const eq = formatQuadratic(a, b, c, 0);
+                    const sig = `M4:shiftProd:${eq}:${m}`;
+                    if (usedSignatures.has(sig)) continue;
+                    usedSignatures.add(sig);
+
+                    // (\alpha + m)(\beta + m) = \alpha\beta + m(\alpha + \beta) + m^2
+                    const S = new Frac(-b, a);
+                    const P = new Frac(c, a);
+                    const mF = new Frac(m);
+                    const ans = P.add(mF.mul(S)).add(mF.pow(2));
+                    const d1 = P.sub(mF.mul(S)).add(mF.pow(2));
+                    const d2 = P.add(mF.pow(2));
+                    const d3 = P.add(mF.mul(S)).sub(mF.pow(2));
+
+                    const f1 = m > 0 ? `(\\alpha + ${m})` : `(\\alpha - ${Math.abs(m)})`;
+                    const f2 = m > 0 ? `(\\beta + ${m})` : `(\\beta - ${Math.abs(m)})`;
+                    return {
+                        difficulty: 'medium',
+                        question: `ถ้า $\\alpha$ และ $\\beta$ เป็นรากของสมการ $${eq}$ แล้วค่าของ $${f1}${f2}$ เท่ากับข้อใด`,
+                        ...buildChoices(`$${ans.toTex()}$`, [`$${d1.toTex()}$`, `$${d2.toTex()}$`, `$${d3.toTex()}$`]),
+                        explanation: `กระจายพจน์ได้ $\\alpha\\beta ${m > 0 ? '+ ' + m : '- ' + Math.abs(m)}(\\alpha+\\beta) + ${m*m} = ${P.toTex()} + (${m})${S.toParenTex()} + ${m*m} = ${ans.toTex()}$`
+                    };
+                }
+
+                if (type === 5) {
+                    // หาค่า k เมื่อรากหนึ่งเป็น p เท่าของอีกรากหนึ่ง (\beta = p\alpha)
+                    const p = randInt(2, 4);
+                    const r1 = randNonZero(-4, 4);
+                    const r2 = p * r1;
+                    const S = r1 + r2;
+                    const kTrue = r1 * r2;
+                    const sig = `M5:multRoot:${p}:${r1}`;
+                    if (usedSignatures.has(sig)) continue;
+                    usedSignatures.add(sig);
+
+                    const eqStr = formatQuadratic(1, -S, 0, 0).replace("= 0", "+ k = 0");
+                    return {
+                        difficulty: 'medium',
+                        question: `ถ้าสมการ $${eqStr}$ มีรากหนึ่งเป็น $${p}$ เท่าของอีกรากหนึ่ง แล้วค่าของ $k$ เท่ากับข้อใด`,
+                        ...buildChoices(`$${kTrue}$`, [`$${-kTrue}$`, `$${S * p}$`, `$${r1 * r1}$`]),
+                        explanation: `ให้รากคือ $\\alpha$ และ $${p}\\alpha$ จะได้ $(${p + 1})\\alpha = ${S} \\implies \\alpha = ${r1}$ ดังนั้น $k = ${p}\\alpha^2 = ${kTrue}$`
+                    };
+                }
+            }
+        }
+
+        // --- ระดับยาก / ชิงทุน (Hard: 8 ข้อ) ---
+        function generateHardQuestion(usedSignatures) {
+            while (true) {
+                const type = randInt(1, 5);
+
+                if (type === 1) {
+                    // หา \alpha^4 + \beta^4 (ระดับชิงทุน)
+                    const b = randNonZero(-4, 4);
+                    const c = randNonZero(-4, 4);
+                    const eq = formatQuadratic(1, b, c, 0);
+                    const sig = `H1:fourth:${eq}`;
+                    if (usedSignatures.has(sig)) continue;
+                    usedSignatures.add(sig);
+
+                    const S = -b;
+                    const P = c;
+                    const sq = S * S - 2 * P;
+                    const ans = sq * sq - 2 * P * P;
+                    const d1 = sq * sq + 2 * P * P;
+                    const d2 = sq * sq - P * P;
+                    const d3 = Math.pow(S, 4) - 4 * P * S * S + 2 * P * P + 10;
+                    return {
+                        difficulty: 'hard',
+                        question: `กำหนดให้ $\\alpha$ และ $\\beta$ เป็นรากของสมการ $${eq}$ แล้วค่าของ $\\alpha^4 + \\beta^4$ เท่ากับข้อใด`,
+                        ...buildChoices(`$${ans}$`, [`$${d1}$`, `$${d2}$`, `$${d3}$`]),
+                        explanation: `$\\alpha^2+\\beta^2 = (${S})^2 - 2(${P}) = ${sq}$ ดังนั้น $\\alpha^4+\\beta^4 = (${sq})^2 - 2(${P})^2 = ${ans}$`
+                    };
+                }
+
+                if (type === 2) {
+                    // หา \alpha^2/\beta + \beta^2/\alpha หรือ \alpha^3 - \beta^3 (เมื่อ \alpha > \beta)
+                    const sub = randInt(1, 2);
+                    if (sub === 1) {
+                        const a = randInt(1, 2);
+                        const b = randNonZero(-5, 5);
+                        const c = randNonZero(-4, 4);
+                        if (gcd(gcd(a, Math.abs(b)), Math.abs(c)) !== 1) continue;
+                        const eq = formatQuadratic(a, b, c, 0);
+                        const sig = `H2a:cubeOverProd:${eq}`;
+                        if (usedSignatures.has(sig)) continue;
+                        usedSignatures.add(sig);
+
+                        const S = new Frac(-b, a);
+                        const P = new Frac(c, a);
+                        const sumCube = S.pow(3).sub(P.mul(S).mul(new Frac(3)));
+                        const ans = sumCube.div(P);
+                        const d1 = sumCube;
+                        const d2 = ans.neg();
+                        const d3 = S.pow(3).div(P);
+                        return {
+                            difficulty: 'hard',
+                            question: `ถ้า $\\alpha$ และ $\\beta$ เป็นรากของสมการ $${eq}$ แล้วค่าของ $\\dfrac{\\alpha^2}{\\beta} + \\dfrac{\\beta^2}{\\alpha}$ เท่ากับข้อใด`,
+                            ...buildChoices(`$${ans.toTex()}$`, [`$${d1.toTex()}$`, `$${d2.toTex()}$`, `$${d3.toTex()}$`]),
+                            explanation: `$\\frac{\\alpha^2}{\\beta} + \\frac{\\beta^2}{\\alpha} = \\frac{\\alpha^3+\\beta^3}{\\alpha\\beta} = \\frac{(${S.toTex()})^3 - 3(${P.toTex()})(${S.toTex()})}{${P.toTex()}} = ${ans.toTex()}$`
+                        };
+                    } else {
+                        // \alpha^3 - \beta^3 เมื่อ \alpha > \beta และ \alpha - \beta ลงตัว
+                        const diff = randInt(2, 6);
+                        const S = randNonZero(-6, 6);
+                        if ((S * S - diff * diff) % 4 !== 0) continue;
+                        const P = (S * S - diff * diff) / 4;
+                        if (P === 0) continue;
+                        const eq = formatQuadratic(1, -S, P, 0);
+                        const sig = `H2b:diffCube:${eq}`;
+                        if (usedSignatures.has(sig)) continue;
+                        usedSignatures.add(sig);
+
+                        // \alpha^3 - \beta^3 = (\alpha - \beta)((\alpha - \beta)^2 + 3\alpha\beta)
+                        const ans = diff * (diff * diff + 3 * P);
+                        const d1 = diff * (diff * diff - 3 * P);
+                        const d2 = diff * (S * S - P);
+                        const d3 = -ans;
+                        return {
+                            difficulty: 'hard',
+                            question: `กำหนดให้ $\\alpha$ และ $\\beta$ เป็นรากของสมการ $${eq}$ โดยที่ $\\alpha > \\beta$ แล้วค่าของ $\\alpha^3 - \\beta^3$ เท่ากับข้อใด`,
+                            ...buildChoices(`$${ans}$`, [`$${d1}$`, `$${d2}$`, `$${d3}$`]),
+                            explanation: `$\\alpha - \\beta = \\sqrt{${S}^2 - 4(${P})} = ${diff}$ และ $\\alpha^3 - \\beta^3 = (\\alpha-\\beta)[(\\alpha-\\beta)^2 + 3\\alpha\\beta] = ${diff}(${diff*diff} + 3(${P})) = ${ans}$`
+                        };
+                    }
+                }
+
+                if (type === 3) {
+                    // สร้างสมการกำลังสองใหม่ที่มีรากเป็น \alpha^2 + \beta และ \beta^2 + \alpha
+                    const b = randNonZero(-5, 5);
+                    const c = randNonZero(-4, 4);
+                    const eq = formatQuadratic(1, b, c, 0);
+                    const sig = `H3:newEqQuadPlusLin:${eq}`;
+                    if (usedSignatures.has(sig)) continue;
+                    usedSignatures.add(sig);
+
+                    const S = -b;
+                    const P = c;
+                    // r1 + r2 = (\alpha^2 + \beta^2) + (\alpha + \beta) = S^2 - 2P + S
+                    const newS = S * S - 2 * P + S;
+                    // r1 * r2 = (\alpha^2 + \beta)(\beta^2 + \alpha) = \alpha^2\beta^2 + (\alpha^3 + \beta^3) + \alpha\beta
+                    const sumCube = S * S * S - 3 * P * S;
+                    const newP = P * P + sumCube + P;
+
+                    const correct = `$${formatQuadratic(1, -newS, newP, 0)}$`;
+                    const d1 = `$${formatQuadratic(1, newS, newP, 0)}$`;
+                    const d2 = `$${formatQuadratic(1, -newS, -newP, 0)}$`;
+                    const d3 = `$${formatQuadratic(1, -(S * S - 2 * P), P * P, 0)}$`;
+                    return {
+                        difficulty: 'hard',
+                        question: `กำหนดให้ $\\alpha$ และ $\\beta$ เป็นรากของสมการ $${eq}$ สมการกำลังสองที่มีรากเป็น $\\alpha^2 + \\beta$ และ $\\beta^2 + \\alpha$ คือข้อใด`,
+                        ...buildChoices(correct, [d1, d2, d3]),
+                        explanation: `ผลบวกรากใหม่ $= (\\alpha^2+\\beta^2)+(\\alpha+\\beta) = ${newS}$ และผลคูณรากใหม่ $= (\\alpha\\beta)^2 + (\\alpha^3+\\beta^3) + \\alpha\\beta = ${newP}$`
+                    };
+                }
+
+                if (type === 4) {
+                    // แก้ระบบสมการสมมาตร \alpha + \beta = S และ \alpha^3 + \beta^3 = C หาสมการกำลังสอง
+                    const S = randNonZero(-5, 5);
+                    const P = randNonZero(-5, 5);
+                    if (S === P) continue;
+                    const C = S * S * S - 3 * P * S;
+                    const sig = `H4:sysSym:${S}:${P}`;
+                    if (usedSignatures.has(sig)) continue;
+                    usedSignatures.add(sig);
+
+                    const correct = `$${formatQuadratic(1, -S, P, 0)}$`;
+                    const d1 = `$${formatQuadratic(1, -S, -P, 0)}$`;
+                    const d2 = `$${formatQuadratic(1, S, P, 0)}$`;
+                    const d3 = `$${formatQuadratic(1, -S, 3 * P, 0)}$`;
+                    return {
+                        difficulty: 'hard',
+                        question: `ถ้าจำนวน $\\alpha$ และ $\\beta$ สอดคล้องกับระบบสมการ $\\alpha + \\beta = ${S}$ และ $\\alpha^3 + \\beta^3 = ${C}$ แล้ว $\\alpha$ และ $\\beta$ เป็นรากของสมการในข้อใด`,
+                        ...buildChoices(correct, [d1, d2, d3]),
+                        explanation: `จาก $\\alpha^3+\\beta^3 = (\\alpha+\\beta)^3 - 3\\alpha\\beta(\\alpha+\\beta) \\implies ${C} = (${S})^3 - 3\\alpha\\beta(${S}) \\implies \\alpha\\beta = ${P}$ จึงสร้างสมการได้เป็น $${formatQuadratic(1, -S, P, 0)}$`
+                    };
+                }
+
+                if (type === 5) {
+                    // โจทย์แนว สอวน./เตรียมอุดมฯ: ใช้สมการลดทอนกำลัง เช่น \alpha^2 + b\alpha + c = 0 => หาค่า (a\alpha^2 + b\alpha + d)(a\beta^2 + b\beta + e) หรือ \alpha^3 + k\beta
+                    const b = randNonZero(-5, 5);
+                    const c = randNonZero(-4, 4);
+                    const d = randInt(2, 7);
+                    const e = randInt(2, 7);
+                    if (d === e) continue;
+                    const eq = formatQuadratic(1, b, c, 0);
+                    const sig = `H5:reducePoly:${eq}:${d}:${e}`;
+                    if (usedSignatures.has(sig)) continue;
+                    usedSignatures.add(sig);
+
+                    // เนื่องจาก \alpha^2 + b\alpha + c = 0 ดังนั้น \alpha^2 + b\alpha + d = d - c และ \beta^2 + b\beta + e = e - c
+                    const ans = (d - c) * (e - c);
+                    const d1 = (d + c) * (e + c);
+                    const d2 = d * e - c;
+                    const d3 = (d - c) + (e - c);
+
+                    const polyA = formatQuadratic(1, b, d, 0).replace(" = 0", "");
+                    const polyB = formatQuadratic(1, b, e, 0).replace(" = 0", "").replace(/x/g, "\\beta");
+                    const polyAlpha = polyA.replace(/x/g, "\\alpha");
+
+                    return {
+                        difficulty: 'hard',
+                        question: `กำหนดให้ $\\alpha$ และ $\\beta$ เป็นรากของสมการ $${eq}$ แล้วค่าของ $(${polyAlpha})(${polyB})$ เท่ากับข้อใด`,
+                        ...buildChoices(`$${ans}$`, [`$${d1}$`, `$${d2}$`, `$${d3}$`]),
+                        explanation: `จากรากสมการจะได้ $\\alpha^2 ${b > 0 ? '+ ' + b : '- ' + Math.abs(b)}\\alpha = ${-c}$ และ $\\beta^2 ${b > 0 ? '+ ' + b : '- ' + Math.abs(b)}\\beta = ${-c}$ แทนค่าได้ $(${-c} + ${d})(${-c} + ${e}) = (${d - c})(${e - c}) = ${ans}$`
+                    };
+                }
+            }
+        }
+
+        // ============================================================================
+        // 4. การควบคุมการสร้าง การแสดงผล และโหมดเฉลยสำหรับครู
+        // ============================================================================
+        function generateAll() {
+            const usedSignatures = new Set();
+
+            // 1. สร้างใบงานแสดงวิธีทำ 5 ข้อ
+            const worksheetData = generateWorksheetItems(usedSignatures);
+
+            // 2. สร้างแบบทดสอบปรนัย 25 ข้อ (ง่าย 8, กลาง 9, ยาก/ชิงทุน 8)
+            const quizData = [];
+            for (let i = 0; i < 8; i++) quizData.push(generateEasyQuestion(usedSignatures));
+            for (let i = 0; i < 9; i++) quizData.push(generateMediumQuestion(usedSignatures));
+            for (let i = 0; i < 8; i++) quizData.push(generateHardQuestion(usedSignatures));
+
+            quizData.forEach((item, idx) => {
+                item.number = idx + 1;
+            });
+
+            renderWorksheet(worksheetData);
+            renderQuiz(quizData);
+
+            // อัปเดตรหัสชุดข้อสอบ
+            const randomCode = Math.floor(1000 + Math.random() * 9000);
+            document.getElementById('set-id-display').textContent = `รหัสชุดข้อสอบ: #V32-${randomCode}`;
+
+            // สั่งให้ MathJax แสดงผลสมการทั้งหมดใหม่
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                MathJax.typesetPromise().catch((err) => console.error('MathJax error:', err));
+            }
+
+            showToast('สุ่มสร้างชุดข้อสอบชิงทุนชุดใหม่ (30 ข้อไม่ซ้ำกัน) เรียบร้อยแล้ว');
+        }
+
+        function renderWorksheet(items) {
+            const container = document.getElementById('worksheet-container');
+            container.innerHTML = items.map(item => `
+                <article class="worksheet-item border border-slate-300 rounded-xl p-4 sm:p-5 bg-white">
+                    <div class="flex flex-wrap items-baseline justify-between gap-2 mb-2">
+                        <div class="text-base sm:text-lg font-medium text-slate-900 leading-relaxed">
+                            <span class="font-heading font-bold text-indigo-800 mr-1.5">ข้อที่ ${item.number}.</span>
+                            <span>${item.prompt}</span>
+                        </div>
+                        <span class="text-xs font-heading font-medium px-2.5 py-0.5 rounded-full bg-violet-50 text-violet-800 border border-violet-200 print-preserve-bg">
+                            ${item.topicTag} (5 คะแนน)
+                        </span>
+                    </div>
+
+                    <!-- พื้นที่เส้นบรรทัดสำหรับนักเรียนเขียนแสดงวิธีทำ 6 บรรทัด -->
+                    <div class="mt-2 pt-1">
+                        <div class="text-xs font-semibold text-slate-500 mb-1">วิธีทำ:</div>
+                        <div class="writing-lines-6 w-full"></div>
+                    </div>
+
+                    <!-- กล่องเฉลยละเอียดสำหรับครู -->
+                    <div class="teacher-key ${showAnswerKey ? '' : 'hidden'} mt-3 bg-emerald-50/95 border border-emerald-300 rounded-xl p-3.5 text-sm text-slate-800 print-preserve-bg">
+                        <div class="font-heading font-semibold text-emerald-800 mb-1 flex items-center gap-1.5">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            เฉลยวิธีทำ ข้อที่ ${item.number}
+                        </div>
+                        <div class="leading-relaxed space-y-1">${item.solution}</div>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function renderQuiz(items) {
+            const container = document.getElementById('quiz-container');
+            const badgeMap = {
+                easy: { text: 'ง่าย', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+                medium: { text: 'กลาง', cls: 'bg-amber-50 text-amber-700 border-amber-200' },
+                hard: { text: 'ยาก (ชิงทุน)', cls: 'bg-rose-50 text-rose-700 border-rose-200' }
+            };
+
+            container.innerHTML = items.map(item => {
+                const badge = badgeMap[item.difficulty];
+                return `
+                    <article class="question-card border border-slate-300 rounded-xl p-4 bg-white flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-2.5">
+                                <div class="text-sm sm:text-base font-medium text-slate-900 leading-snug">
+                                    <span class="font-heading font-bold text-slate-900 mr-1">${item.number}.</span>
+                                    <span>${item.question}</span>
+                                </div>
+                                <span class="shrink-0 text-[11px] font-heading font-semibold px-2 py-0.5 rounded-md border ${badge.cls} print-preserve-bg">
+                                    ${badge.text}
+                                </span>
+                            </div>
+
+                            <!-- ตัวเลือก ก ข ค ง -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-sm text-slate-800 pl-1">
+                                ${item.options.map((opt, idx) => {
+                                    const isCorrect = idx === item.correctIndex;
+                                    const highlightClass = (showAnswerKey && isCorrect)
+                                        ? 'bg-emerald-100 border-emerald-400 text-emerald-950 font-semibold print-preserve-bg'
+                                        : 'border-transparent';
+                                    return `
+                                        <div class="choice-item flex items-baseline gap-1.5 px-2 py-1 rounded-lg border ${highlightClass}" data-correct="${isCorrect}">
+                                            <span class="font-semibold text-slate-700">${opt.label}.</span>
+                                            <span>${opt.text}</span>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+
+                        <!-- คำอธิบายแนวคิดเฉลยสำหรับครู -->
+                        <div class="teacher-key ${showAnswerKey ? '' : 'hidden'} mt-2.5 pt-2 border-t border-emerald-200 text-xs text-emerald-900 bg-emerald-50/75 rounded-lg px-2.5 py-1.5 print-preserve-bg">
+                            <span class="font-bold">เฉลยข้อ ${item.correctLabel}:</span> ${item.explanation}
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function toggleAnswerKey() {
+            showAnswerKey = !showAnswerKey;
+            const btn = document.getElementById('btn-toggle-key');
+            const label = document.getElementById('text-toggle-key');
+
+            if (showAnswerKey) {
+                btn.classList.remove('bg-emerald-50', 'text-emerald-800', 'border-emerald-300');
+                btn.classList.add('bg-emerald-600', 'text-white', 'border-emerald-600');
+                label.textContent = 'เฉลยสำหรับครู: เปิด';
+            } else {
+                btn.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-300');
+                btn.classList.remove('bg-emerald-600', 'text-white', 'border-emerald-600');
+                label.textContent = 'เฉลยสำหรับครู: ปิด';
+            }
+
+            document.querySelectorAll('.teacher-key').forEach(el => {
+                el.classList.toggle('hidden', !showAnswerKey);
+            });
+
+            document.querySelectorAll('.choice-item').forEach(el => {
+                const isCorrect = el.getAttribute('data-correct') === 'true';
+                if (isCorrect) {
+                    if (showAnswerKey) {
+                        el.classList.add('bg-emerald-100', 'border-emerald-400', 'text-emerald-950', 'font-semibold', 'print-preserve-bg');
+                        el.classList.remove('border-transparent');
+                    } else {
+                        el.classList.remove('bg-emerald-100', 'border-emerald-400', 'text-emerald-950', 'font-semibold', 'print-preserve-bg');
+                        el.classList.add('border-transparent');
+                    }
+                }
+            });
+
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                MathJax.typesetPromise();
+            }
+
+            showToast(showAnswerKey ? 'เปิดแสดงเฉลยและวิธีคิดสำหรับครูแล้ว' : 'ซ่อนเฉลยสำหรับครูแล้ว');
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            const text = document.getElementById('toast-message');
+            text.textContent = msg;
+            box.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.add('translate-y-20', 'opacity-0');
+            }, 2600);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            generateAll();
+        });
+    </script>
+</body>
+</html>

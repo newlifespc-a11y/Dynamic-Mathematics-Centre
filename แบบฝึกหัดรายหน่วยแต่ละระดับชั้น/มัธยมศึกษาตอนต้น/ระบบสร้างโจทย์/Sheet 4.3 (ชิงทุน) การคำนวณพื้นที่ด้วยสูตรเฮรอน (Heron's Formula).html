@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sheet 4.3 (ชิงทุน): การคำนวณพื้นที่ด้วยสูตรเฮรอน (Heron's Formula)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Sarabun & Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- MathJax 3 Configuration & Loader -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: {
+                fontCache: 'global'
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre']
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f1f5f9;
+            color: #1e293b;
+            line-height: 1.65;
+        }
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+
+        /* เฟรมหลักความกว้าง 1200px จัดกึ่งกลางหน้าจอ */
+        .main-frame {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            background-color: #ffffff;
+            box-shadow: 0 12px 32px -6px rgba(15, 23, 42, 0.08);
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+        }
+
+        /* บรรทัดเส้นประสำหรับเขียนวิธีทำในใบงาน */
+        .writing-line {
+            border-bottom: 1px dashed #94a3b8;
+            height: 29px;
+            width: 100%;
+        }
+
+        /* การจัดการโหมดเฉลยสำหรับครู */
+        .teacher-solution,
+        .teacher-only-block {
+            display: none;
+        }
+        body.teacher-mode .teacher-solution,
+        body.teacher-mode .teacher-only-block {
+            display: block;
+        }
+        body.teacher-mode .choice-correct {
+            background-color: #dcfce7 !important;
+            border-color: #16a34a !important;
+            color: #14532d !important;
+            font-weight: 700;
+        }
+        body.teacher-mode .choice-correct .choice-badge {
+            background-color: #16a34a !important;
+            color: #ffffff !important;
+            border-color: #16a34a !important;
+        }
+
+        /* ป้องกันการตัดข้อข้ามหน้ากระดาษ (Strict Print Pagination Protection) */
+        .question-card,
+        .worksheet-item,
+        .mcq-item,
+        .formula-box,
+        .section-header,
+        .sheet-header,
+        .svg-wrapper,
+        .writing-block,
+        .teacher-solution,
+        .answer-summary-box {
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+        }
+
+        .section-header {
+            break-after: avoid !important;
+            page-break-after: avoid !important;
+        }
+
+        @page {
+            size: A4 portrait;
+            margin: 11mm 13mm 11mm 13mm;
+        }
+
+        @media print {
+            body {
+                background-color: #ffffff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                font-size: 12.5pt;
+                color: #000000 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .main-frame {
+                max-width: 100% !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+                border-radius: 0 !important;
+            }
+            .mcq-grid {
+                display: grid !important;
+                grid-template-columns: 1fr 1fr !important;
+                gap: 10px !important;
+            }
+            .worksheet-item {
+                margin-bottom: 12px !important;
+                padding: 11px 14px !important;
+                border: 1px solid #94a3b8 !important;
+            }
+            .mcq-item {
+                padding: 9px 11px !important;
+                border: 1px solid #94a3b8 !important;
+            }
+            .writing-line {
+                height: 25px !important;
+                border-bottom: 1px dashed #64748b !important;
+            }
+            .page-break-before {
+                break-before: page !important;
+                page-break-before: always !important;
+            }
+        }
+    </style>
+</head>
+<body class="py-4 px-2 sm:px-4 md:py-6">
+
+    <!-- แถบควบคุมด้านบน (ซ่อนอัตโนมัติเมื่อพิมพ์ / บันทึกเป็น PDF) -->
+    <div class="no-print max-w-[1200px] mx-auto mb-5 bg-white/95 backdrop-blur border border-slate-200 rounded-2xl p-4 shadow-md sticky top-3 z-40">
+        <div class="flex flex-col lg:flex-row items-center justify-between gap-4">
+            <!-- สถานะชุดข้อสอบ -->
+            <div class="flex flex-wrap items-center gap-2.5 text-sm">
+                <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-teal-50 text-teal-800 font-semibold border border-teal-200">
+                    <i class="fa-solid fa-shapes text-teal-600"></i>
+                    <span>รหัสชุดข้อสอบ: <strong id="test-seed-code" class="font-mono">HER-4301</strong></span>
+                </span>
+                <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 font-medium">
+                    <i class="fa-solid fa-check-double text-emerald-600"></i>
+                    <span>รวม 30 ข้อ (ง่าย 10 / กลาง 10 / ยาก 10) • ตรวจสอบไม่ซ้ำข้อ</span>
+                </span>
+                <span id="teacher-status-badge" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 font-bold border border-emerald-300">
+                    <i class="fa-solid fa-key"></i> โหมดเฉลยครูเปิดอยู่
+                </span>
+            </div>
+
+            <!-- ปุ่มสั่งการ 3 ปุ่มหลัก -->
+            <div class="flex flex-wrap items-center justify-center gap-3 w-full lg:w-auto">
+                <button id="btn-generate" onclick="generateNewExam()"
+                    class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-heading font-medium text-sm sm:text-base shadow-sm transition cursor-pointer">
+                    <i class="fa-solid fa-shuffle"></i>
+                    <span>สร้างแบบทดสอบใหม่</span>
+                </button>
+
+                <button id="btn-teacher" onclick="toggleTeacherMode()"
+                    class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-[0.99] text-white font-heading font-medium text-sm sm:text-base shadow-sm transition cursor-pointer">
+                    <i class="fa-solid fa-chalkboard-user"></i>
+                    <span id="btn-teacher-text">เฉลยสำหรับครู</span>
+                </button>
+
+                <button id="btn-print" onclick="printDocument()"
+                    class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 active:scale-[0.99] text-white font-heading font-medium text-sm sm:text-base shadow-sm transition cursor-pointer">
+                    <i class="fa-solid fa-print"></i>
+                    <span>พิมพ์ / บันทึกเป็น PDF</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- กล่องแจ้งเตือน Toast -->
+    <div id="toast-notification" class="no-print fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white px-5 py-3 rounded-xl shadow-xl flex items-center gap-3 border border-slate-700">
+            <i class="fa-solid fa-circle-check text-teal-400 text-lg"></i>
+            <span id="toast-message" class="text-sm font-medium">สร้างชุดแบบทดสอบใหม่เรียบร้อยแล้ว</span>
+        </div>
+    </div>
+
+    <!-- เฟรมเอกสารหลัก (ความกว้าง 1200px) -->
+    <main class="main-frame p-5 sm:p-8 md:p-10">
+
+        <!-- ส่วนหัวเอกสาร / ใบงาน -->
+        <header class="sheet-header border-b-2 border-slate-800 pb-5 mb-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200 text-xs font-bold tracking-wide mb-2">
+                        <i class="fa-solid fa-trophy text-amber-500"></i> เอกสารฝึกทักษะคณิตศาสตร์ระดับแข่งขัน / สอบชิงทุน
+                    </div>
+                    <h1 class="text-xl sm:text-2xl md:text-3xl font-bold text-slate-900 leading-snug">
+                        Sheet 4.3 (ชิงทุน): การคำนวณพื้นที่ด้วยสูตรเฮรอน (Heron's Formula)
+                    </h1>
+                </div>
+                <div class="flex items-center gap-3 self-start md:self-center shrink-0">
+                    <div class="border-2 border-slate-800 rounded-xl px-4 py-2 text-center bg-slate-50">
+                        <div class="text-xs text-slate-500 font-semibold">คะแนนรวม</div>
+                        <div class="text-lg font-bold text-slate-900">_______ / 35</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ข้อมูลนักเรียน -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-sm sm:text-base">
+                <div class="lg:col-span-2 flex items-end gap-2">
+                    <span class="font-bold text-slate-700 whitespace-nowrap">ชื่อ - นามสกุล:</span>
+                    <div class="border-b border-dotted border-slate-500 flex-1 h-5"></div>
+                </div>
+                <div class="flex items-end gap-2">
+                    <span class="font-bold text-slate-700 whitespace-nowrap">ชั้น / ห้อง:</span>
+                    <div class="border-b border-dotted border-slate-500 flex-1 h-5"></div>
+                </div>
+                <div class="flex items-end gap-2">
+                    <span class="font-bold text-slate-700 whitespace-nowrap">เลขที่:</span>
+                    <div class="border-b border-dotted border-slate-500 w-14 h-5"></div>
+                    <span class="font-bold text-slate-700 whitespace-nowrap ml-2">วันที่:</span>
+                    <div class="border-b border-dotted border-slate-500 flex-1 h-5"></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- กล่องสรุปสูตรและทฤษฎีบทสำคัญ (Heron's Formula & Applications) -->
+        <section class="formula-box mb-7 bg-gradient-to-r from-teal-50/90 via-emerald-50/60 to-slate-50 border border-teal-200 rounded-2xl p-4 sm:p-5">
+            <div class="flex items-center gap-2 mb-3 text-teal-950 font-heading font-bold text-base sm:text-lg">
+                <i class="fa-solid fa-square-root-variable text-teal-600"></i>
+                <span>สรุปสูตรเฮรอนและการประยุกต์ระดับชิงทุน (Heron's Formula & Key Applications)</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 text-sm sm:text-base">
+                <!-- กล่องสูตรที่ 1 -->
+                <div class="bg-white rounded-xl p-3.5 border border-teal-100 shadow-2xs">
+                    <div class="font-bold text-teal-900 mb-1">1. สูตรเฮรอน (Heron's Formula)</div>
+                    <p class="text-slate-600 text-xs sm:text-sm mb-1.5">กำหนด $\triangle ABC$ มีความยาวด้าน $a, b, c$ ให้ครึ่งหนึ่งของเส้นรอบรูปคือ $s = \frac{a+b+c}{2}$</p>
+                    <div class="text-center py-1.5 bg-slate-50 rounded-lg text-slate-900 font-semibold">
+                        $\text{พื้นที่} = \sqrt{s(s-a)(s-b)(s-c)}$
+                    </div>
+                </div>
+
+                <!-- กล่องสูตรที่ 2 -->
+                <div class="bg-white rounded-xl p-3.5 border border-teal-100 shadow-2xs">
+                    <div class="font-bold text-teal-900 mb-1">2. ส่วนสูงและวงกลมแนบใน / ล้อมรอบ</div>
+                    <p class="text-slate-600 text-xs sm:text-sm mb-1.5">เมื่อทราบพื้นที่สามเหลี่ยม ($A$) สามารถหาความสูง ($h_a$), รัศมีวงกลมแนบใน ($r$) และล้อมรอบ ($R$):</p>
+                    <div class="text-center py-1.5 bg-slate-50 rounded-lg text-slate-900 text-xs sm:text-sm font-semibold">
+                        $h_a = \frac{2A}{a}, \quad r = \frac{A}{s}, \quad R = \frac{abc}{4A}$
+                    </div>
+                </div>
+
+                <!-- กล่องสูตรที่ 3 -->
+                <div class="bg-white rounded-xl p-3.5 border border-teal-100 shadow-2xs">
+                    <div class="font-bold text-teal-900 mb-1">3. สูตรพรหมคุปต์ (Cyclic Quadrilateral)</div>
+                    <p class="text-slate-600 text-xs sm:text-sm mb-1.5">สี่เหลี่ยมแนบในวงกลมมีด้าน $a, b, c, d$ และ $s = \frac{a+b+c+d}{2}$ จะมีพื้นที่เท่ากับ:</p>
+                    <div class="text-center py-1.5 bg-slate-50 rounded-lg text-slate-900 text-xs sm:text-sm font-semibold">
+                        $\text{พื้นที่} = \sqrt{(s-a)(s-b)(s-c)(s-d)}$
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ส่วนที่ 1: ใบงานแสดงวิธีทำ จำนวน 5 ข้อ -->
+        <section class="mb-9">
+            <div class="section-header flex flex-wrap items-center justify-between gap-2 bg-slate-800 text-white px-4 py-2.5 rounded-xl mb-4">
+                <h2 class="text-base sm:text-lg font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-pen-to-square text-amber-400"></i>
+                    <span>ส่วนที่ 1: ใบงานแสดงวิธีทำ (จำนวน 5 ข้อ — ข้อละ 2 คะแนน)</span>
+                </h2>
+                <span class="text-xs sm:text-sm text-slate-300">คำชี้แจง: แสดงวิธีคิดและขั้นตอนการคำนวณอย่างละเอียดลงในช่องว่าง</span>
+            </div>
+
+            <div id="worksheet-container" class="space-y-4">
+                <!-- ข้อสอบใบงาน 5 ข้อจะถูกสร้างที่นี่ -->
+            </div>
+        </section>
+
+        <!-- ส่วนที่ 2: แบบทดสอบปรนัย 4 ตัวเลือก จำนวน 25 ข้อ -->
+        <section class="page-break-before">
+            <div class="section-header flex flex-wrap items-center justify-between gap-2 bg-teal-900 text-white px-4 py-2.5 rounded-xl mb-4">
+                <h2 class="text-base sm:text-lg font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-list-check text-emerald-300"></i>
+                    <span>ส่วนที่ 2: แบบทดสอบปรนัย 4 ตัวเลือก (จำนวน 25 ข้อ — ข้อละ 1 คะแนน)</span>
+                </h2>
+                <span class="text-xs sm:text-sm text-teal-100">คำชี้แจง: จงเลือกคำตอบที่ถูกต้องที่สุดเพียงข้อเดียว (ก., ข., ค. หรือ ง.)</span>
+            </div>
+
+            <div id="mcq-container" class="mcq-grid grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- ข้อสอบปรนัย 25 ข้อจะถูกสร้างที่นี่ -->
+            </div>
+        </section>
+
+        <!-- ตารางสรุปเฉลยด่วนสำหรับครู (แสดงเฉพาะเมื่อกดปุ่ม "เฉลยสำหรับครู") -->
+        <section class="teacher-only-block answer-summary-box mt-8 p-5 rounded-2xl bg-emerald-50 border-2 border-emerald-400">
+            <h3 class="font-heading font-bold text-emerald-950 text-base sm:text-lg mb-3 flex items-center gap-2">
+                <i class="fa-solid fa-table-list text-emerald-700"></i>
+                <span>ตารางสรุปเฉลยคำตอบปรนัย (ส่วนที่ 2: ข้อ 1 – 25) สำหรับครูผู้สอน</span>
+            </h3>
+            <div id="teacher-quick-grid" class="grid grid-cols-5 sm:grid-cols-5 md:grid-cols-5 gap-2 text-xs sm:text-sm">
+                <!-- ตารางเฉลย 25 ข้อจะถูกสร้างที่นี่ -->
+            </div>
+        </section>
+
+        <!-- ส่วนท้ายกระดาษ -->
+        <footer class="mt-8 pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+            <div>เอกสารฝึกทักษะคณิตศาสตร์ระดับแข่งขัน • Sheet 4.3 (ชิงทุน): Heron's Formula & Area Calculation</div>
+            <div class="font-medium text-slate-600">
+                สัดส่วนความยาก: ง่าย 10 ข้อ • ปานกลาง 10 ข้อ • ยาก 10 ข้อ (รวม 30 ข้อ ไม่ซ้ำกัน)
+            </div>
+        </footer>
+
+    </main>
+
+    <script>
+        /**
+         * ระบบสร้างโจทย์คณิตศาสตร์เรื่องสูตรเฮรอน (Heron's Formula)
+         * คุณสมบัติหลัก:
+         * - คำนวณค่าทางเรขาคณิตด้วยสมการจริง (Heronian Triples, Radical Area, Altitude, Inradius, Circumradius, Brahmagupta)
+         * - วาดภาพสามเหลี่ยม/สี่เหลี่ยม SVG โดยคำนวณพิกัดจุดยอดจากความยาวด้านจริงตามกฎของโคไซน์ (Law of Cosines)
+         * - ตรวจสอบความไม่ซ้ำกันของโจทย์ทั้ง 30 ข้อด้วย Signature Set
+         * - แบ่งระดับความยาก ง่าย : กลาง : ยาก เท่ากันเป๊ะ (10 : 10 : 10 ข้อ)
+         */
+
+        function gcd(a, b) {
+            a = Math.abs(Math.round(a));
+            b = Math.abs(Math.round(b));
+            while (b !== 0) {
+                let t = b;
+                b = a % b;
+                a = t;
+            }
+            return a || 1;
+        }
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function pickRandom(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // ลดรูปค่ารากที่สอง sqrt(n) ให้อยู่ในรูป coeff * sqrt(rad)
+        function simplifySqrt(n) {
+            n = Math.round(n);
+            if (n <= 0) return { coeff: 0, rad: 0 };
+            let coeff = 1;
+            let rad = n;
+            for (let d = 2; d * d <= rad; d++) {
+                while (rad % (d * d) === 0) {
+                    coeff *= d;
+                    rad /= (d * d);
+                }
+            }
+            return { coeff, rad };
+        }
+
+        function formatSqrtLatex(n) {
+            const { coeff, rad } = simplifySqrt(n);
+            if (rad === 0) return "0";
+            if (rad === 1) return `${coeff}`;
+            if (coeff === 1) return `\\sqrt{${rad}}`;
+            return `${coeff}\\sqrt{${rad}}`;
+        }
+
+        function formatFracLatex(num, den) {
+            if (den < 0) { num = -num; den = -den; }
+            const g = gcd(num, den);
+            num /= g;
+            den /= g;
+            if (den === 1) return `${num}`;
+            return `\\frac{${num}}{${den}}`;
+        }
+
+        // =========================================================================
+        // ระบบวาดภาพ SVG เรขาคณิตตามสัดส่วนความยาวด้านจริง (Law of Cosines SVG)
+        // =========================================================================
+
+        function svgTriangleFromSides(a, b, c, labels = {}, options = {}) {
+            // ฐาน BC ยาว a อยู่ด้านล่าง, ด้าน AC ยาว b, ด้าน AB ยาว c
+            // ถ้า a, b, c เป็นตัวแปรให้ใช้สัดส่วนมาตรฐานที่สวยงาม
+            const numA = typeof a === 'number' ? a : 14;
+            const numB = typeof b === 'number' ? b : 13;
+            const numC = typeof c === 'number' ? c : 15;
+
+            // คำนวณพิกัดจุดยอด C=(0,0), B=(numA, 0), A=(xA, yA)
+            // c^2 = (xA - numA)^2 + yA^2 และ b^2 = xA^2 + yA^2
+            let xA = (numB * numB + numA * numA - numC * numC) / (2 * numA);
+            let yASq = numB * numB - xA * xA;
+            if (yASq <= 1) {
+                xA = numA * 0.42;
+                yASq = numA * numA * 0.55;
+            }
+            const yA = Math.sqrt(yASq);
+
+            const minX = Math.min(0, xA);
+            const maxX = Math.max(numA, xA);
+            const width = maxX - minX;
+            const height = yA;
+
+            const boxW = 240;
+            const boxH = 155;
+            const padX = 34;
+            const padY = 26;
+            const scale = Math.min((boxW - 2 * padX) / width, (boxH - 2 * padY) / height);
+
+            const drawW = width * scale;
+            const drawH = height * scale;
+            const offsetX = (boxW - drawW) / 2 - minX * scale;
+            const offsetY = (boxH + drawH) / 2;
+
+            const Cx = offsetX;
+            const Cy = offsetY;
+            const Bx = offsetX + numA * scale;
+            const By = offsetY;
+            const Ax = offsetX + xA * scale;
+            const Ay = offsetY - yA * scale;
+
+            const lblA = labels.a !== undefined ? labels.a : `${a}`;
+            const lblB = labels.b !== undefined ? labels.b : `${b}`;
+            const lblC = labels.c !== undefined ? labels.c : `${c}`;
+
+            let extraSVG = "";
+            if (options.showAltitude) {
+                const footX = Ax;
+                const footY = By;
+                extraSVG += `
+                    <line x1="${Ax}" y1="${Ay}" x2="${footX}" y2="${footY}" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="4,2"/>
+                    <polyline points="${footX - 6},${footY} ${footX - 6},${footY - 6} ${footX},${footY - 6}" fill="none" stroke="#dc2626" stroke-width="1.3"/>
+                    <text x="${footX + 5}" y="${(Ay + footY) / 2}" font-size="11.5" font-weight="bold" fill="#dc2626">h = ?</text>
+                `;
+            }
+            if (options.showIncircle) {
+                const s = (numA + numB + numC) / 2;
+                const area = Math.sqrt(Math.max(1, s * (s - numA) * (s - numB) * (s - numC)));
+                const r = (area / s) * scale;
+                const ix = (numA * Ax + numB * Bx + numC * Cx) / (numA + numB + numC);
+                const iy = By - r;
+                extraSVG += `
+                    <circle cx="${ix}" cy="${iy}" r="${r}" fill="#ccfbf1" fill-opacity="0.45" stroke="#0d9488" stroke-width="1.5"/>
+                    <line x1="${ix}" y1="${iy}" x2="${ix}" y2="${By}" stroke="#0d9488" stroke-width="1.4" stroke-dasharray="3,2"/>
+                    <circle cx="${ix}" cy="${iy}" r="2.2" fill="#0d9488"/>
+                    <text x="${ix + 4}" y="${(iy + By) / 2 + 3}" font-size="11" font-weight="bold" fill="#0f766e">r</text>
+                `;
+            }
+            if (options.showCircumcircle) {
+                // คำนวณจุดศูนย์กลางวงกลมล้อมรอบ (Circumcenter)
+                const D = 2 * (Ax * (By - Cy) + Bx * (Cy - Ay) + Cx * (Ay - By));
+                if (Math.abs(D) > 0.01) {
+                    const ux = ((Ax * Ax + Ay * Ay) * (By - Cy) + (Bx * Bx + By * By) * (Cy - Ay) + (Cx * Cx + Cy * Cy) * (Ay - By)) / D;
+                    const uy = ((Ax * Ax + Ay * Ay) * (Cx - Bx) + (Bx * Bx + By * By) * (Ax - Cx) + (Cx * Cx + Cy * Cy) * (Bx - Ax)) / D;
+                    const R = Math.hypot(Ax - ux, Ay - uy);
+                    if (R < 110) {
+                        extraSVG += `
+                            <circle cx="${ux}" cy="${uy}" r="${R}" fill="none" stroke="#6366f1" stroke-width="1.3" stroke-dasharray="4,3"/>
+                            <line x1="${ux}" y1="${uy}" x2="${Bx}" y2="${By}" stroke="#6366f1" stroke-width="1.3"/>
+                            <circle cx="${ux}" cy="${uy}" r="2.3" fill="#4f46e5"/>
+                            <text x="${(ux + Bx) / 2}" y="${(uy + By) / 2 - 4}" font-size="11" font-weight="bold" fill="#4f46e5">R</text>
+                        `;
+                    }
+                }
+            }
+
+            return `
+            <svg viewBox="0 0 ${boxW} ${boxH}" class="w-full max-w-[225px] h-auto mx-auto select-none">
+                <polygon points="${Ax.toFixed(1)},${Ay.toFixed(1)} ${Bx.toFixed(1)},${By.toFixed(1)} ${Cx.toFixed(1)},${Cy.toFixed(1)}"
+                         fill="#f8fafc" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+                ${extraSVG}
+                <circle cx="${Ax.toFixed(1)}" cy="${Ay.toFixed(1)}" r="2.8" fill="#1e293b"/>
+                <circle cx="${Bx.toFixed(1)}" cy="${By.toFixed(1)}" r="2.8" fill="#1e293b"/>
+                <circle cx="${Cx.toFixed(1)}" cy="${Cy.toFixed(1)}" r="2.8" fill="#1e293b"/>
+
+                <text x="${Ax.toFixed(1)}" y="${(Ay - 7).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">A</text>
+                <text x="${(Bx + 9).toFixed(1)}" y="${(By + 5).toFixed(1)}" text-anchor="start" font-size="12" font-weight="bold" fill="#0f172a">B</text>
+                <text x="${(Cx - 9).toFixed(1)}" y="${(Cy + 5).toFixed(1)}" text-anchor="end" font-size="12" font-weight="bold" fill="#0f172a">C</text>
+
+                <!-- ป้ายความยาวด้าน -->
+                <text x="${((Bx + Cx) / 2).toFixed(1)}" y="${(By + 15).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1e293b">${lblA}</text>
+                <text x="${((Ax + Cx) / 2 - 7).toFixed(1)}" y="${((Ay + Cy) / 2).toFixed(1)}" text-anchor="end" font-size="11.5" font-weight="600" fill="#1e293b">${lblB}</text>
+                <text x="${((Ax + Bx) / 2 + 7).toFixed(1)}" y="${((Ay + By) / 2).toFixed(1)}" text-anchor="start" font-size="11.5" font-weight="600" fill="#1e293b">${lblC}</text>
+            </svg>`;
+        }
+
+        function svgQuadWithDiagonal({ ab, bc, cd, da, ac, isCyclic = false }) {
+            return `
+            <svg viewBox="0 0 245 160" class="w-full max-w-[225px] h-auto mx-auto select-none">
+                ${isCyclic ? `<circle cx="122" cy="82" r="66" fill="none" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4,3"/>` : ''}
+                <polygon points="75,30 175,34 192,126 54,122" fill="#f8fafc" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+                ${ac ? `<line x1="75" y1="30" x2="192" y2="126" stroke="#0d9488" stroke-width="1.8" stroke-dasharray="4,2"/>` : ''}
+                <circle cx="75" cy="30" r="2.8" fill="#1e293b"/>
+                <circle cx="175" cy="34" r="2.8" fill="#1e293b"/>
+                <circle cx="192" cy="126" r="2.8" fill="#1e293b"/>
+                <circle cx="54" cy="122" r="2.8" fill="#1e293b"/>
+
+                <text x="68" y="24" text-anchor="end" font-size="12" font-weight="bold">A</text>
+                <text x="182" y="28" text-anchor="start" font-size="12" font-weight="bold">B</text>
+                <text x="200" y="133" text-anchor="start" font-size="12" font-weight="bold">C</text>
+                <text x="45" y="130" text-anchor="end" font-size="12" font-weight="bold">D</text>
+
+                <text x="125" y="25" text-anchor="middle" font-size="11.5" font-weight="600">${ab}</text>
+                <text x="191" y="80" text-anchor="start" font-size="11.5" font-weight="600">${bc}</text>
+                <text x="122" y="140" text-anchor="middle" font-size="11.5" font-weight="600">${cd}</text>
+                <text x="56" y="78" text-anchor="end" font-size="11.5" font-weight="600">${da}</text>
+                ${ac ? `<text x="128" y="88" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f766e">${ac}</text>` : ''}
+            </svg>`;
+        }
+
+        // =========================================================================
+        // ฟังก์ชันสร้างตัวเลือก 4 ข้อ (ก, ข, ค, ง) โดยรับประกันไม่ซ้ำกัน
+        // =========================================================================
+
+        function buildChoicesFromStrings(correctLatex, distractorsLatex) {
+            const seen = new Set([correctLatex]);
+            const list = [correctLatex];
+            for (const d of shuffleArray(distractorsLatex)) {
+                if (list.length >= 4) break;
+                if (d && !seen.has(d)) {
+                    seen.add(d);
+                    list.push(d);
+                }
+            }
+            const shuffled = shuffleArray(list);
+            return {
+                choices: shuffled,
+                correctIndex: shuffled.indexOf(correctLatex)
+            };
+        }
+
+        function generateIntegerChoices(correctVal, unit = "") {
+            const fmt = (v) => unit ? `$${v}$ ${unit}` : `$${v}$`;
+            const correctStr = fmt(correctVal);
+            const candidates = [];
+            const deltas = [-12, -10, -8, -6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, 8, 10, 12, 14, 16];
+            for (const d of deltas) {
+                if (correctVal + d > 0) candidates.push(fmt(correctVal + d));
+            }
+            if (correctVal * 2 > 0) candidates.push(fmt(correctVal * 2));
+            if (correctVal > 4 && correctVal % 2 === 0) candidates.push(fmt(correctVal / 2));
+            return buildChoicesFromStrings(correctStr, candidates);
+        }
+
+        function generateRadicalChoices(radicand, unit = "") {
+            const { coeff, rad } = simplifySqrt(radicand);
+            const fmt = (c, r) => {
+                const expr = r === 1 ? `${c}` : (c === 1 ? `\\sqrt{${r}}` : `${c}\\sqrt{${r}}`);
+                return unit ? `$${expr}$ ${unit}` : `$${expr}$`;
+            };
+            const correctStr = fmt(coeff, rad);
+            const candidates = [];
+            for (let dc = -3; dc <= 4; dc++) {
+                if (coeff + dc > 0 && dc !== 0) candidates.push(fmt(coeff + dc, rad));
+            }
+            const altRads = [2, 3, 5, 6, 7, 10, 11, 13, 14, 15];
+            for (const ar of altRads) {
+                if (ar !== rad) candidates.push(fmt(coeff, ar));
+            }
+            return buildChoicesFromStrings(correctStr, candidates);
+        }
+
+        function generateFractionChoices(num, den, unit = "") {
+            const g = gcd(num, den);
+            num /= g;
+            den /= g;
+            const fmt = (n, d) => {
+                const gg = gcd(n, d);
+                const sn = n / gg;
+                const sd = d / gg;
+                const expr = sd === 1 ? `${sn}` : `\\frac{${sn}}{${sd}}`;
+                return unit ? `$${expr}$ ${unit}` : `$${expr}$`;
+            };
+            const correctStr = fmt(num, den);
+            const candidates = [
+                fmt(den, num),
+                fmt(num + 1, den),
+                fmt(Math.max(1, num - 1), den),
+                fmt(num, den + 1),
+                fmt(num, Math.max(1, den - 1)),
+                fmt(num + 2, den + 1),
+                fmt(num * 2, den + 1),
+                fmt(num + 1, den + 2)
+            ];
+            return buildChoicesFromStrings(correctStr, candidates);
+        }
+
+        // =========================================================================
+        // ฐานข้อมูลสามเหลี่ยมเฮรอน (Heronian Triples) และคลังแม่แบบโจทย์ 3 ระดับ
+        // =========================================================================
+
+        const heronianBaseTriples = [
+            [3, 4, 5],
+            [5, 12, 13],
+            [13, 14, 15],
+            [10, 17, 21],
+            [11, 13, 20],
+            [7, 24, 25],
+            [9, 10, 17],
+            [8, 15, 17],
+            [6, 25, 29],
+            [4, 13, 15],
+            [15, 26, 37],
+            [17, 25, 26],
+            [17, 25, 28],
+            [13, 20, 21],
+            [12, 17, 25],
+            [5, 5, 6],
+            [5, 5, 8],
+            [10, 13, 13],
+            [16, 17, 17],
+            [12, 25, 25]
+        ];
+
+        const radicalBaseTriples = [
+            [5, 6, 7],   // s = 9 => 9*4*3*2 = 216 = 6 sqrt(6)
+            [4, 5, 7],   // s = 8 => 8*4*3*1 = 96 = 4 sqrt(6)
+            [6, 7, 9],   // s = 11 => 11*5*4*2 = 440 = 2 sqrt(110)
+            [7, 8, 9],   // s = 12 => 12*5*4*3 = 720 = 12 sqrt(5)
+            [5, 7, 8],   // s = 10 => 10*5*3*2 = 300 = 10 sqrt(3)
+            [6, 8, 12],  // s = 13 => 13*7*5*1 = 455 = sqrt(455)
+            [8, 9, 11],  // s = 14 => 14*6*5*3 = 1260 = 6 sqrt(35)
+            [7, 9, 12],  // s = 14 => 14*7*5*2 = 980 = 14 sqrt(5)
+            [9, 10, 11], // s = 15 => 15*6*5*4 = 1800 = 30 sqrt(2)
+            [10, 11, 13],// s = 17 => 17*7*6*4 = 2856 = 2 sqrt(714)
+            [6, 9, 11],  // s = 13 => 13*7*4*2 = 728 = 2 sqrt(182)
+            [8, 10, 14]  // s = 16 => 16*8*6*2 = 1536 = 16 sqrt(6)
+        ];
+
+        const problemGenerators = [
+            // ==================== ระดับง่าย (EASY) ====================
+            {
+                id: "E1",
+                difficulty: "easy",
+                generate: () => {
+                    const base = pickRandom(heronianBaseTriples);
+                    const scale = randInt(1, 3);
+                    const sides = shuffleArray(base.map(x => x * scale));
+                    const [a, b, c] = sides;
+                    const s = (a + b + c) / 2;
+                    const area = Math.round(Math.sqrt(s * (s - a) * (s - b) * (s - c)));
+                    const sortedKey = [...sides].sort((x, y) => x - y).join("-");
+                    const sig = `AREA-${sortedKey}`;
+
+                    const qText = `กำหนดรูปสามเหลี่ยม $ABC$ มีความยาวด้านทั้งสามเท่ากับ $${a}$, $${b}$ และ $${c}$ หน่วย จงคำนวณหาพื้นที่ของรูปสามเหลี่ยม $ABC$ โดยใช้สูตรของเฮรอน`;
+                    const svg = svgTriangleFromSides(a, b, c);
+                    const { choices, correctIndex } = generateIntegerChoices(area, "ตร.หน่วย");
+                    const solution = `หาค่าครึ่งหนึ่งของเส้นรอบรูป: $s = \\frac{${a} + ${b} + ${c}}{2} = \\frac{${a + b + c}}{2} = ${s}$<br>` +
+                                     `จากสูตรเฮรอน: $\\text{พื้นที่} = \\sqrt{s(s-a)(s-b)(s-c)}$<br>` +
+                                     `$= \\sqrt{${s}(${s}-${a})(${s}-${b})(${s}-${c})} = \\sqrt{${s} \\times ${s - a} \\times ${s - b} \\times ${s - c}} = \\sqrt{${area * area}} = \\mathbf{${area}}$ ตารางหน่วย`;
+                    return { sig, difficulty: "easy", qText, svg, choices, correctIndex, solution };
+                }
+            },
+            {
+                id: "E2",
+                difficulty: "easy",
+                generate: () => {
+                    // ถามหาค่า s และ s(s-a)(s-b)(s-c) หรือพื้นที่สามเหลี่ยมหน้าจั่ว
+                    const isoList = [
+                        [5, 5, 6], [5, 5, 8], [10, 10, 12], [10, 10, 16],
+                        [13, 13, 10], [13, 13, 24], [17, 17, 16], [17, 17, 30],
+                        [25, 25, 14], [25, 25, 48]
+                    ];
+                    const [a, b, c] = pickRandom(isoList);
+                    const s = (a + b + c) / 2;
+                    const area = Math.round(Math.sqrt(s * (s - a) * (s - b) * (s - c)));
+                    const sig = `AREA-${[a, b, c].sort((x, y) => x - y).join("-")}`;
+
+                    const qText = `รูปสามเหลี่ยมหน้าจั่วรูปหนึ่งมีด้านประกอบมุมยอดยาวด้านละ $${a}$ เซนติเมตร และมีฐานยาว $${c}$ เซนติเมตร จงหาพื้นที่ของรูปสามเหลี่ยมหน้าจั่วนี้`;
+                    const svg = svgTriangleFromSides(c, a, b);
+                    const { choices, correctIndex } = generateIntegerChoices(area, "ตร.ซม.");
+                    const solution = `ความยาวด้านทั้งสามคือ $${a}, ${b}, ${c}$ ซม. จะได้ $s = \\frac{${a}+${b}+${c}}{2} = ${s}$<br>` +
+                                     `$\\text{พื้นที่} = \\sqrt{${s}(${s}-${a})(${s}-${b})(${s}-${c})} = \\sqrt{${s} \\times ${s - a} \\times ${s - b} \\times ${s - c}} = \\mathbf{${area}}$ ตร.ซม.`;
+                    return { sig, difficulty: "easy", qText, svg, choices, correctIndex, solution };
+                }
+            },
+            {
+                id: "E3",
+                difficulty: "easy",
+                generate: () => {
+                    // หาพื้นที่สนาม/แปลงที่ดินรูปสามเหลี่ยม
+                    const base = pickRandom([[13, 14, 15], [10, 17, 21], [11, 13, 20], [9, 10, 17], [13, 20, 21], [17, 25, 26]]);
+                    const scale = randInt(1, 2);
+                    const [a, b, c] = base.map(x => x * scale);
+                    const s = (a + b + c) / 2;
+                    const area = Math.round(Math.sqrt(s * (s - a) * (s - b) * (s - c)));
+                    const sig = `AREA-${[a, b, c].sort((x, y) => x - y).join("-")}`;
+
+                    const qText = `สวนหย่อมรูปสามเหลี่ยมแห่งหนึ่งมีขอบเขตแต่ละด้านยาว $${a}$ เมตร, $${b}$ เมตร และ $${c}$ เมตร สวนหย่อมแห่งนี้มีพื้นที่กี่ตารางเมตร`;
+                    const svg = svgTriangleFromSides(c, b, a);
+                    const { choices, correctIndex } = generateIntegerChoices(area, "ตร.ม.");
+                    const solution = `คำนวณ $s = \\frac{${a} + ${b} + ${c}}{2} = ${s}$ เมตร<br>` +
+                                     `$\\text{พื้นที่} = \\sqrt{${s}(${s}-${a})(${s}-${b})(${s}-${c})} = \\sqrt{${s} \\times ${s - a} \\times ${s - b} \\times ${s - c}} = \\mathbf{${area}}$ ตารางเมตร`;
+                    return { sig, difficulty: "easy", qText, svg, choices, correctIndex, solution };
+                }
+            },
+
+            // ==================== ระดับปานกลาง (MEDIUM) ====================
+            {
+                id: "M1",
+                difficulty: "medium",
+                generate: () => {
+                    // หาความสูงที่ลากมาตั้งฉากกับฐานที่กำหนด โดยใช้สูตรเฮรอนหาพื้นที่ก่อน
+                    const base = pickRandom([[13, 14, 15], [10, 17, 21], [11, 13, 20], [9, 10, 17], [4, 13, 15], [17, 25, 28], [13, 20, 21]]);
+                    const scale = randInt(1, 2);
+                    const scaled = base.map(x => x * scale);
+                    const targetBase = pickRandom(scaled);
+                    const otherSides = scaled.filter((v, idx) => idx !== scaled.indexOf(targetBase));
+                    const [b, c] = otherSides;
+                    const a = targetBase;
+                    const s = (a + b + c) / 2;
+                    const area = Math.round(Math.sqrt(s * (s - a) * (s - b) * (s - c)));
+                    const num = 2 * area;
+                    const den = a;
+                    const g = gcd(num, den);
+                    const sn = num / g;
+                    const sd = den / g;
+                    const sig = `ALT-${[a, b, c].sort((x, y) => x - y).join("-")}-BASE-${a}`;
+
+                    const qText = `รูปสามเหลี่ยม $ABC$ มีด้าน $BC = ${a}$ หน่วย, $AC = ${b}$ หน่วย และ $AB = ${c}$ หน่วย จงหาความยาวของส่วนสูงที่ลากจากจุดยอด $A$ มาตั้งฉากกับฐาน $BC$`;
+                    const svg = svgTriangleFromSides(a, b, c, {}, { showAltitude: true });
+                    const { choices, correctIndex } = generateFractionChoices(sn, sd, "หน่วย");
+                    const ansLatex = sd === 1 ? `${sn}` : `\\frac{${sn}}{${sd}}`;
+                    const solution = `1) หาพื้นที่ $\\triangle ABC$: $s = \\frac{${a}+${b}+${c}}{2} = ${s} \\implies \\text{พื้นที่} = \\sqrt{${s}(${s - a})(${s - b})(${s - c})} = ${area}$ ตร.หน่วย<br>` +
+                                     `2) จาก $\\text{พื้นที่} = \\frac{1}{2} \\times \\text{ฐาน} \\times \\text{สูง} \\implies ${area} = \\frac{1}{2} \\times ${a} \\times h$<br>` +
+                                     `ดังนั้น $h = \\frac{2 \\times ${area}}{${a}} = \\mathbf{${ansLatex}}$ หน่วย`;
+                    return { sig, difficulty: "medium", qText, svg, choices, correctIndex, solution };
+                }
+            },
+            {
+                id: "M2",
+                difficulty: "medium",
+                generate: () => {
+                    // พื้นที่ติดรากที่สอง (Radical Area)
+                    const [a, b, c] = pickRandom(radicalBaseTriples);
+                    const s = (a + b + c) / 2;
+                    const radicand = s * (s - a) * (s - b) * (s - c);
+                    const ansLatex = formatSqrtLatex(radicand);
+                    const sig = `RAD-${[a, b, c].sort((x, y) => x - y).join("-")}`;
+
+                    const qText = `กำหนดสามเหลี่ยม $ABC$ มีความยาวด้านทั้งสามเป็น $${a}$, $${b}$ และ $${c}$ เซนติเมตร จงหาพื้นที่ของรูปสามเหลี่ยม $ABC$ ในรูปอย่างง่าย`;
+                    const svg = svgTriangleFromSides(c, b, a);
+                    const { choices, correctIndex } = generateRadicalChoices(radicand, "ตร.ซม.");
+                    const solution = `คำนวณ $s = \\frac{${a} + ${b} + ${c}}{2} = ${s}$<br>` +
+                                     `$\\text{พื้นที่} = \\sqrt{${s}(${s}-${a})(${s}-${b})(${s}-${c})} = \\sqrt{${s} \\times ${s - a} \\times ${s - b} \\times ${s - c}} = \\sqrt{${radicand}} = \\mathbf{${ansLatex}}$ ตร.ซม.`;
+                    return { sig, difficulty: "medium", qText, svg, choices, correctIndex, solution };
+                }
+            },
+            {
+                id: "M3",
+                difficulty: "medium",
+                generate: () => {
+                    // หารัศมีวงกลมแนบใน (Inradius r = Area / s)
+                    const base = pickRandom([[3, 4, 5], [5, 12, 13], [13, 14, 15], [10, 17, 21], [11, 13, 20], [7, 24, 25], [8, 15, 17], [9, 10, 17], [13, 20, 21]]);
+                    const scale = randInt(1, 2);
+                    const [a, b, c] = base.map(x => x * scale);
+                    const s = (a + b + c) / 2;
+                    const area = Math.round(Math.sqrt(s * (s - a) * (s - b) * (s - c)));
+                    const g = gcd(area, s);
+                    const sn = area / g;
+                    const sd = s / g;
+                    const sig = `INRAD-${[a, b, c].sort((x, y) => x - y).join("-")}`;
+
+                    const qText = `รูปสามเหลี่ยม $ABC$ มีด้านยาว $${a}$, $${b}$ และ $${c}$ หน่วย จงหารัศมีของวงกลมที่แนบในรูปสามเหลี่ยม $ABC$ นี้ ($r = \\frac{\\text{พื้นที่}}{s}$)`;
+                    const svg = svgTriangleFromSides(c, b, a, {}, { showIncircle: true });
+                    const { choices, correctIndex } = generateFractionChoices(sn, sd, "หน่วย");
+                    const ansLatex = sd === 1 ? `${sn}` : `\\frac{${sn}}{${sd}}`;
+                    const solution = `1) หาครึ่งหนึ่งของเส้นรอบรูป $s = \\frac{${a}+${b}+${c}}{2} = ${s}$<br>` +
+                                     `2) หาพื้นที่สามเหลี่ยม $= \\sqrt{${s}(${s - a})(${s - b})(${s - c})} = ${area}$ ตร.หน่วย<br>` +
+                                     `3) รัศมีวงกลมแนบใน $r = \\frac{\\text{พื้นที่}}{s} = \\frac{${area}}{${s}} = \\mathbf{${ansLatex}}$ หน่วย`;
+                    return { sig, difficulty: "medium", qText, svg, choices, correctIndex, solution };
+                }
+            },
+            {
+                id: "M4",
+                difficulty: "medium",
+                generate: () => {
+                    // หาพื้นที่รูปสี่เหลี่ยมโดยแบ่งตามเส้นทแยงมุมเป็น 2 สามเหลี่ยมเฮรอน
+                    const combos = [
+                        { ab: 3, bc: 4, ac: 5, cd: 12, da: 13 },   // 6 + 30 = 36
+                        { ab: 5, bc: 12, ac: 13, cd: 14, da: 15 }, // 30 + 84 = 114
+                        { ab: 8, bc: 15, ac: 17, cd: 10, da: 21 }, // 60 + 84 = 144
+                        { ab: 6, bc: 8, ac: 10, cd: 17, da: 21 },  // 24 + 84 = 108 (10,17,21 -> 84)
+                        { ab: 9, bc: 12, ac: 15, cd: 13, da: 14 }, // 54 + 84 = 138
+                        { ab: 7, bc: 24, ac: 25, cd: 17, da: 26 }, // 84 + 204 = 288
+                        { ab: 9, bc: 10, ac: 17, cd: 8, da: 15 }   // 36 + 60 = 96
+                    ];
+                    const item = pickRandom(combos);
+                    const s1 = (item.ab + item.bc + item.ac) / 2;
+                    const a1 = Math.round(Math.sqrt(s1 * (s1 - item.ab) * (s1 - item.bc) * (s1 - item.ac)));
+                    const s2 = (item.ac + item.cd + item.da) / 2;
+                    const a2 = Math.round(Math.sqrt(s2 * (s2 - item.ac) * (s2 - item.cd) * (s2 - item.da)));
+                    const total = a1 + a2;
+                    const sig = `QUAD-${item.ab}-${item.bc}-${item.cd}-${item.da}-${item.ac}`;
+
+                    const qText = `รูปสี่เหลี่ยม $ABCD$ มีความยาวด้าน $AB = ${item.ab}$, $BC = ${item.bc}$, $CD = ${item.cd}$, $DA = ${item.da}$ หน่วย และเส้นทแยงมุม $AC = ${item.ac}$ หน่วย จงหาพื้นที่ทั้งหมดของรูปสี่เหลี่ยม $ABCD$`;
+                    const svg = svgQuadWithDiagonal(item);
+                    const { choices, correctIndex } = generateIntegerChoices(total, "ตร.หน่วย");
+                    const solution = `แบ่งสี่เหลี่ยม $ABCD$ ออกเป็น $\\triangle ABC$ และ $\\triangle ACD$:<br>` +
+                                     `• $\\triangle ABC$: $s_1 = ${s1} \\implies [ABC] = \\sqrt{${s1}(${s1 - item.ab})(${s1 - item.bc})(${s1 - item.ac})} = ${a1}$ ตร.หน่วย<br>` +
+                                     `• $\\triangle ACD$: $s_2 = ${s2} \\implies [ACD] = \\sqrt{${s2}(${s2 - item.ac})(${s2 - item.cd})(${s2 - item.da})} = ${a2}$ ตร.หน่วย<br>` +
+                                     `ดังนั้นพื้นที่สี่เหลี่ยม $ABCD = ${a1} + ${a2} = \\mathbf{${total}}$ ตารางหน่วย`;
+                    return { sig, difficulty: "medium", qText, svg, choices, correctIndex, solution };
+                }
+            },
+
+            // ==================== ระดับยาก (HARD - ชิงทุน) ====================
+            {
+                id: "H1",
+                difficulty: "hard",
+                generate: () => {
+                    // หารัศมีวงกลมล้อมรอบ (Circumradius R = abc / (4 * Area))
+                    const base = pickRandom([[13, 14, 15], [10, 17, 21], [11, 13, 20], [9, 10, 17], [4, 13, 15], [17, 25, 26], [13, 20, 21], [3, 4, 5], [5, 12, 13]]);
+                    const scale = randInt(1, 2);
+                    const [a, b, c] = base.map(x => x * scale);
+                    const s = (a + b + c) / 2;
+                    const area = Math.round(Math.sqrt(s * (s - a) * (s - b) * (s - c)));
+                    const num = a * b * c;
+                    const den = 4 * area;
+                    const g = gcd(num, den);
+                    const sn = num / g;
+                    const sd = den / g;
+                    const sig = `CIRCUM-${[a, b, c].sort((x, y) => x - y).join("-")}`;
+
+                    const qText = `สามเหลี่ยม $ABC$ มีความยาวด้านทั้งสามเท่ากับ $${a}$, $${b}$ และ $${c}$ หน่วย จงหารัศมีของวงกลมที่ล้อมรอบรูปสามเหลี่ยม $ABC$ ($R = \\frac{abc}{4 \\times \\text{พื้นที่}}$)`;
+                    const svg = svgTriangleFromSides(c, b, a, {}, { showCircumcircle: true });
+                    const { choices, correctIndex } = generateFractionChoices(sn, sd, "หน่วย");
+                    const ansLatex = sd === 1 ? `${sn}` : `\\frac{${sn}}{${sd}}`;
+                    const solution = `1) คำนวณพื้นที่ $\\triangle ABC$: $s = ${s} \\implies \\text{พื้นที่} = \\sqrt{${s}(${s - a})(${s - b})(${s - c})} = ${area}$ ตร.หน่วย<br>` +
+                                     `2) ใช้สูตร $R = \\frac{abc}{4 \\times \\text{พื้นที่}} = \\frac{${a} \\times ${b} \\times ${c}}{4 \\times ${area}} = \\frac{${num}}{${den}} = \\mathbf{${ansLatex}}$ หน่วย`;
+                    return { sig, difficulty: "hard", qText, svg, choices, correctIndex, solution };
+                }
+            },
+            {
+                id: "H2",
+                difficulty: "hard",
+                generate: () => {
+                    // สูตรพรหมคุปต์ (Brahmagupta's Formula) สำหรับสี่เหลี่ยมแนบในวงกลม
+                    const cyclicSets = [
+                        [2, 3, 4, 5],   // s=7 => 5*4*3*2 = 120 = 2 sqrt(30)
+                        [3, 4, 5, 6],   // s=9 => 6*5*4*3 = 360 = 6 sqrt(10)
+                        [4, 5, 6, 7],   // s=11 => 7*6*5*4 = 840 = 2 sqrt(210)
+                        [5, 6, 7, 8],   // s=13 => 8*7*6*5 = 1680 = 4 sqrt(105)
+                        [3, 5, 7, 9],   // s=12 => 9*7*5*3 = 945 = 3 sqrt(105)
+                        [4, 6, 8, 10],  // s=14 => 10*8*6*4 = 1920 = 8 sqrt(30)
+                        [2, 4, 6, 8],   // s=10 => 8*6*4*2 = 384 = 8 sqrt(6)
+                        [7, 15, 20, 24] // s=33 => 26*18*13*9 = 54756 = 234 (จำนวนเต็ม!)
+                    ];
+                    const [a, b, c, d] = pickRandom(cyclicSets);
+                    const s = (a + b + c + d) / 2;
+                    const radicand = (s - a) * (s - b) * (s - c) * (s - d);
+                    const ansLatex = formatSqrtLatex(radicand);
+                    const sig = `BRAHMA-${a}-${b}-${c}-${d}`;
+
+                    const qText = `สี่เหลี่ยม $ABCD$ แนบในวงกลมได้พอดี มีความยาวด้านทั้งสี่เรียงตามลำดับเท่ากับ $${a}$, $${b}$, $${c}$ และ $${d}$ หน่วย จงหาพื้นที่ของรูปสี่เหลี่ยมแนบในวงกลมนี้`;
+                    const svg = svgQuadWithDiagonal({ ab: a, bc: b, cd: c, da: d, ac: null, isCyclic: true });
+                    const { choices, correctIndex } = generateRadicalChoices(radicand, "ตร.หน่วย");
+                    const solution = `ใช้สูตรของพรหมคุปต์ (Brahmagupta's Formula): $s = \\frac{${a}+${b}+${c}+${d}}{2} = ${s}$<br>` +
+                                     `$\\text{พื้นที่} = \\sqrt{(s-a)(s-b)(s-c)(s-d)}$<br>` +
+                                     `$= \\sqrt{(${s}-${a})(${s}-${b})(${s}-${c})(${s}-${d})} = \\sqrt{${s - a} \\times ${s - b} \\times ${s - c} \\times ${s - d}} = \\sqrt{${radicand}} = \\mathbf{${ansLatex}}$ ตร.หน่วย`;
+                    return { sig, difficulty: "hard", qText, svg, choices, correctIndex, solution };
+                }
+            },
+            {
+                id: "H3",
+                difficulty: "hard",
+                generate: () => {
+                    // ด้านเป็นตัวแปรพีชคณิต หรืออัตราส่วน a : b : c เมื่อทราบเส้นรอบรูปหรือพื้นที่
+                    const ratioSets = [
+                        { r: [3, 4, 5], baseArea: 6 },
+                        { r: [5, 12, 13], baseArea: 30 },
+                        { r: [13, 14, 15], baseArea: 84 },
+                        { r: [10, 17, 21], baseArea: 84 },
+                        { r: [8, 15, 17], baseArea: 60 },
+                        { r: [9, 10, 17], baseArea: 36 }
+                    ];
+                    const item = pickRandom(ratioSets);
+                    const k = randInt(2, 4);
+                    const [p, q, r] = item.r;
+                    const actualArea = item.baseArea * k * k;
+                    const perimeter = (p + q + r) * k;
+                    const sig = `RATIO-${p}-${q}-${r}-${k}`;
+
+                    const qText = `อัตราส่วนความยาวด้านทั้งสามของรูปสามเหลี่ยมรูปหนึ่งเท่ากับ $${p} : ${q} : ${r}$ หากรูปสามเหลี่ยมนี้มีพื้นที่เท่ากับ $${actualArea}$ ตารางหน่วย จงหาความยาวเส้นรอบรูปของสามเหลี่ยมนี้`;
+                    const svg = svgTriangleFromSides(r * k, q * k, p * k, { a: `${r}x`, b: `${q}x`, c: `${p}x` });
+                    const { choices, correctIndex } = generateIntegerChoices(perimeter, "หน่วย");
+                    const sRatio = (p + q + r) / 2;
+                    const solution = `สมมติให้ด้านทั้งสามยาว $${p}x, ${q}x, ${r}x$ หน่วย จะได้ $s = \\frac{(${p}+${q}+${r})x}{2} = ${sRatio}x$<br>` +
+                                     `จากสูตรเฮรอน: $\\text{พื้นที่} = \\sqrt{${sRatio}x(${sRatio - p}x)(${sRatio - q}x)(${sRatio - r}x)} = ${item.baseArea}x^2$<br>` +
+                                     `แก้สมการ $${item.baseArea}x^2 = ${actualArea} \\implies x^2 = ${k * k} \\implies x = ${k}$<br>` +
+                                     `ดังนั้นความยาวเส้นรอบรูป $= (${p}+${q}+${r})(${k}) = \\mathbf{${perimeter}}$ หน่วย`;
+                    return { sig, difficulty: "hard", qText, svg, choices, correctIndex, solution };
+                }
+            },
+            {
+                id: "H4",
+                difficulty: "hard",
+                generate: () => {
+                    // กำหนดด้าน 2 ด้านและพื้นที่ จงหาความยาวด้านที่ 3 (กรณีเป็นสามเหลี่ยมมุมแหลม/ป้าน)
+                    // เลือกจากคู่สามเหลี่ยมที่มีด้าน 2 ด้านเท่ากันและพื้นที่เท่ากัน! เช่น (13, 14, 15) พื้นที่ 84 กับ (13, 15, 4) พื้นที่ 24 ไม่เท่า
+                    // คู่ที่มี 2 ด้านเท่ากันและพื้นที่เท่ากัน (Ambiguous Heron Pair):
+                    // 1) (5, 5, 6) พื้นที่ 12 และ (5, 5, 8) พื้นที่ 12
+                    // 2) (10, 10, 12) พื้นที่ 48 และ (10, 10, 16) พื้นที่ 48
+                    // 3) (13, 13, 10) พื้นที่ 60 และ (13, 13, 24) พื้นที่ 60
+                    // 4) (17, 17, 16) พื้นที่ 120 และ (17, 17, 30) พื้นที่ 120
+                    // 5) (25, 25, 14) พื้นที่ 168 และ (25, 25, 48) พื้นที่ 168
+                    // 6) (15, 20, 25) พื้นที่ 150 และ (15, 20, 7) -> s=21 -> 21*6*1*14 = 1764 = 42
+                    // 7) (13, 15, 14) พื้นที่ 84 และ (13, 15, 28) -> s=28 -> 0; (13, 15, 4) -> 24
+                    // 8) (10, 17, 21) พื้นที่ 84 และ (10, 17, 9) พื้นที่ 36
+                    // 9) (13, 20, 21) พื้นที่ 126 และ (13, 20, 11) พื้นที่ 66
+                    // 10) (25, 26, 17) พื้นที่ 204 และ (25, 26, 3) พื้นที่ 36
+                    const pairs = [
+                        { side1: 5, side2: 5, area: 12, c1: 6, c2: 8 },
+                        { side1: 10, side2: 10, area: 48, c1: 12, c2: 16 },
+                        { side1: 13, side2: 13, area: 60, c1: 10, c2: 24 },
+                        { side1: 17, side2: 17, area: 120, c1: 16, c2: 30 },
+                        { side1: 25, side2: 25, area: 168, c1: 14, c2: 48 }
+                    ];
+                    const p = pickRandom(pairs);
+                    const sumC = p.c1 + p.c2;
+                    const sig = `AMBIG-${p.side1}-${p.side2}-${p.area}`;
+
+                    const qText = `สามเหลี่ยม $ABC$ มีด้าน $AB = ${p.side1}$ หน่วย, $AC = ${p.side2}$ หน่วย และมีพื้นที่เท่ากับ $${p.area}$ ตารางหน่วย จงหาผลบวกของความยาวด้าน $BC$ ที่เป็นไปได้ทั้งหมด`;
+                    const svg = svgTriangleFromSides(p.c2, p.side2, p.side1, { a: "x", b: `${p.side2}`, c: `${p.side1}` });
+                    const { choices, correctIndex } = generateIntegerChoices(sumC, "หน่วย");
+                    const solution = `ให้ด้าน $BC = x$ หน่วย จะได้ $s = \\frac{${p.side1} + ${p.side2} + x}{2} = ${p.side1} + \\frac{x}{2}$<br>` +
+                                     `จากสูตรเฮรอน: $\\left(${p.side1} + \\frac{x}{2}\\right)\\left(\\frac{x}{2}\\right)\\left(\\frac{x}{2}\\right)\\left(${p.side1} - \\frac{x}{2}\\right) = ${p.area}^2$<br>` +
+                                     `$\\left(\\frac{x}{2}\\right)^2 \\left(${p.side1}^2 - \\left(\\frac{x}{2}\\right)^2\\right) = ${p.area * p.area} \\implies x = ${p.c1}$ หรือ $x = ${p.c2}$<br>` +
+                                     `ดังนั้นผลบวกของค่า $x$ ที่เป็นไปได้ทั้งหมดคือ $${p.c1} + ${p.c2} = \\mathbf{${sumC}}$ หน่วย`;
+                    return { sig, difficulty: "hard", qText, svg, choices, correctIndex, solution };
+                }
+            },
+            {
+                id: "H5",
+                difficulty: "hard",
+                generate: () => {
+                    // ด้านเป็นจำนวนเต็มเรียงติดกัน (n-1, n, n+1) ที่ให้พื้นที่เป็นจำนวนเต็ม
+                    // ชุดคลาสสิก: (3, 4, 5) -> 6; (13, 14, 15) -> 84; (51, 52, 53) -> 1170; (193, 194, 195) -> 16296
+                    const consecList = [
+                        { n: 4, area: 6 },
+                        { n: 14, area: 84 },
+                        { n: 52, area: 1170 }
+                    ];
+                    const item = pickRandom(consecList);
+                    const a = item.n - 1;
+                    const b = item.n;
+                    const c = item.n + 1;
+                    const sig = `CONSEC-${item.n}`;
+
+                    const qText = `รูปสามเหลี่ยมรูปหนึ่งมีความยาวด้านทั้งสามเป็นจำนวนเต็มบวกที่เรียงติดกัน ($n-1, n, n+1$) และมีพื้นที่เท่ากับ $${item.area}$ ตารางหน่วย จงหาความยาวของด้านที่ยาวที่สุดของรูปสามเหลี่ยมนี้`;
+                    const svg = svgTriangleFromSides(c, b, a, { a: "n+1", b: "n", c: "n-1" });
+                    const { choices, correctIndex } = generateIntegerChoices(c, "หน่วย");
+                    const solution = `ให้ด้านทั้งสามยาว $n-1, n, n+1$ จะได้ $s = \\frac{(n-1)+n+(n+1)}{2} = \\frac{3n}{2}$<br>` +
+                                     `จากสูตรเฮรอน: $\\text{พื้นที่} = \\sqrt{\\frac{3n}{2}\\left(\\frac{n}{2}+1\\right)\\left(\\frac{n}{2}\\right)\\left(\\frac{n}{2}-1\\right)} = \\frac{n\\sqrt{3(n^2-4)}}{4} = ${item.area}$<br>` +
+                                     `แก้สมการจะได้ $n = ${item.n}$ ด้านทั้งสามคือ $${a}, ${b}, ${c}$<br>` +
+                                     `ดังนั้นด้านที่ยาวที่สุดยาว $\\mathbf{${c}}$ หน่วย`;
+                    return { sig, difficulty: "hard", qText, svg, choices, correctIndex, solution };
+                }
+            }
+        ];
+
+        // สุ่มสร้างโจทย์ตามระดับความยากที่กำหนด โดยไม่ซ้ำกับ Signature ที่มีอยู่แล้ว
+        function generateUniqueProblems(difficulty, count, usedSignatures) {
+            const pool = problemGenerators.filter(g => g.difficulty === difficulty);
+            const result = [];
+            let guard = 0;
+
+            while (result.length < count && guard < 2000) {
+                guard++;
+                const gen = pickRandom(pool);
+                const prob = gen.generate();
+                if (!prob) continue;
+                if (usedSignatures.has(prob.sig)) continue;
+
+                usedSignatures.add(prob.sig);
+                result.push(prob);
+            }
+            return result;
+        }
+
+        function getDifficultyBadgeHTML(diff) {
+            if (diff === "easy") {
+                return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">ง่าย</span>`;
+            } else if (diff === "medium") {
+                return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300">กลาง</span>`;
+            } else {
+                return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-bold bg-rose-100 text-rose-800 border border-rose-300">ยาก</span>`;
+            }
+        }
+
+        // สร้างชุดข้อสอบทั้งหมด 30 ข้อ (ง่าย 10, กลาง 10, ยาก 10)
+        function generateNewExam(isInitial = false) {
+            const usedSignatures = new Set();
+
+            const easySet = shuffleArray(generateUniqueProblems("easy", 10, usedSignatures));
+            const mediumSet = shuffleArray(generateUniqueProblems("medium", 10, usedSignatures));
+            const hardSet = shuffleArray(generateUniqueProblems("hard", 10, usedSignatures));
+
+            // ส่วนที่ 1: ใบงานแสดงวิธีทำ 5 ข้อ (ง่าย 2, กลาง 2, ยาก 1)
+            const worksheetItems = [
+                easySet[0],
+                easySet[1],
+                mediumSet[0],
+                mediumSet[1],
+                hardSet[0]
+            ];
+
+            // ส่วนที่ 2: แบบทดสอบปรนัย 4 ตัวเลือก 25 ข้อ (ง่าย 8, กลาง 8, ยาก 9) => รวมทั้งชุดเป็น ง่าย 10, กลาง 10, ยาก 10
+            const mcqItems = [
+                ...easySet.slice(2, 10),
+                ...mediumSet.slice(2, 10),
+                ...hardSet.slice(1, 10)
+            ];
+
+            // เรนเดอร์ส่วนที่ 1: ใบงาน 5 ข้อ
+            const wsContainer = document.getElementById("worksheet-container");
+            wsContainer.innerHTML = worksheetItems.map((prob, idx) => `
+                <article class="worksheet-item question-card bg-white border border-slate-300 rounded-2xl p-4 sm:p-5 shadow-2xs">
+                    <div class="flex flex-col md:flex-row gap-4 justify-between">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-800 text-white font-bold text-sm">
+                                    ${idx + 1}
+                                </span>
+                                ${getDifficultyBadgeHTML(prob.difficulty)}
+                                <span class="text-xs text-slate-500 font-medium">(แสดงวิธีทำอย่างละเอียด)</span>
+                            </div>
+                            <p class="text-slate-900 text-sm sm:text-base leading-relaxed font-medium">
+                                ${prob.qText}
+                            </p>
+                        </div>
+                        <div class="svg-wrapper w-full md:w-56 shrink-0 flex items-center justify-center bg-slate-50/70 rounded-xl border border-slate-200 p-2">
+                            ${prob.svg}
+                        </div>
+                    </div>
+
+                    <!-- พื้นที่เว้นบรรทัดเส้นประสำหรับนักเรียนเขียนวิธีทำ -->
+                    <div class="writing-block mt-3 pt-1">
+                        <div class="text-xs font-bold text-slate-600 mb-1">วิธีทำ:</div>
+                        <div class="writing-line"></div>
+                        <div class="writing-line"></div>
+                        <div class="writing-line"></div>
+                        <div class="writing-line"></div>
+                        <div class="writing-line"></div>
+                        <div class="flex items-end justify-end gap-2 mt-2 text-sm font-bold text-slate-800">
+                            <span>ตอบ</span>
+                            <div class="border-b-2 border-dotted border-slate-600 w-52 h-5"></div>
+                        </div>
+                    </div>
+
+                    <!-- กล่องเฉลยสำหรับครู -->
+                    <div class="teacher-solution mt-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-950 text-xs sm:text-sm">
+                        <div class="font-bold text-emerald-800 mb-1 flex items-center gap-1.5">
+                            <i class="fa-solid fa-key"></i> เฉลยวิธีทำสำหรับครู (ข้อที่ ${idx + 1}):
+                        </div>
+                        <div class="leading-relaxed">${prob.solution}</div>
+                    </div>
+                </article>
+            `).join("");
+
+            // เรนเดอร์ส่วนที่ 2: แบบทดสอบปรนัย 25 ข้อ
+            const thaiChoices = ["ก", "ข", "ค", "ง"];
+            const mcqContainer = document.getElementById("mcq-container");
+            mcqContainer.innerHTML = mcqItems.map((prob, idx) => `
+                <article class="mcq-item question-card bg-white border border-slate-300 rounded-2xl p-4 flex flex-col justify-between shadow-2xs">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <div class="flex items-center gap-2">
+                                <span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-lg bg-teal-900 text-white font-bold text-sm">
+                                    ข้อ ${idx + 1}
+                                </span>
+                                ${getDifficultyBadgeHTML(prob.difficulty)}
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row gap-3 items-start mb-3">
+                            <p class="text-slate-900 text-sm sm:text-[15px] leading-relaxed flex-1">
+                                ${prob.qText}
+                            </p>
+                            <div class="svg-wrapper w-40 sm:w-36 shrink-0 mx-auto sm:mx-0 bg-slate-50/70 rounded-lg border border-slate-200 p-1.5">
+                                ${prob.svg}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <!-- ตัวเลือก ก., ข., ค., ง. -->
+                        <div class="grid grid-cols-2 gap-2 text-sm">
+                            ${prob.choices.map((ch, cIdx) => {
+                                const isCorrect = cIdx === prob.correctIndex;
+                                return `
+                                <div class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50/50 ${isCorrect ? 'choice-correct' : ''}">
+                                    <span class="choice-badge inline-flex items-center justify-center w-6 h-6 rounded-full border border-slate-400 text-xs font-bold text-slate-700 shrink-0">
+                                        ${thaiChoices[cIdx]}
+                                    </span>
+                                    <span class="text-slate-800 leading-tight">${ch}</span>
+                                </div>`;
+                            }).join("")}
+                        </div>
+
+                        <!-- เฉลยสำหรับครู -->
+                        <div class="teacher-solution mt-3 p-2.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-950 text-xs">
+                            <div class="font-bold text-emerald-800 mb-0.5">
+                                <i class="fa-solid fa-circle-check"></i> เฉลย: ข้อ ${thaiChoices[prob.correctIndex]}.
+                            </div>
+                            <div class="leading-snug">${prob.solution}</div>
+                        </div>
+                    </div>
+                </article>
+            `).join("");
+
+            // เรนเดอร์ตารางสรุปเฉลย 25 ข้อสำหรับครู
+            const quickGrid = document.getElementById("teacher-quick-grid");
+            quickGrid.innerHTML = mcqItems.map((prob, idx) => `
+                <div class="bg-white border border-emerald-200 rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+                    <span class="font-semibold text-slate-700">ข้อ ${idx + 1}.</span>
+                    <span class="font-bold text-emerald-700">${thaiChoices[prob.correctIndex]}.</span>
+                </div>
+            `).join("");
+
+            // อัปเดตรหัสชุดข้อสอบ
+            const seedCode = `HER-${randInt(1000, 9999)}`;
+            document.getElementById("test-seed-code").textContent = seedCode;
+
+            // สั่งให้ MathJax ประมวลผลสมการใหม่ทั้งหมด
+            if (window.MathJax && typeof window.MathJax.typesetPromise === "function") {
+                window.MathJax.typesetPromise().catch(err => console.warn("MathJax typeset warning:", err));
+            }
+
+            if (!isInitial) {
+                showToast(`สร้างแบบทดสอบชุดใหม่ (${seedCode}) เรียบร้อยแล้ว! (30 ข้อ ไม่ซ้ำกัน)`);
+            }
+        }
+
+        // สลับโหมดเฉลยสำหรับครู
+        function toggleTeacherMode() {
+            const isTeacher = document.body.classList.toggle("teacher-mode");
+            const btnText = document.getElementById("btn-teacher-text");
+            const badge = document.getElementById("teacher-status-badge");
+            const btn = document.getElementById("btn-teacher");
+
+            if (isTeacher) {
+                btnText.textContent = "ซ่อนเฉลยครู";
+                badge.classList.remove("hidden");
+                btn.classList.remove("bg-amber-500", "hover:bg-amber-600");
+                btn.classList.add("bg-emerald-600", "hover:bg-emerald-700");
+                showToast("เปิดแสดงเฉลยและวิธีทำสำหรับครูแล้ว");
+            } else {
+                btnText.textContent = "เฉลยสำหรับครู";
+                badge.classList.add("hidden");
+                btn.classList.remove("bg-emerald-600", "hover:bg-emerald-700");
+                btn.classList.add("bg-amber-500", "hover:bg-amber-600");
+                showToast("ซ่อนเฉลยครูเรียบร้อยแล้ว (พร้อมพิมพ์ให้นักเรียน)");
+            }
+        }
+
+        // สั่งพิมพ์ / บันทึกเป็น PDF
+        function printDocument() {
+            window.print();
+        }
+
+        // แสดงแจ้งเตือน Toast
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById("toast-notification");
+            const msgEl = document.getElementById("toast-message");
+            msgEl.textContent = msg;
+            toast.classList.remove("translate-y-20", "opacity-0");
+            toast.classList.add("translate-y-0", "opacity-100");
+
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove("translate-y-0", "opacity-100");
+                toast.classList.add("translate-y-20", "opacity-0");
+            }, 3000);
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            generateNewExam(true);
+        });
+    </script>
+</body>
+</html>

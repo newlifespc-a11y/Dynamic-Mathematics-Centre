@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sheet 6.2 (ชิงทุน): สมการโครงสร้างส่วนกลับและ SFFT เบื้องต้น</title>
+    
+    <!-- โหลด Tailwind CSS สำหรับจัดโครงสร้างและตกแต่ง UI -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- โหลดฟอนต์ภาษาไทย Sarabun (เนื้อหา) และ Prompt (หัวข้อ) จาก Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- โหลด Font Awesome สำหรับไอคอน -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* ตั้งค่าฟอนต์หลักให้อ่านง่าย สบายตา ขนาดมาตรฐาน 16px */
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #e2e8f0;
+            color: #1e293b;
+            font-size: 16px;
+            line-height: 1.65;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        h1, h2, h3, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+
+        /* กำหนดความกว้างเฟรมหลัก 1200px บนหน้าจอเดสก์ท็อป */
+        .main-frame {
+            width: 100%;
+            max-width: 1200px;
+            margin: 24px auto;
+            background-color: #ffffff;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        /* รูปแบบเศษส่วนแนวตั้งทางคณิตศาสตร์ที่คมชัด */
+        .frac {
+            display: inline-flex;
+            flex-direction: column;
+            vertical-align: middle;
+            text-align: center;
+            margin: 0 3px;
+            font-size: 0.88em;
+            line-height: 1.15;
+        }
+        .frac > span.num {
+            border-bottom: 1.3px solid currentColor;
+            padding: 0 5px 1px 5px;
+            display: block;
+        }
+        .frac > span.den {
+            padding: 1px 5px 0 5px;
+            display: block;
+        }
+
+        /* รูปแบบเครื่องหมายรากที่สอง (Square Root) */
+        .sqrt-wrap {
+            display: inline-flex;
+            align-items: baseline;
+            white-space: nowrap;
+        }
+        .sqrt-sym {
+            font-size: 1.06em;
+            margin-right: 1px;
+            font-weight: 600;
+        }
+        .sqrt-rad {
+            border-top: 1.25px solid currentColor;
+            padding: 0 2px 0 1px;
+            line-height: 1.1;
+        }
+
+        /* รูปแบบเลขยกกำลัง */
+        sup {
+            font-size: 0.72em;
+            line-height: 0;
+            position: relative;
+            vertical-align: baseline;
+            top: -0.52em;
+            font-weight: 600;
+        }
+
+        /* เส้นประสำหรับให้นักเรียนเขียนแสดงวิธีทำ */
+        .writing-line {
+            border-bottom: 1.5px dashed #94a3b8;
+            height: 36px;
+            width: 100%;
+            margin-bottom: 4px;
+        }
+
+        /* สไตล์ป้ายกำกับระดับความยาก */
+        .badge-easy {
+            background-color: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+        .badge-medium {
+            background-color: #fef9c3;
+            color: #854d0e;
+            border: 1px solid #fde047;
+        }
+        .badge-hard {
+            background-color: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        /* ป้องกันการตัดแบ่งข้อสอบข้ามหน้ากระดาษ */
+        .question-card, .concept-box, .header-section, .answer-key-section {
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        /* การตั้งค่าสำหรับการพิมพ์ / บันทึกเป็น PDF */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 12mm;
+            }
+
+            body {
+                background-color: #ffffff !important;
+                margin: 0;
+                padding: 0;
+                font-size: 13.5px;
+            }
+
+            .no-print, .control-bar {
+                display: none !important;
+            }
+
+            .main-frame {
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                box-shadow: none !important;
+                border-radius: 0 !important;
+                border: none !important;
+            }
+
+            .content-padding {
+                padding: 0 !important;
+            }
+
+            /* ขึ้นหน้าใหม่ก่อนเริ่มส่วนแบบทดสอบ 25 ข้อ และส่วนเฉลย */
+            .page-break-before {
+                break-before: page;
+                page-break-before: always;
+            }
+
+            .question-card, .concept-box, .header-section, .answer-key-section {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+
+            .mcq-grid {
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 10px !important;
+            }
+
+            .writing-line {
+                height: 29px;
+                border-bottom: 1px dashed #64748b;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- แถบปุ่มสั่งการด้านบน (Control Bar) - ซ่อนอัตโนมัติเมื่อพิมพ์ -->
+    <div class="control-bar no-print sticky top-0 z-50 bg-slate-900/95 backdrop-blur-md text-white shadow-lg border-b border-slate-700">
+        <div class="max-w-[1200px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-violet-600 p-2.5 rounded-xl shadow-inner">
+                    <i class="fa-solid fa-superscript text-xl text-white"></i>
+                </div>
+                <div>
+                    <div class="font-heading font-semibold text-base sm:text-lg leading-tight text-white">
+                        ระบบสร้างใบงาน &amp; แบบทดสอบคณิตศาสตร์ (ชิงทุน)
+                    </div>
+                    <div class="text-xs text-slate-300 flex items-center gap-2 mt-0.5">
+                        <span id="seedBadge" class="bg-slate-800 px-2 py-0.5 rounded text-violet-300 font-mono">ชุดที่: #6201</span>
+                        <span>• ใบงาน 5 ข้อ + ปรนัย 25 ข้อ (สุ่มไม่ซ้ำกัน 100%)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ปุ่มสั่งการหลัก 3 ปุ่ม -->
+            <div class="flex flex-wrap items-center gap-2.5">
+                <button id="btnRegenerate" onclick="generateNewSheet()" 
+                    class="flex items-center gap-2 bg-violet-600 hover:bg-violet-500 active:scale-95 text-white font-heading font-medium px-4 py-2.5 rounded-xl shadow-md transition-all cursor-pointer text-sm sm:text-base">
+                    <i class="fa-solid fa-shuffle"></i>
+                    <span>สร้างแบบทดสอบใหม่</span>
+                </button>
+
+                <button id="btnToggleKey" onclick="toggleAnswerKey()" 
+                    class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-heading font-medium px-4 py-2.5 rounded-xl shadow-md transition-all cursor-pointer text-sm sm:text-base">
+                    <i id="iconToggleKey" class="fa-solid fa-eye"></i>
+                    <span id="textToggleKey">เฉลยสำหรับครู (ปิดอยู่)</span>
+                </button>
+
+                <button onclick="printSheet()" 
+                    class="flex items-center gap-2 bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-heading font-semibold px-4 py-2.5 rounded-xl shadow-md transition-all cursor-pointer text-sm sm:text-base">
+                    <i class="fa-solid fa-print"></i>
+                    <span>พิมพ์ / บันทึกเป็น PDF</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- กล่องแจ้งเตือนสถานะแบบ Toast (แทนการใช้ alert) -->
+    <div id="toastNotification" class="no-print fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-800 text-white px-5 py-3 rounded-xl shadow-2xl border border-slate-700 flex items-center gap-3">
+            <i class="fa-solid fa-circle-check text-violet-400 text-lg"></i>
+            <span id="toastMessage" class="text-sm font-medium">สร้างชุดโจทย์ใหม่เรียบร้อยแล้ว</span>
+        </div>
+    </div>
+
+    <!-- เฟรมกระดาษหลัก ความกว้าง 1200px -->
+    <main class="main-frame border border-slate-200">
+        <div class="content-padding p-6 sm:p-10">
+
+            <!-- ================= ส่วนหัวกระดาษ (HEADER) ================= -->
+            <header class="header-section border-2 border-slate-800 rounded-2xl p-6 mb-6 bg-gradient-to-r from-slate-50 via-white to-violet-50/50">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b-2 border-slate-200 pb-4">
+                    <div>
+                        <div class="inline-flex items-center gap-2 bg-violet-900 text-white text-xs font-heading font-semibold px-3 py-1 rounded-full mb-2">
+                            <i class="fa-solid fa-award text-amber-300"></i>
+                            <span>เอกสารฝึกทักษะคณิตศาสตร์ขั้นสูง / เตรียมสอบชิงทุน</span>
+                        </div>
+                        <h1 class="font-heading text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+                            Sheet 6.2 (ชิงทุน): สมการโครงสร้างส่วนกลับและ SFFT เบื้องต้น
+                        </h1>
+                        <p class="text-sm sm:text-base text-slate-600 mt-1">
+                            เนื้อหา: สมการที่จัดรูปในเทอม x + <span class="frac"><span class="num">1</span><span class="den">x</span></span> = k และพหุนามสมมาตร • การจัดรูปสมการเศษส่วนเป็นผลคูณจำนวนเต็ม (SFFT) <span class="frac"><span class="num">1</span><span class="den">x</span></span> + <span class="frac"><span class="num">1</span><span class="den">y</span></span> = <span class="frac"><span class="num">1</span><span class="den">p</span></span>
+                        </p>
+                    </div>
+                    <div class="flex md:flex-col items-center md:items-end justify-between bg-white border border-slate-300 rounded-xl px-4 py-2.5 shrink-0">
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">รหัสชุดข้อสอบ</span>
+                        <span id="headerSetCode" class="font-mono text-lg font-bold text-violet-700">SET-62-6201</span>
+                    </div>
+                </div>
+
+                <!-- ช่องกรอกข้อมูลนักเรียน -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 pt-4 text-base">
+                    <div class="sm:col-span-5 flex items-end gap-2">
+                        <span class="font-semibold text-slate-700 whitespace-nowrap">ชื่อ - นามสกุล:</span>
+                        <div class="border-b border-dotted border-slate-500 flex-1 h-6"></div>
+                    </div>
+                    <div class="sm:col-span-2 flex items-end gap-2">
+                        <span class="font-semibold text-slate-700 whitespace-nowrap">ชั้น:</span>
+                        <div class="border-b border-dotted border-slate-500 flex-1 h-6"></div>
+                    </div>
+                    <div class="sm:col-span-2 flex items-end gap-2">
+                        <span class="font-semibold text-slate-700 whitespace-nowrap">เลขที่:</span>
+                        <div class="border-b border-dotted border-slate-500 flex-1 h-6"></div>
+                    </div>
+                    <div class="sm:col-span-3 flex items-end gap-2">
+                        <span class="font-semibold text-slate-700 whitespace-nowrap">คะแนนที่ได้:</span>
+                        <div class="border-b border-dotted border-slate-500 flex-1 h-6"></div>
+                        <span class="text-sm text-slate-500">/ 30</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- กล่องสรุปหัวใจสำคัญ (Concept Box) -->
+            <section class="concept-box bg-slate-50 border border-slate-200 rounded-xl p-4 mb-7 text-sm text-slate-700">
+                <div class="font-heading font-semibold text-slate-900 mb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-lightbulb text-amber-500"></i>
+                    <span>สรุปสูตรลัดและเทคนิคชิงทุน (Key Concepts):</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                    <div class="bg-white p-3.5 rounded-lg border border-slate-200">
+                        <strong class="text-violet-700 text-base">1. สมการโครงสร้างส่วนกลับ (Reciprocal Structure):</strong>
+                        <div class="mt-1.5 leading-relaxed space-y-1">
+                            <div>• ถ้า <strong>x + <span class="frac"><span class="num">1</span><span class="den">x</span></span> = k</strong> จะได้เอกลักษณ์สำคัญดังนี้:</div>
+                            <div class="pl-3">
+                                — <strong>x<sup>2</sup> + <span class="frac"><span class="num">1</span><span class="den">x<sup>2</sup></span></span> = k<sup>2</sup> − 2</strong> &nbsp;|&nbsp; <strong>(x − <span class="frac"><span class="num">1</span><span class="den">x</span></span>)<sup>2</sup> = k<sup>2</sup> − 4</strong><br>
+                                — <strong>x<sup>3</sup> + <span class="frac"><span class="num">1</span><span class="den">x<sup>3</sup></span></span> = k<sup>3</sup> − 3k</strong> &nbsp;|&nbsp; <strong>x<sup>5</sup> + <span class="frac"><span class="num">1</span><span class="den">x<sup>5</sup></span></span> = (x<sup>2</sup> + <span class="frac"><span class="num">1</span><span class="den">x<sup>2</sup></span></span>)(x<sup>3</sup> + <span class="frac"><span class="num">1</span><span class="den">x<sup>3</sup></span></span>) − (x + <span class="frac"><span class="num">1</span><span class="den">x</span></span>)</strong>
+                            </div>
+                            <div>• <strong>สมการสมมาตร ax<sup>2</sup> + bx + a = 0 (x ≠ 0):</strong> หารตลอดด้วย x จะได้ <strong>x + <span class="frac"><span class="num">1</span><span class="den">x</span></span> = −<span class="frac"><span class="num">b</span><span class="den">a</span></span></strong></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-3.5 rounded-lg border border-slate-200">
+                        <strong class="text-indigo-700 text-base">2. SFFT เบื้องต้น (Simon's Favorite Factoring Trick):</strong>
+                        <div class="mt-1.5 leading-relaxed space-y-1">
+                            <div>• จากสมการเศษส่วน <strong><span class="frac"><span class="num">1</span><span class="den">x</span></span> + <span class="frac"><span class="num">1</span><span class="den">y</span></span> = <span class="frac"><span class="num">1</span><span class="den">p</span></span></strong> นำ <strong>pxy</strong> คูณตลอดสมการ:</div>
+                            <div class="pl-3">
+                                py + px = xy &nbsp;⇒&nbsp; xy − px − py = 0<br>
+                                บวก <strong>p<sup>2</sup></strong> ทั้งสองข้าง: xy − px − py + p<sup>2</sup> = p<sup>2</sup> &nbsp;⇒&nbsp; <strong>(x − p)(y − p) = p<sup>2</sup></strong>
+                            </div>
+                            <div>• <strong>การนับคำตอบจำนวนเต็มบวก (x, y):</strong> แยกตัวประกอบบวกทั้งหมดของ <strong>p<sup>2</sup></strong> (หาก p<sup>2</sup> มีตัวประกอบบวก d ตัว จะได้จำนวนเต็มบวก (x, y) ทั้งหมด <strong>d คู่อันดับ</strong>)</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= ส่วนที่ 1: ใบงานฝึกทักษะ (แสดงวิธีทำ 5 ข้อ) ================= -->
+            <section class="mb-8">
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-800 text-white px-5 py-3 rounded-xl mb-5">
+                    <div class="flex items-center gap-2.5">
+                        <span class="bg-amber-400 text-slate-900 font-heading font-bold px-2.5 py-0.5 rounded-lg text-sm">ส่วนที่ 1</span>
+                        <h2 class="font-heading text-lg sm:text-xl font-semibold">ใบงานฝึกทักษะ: แสดงวิธีทำอย่างละเอียด (จำนวน 5 ข้อ)</h2>
+                    </div>
+                    <span class="text-xs sm:text-sm text-slate-300">คำชี้แจง: จงแสดงวิธีทำและหาคำตอบลงในช่องว่างที่กำหนด</span>
+                </div>
+
+                <!-- พื้นที่แสดงโจทย์ใบงาน 5 ข้อ -->
+                <div id="worksheetContainer" class="space-y-5">
+                    <!-- เติมข้อมูลด้วย JavaScript -->
+                </div>
+            </section>
+
+            <!-- ================= ส่วนที่ 2: แบบทดสอบปรนัย 4 ตัวเลือก (25 ข้อ) ================= -->
+            <section class="page-break-before">
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-violet-900 text-white px-5 py-3 rounded-xl mb-5">
+                    <div class="flex items-center gap-2.5">
+                        <span class="bg-amber-400 text-slate-900 font-heading font-bold px-2.5 py-0.5 rounded-lg text-sm">ส่วนที่ 2</span>
+                        <h2 class="font-heading text-lg sm:text-xl font-semibold">แบบทดสอบปรนัย 4 ตัวเลือก (จำนวน 25 ข้อ)</h2>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs sm:text-sm text-violet-100">
+                        <span>สัดส่วนความยาก: ง่าย 8 ข้อ • ปานกลาง 9 ข้อ • ยาก 8 ข้อ</span>
+                    </div>
+                </div>
+
+                <!-- ตารางแสดงโจทย์ปรนัย 25 ข้อ (2 คอลัมน์) -->
+                <div id="mcqContainer" class="mcq-grid grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- เติมข้อมูลด้วย JavaScript -->
+                </div>
+            </section>
+
+            <!-- ================= ส่วนที่ 3: ตารางสรุปเฉลยสำหรับครู (แสดงเฉพาะเมื่อเปิดโหมดเฉลย) ================= -->
+            <section id="teacherSummarySection" class="answer-key-section hidden page-break-before mt-8 pt-6 border-t-2 border-emerald-600">
+                <div class="bg-emerald-900 text-white px-5 py-3 rounded-xl mb-4 flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-key text-amber-300"></i>
+                        <h2 class="font-heading text-lg sm:text-xl font-semibold">ตารางสรุปเฉลยแบบทดสอบปรนัย 25 ข้อ (สำหรับครูผู้สอน)</h2>
+                    </div>
+                    <span id="summarySetCode" class="font-mono text-sm bg-emerald-800 px-3 py-1 rounded-lg">SET-62-6201</span>
+                </div>
+                
+                <div id="answerKeyGrid" class="grid grid-cols-5 gap-2.5 text-center">
+                    <!-- ตารางสรุปคำตอบ ก ข ค ง 25 ข้อ -->
+                </div>
+            </section>
+
+            <!-- ท้ายกระดาษ -->
+            <footer class="mt-8 pt-4 border-t border-slate-200 text-center text-xs text-slate-400 flex justify-between items-center">
+                <span>Sheet 6.2 (ชิงทุน): สมการโครงสร้างส่วนกลับและ SFFT เบื้องต้น</span>
+                <span>สร้างโดยระบบสุ่มโจทย์คณิตศาสตร์ชิงทุนอัจฉริยะ (ไม่ซ้ำข้อ)</span>
+            </footer>
+
+        </div>
+    </main>
+
+    <script>
+        /**
+         * ============================================================================
+         * ระบบสร้างโจทย์คณิตศาสตร์ระดับชิงทุน เรื่อง Sheet 6.2:
+         * สมการโครงสร้างส่วนกลับ (x + 1/x = k) และ SFFT เบื้องต้น (1/x + 1/y = 1/p)
+         * - สุ่มสร้างโจทย์ 30 ข้อไม่ซ้ำกันเลย (ใบงาน 5 ข้อ + ปรนัย 25 ข้อ)
+         * - แบ่ง 3 ระดับความยาก: ง่าย 8 ข้อ, ปานกลาง 9 ข้อ, ยาก 8 ข้อ
+         * ============================================================================
+         */
+
+        let showAnswers = false;
+        let currentSetId = 6201;
+        let currentWorksheetProblems = [];
+        let currentMcqProblems = [];
+
+        // ฟังก์ชันช่วยทางคณิตศาสตร์และการสุ่ม
+        function gcd(a, b) {
+            a = Math.abs(Math.round(a));
+            b = Math.abs(Math.round(b));
+            while (b !== 0) {
+                const t = b;
+                b = a % b;
+                a = t;
+            }
+            return a;
+        }
+
+        function fracHtml(num, den) {
+            return `<span class="frac"><span class="num">${num}</span><span class="den">${den}</span></span>`;
+        }
+
+        function sqrtHtml(rad) {
+            return `<span class="sqrt-wrap"><span class="sqrt-sym">√</span><span class="sqrt-rad">${rad}</span></span>`;
+        }
+
+        // นับจำนวนตัวประกอบบวกทั้งหมดของจำนวนเต็มบวก N
+        function countPositiveDivisors(N) {
+            let count = 0;
+            for (let d = 1; d * d <= N; d++) {
+                if (N % d === 0) {
+                    count += (d * d === N) ? 1 : 2;
+                }
+            }
+            return count;
+        }
+
+        // หาตัวประกอบบวกทั้งหมดของ N เรียงจากน้อยไปมาก
+        function getPositiveDivisors(N) {
+            const small = [];
+            const large = [];
+            for (let d = 1; d * d <= N; d++) {
+                if (N % d === 0) {
+                    small.push(d);
+                    if (d * d !== N) large.unshift(N / d);
+                }
+            }
+            return [...small, ...large];
+        }
+
+        // ทอนเศษส่วนอย่างต่ำ
+        function reduceFrac(num, den) {
+            if (den < 0) {
+                num = -num;
+                den = -den;
+            }
+            if (num === 0) return { n: 0, d: 1, raw: '0', html: '0' };
+            const sign = num < 0 ? '-' : '';
+            const absN = Math.abs(num);
+            const g = gcd(absN, den);
+            const n = (num < 0 ? -1 : 1) * (absN / g);
+            const d = den / g;
+            if (d === 1) return { n, d: 1, raw: `${n}`, html: `${n}` };
+            return { n, d, raw: `${n}/${d}`, html: `${sign}${fracHtml(Math.abs(n), d)}` };
+        }
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function pick(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // สร้างตัวเลือก 4 ข้อจากรายการวัตถุ { raw, html } โดยรับประกันว่าไม่ซ้ำกัน
+        function buildChoices(correctItem, distractorPool) {
+            const seen = new Set([correctItem.raw]);
+            const items = [correctItem];
+
+            for (const d of distractorPool) {
+                if (d && d.raw && !seen.has(d.raw)) {
+                    seen.add(d.raw);
+                    items.push(d);
+                }
+                if (items.length === 4) break;
+            }
+
+            while (items.length < 4) {
+                const fb = randInt(3, 55);
+                const key = `fb_${fb}`;
+                if (!seen.has(key)) {
+                    seen.add(key);
+                    items.push({ raw: key, html: `${fb}` });
+                }
+            }
+
+            const shuffled = shuffle(items);
+            const correctIndex = shuffled.findIndex(x => x.raw === correctItem.raw);
+            return {
+                choicesHtml: shuffled.map(x => x.html),
+                correctText: correctItem.html,
+                correctIndex
+            };
+        }
+
+        /**
+         * ============================================================================
+         * คลังตัวสร้างโจทย์แยกตามระดับความยาก (Parametric Problem Factories)
+         * ============================================================================
+         */
+
+        // -------------------- ระดับง่าย (EASY) --------------------
+        function genEasyProblem() {
+            const type = randInt(1, 4);
+
+            if (type === 1) {
+                // แบบที่ 1: กำหนด x + 1/x = k หรือ x - 1/x = k จงหาค่า x^2 + 1/x^2
+                const isPlus = randInt(0, 1) === 1;
+                const k = randInt(3, 12);
+                const ansVal = isPlus ? (k * k - 2) : (k * k + 2);
+
+                const eqHtml = `x ${isPlus ? '+' : '−'} ${fracHtml(1, 'x')} = ${k}`;
+                const targetHtml = `x<sup>2</sup> + ${fracHtml(1, 'x<sup>2</sup>')}`;
+
+                const correct = { raw: `${ansVal}`, html: `${ansVal}` };
+                const distractors = [
+                    { raw: `${isPlus ? k * k + 2 : k * k - 2}`, html: `${isPlus ? k * k + 2 : k * k - 2}` },
+                    { raw: `${k * k}`, html: `${k * k}` },
+                    { raw: `${ansVal + 2}`, html: `${ansVal + 2}` },
+                    { raw: `${2 * k - 2}`, html: `${2 * k - 2}` }
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `E1_sq_${isPlus ? 'P' : 'M'}_${k}`,
+                    difficulty: 'easy',
+                    questionHtml: `กำหนดให้ <strong>${eqHtml}</strong> จงหาค่าของ <strong>${targetHtml}</strong>`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `ยกกำลังสองทั้งสองข้าง: (x ${isPlus ? '+' : '−'} ${fracHtml(1, 'x')})<sup>2</sup> = ${k}<sup>2</sup> ⇒ x<sup>2</sup> ${isPlus ? '+' : '−'} 2 + ${fracHtml(1, 'x<sup>2</sup>')} = ${k * k} ดังนั้น x<sup>2</sup> + ${fracHtml(1, 'x<sup>2</sup>')} = ${k * k} ${isPlus ? '−' : '+'} 2 = <strong>${ansVal}</strong>`
+                };
+            }
+            else if (type === 2) {
+                // แบบที่ 2: สมการกำลังสองสมมาตร x^2 - kx + 1 = 0 จงหา x + 1/x หรือ x^2 + 1/x^2
+                const k = randInt(4, 13);
+                const askSquare = randInt(0, 1) === 1;
+                const ansVal = askSquare ? (k * k - 2) : k;
+
+                const eqHtml = `x<sup>2</sup> − ${k}x + 1 = 0`;
+                const targetHtml = askSquare ? `x<sup>2</sup> + ${fracHtml(1, 'x<sup>2</sup>')}` : `x + ${fracHtml(1, 'x')}`;
+
+                const correct = { raw: `${ansVal}`, html: `${ansVal}` };
+                const distractors = [
+                    { raw: `${askSquare ? k : k * k - 2}`, html: `${askSquare ? k : k * k - 2}` },
+                    { raw: `${-ansVal}`, html: `${-ansVal}` },
+                    { raw: `${ansVal + 2}`, html: `${ansVal + 2}` },
+                    { raw: `${k * k + 2}`, html: `${k * k + 2}` }
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `E2_quad_${k}_${askSquare}`,
+                    difficulty: 'easy',
+                    questionHtml: `ถ้า <strong>${eqHtml}</strong> จงหาค่าของ <strong>${targetHtml}</strong>`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `เนื่องจาก x ≠ 0 นำ x หารตลอดสมการจะได้ x − ${k} + ${fracHtml(1, 'x')} = 0 ⇒ x + ${fracHtml(1, 'x')} = ${k}${askSquare ? ` จากนั้นยกกำลังสองลบ 2 ได้ ${k}<sup>2</sup> − 2 = <strong>${ansVal}</strong>` : ` ตอบ <strong>${ansVal}</strong>`}`
+                };
+            }
+            else if (type === 3) {
+                // แบบที่ 3: จัดรูปสมการ SFFT พื้นฐาน 1/x + 1/y = 1/p ให้อยู่ในรูปผลคูณจำนวนเต็ม (x - p)(y - p) = p^2
+                const p = randInt(3, 12);
+                const p2 = p * p;
+
+                const eqHtml = `${fracHtml(1, 'x')} + ${fracHtml(1, 'y')} = ${fracHtml(1, p)}`;
+                const correctHtml = `(x − ${p})(y − ${p}) = ${p2}`;
+                const correct = { raw: correctHtml, html: correctHtml };
+
+                const distractors = [
+                    { raw: `(x + ${p})(y + ${p}) = ${p2}`, html: `(x + ${p})(y + ${p}) = ${p2}` },
+                    { raw: `(x − ${p})(y − ${p}) = ${p}`, html: `(x − ${p})(y − ${p}) = ${p}` },
+                    { raw: `(x − ${p2})(y − ${p2}) = ${p}`, html: `(x − ${p2})(y − ${p2}) = ${p}` },
+                    { raw: `(x − ${p})(y + ${p}) = ${p2}`, html: `(x − ${p})(y + ${p}) = ${p2}` }
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `E3_sfft_form_${p}`,
+                    difficulty: 'easy',
+                    questionHtml: `สมการ <strong>${eqHtml}</strong> (เมื่อ x, y ≠ 0) สามารถจัดรูปเป็นสมการผลคูณจำนวนเต็มตามหลัก SFFT ได้ตรงกับข้อใด`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `คูณตลอดด้วย ${p}xy จะได้ ${p}y + ${p}x = xy ⇒ xy − ${p}x − ${p}y = 0 บวก ${p}<sup>2</sup> = ${p2} ทั้งสองข้างได้ <strong>(x − ${p})(y − ${p}) = ${p2}</strong>`
+                };
+            }
+            else {
+                // แบบที่ 4: กำหนด 1/x + 1/y = 1/p และค่า x มาให้ จงหาค่า y (จำนวนเต็มบวก)
+                const p = pick([4, 6, 8, 9, 10, 12]);
+                const divs = getPositiveDivisors(p * p);
+                // เลือกตัวประกอบ d1 ที่มากกว่า 1 และน้อยกว่า p^2 เพื่อไม่ให้ x = y
+                const d1 = pick(divs.filter(d => d > 1 && d < p));
+                const d2 = (p * p) / d1;
+                const xVal = p + d1;
+                const yVal = p + d2;
+
+                const eqHtml = `${fracHtml(1, 'x')} + ${fracHtml(1, 'y')} = ${fracHtml(1, p)}`;
+                const correct = { raw: `${yVal}`, html: `${yVal}` };
+                const distractors = [
+                    { raw: `${d2}`, html: `${d2}` },
+                    { raw: `${yVal + p}`, html: `${yVal + p}` },
+                    { raw: `${Math.max(2, yVal - p)}`, html: `${Math.max(2, yVal - p)}` },
+                    { raw: `${xVal * p}`, html: `${xVal * p}` }
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `E4_sfft_val_${p}_${xVal}`,
+                    difficulty: 'easy',
+                    questionHtml: `กำหนดให้ <strong>${eqHtml}</strong> ถ้า <strong>x = ${xVal}</strong> แล้วค่าของ <strong>y</strong> เท่ากับเท่าใด`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `จัดรูป (x − ${p})(y − ${p}) = ${p * p} แทนค่า x = ${xVal} จะได้ (${xVal} − ${p})(y − ${p}) = ${p * p} ⇒ ${d1}(y − ${p}) = ${p * p} ⇒ y − ${p} = ${d2} ⇒ <strong>y = ${yVal}</strong>`
+                };
+            }
+        }
+
+        // -------------------- ระดับปานกลาง (MEDIUM) --------------------
+        function genMediumProblem() {
+            const type = randInt(1, 4);
+
+            if (type === 1) {
+                // แบบที่ 1: กำหนด x + 1/x = k หรือ x - 1/x = k จงหาค่า x^3 + 1/x^3 หรือ x^3 - 1/x^3
+                const isPlus = randInt(0, 1) === 1;
+                const k = randInt(3, 8);
+                const ansVal = isPlus ? (k * k * k - 3 * k) : (k * k * k + 3 * k);
+
+                const eqHtml = `x ${isPlus ? '+' : '−'} ${fracHtml(1, 'x')} = ${k}`;
+                const targetHtml = `x<sup>3</sup> ${isPlus ? '+' : '−'} ${fracHtml(1, 'x<sup>3</sup>')}`;
+
+                const correct = { raw: `${ansVal}`, html: `${ansVal}` };
+                const distractors = [
+                    { raw: `${isPlus ? k * k * k + 3 * k : k * k * k - 3 * k}`, html: `${isPlus ? k * k * k + 3 * k : k * k * k - 3 * k}` },
+                    { raw: `${k * k * k}`, html: `${k * k * k}` },
+                    { raw: `${k * k * k - k}`, html: `${k * k * k - k}` },
+                    { raw: `${ansVal + 3}`, html: `${ansVal + 3}` }
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `M1_cube_${isPlus ? 'P' : 'M'}_${k}`,
+                    difficulty: 'medium',
+                    questionHtml: `กำหนดให้ <strong>${eqHtml}</strong> จงหาค่าของ <strong>${targetHtml}</strong>`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `จากเอกลักษณ์ x<sup>3</sup> ${isPlus ? '+' : '−'} ${fracHtml(1, 'x<sup>3</sup>')} = (x ${isPlus ? '+' : '−'} ${fracHtml(1, 'x')})<sup>3</sup> ${isPlus ? '−' : '+'} 3(x ${isPlus ? '+' : '−'} ${fracHtml(1, 'x')}) = ${k}<sup>3</sup> ${isPlus ? '−' : '+'} 3(${k}) = ${k * k * k} ${isPlus ? '−' : '+'} ${3 * k} = <strong>${ansVal}</strong>`
+                };
+            }
+            else if (type === 2) {
+                // แบบที่ 2: กำหนด x + 1/x = k จงหาค่า x^4 + 1/x^4 หรือ |x - 1/x|
+                const sub = randInt(1, 2);
+                if (sub === 1) {
+                    const k = randInt(3, 6);
+                    const sq = k * k - 2;
+                    const ansVal = sq * sq - 2;
+
+                    const correct = { raw: `${ansVal}`, html: `${ansVal}` };
+                    const distractors = [
+                        { raw: `${sq * sq}`, html: `${sq * sq}` },
+                        { raw: `${sq * sq + 2}`, html: `${sq * sq + 2}` },
+                        { raw: `${Math.pow(k, 4) - 4}`, html: `${Math.pow(k, 4) - 4}` },
+                        { raw: `${ansVal - 4}`, html: `${ansVal - 4}` }
+                    ];
+                    const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                    return {
+                        key: `M2_pow4_${k}`,
+                        difficulty: 'medium',
+                        questionHtml: `ถ้า <strong>x + ${fracHtml(1, 'x')} = ${k}</strong> จงหาค่าของ <strong>x<sup>4</sup> + ${fracHtml(1, 'x<sup>4</sup>')}</strong>`,
+                        choicesHtml,
+                        correctText,
+                        correctIndex,
+                        explanationHtml: `ขั้นที่ 1: x<sup>2</sup> + ${fracHtml(1, 'x<sup>2</sup>')} = ${k}<sup>2</sup> − 2 = ${sq}<br>ขั้นที่ 2: x<sup>4</sup> + ${fracHtml(1, 'x<sup>4</sup>')} = (${sq})<sup>2</sup> − 2 = ${sq * sq} − 2 = <strong>${ansVal}</strong>`
+                    };
+                } else {
+                    const k = pick([3, 4, 5, 6, 7, 8]);
+                    const disc = k * k - 4;
+                    const correct = { raw: `sqrt${disc}`, html: sqrtHtml(disc) };
+                    const distractors = [
+                        { raw: `sqrt${k * k + 4}`, html: sqrtHtml(k * k + 4) },
+                        { raw: `${disc}`, html: `${disc}` },
+                        { raw: `sqrt${k * k - 2}`, html: sqrtHtml(k * k - 2) },
+                        { raw: `${k - 2}`, html: `${k - 2}` }
+                    ];
+                    const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                    return {
+                        key: `M2_diff_${k}`,
+                        difficulty: 'medium',
+                        questionHtml: `กำหนดให้ <strong>x + ${fracHtml(1, 'x')} = ${k}</strong> จงหาค่าของ <strong>|x − ${fracHtml(1, 'x')}|</strong>`,
+                        choicesHtml,
+                        correctText,
+                        correctIndex,
+                        explanationHtml: `ใช้เอกลักษณ์ (x − ${fracHtml(1, 'x')})<sup>2</sup> = (x + ${fracHtml(1, 'x')})<sup>2</sup> − 4 = ${k}<sup>2</sup> − 4 = ${disc} ถอดรากที่สองได้ |x − ${fracHtml(1, 'x')}| = <strong>${sqrtHtml(disc)}</strong>`
+                    };
+                }
+            }
+            else if (type === 3) {
+                // แบบที่ 3: นับจำนวนคู่อันดับจำนวนเต็มบวก (x, y) ที่สอดคล้องกับ 1/x + 1/y = 1/p
+                const p = pick([5, 6, 7, 8, 9, 10, 11, 12, 14, 15]);
+                const numPairs = countPositiveDivisors(p * p);
+
+                const eqHtml = `${fracHtml(1, 'x')} + ${fracHtml(1, 'y')} = ${fracHtml(1, p)}`;
+                const correct = { raw: `${numPairs}`, html: `${numPairs} คู่อันดับ` };
+                const distractors = [
+                    { raw: `${countPositiveDivisors(p)}`, html: `${countPositiveDivisors(p)} คู่อันดับ` },
+                    { raw: `${Math.ceil(numPairs / 2)}`, html: `${Math.ceil(numPairs / 2)} คู่อันดับ` },
+                    { raw: `${numPairs + 2}`, html: `${numPairs + 2} คู่อันดับ` },
+                    { raw: `${numPairs * 2}`, html: `${numPairs * 2} คู่อันดับ` }
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `M3_sfft_cnt_${p}`,
+                    difficulty: 'medium',
+                    questionHtml: `มีคู่อันดับของจำนวนเต็มบวก <strong>(x, y)</strong> ทั้งหมดกี่คู่อันดับที่สอดคล้องกับสมการ <strong>${eqHtml}</strong>`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `จัดรูป SFFT ได้ (x − ${p})(y − ${p}) = ${p}<sup>2</sup> = ${p * p} เนื่องจาก x, y &gt; 0 จะได้ x − ${p} &gt; −${p} แต่ตัวประกอบของ ${p * p} ที่เป็นบวกเท่านั้นที่ทำให้ (x − ${p})(y − ${p}) = ${p * p} เป็นจริง (กรณีลบทั้งคู่จะได้ x &lt; 0 หรือ y &lt; 0 ยกเว้น (−${p})(−${p}) ซึ่งทำให้ x = y = 0 ใช้ไม่ได้) นับจำนวนตัวประกอบบวกของ ${p * p} ได้ <strong>${numPairs} คู่อันดับ</strong>`
+                };
+            }
+            else {
+                // แบบที่ 4: รูปแบบ ax + b/x = c จงหา a^2 x^2 + b^2 / x^2
+                const a = randInt(2, 4);
+                const b = randInt(2, 5);
+                const c = randInt(7, 13);
+                const ansVal = c * c - 2 * a * b;
+
+                const eqHtml = `${a}x + ${fracHtml(b, 'x')} = ${c}`;
+                const targetHtml = `${a * a}x<sup>2</sup> + ${fracHtml(b * b, 'x<sup>2</sup>')}`;
+
+                const correct = { raw: `${ansVal}`, html: `${ansVal}` };
+                const distractors = [
+                    { raw: `${c * c - 2}`, html: `${c * c - 2}` },
+                    { raw: `${c * c + 2 * a * b}`, html: `${c * c + 2 * a * b}` },
+                    { raw: `${c * c - a * b}`, html: `${c * c - a * b}` },
+                    { raw: `${c * c}`, html: `${c * c}` }
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `M4_gen_sq_${a}_${b}_${c}`,
+                    difficulty: 'medium',
+                    questionHtml: `กำหนดให้ <strong>${eqHtml}</strong> จงหาค่าของ <strong>${targetHtml}</strong>`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `ยกกำลังสองทั้งสองข้าง: (${a}x + ${fracHtml(b, 'x')})<sup>2</sup> = ${c}<sup>2</sup> ⇒ ${a * a}x<sup>2</sup> + 2(${a}x)(${fracHtml(b, 'x')}) + ${fracHtml(b * b, 'x<sup>2</sup>')} = ${c * c} ย้ายข้างลบ ${2 * a * b} ได้ <strong>${ansVal}</strong>`
+                };
+            }
+        }
+
+        // -------------------- ระดับยาก (HARD) --------------------
+        function genHardProblem() {
+            const type = randInt(1, 4);
+
+            if (type === 1) {
+                // แบบที่ 1: หาค่า x^5 + 1/x^5 จากสมการ x^2 - kx + 1 = 0 หรือ x + 1/x = k
+                const k = pick([3, 4, 5]);
+                const p2 = k * k - 2;
+                const p3 = k * k * k - 3 * k;
+                const p5 = p2 * p3 - k;
+
+                const eqHtml = `x<sup>2</sup> − ${k}x + 1 = 0`;
+                const targetHtml = `x<sup>5</sup> + ${fracHtml(1, 'x<sup>5</sup>')}`;
+
+                const correct = { raw: `${p5}`, html: `${p5}` };
+                const distractors = [
+                    { raw: `${p2 * p3}`, html: `${p2 * p3}` },
+                    { raw: `${p2 * p3 + k}`, html: `${p2 * p3 + k}` },
+                    { raw: `${Math.pow(k, 5) - 5 * k}`, html: `${Math.pow(k, 5) - 5 * k}` },
+                    { raw: `${p5 - k}`, html: `${p5 - k}` }
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `H1_pow5_${k}`,
+                    difficulty: 'hard',
+                    questionHtml: `กำหนดให้ <strong>${eqHtml}</strong> จงหาค่าของ <strong>${targetHtml}</strong>`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `หาร x ตลอดได้ x + ${fracHtml(1, 'x')} = ${k} จะได้ x<sup>2</sup> + ${fracHtml(1, 'x<sup>2</sup>')} = ${p2} และ x<sup>3</sup> + ${fracHtml(1, 'x<sup>3</sup>')} = ${p3}<br>ใช้เอกลักษณ์ x<sup>5</sup> + ${fracHtml(1, 'x<sup>5</sup>')} = (x<sup>2</sup> + ${fracHtml(1, 'x<sup>2</sup>')})(x<sup>3</sup> + ${fracHtml(1, 'x<sup>3</sup>')}) − (x + ${fracHtml(1, 'x')}) = (${p2})(${p3}) − ${k} = <strong>${p5}</strong>`
+                };
+            }
+            else if (type === 2) {
+                // แบบที่ 2: เศษส่วนพหุนามสมมาตร x^2 / (x^4 + m x^2 + 1) เมื่อกำหนด x + 1/x = k
+                const k = randInt(3, 8);
+                const m = randInt(2, 9);
+                const denVal = (k * k - 2) + m;
+                const res = reduceFrac(1, denVal);
+
+                const eqHtml = `x + ${fracHtml(1, 'x')} = ${k}`;
+                const targetHtml = fracHtml('x<sup>2</sup>', `x<sup>4</sup> + ${m}x<sup>2</sup> + 1`);
+
+                const correct = { raw: res.raw, html: res.html };
+                const distractors = [
+                    { raw: `${denVal}`, html: `${denVal}` },
+                    { raw: reduceFrac(1, k * k + m).raw, html: reduceFrac(1, k * k + m).html },
+                    { raw: reduceFrac(1, k * k + 2 + m).raw, html: reduceFrac(1, k * k + 2 + m).html },
+                    { raw: reduceFrac(2, denVal).raw, html: reduceFrac(2, denVal).html }
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `H2_sym_frac_${k}_${m}`,
+                    difficulty: 'hard',
+                    questionHtml: `ถ้า <strong>${eqHtml}</strong> จงหาค่าของ <strong>${targetHtml}</strong>`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `นำ x<sup>2</sup> หารทั้งตัวเศษและตัวส่วน: ${fracHtml(1, `x<sup>2</sup> + ${m} + ${fracHtml(1, 'x<sup>2</sup>')}`)} เนื่องจาก x<sup>2</sup> + ${fracHtml(1, 'x<sup>2</sup>')} = ${k}<sup>2</sup> − 2 = ${k * k - 2} จะได้ ${fracHtml(1, `${k * k - 2} + ${m}`)} = <strong>${res.html}</strong>`
+                };
+            }
+            else if (type === 3) {
+                // แบบที่ 3: สมการพหุนามสมมาตรดีกรี 4: x^4 - S x^3 + M x^2 - S x + 1 = 0 จงหาค่า x^2 + 1/x^2
+                // ให้ t = x + 1/x => x^2 + 1/x^2 = t^2 - 2
+                // สมการหาร x^2 ตลอด: (t^2 - 2) - S t + M = 0 => t^2 - S t + (M - 2) = 0
+                // เลือกตักศิลา t1, t2 ที่เป็นจำนวนเต็มบวก >= 3 (เพื่อให้ x เป็นจำนวนจริง)
+                const t1 = randInt(3, 6);
+                const t2 = randInt(t1 + 1, 8);
+                const S = t1 + t2;
+                const M = t1 * t2 + 2;
+                // ถามผลบวกของค่าที่เป็นไปได้ทั้งหมดของ x + 1/x หรือ x^2 + 1/x^2
+                const ansVal = (t1 * t1 - 2) + (t2 * t2 - 2);
+
+                const eqHtml = `x<sup>4</sup> − ${S}x<sup>3</sup> + ${M}x<sup>2</sup> − ${S}x + 1 = 0`;
+                const correct = { raw: `${ansVal}`, html: `${ansVal}` };
+                const distractors = [
+                    { raw: `${S}`, html: `${S}` },
+                    { raw: `${t1 * t1 + t2 * t2}`, html: `${t1 * t1 + t2 * t2}` },
+                    { raw: `${ansVal + 4}`, html: `${ansVal + 4}` },
+                    { raw: `${M - 2}`, html: `${M - 2}` }
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `H3_quartic_sym_${t1}_${t2}`,
+                    difficulty: 'hard',
+                    questionHtml: `กำหนดสมการพหุนามสมมาตร <strong>${eqHtml}</strong> จงหา<strong>ผลบวกของค่าที่เป็นไปได้ทั้งหมด</strong>ของ <strong>x<sup>2</sup> + ${fracHtml(1, 'x<sup>2</sup>')}</strong>`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `นำ x<sup>2</sup> หารตลอดสมการและให้ t = x + ${fracHtml(1, 'x')} จะได้ (t<sup>2</sup> − 2) − ${S}t + ${M} = 0 ⇒ t<sup>2</sup> − ${S}t + ${t1 * t2} = 0 ⇒ (t − ${t1})(t − ${t2}) = 0 ได้ t = ${t1} หรือ ${t2} ดังนั้นค่าของ x<sup>2</sup> + ${fracHtml(1, 'x<sup>2</sup>')} คือ (${t1}<sup>2</sup> − 2) + (${t2}<sup>2</sup> − 2) = <strong>${ansVal}</strong>`
+                };
+            }
+            else {
+                // แบบที่ 4: SFFT รูปแบบทั่วไป a/x + b/y = 1/p หรือสมการ xy - ax - by = c หาจำนวนคู่อันดับ (x, y) หรือค่าสูงสุดของ x + y
+                const sub = randInt(1, 2);
+                if (sub === 1) {
+                    // รูปแบบ a/x + b/y = 1/p => xy - ap y - bp x = 0 => (x - bp)(y - ap) = ab p^2
+                    const a = pick([2, 3]);
+                    const b = pick([2, 3, 5].filter(v => v !== a));
+                    const p = pick([2, 3, 4, 5]);
+                    const rhs = a * b * p * p;
+                    const numPairs = countPositiveDivisors(rhs);
+
+                    const eqHtml = `${fracHtml(a, 'x')} + ${fracHtml(b, 'y')} = ${fracHtml(1, p)}`;
+                    const correct = { raw: `${numPairs}`, html: `${numPairs} คู่อันดับ` };
+                    const distractors = [
+                        { raw: `${countPositiveDivisors(p * p)}`, html: `${countPositiveDivisors(p * p)} คู่อันดับ` },
+                        { raw: `${numPairs + 2}`, html: `${numPairs + 2} คู่อันดับ` },
+                        { raw: `${Math.max(2, numPairs - 2)}`, html: `${Math.max(2, numPairs - 2)} คู่อันดับ` },
+                        { raw: `${numPairs * 2}`, html: `${numPairs * 2} คู่อันดับ` }
+                    ];
+                    const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                    return {
+                        key: `H4_sfft_gen_${a}_${b}_${p}`,
+                        difficulty: 'hard',
+                        questionHtml: `มีคู่อันดับจำนวนเต็มบวก <strong>(x, y)</strong> ทั้งหมดกี่คู่อันดับที่สอดคล้องกับสมการ <strong>${eqHtml}</strong>`,
+                        choicesHtml,
+                        correctText,
+                        correctIndex,
+                        explanationHtml: `คูณตลอดด้วย ${p}xy จะได้ ${a * p}y + ${b * p}x = xy ⇒ จัดรูป SFFT ได้ (x − ${b * p})(y − ${a * p}) = (${b * p})(${a * p}) = ${rhs} นับจำนวนตัวประกอบบวกของ ${rhs} ได้ <strong>${numPairs} คู่อันดับ</strong>`
+                    };
+                } else {
+                    // หาค่าสูงสุดของ x + y เมื่อ 1/x + 1/y = 1/p และ x, y เป็นจำนวนเต็มบวก
+                    // (x - p)(y - p) = p^2 => ค่าสูงสุดของ x + y เกิดเมื่อตัวประกอบคู่หนึ่งเป็น 1 กับ p^2 => x = p + 1, y = p + p^2 => x + y = p^2 + 2p + 1 = (p + 1)^2
+                    const p = randInt(5, 14);
+                    const maxSum = (p + 1) * (p + 1);
+                    const eqHtml = `${fracHtml(1, 'x')} + ${fracHtml(1, 'y')} = ${fracHtml(1, p)}`;
+
+                    const correct = { raw: `${maxSum}`, html: `${maxSum}` };
+                    const distractors = [
+                        { raw: `${4 * p}`, html: `${4 * p}` },
+                        { raw: `${p * p + 2 * p}`, html: `${p * p + 2 * p}` },
+                        { raw: `${p * p + p}`, html: `${p * p + p}` },
+                        { raw: `${maxSum + p}`, html: `${maxSum + p}` }
+                    ];
+                    const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                    return {
+                        key: `H4_sfft_maxsum_${p}`,
+                        difficulty: 'hard',
+                        questionHtml: `กำหนดให้ <strong>${eqHtml}</strong> โดยที่ x และ y เป็นจำนวนเต็มบวก จงหา<strong>ค่ามากที่สุด</strong>ที่เป็นไปได้ของ <strong>x + y</strong>`,
+                        choicesHtml,
+                        correctText,
+                        correctIndex,
+                        explanationHtml: `จาก (x − ${p})(y − ${p}) = ${p * p} ผลรวม x + y จะมีค่ามากที่สุดเมื่อแยกตัวประกอบห่างกันมากที่สุด คือ 1 × ${p * p} จะได้ x = ${p} + 1 = ${p + 1} และ y = ${p} + ${p * p} = ${p + p * p} ดังนั้น x + y = <strong>${maxSum}</strong>`
+                    };
+                }
+            }
+        }
+
+        /**
+         * ============================================================================
+         * สร้างชุดโจทย์ที่ไม่ซ้ำกันเลยทั้ง 30 ข้อ (ใบงาน 5 ข้อ + ปรนัย 25 ข้อ)
+         * ============================================================================
+         */
+        function generateUniqueProblemSet() {
+            const usedKeys = new Set();
+
+            function pullUnique(generatorFn) {
+                let attempts = 0;
+                while (attempts < 800) {
+                    const prob = generatorFn();
+                    if (!usedKeys.has(prob.key)) {
+                        usedKeys.add(prob.key);
+                        return prob;
+                    }
+                    attempts++;
+                }
+                return generatorFn();
+            }
+
+            // 1. สร้างใบงาน 5 ข้อ (คละระดับ: ง่าย 2 ข้อ, ปานกลาง 2 ข้อ, ยาก 1 ข้อ)
+            const worksheet = [
+                pullUnique(genEasyProblem),
+                pullUnique(genEasyProblem),
+                pullUnique(genMediumProblem),
+                pullUnique(genMediumProblem),
+                pullUnique(genHardProblem)
+            ];
+
+            // 2. สร้างแบบทดสอบปรนัย 25 ข้อ (สัดส่วนเท่ากัน: ง่าย 8 ข้อ, ปานกลาง 9 ข้อ, ยาก 8 ข้อ)
+            const mcq = [];
+            for (let i = 0; i < 8; i++) mcq.push(pullUnique(genEasyProblem));
+            for (let i = 0; i < 9; i++) mcq.push(pullUnique(genMediumProblem));
+            for (let i = 0; i < 8; i++) mcq.push(pullUnique(genHardProblem));
+
+            return { worksheet, mcq };
+        }
+
+        // ป้ายแสดงระดับความยาก
+        function getDifficultyBadge(diff) {
+            if (diff === 'easy') {
+                return `<span class="badge-easy text-xs font-heading font-semibold px-2.5 py-0.5 rounded-full">ระดับ: ง่าย</span>`;
+            } else if (diff === 'medium') {
+                return `<span class="badge-medium text-xs font-heading font-semibold px-2.5 py-0.5 rounded-full">ระดับ: ปานกลาง</span>`;
+            } else {
+                return `<span class="badge-hard text-xs font-heading font-semibold px-2.5 py-0.5 rounded-full">ระดับ: ยาก</span>`;
+            }
+        }
+
+        // วาดส่วนที่ 1: ใบงานแสดงวิธีทำ 5 ข้อ
+        function renderWorksheet() {
+            const container = document.getElementById('worksheetContainer');
+
+            container.innerHTML = currentWorksheetProblems.map((prob, index) => {
+                return `
+                    <div class="question-card border border-slate-300 rounded-xl p-5 bg-white shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <div class="text-base sm:text-lg font-medium text-slate-900">
+                                <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-800 text-white font-heading font-bold text-sm mr-2">${index + 1}</span>
+                                ${prob.questionHtml}
+                            </div>
+                            ${getDifficultyBadge(prob.difficulty)}
+                        </div>
+
+                        <!-- พื้นที่เว้นว่างบรรทัดให้นักเรียนเขียนแสดงวิธีทำ -->
+                        <div class="${showAnswers ? 'hidden' : 'block'} mt-2 pt-1">
+                            <div class="text-xs font-semibold text-slate-400 mb-1">วิธีทำ:</div>
+                            <div class="writing-line"></div>
+                            <div class="writing-line"></div>
+                            <div class="writing-line"></div>
+                            <div class="writing-line"></div>
+                            <div class="flex items-center justify-end gap-2 mt-2 text-sm font-semibold text-slate-700">
+                                <span>ตอบ:</span>
+                                <div class="border-b-2 border-slate-400 w-52 h-6"></div>
+                            </div>
+                        </div>
+
+                        <!-- กล่องเฉลยสำหรับครู -->
+                        <div class="${showAnswers ? 'block' : 'hidden'} mt-3 bg-emerald-50/90 border border-emerald-300 rounded-xl p-4 text-sm sm:text-base text-emerald-950">
+                            <div class="font-heading font-semibold text-emerald-800 flex items-center gap-2 mb-1">
+                                <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                                <span>เฉลยวิธีคิดสำหรับครู:</span>
+                            </div>
+                            <div class="pl-6 leading-relaxed">
+                                ${prob.explanationHtml}
+                                <div class="mt-2 inline-flex items-center gap-2 bg-emerald-700 text-white font-heading font-semibold px-3 py-1 rounded-lg text-sm">
+                                    <span>คำตอบที่ถูกต้อง:</span>
+                                    <span class="bg-white text-emerald-900 px-2.5 py-0.5 rounded">${prob.correctText}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // วาดส่วนที่ 2: แบบทดสอบปรนัย 25 ข้อ และตารางสรุปเฉลย
+        function renderMcq() {
+            const container = document.getElementById('mcqContainer');
+            const summaryGrid = document.getElementById('answerKeyGrid');
+            const thaiChoices = ['ก.', 'ข.', 'ค.', 'ง.'];
+
+            container.innerHTML = currentMcqProblems.map((prob, index) => {
+                const choicesHtml = prob.choicesHtml.map((choiceHtml, cIdx) => {
+                    const isCorrect = cIdx === prob.correctIndex;
+                    const highlightClass = (showAnswers && isCorrect)
+                        ? 'bg-emerald-100 border-emerald-500 text-emerald-950 font-bold ring-1 ring-emerald-500'
+                        : 'bg-slate-50/70 border-slate-200 text-slate-800';
+                    const checkIcon = (showAnswers && isCorrect)
+                        ? `<i class="fa-solid fa-check text-emerald-600 ml-auto"></i>`
+                        : '';
+
+                    return `
+                        <div class="flex items-center gap-2 px-3 py-2 rounded-lg border text-sm sm:text-base ${highlightClass}">
+                            <span class="font-heading font-semibold text-slate-600 shrink-0">${thaiChoices[cIdx]}</span>
+                            <span class="leading-tight">${choiceHtml}</span>
+                            ${checkIcon}
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="question-card border border-slate-300 rounded-xl p-4 bg-white flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-2.5">
+                                <div class="text-base text-slate-900 leading-snug">
+                                    <span class="font-heading font-bold text-violet-800 mr-1">${index + 1}.</span>
+                                    ${prob.questionHtml}
+                                </div>
+                                <div class="shrink-0 mt-0.5">
+                                    ${getDifficultyBadge(prob.difficulty)}
+                                </div>
+                            </div>
+
+                            <!-- ตัวเลือก ก ข ค ง -->
+                            <div class="grid grid-cols-2 gap-2 mt-2">
+                                ${choicesHtml}
+                            </div>
+                        </div>
+
+                        <!-- คำอธิบายวิธีคิดสั้นๆ เมื่อเปิดเฉลย -->
+                        <div class="${showAnswers ? 'block' : 'hidden'} mt-3 pt-2.5 border-t border-emerald-200 text-xs sm:text-sm text-emerald-900 bg-emerald-50/70 p-2.5 rounded-lg">
+                            <strong class="text-emerald-800">วิธีคิด:</strong> ${prob.explanationHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // อัปเดตตารางสรุปเฉลย 25 ข้อด้านล่างสุด
+            summaryGrid.innerHTML = currentMcqProblems.map((prob, index) => {
+                const letter = thaiChoices[prob.correctIndex].replace('.', '');
+                return `
+                    <div class="border border-emerald-200 bg-emerald-50/60 rounded-lg py-2 px-2 flex flex-col items-center justify-center">
+                        <div class="text-xs text-slate-500 font-semibold">ข้อ ${index + 1}</div>
+                        <div class="font-heading font-bold text-emerald-800 text-base mt-0.5">
+                            ${letter} <span class="text-xs font-normal text-slate-700 ml-1">(${prob.correctText})</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // แสดงข้อความแจ้งเตือน Toast
+        function showToast(msg) {
+            const toast = document.getElementById('toastNotification');
+            const textEl = document.getElementById('toastMessage');
+            textEl.textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2600);
+        }
+
+        // ปุ่มที่ 1: สร้างแบบทดสอบใหม่ทั้งหมด
+        function generateNewSheet() {
+            currentSetId = randInt(6200, 9999);
+            const setCode = `SET-62-${currentSetId}`;
+            document.getElementById('seedBadge').textContent = `ชุดที่: #${currentSetId}`;
+            document.getElementById('headerSetCode').textContent = setCode;
+            document.getElementById('summarySetCode').textContent = setCode;
+
+            const generated = generateUniqueProblemSet();
+            currentWorksheetProblems = generated.worksheet;
+            currentMcqProblems = generated.mcq;
+
+            renderWorksheet();
+            renderMcq();
+            showToast(`สร้างแบบทดสอบชุดใหม่ (${setCode}) จำนวน 30 ข้อไม่ซ้ำกันแล้ว!`);
+        }
+
+        // ปุ่มที่ 2: เปิด/ปิด เฉลยสำหรับครู
+        function toggleAnswerKey() {
+            showAnswers = !showAnswers;
+            const btn = document.getElementById('btnToggleKey');
+            const icon = document.getElementById('iconToggleKey');
+            const text = document.getElementById('textToggleKey');
+            const summarySec = document.getElementById('teacherSummarySection');
+
+            if (showAnswers) {
+                btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
+                btn.classList.add('bg-rose-600', 'hover:bg-rose-500');
+                icon.className = 'fa-solid fa-eye-slash';
+                text.textContent = 'ซ่อนเฉลยสำหรับครู (เปิดอยู่)';
+                summarySec.classList.remove('hidden');
+                showToast('เปิดโหมดเฉลยสำหรับครูแล้ว');
+            } else {
+                btn.classList.remove('bg-rose-600', 'hover:bg-rose-500');
+                btn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+                icon.className = 'fa-solid fa-eye';
+                text.textContent = 'เฉลยสำหรับครู (ปิดอยู่)';
+                summarySec.classList.add('hidden');
+                showToast('ปิดโหมดเฉลยกลับสู่มุมมองนักเรียน');
+            }
+
+            renderWorksheet();
+            renderMcq();
+        }
+
+        // ปุ่มที่ 3: สั่งพิมพ์ / บันทึกเป็น PDF
+        function printSheet() {
+            window.print();
+        }
+
+        // เริ่มต้นสร้างชุดโจทย์ทันทีเมื่อโหลดหน้าเว็บเสร็จ
+        window.addEventListener('DOMContentLoaded', () => {
+            generateNewSheet();
+        });
+    </script>
+</body>
+</html>

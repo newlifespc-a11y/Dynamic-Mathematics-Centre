@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sheet 7.1: การแก้ระบบสมการเชิงเส้นและการแปลความหมายกราฟ</title>
+    
+    <!-- โหลดฟอนต์ Sarabun และ Prompt จาก Google Fonts เพื่อความคมชัดสวยงามทั้งหน้าจอและกระดาษพิมพ์ -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- โหลด Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- ตั้งค่า MathJax 3 สำหรับแสดงผลสมการคณิตศาสตร์และเศษส่วนให้สมบูรณ์ -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']],
+                processEscapes: true
+            },
+            svg: {
+                fontCache: 'global'
+            },
+            startup: {
+                pageReady: () => {
+                    return MathJax.startup.defaultPageReady();
+                }
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #eff6ff;
+            --accent: #0f766e;
+            --border-color: #cbd5e1;
+            --text-main: #1e293b;
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            color: var(--text-main);
+            background-color: #f1f5f9;
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1, h2, h3, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+
+        /* เฟรมหลักความกว้าง 1200px ตามข้อกำหนด */
+        .main-frame {
+            width: 1200px;
+            max-width: 1200px;
+            margin: 24px auto;
+            background-color: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+        }
+
+        /* ป้องกันไม่ให้สมการคณิตศาสตร์ถูกตัดขึ้นบรรทัดใหม่กลางนิพจน์ */
+        mjx-container {
+            display: inline-block !important;
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+
+        /* เส้นบรรทัดสำหรับให้นักเรียนเขียนแสดงวิธีทำ */
+        .writing-lines {
+            margin-top: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 26px;
+            padding-top: 18px;
+        }
+
+        .writing-line {
+            border-bottom: 1px dashed #94a3b8;
+            height: 1px;
+            width: 100%;
+        }
+
+        /* กล่องเฉลยสำหรับครู */
+        .teacher-solution {
+            display: none;
+            margin-top: 14px;
+            background-color: #f0fdf4;
+            border-left: 4px solid #16a34a;
+            border-radius: 0 8px 8px 0;
+            padding: 12px 16px;
+            color: #14532d;
+            font-size: 0.96rem;
+            line-height: 1.65;
+        }
+
+        body.show-answers .teacher-solution {
+            display: block;
+        }
+
+        /* ไฮไลต์ตัวเลือกที่ถูกต้องเมื่อเปิดโหมดเฉลย */
+        body.show-answers .choice-item.is-correct {
+            background-color: #dcfce7 !important;
+            border-color: #16a34a !important;
+            color: #14532d !important;
+            font-weight: 600;
+        }
+
+        body.show-answers .choice-item.is-correct .choice-badge {
+            background-color: #16a34a !important;
+            color: #ffffff !important;
+            border-color: #16a34a !important;
+        }
+
+        /* ป้องกันการตัดข้อสอบหรือโจทย์ใบงานข้ามหน้ากระดาษ */
+        .question-card, .worksheet-item, .section-header-block {
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        /* สไตล์สำหรับการพิมพ์ / บันทึกเป็น PDF */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 12mm 14mm;
+            }
+
+            body {
+                background-color: #ffffff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .main-frame {
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+                border-radius: 0 !important;
+            }
+
+            .print-container {
+                padding: 0 !important;
+            }
+
+            .worksheet-item {
+                border: 1px solid #cbd5e1 !important;
+                margin-bottom: 14px !important;
+                padding: 14px 18px !important;
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+
+            .writing-lines {
+                gap: 24px !important;
+                padding-top: 16px !important;
+            }
+
+            .writing-line {
+                border-bottom: 1px solid #94a3b8 !important;
+            }
+
+            .mcq-grid {
+                display: grid !important;
+                grid-template-columns: 1fr 1fr !important;
+                gap: 12px !important;
+            }
+
+            .question-card {
+                border: 1px solid #cbd5e1 !important;
+                padding: 11px 14px !important;
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+                background-color: #ffffff !important;
+            }
+
+            .page-break-before {
+                break-before: page;
+                page-break-before: always;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- แถบควบคุมสำหรับครูผู้สอน (ซ่อนอัตโนมัติเมื่อสั่งพิมพ์) -->
+    <div class="no-print sticky top-0 z-50 bg-slate-900/95 backdrop-blur-md text-white border-b border-slate-700 shadow-lg">
+        <div style="width: 1200px; max-width: 100%; margin: 0 auto;" class="px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center font-heading font-bold text-lg shadow-inner">
+                    7.1
+                </div>
+                <div>
+                    <div class="font-heading font-semibold text-base tracking-wide text-white">ระบบสร้างใบงานและแบบทดสอบคณิตศาสตร์</div>
+                    <div class="text-xs text-slate-300">เรื่อง การแก้ระบบสมการเชิงเส้นและการแปลความหมายกราฟ (สุ่มโจทย์ไม่ซ้ำชุด)</div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <!-- ปุ่มที่ 1: สร้างแบบทดสอบใหม่ -->
+                <button id="btn-generate" onclick="generateNewExam()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white font-heading text-sm font-medium transition shadow-md cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    สร้างแบบทดสอบใหม่
+                </button>
+
+                <!-- ปุ่มที่ 2: เฉลยสำหรับครู -->
+                <button id="btn-toggle-answer" onclick="toggleTeacherMode()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-heading text-sm font-medium transition shadow-md cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span id="answer-btn-text">เฉลยสำหรับครู : ปิด</span>
+                </button>
+
+                <!-- ปุ่มที่ 3: พิมพ์ / บันทึกเป็น PDF -->
+                <button onclick="window.print()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-slate-950 font-heading text-sm font-semibold transition shadow-md cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                    พิมพ์ / บันทึกเป็น PDF
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- กล่องแจ้งเตือนสถานะ (Toast Notification แทน alert) -->
+    <div id="toast-box" class="no-print fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-800 text-white px-5 py-3 rounded-xl shadow-xl border border-slate-700 text-sm flex items-center gap-2.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+        <span id="toast-message">สร้างชุดใบงานและแบบทดสอบใหม่เรียบร้อยแล้ว</span>
+    </div>
+
+    <!-- เฟรมเอกสารหลัก กว้าง 1200px -->
+    <div class="main-frame">
+        <div class="print-container p-10">
+            
+            <!-- ส่วนหัวใบงานและข้อมูลนักเรียน -->
+            <header class="section-header-block border-2 border-slate-800 rounded-xl p-6 mb-8 bg-slate-50/70">
+                <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-300 pb-4 mb-4">
+                    <div>
+                        <div class="inline-block px-3 py-1 rounded-md bg-blue-900 text-white font-heading text-xs font-semibold tracking-wider uppercase mb-2">
+                            รายวิชาคณิตศาสตร์พื้นฐาน / เพิ่มเติม
+                        </div>
+                        <h1 class="text-2xl font-bold text-slate-900 leading-snug">
+                            Sheet 7.1: การแก้ระบบสมการเชิงเส้นและการแปลความหมายกราฟ
+                        </h1>
+                        <p class="text-sm text-slate-600 mt-1">
+                            สาระการเรียนรู้: การแก้ระบบสมการด้วยวิธีแทนค่าและกำจัดตัวแปร • การวิเคราะห์จำนวนคำตอบจากกราฟ (ตัดกัน 1 คำตอบ, ขนานกัน ไม่มีคำตอบ, ทับกัน อนันต์คำตอบ)
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="border border-slate-400 rounded-lg px-4 py-2 bg-white text-center min-w-[115px]">
+                            <div class="text-xs text-slate-500 font-medium">รหัสชุดข้อสอบ</div>
+                            <div id="exam-seed-code" class="font-heading font-bold text-base text-blue-900 mt-0.5">#71-0000</div>
+                        </div>
+                        <div class="border-2 border-slate-800 rounded-lg px-4 py-2 bg-white text-center min-w-[115px]">
+                            <div class="text-xs text-slate-600 font-semibold">คะแนนรวม</div>
+                            <div class="font-heading font-bold text-base text-slate-900 mt-0.5">______ / 40</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ช่องกรอกข้อมูลนักเรียน -->
+                <div class="grid grid-cols-12 gap-4 text-base text-slate-800 pt-1">
+                    <div class="col-span-6 flex items-baseline gap-2">
+                        <span class="font-semibold whitespace-nowrap">ชื่อ - นามสกุล :</span>
+                        <div class="border-b border-dotted border-slate-600 flex-1 h-5"></div>
+                    </div>
+                    <div class="col-span-3 flex items-baseline gap-2">
+                        <span class="font-semibold whitespace-nowrap">ชั้น :</span>
+                        <div class="border-b border-dotted border-slate-600 flex-1 h-5"></div>
+                    </div>
+                    <div class="col-span-3 flex items-baseline gap-2">
+                        <span class="font-semibold whitespace-nowrap">เลขที่ :</span>
+                        <div class="border-b border-dotted border-slate-600 flex-1 h-5"></div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- ===================================================================== -->
+            <!-- ส่วนที่ 1: ใบงานแสดงวิธีทำ (5 ข้อ) -->
+            <!-- ===================================================================== -->
+            <section class="mb-10">
+                <div class="section-header-block flex items-center justify-between bg-blue-950 text-white px-5 py-3 rounded-xl mb-5">
+                    <div class="flex items-center gap-2.5">
+                        <span class="px-2.5 py-0.5 rounded bg-blue-500 text-white font-heading text-xs font-bold">ส่วนที่ 1</span>
+                        <h2 class="font-heading text-lg font-semibold">ใบงานฝึกทักษะการแสดงวิธีทำ (จำนวน 5 ข้อ • 15 คะแนน)</h2>
+                    </div>
+                    <span class="text-xs text-blue-200">คำชี้แจง: จงแสดงวิธีทำอย่างละเอียดและชัดเจนลงในช่องว่างที่กำหนด</span>
+                </div>
+
+                <div id="worksheet-container" class="space-y-5">
+                    <!-- โจทย์ใบงาน 5 ข้อ จะถูกสร้างด้วย JavaScript -->
+                </div>
+            </section>
+
+            <!-- ===================================================================== -->
+            <!-- ส่วนที่ 2: แบบทดสอบปรนัย 4 ตัวเลือก (25 ข้อ) -->
+            <!-- ===================================================================== -->
+            <section class="page-break-before">
+                <div class="section-header-block flex flex-wrap items-center justify-between gap-2 bg-slate-900 text-white px-5 py-3 rounded-xl mb-5">
+                    <div class="flex items-center gap-2.5">
+                        <span class="px-2.5 py-0.5 rounded bg-emerald-500 text-slate-950 font-heading text-xs font-bold">ส่วนที่ 2</span>
+                        <h2 class="font-heading text-lg font-semibold">แบบทดสอบปรนัย 4 ตัวเลือก (จำนวน 25 ข้อ • 25 คะแนน)</h2>
+                    </div>
+                    <div class="flex items-center gap-3 text-xs">
+                        <span class="px-2 py-0.5 rounded bg-emerald-900/80 text-emerald-200 border border-emerald-700">ง่าย 8 ข้อ</span>
+                        <span class="px-2 py-0.5 rounded bg-amber-900/80 text-amber-200 border border-amber-700">กลาง 9 ข้อ</span>
+                        <span class="px-2 py-0.5 rounded bg-rose-900/80 text-rose-200 border border-rose-700">ยาก 8 ข้อ</span>
+                    </div>
+                </div>
+
+                <p class="text-sm text-slate-600 mb-4 px-1">
+                    <strong>คำชี้แจง :</strong> จงเลือกคำตอบที่ถูกต้องที่สุดเพียงข้อเดียว (ก, ข, ค หรือ ง) โดยทำเครื่องหมายกากบาท ($\times$) ทับตัวอักษรหน้าคำตอบที่ต้องการ
+                </p>
+
+                <!-- ตารางแสดงข้อสอบ 2 คอลัมน์เพื่อความกระชับและสวยงามบนเฟรม 1200px และหน้ากระดาษ A4 -->
+                <div id="mcq-container" class="mcq-grid grid grid-cols-2 gap-4">
+                    <!-- ข้อสอบปรนัย 25 ข้อ จะถูกสร้างด้วย JavaScript -->
+                </div>
+            </section>
+
+            <!-- ท้ายกระดาษ -->
+            <footer class="mt-8 pt-4 border-t border-slate-200 flex items-center justify-between text-xs text-slate-400">
+                <span>เอกสารประกอบการเรียนการสอนคณิตศาสตร์ • Sheet 7.1 ระบบสมการเชิงเส้นและการแปลความหมายกราฟ</span>
+                <span id="footer-timestamp">พิมพ์เมื่อ: -</span>
+            </footer>
+
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * ยูทิลิตี้พื้นฐานสำหรับการสุ่มและการจัดรูปแบบสมการคณิตศาสตร์ (LaTeX Helpers)
+         * ============================================================================
+         */
+        const MathHelper = {
+            randInt(min, max) {
+                return Math.floor(Math.random() * (max - min + 1)) + min;
+            },
+            randNonZero(min, max) {
+                let n = 0;
+                while (n === 0) {
+                    n = this.randInt(min, max);
+                }
+                return n;
+            },
+            pick(arr) {
+                return arr[Math.floor(Math.random() * arr.length)];
+            },
+            shuffle(arr) {
+                const copy = [...arr];
+                for (let i = copy.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [copy[i], copy[j]] = [copy[j], copy[i]];
+                }
+                return copy;
+            },
+            gcd(a, b) {
+                a = Math.abs(a);
+                b = Math.abs(b);
+                while (b) {
+                    [a, b] = [b, a % b];
+                }
+                return a || 1;
+            },
+            // จัดรูปพจน์ ax + by = c ให้สวยงามตามหลักคณิตศาสตร์ (ไม่แสดง 1x หรือ + -2y)
+            formatLinearEq(a, b, c) {
+                let parts = [];
+                if (a !== 0) {
+                    if (a === 1) parts.push('x');
+                    else if (a === -1) parts.push('-x');
+                    else parts.push(`${a}x`);
+                }
+                if (b !== 0) {
+                    if (parts.length === 0) {
+                        if (b === 1) parts.push('y');
+                        else if (b === -1) parts.push('-y');
+                        else parts.push(`${b}y`);
+                    } else {
+                        if (b === 1) parts.push('+ y');
+                        else if (b === -1) parts.push('- y');
+                        else if (b > 0) parts.push(`+ ${b}y`);
+                        else parts.push(`- ${Math.abs(b)}y`);
+                    }
+                }
+                if (parts.length === 0) parts.push('0');
+                return `${parts.join(' ')} = ${c}`;
+            },
+            // จัดรูปสมการ y = mx + c
+            formatSlopeIntercept(mNum, mDen, c) {
+                const g = this.gcd(mNum, mDen);
+                let num = mNum / g;
+                let den = mDen / g;
+                if (den < 0) { num = -num; den = -den; }
+
+                let mStr = '';
+                if (num === 0) {
+                    return `y = ${c}`;
+                } else if (den === 1) {
+                    if (num === 1) mStr = 'x';
+                    else if (num === -1) mStr = '-x';
+                    else mStr = `${num}x`;
+                } else {
+                    const sign = num < 0 ? '-' : '';
+                    mStr = `${sign}\\frac{${Math.abs(num)}}{${den}}x`;
+                }
+
+                if (c === 0) return `y = ${mStr}`;
+                if (c > 0) return `y = ${mStr} + ${c}`;
+                return `y = ${mStr} - ${Math.abs(c)}`;
+            },
+            // สร้างเศษส่วนอย่างต่ำในรูปแบบ LaTeX
+            formatFrac(num, den) {
+                if (den === 0) return '\\text{ไม่นิยาม}';
+                if (num === 0) return '0';
+                const g = this.gcd(num, den);
+                let n = num / g;
+                let d = den / g;
+                if (d < 0) { n = -n; d = -d; }
+                if (d === 1) return `${n}`;
+                const sign = n < 0 ? '-' : '';
+                return `${sign}\\frac{${Math.abs(n)}}{${d}}`;
+            }
+        };
+
+        /**
+         * ============================================================================
+         * ตัวสร้างกราฟ SVG คมชัดสำหรับข้อสอบการแปลความหมายกราฟเส้นตรง
+         * ============================================================================
+         */
+        function renderGraphSVG(type, options = {}) {
+            // type: 'intersect' (ตัดกัน 1 จุด), 'parallel' (ขนานกัน), 'coincident' (ทับกัน)
+            const size = 180;
+            const center = size / 2;
+            const step = 18; // 1 หน่วย = 18px (-4 ถึง 4)
+
+            let gridLines = '';
+            for (let i = -4; i <= 4; i++) {
+                const pos = center + i * step;
+                const stroke = i === 0 ? '#334155' : '#e2e8f0';
+                const width = i === 0 ? '1.5' : '1';
+                gridLines += `<line x1="10" y1="${pos}" x2="${size - 10}" y2="${pos}" stroke="${stroke}" stroke-width="${width}" />`;
+                gridLines += `<line x1="${pos}" y1="10" x2="${pos}" y2="${size - 10}" stroke="${stroke}" stroke-width="${width}" />`;
+            }
+
+            let linesSVG = '';
+            if (type === 'intersect') {
+                const px = options.x ?? 2;
+                const py = options.y ?? 1;
+                const cx = center + px * step;
+                const cy = center - py * step;
+
+                // เส้นตรง L1 (ความชันบวก ผ่านจุด (px, py))
+                const x1_a = px - 3, y1_a = py - 3;
+                const x1_b = px + 3, y1_b = py + 3;
+                // เส้นตรง L2 (ความชันลบ ผ่านจุด (px, py))
+                const x2_a = px - 3, y2_a = py + 2;
+                const x2_b = px + 3, y2_b = py - 2;
+
+                linesSVG = `
+                    <line x1="${center + x1_a * step}" y1="${center - y1_a * step}" x2="${center + x1_b * step}" y2="${center - y1_b * step}" stroke="#2563eb" stroke-width="2.2" />
+                    <line x1="${center + x2_a * step}" y1="${center - y2_a * step}" x2="${center + x2_b * step}" y2="${center - y2_b * step}" stroke="#dc2626" stroke-width="2.2" />
+                    <circle cx="${cx}" cy="${cy}" r="4" fill="#0f172a" stroke="#ffffff" stroke-width="1.5" />
+                    <text x="${cx + 6}" y="${cy - 6}" font-size="11" font-family="Sarabun, sans-serif" font-weight="bold" fill="#0f172a">(${px}, ${py})</text>
+                `;
+            } else if (type === 'parallel') {
+                linesSVG = `
+                    <line x1="${center - 3.5 * step}" y1="${center - (-1.5) * step}" x2="${center + 3.5 * step}" y2="${center - (3.5) * step}" stroke="#2563eb" stroke-width="2.2" />
+                    <line x1="${center - 3.5 * step}" y1="${center - (-3.5) * step}" x2="${center + 3.5 * step}" y2="${center - (1.5) * step}" stroke="#dc2626" stroke-width="2.2" />
+                    <text x="${center - 3.2 * step}" y="${center - 2.3 * step}" font-size="10" fill="#2563eb" font-weight="bold">L₁</text>
+                    <text x="${center + 1.8 * step}" y="${center - (-0.8) * step}" font-size="10" fill="#dc2626" font-weight="bold">L₂</text>
+                `;
+            } else if (type === 'coincident') {
+                linesSVG = `
+                    <line x1="${center - 3.5 * step}" y1="${center - (-2.5) * step}" x2="${center + 3.5 * step}" y2="${center - (2.5) * step}" stroke="#2563eb" stroke-width="4.5" stroke-opacity="0.45" />
+                    <line x1="${center - 3.5 * step}" y1="${center - (-2.5) * step}" x2="${center + 3.5 * step}" y2="${center - (2.5) * step}" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="5,3" />
+                    <text x="${center - 2.8 * step}" y="${center - 1.6 * step}" font-size="10" fill="#1e293b" font-weight="bold">L₁ ทับกับ L₂</text>
+                `;
+            }
+
+            return `
+                <div class="my-2 flex justify-center">
+                    <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" class="border border-slate-300 rounded-lg bg-white shadow-2xs">
+                        ${gridLines}
+                        <!-- ลูกศรแกน X และ Y -->
+                        <polygon points="${size - 8},${center} ${size - 14},${center - 3} ${size - 14},${center + 3}" fill="#334155" />
+                        <polygon points="${center},8 ${center - 3},14 ${center + 3},14" fill="#334155" />
+                        <text x="${size - 14}" y="${center - 6}" font-size="10" font-weight="bold" fill="#334155">X</text>
+                        <text x="${center + 6}" y="16" font-size="10" font-weight="bold" fill="#334155">Y</text>
+                        ${linesSVG}
+                    </svg>
+                </div>
+            `;
+        }
+
+        /**
+         * ============================================================================
+         * ส่วนที่ 1: คลังแม่แบบโจทย์ใบงานแสดงวิธีทำ 5 ข้อ (สุ่มไม่ซ้ำ)
+         * ============================================================================
+         */
+        function generateWorksheetItems() {
+            const items = [];
+
+            // ข้อ 1: การแก้ระบบสมการเชิงเส้นสองตัวแปรด้วยวิธีแทนค่า (Substitution)
+            {
+                const x = MathHelper.randNonZero(-5, 6);
+                const y = MathHelper.randNonZero(-5, 6);
+                const m = MathHelper.randNonZero(-3, 4);
+                const c1 = y - m * x;
+                const a2 = MathHelper.pick([2, 3, 4, -2, -3]);
+                const b2 = MathHelper.pick([2, 3, 5, -2, -3]);
+                const c2 = a2 * x + b2 * y;
+
+                const eq1 = MathHelper.formatSlopeIntercept(m, 1, c1);
+                const eq2 = MathHelper.formatLinearEq(a2, b2, c2);
+
+                items.push({
+                    num: 1,
+                    tag: 'วิธีแทนค่าตัวแปร (Substitution)',
+                    prompt: `จงแก้ระบบสมการเชิงเส้นสองตัวแปรต่อไปนี้โดยใช้ <strong>วิธีแทนค่า</strong><br>
+                             <div class="mt-2 pl-4 text-slate-900 font-medium">
+                                $\\begin{aligned} ${eq1} &\\quad \\text{--- (1)} \\\\ ${eq2} &\\quad \\text{--- (2)} \\end{aligned}$
+                             </div>`,
+                    lines: 6,
+                    solution: `<strong>วิธีทำ:</strong> แทนค่า $y$ จากสมการ (1) ลงในสมการ (2) จะได้สมการตัวแปรเดียวในรูปของ $x$ เมื่อแก้สมการจะได้ $x = ${x}$ จากนั้นนำ $x = ${x}$ ไปแทนในสมการ (1) จะได้ $y = ${y}$<br>
+                               <strong>คำตอบของระบบสมการคือ:</strong> $(${x}, ${y})$`
+                });
+            }
+
+            // ข้อ 2: การแก้ระบบสมการเชิงเส้นสองตัวแปรด้วยวิธีกำจัดตัวแปร (Elimination)
+            {
+                const x = MathHelper.randNonZero(-4, 5);
+                const y = MathHelper.randNonZero(-4, 5);
+                const a1 = MathHelper.pick([2, 3, 4]);
+                const b1 = MathHelper.pick([3, -3, 5, -5]);
+                const a2 = MathHelper.pick([3, 5, -2, -4]);
+                let b2 = MathHelper.pick([2, -2, 4, -4]);
+                while (a1 * b2 === a2 * b1) {
+                    b2 = MathHelper.pick([2, -2, 4, -4, 7]);
+                }
+                const c1 = a1 * x + b1 * y;
+                const c2 = a2 * x + b2 * y;
+
+                const eq1 = MathHelper.formatLinearEq(a1, b1, c1);
+                const eq2 = MathHelper.formatLinearEq(a2, b2, c2);
+
+                items.push({
+                    num: 2,
+                    tag: 'วิธีกำจัดตัวแปร (Elimination)',
+                    prompt: `จงแก้ระบบสมการเชิงเส้นสองตัวแปรต่อไปนี้โดยใช้ <strong>วิธีกำจัดตัวแปร</strong><br>
+                             <div class="mt-2 pl-4 text-slate-900 font-medium">
+                                $\\begin{aligned} ${eq1} &\\quad \\text{--- (1)} \\\\ ${eq2} &\\quad \\text{--- (2)} \\end{aligned}$
+                             </div>`,
+                    lines: 6,
+                    solution: `<strong>วิธีทำ:</strong> ทำสัมประสิทธิ์ของตัวแปร $x$ หรือ $y$ ของทั้งสองสมการให้มีค่าสัมบูรณ์เท่ากัน แล้วนำสมการมาบวกหรือลบกันเพื่อกำจัดตัวแปรหนึ่งออกไป<br>
+                               เมื่อแก้สมการจะได้ค่า $x = ${x}$ และ $y = ${y}$<br>
+                               <strong>คำตอบของระบบสมการคือ:</strong> $(${x}, ${y})$`
+                });
+            }
+
+            // ข้อ 3: ระบบสมการที่มีเศษส่วนหรือวงเล็บ
+            {
+                const d1 = MathHelper.pick([2, 3]);
+                const d2 = MathHelper.pick([3, 4, 5]);
+                const x = d1 * MathHelper.randNonZero(-2, 3);
+                const y = d2 * MathHelper.randNonZero(-2, 3);
+
+                const rhs1 = (x / d1) + (y / d2);
+                const a2 = MathHelper.pick([2, 3, -2]);
+                const b2 = MathHelper.pick([1, -1, 2, -2]);
+                const rhs2 = a2 * x + b2 * y;
+
+                const eq1 = `\\frac{x}{${d1}} + \\frac{y}{${d2}} = ${rhs1}`;
+                const eq2 = MathHelper.formatLinearEq(a2, b2, rhs2);
+
+                items.push({
+                    num: 3,
+                    tag: 'ระบบสมการที่มีเศษส่วน',
+                    prompt: `จงหาคำตอบของระบบสมการเชิงเส้นที่มีสัมประสิทธิ์เป็นเศษส่วนต่อไปนี้<br>
+                             <div class="mt-2 pl-4 text-slate-900 font-medium">
+                                $\\begin{aligned} ${eq1} &\\quad \\text{--- (1)} \\\\ ${eq2} &\\quad \\text{--- (2)} \\end{aligned}$
+                             </div>`,
+                    lines: 6,
+                    solution: `<strong>วิธีทำ:</strong> นำ ค.ร.น. ของตัวส่วนคือ $${d1 * d2}$ คูณตลอดทั้งสมการ (1) จะได้สมการใหม่คือ $${d2}x + ${d1}y = ${rhs1 * d1 * d2}$ จากนั้นแก้ระบบสมการร่วมกับสมการ (2)<br>
+                               <strong>คำตอบของระบบสมการคือ:</strong> $(${x}, ${y})$`
+                });
+            }
+
+            // ข้อ 4: การวิเคราะห์ลักษณะกราฟและจำนวนคำตอบ (เปรียบเทียบสมการ 2 ระบบ)
+            {
+                const m1 = MathHelper.pick([2, 3, -2, -3]);
+                const c1 = MathHelper.randNonZero(-5, 5);
+                const k = MathHelper.pick([2, 3]);
+                // ระบบย่อย (4.1) ขนานกัน (ไม่มีคำตอบ)
+                const eqA1 = MathHelper.formatLinearEq(m1, -1, -c1);
+                const eqA2 = MathHelper.formatLinearEq(m1 * k, -k, -c1 * k + MathHelper.pick([3, 5, -4]));
+
+                // ระบบย่อย (4.2) ทับกัน (มีคำตอบมากมายนับไม่ถ้วน)
+                const p = MathHelper.pick([2, 3, 4]);
+                const q = MathHelper.pick([-1, 2, -3]);
+                const r = MathHelper.randNonZero(-4, 4);
+                const mult = MathHelper.pick([2, 3]);
+                const eqB1 = MathHelper.formatLinearEq(p, q, r);
+                const eqB2 = MathHelper.formatLinearEq(p * mult, q * mult, r * mult);
+
+                items.push({
+                    num: 4,
+                    tag: 'การแปลความหมายกราฟและจำนวนคำตอบ',
+                    prompt: `จงจัดรูปสมการและวิเคราะห์ลักษณะกราฟเส้นตรงพร้อมระบุ <strong>จำนวนคำตอบ</strong> ของระบบสมการทั้งสองข้อต่อไปนี้<br>
+                             <div class="mt-2 pl-4 grid grid-cols-2 gap-4 text-slate-900">
+                                <div><strong>4.1)</strong> $\\begin{cases} ${eqA1} \\\\ ${eqA2} \\end{cases}$</div>
+                                <div><strong>4.2)</strong> $\\begin{cases} ${eqB1} \\\\ ${eqB2} \\end{cases}$</div>
+                             </div>`,
+                    lines: 6,
+                    solution: `<strong>เฉลยข้อ 4.1:</strong> สมการทั้งสองมีความชันเท่ากันคือ $m = ${m1}$ แต่จุดตัดแกน $Y$ ต่างกัน กราฟจึงเป็น <strong>เส้นตรงที่ขนานกัน</strong> ดังนั้นระบบสมการ <strong>ไม่มีคำตอบ</strong><br>
+                               <strong>เฉลยข้อ 4.2:</strong> สมการที่สองเกิดจากการนำ $${mult}$ คูณตลอดสมการแรก ทำให้มีความชันและจุดตัดแกน $Y$ เท่ากัน กราฟจึงเป็น <strong>เส้นตรงที่ทับกันสนิท</strong> ดังนั้นระบบสมการ <strong>มีคำตอบมากมายนับไม่ถ้วน (อนันต์คำตอบ)</strong>`
+                });
+            }
+
+            // ข้อ 5: การหาค่าคงตัว k ที่ทำให้ระบบสมการไม่มีคำตอบหรือมีอนันต์คำตอบ
+            {
+                const a = MathHelper.pick([2, 3, 4]);
+                const b = MathHelper.pick([3, -3, 5, -5]);
+                const mult = MathHelper.pick([2, 3, 4]);
+                const kVal = b * mult;
+                const c1 = MathHelper.randNonZero(-4, 5);
+                const c2 = c1 * mult + MathHelper.pick([2, -3, 5]);
+
+                const eq1 = MathHelper.formatLinearEq(a, b, c1);
+                const eq2 = `${a * mult}x ${kVal >= 0 ? '+ ky' : '+ ky'} = ${c2}`;
+
+                items.push({
+                    num: 5,
+                    tag: 'การประยุกต์เงื่อนไขความชันและพารามิเตอร์',
+                    prompt: `กำหนดระบบสมการเชิงเส้นสองตัวแปร $\\begin{cases} ${eq1} \\\\ ${eq2} \\end{cases}$ จงหาค่าของจำนวนจริง $k$ ที่ทำให้กราฟของระบบสมการนี้ <strong>ขนานกัน (ไม่มีคำตอบ)</strong> พร้อมอธิบายเหตุผลประกอบ`,
+                    lines: 5,
+                    solution: `<strong>วิธีทำ:</strong> กราฟเส้นตรงทั้งสองจะขนานกันและไม่มีคำตอบ เมื่ออัตราส่วนสัมประสิทธิ์ของ $x$ และ $y$ เท่ากัน แต่ไม่เท่ากับอัตราส่วนของค่าคงตัว:<br>
+                               $\\frac{${a}}{${a * mult}} = \\frac{${b}}{k} \\neq \\frac{${c1}}{${c2}}$<br>
+                               แก้สมการ $\\frac{1}{${mult}} = \\frac{${b}}{k} \\implies k = ${kVal}$ (และตรวจสอบพบว่า $\\frac{1}{${mult}} \\neq \\frac{${c1}}{${c2}}$ เป็นจริง)<br>
+                               <strong>คำตอบ:</strong> $k = ${kVal}$`
+                });
+            }
+
+            return items;
+        }
+
+        /**
+         * ============================================================================
+         * ส่วนที่ 2: คลังแม่แบบข้อสอบปรนัย 4 ตัวเลือก (ง่าย 8, กลาง 9, ยาก 8 = 25 ข้อ)
+         * มีระบบตรวจ Deduplication ป้องกันโจทย์ซ้ำและตัวเลือกซ้ำ 100%
+         * ============================================================================
+         */
+        function buildQuestionBank() {
+            const bank = {
+                easy: [],
+                medium: [],
+                hard: []
+            };
+
+            // ------------------------------------------------------------------------
+            // ระดับง่าย (EASY) - 14 แม่แบบให้สุ่มเลือก 8 ข้อไม่ซ้ำ
+            // ------------------------------------------------------------------------
+            bank.easy.push(
+                // E1: อ่านจุดตัดจากกราฟ SVG
+                () => {
+                    const px = MathHelper.pick([-2, -1, 1, 2, 3]);
+                    const py = MathHelper.pick([-2, -1, 1, 2, 3]);
+                    return {
+                        id: `E1_${px}_${py}`,
+                        level: 'easy',
+                        prompt: `จากกราฟของระบบสมการเชิงเส้นสองตัวแปรที่กำหนดให้ คำตอบของระบบสมการนี้คือข้อใด ${renderGraphSVG('intersect', { x: px, y: py })}`,
+                        correct: `$(${px}, ${py})$`,
+                        distractors: [`$(${py}, ${px})$`, `$(${-px}, ${py})$`, `ไม่มีคำตอบ`],
+                        explanation: `กราฟเส้นตรงทั้งสองตัดกันเพียงจุดเดียวที่พิกัด $(${px}, ${py})$ จึงมี 1 คำตอบคือ $(${px}, ${py})$`
+                    };
+                },
+                // E2: แปลความหมายกราฟเส้นขนาน
+                () => {
+                    return {
+                        id: `E2_parallel_graph`,
+                        level: 'easy',
+                        prompt: `พิจารณาความสัมพันธ์ของกราฟเส้นตรง $L_1$ และ $L_2$ ดังรูป ข้อใดสรุปเกี่ยวกับคำตอบของระบบสมการได้ถูกต้อง ${renderGraphSVG('parallel')}`,
+                        correct: `ระบบสมการนี้ไม่มีคำตอบ`,
+                        distractors: [`ระบบสมการมี 1 คำตอบ`, `ระบบสมการมีคำตอบมากมายนับไม่ถ้วน`, `คำตอบของระบบสมการคือ $(0, 0)$`],
+                        explanation: `เส้นตรง $L_1$ และ $L_2$ ขนานกันและไม่ตัดกันเลย จึงไม่มีคู่อันดับใดสอดคล้องกับทั้งสองสมการพร้อมกัน`
+                    };
+                },
+                // E3: แปลความหมายกราฟเส้นทับกัน
+                () => {
+                    return {
+                        id: `E3_coincident_graph`,
+                        level: 'easy',
+                        prompt: `หากเขียนกราฟของระบบสมการเชิงเส้นสองตัวแปรแล้วได้เส้นตรงสองเส้น <strong>ทับกันสนิท</strong> ดังรูป ระบบสมการนี้จะมีลักษณะคำตอบอย่างไร ${renderGraphSVG('coincident')}`,
+                        correct: `มีคำตอบมากมายนับไม่ถ้วน`,
+                        distractors: [`ไม่มีคำตอบ`, `มีคำตอบเดียวคือจุดกำเนิด`, `มีคำตอบเพียง 2 คำตอบ`],
+                        explanation: `ทุกจุดบนเส้นตรงที่ทับกันเป็นจุดร่วมของสมการทั้งสอง จึงมีคำตอบมากมายนับไม่ถ้วน (อนันต์คำตอบ)`
+                    };
+                },
+                // E4: ตรวจสอบว่าคู่อันดับใดเป็นคำตอบของระบบสมการอย่างง่าย
+                () => {
+                    const x = MathHelper.randInt(1, 5);
+                    const y = MathHelper.randInt(1, 5);
+                    const sum = x + y;
+                    const diff = x - y;
+                    return {
+                        id: `E4_${x}_${y}`,
+                        level: 'easy',
+                        prompt: `คู่อันดับในข้อใดเป็นคำตอบของระบบสมการ $\\begin{cases} x + y = ${sum} \\\\ x - y = ${diff} \\end{cases}$`,
+                        correct: `$(${x}, ${y})$`,
+                        distractors: [`$(${y}, ${x})$`, `$(${x + 1}, ${y - 1})$`, `$(${-x}, ${y})$`],
+                        explanation: `แทนค่า $x = ${x}$ และ $y = ${y}$ พบว่า $${x} + ${y} = ${sum}$ และ $${x} - ${y} = ${diff}$ เป็นจริงทั้งสองสมการ`
+                    };
+                },
+                // E5: แก้ระบบสมการโดยแทนค่าตัวแปรตรงๆ (y = k)
+                () => {
+                    const y = MathHelper.randNonZero(-4, 5);
+                    const x = MathHelper.randNonZero(-4, 5);
+                    const a = MathHelper.pick([2, 3]);
+                    const c = a * x + y;
+                    return {
+                        id: `E5_${x}_${y}_${a}`,
+                        level: 'easy',
+                        prompt: `คำตอบของระบบสมการ $\\begin{cases} ${a}x + y = ${c} \\\\ y = ${y} \\end{cases}$ คือข้อใด`,
+                        correct: `$(${x}, ${y})$`,
+                        distractors: [`$(${y}, ${x})$`, `$(${x + 1}, ${y})$`, `$(${-x}, ${y})$`],
+                        explanation: `แทน $y = ${y}$ ลงในสมการแรก: $${a}x + (${y}) = ${c} \\implies ${a}x = ${c - y} \\implies x = ${x}$`
+                    };
+                },
+                // E6: แก้ระบบสมการโดยแทนค่าตัวแปร (x = k)
+                () => {
+                    const x = MathHelper.randNonZero(-4, 5);
+                    const y = MathHelper.randNonZero(-4, 5);
+                    const b = MathHelper.pick([2, 3, -2]);
+                    const c = x + b * y;
+                    return {
+                        id: `E6_${x}_${y}_${b}`,
+                        level: 'easy',
+                        prompt: `คำตอบของระบบสมการ $\\begin{cases} x = ${x} \\\\ ${MathHelper.formatLinearEq(1, b, c)} \\end{cases}$ คือข้อใด`,
+                        correct: `$(${x}, ${y})$`,
+                        distractors: [`$(${x}, ${-y})$`, `$(${y}, ${x})$`, `$(${x}, ${y + 1})$`],
+                        explanation: `แทน $x = ${x}$ ในสมการที่สองจะได้ $${x} ${b > 0 ? '+' : '-'} ${Math.abs(b)}y = ${c} \\implies y = ${y}$`
+                    };
+                },
+                // E7: แก้ระบบสมการที่สัมประสิทธิ์ของ y ตรงข้ามกัน (+y และ -y)
+                () => {
+                    const x = MathHelper.randInt(2, 6);
+                    const y = MathHelper.randInt(1, 5);
+                    const a1 = MathHelper.pick([2, 3]);
+                    const c1 = a1 * x + y;
+                    const c2 = x - y;
+                    return {
+                        id: `E7_${x}_${y}_${a1}`,
+                        level: 'easy',
+                        prompt: `จงหาคำตอบของระบบสมการ $\\begin{cases} ${a1}x + y = ${c1} \\\\ x - y = ${c2} \\end{cases}$`,
+                        correct: `$(${x}, ${y})$`,
+                        distractors: [`$(${x}, ${-y})$`, `$(${y}, ${x})$`, `$(${x - 1}, ${y + 1})$`],
+                        explanation: `นำสมการทั้งสองบวกกันจะได้ $${a1 + 1}x = ${c1 + c2} \\implies x = ${x}$ และแทนค่าหา $y$ ได้ $y = ${y}$`
+                    };
+                },
+                // E8: ทฤษฎีความชันและจุดตัดแกน Y (ความชันไม่เท่ากัน)
+                () => {
+                    const m1 = MathHelper.pick([2, 3, -2]);
+                    const m2 = MathHelper.pick([4, -1, -3]);
+                    const c1 = MathHelper.randInt(1, 5);
+                    const c2 = MathHelper.randInt(-4, 0);
+                    return {
+                        id: `E8_${m1}_${m2}_${c1}`,
+                        level: 'easy',
+                        prompt: `ระบบสมการ $\\begin{cases} y = ${m1}x + ${c1} \\\\ y = ${m2}x ${c2 === 0 ? '' : c2} \\end{cases}$ มีจำนวนคำตอบตรงกับข้อใด`,
+                        correct: `มี 1 คำตอบ เพราะความชันของกราฟทั้งสองไม่เท่ากัน`,
+                        distractors: [
+                            `ไม่มีคำตอบ เพราะความชันของกราฟทั้งสองไม่เท่ากัน`,
+                            `มีคำตอบมากมายนับไม่ถ้วน เพราะจุดตัดแกน $Y$ ต่างกัน`,
+                            `ไม่มีคำตอบ เพราะกราฟทั้งสองขนานกัน`
+                        ],
+                        explanation: `สมการอยู่ในรูป $y = mx + c$ มีความชัน $m_1 = ${m1}$ และ $m_2 = ${m2}$ ซึ่งไม่เท่ากัน กราฟจึงตัดกัน 1 จุด`
+                    };
+                },
+                // E9: ทฤษฎีสมการรูป y = mx + c ที่ขนานกัน
+                () => {
+                    const m = MathHelper.pick([2, 3, -2, -4]);
+                    const c1 = MathHelper.randInt(1, 6);
+                    const c2 = MathHelper.randInt(-5, -1);
+                    return {
+                        id: `E9_${m}_${c1}_${c2}`,
+                        level: 'easy',
+                        prompt: `กราฟของระบบสมการ $\\begin{cases} y = ${m}x + ${c1} \\\\ y = ${m}x ${c2} \\end{cases}$ มีลักษณะความสัมพันธ์กันอย่างไร`,
+                        correct: `เป็นเส้นตรงที่ขนานกัน และระบบสมการไม่มีคำตอบ`,
+                        distractors: [
+                            `เป็นเส้นตรงที่ตัดกัน 1 จุด และมี 1 คำตอบ`,
+                            `เป็นเส้นตรงที่ทับกันสนิท และมีอนันต์คำตอบ`,
+                            `เป็นเส้นตรงที่ตั้งฉากกันที่จุด $(0, ${c1})$`
+                        ],
+                        explanation: `สมการทั้งสองมีความชันเท่ากันคือ $m = ${m}$ แต่ระยะตัดแกน $Y$ ต่างกัน ($${c1} \\neq ${c2}$) กราฟจึงขนานกัน`
+                    };
+                },
+                // E10: ทฤษฎีสมการเดียวกันในรูปที่ต่างกันเล็กน้อย
+                () => {
+                    const m = MathHelper.pick([2, 3, 5]);
+                    const c = MathHelper.randInt(1, 7);
+                    return {
+                        id: `E10_${m}_${c}`,
+                        level: 'easy',
+                        prompt: `ระบบสมการ $\\begin{cases} y = ${m}x + ${c} \\\\ ${m}x - y = ${-c} \\end{cases}$ มีคำตอบทั้งหมดกี่คำตอบ`,
+                        correct: `มีคำตอบมากมายนับไม่ถ้วน`,
+                        distractors: [`ไม่มีคำตอบ`, `มี 1 คำตอบ`, `มี 2 คำตอบ`],
+                        explanation: `เมื่อจัดสมการที่สองให้อยู่ในรูป $y = mx + c$ จะได้ $y = ${m}x + ${c}$ ซึ่งเหมือนสมการแรกทุกประการ`
+                    };
+                },
+                // E11: จุดตัดแกน Y ของระบบสมการ
+                () => {
+                    const c = MathHelper.randNonZero(-5, 6);
+                    return {
+                        id: `E11_${c}`,
+                        level: 'easy',
+                        prompt: `คำตอบของระบบสมการ $\\begin{cases} y = 2x + ${c} \\\\ y = -3x + ${c} \\end{cases}$ คือข้อใด`,
+                        correct: `$(0, ${c})$`,
+                        distractors: [`$(${c}, 0)$`, `$(1, ${c + 2})$`, `ไม่มีคำตอบ`],
+                        explanation: `สมการทั้งสองมีจุดตัดแกน $Y$ ร่วมกันที่ $(0, ${c})$ และมีความชันต่างกัน จึงตัดกันที่จุด $(0, ${c})$`
+                    };
+                },
+                // E12: แทนค่า y = ax ลงใน x + y = c
+                () => {
+                    const k = MathHelper.pick([2, 3, 4]);
+                    const x = MathHelper.randInt(1, 4);
+                    const y = k * x;
+                    const sum = x + y;
+                    return {
+                        id: `E12_${k}_${x}`,
+                        level: 'easy',
+                        prompt: `ถ้า $\\begin{cases} y = ${k}x \\\\ x + y = ${sum} \\end{cases}$ แล้วค่าของ $(x, y)$ ตรงกับข้อใด`,
+                        correct: `$(${x}, ${y})$`,
+                        distractors: [`$(${y}, ${x})$`, `$(${x}, ${x})$`, `$(${sum}, ${k})$`],
+                        explanation: `แทน $y = ${k}x$ ใน $x + y = ${sum}$ จะได้ $x + ${k}x = ${sum} \\implies ${k + 1}x = ${sum} \\implies x = ${x}, y = ${y}$`
+                    };
+                }
+            );
+
+            // ------------------------------------------------------------------------
+            // ระดับกลาง (MEDIUM) - 13 แม่แบบให้สุ่มเลือก 9 ข้อไม่ซ้ำ
+            // ------------------------------------------------------------------------
+            bank.medium.push(
+                // M1: กำจัดตัวแปรด้วยการคูณ 1 สมการ
+                () => {
+                    const x = MathHelper.randNonZero(-4, 5);
+                    const y = MathHelper.randNonZero(-4, 5);
+                    const a1 = MathHelper.pick([2, 3]);
+                    const b1 = MathHelper.pick([1, -1]);
+                    const a2 = MathHelper.pick([3, 4, -2]);
+                    const b2 = MathHelper.pick([2, 3, -2, -3]);
+                    const c1 = a1 * x + b1 * y;
+                    const c2 = a2 * x + b2 * y;
+                    return {
+                        id: `M1_${x}_${y}_${a1}_${a2}`,
+                        level: 'medium',
+                        prompt: `คำตอบของระบบสมการ $\\begin{cases} ${MathHelper.formatLinearEq(a1, b1, c1)} \\\\ ${MathHelper.formatLinearEq(a2, b2, c2)} \\end{cases}$ คือข้อใด`,
+                        correct: `$(${x}, ${y})$`,
+                        distractors: [`$(${y}, ${x})$`, `$(${-x}, ${-y})$`, `$(${x + 1}, ${y - 1})$`],
+                        explanation: `คูณสมการแรกด้วย $${Math.abs(b2)}$ เพื่อกำจัดตัวแปร $y$ แล้วแก้สมการหาค่า $x = ${x}$ และ $y = ${y}$`
+                    };
+                },
+                // M2: กำจัดตัวแปรด้วยการคูณทั้ง 2 สมการ
+                () => {
+                    const x = MathHelper.randNonZero(-3, 4);
+                    const y = MathHelper.randNonZero(-3, 4);
+                    const a1 = 2, b1 = 3;
+                    const a2 = 3, b2 = -2;
+                    const c1 = a1 * x + b1 * y;
+                    const c2 = a2 * x + b2 * y;
+                    return {
+                        id: `M2_${x}_${y}`,
+                        level: 'medium',
+                        prompt: `จงหาคำตอบของระบบสมการ $\\begin{cases} ${MathHelper.formatLinearEq(a1, b1, c1)} \\\\ ${MathHelper.formatLinearEq(a2, b2, c2)} \\end{cases}$`,
+                        correct: `$(${x}, ${y})$`,
+                        distractors: [`$(${-x}, ${y})$`, `$(${x}, ${-y})$`, `$(${y}, ${x})$`],
+                        explanation: `คูณสมการ (1) ด้วย 2 และคูณสมการ (2) ด้วย 3 แล้วนำมาบวกกันจะได้ $13x = ${13 * x} \\implies x = ${x}, y = ${y}$`
+                    };
+                },
+                // M3: แทนค่าเมื่อสมการอยู่ในรูป x = ay + b
+                () => {
+                    const y = MathHelper.randNonZero(-3, 4);
+                    const a = MathHelper.pick([2, -2, 3]);
+                    const b = MathHelper.randNonZero(-4, 4);
+                    const x = a * y + b;
+                    const p = MathHelper.pick([2, 3]);
+                    const q = MathHelper.pick([-1, 2, -3]);
+                    const r = p * x + q * y;
+                    return {
+                        id: `M3_${x}_${y}_${a}`,
+                        level: 'medium',
+                        prompt: `คำตอบของระบบสมการ $\\begin{cases} x = ${a}y ${b > 0 ? '+ ' + b : '- ' + Math.abs(b)} \\\\ ${MathHelper.formatLinearEq(p, q, r)} \\end{cases}$ ตรงกับข้อใด`,
+                        correct: `$(${x}, ${y})$`,
+                        distractors: [`$(${y}, ${x})$`, `$(${x - 2}, ${y + 1})$`, `$(${-x}, ${y})$`],
+                        explanation: `แทน $x = ${a}y ${b > 0 ? '+ ' + b : '- ' + Math.abs(b)}$ ลงในสมการที่สอง แก้สมการได้ $y = ${y}$ และ $x = ${x}$`
+                    };
+                },
+                // M4: วิเคราะห์ระบบสมการรูปมาตรฐาน ax + by = c (ไม่มีคำตอบ)
+                () => {
+                    const a = MathHelper.pick([2, 3, 4]);
+                    const b = MathHelper.pick([-3, 5, -5]);
+                    const c1 = MathHelper.randNonZero(-5, 5);
+                    const k = MathHelper.pick([2, 3]);
+                    const c2 = c1 * k + MathHelper.pick([3, -4, 7]);
+                    return {
+                        id: `M4_${a}_${b}_${k}_${c1}`,
+                        level: 'medium',
+                        prompt: `ระบบสมการ $\\begin{cases} ${MathHelper.formatLinearEq(a, b, c1)} \\\\ ${MathHelper.formatLinearEq(a * k, b * k, c2)} \\end{cases}$ มีจำนวนคำตอบตรงกับข้อใด`,
+                        correct: `ไม่มีคำตอบ (กราฟเส้นตรงขนานกัน)`,
+                        distractors: [
+                            `มี 1 คำตอบ (กราฟเส้นตรงตัดกัน)`,
+                            `มีคำตอบมากมายนับไม่ถ้วน (กราฟทับกัน)`,
+                            `มี 1 คำตอบคือ $(0, 0)$`
+                        ],
+                        explanation: `อัตราส่วน $\\frac{${a}}{${a * k}} = \\frac{${b}}{${b * k}} \\neq \\frac{${c1}}{${c2}}$ แสดงว่าความชันเท่ากันแต่จุดตัดแกน $Y$ ต่างกัน กราฟจึงขนานกัน`
+                    };
+                },
+                // M5: วิเคราะห์ระบบสมการรูปมาตรฐาน ax + by = c (อนันต์คำตอบ)
+                () => {
+                    const a = MathHelper.pick([2, 3, 5]);
+                    const b = MathHelper.pick([-2, -3, 4]);
+                    const c = MathHelper.randNonZero(-4, 4);
+                    const k = MathHelper.pick([-2, 3]);
+                    return {
+                        id: `M5_${a}_${b}_${c}_${k}`,
+                        level: 'medium',
+                        prompt: `กราฟของระบบสมการ $\\begin{cases} ${MathHelper.formatLinearEq(a, b, c)} \\\\ ${MathHelper.formatLinearEq(a * k, b * k, c * k)} \\end{cases}$ สัมพันธ์กันอย่างไร`,
+                        correct: `เป็นเส้นตรงเดียวกัน (ทับกันสนิท) มีอนันต์คำตอบ`,
+                        distractors: [
+                            `เป็นเส้นตรงที่ขนานกัน ไม่มีคำตอบ`,
+                            `เป็นเส้นตรงที่ตัดกันที่จุด $(${a}, ${b})$`,
+                            `เป็นเส้นตรงที่ตั้งฉากกัน มี 1 คำตอบ`
+                        ],
+                        explanation: `สมการที่สองเกิดจากการคูณสมการแรกด้วย $${k}$ ทำให้ได้เส้นตรงเดียวกันทุกจุดจึงมีอนันต์คำตอบ`
+                    };
+                },
+                // M6: หาค่า x + y จากระบบสมการ
+                () => {
+                    const x = MathHelper.randNonZero(-4, 5);
+                    const y = MathHelper.randNonZero(-4, 5);
+                    const eq1 = MathHelper.formatLinearEq(3, 2, 3 * x + 2 * y);
+                    const eq2 = MathHelper.formatLinearEq(2, 3, 2 * x + 3 * y);
+                    return {
+                        id: `M6_${x}_${y}`,
+                        level: 'medium',
+                        prompt: `ถ้า $(x, y)$ เป็นคำตอบของระบบสมการ $\\begin{cases} ${eq1} \\\\ ${eq2} \\end{cases}$ แล้วค่าของ $x + y$ เท่ากับเท่าใด`,
+                        correct: `$${x + y}$`,
+                        distractors: [`$${x - y}$`, `$${5 * (x + y)}$`, `$${-(x + y)}$`],
+                        explanation: `นำสมการทั้งสองบวกกันโดยตรงจะได้ $5x + 5y = ${5 * (x + y)}$ หารด้วย 5 ตลอดได้ $x + y = ${x + y}$`
+                    };
+                },
+                // M7: หาค่า x - y จากระบบสมการสมมาตร
+                () => {
+                    const x = MathHelper.randInt(1, 6);
+                    const y = MathHelper.randInt(-4, 2);
+                    const eq1 = MathHelper.formatLinearEq(4, 1, 4 * x + y);
+                    const eq2 = MathHelper.formatLinearEq(1, 4, x + 4 * y);
+                    return {
+                        id: `M7_${x}_${y}`,
+                        level: 'medium',
+                        prompt: `กำหนดระบบสมการ $\\begin{cases} ${eq1} \\\\ ${eq2} \\end{cases}$ จงหาค่าของ $x - y$`,
+                        correct: `$${x - y}$`,
+                        distractors: [`$${x + y}$`, `$${3 * (x - y)}$`, `$${y - x}$`],
+                        explanation: `นำสมการที่ (1) ลบด้วยสมการที่ (2) จะได้ $3x - 3y = ${3 * (x - y)} \\implies x - y = ${x - y}$`
+                    };
+                },
+                // M8: จัดรูปสมการที่มีวงเล็บก่อนแก้ระบบสมการ
+                () => {
+                    const x = MathHelper.randNonZero(-3, 4);
+                    const y = MathHelper.randNonZero(-3, 4);
+                    const c1 = 2 * (x + y) - y; // 2x + y
+                    const c2 = 3 * x - (y - 1); // 3x - y + 1
+                    return {
+                        id: `M8_${x}_${y}`,
+                        level: 'medium',
+                        prompt: `คำตอบของระบบสมการ $\\begin{cases} 2(x + y) - y = ${c1} \\\\ 3x - (y - 1) = ${c2} \\end{cases}$ คือข้อใด`,
+                        correct: `$(${x}, ${y})$`,
+                        distractors: [`$(${y}, ${x})$`, `$(${x}, ${-y})$`, `$(${-x}, ${y})$`],
+                        explanation: `จัดรูปสมการได้ $\\begin{cases} 2x + y = ${c1} \\\\ 3x - y = ${c2 - 1} \\end{cases}$ นำมาบวกกันได้ $5x = ${5 * x} \\implies x = ${x}, y = ${y}$`
+                    };
+                },
+                // M9: ข้อใดมีคำตอบเพียง 1 คำตอบ (4 ตัวเลือกเป็นระบบสมการ)
+                () => {
+                    const m = MathHelper.pick([2, 3]);
+                    return {
+                        id: `M9_which_has_one_${m}`,
+                        level: 'medium',
+                        prompt: `ระบบสมการในข้อใดต่อไปนี้มีคำตอบ <strong>เพียง 1 คำตอบ</strong>`,
+                        correct: `$\\begin{cases} ${m}x + y = 5 \\\\ ${m}x - y = 1 \\end{cases}$`,
+                        distractors: [
+                            `$\\begin{cases} ${m}x + y = 5 \\\\ ${m}x + y = 8 \\end{cases}$`,
+                            `$\\begin{cases} ${m}x + y = 5 \\\\ ${2 * m}x + 2y = 10 \\end{cases}$`,
+                            `$\\begin{cases} y = -${m}x + 5 \\\\ y = -${m}x - 2 \\end{cases}$`
+                        ],
+                        explanation: `ระบบสมการในตัวเลือกที่ถูกมีความชันไม่เท่ากัน ($m_1 = -${m}$ และ $m_2 = ${m}$) จึงตัดกัน 1 จุด`
+                    };
+                },
+                // M10: จุดตัดของกราฟเส้นตรงสองเส้นที่อยู่ในรูป y = mx + c
+                () => {
+                    const x = MathHelper.randNonZero(-3, 4);
+                    const y = MathHelper.randNonZero(-3, 4);
+                    const c1 = y - 2 * x;
+                    const c2 = y + x;
+                    return {
+                        id: `M10_${x}_${y}`,
+                        level: 'medium',
+                        prompt: `กราฟของสมการ $${MathHelper.formatSlopeIntercept(2, 1, c1)}$ และ $${MathHelper.formatSlopeIntercept(-1, 1, c2)}$ ตัดกันที่จุดใด`,
+                        correct: `$(${x}, ${y})$`,
+                        distractors: [`$(${y}, ${x})$`, `$(${-x}, ${y})$`, `$(${x}, ${-y})$`],
+                        explanation: `จับสมการทั้งสองมาเท่ากัน: $2x + (${c1}) = -x + (${c2}) \\implies 3x = ${c2 - c1} \\implies x = ${x}, y = ${y}$`
+                    };
+                },
+                // M11: แก้ระบบสมการเศษส่วนอย่างง่าย
+                () => {
+                    const x = 2 * MathHelper.randNonZero(-2, 3);
+                    const y = 3 * MathHelper.randNonZero(-2, 3);
+                    const rhs1 = (x / 2) + (y / 3);
+                    const rhs2 = x - y;
+                    return {
+                        id: `M11_${x}_${y}`,
+                        level: 'medium',
+                        prompt: `คำตอบของระบบสมการ $\\begin{cases} \\frac{x}{2} + \\frac{y}{3} = ${rhs1} \\\\ x - y = ${rhs2} \\end{cases}$ คือข้อใด`,
+                        correct: `$(${x}, ${y})$`,
+                        distractors: [`$(${y}, ${x})$`, `$(${x / 2}, ${y / 3})$`, `$(${-x}, ${-y})$`],
+                        explanation: `คูณสมการแรกด้วย 6 จะได้ $3x + 2y = ${6 * rhs1}$ แก้ร่วมกับ $x - y = ${rhs2}$ จะได้ $x = ${x}, y = ${y}$`
+                    };
+                }
+            );
+
+            // ------------------------------------------------------------------------
+            // ระดับยาก (HARD) - 11 แม่แบบให้สุ่มเลือก 8 ข้อไม่ซ้ำ
+            // ------------------------------------------------------------------------
+            bank.hard.push(
+                // H1: หาค่า k ที่ทำให้ระบบสมการไม่มีคำตอบ (เส้นขนาน)
+                () => {
+                    const a = MathHelper.pick([2, 3, 4]);
+                    const b = MathHelper.pick([3, -3, 5, -5]);
+                    const m = MathHelper.pick([2, 3, 4]);
+                    const k = b * m;
+                    const c1 = MathHelper.randNonZero(-4, 4);
+                    const c2 = c1 * m + 5;
+                    return {
+                        id: `H1_${a}_${b}_${m}`,
+                        level: 'hard',
+                        prompt: `กำหนดระบบสมการ $\\begin{cases} ${MathHelper.formatLinearEq(a, b, c1)} \\\\ ${a * m}x + ky = ${c2} \\end{cases}$ ถ้ากราฟของระบบสมการนี้ <strong>ขนานกัน</strong> แล้วค่าของ $k$ เท่ากับเท่าใด`,
+                        correct: `$${k}$`,
+                        distractors: [`$${-k}$`, `$${a * m}$`, `$${MathHelper.formatFrac(b, m)}$`],
+                        explanation: `เส้นตรงขนานกันเมื่อ $\\frac{${a}}{${a * m}} = \\frac{${b}}{k} \\implies \\frac{1}{${m}} = \\frac{${b}}{k} \\implies k = ${k}$`
+                    };
+                },
+                // H2: หาค่า k ที่ทำให้ระบบสมการมีคำตอบมากมายนับไม่ถ้วน
+                () => {
+                    const a = MathHelper.pick([2, 3, 5]);
+                    const b = MathHelper.pick([-2, -3, 4]);
+                    const c = MathHelper.randNonZero(-4, 4);
+                    const m = MathHelper.pick([2, 3]);
+                    const k = c * m;
+                    return {
+                        id: `H2_${a}_${b}_${c}_${m}`,
+                        level: 'hard',
+                        prompt: `ค่าของ $k$ ในข้อใดที่ทำให้ระบบสมการ $\\begin{cases} ${MathHelper.formatLinearEq(a, b, c)} \\\\ ${MathHelper.formatLinearEq(a * m, b * m, 0).replace('= 0', '= k')} \\end{cases}$ มีคำตอบมากมายนับไม่ถ้วน`,
+                        correct: `$${k}$`,
+                        distractors: [`$${-k}$`, `$${c}$`, `ทุกจำนวนจริงยกเว้น $${k}$`],
+                        explanation: `มีอนันต์คำตอบเมื่อทั้งสองสมการเป็นสมการเดียวกัน ดังนั้น $\\frac{${a}}{${a * m}} = \\frac{${c}}{k} \\implies k = ${k}$`
+                    };
+                },
+                // H3: หาค่า a + b เมื่อระบบสมการมีอนันต์คำตอบ
+                () => {
+                    const xCoeff = MathHelper.pick([2, 3]);
+                    const yCoeff = MathHelper.pick([-2, 3, -4]);
+                    const c = MathHelper.pick([4, 5, -3]);
+                    const mult = MathHelper.pick([2, 3]);
+                    const a = xCoeff * mult;
+                    const b = yCoeff * mult;
+                    return {
+                        id: `H3_${xCoeff}_${yCoeff}_${c}_${mult}`,
+                        level: 'hard',
+                        prompt: `ถ้าระบบสมการ $\\begin{cases} ${MathHelper.formatLinearEq(xCoeff, yCoeff, c)} \\\\ ax + by = ${c * mult} \\end{cases}$ มีคำตอบมากมายนับไม่ถ้วน แล้วค่าของ $a + b$ เท่ากับเท่าใด`,
+                        correct: `$${a + b}$`,
+                        distractors: [`$${xCoeff + yCoeff}$`, `$${a - b}$`, `$${-(a + b)}$`],
+                        explanation: `เทียบอัตราส่วน $\\frac{a}{${xCoeff}} = \\frac{b}{${yCoeff}} = \\frac{${c * mult}}{${c}} = ${mult}$ ได้ $a = ${a}, b = ${b}$ ดังนั้น $a + b = ${a + b}$`
+                    };
+                },
+                // H4: เงื่อนไขค่า k ที่ทำให้ระบบสมการมี 1 คำตอบ (k != val)
+                () => {
+                    const a = MathHelper.pick([2, 3, 4]);
+                    const b = MathHelper.pick([3, 5, -3]);
+                    const m = MathHelper.pick([2, 3]);
+                    const forbiddenK = a * m;
+                    return {
+                        id: `H4_${a}_${b}_${m}`,
+                        level: 'hard',
+                        prompt: `ระบบสมการ $\\begin{cases} ${MathHelper.formatLinearEq(a, b, 7)} \\\\ kx + ${b * m}y = 14 \\end{cases}$ จะมี <strong>เพียง 1 คำตอบ</strong> ก็ต่อเมื่อค่าของ $k$ เป็นไปตามเงื่อนไขใด`,
+                        correct: `$k \\neq ${forbiddenK}$`,
+                        distractors: [`$k = ${forbiddenK}$`, `$k \\neq ${-forbiddenK}$`, `$k = ${b * m}$`],
+                        explanation: `ระบบสมการมี 1 คำตอบเมื่อความชันไม่เท่ากัน นั่นคือ $\\frac{k}{${a}} \\neq \\frac{${b * m}}{${b}} \\implies k \\neq ${forbiddenK}$`
+                    };
+                },
+                // H5: ระบบสมการเศษส่วนซับซ้อน (x+1)/2 + y/3 = c
+                () => {
+                    const x = MathHelper.pick([1, 3, -1, 5]);
+                    const y = MathHelper.pick([3, -3, 6]);
+                    const rhs1 = ((x + 1) / 2) + (y / 3);
+                    const rhs2 = 2 * x - y;
+                    return {
+                        id: `H5_${x}_${y}`,
+                        level: 'hard',
+                        prompt: `ถ้า $(a, b)$ เป็นคำตอบของระบบสมการ $\\begin{cases} \\frac{x + 1}{2} + \\frac{y}{3} = ${rhs1} \\\\ 2x - y = ${rhs2} \\end{cases}$ แล้วค่าของ $ab$ เท่ากับเท่าใด`,
+                        correct: `$${x * y}$`,
+                        distractors: [`$${x + y}$`, `$${-(x * y)}$`, `$${x - y}$`],
+                        explanation: `คูณสมการแรกด้วย 6 จะได้ $3(x+1) + 2y = ${6 * rhs1} \\implies 3x + 2y = ${6 * rhs1 - 3}$ แก้สมการได้ $x = ${x}, y = ${y}$ ดังนั้น $ab = ${x * y}$`
+                    };
+                },
+                // H6: ระบบสมการทศนิยม
+                () => {
+                    const x = MathHelper.randInt(1, 5);
+                    const y = MathHelper.randInt(1, 5);
+                    const c1 = ((0.2 * x + 0.3 * y)).toFixed(1);
+                    const c2 = ((0.5 * x - 0.2 * y)).toFixed(1);
+                    return {
+                        id: `H6_${x}_${y}`,
+                        level: 'hard',
+                        prompt: `คำตอบของระบบสมการ $\\begin{cases} 0.2x + 0.3y = ${c1} \\\\ 0.5x - 0.2y = ${c2} \\end{cases}$ คือข้อใด`,
+                        correct: `$(${x}, ${y})$`,
+                        distractors: [`$(${y}, ${x})$`, `$(${x * 10}, ${y * 10})$`, `$(${x + 1}, ${y - 1})$`],
+                        explanation: `คูณทั้งสองสมการด้วย 10 จะได้ $\\begin{cases} 2x + 3y = ${Math.round(c1 * 10)} \\\\ 5x - 2y = ${Math.round(c2 * 10)} \\end{cases}$ แก้ระบบสมการได้ $(${x}, ${y})$`
+                    };
+                },
+                // H7: โจทย์ประยุกต์อายุหรือจำนวนเหรียญ/สัตว์
+                () => {
+                    const chickens = MathHelper.randInt(8, 18);
+                    const pigs = MathHelper.randInt(5, 14);
+                    const heads = chickens + pigs;
+                    const legs = 2 * chickens + 4 * pigs;
+                    return {
+                        id: `H7_${chickens}_${pigs}`,
+                        level: 'hard',
+                        prompt: `ในฟาร์มแห่งหนึ่งเลี้ยงไก่และหมูรวมกันได้ $${heads}$ ตัว ถ้านับจำนวนขารวมกันทั้งหมดได้ $${legs}$ ขา จงหาว่าในฟาร์มนี้มีหมูมากกว่าหรือน้อยกว่าไก่กี่ตัว`,
+                        correct: `${pigs > chickens ? `หมูมากกว่าไก่ ${pigs - chickens} ตัว` : (chickens > pigs ? `หมูน้อยกว่าไก่ ${chickens - pigs} ตัว` : `มีจำนวนเท่ากัน`)}`,
+                        distractors: [
+                            `หมูมากกว่าไก่ ${pigs + 2} ตัว`,
+                            `หมูน้อยกว่าไก่ ${chickens + 1} ตัว`,
+                            `มีหมูทั้งหมด ${chickens} ตัว`
+                        ],
+                        explanation: `ให้ไก่มี $x$ ตัว และหมูมี $y$ ตัว จะได้ $x + y = ${heads}$ และ $2x + 4y = ${legs}$ แก้สมการได้ไก่ $${chickens}$ ตัว และหมู $${pigs}$ ตัว`
+                    };
+                },
+                // H8: หาพื้นที่สามเหลี่ยมที่เกิดจากกราฟเส้นตรง 2 เส้นตัดกันและแกน X
+                () => {
+                    const h = MathHelper.pick([2, 3, 4]);
+                    const base = MathHelper.pick([4, 6, 8]);
+                    // ให้จุดตัดอยู่ที่ (0, h) และตัดแกน X ที่ (-base/2, 0) และ (base/2, 0)
+                    const halfB = base / 2;
+                    // สมการ 1: ผ่าน (-halfB, 0) และ (0, h) => hx - halfB*y = -h*halfB
+                    // สมการ 2: ผ่าน (halfB, 0) และ (0, h) => hx + halfB*y = h*halfB
+                    const eq1 = MathHelper.formatLinearEq(h, -halfB, -h * halfB);
+                    const eq2 = MathHelper.formatLinearEq(h, halfB, h * halfB);
+                    const area = 0.5 * base * h;
+                    return {
+                        id: `H8_${h}_${base}`,
+                        level: 'hard',
+                        prompt: `พื้นที่ของรูปสามเหลี่ยมที่ปิดล้อมด้วยกราฟของสมการ $${eq1}$, $${eq2}$ และแกน $X$ มีค่าเท่ากับกี่ตารางหน่วย`,
+                        correct: `$${area}$ ตารางหน่วย`,
+                        distractors: [`$${area * 2}$ ตารางหน่วย`, `$${base + h}$ ตารางหน่วย`, `$${area + 2}$ ตารางหน่วย`],
+                        explanation: `กราฟทั้งสองตัดกันที่จุด $(0, ${h})$ และตัดแกน $X$ ที่ $(-${halfB}, 0)$ กับ $(${halfB}, 0)$ ได้ฐานยาว $${base}$ หน่วย สูง $${h}$ หน่วย พื้นที่ $= \\frac{1}{2} \\times ${base} \\times ${h} = ${area}$ ตารางหน่วย`
+                    };
+                },
+                // H9: ค่าของ x^2 + y^2 จากระบบสมการ
+                () => {
+                    const x = MathHelper.randNonZero(-3, 4);
+                    const y = MathHelper.randNonZero(-3, 4);
+                    const eq1 = MathHelper.formatLinearEq(2, -1, 2 * x - y);
+                    const eq2 = MathHelper.formatLinearEq(1, 3, x + 3 * y);
+                    return {
+                        id: `H9_${x}_${y}`,
+                        level: 'hard',
+                        prompt: `ถ้า $(x, y)$ เป็นคำตอบของระบบสมการ $\\begin{cases} ${eq1} \\\\ ${eq2} \\end{cases}$ แล้วค่าของ $x^2 + y^2$ เท่ากับเท่าใด`,
+                        correct: `$${x * x + y * y}$`,
+                        distractors: [`$${Math.abs(x * x - y * y) + 1}$`, `$${(x + y) * (x + y)}$`, `$${x + y}$`],
+                        explanation: `แก้ระบบสมการได้ $x = ${x}$ และ $y = ${y}$ ดังนั้น $x^2 + y^2 = (${x})^2 + (${y})^2 = ${x * x + y * y}$`
+                    };
+                }
+            );
+
+            return bank;
+        }
+
+        /**
+         * ============================================================================
+         * ฟังก์ชันคัดเลือกข้อสอบ 25 ข้อ (ง่าย 8, กลาง 9, ยาก 8) และตรวจสอบห้ามซ้ำ 100%
+         * ============================================================================
+         */
+        function generateUniqueMCQs() {
+            const bank = buildQuestionBank();
+            const quotas = [
+                { level: 'easy', count: 8 },
+                { level: 'medium', count: 9 },
+                { level: 'hard', count: 8 }
+            ];
+
+            const selectedQuestions = [];
+            const usedIds = new Set();
+            const usedPrompts = new Set();
+
+            for (const q of quotas) {
+                const generators = bank[q.level];
+                let generatedForLevel = 0;
+                let safetyCounter = 0;
+
+                while (generatedForLevel < q.count && safetyCounter < 500) {
+                    safetyCounter++;
+                    // วนใช้แม่แบบตามลำดับสลับสุ่มเพื่อให้กระจายเนื้อหาครบทุกแนว
+                    const genFn = generators[safetyCounter % generators.length];
+                    const item = genFn();
+
+                    // ตรวจสอบห้ามซ้ำทั้ง ID และข้อความโจทย์
+                    if (!usedIds.has(item.id) && !usedPrompts.has(item.prompt)) {
+                        // ตรวจสอบว่าตัวเลือกทั้ง 4 ไม่ซ้ำกันเอง
+                        const allChoices = [item.correct, ...item.distractors];
+                        const uniqueChoices = new Set(allChoices);
+                        if (uniqueChoices.size === 4) {
+                            usedIds.add(item.id);
+                            usedPrompts.add(item.prompt);
+
+                            // สลับตำแหน่งตัวเลือก ก, ข, ค, ง
+                            const shuffledChoices = MathHelper.shuffle(allChoices).map(text => ({
+                                text,
+                                isCorrect: text === item.correct
+                            }));
+
+                            selectedQuestions.push({
+                                level: item.level,
+                                prompt: item.prompt,
+                                choices: shuffledChoices,
+                                explanation: item.explanation
+                            });
+                            generatedForLevel++;
+                        }
+                    }
+                }
+            }
+
+            // จัดเรียงลำดับข้อสอบจาก ง่าย (1-8) -> กลาง (9-17) -> ยาก (18-25) เพื่อความเป็นระบบตามหลักการวัดผล
+            return selectedQuestions;
+        }
+
+        /**
+         * ============================================================================
+         * ฟังก์ชันเรนเดอร์เนื้อหาทั้งหมดลงใน DOM และสั่ง MathJax ประมวลผล
+         * ============================================================================
+         */
+        function renderWorksheet(items) {
+            const container = document.getElementById('worksheet-container');
+            container.innerHTML = items.map(item => {
+                const linesHTML = Array.from({ length: item.lines })
+                    .map(() => `<div class="writing-line"></div>`)
+                    .join('');
+
+                return `
+                    <div class="worksheet-item border border-slate-300 rounded-xl p-5 bg-white shadow-2xs">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="text-base text-slate-900 leading-relaxed flex-1">
+                                <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-blue-900 text-white font-heading font-bold text-sm mr-2">
+                                    ${item.num}
+                                </span>
+                                ${item.prompt}
+                            </div>
+                            <span class="shrink-0 px-2.5 py-1 rounded-md bg-slate-100 text-slate-600 text-xs font-medium border border-slate-200">
+                                ${item.tag} (3 คะแนน)
+                            </span>
+                        </div>
+
+                        <!-- บรรทัดว่างสำหรับนักเรียนเขียนแสดงวิธีทำ -->
+                        <div class="writing-lines">
+                            ${linesHTML}
+                        </div>
+
+                        <!-- กล่องเฉลยละเอียดสำหรับครู -->
+                        <div class="teacher-solution">
+                            ${item.solution}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderMCQs(questions) {
+            const container = document.getElementById('mcq-container');
+            const choiceLabels = ['ก', 'ข', 'ค', 'ง'];
+
+            const levelMeta = {
+                easy: { label: 'ง่าย', badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+                medium: { label: 'กลาง', badgeClass: 'bg-amber-50 text-amber-700 border-amber-200' },
+                hard: { label: 'ยาก', badgeClass: 'bg-rose-50 text-rose-700 border-rose-200' }
+            };
+
+            container.innerHTML = questions.map((q, index) => {
+                const meta = levelMeta[q.level];
+                const choicesHTML = q.choices.map((c, cIdx) => `
+                    <div class="choice-item ${c.isCorrect ? 'is-correct' : ''} flex items-start gap-2 px-2.5 py-1.5 rounded-lg border border-transparent text-sm text-slate-800">
+                        <span class="choice-badge shrink-0 w-5 h-5 rounded-full border border-slate-400 flex items-center justify-center text-xs font-semibold text-slate-700 mt-0.5">
+                            ${choiceLabels[cIdx]}
+                        </span>
+                        <span class="leading-snug">${c.text}</span>
+                    </div>
+                `).join('');
+
+                return `
+                    <div class="question-card border border-slate-300 rounded-xl p-4 bg-white flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-2">
+                                <div class="text-[15px] text-slate-900 leading-relaxed font-medium">
+                                    <span class="font-heading font-bold text-blue-900 mr-1">${index + 1}.</span>
+                                    ${q.prompt}
+                                </div>
+                                <span class="shrink-0 px-2 py-0.5 rounded text-[11px] font-semibold border ${meta.badgeClass}">
+                                    ${meta.label}
+                                </span>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-x-2 gap-y-1 mt-2">
+                                ${choicesHTML}
+                            </div>
+                        </div>
+
+                        <div class="teacher-solution text-xs mt-2.5 py-2 px-3">
+                            <strong>แนวคิด:</strong> ${q.explanation}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            const text = document.getElementById('toast-message');
+            text.textContent = msg;
+            box.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                box.classList.add('translate-y-20', 'opacity-0');
+            }, 2600);
+        }
+
+        function generateNewExam(isInitial = false) {
+            // สร้างรหัสชุดข้อสอบใหม่
+            const seed = MathHelper.randInt(1000, 9999);
+            document.getElementById('exam-seed-code').textContent = `#71-${seed}`;
+
+            // อัปเดตวันที่พิมพ์
+            const now = new Date();
+            const thaiDate = now.toLocaleDateString('th-TH', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+            document.getElementById('footer-timestamp').textContent = `สร้างชุดข้อสอบเมื่อ: ${thaiDate} น.`;
+
+            // สร้างและแสดงผลใบงาน + แบบทดสอบ
+            const worksheetData = generateWorksheetItems();
+            const mcqData = generateUniqueMCQs();
+
+            renderWorksheet(worksheetData);
+            renderMCQs(mcqData);
+
+            // สั่ง MathJax ประมวลผลสมการคณิตศาสตร์ใหม่ทั้งหมด
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                window.MathJax.typesetClear();
+                window.MathJax.typesetPromise().catch(err => console.error('MathJax error:', err));
+            }
+
+            if (!isInitial) {
+                showToast(`สร้างชุดใบงานและแบบทดสอบใหม่เรียบร้อยแล้ว (รหัสชุด #71-${seed})`);
+            }
+        }
+
+        function toggleTeacherMode() {
+            const body = document.body;
+            const btn = document.getElementById('btn-toggle-answer');
+            const btnText = document.getElementById('answer-btn-text');
+
+            body.classList.toggle('show-answers');
+            const isShowing = body.classList.contains('show-answers');
+
+            if (isShowing) {
+                btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
+                btn.classList.add('bg-rose-600', 'hover:bg-rose-500');
+                btnText.textContent = 'เฉลยสำหรับครู : เปิด';
+                showToast('แสดงเฉลยและวิธีทำสำหรับครูผู้สอนแล้ว');
+            } else {
+                btn.classList.remove('bg-rose-600', 'hover:bg-rose-500');
+                btn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+                btnText.textContent = 'เฉลยสำหรับครู : ปิด';
+                showToast('ซ่อนเฉลยกลับสู่โหมดใบงานนักเรียนแล้ว');
+            }
+        }
+
+        // เริ่มต้นสร้างชุดใบงานและแบบทดสอบทันทีเมื่อโหลดหน้าเว็บเสร็จสมบูรณ์
+        window.addEventListener('DOMContentLoaded', () => {
+            generateNewExam(true);
+        });
+    </script>
+</body>
+</html>

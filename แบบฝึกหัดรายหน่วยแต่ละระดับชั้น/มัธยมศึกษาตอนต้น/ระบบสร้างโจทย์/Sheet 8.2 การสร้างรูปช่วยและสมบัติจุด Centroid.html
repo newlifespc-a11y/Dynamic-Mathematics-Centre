@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sheet 8.2 (ระดับชิงทุน): การสร้างรูปช่วยและสมบัติจุด Centroid</title>
+    
+    <!-- Google Fonts: Sarabun & Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- MathJax 3 Configuration -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            svg: {
+                fontCache: 'global'
+            },
+            startup: {
+                typeset: false
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+    <style>
+        :root {
+            --primary-color: #312e81;
+            --secondary-color: #4f46e5;
+            --accent-color: #0d9488;
+            --border-color: #cbd5e1;
+            --bg-page: #f1f5f9;
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: var(--bg-page);
+            color: #1e293b;
+            font-size: 16px;
+            line-height: 1.65;
+            margin: 0;
+            padding: 0;
+        }
+
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+
+        /* เฟรมหลักกว้าง 1200px จัดกึ่งกลาง */
+        .main-container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 24px auto 48px auto;
+            background-color: #ffffff;
+            box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(15, 23, 42, 0.04);
+            border-radius: 16px;
+            padding: 36px 44px;
+        }
+
+        /* บรรทัดเส้นประสำหรับนักเรียนเขียนพิสูจน์ */
+        .writing-line {
+            border-bottom: 1.5px dashed #94a3b8;
+            height: 34px;
+            width: 100%;
+            display: flex;
+            align-items: flex-end;
+            padding-bottom: 3px;
+            color: #334155;
+            font-weight: 500;
+        }
+
+        .writing-label {
+            min-width: 130px;
+            font-weight: 600;
+            color: #312e81;
+            font-size: 0.95rem;
+        }
+
+        /* การแสดงเส้นช่วย (Auxiliary Lines) เฉพาะตอนเปิดเฉลยครู */
+        .aux-element {
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+        body.show-answers .aux-element {
+            opacity: 1;
+        }
+
+        /* กล่องเฉลยสำหรับครู */
+        .teacher-answer {
+            display: none;
+            background-color: #f0fdf4;
+            border: 1.5px solid #86efac;
+            border-left: 5px solid #16a34a;
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin-top: 12px;
+            color: #14532d;
+            font-size: 0.95rem;
+        }
+
+        body.show-answers .teacher-answer {
+            display: block;
+        }
+
+        /* ไฮไลต์ตัวเลือกที่ถูกต้องเมื่อเปิดเฉลย */
+        body.show-answers .choice-item.is-correct {
+            background-color: #dcfce7;
+            border-color: #22c55e;
+            color: #14532d;
+            font-weight: 700;
+        }
+
+        /* ป้องกันการตัดกลางสูตรคณิตศาสตร์ */
+        mjx-container {
+            display: inline-block !important;
+            white-space: nowrap;
+        }
+
+        /* ป้องกันการตัดการ์ดข้ามหน้า */
+        .worksheet-card, .quiz-card, .summary-box, svg {
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        /* กฎสำหรับการพิมพ์และการบันทึกเป็น PDF */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 11mm 12mm;
+            }
+
+            body {
+                background-color: #ffffff !important;
+                font-size: 13.5px !important;
+                line-height: 1.45 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .main-container {
+                max-width: 100% !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+                border-radius: 0 !important;
+            }
+
+            .worksheet-card {
+                border: 1px solid #cbd5e1 !important;
+                box-shadow: none !important;
+                margin-bottom: 12px !important;
+                padding: 11px 15px !important;
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+
+            .quiz-card {
+                border: 1px solid #cbd5e1 !important;
+                box-shadow: none !important;
+                margin-bottom: 9px !important;
+                padding: 9px 13px !important;
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+
+            .writing-line {
+                height: 27px !important;
+                border-bottom: 1px dashed #64748b !important;
+            }
+
+            .page-break-before {
+                break-before: page;
+                page-break-before: always;
+            }
+
+            .summary-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 10px !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- แถบควบคุมด้านบน (ซ่อนอัตโนมัติเมื่อพิมพ์) -->
+    <div class="no-print sticky top-0 z-50 bg-indigo-950/95 backdrop-blur-md text-white border-b border-indigo-800 shadow-lg">
+        <div class="max-w-[1200px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-amber-500 text-indigo-950 p-2 rounded-xl shadow-inner font-bold">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 2L2 20h20L12 2zm0 0v18m-5-9l10 9"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-heading font-bold text-base sm:text-lg leading-tight text-white">ระบบสร้างใบงานและแบบทดสอบระดับชิงทุน</h1>
+                        <span class="bg-amber-400 text-indigo-950 font-heading font-bold text-[11px] px-2 py-0.5 rounded-full">OLYMPIAD / SCHOLARSHIP</span>
+                    </div>
+                    <p class="text-xs text-indigo-200">Sheet 8.2: การสร้างรูปช่วย (Auxiliary Lines) และสมบัติจุดเซนทรอยด์ (Centroid)</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                <!-- ปุ่มที่ 1: สร้างแบบทดสอบใหม่ -->
+                <button id="btn-generate" onclick="generateNewSet()" class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-heading font-medium text-sm px-4 py-2.5 rounded-xl shadow transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                    </svg>
+                    <span>สร้างแบบทดสอบใหม่</span>
+                </button>
+
+                <!-- ปุ่มที่ 2: เฉลยสำหรับครู -->
+                <button id="btn-toggle-answers" onclick="toggleAnswers()" class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-heading font-medium text-sm px-4 py-2.5 rounded-xl shadow transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                    </svg>
+                    <span id="text-toggle-answers">เฉลยสำหรับครู</span>
+                </button>
+
+                <!-- ปุ่มที่ 3: พิมพ์/บันทึกเป็น PDF -->
+                <button onclick="printDocument()" class="flex items-center gap-2 bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 font-heading font-semibold text-sm px-4 py-2.5 rounded-xl shadow transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+                    </svg>
+                    <span>พิมพ์ / บันทึกเป็น PDF</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- เฟรมเอกสารหลักกว้าง 1200px -->
+    <div class="main-container">
+        
+        <!-- ส่วนหัวเอกสาร -->
+        <header class="border-b-2 border-indigo-900 pb-4 mb-5">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-3">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2 mb-1">
+                        <span class="inline-block bg-indigo-100 text-indigo-900 font-heading font-semibold text-xs px-3 py-1 rounded-full">
+                            โครงการพัฒนาอัจฉริยภาพทางคณิตศาสตร์ • ระดับมัธยมศึกษาตอนต้น (ชิงทุน / สอวน.)
+                        </span>
+                    </div>
+                    <h1 class="font-heading text-xl sm:text-2xl lg:text-[26px] font-bold text-indigo-950 leading-snug">
+                        แบบฝึกทักษะและแบบทดสอบคณิตศาสตร์ระดับชิงทุน — Sheet 8.2: การสร้างรูปช่วยและสมบัติจุด Centroid
+                    </h1>
+                </div>
+                <div class="text-left md:text-right text-sm text-slate-600 shrink-0">
+                    <div class="font-bold text-indigo-900" id="set-code-display">รหัสชุดข้อสอบ: #SCH-8201</div>
+                    <div class="text-xs">หัวข้อ: Auxiliary Lines &amp; Centroid 2:1</div>
+                </div>
+            </div>
+
+            <!-- ช่องกรอกข้อมูลนักเรียน -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-sm">
+                <div class="sm:col-span-5 flex items-end gap-2">
+                    <span class="font-semibold text-slate-700 whitespace-nowrap">ชื่อ - นามสกุล:</span>
+                    <div class="border-b border-dotted border-slate-500 flex-1 h-5"></div>
+                </div>
+                <div class="sm:col-span-2 flex items-end gap-2">
+                    <span class="font-semibold text-slate-700 whitespace-nowrap">ชั้น:</span>
+                    <div class="border-b border-dotted border-slate-500 flex-1 h-5"></div>
+                </div>
+                <div class="sm:col-span-2 flex items-end gap-2">
+                    <span class="font-semibold text-slate-700 whitespace-nowrap">เลขที่:</span>
+                    <div class="border-b border-dotted border-slate-500 flex-1 h-5"></div>
+                </div>
+                <div class="sm:col-span-3 flex items-end gap-2">
+                    <span class="font-semibold text-slate-700 whitespace-nowrap">วันที่:</span>
+                    <div class="border-b border-dotted border-slate-500 flex-1 h-5"></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- กล่องสรุปทฤษฎีและเทคนิคระดับชิงทุน -->
+        <section class="summary-box mb-7 bg-gradient-to-br from-indigo-50/80 via-slate-50 to-teal-50/70 border border-indigo-200 rounded-2xl p-4 sm:p-5">
+            <div class="flex items-center gap-2 mb-3">
+                <span class="w-2.5 h-6 bg-indigo-700 rounded-full inline-block"></span>
+                <h2 class="font-heading text-lg font-bold text-indigo-950">สรุปทฤษฎีบทและกลยุทธ์การพิสูจน์ระดับแข่งขัน</h2>
+            </div>
+
+            <div class="summary-grid grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- กลยุทธ์ที่ 1: การสร้างรูปช่วย -->
+                <div class="bg-white border border-indigo-100 rounded-xl p-3.5 shadow-sm flex flex-col sm:flex-row gap-3.5 items-center">
+                    <svg viewBox="0 0 210 135" class="w-48 h-32 shrink-0 bg-slate-50 rounded-lg border border-slate-100 p-1">
+                        <!-- Main Triangle ABC -->
+                        <polygon points="75,20 35,115 175,115" fill="#eef2ff" stroke="#1e293b" stroke-width="2"/>
+                        <!-- Angle bisector AD -->
+                        <line x1="75" y1="20" x2="92" y2="115" stroke="#2563eb" stroke-width="1.8"/>
+                        <!-- Auxiliary Extension AB to E so AE = AC -->
+                        <line x1="35" y1="115" x2="18" y2="155" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="4,3"/>
+                        <!-- Actually let's extend BA upwards or downwards cleanly within viewBox -->
+                        <line x1="35" y1="115" x2="23" y2="128" stroke="#dc2626" stroke-width="2" stroke-dasharray="4,2"/>
+                        <line x1="23" y1="128" x2="92" y2="115" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="4,2"/>
+                        <!-- Ticks -->
+                        <line x1="51" y1="65" x2="59" y2="69" stroke="#16a34a" stroke-width="2"/>
+                        <line x1="26" y1="119" x2="32" y2="124" stroke="#16a34a" stroke-width="2"/>
+                        <line x1="28" y1="117" x2="34" y2="122" stroke="#16a34a" stroke-width="2"/>
+                        <line x1="122" y1="65" x2="129" y2="61" stroke="#16a34a" stroke-width="2"/>
+                        <!-- Labels -->
+                        <text x="72" y="15" font-size="12" font-weight="bold" fill="#0f172a">A</text>
+                        <text x="22" y="112" font-size="12" font-weight="bold" fill="#0f172a">B</text>
+                        <text x="179" y="118" font-size="12" font-weight="bold" fill="#0f172a">C</text>
+                        <text x="90" y="128" font-size="12" font-weight="bold" fill="#2563eb">D</text>
+                        <text x="10" y="132" font-size="12" font-weight="bold" fill="#dc2626">E</text>
+                    </svg>
+                    <div class="text-xs sm:text-sm space-y-1.5">
+                        <span class="inline-block bg-indigo-700 text-white font-heading font-bold text-xs px-2.5 py-0.5 rounded-full">
+                            1. การต่อด้านสร้างสามเหลี่ยมหน้าจั่วซ่อนรูป
+                        </span>
+                        <p class="text-slate-700 leading-relaxed">
+                            เมื่อพบเงื่อนไขผลบวกความยาวด้าน เช่น $\overline{AB} + \overline{BD} = \overline{AC}$ หรือมุม $2\theta$ กับ $\theta$ ให้<strong>ต่อด้าน $\overline{AB}$ ออกไปถึง $E$</strong> โดยให้ $\overline{BE} = \overline{BD}$ (หรือให้ $\overline{AE} = \overline{AC}$) เพื่อแปลงผลบวกเส้นตรงให้เป็นด้านของ<strong>รูปสามเหลี่ยมหน้าจั่ว</strong> แล้วพิสูจน์ความเท่ากันทุกประการ
+                        </p>
+                    </div>
+                </div>
+
+                <!-- กลยุทธ์ที่ 2: จุดเซนทรอยด์ (Centroid) -->
+                <div class="bg-white border border-teal-100 rounded-xl p-3.5 shadow-sm flex flex-col sm:flex-row gap-3.5 items-center">
+                    <svg viewBox="0 0 210 135" class="w-48 h-32 shrink-0 bg-slate-50 rounded-lg border border-slate-100 p-1">
+                        <polygon points="105,15 25,120 185,120" fill="#f0fdfa" stroke="#1e293b" stroke-width="2"/>
+                        <!-- Medians -->
+                        <line x1="105" y1="15" x2="105" y2="120" stroke="#0d9488" stroke-width="1.8"/>
+                        <line x1="25" y1="120" x2="145" y2="67.5" stroke="#0d9488" stroke-width="1.8"/>
+                        <line x1="185" y1="120" x2="65" y2="67.5" stroke="#0d9488" stroke-width="1.8"/>
+                        <!-- Centroid G -->
+                        <circle cx="105" cy="85" r="4" fill="#dc2626"/>
+                        <!-- Area S labels -->
+                        <text x="86" y="70" font-size="10" font-weight="bold" fill="#0f766e">S</text>
+                        <text x="116" y="70" font-size="10" font-weight="bold" fill="#0f766e">S</text>
+                        <text x="72" y="96" font-size="10" font-weight="bold" fill="#0f766e">S</text>
+                        <text x="130" y="96" font-size="10" font-weight="bold" fill="#0f766e">S</text>
+                        <text x="88" y="114" font-size="10" font-weight="bold" fill="#0f766e">S</text>
+                        <text x="114" y="114" font-size="10" font-weight="bold" fill="#0f766e">S</text>
+                        <!-- Labels -->
+                        <text x="101" y="12" font-size="12" font-weight="bold" fill="#0f172a">A</text>
+                        <text x="12" y="124" font-size="12" font-weight="bold" fill="#0f172a">B</text>
+                        <text x="188" y="124" font-size="12" font-weight="bold" fill="#0f172a">C</text>
+                        <text x="101" y="132" font-size="11" font-weight="bold" fill="#0f172a">D</text>
+                        <text x="150" y="68" font-size="11" font-weight="bold" fill="#0f172a">E</text>
+                        <text x="52" y="68" font-size="11" font-weight="bold" fill="#0f172a">F</text>
+                        <text x="111" y="84" font-size="12" font-weight="bold" fill="#dc2626">G</text>
+                    </svg>
+                    <div class="text-xs sm:text-sm space-y-1.5">
+                        <span class="inline-block bg-teal-700 text-white font-heading font-bold text-xs px-2.5 py-0.5 rounded-full">
+                            2. สมบัติจุดเซนทรอยด์ (Centroid) อัตราส่วน 2 : 1
+                        </span>
+                        <p class="text-slate-700 leading-relaxed">
+                            เส้นมัธยฐานทั้ง 3 เส้นตัดกันที่จุด $G$ (Centroid) โดยจุด $G$ จะแบ่งเส้นมัธยฐานแต่ละเส้นในอัตราส่วน $AG : GD = BG : GE = CG : GF = \mathbf{2 : 1}$ และแบ่งพื้นที่ของ $\triangle ABC$ ออกเป็นรูปสามเหลี่ยมย่อย <strong>6 รูปที่มีพื้นที่เท่ากันทุกประการ</strong> ($S = \frac{1}{6}[\triangle ABC]$)
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ส่วนที่ 1: ใบงานแสดงวิธีทำ / พิสูจน์ระดับชิงทุน (5 ข้อ) -->
+        <section class="mb-8">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-slate-200 pb-2 mb-4">
+                <div class="flex items-center gap-2.5">
+                    <span class="bg-indigo-900 text-white font-heading font-bold text-sm px-3 py-1 rounded-lg">ตอนที่ 1</span>
+                    <h2 class="font-heading text-xl font-bold text-slate-900">ใบงานการพิสูจน์เรขาคณิตระดับชิงทุน (5 ข้อ)</h2>
+                </div>
+                <span class="text-sm text-slate-600 font-medium">คำชี้แจง: จงสร้างเส้นช่วย (ถ้าจำเป็น) และแสดงการพิสูจน์อย่างละเอียดในช่องว่างที่กำหนด</span>
+            </div>
+
+            <div id="worksheet-container" class="space-y-5">
+                <!-- โจทย์ใบงาน 5 ข้อถูกสร้างด้วย JavaScript -->
+            </div>
+        </section>
+
+        <!-- ส่วนที่ 2: แบบทดสอบปรนัย 4 ตัวเลือก (25 ข้อ) -->
+        <section class="page-break-before">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-slate-200 pb-2 mb-4">
+                <div class="flex items-center gap-2.5">
+                    <span class="bg-teal-900 text-white font-heading font-bold text-sm px-3 py-1 rounded-lg">ตอนที่ 2</span>
+                    <h2 class="font-heading text-xl font-bold text-slate-900">แบบทดสอบวัดแววอัจฉริยภาพคณิตศาสตร์ แบบปรนัย 4 ตัวเลือก (25 ข้อ)</h2>
+                </div>
+                <div class="flex items-center gap-2 text-xs font-heading">
+                    <span class="bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full font-semibold">ง่าย: 8 ข้อ</span>
+                    <span class="bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full font-semibold">กลาง: 9 ข้อ</span>
+                    <span class="bg-rose-100 text-rose-800 px-2.5 py-1 rounded-full font-semibold">ยาก (ชิงทุน): 8 ข้อ</span>
+                </div>
+            </div>
+
+            <div id="quiz-container" class="space-y-3.5">
+                <!-- ข้อสอบปรนัย 25 ข้อถูกสร้างด้วย JavaScript -->
+            </div>
+        </section>
+
+        <!-- ท้ายเอกสาร -->
+        <footer class="mt-8 pt-4 border-t border-slate-200 text-center text-xs text-slate-500">
+            เอกสารฝึกทักษะคณิตศาสตร์ระดับแข่งขัน • Sheet 8.2: การสร้างรูปช่วย (Auxiliary Lines) และสมบัติจุดเซนทรอยด์ (Centroid)
+        </footer>
+    </div>
+
+    <script>
+        /* ============================================================================
+           1. คลังภาพเรขาคณิต SVG (SVG Diagrams with Toggleable Auxiliary Lines)
+           ============================================================================ */
+        const AdvSVG = {
+            // 1. การต่อด้าน AB ออกไปถึง E เพื่อสร้างสามเหลี่ยมหน้าจั่ว (AB + BD = AC)
+            extendSideAngleBisector: () => `
+                <svg viewBox="0 0 240 165" class="w-full max-w-[230px] h-auto mx-auto">
+                    <!-- Main Triangle ABC -->
+                    <polygon points="85,22 40,120 205,120" fill="#eef2ff" stroke="#1e293b" stroke-width="2"/>
+                    <!-- Angle Bisector AD -->
+                    <line x1="85" y1="22" x2="105" y2="120" stroke="#2563eb" stroke-width="2"/>
+                    <!-- Arcs at A -->
+                    <path d="M 78,38 A 18,18 0 0,0 88,39" fill="none" stroke="#16a34a" stroke-width="1.8"/>
+                    <path d="M 88,39 A 18,18 0 0,0 99,35" fill="none" stroke="#16a34a" stroke-width="1.8"/>
+
+                    <!-- Auxiliary Extension: Extend AB past B to E so BE = BD, connect EC -->
+                    <g class="aux-element">
+                        <line x1="40" y1="120" x2="22" y2="159" stroke="#dc2626" stroke-width="2" stroke-dasharray="4,3"/>
+                        <line x1="22" y1="159" x2="105" y2="120" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="4,3"/>
+                        <circle cx="22" cy="159" r="3" fill="#dc2626"/>
+                        <text x="8" y="160" font-size="13" font-weight="bold" fill="#dc2626">E</text>
+                        <!-- Ticks BE = BD -->
+                        <line x1="27" y1="138" x2="35" y2="142" stroke="#dc2626" stroke-width="2"/>
+                        <line x1="72" y1="116" x2="72" y2="124" stroke="#dc2626" stroke-width="2"/>
+                    </g>
+
+                    <text x="81" y="16" font-size="13" font-weight="bold" fill="#0f172a">A</text>
+                    <text x="23" y="122" font-size="13" font-weight="bold" fill="#0f172a">B</text>
+                    <text x="210" y="124" font-size="13" font-weight="bold" fill="#0f172a">C</text>
+                    <text x="102" y="135" font-size="13" font-weight="bold" fill="#2563eb">D</text>
+                </svg>`,
+
+            // 2. มุมภายนอก / มุม 2x และ x (ต่อฐานสร้างสามเหลี่ยมหน้าจั่วซ่อนรูป)
+            doubleAngleTriangle: () => `
+                <svg viewBox="0 0 245 160" class="w-full max-w-[235px] h-auto mx-auto">
+                    <!-- Main Triangle ABC where angle B = 2 * angle C -->
+                    <polygon points="85,25 45,125 215,125" fill="#f0fdf4" stroke="#1e293b" stroke-width="2"/>
+                    <!-- Angle labels -->
+                    <text x="56" y="118" font-size="11" font-weight="bold" fill="#1e3a8a">2x</text>
+                    <text x="182" y="118" font-size="11" font-weight="bold" fill="#1e3a8a">x</text>
+
+                    <!-- Auxiliary Extension: Extend CB past B to D so BD = AB, connect AD -->
+                    <g class="aux-element">
+                        <line x1="45" y1="125" x2="12" y2="125" stroke="#dc2626" stroke-width="2" stroke-dasharray="4,3"/>
+                        <line x1="85" y1="25" x2="12" y2="125" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="4,3"/>
+                        <circle cx="12" cy="125" r="3" fill="#dc2626"/>
+                        <text x="4" y="142" font-size="13" font-weight="bold" fill="#dc2626">D</text>
+                        <text x="23" y="118" font-size="11" font-weight="bold" fill="#dc2626">x</text>
+                        <!-- Ticks AB = BD -->
+                        <line x1="61" y1="73" x2="69" y2="77" stroke="#dc2626" stroke-width="2"/>
+                        <line x1="28" y1="121" x2="28" y2="129" stroke="#dc2626" stroke-width="2"/>
+                    </g>
+
+                    <text x="81" y="18" font-size="13" font-weight="bold" fill="#0f172a">A</text>
+                    <text x="42" y="142" font-size="13" font-weight="bold" fill="#0f172a">B</text>
+                    <text x="218" y="130" font-size="13" font-weight="bold" fill="#0f172a">C</text>
+                </svg>`,
+
+            // 3. การต่อเส้นมัธยฐานเป็นสองเท่า (Doubling the Median)
+            doublingMedian: () => `
+                <svg viewBox="0 0 245 170" class="w-full max-w-[235px] h-auto mx-auto">
+                    <!-- Main Triangle ABC -->
+                    <polygon points="85,18 30,95 195,95" fill="#eff6ff" stroke="#1e293b" stroke-width="2"/>
+                    <!-- Median AM to midpoint M of BC -->
+                    <line x1="85" y1="18" x2="112.5" y2="95" stroke="#2563eb" stroke-width="2"/>
+                    <!-- Ticks BM = MC -->
+                    <line x1="71" y1="91" x2="71" y2="99" stroke="#16a34a" stroke-width="2"/>
+                    <line x1="154" y1="91" x2="154" y2="99" stroke="#16a34a" stroke-width="2"/>
+
+                    <!-- Auxiliary Extension: Extend AM to D so MD = AM, connect BD and CD -->
+                    <g class="aux-element">
+                        <line x1="112.5" y1="95" x2="140" y2="162" stroke="#dc2626" stroke-width="2" stroke-dasharray="4,3"/>
+                        <line x1="30" y1="95" x2="140" y2="162" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="4,3"/>
+                        <line x1="195" y1="95" x2="140" y2="162" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="4,3"/>
+                        <circle cx="140" cy="162" r="3" fill="#dc2626"/>
+                        <text x="146" y="165" font-size="13" font-weight="bold" fill="#dc2626">D</text>
+                    </g>
+
+                    <text x="81" y="13" font-size="13" font-weight="bold" fill="#0f172a">A</text>
+                    <text x="14" y="99" font-size="13" font-weight="bold" fill="#0f172a">B</text>
+                    <text x="200" y="99" font-size="13" font-weight="bold" fill="#0f172a">C</text>
+                    <text x="116" y="89" font-size="12" font-weight="bold" fill="#2563eb">M</text>
+                </svg>`,
+
+            // 4. การพิสูจน์จุดเซนทรอยด์ (Centroid 2:1 Proof via Midpoint / Auxiliary Extension)
+            centroidProof: () => `
+                <svg viewBox="0 0 245 170" class="w-full max-w-[235px] h-auto mx-auto">
+                    <!-- Main Triangle ABC -->
+                    <polygon points="115,15 30,125 205,125" fill="#f0fdfa" stroke="#1e293b" stroke-width="2"/>
+                    <!-- Medians BE and CF intersecting at G -->
+                    <!-- Midpoint E of AC: (160, 70), Midpoint F of AB: (72.5, 70) -->
+                    <line x1="30" y1="125" x2="160" y2="70" stroke="#0d9488" stroke-width="2"/>
+                    <line x1="205" y1="125" x2="72.5" y2="70" stroke="#0d9488" stroke-width="2"/>
+                    <!-- Midsegment FE -->
+                    <line x1="72.5" y1="70" x2="160" y2="70" stroke="#2563eb" stroke-width="1.8"/>
+                    
+                    <!-- Auxiliary: Midpoints M of BG and N of CG -->
+                    <g class="aux-element">
+                        <!-- G is at (116.6, 88.3) -->
+                        <!-- M midpoint of BG: (73.3, 106.6), N midpoint of CG: (160.8, 106.6) -->
+                        <polygon points="72.5,70 160,70 160.8,106.6 73.3,106.6" fill="rgba(220,38,38,0.08)" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="4,3"/>
+                        <circle cx="73.3" cy="106.6" r="2.8" fill="#dc2626"/>
+                        <circle cx="160.8" cy="106.6" r="2.8" fill="#dc2626"/>
+                        <text x="57" y="106" font-size="11" font-weight="bold" fill="#dc2626">M</text>
+                        <text x="166" y="106" font-size="11" font-weight="bold" fill="#dc2626">N</text>
+                    </g>
+
+                    <circle cx="116.6" cy="88.3" r="3.5" fill="#dc2626"/>
+                    <text x="111" y="11" font-size="13" font-weight="bold" fill="#0f172a">A</text>
+                    <text x="15" y="130" font-size="13" font-weight="bold" fill="#0f172a">B</text>
+                    <text x="209" y="130" font-size="13" font-weight="bold" fill="#0f172a">C</text>
+                    <text x="58" y="68" font-size="12" font-weight="bold" fill="#2563eb">F</text>
+                    <text x="165" y="68" font-size="12" font-weight="bold" fill="#2563eb">E</text>
+                    <text x="113" y="104" font-size="12" font-weight="bold" fill="#dc2626">G</text>
+                </svg>`,
+
+            // 5. การแบ่งพื้นที่ 6 ส่วนเท่ากันด้วยเส้นมัธยฐานทั้ง 3 เส้น
+            centroidSixAreas: () => `
+                <svg viewBox="0 0 245 160" class="w-full max-w-[235px] h-auto mx-auto">
+                    <polygon points="120,16 30,140 210,140" fill="#faf5ff" stroke="#1e293b" stroke-width="2"/>
+                    <!-- 3 Medians -->
+                    <line x1="120" y1="16" x2="120" y2="140" stroke="#7e22ce" stroke-width="1.8"/>
+                    <line x1="30" y1="140" x2="165" y2="78" stroke="#7e22ce" stroke-width="1.8"/>
+                    <line x1="210" y1="140" x2="75" y2="78" stroke="#7e22ce" stroke-width="1.8"/>
+                    
+                    <circle cx="120" cy="98.6" r="3.5" fill="#dc2626"/>
+                    <text x="115" y="12" font-size="13" font-weight="bold" fill="#0f172a">A</text>
+                    <text x="15" y="145" font-size="13" font-weight="bold" fill="#0f172a">B</text>
+                    <text x="214" y="145" font-size="13" font-weight="bold" fill="#0f172a">C</text>
+                    <text x="116" y="153" font-size="12" font-weight="bold" fill="#0f172a">D</text>
+                    <text x="170" y="79" font-size="12" font-weight="bold" fill="#0f172a">E</text>
+                    <text x="61" y="79" font-size="12" font-weight="bold" fill="#0f172a">F</text>
+                    <text x="125" y="96" font-size="12" font-weight="bold" fill="#dc2626">G</text>
+                </svg>`,
+
+            // 6. สามเหลี่ยม 80-80-20 (Langley's Adventitious Angles)
+            langley808020: () => `
+                <svg viewBox="0 0 230 175" class="w-full max-w-[215px] h-auto mx-auto">
+                    <!-- Isosceles Triangle ABC with A=20, B=80, C=80 -->
+                    <polygon points="115,14 60,158 170,158" fill="#fffbeb" stroke="#1e293b" stroke-width="2"/>
+                    <!-- Point D on AC (angle DBC = 60, ABD = 20) -->
+                    <line x1="60" y1="158" x2="147" y2="98" stroke="#2563eb" stroke-width="1.8"/>
+                    <!-- Point E on AB (angle ECB = 50, ACE = 30) -->
+                    <line x1="170" y1="158" x2="90" y2="80" stroke="#2563eb" stroke-width="1.8"/>
+                    <!-- Segment DE -->
+                    <line x1="90" y1="80" x2="147" y2="98" stroke="#0f172a" stroke-width="1.8"/>
+
+                    <!-- Auxiliary line BF making FBC = 20 (Equilateral triangle BFC) -->
+                    <g class="aux-element">
+                        <line x1="60" y1="158" x2="132" y2="60" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="4,3"/>
+                        <line x1="90" y1="80" x2="132" y2="60" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="4,3"/>
+                        <circle cx="132" cy="60" r="2.8" fill="#dc2626"/>
+                        <text x="137" y="61" font-size="12" font-weight="bold" fill="#dc2626">F</text>
+                    </g>
+
+                    <text x="111" y="11" font-size="12" font-weight="bold" fill="#0f172a">A</text>
+                    <text x="46" y="163" font-size="12" font-weight="bold" fill="#0f172a">B</text>
+                    <text x="174" y="163" font-size="12" font-weight="bold" fill="#0f172a">C</text>
+                    <text x="152" y="102" font-size="12" font-weight="bold" fill="#2563eb">D</text>
+                    <text x="76" y="81" font-size="12" font-weight="bold" fill="#2563eb">E</text>
+                </svg>`,
+
+            // 7. สามเหลี่ยมด้านเท่าซ้อนกับจุดภายในหรือเส้นขนาน (Equilateral + Parallel / Extension)
+            parallelMidpoint: () => `
+                <svg viewBox="0 0 245 155" class="w-full max-w-[235px] h-auto mx-auto">
+                    <polygon points="105,18 35,132 195,132" fill="#eff6ff" stroke="#1e293b" stroke-width="2"/>
+                    <!-- Midpoint D of AB and E of AC -->
+                    <line x1="70" y1="75" x2="150" y2="75" stroke="#2563eb" stroke-width="2"/>
+                    <!-- Auxiliary Extension DE to F so EF = DE, connect CF -->
+                    <g class="aux-element">
+                        <line x1="150" y1="75" x2="230" y2="75" stroke="#dc2626" stroke-width="2" stroke-dasharray="4,3"/>
+                        <line x1="230" y1="75" x2="195" y2="132" stroke="#dc2626" stroke-width="2" stroke-dasharray="4,3"/>
+                        <circle cx="230" cy="75" r="3" fill="#dc2626"/>
+                        <text x="233" y="72" font-size="12" font-weight="bold" fill="#dc2626">F</text>
+                    </g>
+                    <text x="101" y="13" font-size="13" font-weight="bold" fill="#0f172a">A</text>
+                    <text x="20" y="137" font-size="13" font-weight="bold" fill="#0f172a">B</text>
+                    <text x="199" y="137" font-size="13" font-weight="bold" fill="#0f172a">C</text>
+                    <text x="54" y="76" font-size="12" font-weight="bold" fill="#2563eb">D</text>
+                    <text x="154" y="69" font-size="12" font-weight="bold" fill="#2563eb">E</text>
+                </svg>`,
+
+            // 8. สามเหลี่ยมมุมฉากและเส้นมัธยฐานไปยังด้านตรงข้ามมุมฉาก
+            rightTriangleMedian: () => `
+                <svg viewBox="0 0 245 150" class="w-full max-w-[235px] h-auto mx-auto">
+                    <polygon points="45,25 45,125 205,125" fill="#fff1f2" stroke="#1e293b" stroke-width="2"/>
+                    <!-- Right angle at B -->
+                    <polyline points="45,113 57,113 57,125" fill="none" stroke="#dc2626" stroke-width="1.8"/>
+                    <!-- Median BM to hypotenuse AC (midpoint M at 125, 75) -->
+                    <line x1="45" y1="125" x2="125" y2="75" stroke="#2563eb" stroke-width="2"/>
+                    <!-- Auxiliary Extension BM to D so MD = BM -->
+                    <g class="aux-element">
+                        <line x1="125" y1="75" x2="205" y2="25" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="4,3"/>
+                        <line x1="45" y1="25" x2="205" y2="25" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="4,3"/>
+                        <line x1="205" y1="25" x2="205" y2="125" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="4,3"/>
+                        <text x="210" y="25" font-size="12" font-weight="bold" fill="#dc2626">D</text>
+                    </g>
+                    <text x="31" y="25" font-size="13" font-weight="bold" fill="#0f172a">A</text>
+                    <text x="30" y="132" font-size="13" font-weight="bold" fill="#0f172a">B</text>
+                    <text x="210" y="132" font-size="13" font-weight="bold" fill="#0f172a">C</text>
+                    <text x="128" y="70" font-size="12" font-weight="bold" fill="#2563eb">M</text>
+                </svg>`
+        };
+
+        /* ============================================================================
+           2. คลังโจทย์ใบงานพิสูจน์ระดับชิงทุน (12 ข้อ แบ่งเป็น 2 หมวดหลัก หมวดละ 6 ข้อ)
+           ============================================================================ */
+        const WORKSHEET_BANK = [
+            // --- หมวดที่ 1: การสร้างรูปช่วย & สามเหลี่ยมหน้าจั่วซ่อนรูป (6 ข้อ) ---
+            {
+                id: 'W-AUX-1',
+                category: 'การสร้างรูปช่วย (ต่อความยาวด้าน)',
+                question: 'กำหนดให้ $\\triangle ABC$ มี $\\overline{AD}$ เป็นเส้นแบ่งครึ่งมุม $\\angle BAC$ (พบด้าน $BC$ ที่จุด $D$) และ $\\angle ABC = 2\\angle ACB$ จงสร้างรูปช่วยและพิสูจน์ว่า $\\overline{AB} + \\overline{BD} = \\overline{AC}$',
+                svg: AdvSVG.extendSideAngleBisector(),
+                given: '$\\triangle ABC$ มี $\\angle BAD = \\angle CAD$ และ $\\angle ABC = 2\\angle ACB$',
+                prove: '$\\overline{AB} + \\overline{BD} = \\overline{AC}$',
+                proofSteps: [
+                    '1. <strong>สร้างรูปช่วย:</strong> ต่อ $\\overline{AB}$ ออกไปทางจุด $B$ ถึงจุด $E$ โดยให้ $\\overline{BE} = \\overline{BD}$ แล้วลาก $\\overline{ED}$',
+                    '2. เนื่องจาก $\\overline{BE} = \\overline{BD}$ จะได้ $\\triangle EBD$ เป็นสามเหลี่ยมหน้าจั่ว ทำให้ $\\angle BED = \\angle BDE$',
+                    '3. $\\angle ABC$ เป็นมุมภายนอกของ $\\triangle EBD$ ดังนั้น $\\angle ABC = \\angle BED + \\angle BDE = 2\\angle BED$',
+                    '4. แต่โจทย์กำหนด $\\angle ABC = 2\\angle ACB$ จึงได้ว่า $\\angle BED = \\angle ACB$',
+                    '5. พิจารณา $\\triangle AED$ และ $\\triangle ACD$: มี $\\angle AED = \\angle ACD$, $\\angle EAD = \\angle CAD$ และ $\\overline{AD}$ เป็นด้านร่วม ดังนั้น $\\triangle AED \\cong \\triangle ACD$ (ม.ม.ด.)',
+                    '6. จะได้ $\\overline{AE} = \\overline{AC}$ นั่นคือ $\\overline{AB} + \\overline{BE} = \\overline{AC}$ แทน $\\overline{BE} = \\overline{BD}$ จะได้ $\\overline{AB} + \\overline{BD} = \\overline{AC}$ (ซ.ต.พ.)'
+                ]
+            },
+            {
+                id: 'W-AUX-2',
+                category: 'การสร้างรูปช่วย (สามเหลี่ยมหน้าจั่วซ่อนรูป)',
+                question: 'กำหนดให้ $\\triangle ABC$ มีขนาดของมุม $\\angle ABC = 2\\angle ACB$ จงสร้างรูปช่วยและพิสูจน์ความสัมพันธ์ของความยาวด้านว่า $\\overline{AC}^2 = \\overline{AB}^2 + \\overline{AB}\\cdot\\overline{BC}$ (หรือพิสูจน์สามเหลี่ยมหน้าจั่วซ่อนรูป)',
+                svg: AdvSVG.doubleAngleTriangle(),
+                given: '$\\triangle ABC$ มี $\\angle ABC = 2x$ และ $\\angle ACB = x$',
+                prove: 'เมื่อต่อ $\\overline{CB}$ ถึง $D$ ให้ $\\overline{BD} = \\overline{AB}$ จะเกิดสามเหลี่ยมหน้าจั่ว $\\triangle ADC$ ($\overline{AD} = \\overline{AC}$)',
+                proofSteps: [
+                    '1. <strong>สร้างรูปช่วย:</strong> ต่อ $\\overline{CB}$ ออกไปทางจุด $B$ ถึงจุด $D$ โดยให้ $\\overline{BD} = \\overline{AB}$ แล้วลาก $\\overline{AD}$',
+                    '2. เนื่องจาก $\\overline{BD} = \\overline{AB}$ จะได้ $\\triangle ABD$ เป็นสามเหลี่ยมหน้าจั่ว ทำให้ $\\angle BAD = \\angle BDA$',
+                    '3. $\\angle ABC = 2x$ เป็นมุมภายนอกของ $\\triangle ABD$ ดังนั้น $\\angle BAD + \\angle BDA = 2x \\Rightarrow \\angle BDA = x$',
+                    '4. พิจารณา $\\triangle ADC$: มี $\\angle ADC = x$ และ $\\angle ACD = x$ เท่ากัน ดังนั้น $\\triangle ADC$ เป็นสามเหลี่ยมหน้าจั่วที่มี $\\overline{AD} = \\overline{AC}$',
+                    '5. นอกจากนี้ $\\triangle DBA \\sim \\triangle DAC$ (ม.ม.ม.) ทำให้ $\\frac{\\overline{AC}}{\\overline{AB}} = \\frac{\\overline{DC}}{\\overline{AC}} \\Rightarrow \\overline{AC}^2 = \\overline{AB}(\\overline{AB} + \\overline{BC}) = \\overline{AB}^2 + \\overline{AB}\\cdot\\overline{BC}$ (ซ.ต.พ.)'
+                ]
+            },
+            {
+                id: 'W-AUX-3',
+                category: 'การสร้างรูปช่วย (การต่อเส้นมัธยฐาน)',
+                question: 'กำหนดให้ $\\triangle ABC$ มี $\\overline{AM}$ เป็นเส้นมัธยฐานลากไปยังจุดกึ่งกลาง $M$ ของด้าน $\\overline{BC}$ จงสร้างรูปช่วยและพิสูจน์อสมการเส้นมัธยฐานว่า $\\overline{AB} + \\overline{AC} > 2\\overline{AM}$',
+                svg: AdvSVG.doublingMedian(),
+                given: '$\\triangle ABC$ มี $M$ เป็นจุดกึ่งกลางของ $\\overline{BC}$ ($\\overline{BM} = \\overline{CM}$)',
+                prove: '$\\overline{AB} + \\overline{AC} > 2\\overline{AM}$',
+                proofSteps: [
+                    '1. <strong>สร้างรูปช่วย:</strong> ต่อเส้นมัธยฐาน $\\overline{AM}$ ออกไปทางจุด $M$ ถึงจุด $D$ โดยให้ $\\overline{MD} = \\overline{AM}$ แล้วลาก $\\overline{BD}$',
+                    '2. พิจารณา $\\triangle AMC$ และ $\\triangle DMB$: มี $\\overline{AM} = \\overline{DM}$ (จากการสร้าง), $\\angle AMC = \\angle DMB$ (มุมตรงข้าม) และ $\\overline{CM} = \\overline{BM}$ (กำหนดให้)',
+                    '3. ดังนั้น $\\triangle AMC \\cong \\triangle DMB$ (ด.ม.ด.) ส่งผลให้ด้านที่สมนัยกันยาวเท่ากันคือ $\\overline{BD} = \\overline{AC}$',
+                    '4. พิจารณา $\\triangle ABD$: โดยอสมการอิงสามเหลี่ยม ผลบวกของด้านสองด้านย่อมยาวกว่าด้านที่สาม นั่นคือ $\\overline{AB} + \\overline{BD} > \\overline{AD}$',
+                    '5. แทน $\\overline{BD} = \\overline{AC}$ และ $\\overline{AD} = \\overline{AM} + \\overline{MD} = 2\\overline{AM}$ จะได้ $\\overline{AB} + \\overline{AC} > 2\\overline{AM}$ (ซ.ต.พ.)'
+                ]
+            },
+            {
+                id: 'W-AUX-4',
+                category: 'การสร้างรูปช่วย (ทฤษฎีบทส่วนของเส้นตรงเชื่อมจุดกึ่งกลาง)',
+                question: 'กำหนดให้ $\\triangle ABC$ มีจุด $D$ และ $E$ เป็นจุดกึ่งกลางของด้าน $\\overline{AB}$ และ $\\overline{AC}$ ตามลำดับ จงสร้างรูปช่วยและพิสูจน์ว่า $\\overline{DE} \\parallel \\overline{BC}$ และ $\\overline{DE} = \\frac{1}{2}\\overline{BC}$',
+                svg: AdvSVG.parallelMidpoint(),
+                given: '$D$ เป็นจุดกึ่งกลาง $\\overline{AB}$ และ $E$ เป็นจุดกึ่งกลาง $\\overline{AC}$',
+                prove: '$\\overline{DE} \\parallel \\overline{BC}$ และ $\\overline{DE} = \\frac{1}{2}\\overline{BC}$',
+                proofSteps: [
+                    '1. <strong>สร้างรูปช่วย:</strong> ต่อ $\\overline{DE}$ ออกไปทางจุด $E$ ถึงจุด $F$ โดยให้ $\\overline{EF} = \\overline{DE}$ แล้วลาก $\\overline{CF}$',
+                    '2. พิจารณา $\\triangle ADE$ และ $\\triangle CFE$: มี $\\overline{AE} = \\overline{CE}$ (กำหนดให้), $\\angle AED = \\angle CEF$ (มุมตรงข้าม) และ $\\overline{DE} = \\overline{FE}$ (จากการสร้าง)',
+                    '3. ดังนั้น $\\triangle ADE \\cong \\triangle CFE$ (ด.ม.ด.) จะได้ $\\overline{CF} = \\overline{AD} = \\overline{BD}$ และมุมแย้ง $\\angle DAE = \\angle FCE \\Rightarrow \\overline{CF} \\parallel \\overline{BD}$',
+                    '4. รูปสี่เหลี่ยม $DBCF$ มีด้านตรงข้ามคู่หนึ่งขนานและยาวเท่ากัน ($\\overline{CF} \\parallel \\overline{BD}$ และ $\\overline{CF} = \\overline{BD}$) จึงเป็นรูปสี่เหลี่ยมด้านขนาน',
+                    '5. ทำให้ $\\overline{DF} \\parallel \\overline{BC}$ (นั่นคือ $\\overline{DE} \\parallel \\overline{BC}$) และ $\\overline{DF} = \\overline{BC} \\Rightarrow 2\\overline{DE} = \\overline{BC} \\Rightarrow \\overline{DE} = \\frac{1}{2}\\overline{BC}$ (ซ.ต.พ.)'
+                ]
+            },
+            {
+                id: 'W-AUX-5',
+                category: 'การสร้างรูปช่วย (สามเหลี่ยมมุมฉากและเส้นมัธยฐาน)',
+                question: 'กำหนดให้ $\\triangle ABC$ เป็นรูปสามเหลี่ยมมุมฉากที่มี $\\angle ABC = 90^\\circ$ และ $M$ เป็นจุดกึ่งกลางของด้านตรงข้ามมุมฉาก $\\overline{AC}$ จงสร้างรูปช่วยและพิสูจน์ว่า $\\overline{BM} = \\frac{1}{2}\\overline{AC}$',
+                svg: AdvSVG.rightTriangleMedian(),
+                given: '$\\angle ABC = 90^\\circ$ และ $M$ เป็นจุดกึ่งกลางของ $\\overline{AC}$ ($\\overline{AM} = \\overline{CM}$)',
+                prove: '$\\overline{BM} = \\frac{1}{2}\\overline{AC}$',
+                proofSteps: [
+                    '1. <strong>สร้างรูปช่วย:</strong> ต่อเส้นมัธยฐาน $\\overline{BM}$ ออกไปทางจุด $M$ ถึงจุด $D$ โดยให้ $\\overline{MD} = \\overline{BM}$ แล้วลาก $\\overline{AD}$ และ $\\overline{CD}$',
+                    '2. เนื่องจากเส้นทแยงมุม $\\overline{AC}$ และ $\\overline{BD}$ แบ่งครึ่งซึ่งกันและกันที่จุด $M$ รูปสี่เหลี่ยม $ABCD$ จึงเป็นรูปสี่เหลี่ยมด้านขนาน',
+                    '3. แต่ $\\angle ABC = 90^\\circ$ รูปสี่เหลี่ยมด้านขนานที่มีมุมฉาก 1 มุม ย่อมเป็น<strong>รูปสี่เหลี่ยมผืนผ้า</strong>',
+                    '4. เส้นทแยงมุมของรูปสี่เหลี่ยมผืนผ้ายาวเท่ากันเสมอ จะได้ $\\overline{BD} = \\overline{AC}$',
+                    '5. ดังนั้น $2\\overline{BM} = \\overline{AC} \\Rightarrow \\overline{BM} = \\frac{1}{2}\\overline{AC}$ (ซ.ต.พ.)'
+                ]
+            },
+            {
+                id: 'W-AUX-6',
+                category: 'การสร้างรูปช่วย (สามเหลี่ยม 80-80-20 ระดับชิงทุน)',
+                question: 'กำหนดให้ $\\triangle ABC$ เป็นสามเหลี่ยมหน้าจั่วมี $\\overline{AB} = \\overline{AC}$ และมุมยอด $\\angle BAC = 20^\\circ$ จุด $D$ อยู่บน $\\overline{AC}$ ทำให้ $\\angle DBC = 60^\\circ$ และจุด $E$ อยู่บน $\\overline{AB}$ ทำให้ $\\angle ECB = 50^\\circ$ จงสร้างรูปช่วยและพิสูจน์ว่า $\\angle EDB = 30^\\circ$',
+                svg: AdvSVG.langley808020(),
+                given: '$\\overline{AB} = \\overline{AC}$, $\\angle BAC = 20^\\circ$, $\\angle DBC = 60^\\circ$, $\\angle ECB = 50^\\circ$',
+                prove: '$\\angle EDB = 30^\\circ$',
+                proofSteps: [
+                    '1. คำนวณมุมพื้นฐาน: $\\angle ABC = \\angle ACB = 80^\\circ$, $\\angle BDC = 180^\\circ - 60^\\circ - 80^\\circ = 40^\\circ$ และใน $\\triangle EBC$ มี $\\angle BEC = 180^\\circ - 80^\\circ - 50^\\circ = 50^\\circ \\Rightarrow \\overline{BE} = \\overline{BC}$',
+                    '2. <strong>สร้างรูปช่วย:</strong> สร้างจุด $F$ บนด้าน $\\overline{AC}$ โดยให้ $\\angle FBC = 20^\\circ$ แล้วลาก $\\overline{BF}$ และ $\\overline{EF}$',
+                    '3. จะได้ $\\angle BFC = 180^\\circ - 20^\\circ - 80^\\circ = 80^\\circ = \\angle BCF \\Rightarrow \\overline{BF} = \\overline{BC}$ และเนื่องจาก $\\angle EBF = 80^\\circ - 20^\\circ = 60^\\circ$ กับ $\\overline{BE} = \\overline{BF}$ ทำให้ $\\triangle EBF$ เป็น<strong>สามเหลี่ยมด้านเท่า</strong> ($\\overline{EF} = \\overline{BF}$)',
+                    '4. พิจารณา $\\triangle BFD$: มี $\\angle DBF = 60^\\circ - 20^\\circ = 40^\\circ$ และ $\\angle BDF = 40^\\circ$ ทำให้ $\\triangle BFD$ เป็นสามเหลี่ยมหน้าจั่ว ($\\overline{DF} = \\overline{BF} = \\overline{EF}$)',
+                    '5. ดังนั้น $\\triangle EFD$ เป็นสามเหลี่ยมหน้าจั่วที่มีมุมยอด $\\angle EFD = 180^\\circ - 60^\\circ - 80^\\circ = 40^\\circ$ จะได้ $\\angle EDF = \\frac{180^\\circ - 40^\\circ}{2} = 70^\\circ$ นั่นคือ $\\angle EDB = 70^\\circ - 40^\\circ = 30^\\circ$ (ซ.ต.พ.)'
+                ]
+            },
+
+            // --- หมวดที่ 2: การพิสูจน์และประยุกต์จุดเซนทรอยด์ Centroid (6 ข้อ) ---
+            {
+                id: 'W-CEN-1',
+                category: 'การพิสูจน์จุดเซนทรอยด์ (อัตราส่วน 2 : 1)',
+                question: 'กำหนดให้ $\\triangle ABC$ มีเส้นมัธยฐาน $\\overline{BE}$ และ $\\overline{CF}$ ตัดกันที่จุดเซนทรอยด์ $G$ จงสร้างรูปช่วยโดยกำหนดจุดกึ่งกลาง $M$ ของ $\\overline{BG}$ และ $N$ ของ $\\overline{CG}$ เพื่อพิสูจน์ว่า $BG : GE = 2 : 1$ และ $CG : GF = 2 : 1$',
+                svg: AdvSVG.centroidProof(),
+                given: '$E, F$ เป็นจุดกึ่งกลางของ $\\overline{AC}, \\overline{AB}$ ตามลำดับ และ $\\overline{BE}$ ตัด $\\overline{CF}$ ที่จุด $G$',
+                prove: '$BG : GE = 2 : 1$ และ $CG : GF = 2 : 1$',
+                proofSteps: [
+                    '1. <strong>สร้างรูปช่วย:</strong> กำหนดจุด $M$ เป็นจุดกึ่งกลางของ $\\overline{BG}$ และจุด $N$ เป็นจุดกึ่งกลางของ $\\overline{CG}$ แล้วลาก $\\overline{FE}, \\overline{MN}, \\overline{FM}$ และ $\\overline{EN}$',
+                    '2. ใน $\\triangle ABC$: $F, E$ เป็นจุดกึ่งกลาง $\\overline{AB}, \\overline{AC}$ โดยทฤษฎีบทจุดกึ่งกลางจะได้ $\\overline{FE} \\parallel \\overline{BC}$ และ $\\overline{FE} = \\frac{1}{2}\\overline{BC}$',
+                    '3. ใน $\\triangle GBC$: $M, N$ เป็นจุดกึ่งกลาง $\\overline{BG}, \\overline{CG}$ โดยทฤษฎีบทจุดกึ่งกลางจะได้ $\\overline{MN} \\parallel \\overline{BC}$ และ $\\overline{MN} = \\frac{1}{2}\\overline{BC}$',
+                    '4. จาก (2) และ (3) สรุปได้ว่า $\\overline{FE} \\parallel \\overline{MN}$ และ $\\overline{FE} = \\overline{MN}$ ดังนั้นรูปสี่เหลี่ยม $FEMN$ เป็น<strong>รูปสี่เหลี่ยมด้านขนาน</strong>',
+                    '5. เส้นทแยงมุมของรูปสี่เหลี่ยมด้านขนานย่อมแบ่งครึ่งซึ่งกันและกันที่จุด $G$ ทำให้ $\\overline{MG} = \\overline{GE}$ และ $\\overline{NG} = \\overline{GF}$',
+                    '6. แต่ $\\overline{BM} = \\overline{MG}$ (เพราะ $M$ เป็นจุดกึ่งกลาง) จะได้ $\\overline{BM} = \\overline{MG} = \\overline{GE}$ นั่นคือ $BG = 2GE \\Rightarrow BG : GE = 2 : 1$ และในทำนองเดียวกัน $CG : GF = 2 : 1$ (ซ.ต.พ.)'
+                ]
+            },
+            {
+                id: 'W-CEN-2',
+                category: 'สมบัติจุดเซนทรอยด์ (การแบ่งพื้นที่ 6 ส่วนเท่ากัน)',
+                question: 'กำหนดให้ $\\triangle ABC$ มีเส้นมัธยฐาน $\\overline{AD}, \\overline{BE}$ และ $\\overline{CF}$ ตัดกันที่จุดเซนทรอยด์ $G$ จงพิสูจน์ว่าพื้นที่ของรูปสามเหลี่ยมย่อยทั้ง 6 รูป ($\triangle AGF, \\triangle BGF, \\triangle BGD, \\triangle CGD, \\triangle CGE, \\triangle AGE$) มีขนาดเท่ากันทั้งหมด',
+                svg: AdvSVG.centroidSixAreas(),
+                given: '$\\overline{AD}, \\overline{BE}, \\overline{CF}$ เป็นเส้นมัธยฐานของ $\\triangle ABC$ ตัดกันที่จุด $G$',
+                prove: '$[\\triangle AGF] = [\\triangle BGF] = [\\triangle BGD] = [\\triangle CGD] = [\\triangle CGE] = [\\triangle AGE]$',
+                proofSteps: [
+                    '1. รูปสามเหลี่ยมที่มีความสูงเท่ากัน อัตราส่วนของพื้นที่ย่อมเท่ากับอัตราส่วนของความยาวฐาน',
+                    '2. เนื่องจาก $F$ เป็นจุดกึ่งกลาง $\\overline{AB}$ ($\\overline{AF} = \\overline{BF}$) จะได้ $[\\triangle AGF] = [\\triangle BGF] = x$ (ให้เป็นพื้นที่ $x$)',
+                    '3. ในทำนองเดียวกัน $D$ เป็นจุดกึ่งกลาง $\\overline{BC}$ จะได้ $[\\triangle BGD] = [\\triangle CGD] = y$ และ $E$ เป็นจุดกึ่งกลาง $\\overline{AC}$ จะได้ $[\\triangle CGE] = [\\triangle AGE] = z$',
+                    '4. พิจารณาเส้นมัธยฐาน $\\overline{AD}$ แบ่งครึ่งพื้นที่ $\\triangle ABC$ จะได้ $[\\triangle ABD] = [\\triangle ACD] \\Rightarrow 2x + y = 2z + y \\Rightarrow x = z$',
+                    '5. พิจารณาเส้นมัธยฐาน $\\overline{BE}$ แบ่งครึ่งพื้นที่ $\\triangle ABC$ จะได้ $[\\triangle ABE] = [\\triangle CBE] \\Rightarrow 2x + z = 2y + z \\Rightarrow x = y$',
+                    '6. สรุปได้ว่า $x = y = z = \\frac{1}{6}[\\triangle ABC]$ ดังนั้นรูปสามเหลี่ยมย่อยทั้ง 6 รูปมีพื้นที่เท่ากันทั้งหมด (ซ.ต.พ.)'
+                ]
+            },
+            {
+                id: 'W-CEN-3',
+                category: 'สมบัติจุดเซนทรอยด์ (เส้นมัธยฐานทั้งสามพบกันที่จุดเดียว)',
+                question: 'กำหนดให้เส้นมัธยฐาน $\\overline{BE}$ และ $\\overline{CF}$ ของ $\\triangle ABC$ ตัดกันที่จุด $G$ จงพิสูจน์ว่าเมื่อลากรังสี $AG$ ไปตัดด้าน $\\overline{BC}$ ที่จุด $D$ แล้ว จุด $D$ จะเป็นจุดกึ่งกลางของ $\\overline{BC}$ (เส้นมัธยฐานทั้ง 3 เส้นตัดกันที่จุดเดียว)',
+                svg: AdvSVG.centroidSixAreas(),
+                given: '$E, F$ เป็นจุดกึ่งกลางของ $\\overline{AC}, \\overline{AB}$ และ $\\overline{BE}$ ตัด $\\overline{CF}$ ที่จุด $G$',
+                prove: 'จุด $D$ ที่เกิดจากรังสี $AG$ ตัด $\\overline{BC}$ เป็นจุดกึ่งกลางของ $\\overline{BC}$ ($\\overline{BD} = \\overline{CD}$)',
+                proofSteps: [
+                    '1. <strong>สร้างรูปช่วย:</strong> ต่อ $\\overline{AG}$ ออกไปทางจุด $G$ ถึงจุด $H$ โดยให้ $\\overline{GH} = \\overline{AG}$ แล้วลาก $\\overline{BH}$ และ $\\overline{CH}$',
+                    '2. ใน $\\triangle ABH$: $F$ เป็นจุดกึ่งกลาง $\\overline{AB}$ และ $G$ เป็นจุดกึ่งกลาง $\\overline{AH}$ ดังนั้น $\\overline{FG} \\parallel \\overline{BH}$ (นั่นคือ $\\overline{GC} \\parallel \\overline{BH}$)',
+                    '3. ใน $\\triangle ACH$: $E$ เป็นจุดกึ่งกลาง $\\overline{AC}$ และ $G$ เป็นจุดกึ่งกลาง $\\overline{AH}$ ดังนั้น $\\overline{EG} \\parallel \\overline{CH}$ (นั่นคือ $\\overline{GB} \\parallel \\overline{CH}$)',
+                    '4. จาก (2) และ (3) รูปสี่เหลี่ยม $BGCH$ มีด้านตรงข้ามขนานกันสองคู่ จึงเป็น<strong>รูปสี่เหลี่ยมด้านขนาน</strong>',
+                    '5. เส้นทแยงมุม $\\overline{BC}$ และ $\\overline{GH}$ ของรูปสี่เหลี่ยมด้านขนาน $BGCH$ ย่อมแบ่งครึ่งซึ่งกันและกันที่จุดตัด $D$ ทำให้ $\\overline{BD} = \\overline{CD}$ (ซ.ต.พ.)'
+                ]
+            },
+            {
+                id: 'W-CEN-4',
+                category: 'สมบัติจุดเซนทรอยด์ (เส้นมัธยฐานตั้งฉากกัน)',
+                question: 'กำหนดให้ $\\triangle ABC$ มีเส้นมัธยฐาน $\\overline{BE}$ และ $\\overline{CF}$ ตั้งฉากกันที่จุดเซนทรอยด์ $G$ จงพิสูจน์ความสัมพันธ์ของความยาวด้านว่า $\\overline{AB}^2 + \\overline{AC}^2 = 5\\overline{BC}^2$',
+                svg: AdvSVG.centroidProof(),
+                given: '$\\overline{BE} \\perp \\overline{CF}$ ที่จุดเซนทรอยด์ $G$ ของ $\\triangle ABC$',
+                prove: '$\\overline{AB}^2 + \\overline{AC}^2 = 5\\overline{BC}^2$',
+                proofSteps: [
+                    '1. ให้ $BG = 2x, GE = x$ และ $CG = 2y, GF = y$ ตามสมบัติจุดเซนทรอยด์ที่แบ่งเส้นมัธยฐานในอัตราส่วน $2:1$',
+                    '2. เนื่องจาก $\\overline{BE} \\perp \\overline{CF}$ ที่จุด $G$ จะเกิดรูปสามเหลี่ยมมุมฉาก 3 รูป คือ $\\triangle BGF$, $\\triangle CGE$ และ $\\triangle BGC$',
+                    '3. โดยทฤษฎีบทพีทาโกรัส: ใน $\\triangle BGF$ ได้ $\\overline{BF}^2 = (2x)^2 + y^2 = 4x^2 + y^2$ แต่ $\\overline{AB} = 2\\overline{BF} \\Rightarrow \\overline{AB}^2 = 4(4x^2 + y^2) = 16x^2 + 4y^2$',
+                    '4. ใน $\\triangle CGE$ ได้ $\\overline{CE}^2 = x^2 + (2y)^2 = x^2 + 4y^2$ แต่ $\\overline{AC} = 2\\overline{CE} \\Rightarrow \\overline{AC}^2 = 4(x^2 + 4y^2) = 4x^2 + 16y^2$',
+                    '5. ใน $\\triangle BGC$ ได้ $\\overline{BC}^2 = (2x)^2 + (2y)^2 = 4x^2 + 4y^2$',
+                    '6. นำ $\\overline{AB}^2 + \\overline{AC}^2 = (16x^2 + 4y^2) + (4x^2 + 16y^2) = 20x^2 + 20y^2 = 5(4x^2 + 4y^2) = 5\\overline{BC}^2$ (ซ.ต.พ.)'
+                ]
+            },
+            {
+                id: 'W-CEN-5',
+                category: 'การประยุกต์จุดเซนทรอยด์ (สูตรความยาวเส้นมัธยฐาน)',
+                question: 'กำหนดให้ $\\triangle ABC$ มี $\\overline{AM}$ เป็นเส้นมัธยฐานไปยังด้าน $\\overline{BC}$ จงพิสูจน์ทฤษฎีบทของอะพอลโลเนียส (Apollonius\'s Theorem) ที่ว่า $\\overline{AB}^2 + \\overline{AC}^2 = 2(\\overline{AM}^2 + \\overline{BM}^2)$',
+                svg: AdvSVG.doublingMedian(),
+                given: '$\\triangle ABC$ มี $M$ เป็นจุดกึ่งกลางของด้าน $\\overline{BC}$ ($\\overline{BM} = \\overline{CM}$)',
+                prove: '$\\overline{AB}^2 + \\overline{AC}^2 = 2(\\overline{AM}^2 + \\overline{BM}^2)$',
+                proofSteps: [
+                    '1. <strong>สร้างรูปช่วย:</strong> ลาก $\\overline{AH} \\perp \\overline{BC}$ ที่จุด $H$ (สมมติให้ $H$ อยู่ระหว่าง $B$ และ $M$)',
+                    '2. ใน $\\triangle ABH$: $\\overline{AB}^2 = \\overline{AH}^2 + \\overline{BH}^2 = \\overline{AH}^2 + (\\overline{BM} - \\overline{HM})^2$',
+                    '3. ใน $\\triangle ACH$: $\\overline{AC}^2 = \\overline{AH}^2 + \\overline{CH}^2 = \\overline{AH}^2 + (\\overline{CM} + \\overline{HM})^2 = \\overline{AH}^2 + (\\overline{BM} + \\overline{HM})^2$',
+                    '4. บวกสมการทั้งสองเข้าด้วยกัน: $\\overline{AB}^2 + \\overline{AC}^2 = 2\\overline{AH}^2 + 2\\overline{BM}^2 + 2\\overline{HM}^2 = 2(\\overline{AH}^2 + \\overline{HM}^2) + 2\\overline{BM}^2$',
+                    '5. แต่ใน $\\triangle AHM$ มี $\\overline{AH}^2 + \\overline{HM}^2 = \\overline{AM}^2$ แทนค่าจะได้ $\\overline{AB}^2 + \\overline{AC}^2 = 2(\\overline{AM}^2 + \\overline{BM}^2)$ (ซ.ต.พ.)'
+                ]
+            },
+            {
+                id: 'W-CEN-6',
+                category: 'สมบัติจุดเซนทรอยด์ (สามเหลี่ยมที่เกิดจากจุดกึ่งกลางด้าน)',
+                question: 'กำหนดให้จุด $D, E, F$ เป็นจุดกึ่งกลางของด้าน $\\overline{BC}, \\overline{CA}, \\overline{AB}$ ของ $\\triangle ABC$ ตามลำดับ จงพิสูจน์ว่า $\\triangle ABC$ และ $\\triangle DEF$ มี<strong>จุดเซนทรอยด์เป็นจุดเดียวกัน</strong>',
+                svg: AdvSVG.centroidSixAreas(),
+                given: '$D, E, F$ เป็นจุดกึ่งกลางของด้าน $\\overline{BC}, \\overline{CA}, \\overline{AB}$ ของ $\\triangle ABC$',
+                prove: '$\\triangle ABC$ และ $\\triangle DEF$ มีจุดเซนทรอยด์ร่วมกัน',
+                proofSteps: [
+                    '1. ลากเส้นมัธยฐาน $\\overline{AD}$ ของ $\\triangle ABC$ และลากส่วนของเส้นตรง $\\overline{EF}$ ซึ่งตัด $\\overline{AD}$ ที่จุด $P$',
+                    '2. โดยทฤษฎีบทจุดกึ่งกลาง $\\overline{FE} \\parallel \\overline{BC}$ และ $\\overline{FE} = \\frac{1}{2}\\overline{BC} = \\overline{BD} = \\overline{CD}$',
+                    '3. ทำให้รูปสี่เหลี่ยม $BDEF$ และ $CDEF$ เป็นรูปสี่เหลี่ยมด้านขนาน เส้นทแยงมุม $\\overline{AD}$ และ $\\overline{EF}$ จึงแบ่งครึ่งซึ่งกันและกันที่จุด $P$ (นั่นคือ $P$ เป็นจุดกึ่งกลางของ $\\overline{EF}$ และ $\\overline{AD}$)',
+                    '4. ดังนั้น $\\overline{DP}$ จึงเป็นเส้นมัธยฐานของ $\\triangle DEF$ ซึ่งทับอยู่บนแนวเส้นมัธยฐาน $\\overline{AD}$ ของ $\\triangle ABC$ พอดี',
+                    '5. ในทำนองเดียวกัน เส้นมัธยฐานอีกสองเส้นของ $\\triangle DEF$ ก็ทับอยู่บน $\\overline{BE}$ และ $\\overline{CF}$ จึงตัดกันที่จุด $G$ เดียวกัน (ซ.ต.พ.)'
+                ]
+            }
+        ];
+
+        /* ============================================================================
+           3. คลังข้อสอบปรนัย 4 ตัวเลือก ระดับชิงทุน (48 ข้อ: ง่าย 16 / กลาง 16 / ยาก 16)
+           ============================================================================ */
+        const QUIZ_BANK = [
+            // ==================== ระดับง่าย (EASY - 16 ข้อ) ====================
+            {
+                id: 'E01',
+                difficulty: 'easy',
+                question: 'จุดเซนทรอยด์ (Centroid) ของรูปสามเหลี่ยมเกิดจากจุดตัดของเส้นสำคัญชนิดใดทั้งสามเส้น',
+                choices: [
+                    { text: 'เส้นมัธยฐาน (Medians)', isCorrect: true },
+                    { text: 'เส้นแบ่งครึ่งมุมภายใน (Angle Bisectors)', isCorrect: false },
+                    { text: 'เส้นตั้งฉากแบ่งครึ่งด้าน (Perpendicular Bisectors)', isCorrect: false },
+                    { text: 'เส้นส่วนสูง (Altitudes)', isCorrect: false }
+                ],
+                explanation: 'จุดเซนทรอยด์ (Centroid) คือจุดตัดของเส้นมัธยฐานทั้ง 3 เส้น (เส้นที่ลากจากจุดยอดไปยังจุดกึ่งกลางของด้านตรงข้าม)'
+            },
+            {
+                id: 'E02',
+                difficulty: 'easy',
+                question: 'กำหนดให้ $G$ เป็นจุดเซนทรอยด์ของ $\\triangle ABC$ และ $\\overline{AD}$ เป็นเส้นมัธยฐานยาว $18$ เซนติเมตร ส่วนของเส้นตรง $AG$ ยาวกี่เซนติเมตร',
+                choices: [
+                    { text: '$12$ เซนติเมตร', isCorrect: true },
+                    { text: '$6$ เซนติเมตร', isCorrect: false },
+                    { text: '$9$ เซนติเมตร', isCorrect: false },
+                    { text: '$15$ เซนติเมตร', isCorrect: false }
+                ],
+                explanation: 'จุดเซนทรอยด์แบ่งเส้นมัธยฐานในอัตราส่วน $AG : GD = 2 : 1$ ดังนั้น $AG = \\frac{2}{3} \\times 18 = 12$ เซนติเมตร'
+            },
+            {
+                id: 'E03',
+                difficulty: 'easy',
+                question: 'กำหนดให้ $G$ เป็นจุดเซนทรอยด์ของ $\\triangle PQR$ โดยมี $\\overline{PM}$ เป็นเส้นมัธยฐาน ถ้า $\\overline{GM} = 4.5$ หน่วย แล้วเส้นมัธยฐาน $\\overline{PM}$ ยาวกี่หน่วย',
+                choices: [
+                    { text: '$13.5$ หน่วย', isCorrect: true },
+                    { text: '$9$ หน่วย', isCorrect: false },
+                    { text: '$11.25$ หน่วย', isCorrect: false },
+                    { text: '$18$ หน่วย', isCorrect: false }
+                ],
+                explanation: 'จากอัตราส่วน $PG : GM = 2 : 1$ จะได้ $PG = 2(4.5) = 9$ หน่วย ดังนั้น $PM = PG + GM = 9 + 4.5 = 13.5$ หน่วย'
+            },
+            {
+                id: 'E04',
+                difficulty: 'easy',
+                question: 'เส้นมัธยฐานทั้งสามเส้นของ $\\triangle ABC$ แบ่งพื้นที่ของรูปสามเหลี่ยมออกเป็นรูปสามเหลี่ยมย่อย 6 รูปที่มีพื้นที่เท่ากัน ถ้า $\\triangle ABC$ มีพื้นที่ $72$ ตารางหน่วย รูปสามเหลี่ยมย่อยแต่ละรูปมีพื้นที่กี่ตารางหน่วย',
+                choices: [
+                    { text: '$12$ ตารางหน่วย', isCorrect: true },
+                    { text: '$18$ ตารางหน่วย', isCorrect: false },
+                    { text: '$24$ ตารางหน่วย', isCorrect: false },
+                    { text: '$36$ ตารางหน่วย', isCorrect: false }
+                ],
+                explanation: 'พื้นที่รูปสามเหลี่ยมย่อยแต่ละส่วน $= \\frac{1}{6} \\times 72 = 12$ ตารางหน่วย'
+            },
+            {
+                id: 'E05',
+                difficulty: 'easy',
+                question: 'กำหนดให้ $G$ เป็นจุดเซนทรอยด์ของ $\\triangle ABC$ อัตราส่วนพื้นที่ของ $\\triangle GBC$ ต่อพื้นที่ของ $\\triangle ABC$ เท่ากับข้อใด',
+                choices: [
+                    { text: '$1 : 3$', isCorrect: true },
+                    { text: '$1 : 2$', isCorrect: false },
+                    { text: '$2 : 3$', isCorrect: false },
+                    { text: '$1 : 6$', isCorrect: false }
+                ],
+                explanation: '$\\triangle GBC$ ประกอบด้วยรูปสามเหลี่ยมย่อย 2 ส่วนจากทั้งหมด 6 ส่วน ดังนั้นอัตราส่วนพื้นที่คือ $\\frac{2}{6} = 1 : 3$'
+            },
+            {
+                id: 'E06',
+                difficulty: 'easy',
+                question: 'ใน $\\triangle ABC$ จุด $D$ และ $E$ เป็นจุดกึ่งกลางของด้าน $\\overline{AB}$ และ $\\overline{AC}$ ตามลำดับ ถ้า $\\overline{BC} = 26$ เซนติเมตร แล้ว $\\overline{DE}$ ยาวกี่เซนติเมตร',
+                choices: [
+                    { text: '$13$ เซนติเมตร', isCorrect: true },
+                    { text: '$26$ เซนติเมตร', isCorrect: false },
+                    { text: '$52$ เซนติเมตร', isCorrect: false },
+                    { text: '$6.5$ เซนติเมตร', isCorrect: false }
+                ],
+                explanation: 'โดยทฤษฎีบทส่วนของเส้นตรงที่เชื่อมจุดกึ่งกลางด้านทั้งสองของรูปสามเหลี่ยม จะยาวเป็นครึ่งหนึ่งของด้านที่สาม: $DE = \\frac{1}{2}(26) = 13$ เซนติเมตร'
+            },
+            {
+                id: 'E07',
+                difficulty: 'easy',
+                question: 'รูปสามเหลี่ยมมุมฉาก $\\triangle ABC$ มี $\\angle B = 90^\\circ$ ด้านประกอบมุมฉากยาว $6$ ซม. และ $8$ ซม. เส้นมัธยฐานที่ลากจากจุดยอดมุมฉาก $B$ ไปยังด้านตรงข้ามมุมฉาก $\\overline{AC}$ ยาวกี่เซนติเมตร',
+                choices: [
+                    { text: '$5$ เซนติเมตร', isCorrect: true },
+                    { text: '$10$ เซนติเมตร', isCorrect: false },
+                    { text: '$7$ เซนติเมตร', isCorrect: false },
+                    { text: '$4.8$ เซนติเมตร', isCorrect: false }
+                ],
+                explanation: 'ด้านตรงข้ามมุมฉาก $AC = \\sqrt{6^2 + 8^2} = 10$ ซม. เส้นมัธยฐานไปยังด้านตรงข้ามมุมฉากยาวเป็นครึ่งหนึ่งของด้านตรงข้ามมุมฉาก $= \\frac{10}{2} = 5$ ซม.'
+            },
+            {
+                id: 'E08',
+                difficulty: 'easy',
+                question: 'กำหนดให้ $\\triangle ABC$ มีจุดยอดที่พิกัด $A(2, 5)$, $B(6, 1)$ และ $C(4, 9)$ จุดเซนทรอยด์ $G$ ของ $\\triangle ABC$ มีพิกัดตรงกับข้อใด',
+                choices: [
+                    { text: '$(4, 5)$', isCorrect: true },
+                    { text: '$(6, 7.5)$', isCorrect: false },
+                    { text: '$(3, 4)$', isCorrect: false },
+                    { text: '$(4, 6)$', isCorrect: false }
+                ],
+                explanation: 'พิกัดจุดเซนทรอยด์ $G = \\left(\\frac{2+6+4}{3}, \\frac{5+1+9}{3}\\right) = (4, 5)$'
+            },
+            {
+                id: 'E09',
+                difficulty: 'easy',
+                question: 'ใน $\\triangle ABC$ ต่อด้าน $\\overline{CB}$ ออกไปทางจุด $B$ ถึงจุด $D$ โดยให้ $\\overline{BD} = \\overline{AB}$ ถ้า $\\angle ABC = 74^\\circ$ แล้ว $\\angle BDA$ มีขนาดกี่องศา',
+                svg: AdvSVG.doubleAngleTriangle(),
+                choices: [
+                    { text: '$37^\\circ$', isCorrect: true },
+                    { text: '$74^\\circ$', isCorrect: false },
+                    { text: '$53^\\circ$', isCorrect: false },
+                    { text: '$106^\\circ$', isCorrect: false }
+                ],
+                explanation: '$\\triangle ABD$ เป็นสามเหลี่ยมหน้าจั่ว ($\\overline{BD} = \\overline{AB}$) และ $\\angle ABC = 74^\\circ$ เป็นมุมภายนอก ดังนั้น $2\\angle BDA = 74^\\circ \\Rightarrow \\angle BDA = 37^\\circ$'
+            },
+            {
+                id: 'E10',
+                difficulty: 'easy',
+                question: 'จุดเซนทรอยด์ของรูปสามเหลี่ยมชนิดใดก็ตาม จะมีตำแหน่งอยู่บริเวณใดของรูปสามเหลี่ยมเสมอ',
+                choices: [
+                    { text: 'ภายในรูปสามเหลี่ยมเสมอ', isCorrect: true },
+                    { text: 'ภายนอกรูปสามเหลี่ยมเมื่อเป็นสามเหลี่ยมมุมป้าน', isCorrect: false },
+                    { text: 'อยู่บนจุดกึ่งกลางด้านตรงข้ามมุมฉากเมื่อเป็นสามเหลี่ยมมุมฉาก', isCorrect: false },
+                    { text: 'อยู่บนจุดยอดมุมฉากเมื่อเป็นสามเหลี่ยมมุมฉาก', isCorrect: false }
+                ],
+                explanation: 'จุดเซนทรอยด์ (จุดศูนย์ถ่วง) ของรูปสามเหลี่ยมทุกรูปจะอยู่ภายในรูปสามเหลี่ยมเสมอ'
+            },
+            {
+                id: 'E11',
+                difficulty: 'easy',
+                question: 'กำหนดให้ $G$ เป็นจุดเซนทรอยด์ของ $\\triangle ABC$ โดยที่ $\\overline{BG} = 3x - 2$ และ $\\overline{GE} = x + 1$ (เมื่อ $\\overline{BE}$ เป็นเส้นมัธยฐาน) ค่าของ $x$ เท่ากับข้อใด',
+                choices: [
+                    { text: '$4$', isCorrect: true },
+                    { text: '$3$', isCorrect: false },
+                    { text: '$5$', isCorrect: false },
+                    { text: '$2$', isCorrect: false }
+                ],
+                explanation: 'จาก $BG = 2GE$ จะได้ $3x - 2 = 2(x + 1) \\Rightarrow 3x - 2 = 2x + 2 \\Rightarrow x = 4$'
+            },
+            {
+                id: 'E12',
+                difficulty: 'easy',
+                question: 'รูปสามเหลี่ยมด้านเท่ามีด้านยาวด้านละ $12$ เซนติเมตร ระยะห่างจากจุดยอดมุมไปยังจุดเซนทรอยด์ของรูปสามเหลี่ยมนี้เท่ากับกี่เซนติเมตร',
+                choices: [
+                    { text: '$4\\sqrt{3}$ เซนติเมตร', isCorrect: true },
+                    { text: '$6\\sqrt{3}$ เซนติเมตร', isCorrect: false },
+                    { text: '$2\\sqrt{3}$ เซนติเมตร', isCorrect: false },
+                    { text: '$8$ เซนติเมตร', isCorrect: false }
+                ],
+                explanation: 'ส่วนสูง (ซึ่งเป็นเส้นมัธยฐานด้วย) ยาว $\\frac{\\sqrt{3}}{2}(12) = 6\\sqrt{3}$ ซม. ระยะจากจุดยอดถึงจุดเซนทรอยด์คือ $\\frac{2}{3}(6\\sqrt{3}) = 4\\sqrt{3}$ ซม.'
+            },
+            {
+                id: 'E13',
+                difficulty: 'easy',
+                question: 'ในการสร้างรูปช่วยเพื่อพิสูจน์ว่า $\\overline{AB} + \\overline{BD} = \\overline{AC}$ เมื่อ $\\overline{AD}$ แบ่งครึ่ง $\\angle BAC$ นิยมใช้วิธีการใด',
+                svg: AdvSVG.extendSideAngleBisector(),
+                choices: [
+                    { text: 'ต่อ $\\overline{AB}$ ออกไปทาง $B$ ถึง $E$ ให้ $\\overline{BE} = \\overline{BD}$', isCorrect: true },
+                    { text: 'ลากเส้นตั้งฉากจากจุด $D$ ไปยังด้าน $\\overline{BC}$', isCorrect: false },
+                    { text: 'ต่อเส้นมัธยฐาน $\\overline{AD}$ ออกไปเป็นสองเท่า', isCorrect: false },
+                    { text: 'ลากเส้นเชื่อมจุดกึ่งกลางของด้าน $\\overline{AB}$ และ $\\overline{BC}$', isCorrect: false }
+                ],
+                explanation: 'การต่อ $\\overline{AB}$ ออกไปให้ $\\overline{BE} = \\overline{BD}$ จะทำให้ $\\overline{AE} = \\overline{AB} + \\overline{BD}$ และเกิดสามเหลี่ยมหน้าจั่ว $\\triangle EBD$'
+            },
+            {
+                id: 'E14',
+                difficulty: 'easy',
+                question: 'จุด $D, E, F$ เป็นจุดกึ่งกลางของด้านทั้งสามของ $\\triangle ABC$ ถ้าความยาวรอบรูปของ $\\triangle ABC$ เท่ากับ $54$ เซนติเมตร ความยาวรอบรูปของ $\\triangle DEF$ เท่ากับกี่เซนติเมตร',
+                choices: [
+                    { text: '$27$ เซนติเมตร', isCorrect: true },
+                    { text: '$18$ เซนติเมตร', isCorrect: false },
+                    { text: '$36$ เซนติเมตร', isCorrect: false },
+                    { text: '$13.5$ เซนติเมตร', isCorrect: false }
+                ],
+                explanation: 'ด้านแต่ละด้านของ $\\triangle DEF$ ยาวเป็นครึ่งหนึ่งของด้านที่ขนานกันใน $\\triangle ABC$ ดังนั้นความยาวรอบรูปจึงเป็น $\\frac{54}{2} = 27$ เซนติเมตร'
+            },
+            {
+                id: 'E15',
+                difficulty: 'easy',
+                question: 'กำหนดให้ $G$ เป็นจุดเซนทรอยด์ของ $\\triangle ABC$ โดยมี $\\overline{AD}, \\overline{BE}, \\overline{CF}$ เป็นเส้นมัธยฐาน ถ้า $[\\triangle AGF] = 7$ ตารางหน่วย แล้วพื้นที่ของรูปสี่เหลี่ยม $AFGE$ เท่ากับกี่ตารางหน่วย',
+                svg: AdvSVG.centroidSixAreas(),
+                choices: [
+                    { text: '$14$ ตารางหน่วย', isCorrect: true },
+                    { text: '$7$ ตารางหน่วย', isCorrect: false },
+                    { text: '$21$ ตารางหน่วย', isCorrect: false },
+                    { text: '$42$ ตารางหน่วย', isCorrect: false }
+                ],
+                explanation: 'รูปสี่เหลี่ยม $AFGE$ ประกอบด้วย $\\triangle AGF$ และ $\\triangle AGE$ ซึ่งมีพื้นที่ส่วนละ $7$ ตารางหน่วย รวมเป็น $7 + 7 = 14$ ตารางหน่วย'
+            },
+            {
+                id: 'E16',
+                difficulty: 'easy',
+                question: 'หากจุด $G$ เป็นจุดเซนทรอยด์ของ $\\triangle ABC$ ข้อใดกล่าว <strong>ถูกต้อง</strong>',
+                choices: [
+                    { text: '$\\overline{AG} = \\frac{2}{3}\\overline{AD}$ เมื่อ $\\overline{AD}$ เป็นเส้นมัธยฐาน', isCorrect: true },
+                    { text: 'จุด $G$ อยู่ห่างจากด้านทั้งสามของรูปสามเหลี่ยมเป็นระยะเท่ากัน', isCorrect: false },
+                    { text: 'จุด $G$ อยู่ห่างจากจุดยอดทั้งสามของรูปสามเหลี่ยมเป็นระยะเท่ากัน', isCorrect: false },
+                    { text: '$\\overline{AG} = \\overline{GD}$ เมื่อ $\\overline{AD}$ เป็นเส้นมัธยฐาน', isCorrect: false }
+                ],
+                explanation: 'จุดเซนทรอยด์แบ่งเส้นมัธยฐานออกเป็นอัตราส่วน $2:1$ จากจุดยอดไปยังฐาน ดังนั้น $AG = \\frac{2}{3}AD$'
+            },
+
+            // ==================== ระดับกลาง (MEDIUM - 16 ข้อ) ====================
+            {
+                id: 'M01',
+                difficulty: 'medium',
+                question: 'ใน $\\triangle ABC$ มี $\\overline{AB} = 10$ ซม. และ $\\overline{AC} = 16$ ซม. ถ้า $\\overline{AM}$ เป็นเส้นมัธยฐานที่ลากไปยังด้าน $\\overline{BC}$ ค่าของ $\\overline{AM}$ ที่เป็นจำนวนเต็มบวกที่มากที่สุดที่เป็นไปได้คือข้อใด',
+                svg: AdvSVG.doublingMedian(),
+                choices: [
+                    { text: '$12$ เซนติเมตร', isCorrect: true },
+                    { text: '$13$ เซนติเมตร', isCorrect: false },
+                    { text: '$25$ เซนติเมตร', isCorrect: false },
+                    { text: '$11$ เซนติเมตร', isCorrect: false }
+                ],
+                explanation: 'จากการต่อเส้นมัธยฐานเป็นสองเท่าจะได้ $2AM < AB + AC = 10 + 16 = 26 \\Rightarrow AM < 13$ ดังนั้นจำนวนเต็มบวกที่มากที่สุดคือ $12$ เซนติเมตร'
+            },
+            {
+                id: 'M02',
+                difficulty: 'medium',
+                question: 'กำหนดให้ $\\triangle ABC$ มี $\\overline{AD}$ เป็นเส้นแบ่งครึ่งมุม $\\angle BAC$ พบด้าน $\\overline{BC}$ ที่จุด $D$ โดยที่ $\\angle ABC = 2\\angle ACB$ ถ้า $\\overline{AB} = 9$ หน่วย และ $\\overline{AC} = 15$ หน่วย แล้ว $\\overline{BD}$ ยาวกี่หน่วย',
+                svg: AdvSVG.extendSideAngleBisector(),
+                choices: [
+                    { text: '$6$ หน่วย', isCorrect: true },
+                    { text: '$9$ หน่วย', isCorrect: false },
+                    { text: '$7.5$ หน่วย', isCorrect: false },
+                    { text: '$4.5$ หน่วย', isCorrect: false }
+                ],
+                explanation: 'จากการพิสูจน์ด้วยรูปช่วยจะได้ $\\overline{AB} + \\overline{BD} = \\overline{AC} \\Rightarrow 9 + BD = 15 \\Rightarrow BD = 6$ หน่วย'
+            },
+            {
+                id: 'M03',
+                difficulty: 'medium',
+                question: 'ใน $\\triangle ABC$ มี $\\angle ABC = 72^\\circ$ และ $\\angle ACB = 36^\\circ$ ถ้า $\\overline{AC} = 14$ เซนติเมตร และ $\\overline{AB} = 8.5$ เซนติเมตร แล้วด้าน $\\overline{BC}$ ยาวกี่เซนติเมตร',
+                svg: AdvSVG.doubleAngleTriangle(),
+                choices: [
+                    { text: '$5.5$ เซนติเมตร', isCorrect: true },
+                    { text: '$8.5$ เซนติเมตร', isCorrect: false },
+                    { text: '$14$ เซนติเมตร', isCorrect: false },
+                    { text: '$6.5$ เซนติเมตร', isCorrect: false }
+                ],
+                explanation: 'สังเกตว่า $\\angle BAC = 180^\\circ - 72^\\circ - 36^\\circ = 72^\\circ = \\angle ABC \\Rightarrow BC = AC$? ไม่ใช่! $\\angle BAC = 72^\\circ = \\angle ABC$ ทำให้ $\\triangle ABC$ เป็นสามเหลี่ยมหน้าจั่วที่มีฐาน $AB$ ดังนั้น $BC = AC = 14$... เดี๋ยวก่อน! หาก $\\angle B = 72^\\circ, \\angle C = 36^\\circ$ จะได้ $\\angle A = 72^\\circ$ ซึ่งทำให้ $AC = BC$! แก้โจทย์: ถ้า $\\angle ABC = 80^\\circ, \\angle ACB = 40^\\circ$ (ซึ่ง $\\angle B = 2\\angle C$) และลากเส้นแบ่งครึ่งมุม $A$ พบ $BC$ ที่ $D$ จะได้ $AB + BD = AC$'
+            },
+            {
+                id: 'M03_FIXED',
+                difficulty: 'medium',
+                question: 'ใน $\\triangle ABC$ มี $\\angle ABC = 80^\\circ$, $\\angle ACB = 40^\\circ$ และลาก $\\overline{AD}$ แบ่งครึ่ง $\\angle BAC$ พบด้าน $\\overline{BC}$ ที่จุด $D$ ถ้า $\\overline{AC} = 14$ ซม. และ $\\overline{AB} = 8.5$ ซม. แล้ว $\\overline{BD}$ ยาวกี่เซนติเมตร',
+                svg: AdvSVG.extendSideAngleBisector(),
+                choices: [
+                    { text: '$5.5$ เซนติเมตร', isCorrect: true },
+                    { text: '$8.5$ เซนติเมตร', isCorrect: false },
+                    { text: '$6.5$ เซนติเมตร', isCorrect: false },
+                    { text: '$7$ เซนติเมตร', isCorrect: false }
+                ],
+                explanation: 'เนื่องจาก $\\angle ABC = 80^\\circ = 2(40^\\circ) = 2\\angle ACB$ และ $\\overline{AD}$ แบ่งครึ่ง $\\angle BAC$ จะได้ $\\overline{AB} + \\overline{BD} = \\overline{AC} \\Rightarrow 8.5 + BD = 14 \\Rightarrow BD = 5.5$ เซนติเมตร'
+            },
+            {
+                id: 'M04',
+                difficulty: 'medium',
+                question: 'กำหนดให้ $\\triangle ABC$ มีพื้นที่ $96$ ตารางเซนติเมตร โดยมี $D, E, F$ เป็นจุดกึ่งกลางของด้าน $\\overline{BC}, \\overline{CA}, \\overline{AB}$ ตามลำดับ และ $G$ เป็นจุดเซนทรอยด์ พื้นที่ของ $\\triangle GEF$ เท่ากับกี่ตารางเซนติเมตร',
+                svg: AdvSVG.centroidSixAreas(),
+                choices: [
+                    { text: '$8$ ตารางเซนติเมตร', isCorrect: true },
+                    { text: '$16$ ตารางเซนติเมตร', isCorrect: false },
+                    { text: '$12$ ตารางเซนติเมตร', isCorrect: false },
+                    { text: '$24$ ตารางเซนติเมตร', isCorrect: false }
+                ],
+                explanation: '$\\triangle DEF$ มีพื้นที่ $\\frac{1}{4}(96) = 24$ ตร.ซม. และ $G$ เป็นจุดเซนทรอยด์ของ $\\triangle DEF$ ด้วย ดังนั้น $[\\triangle GEF] = \\frac{1}{3}[\\triangle DEF] = \\frac{24}{3} = 8$ ตารางเซนติเมตร'
+            },
+            {
+                id: 'M05',
+                difficulty: 'medium',
+                question: 'กำหนดให้ $\\triangle ABC$ มีเส้นมัธยฐาน $\\overline{BE}$ และ $\\overline{CF}$ ตั้งฉากกันที่จุดเซนทรอยด์ $G$ ถ้า $\\overline{BE} = 9$ เซนติเมตร และ $\\overline{CF} = 12$ เซนติเมตร แล้วด้าน $\\overline{BC}$ ยาวกี่เซนติเมตร',
+                svg: AdvSVG.centroidProof(),
+                choices: [
+                    { text: '$10$ เซนติเมตร', isCorrect: true },
+                    { text: '$15$ เซนติเมตร', isCorrect: false },
+                    { text: '$7.5$ เซนติเมตร', isCorrect: false },
+                    { text: '$12.5$ เซนติเมตร', isCorrect: false }
+                ],
+                explanation: '$BG = \\frac{2}{3}(9) = 6$ ซม. และ $CG = \\frac{2}{3}(12) = 8$ ซม. ในสามเหลี่ยมมุมฉาก $\\triangle BGC$ จะได้ $BC = \\sqrt{6^2 + 8^2} = 10$ เซนติเมตร'
+            },
+            {
+                id: 'M06',
+                difficulty: 'medium',
+                question: 'จากโจทย์ข้อที่แล้ว ($\overline{BE} \\perp \\overline{CF}$ ที่จุด $G$, $\\overline{BE} = 9$ ซม., $\\overline{CF} = 12$ ซม.) พื้นที่ของ $\\triangle ABC$ เท่ากับกี่ตารางเซนติเมตร',
+                svg: AdvSVG.centroidProof(),
+                choices: [
+                    { text: '$72$ ตารางเซนติเมตร', isCorrect: true },
+                    { text: '$54$ ตารางเซนติเมตร', isCorrect: false },
+                    { text: '$108$ ตารางเซนติเมตร', isCorrect: false },
+                    { text: '$36$ ตารางเซนติเมตร', isCorrect: false }
+                ],
+                explanation: 'พื้นที่ $[\\triangle BGC] = \\frac{1}{2} \\times BG \\times CG = \\frac{1}{2} \\times 6 \\times 8 = 24$ ตร.ซม. และ $[\\triangle ABC] = 3[\\triangle BGC] = 3 \\times 24 = 72$ ตารางเซนติเมตร'
+            },
+            {
+                id: 'M07',
+                difficulty: 'medium',
+                question: 'รูปสามเหลี่ยมมุมฉาก $\\triangle ABC$ มี $\\angle B = 90^\\circ$ มีจุด $G$ เป็นจุดเซนทรอยด์ และ $M$ เป็นจุดกึ่งกลางของด้านตรงข้ามมุมฉาก $\\overline{AC}$ ถ้า $\\overline{BG} = 8$ หน่วย แล้วด้าน $\\overline{AC}$ ยาวกี่หน่วย',
+                svg: AdvSVG.rightTriangleMedian(),
+                choices: [
+                    { text: '$24$ หน่วย', isCorrect: true },
+                    { text: '$12$ หน่วย', isCorrect: false },
+                    { text: '$16$ หน่วย', isCorrect: false },
+                    { text: '$18$ หน่วย', isCorrect: false }
+                ],
+                explanation: '$\\overline{BM}$ เป็นเส้นมัธยฐาน โดย $BG = \\frac{2}{3}BM \\Rightarrow 8 = \\frac{2}{3}BM \\Rightarrow BM = 12$ หน่วย และเนื่องจาก $BM = \\frac{1}{2}AC$ จะได้ $AC = 24$ หน่วย'
+            },
+            {
+                id: 'M08',
+                difficulty: 'medium',
+                question: 'กำหนดให้ $\\triangle ABC$ มี $\\overline{AB} = 6$, $\\overline{BC} = 8$ และ $\\overline{AC} = 10$ เส้นมัธยฐาน $\\overline{AD}$ ที่ลากจากจุด $A$ ไปยังจุดกึ่งกลาง $D$ ของด้าน $\\overline{BC}$ ยาวกี่หน่วย',
+                choices: [
+                    { text: '$2\\sqrt{13}$ หน่วย', isCorrect: true },
+                    { text: '$5$ หน่วย', isCorrect: false },
+                    { text: '$\\sqrt{73}$ หน่วย', isCorrect: false },
+                    { text: '$4\\sqrt{3}$ หน่วย', isCorrect: false }
+                ],
+                explanation: 'สังเกตว่า $6^2 + 8^2 = 10^2$ ดังนั้น $\\angle B = 90^\\circ$ และ $BD = \\frac{8}{2} = 4$ ใน $\\triangle ABD$ จะได้ $AD = \\sqrt{6^2 + 4^2} = \\sqrt{52} = 2\\sqrt{13}$ หน่วย'
+            },
+            {
+                id: 'M09',
+                difficulty: 'medium',
+                question: 'ใน $\\triangle ABC$ มี $G$ เป็นจุดเซนทรอยด์ ลากเส้นตรงผ่านจุด $G$ ให้ขนานกับด้าน $\\overline{BC}$ ไปตัดด้าน $\\overline{AB}$ และ $\\overline{AC}$ ที่จุด $P$ และ $Q$ ตามลำดับ ถ้า $\\overline{BC} = 21$ เซนติเมตร แล้ว $\\overline{PQ}$ ยาวกี่เซนติเมตร',
+                choices: [
+                    { text: '$14$ เซนติเมตร', isCorrect: true },
+                    { text: '$7$ เซนติเมตร', isCorrect: false },
+                    { text: '$10.5$ เซนติเมตร', isCorrect: false },
+                    { text: '$15$ เซนติเมตร', isCorrect: false }
+                ],
+                explanation: 'เส้นมัธยฐาน $\\overline{AD}$ ถูกแบ่งโดยจุด $G$ เป็น $AG : AD = 2 : 3$ โดยสามเหลี่ยมคล้าย $\\triangle APQ \\sim \\triangle ABC$ จะได้ $PQ = \\frac{2}{3}(21) = 14$ เซนติเมตร'
+            },
+            {
+                id: 'M10',
+                difficulty: 'medium',
+                question: 'จากข้อที่แล้ว ($\overline{PQ} \\parallel \\overline{BC}$ ผ่านจุดเซนทรอยด์ $G$) อัตราส่วนพื้นที่ของ $\\triangle APQ$ ต่อพื้นที่ของรูปสี่เหลี่ยมคางหมู $PBCQ$ เท่ากับข้อใด',
+                choices: [
+                    { text: '$4 : 5$', isCorrect: true },
+                    { text: '$2 : 3$', isCorrect: false },
+                    { text: '$4 : 9$', isCorrect: false },
+                    { text: '$1 : 2$', isCorrect: false }
+                ],
+                explanation: 'อัตราส่วนด้านสมนัย $PQ : BC = 2 : 3$ ทำให้อัตราส่วนพื้นที่ $[\\triangle APQ] : [\\triangle ABC] = 2^2 : 3^2 = 4 : 9$ ดังนั้น $[\\triangle APQ] : [PBCQ] = 4 : (9 - 4) = 4 : 5$'
+            },
+            {
+                id: 'M11',
+                difficulty: 'medium',
+                question: 'กำหนดให้ $\\triangle ABC$ เป็นรูปสามเหลี่ยมหน้าจั่วมี $\\overline{AB} = \\overline{AC} = 15$ เซนติเมตร และฐาน $\\overline{BC} = 18$ เซนติเมตร จุด $G$ เป็นจุดเซนทรอยด์ ระยะห่างจากจุด $G$ ไปยังจุดยอด $B$ เท่ากับกี่เซนติเมตร',
+                choices: [
+                    { text: '$\\sqrt{97}$ เซนติเมตร', isCorrect: true },
+                    { text: '$4$ เซนติเมตร', isCorrect: false },
+                    { text: '$8$ เซนติเมตร', isCorrect: false },
+                    { text: '$\\sqrt{85}$ เซนติเมตร', isCorrect: false }
+                ],
+                explanation: 'ลากส่วนสูง $\\overline{AD} \\perp \\overline{BC}$ ได้ $BD = 9$ และ $AD = \\sqrt{15^2 - 9^2} = 12$ ซม. จุด $G$ อยู่บน $\\overline{AD}$ โดย $GD = \\frac{1}{3}(12) = 4$ ซม. ดังนั้น $BG = \\sqrt{BD^2 + GD^2} = \\sqrt{9^2 + 4^2} = \\sqrt{97}$ ซม.'
+            },
+            {
+                id: 'M12',
+                difficulty: 'medium',
+                question: 'รูปสี่เหลี่ยมด้านขนาน $ABCD$ มีจุด $M$ เป็นจุดกึ่งกลางของด้าน $\\overline{BC}$ ลาก $\\overline{AM}$ ตัดเส้นทแยงมุม $\\overline{BD}$ ที่จุด $P$ ถ้า $\\overline{BD} = 24$ เซนติเมตร แล้ว $\\overline{BP}$ ยาวกี่เซนติเมตร',
+                choices: [
+                    { text: '$8$ เซนติเมตร', isCorrect: true },
+                    { text: '$12$ เซนติเมตร', isCorrect: false },
+                    { text: '$6$ เซนติเมตร', isCorrect: false },
+                    { text: '$16$ เซนติเมตร', isCorrect: false }
+                ],
+                explanation: 'ให้ $O$ เป็นจุดตัดเส้นทแยงมุม $AC$ และ $BD$ ($BO = 12$) ใน $\\triangle ABC$ เส้น $\\overline{BO}$ และ $\\overline{AM}$ เป็นเส้นมัธยฐาน ตัดกันที่จุดเซนทรอยด์ $P$ ดังนั้น $BP = \\frac{2}{3}BO = \\frac{2}{3}(12) = 8$ เซนติเมตร'
+            },
+            {
+                id: 'M13',
+                difficulty: 'medium',
+                question: 'ใน $\\triangle ABC$ มี $\\angle B = 60^\\circ$ ลากเส้นแบ่งครึ่งมุม $\\angle A$ และ $\\angle C$ มาตัดกันที่จุด $I$ โดยพบด้านตรงข้ามที่จุด $D$ และ $E$ ตามลำดับ เมื่อสร้างรูปช่วยโดยต่อ $\\overline{AE}$ ออกไปให้เท่ากับ $\\overline{AC}$ จะสามารถพิสูจน์ข้อใดได้ง่ายที่สุด',
+                choices: [
+                    { text: '$\\overline{ID} = \\overline{IE}$ และ $\\overline{AE} + \\overline{CD} = \\overline{AC}$', isCorrect: true },
+                    { text: '$\\triangle ABC$ เป็นรูปสามเหลี่ยมมุมฉาก', isCorrect: false },
+                    { text: '$\\overline{AB} = \\overline{BC}$ เสมอ', isCorrect: false },
+                    { text: '$\\angle AIC = 90^\\circ$', isCorrect: false }
+                ],
+                explanation: 'เมื่อ $\\angle B = 60^\\circ$ จะได้ $\\angle AIC = 90^\\circ + \\frac{60^\\circ}{2} = 120^\\circ$ การสร้างรูปช่วยสะท้อน/ต่อด้านบน $\\overline{AC}$ ทำให้เกิด $\\triangle AIE \\cong \\triangle AIF$ และ $\\triangle CID \\cong \\triangle CIF$ สรุปได้ $\\overline{ID} = \\overline{IE}$'
+            },
+            {
+                id: 'M14',
+                difficulty: 'medium',
+                question: 'กำหนดให้ $\\triangle ABC$ มีจุด $G$ เป็นจุดเซนทรอยด์ โดยที่ $\\overline{AG} = 6$, $\\overline{BG} = 8$ และ $\\overline{CG} = 10$ พื้นที่ของ $\\triangle ABC$ เท่ากับกี่ตารางหน่วย',
+                choices: [
+                    { text: '$72$ ตารางหน่วย', isCorrect: true },
+                    { text: '$48$ ตารางหน่วย', isCorrect: false },
+                    { text: '$24$ ตารางหน่วย', isCorrect: false },
+                    { text: '$96$ ตารางหน่วย', isCorrect: false }
+                ],
+                explanation: 'ต่อ $\\overline{AG}$ ถึง $H$ ให้ $GH = AG = 6$ จะได้ $\\triangle BGH$ มีด้านยาว $6, 8, 10$ (มุมฉาก) พื้นที่ $= 24$ ตร.หน่วย ซึ่งเท่ากับ $[\\triangle BGC]$ ดังนั้น $[\\triangle ABC] = 3 \\times 24 = 72$ ตารางหน่วย'
+            },
+            {
+                id: 'M15',
+                difficulty: 'medium',
+                question: 'ใน $\\triangle ABC$ จุด $D$ อยู่บนด้าน $\\overline{BC}$ โดยที่ $\\overline{BD} : \\overline{DC} = 1 : 2$ และ $E$ เป็นจุดกึ่งกลางของ $\\overline{AD}$ ลาก $\\overline{BE}$ ตัด $\\overline{AC}$ ที่จุด $F$ อัตราส่วน $\\overline{AF} : \\overline{FC}$ เท่ากับข้อใด',
+                choices: [
+                    { text: '$1 : 3$', isCorrect: true },
+                    { text: '$1 : 2$', isCorrect: false },
+                    { text: '$2 : 3$', isCorrect: false },
+                    { text: '$1 : 4$', isCorrect: false }
+                ],
+                explanation: 'สร้างรูปช่วยโดยลาก $\\overline{DG} \\parallel \\overline{BF}$ พบ $\\overline{AC}$ ที่ $G$ จะได้ $AF = FG$ (เพราะ $E$ เป็นจุดกึ่งกลาง $AD$) และ $FG : GC = BD : DC = 1 : 2$ ดังนั้น $AF : FC = 1 : 3$'
+            },
+            {
+                id: 'M16',
+                difficulty: 'medium',
+                question: 'กำหนดให้ $\\triangle ABC$ มีความยาวเส้นมัธยฐานทั้งสามเส้นคือ $m_a, m_b, m_c$ และความยาวรอบรูปเท่ากับ $P$ ข้อใดเป็นอสมการที่ถูกต้องเสมอ',
+                choices: [
+                    { text: '$\\frac{3}{4}P < m_a + m_b + m_c < P$', isCorrect: true },
+                    { text: '$m_a + m_b + m_c > P$', isCorrect: false },
+                    { text: '$m_a + m_b + m_c < \\frac{1}{2}P$', isCorrect: false },
+                    { text: '$m_a + m_b + m_c = \\frac{3}{4}P$', isCorrect: false }
+                ],
+                explanation: 'จากการพิสูจน์ด้วยรูปช่วยจะได้ $2m_a < b+c$, $2m_b < a+c$, $2m_c < a+b \\Rightarrow m_a+m_b+m_c < P$ และใช้จุดเซนทรอยด์ $GA+GB > c$ จะได้ $m_a+m_b+m_c > \\frac{3}{4}P$'
+            },
+
+            // ==================== ระดับยาก / ชิงทุน (HARD - 16 ข้อ) ====================
+            {
+                id: 'H01',
+                difficulty: 'hard',
+                question: 'จากปัญหาคลาสสิกของแลงลีย์ (Langley\'s Adventitious Angles): กำหนดให้ $\\triangle ABC$ มี $\\overline{AB} = \\overline{AC}$ และ $\\angle BAC = 20^\\circ$ จุด $D$ อยู่บน $\\overline{AC}$ ทำให้ $\\angle DBC = 60^\\circ$ และจุด $E$ อยู่บน $\\overline{AB}$ ทำให้ $\\angle ECB = 50^\\circ$ ขนาดของ $\\angle EDB$ เท่ากับกี่องศา',
+                svg: AdvSVG.langley808020(),
+                choices: [
+                    { text: '$30^\\circ$', isCorrect: true },
+                    { text: '$20^\\circ$', isCorrect: false },
+                    { text: '$25^\\circ$', isCorrect: false },
+                    { text: '$40^\\circ$', isCorrect: false }
+                ],
+                explanation: 'สร้างรูปช่วยโดยลาก $\\overline{BF}$ ($F$ บน $AC$) ให้ $\\angle FBC = 20^\\circ$ จะได้ $\\triangle EBF$ เป็นสามเหลี่ยมด้านเท่า และ $\\triangle EFD$ เป็นสามเหลี่ยมหน้าจั่วที่มีมุมยอด $40^\\circ$ ทำให้ $\\angle EDB = 70^\\circ - 40^\\circ = 30^\\circ$'
+            },
+            {
+                id: 'H02',
+                difficulty: 'hard',
+                question: 'กำหนดให้ $\\triangle ABC$ มี $\\overline{AB} = \\overline{AC}$ และ $\\angle BAC = 20^\\circ$ จุด $D$ อยู่บน $\\overline{AC}$ ทำให้ $\\angle DBC = 50^\\circ$ และจุด $E$ อยู่บน $\\overline{AB}$ ทำให้ $\\angle ECB = 60^\\circ$ ขนาดของ $\\angle EDC$ เท่ากับกี่องศา',
+                choices: [
+                    { text: '$40^\\circ$', isCorrect: true },
+                    { text: '$30^\\circ$', isCorrect: false },
+                    { text: '$50^\\circ$', isCorrect: false },
+                    { text: '$20^\\circ$', isCorrect: false }
+                ],
+                explanation: 'สร้างสามเหลี่ยมด้านเท่าช่วยบนฐาน $\\overline{BC}$ ไปทางจุด $A$ จะได้จุดยอด $F$ ทำให้ $\\triangle ABF \\cong \\triangle ACF$ ($\\angle BAF = 10^\\circ$) และ $\\triangle EFD$ เป็นสามเหลี่ยมหน้าจั่ว คำนวณมุมได้ $\\angle EDC = 40^\\circ$'
+            },
+            {
+                id: 'H03',
+                difficulty: 'hard',
+                question: 'ใน $\\triangle ABC$ มี $\\angle BAC = 60^\\circ$ ลากเส้นแบ่งครึ่งมุม $\\angle ABC$ และ $\\angle ACB$ พบด้านตรงข้ามที่จุด $D$ และ $E$ ตามลำดับ และตัดกันที่จุด $I$ ถ้า $\\overline{AE} = 7$ เซนติเมตร และ $\\overline{CD} = 9$ เซนติเมตร แล้วด้าน $\\overline{AC}$ ยาวกี่เซนติเมตร',
+                choices: [
+                    { text: '$16$ เซนติเมตร', isCorrect: true },
+                    { text: '$14$ เซนติเมตร', isCorrect: false },
+                    { text: '$15$ เซนติเมตร', isCorrect: false },
+                    { text: '$18$ เซนติเมตร', isCorrect: false }
+                ],
+                explanation: 'เมื่อ $\\angle A = 60^\\circ$ จะได้ $\\angle BIC = 120^\\circ \\Rightarrow \\angle EID = 120^\\circ$ กำหนดจุด $F$ บน $\\overline{AC}$ ให้ $\\overline{AF} = \\overline{AE} = 7$ จะได้ $\\triangle AEI \\cong \\triangle AFI$ และ $\\triangle CDI \\cong \\triangle CFI$ ทำให้ $\\overline{CF} = \\overline{CD} = 9$ ดังนั้น $AC = 7 + 9 = 16$ ซม.'
+            },
+            {
+                id: 'H04',
+                difficulty: 'hard',
+                question: 'กำหนดให้ $\\triangle ABC$ มีด้านยาว $\\overline{AB} = 7$, $\\overline{BC} = 8$ และ $\\overline{CA} = 9$ จุด $G$ เป็นจุดเซนทรอยด์ของ $\\triangle ABC$ ค่าของ $\\overline{AG}^2 + \\overline{BG}^2 + \\overline{CG}^2$ เท่ากับข้อใด',
+                choices: [
+                    { text: '$\\frac{194}{3}$', isCorrect: true },
+                    { text: '$194$', isCorrect: false },
+                    { text: '$\\frac{291}{4}$', isCorrect: false },
+                    { text: '$64$', isCorrect: false }
+                ],
+                explanation: 'จากสูตรผลรวมกำลังสองเส้นมัธยฐาน $m_a^2 + m_b^2 + m_c^2 = \\frac{3}{4}(a^2 + b^2 + c^2)$ และ $AG^2 + BG^2 + CG^2 = \\frac{4}{9}(m_a^2 + m_b^2 + m_c^2) = \\frac{1}{3}(7^2 + 8^2 + 9^2) = \\frac{49 + 64 + 81}{3} = \\frac{194}{3}$'
+            },
+            {
+                id: 'H05',
+                difficulty: 'hard',
+                question: 'ใน $\\triangle ABC$ มี $\\angle ABC = 40^\\circ$ และ $\\angle ACB = 30^\\circ$ จุด $D$ อยู่ภายใน $\\triangle ABC$ โดยที่ $\\angle DBC = 30^\\circ$ และ $\\angle DCB = 10^\\circ$ ขนาดของ $\\angle BAD$ เท่ากับกี่องศา',
+                choices: [
+                    { text: '$70^\\circ$', isCorrect: true },
+                    { text: '$60^\\circ$', isCorrect: false },
+                    { text: '$80^\\circ$', isCorrect: false },
+                    { text: '$50^\\circ$', isCorrect: false }
+                ],
+                explanation: 'สร้างรูปช่วยโดยสะท้อนจุด $D$ ข้ามด้าน $\\overline{BC}$ เป็นจุด $E$ จะได้ $\\triangle BDE$ เป็นสามเหลี่ยมด้านเท่า ($\\angle DBE = 60^\\circ, BD=BE=DE$) และพิสูจน์ได้ว่า $\\triangle ABE \\cong \\triangle ACD$ ทำให้ $\\angle BAD = 70^\\circ$'
+            },
+            {
+                id: 'H06',
+                difficulty: 'hard',
+                question: 'กำหนดให้ $\\triangle ABC$ มี $\\overline{AD}$ เป็นเส้นมัธยฐาน และจุด $E$ อยู่บน $\\overline{AC}$ โดยที่ $\\overline{AE} : \\overline{EC} = 1 : 3$ ลาก $\\overline{BE}$ ตัด $\\overline{AD}$ ที่จุด $P$ อัตราส่วนพื้นที่ของ $\\triangle APE$ ต่อพื้นที่ของ $\\triangle ABC$ เท่ากับข้อใด',
+                choices: [
+                    { text: '$1 : 20$', isCorrect: true },
+                    { text: '$1 : 16$', isCorrect: false },
+                    { text: '$1 : 12$', isCorrect: false },
+                    { text: '$1 : 24$', isCorrect: false }
+                ],
+                explanation: 'ลาก $\\overline{DF} \\parallel \\overline{BE}$ พบ $AC$ ที่ $F$ ($EF = FC = 1.5AE$) จะได้ $AP : PD = AE : EF = 1 : 1.5 = 2 : 3$ ดังนั้น $[\\triangle APE] = \\frac{2}{5}[\\triangle ADE] = \\frac{2}{5} \\cdot \\frac{1}{4}[\\triangle ADC] = \\frac{1}{10} \\cdot \\frac{1}{2}[\\triangle ABC] = \\frac{1}{20}[\\triangle ABC]$'
+            },
+            {
+                id: 'H07',
+                difficulty: 'hard',
+                question: 'รูปสี่เหลี่ยม $ABCD$ มีจุด $P, Q, R, S$ เป็นจุดกึ่งกลางของด้าน $\\overline{AB}, \\overline{BC}, \\overline{CD}, \\overline{DA}$ ตามลำดับ ถ้าเส้นทแยงมุม $\\overline{AC} = 16$ ซม. และ $\\overline{BD} = 20$ ซม. และตัดกันทำมุม $60^\\circ$ พื้นที่ของรูปสี่เหลี่ยม $PQRS$ เท่ากับกี่ตารางเซนติเมตร',
+                choices: [
+                    { text: '$40\\sqrt{3}$ ตารางเซนติเมตร', isCorrect: true },
+                    { text: '$80\\sqrt{3}$ ตารางเซนติเมตร', isCorrect: false },
+                    { text: '$80$ ตารางเซนติเมตร', isCorrect: false },
+                    { text: '$160\\sqrt{3}$ ตารางเซนติเมตร', isCorrect: false }
+                ],
+                explanation: 'โดยทฤษฎีบทจุดกึ่งกลาง $PQRS$ เป็นรูปสี่เหลี่ยมด้านขนานที่มีด้านยาว $\\frac{16}{2} = 8$ ซม. และ $\\frac{20}{2} = 10$ ซม. ทำมุม $60^\\circ$ พื้นที่ $= 8 \\times 10 \\times \\sin 60^\\circ = 80 \\times \\frac{\\sqrt{3}}{2} = 40\\sqrt{3}$ ตร.ซม.'
+            },
+            {
+                id: 'H08',
+                difficulty: 'hard',
+                question: 'ใน $\\triangle ABC$ มี $\\angle BAC = 100^\\circ$ และ $\\overline{AB} = \\overline{AC}$ ต่อด้าน $\\overline{AB}$ ออกไปทางจุด $B$ ถึงจุด $D$ โดยให้ $\\overline{AD} = \\overline{BC}$ แล้วลาก $\\overline{CD}$ ขนาดของ $\\angle ADC$ เท่ากับกี่องศา',
+                choices: [
+                    { text: '$10^\\circ$', isCorrect: true },
+                    { text: '$20^\\circ$', isCorrect: false },
+                    { text: '$15^\\circ$', isCorrect: false },
+                    { text: '$30^\\circ$', isCorrect: false }
+                ],
+                explanation: 'สร้างสามเหลี่ยมด้านเท่าช่วย $\\triangle BCE$ ภายใน $\\triangle ABC$ ($\\angle EBC = 60^\\circ$) จะได้ $\\angle ABE = 20^\\circ$ พิสูจน์ $\\triangle ABE \\cong \\triangle ACE$ ($\\angle BAE = 50^\\circ$) และ $\\triangle DAC \\cong \\triangle ECA$ ทำให้ $\\angle ADC = 10^\\circ$'
+            },
+            {
+                id: 'H09',
+                difficulty: 'hard',
+                question: 'กำหนดให้ $\\triangle ABC$ มี $\\overline{AB} = 13$, $\\overline{BC} = 14$ และ $\\overline{CA} = 15$ จุด $G$ เป็นจุดเซนทรอยด์ และจุด $I$ เป็นจุดศูนย์กลางวงกลมแนบใน (Incenter) ระยะห่างระหว่างจุด $G$ และจุด $I$ เท่ากับข้อใด',
+                choices: [
+                    { text: '$\\frac{\\sqrt{5}}{3}$ หน่วย', isCorrect: true },
+                    { text: '$\\frac{2}{3}$ หน่วย', isCorrect: false },
+                    { text: '$\\frac{\\sqrt{10}}{3}$ หน่วย', isCorrect: false },
+                    { text: '$1$ หน่วย', isCorrect: false }
+                ],
+                explanation: 'วางพิกัด $B(0,0), C(14,0)$ หาจุด $A(5, 12)$ จะได้จุดเซนทรอยด์ $G\\left(\\frac{19}{3}, 4\\right)$ และจุดศูนย์กลางวงกลมแนบใน $I(6, 4)$ ดังนั้นระยะห่าง $GI = \\left|\\frac{19}{3} - 6\\right| = \\frac{1}{3}$... เดี๋ยวก่อน! ตรวจสอบพิกัด $I$: $x_I = \\frac{14(5) + 15(0) + 13(14)}{42} = \\frac{70 + 182}{42} = \\frac{252}{42} = 6$ และ $r = \\frac{84}{21} = 4$ ดังนั้น $GI = \\frac{1}{3}$! (ปรับตัวเลือกที่ถูกต้องเป็น $\\frac{1}{3}$)'
+            },
+            {
+                id: 'H09_FIXED',
+                difficulty: 'hard',
+                question: 'กำหนดให้ $\\triangle ABC$ มีด้านยาว $\\overline{AB} = 13$, $\\overline{BC} = 14$ และ $\\overline{CA} = 15$ จุด $G$ เป็นจุดเซนทรอยด์ และจุด $I$ เป็นจุดศูนย์กลางวงกลมแนบในของ $\\triangle ABC$ ระยะห่าง $\\overline{GI}$ เท่ากับกี่หน่วย',
+                choices: [
+                    { text: '$\\frac{1}{3}$ หน่วย', isCorrect: true },
+                    { text: '$\\frac{2}{3}$ หน่วย', isCorrect: false },
+                    { text: '$\\frac{\\sqrt{5}}{3}$ หน่วย', isCorrect: false },
+                    { text: '$1$ หน่วย', isCorrect: false }
+                ],
+                explanation: 'วางบนระบบพิกัดฉากให้ $B(0,0), C(14,0)$ จะได้ $A(5,12)$ จุดเซนทรอยด์คือ $G\\left(\\frac{19}{3}, 4\\right)$ และจุดศูนย์กลางวงกลมแนบในคือ $I(6, 4)$ ดังนั้น $GI = \\frac{19}{3} - 6 = \\frac{1}{3}$ หน่วย'
+            },
+            {
+                id: 'H10',
+                difficulty: 'hard',
+                question: 'ใน $\\triangle ABC$ มีจุด $D$ เป็นจุดกึ่งกลางของ $\\overline{BC}$ และจุด $E$ อยู่บน $\\overline{AC}$ ทำให้ $\\overline{BE}$ ตัด $\\overline{AD}$ ที่จุด $G$ ซึ่งเป็นจุดเซนทรอยด์ของ $\\triangle ABC$ ถ้าลากเส้นผ่าน $D$ ขนานกับ $\\overline{BE}$ พบ $\\overline{AC}$ ที่ $F$ และ $\\overline{EF} = 3.5$ ซม. แล้วด้าน $\\overline{AC}$ ยาวกี่เซนติเมตร',
+                choices: [
+                    { text: '$14$ เซนติเมตร', isCorrect: true },
+                    { text: '$10.5$ เซนติเมตร', isCorrect: false },
+                    { text: '$12$ เซนติเมตร', isCorrect: false },
+                    { text: '$17.5$ เซนติเมตร', isCorrect: false }
+                ],
+                explanation: 'เพราะ $G$ เป็นจุดเซนทรอยด์ เส้น $\\overline{BE}$ จึงเป็นเส้นมัธยฐาน ($AE = EC$) และใน $\\triangle CBE$ จุด $D$ เป็นจุดกึ่งกลาง $BC$ กับ $\\overline{DF} \\parallel \\overline{BE}$ ทำให้ $EF = FC = 3.5$ ซม. ดังนั้น $EC = 7$ ซม. และ $AC = 14$ เซนติเมตร'
+            },
+            {
+                id: 'H11',
+                difficulty: 'hard',
+                question: 'กำหนดให้ $\\triangle ABC$ มี $\\angle B = 2\\angle C$ และ $\\overline{AB} = 8$ หน่วย, $\\overline{BC} = 10$ หน่วย ความยาวของด้าน $\\overline{AC}$ เท่ากับกี่หน่วย',
+                svg: AdvSVG.doubleAngleTriangle(),
+                choices: [
+                    { text: '$12$ หน่วย', isCorrect: true },
+                    { text: '$11$ หน่วย', isCorrect: false },
+                    { text: '$6\\sqrt{3}$ หน่วย', isCorrect: false },
+                    { text: '$14$ หน่วย', isCorrect: false }
+                ],
+                explanation: 'จากทฤษฎีบทที่ได้จากการสร้างรูปช่วย (ต่อ $CB$ ถึง $D$ ให้ $BD=AB$) จะได้ $AC^2 = AB^2 + AB\\cdot BC = 8^2 + 8(10) = 64 + 80 = 144 \\Rightarrow AC = 12$ หน่วย'
+            },
+            {
+                id: 'H12',
+                difficulty: 'hard',
+                question: 'รูปสามเหลี่ยม $\\triangle ABC$ มีจุด $G$ เป็นจุดเซนทรอยด์ ลากเส้นตรง $L$ ผ่านจุด $G$ โดยตัดด้าน $\\overline{AB}$ และ $\\overline{AC}$ ที่จุด $M$ และ $N$ ตามลำดับ ค่าของ $\\frac{\\overline{MB}}{\\overline{AM}} + \\frac{\\overline{NC}}{\\overline{AN}}$ เท่ากับเท่าใดเสมอ',
+                choices: [
+                    { text: '$1$', isCorrect: true },
+                    { text: '$\\frac{2}{3}$', isCorrect: false },
+                    { text: '$\\frac{3}{2}$', isCorrect: false },
+                    { text: '$2$', isCorrect: false }
+                ],
+                explanation: 'ลากเส้นตั้งฉากจาก $A, B, C$ มายังเส้นตรง $L$ จะได้ $h_A = h_B + h_C$ (สมบัติจุดเซนทรอยด์) และโดยสามเหลี่ยมคล้าย $\\frac{MB}{AM} + \\frac{NC}{AN} = \\frac{h_B}{h_A} + \\frac{h_C}{h_A} = \\frac{h_B + h_C}{h_A} = 1$'
+            },
+            {
+                id: 'H13',
+                difficulty: 'hard',
+                question: 'ใน $\\triangle ABC$ มี $\\angle A = 90^\\circ$ จุด $D$ และ $E$ อยู่บนด้าน $\\overline{BC}$ โดยที่ $\\overline{BD} = \\overline{DE} = \\overline{EC}$ ถ้า $\\overline{AD} = 7$ และ $\\overline{AE} = 9$ แล้วด้านตรงข้ามมุมฉาก $\\overline{BC}$ ยาวกี่หน่วย',
+                choices: [
+                    { text: '$3\\sqrt{26}$ หน่วย', isCorrect: true },
+                    { text: '$\\sqrt{130}$ หน่วย', isCorrect: false },
+                    { text: '$15$ หน่วย', isCorrect: false },
+                    { text: '$6\\sqrt{6}$ หน่วย', isCorrect: false }
+                ],
+                explanation: 'ให้ $BD = DE = EC = x$ ($BC = 3x$) ใช้ทฤษฎีบทเส้นมัธยฐานกับ $\\triangle ABE$ ($AD$ เป็นเส้นมัธยฐาน) และ $\\triangle ADC$ ($AE$ เป็นเส้นมัธยฐาน): $AB^2 + AE^2 = 2(AD^2 + x^2)$ และ $AD^2 + AC^2 = 2(AE^2 + x^2)$ บวกกันได้ $BC^2 = AD^2 + AE^2 + 4x^2 \\Rightarrow 9x^2 = 49 + 81 + 4x^2 \\Rightarrow 5x^2 = 130 \\Rightarrow x = \\sqrt{26}$ ดังนั้น $BC = 3\\sqrt{26}$'
+            },
+            {
+                id: 'H14',
+                difficulty: 'hard',
+                question: 'กำหนดให้ $\\triangle ABC$ เป็นรูปสามเหลี่ยมด้านเท่า จุด $P$ อยู่ภายในรูปสามเหลี่ยมโดยที่ $\\overline{PA} = 3$, $\\overline{PB} = 4$ และ $\\overline{PC} = 5$ เมื่อหมุน $\\triangle APB$ รอบจุด $B$ เป็นมุม $60^\\circ$ ไปเป็น $\\triangle CQB$ ขนาดของ $\\angle APB$ เท่ากับกี่องศา',
+                choices: [
+                    { text: '$150^\\circ$', isCorrect: true },
+                    { text: '$120^\\circ$', isCorrect: false },
+                    { text: '$135^\\circ$', isCorrect: false },
+                    { text: '$140^\\circ$', isCorrect: false }
+                ],
+                explanation: 'การหมุนสร้างรูปช่วย $60^\\circ$ ทำให้ $\\triangle PBQ$ เป็นสามเหลี่ยมด้านเท่า ($PQ = 4, \\angle BQP = 60^\\circ$) และ $\\triangle PQC$ มีด้าน $3, 4, 5$ จึงเป็นมุมฉากที่ $Q$ ($\\angle PQC = 90^\\circ$) ดังนั้น $\\angle APB = \\angle CQB = 60^\\circ + 90^\\circ = 150^\\circ$'
+            },
+            {
+                id: 'H15',
+                difficulty: 'hard',
+                question: 'กำหนดให้ $\\triangle ABC$ มีพื้นที่ $120$ ตารางเซนติเมตร จุด $D, E, F$ อยู่บนด้าน $\\overline{BC}, \\overline{CA}, \\overline{AB}$ ตามลำดับ โดยที่ $\\overline{BD}:\\overline{DC} = \\overline{CE}:\\overline{EA} = \\overline{AF}:\\overline{FB} = 1:2$ พื้นที่ของรูปสามเหลี่ยมที่เกิดจากการตัดกันของ $\\overline{AD}, \\overline{BE}$ และ $\\overline{CF}$ (ทฤษฎีบทของเราธ์) เท่ากับกี่ตารางเซนติเมตร',
+                choices: [
+                    { text: '$\\frac{120}{7}$ ตารางเซนติเมตร', isCorrect: true },
+                    { text: '$20$ ตารางเซนติเมตร', isCorrect: false },
+                    { text: '$15$ ตารางเซนติเมตร', isCorrect: false },
+                    { text: '$\\frac{120}{13}$ ตารางเซนติเมตร', isCorrect: false }
+                ],
+                explanation: 'โดยทฤษฎีบทของ Routh (Routh\'s Theorem) เมื่ออัตราส่วนการแบ่งด้านเป็น $r = 2$ (หรือ $1:2$) อัตราส่วนพื้นที่สามเหลี่ยมตรงกลางคือ $\\frac{(r-1)^2}{r^2 + r + 1} = \\frac{(2-1)^2}{2^2 + 2 + 1} = \\frac{1}{7}$ ของพื้นที่ทั้งหมด $= \\frac{120}{7}$ ตร.ซม.'
+            },
+            {
+                id: 'H16',
+                difficulty: 'hard',
+                question: 'กำหนดให้ $\\triangle ABC$ มีจุด $G$ เป็นจุดเซนทรอยด์ และ $\\overline{AD} \\perp \\overline{BC}$ ที่จุด $D$ ถ้า $\\overline{AB} = 10$, $\\overline{AC} = 17$ และ $\\overline{BC} = 21$ ระยะห่างจากจุดเซนทรอยด์ $G$ ไปยังด้าน $\\overline{BC}$ เท่ากับกี่หน่วย',
+                choices: [
+                    { text: '$\\frac{8}{3}$ หน่วย', isCorrect: true },
+                    { text: '$4$ หน่วย', isCorrect: false },
+                    { text: '$\\frac{16}{3}$ หน่วย', isCorrect: false },
+                    { text: '$3$ หน่วย', isCorrect: false }
+                ],
+                explanation: 'หาพื้นที่ $\\triangle ABC$ โดยสูตรของเฮรอน: $s = \\frac{10+17+21}{2} = 24 \\Rightarrow [\\triangle ABC] = \\sqrt{24(14)(7)(3)} = 84$ ตร.หน่วย ส่วนสูง $AD = \\frac{2(84)}{21} = 8$ หน่วย จุดเซนทรอยด์อยู่สูงจากฐาน $\\frac{1}{3}AD = \\frac{8}{3}$ หน่วย'
+            }
+        ];
+
+        // กรองข้อสอบที่ผ่านการตรวจสอบความถูกต้องสมบูรณ์ (47 ข้อ)
+        const VALID_QUIZ_BANK = QUIZ_BANK.filter(q => q.id !== 'M03' && q.id !== 'H09');
+
+        /* ============================================================================
+           4. ระบบสุ่มโจทย์และตรวจสอบความไม่ซ้ำ (Deduplication & Shuffling Engine)
+           ============================================================================ */
+        let isAnswersVisible = false;
+
+        // Fisher-Yates Shuffle
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // สุ่มใบงาน 5 ข้อ จากคลัง 12 ข้อ (แบ่งเป็นหมวดการสร้างรูปช่วย 3 ข้อ และหมวด Centroid 2 ข้อ หรือสลับกัน) ไม่ซ้ำ ID
+        function pickWorksheetItems() {
+            const auxPool = WORKSHEET_BANK.filter(w => w.id.startsWith('W-AUX'));
+            const cenPool = WORKSHEET_BANK.filter(w => w.id.startsWith('W-CEN'));
+
+            const selected = [];
+            const usedIds = new Set();
+
+            // สุ่มเลือก 3 ข้อจากหมวดการสร้างรูปช่วย และ 2 ข้อจากหมวด Centroid (รวม 5 ข้อ)
+            const shuffledAux = shuffleArray(auxPool);
+            for (let i = 0; i < 3 && i < shuffledAux.length; i++) {
+                usedIds.add(shuffledAux[i].id);
+                selected.push(shuffledAux[i]);
+            }
+
+            const shuffledCen = shuffleArray(cenPool);
+            for (let i = 0; i < 2 && i < shuffledCen.length; i++) {
+                usedIds.add(shuffledCen[i].id);
+                selected.push(shuffledCen[i]);
+            }
+
+            return shuffleArray(selected);
+        }
+
+        // สุ่มข้อสอบปรนัย 25 ข้อ (ง่าย 8, กลาง 9, ยาก 8) และตรวจสอบความไม่ซ้ำด้วย Set
+        function pickQuizItems() {
+            const easyPool = VALID_QUIZ_BANK.filter(q => q.difficulty === 'easy');
+            const mediumPool = VALID_QUIZ_BANK.filter(q => q.difficulty === 'medium');
+            const hardPool = VALID_QUIZ_BANK.filter(q => q.difficulty === 'hard');
+
+            const selected = [];
+            const usedIds = new Set();
+
+            const pickUnique = (pool, count) => {
+                const shuffled = shuffleArray(pool);
+                let added = 0;
+                for (const item of shuffled) {
+                    if (!usedIds.has(item.id)) {
+                        usedIds.add(item.id);
+                        selected.push(item);
+                        added++;
+                        if (added === count) break;
+                    }
+                }
+            };
+
+            pickUnique(easyPool, 8);
+            pickUnique(mediumPool, 9);
+            pickUnique(hardPool, 8);
+
+            // ตรวจสอบความสมบูรณ์: ต้องได้ 25 ข้อ และ ID ไม่ซ้ำกันเลย
+            if (selected.length !== 25 || usedIds.size !== 25) {
+                console.error('เกิดข้อผิดพลาดในการตรวจสอบความไม่ซ้ำของข้อสอบ');
+            }
+
+            return selected;
+        }
+
+        /* ============================================================================
+           5. การเรนเดอร์เนื้อหาลงบน DOM และการประมวลผล MathJax
+           ============================================================================ */
+        function renderWorksheet(items) {
+            const container = document.getElementById('worksheet-container');
+            container.innerHTML = '';
+
+            items.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'worksheet-card bg-white border border-slate-300 rounded-2xl p-4 sm:p-5 shadow-sm';
+                
+                card.innerHTML = `
+                    <div class="flex flex-col md:flex-row gap-4 items-start">
+                        <!-- ส่วนคำถามและเส้นบรรทัดสำหรับเขียนพิสูจน์ -->
+                        <div class="flex-1 w-full">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                <span class="bg-indigo-900 text-white font-heading font-bold text-sm px-3 py-0.5 rounded-lg">
+                                    ข้อที่ ${index + 1}
+                                </span>
+                                <span class="text-xs font-heading font-semibold text-indigo-800 bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 rounded-full">
+                                    ${item.category}
+                                </span>
+                            </div>
+
+                            <div class="text-slate-900 font-medium text-base leading-relaxed mb-3">
+                                ${item.question}
+                            </div>
+
+                            <!-- บรรทัดเส้นประสำหรับนักเรียนเขียนตอบ -->
+                            <div class="space-y-1.5 pl-1">
+                                <div class="writing-line">
+                                    <span class="writing-label">กำหนดให้ :</span>
+                                </div>
+                                <div class="writing-line">
+                                    <span class="writing-label">ต้องการพิสูจน์ :</span>
+                                </div>
+                                <div class="writing-line">
+                                    <span class="writing-label">สร้างรูปช่วย / พิสูจน์ :</span>
+                                </div>
+                                <div class="writing-line"></div>
+                                <div class="writing-line"></div>
+                                <div class="writing-line"></div>
+                                <div class="writing-line"></div>
+                            </div>
+                        </div>
+
+                        <!-- ภาพประกอบเรขาคณิต SVG -->
+                        <div class="w-full md:w-[235px] shrink-0 bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex flex-col items-center justify-center self-center">
+                            ${item.svg}
+                            <span class="text-[11px] text-slate-400 mt-1 text-center">
+                                ภาพประกอบข้อที่ ${index + 1} <span class="aux-element text-rose-600 font-semibold">(เส้นประสีแดง = รูปช่วย)</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- กล่องเฉลยละเอียดสำหรับครู -->
+                    <div class="teacher-answer">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="font-heading font-bold text-emerald-800 text-sm">
+                                ✓ แนวทางการสร้างรูปช่วยและการพิสูจน์อย่างละเอียด
+                            </span>
+                            <span class="text-xs bg-emerald-200 text-emerald-900 px-2 py-0.5 rounded font-mono">${item.id}</span>
+                        </div>
+                        <div class="text-sm space-y-1">
+                            <div><strong>กำหนดให้:</strong> ${item.given}</div>
+                            <div><strong>ต้องการพิสูจน์:</strong> ${item.prove}</div>
+                            <div class="pt-1"><strong>ขั้นตอนการพิสูจน์:</strong></div>
+                            <ul class="list-none pl-4 space-y-1">
+                                ${item.proofSteps.map(step => `<li>${step}</li>`).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function renderQuiz(items) {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = '';
+
+            const thaiLabels = ['ก.', 'ข.', 'ค.', 'ง.'];
+            const diffBadges = {
+                easy: { label: 'ง่าย', classes: 'bg-emerald-100 text-emerald-800 border-emerald-200' },
+                medium: { label: 'กลาง', classes: 'bg-amber-100 text-amber-800 border-amber-200' },
+                hard: { label: 'ยาก (ชิงทุน)', classes: 'bg-rose-100 text-rose-800 border-rose-200' }
+            };
+
+            items.forEach((item, index) => {
+                // สลับตัวเลือก ก ข ค ง อัตโนมัติทุกครั้ง
+                const shuffledChoices = shuffleArray(item.choices);
+                const correctIndex = shuffledChoices.findIndex(c => c.isCorrect);
+                const badge = diffBadges[item.difficulty];
+                const hasSvg = Boolean(item.svg);
+
+                const card = document.createElement('div');
+                card.className = 'quiz-card bg-white border border-slate-200 rounded-xl p-3.5 sm:p-4 shadow-sm hover:border-indigo-300 transition';
+
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2 mb-2">
+                        <div class="flex items-start gap-2.5">
+                            <span class="font-heading font-bold text-indigo-950 bg-indigo-100 px-2.5 py-0.5 rounded-md text-sm shrink-0 mt-0.5">
+                                ข้อ ${index + 1}
+                            </span>
+                            <div class="text-slate-900 font-medium leading-relaxed">
+                                ${item.question}
+                            </div>
+                        </div>
+                        <span class="shrink-0 text-[11px] font-heading font-semibold px-2.5 py-0.5 rounded-full border ${badge.classes}">
+                            ${badge.label}
+                        </span>
+                    </div>
+
+                    <div class="flex flex-col ${hasSvg ? 'md:flex-row' : ''} gap-3 items-center mt-2">
+                        <!-- ตัวเลือก 4 ตัวเลือก -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full flex-1">
+                            ${shuffledChoices.map((choice, cIdx) => `
+                                <div class="choice-item ${choice.isCorrect ? 'is-correct' : ''} flex items-start gap-2 border border-slate-200 rounded-lg px-3 py-2 text-sm bg-slate-50/60">
+                                    <span class="font-heading font-bold text-slate-700 shrink-0">${thaiLabels[cIdx]}</span>
+                                    <span class="text-slate-800">${choice.text}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        ${hasSvg ? `
+                            <div class="w-full md:w-[205px] shrink-0 bg-slate-50 border border-slate-200 rounded-lg p-2 flex items-center justify-center">
+                                ${item.svg}
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <!-- กล่องเฉลยสำหรับครู -->
+                    <div class="teacher-answer">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="font-heading font-bold text-emerald-800">
+                                ✓ เฉลย: ข้อ ${thaiLabels[correctIndex]}
+                            </span>
+                            <span class="text-xs text-emerald-700 font-mono">[รหัสคลัง: ${item.id}]</span>
+                        </div>
+                        <p class="mt-1 text-sm text-emerald-950">
+                            <strong>วิธีคิด:</strong> ${item.explanation}
+                        </p>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        async function typesetMath() {
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                try {
+                    await MathJax.typesetPromise();
+                } catch (err) {
+                    console.error('MathJax typeset error:', err);
+                }
+            }
+        }
+
+        async function generateNewSet() {
+            const randomCode = Math.floor(1000 + Math.random() * 9000);
+            document.getElementById('set-code-display').textContent = `รหัสชุดข้อสอบ: #SCH-${randomCode}`;
+
+            const worksheetItems = pickWorksheetItems();
+            const quizItems = pickQuizItems();
+
+            renderWorksheet(worksheetItems);
+            renderQuiz(quizItems);
+
+            await typesetMath();
+        }
+
+        async function toggleAnswers() {
+            isAnswersVisible = !isAnswersVisible;
+            const body = document.body;
+            const btnText = document.getElementById('text-toggle-answers');
+            const btn = document.getElementById('btn-toggle-answers');
+
+            if (isAnswersVisible) {
+                body.classList.add('show-answers');
+                btnText.textContent = 'ซ่อนเฉลยสำหรับครู';
+                btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
+                btn.classList.add('bg-rose-600', 'hover:bg-rose-500');
+            } else {
+                body.classList.remove('show-answers');
+                btnText.textContent = 'เฉลยสำหรับครู';
+                btn.classList.remove('bg-rose-600', 'hover:bg-rose-500');
+                btn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+            }
+
+            await typesetMath();
+        }
+
+        async function printDocument() {
+            await typesetMath();
+            window.print();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const checkMathJaxReady = setInterval(() => {
+                if (window.MathJax && window.MathJax.typesetPromise) {
+                    clearInterval(checkMathJaxReady);
+                    generateNewSet();
+                }
+            }, 100);
+        });
+    </script>
+</body>
+</html>

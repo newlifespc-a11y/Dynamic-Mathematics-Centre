@@ -1,0 +1,1574 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sheet 4.1: การเลื่อนขนาน การสะท้อน และการหมุนบนพิกัดฉาก</title>
+    
+    <!-- โหลด Tailwind CSS สำหรับจัดโครงสร้างและตกแต่ง UI -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- โหลดฟอนต์ภาษาไทย Sarabun (เนื้อหา) และ Prompt (หัวข้อ) จาก Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- โหลด Font Awesome สำหรับไอคอน -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* ตั้งค่าฟอนต์หลักให้อ่านง่าย สบายตา ขนาดมาตรฐาน 16px */
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #e2e8f0;
+            color: #1e293b;
+            font-size: 16px;
+            line-height: 1.65;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        h1, h2, h3, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+
+        /* กำหนดความกว้างเฟรมหลัก 1200px บนหน้าจอเดสก์ท็อป */
+        .main-frame {
+            width: 100%;
+            max-width: 1200px;
+            margin: 24px auto;
+            background-color: #ffffff;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        /* รูปแบบเวกเตอร์คอลัมน์ [a; b] ทางคณิตศาสตร์ที่คมชัด */
+        .vec-col {
+            display: inline-flex;
+            flex-direction: column;
+            vertical-align: middle;
+            text-align: center;
+            border-left: 1.5px solid currentColor;
+            border-right: 1.5px solid currentColor;
+            border-radius: 4px;
+            padding: 1px 6px;
+            margin: 0 3px;
+            font-size: 0.86em;
+            line-height: 1.18;
+            font-weight: 600;
+        }
+
+        /* รูปแบบเศษส่วนแนวตั้งทางคณิตศาสตร์ */
+        .frac {
+            display: inline-flex;
+            flex-direction: column;
+            vertical-align: middle;
+            text-align: center;
+            margin: 0 3px;
+            font-size: 0.88em;
+            line-height: 1.15;
+        }
+        .frac > span.num {
+            border-bottom: 1.3px solid currentColor;
+            padding: 0 5px 1px 5px;
+            display: block;
+        }
+        .frac > span.den {
+            padding: 1px 5px 0 5px;
+            display: block;
+        }
+
+        /* รูปแบบเลขยกกำลังและตัวห้อย */
+        sup {
+            font-size: 0.72em;
+            line-height: 0;
+            position: relative;
+            vertical-align: baseline;
+            top: -0.52em;
+            font-weight: 600;
+        }
+        sub {
+            font-size: 0.72em;
+            line-height: 0;
+            position: relative;
+            vertical-align: baseline;
+            bottom: -0.22em;
+        }
+
+        /* เส้นประสำหรับให้นักเรียนเขียนแสดงวิธีทำ */
+        .writing-line {
+            border-bottom: 1.5px dashed #94a3b8;
+            height: 36px;
+            width: 100%;
+            margin-bottom: 4px;
+        }
+
+        /* สไตล์ป้ายกำกับระดับความยาก */
+        .badge-easy {
+            background-color: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+        .badge-medium {
+            background-color: #fef9c3;
+            color: #854d0e;
+            border: 1px solid #fde047;
+        }
+        .badge-hard {
+            background-color: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        /* ป้องกันการตัดแบ่งข้อสอบ รูปเรขาคณิต SVG และตัวเลือกข้ามหน้ากระดาษเด็ดขาด */
+        .question-card, .concept-box, .header-box, .geom-box, .worksheet-lines, .choices-grid, .answer-key-section {
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        /* การตั้งค่าสำหรับการพิมพ์ / บันทึกเป็น PDF */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 11mm 13mm;
+            }
+
+            body {
+                background-color: #ffffff !important;
+                margin: 0;
+                padding: 0;
+                font-size: 13.5px;
+            }
+
+            .no-print, .control-bar {
+                display: none !important;
+            }
+
+            .main-frame {
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                box-shadow: none !important;
+                border-radius: 0 !important;
+                border: none !important;
+            }
+
+            .content-padding {
+                padding: 0 !important;
+            }
+
+            /* ขึ้นหน้าใหม่ก่อนเริ่มส่วนแบบทดสอบ 25 ข้อ และส่วนเฉลย */
+            .page-break-before {
+                break-before: page;
+                page-break-before: always;
+            }
+
+            .question-card, .concept-box, .header-box, .geom-box, .worksheet-lines, .choices-grid, .answer-key-section {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+
+            .mcq-grid {
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 10px !important;
+            }
+
+            .writing-line {
+                height: 29px;
+                border-bottom: 1px dashed #64748b;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- แถบปุ่มสั่งการด้านบน (Sticky Control Bar) - ซ่อนอัตโนมัติเมื่อพิมพ์ -->
+    <div class="control-bar no-print sticky top-0 z-50 bg-slate-900/95 backdrop-blur-md text-white shadow-lg border-b border-slate-700">
+        <div class="max-w-[1200px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-blue-600 p-2.5 rounded-xl shadow-inner">
+                    <i class="fa-solid fa-arrows-spin text-xl text-white"></i>
+                </div>
+                <div>
+                    <div class="font-heading font-semibold text-base sm:text-lg leading-tight text-white">
+                        ระบบสร้างใบงาน &amp; แบบทดสอบคณิตศาสตร์ (ม.ต้น)
+                    </div>
+                    <div class="text-xs text-slate-300 flex items-center gap-2 mt-0.5">
+                        <span id="seedBadge" class="bg-slate-800 px-2 py-0.5 rounded text-blue-300 font-mono">ชุดที่ #1 (SET-41-4101)</span>
+                        <span>• ใบงาน 5 ข้อ + ปรนัย 25 ข้อ (สุ่มไม่ซ้ำกัน 100%)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ปุ่มสั่งการหลัก 3 ปุ่ม -->
+            <div class="flex flex-wrap items-center gap-2.5">
+                <button id="btnRegenerate" onclick="generateNewSheet()" 
+                    class="flex items-center gap-2 bg-blue-600 hover:bg-blue-500 active:scale-95 text-white font-heading font-medium px-4 py-2.5 rounded-xl shadow-md transition-all cursor-pointer text-sm sm:text-base">
+                    <i class="fa-solid fa-shuffle"></i>
+                    <span>สร้างแบบทดสอบใหม่</span>
+                </button>
+
+                <button id="btnToggleKey" onclick="toggleAnswerKey()" 
+                    class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-heading font-medium px-4 py-2.5 rounded-xl shadow-md transition-all cursor-pointer text-sm sm:text-base">
+                    <i id="iconToggleKey" class="fa-solid fa-eye"></i>
+                    <span id="textToggleKey">เฉลยสำหรับครู (ปิดอยู่)</span>
+                </button>
+
+                <button onclick="printSheet()" 
+                    class="flex items-center gap-2 bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-heading font-semibold px-4 py-2.5 rounded-xl shadow-md transition-all cursor-pointer text-sm sm:text-base">
+                    <i class="fa-solid fa-print"></i>
+                    <span>พิมพ์ / บันทึกเป็น PDF</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- กล่องแจ้งเตือนสถานะแบบ Toast (แทนการใช้ alert) -->
+    <div id="toastNotification" class="no-print fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-800 text-white px-5 py-3 rounded-xl shadow-2xl border border-slate-700 flex items-center gap-3">
+            <i class="fa-solid fa-circle-check text-blue-400 text-lg"></i>
+            <span id="toastMessage" class="text-sm font-medium">สร้างชุดโจทย์ใหม่เรียบร้อยแล้ว</span>
+        </div>
+    </div>
+
+    <!-- เฟรมกระดาษหลัก ความกว้าง 1200px -->
+    <main class="main-frame border border-slate-200">
+        <div class="content-padding p-6 sm:p-10">
+
+            <!-- ================= ส่วนหัวกระดาษ (HEADER) ================= -->
+            <header class="header-box border-2 border-slate-800 rounded-2xl p-6 mb-6 bg-gradient-to-r from-slate-50 via-white to-blue-50/50">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b-2 border-slate-200 pb-4">
+                    <div>
+                        <div class="inline-flex items-center gap-2 bg-blue-900 text-white text-xs font-heading font-semibold px-3 py-1 rounded-full mb-2">
+                            <i class="fa-solid fa-compass-drafting text-amber-300"></i>
+                            <span>เอกสารฝึกทักษะคณิตศาสตร์ ระดับชั้นมัธยมศึกษาตอนต้น</span>
+                        </div>
+                        <h1 class="font-heading text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+                            Sheet 4.1: การเลื่อนขนาน การสะท้อน และการหมุนบนพิกัดฉาก
+                        </h1>
+                        <p class="text-sm sm:text-base text-slate-600 mt-1">
+                            เนื้อหา: เวกเตอร์การเลื่อนขนาน • เส้นสะท้อน (แกน X, แกน Y, y = x, y = −x, x = h, y = k) • จุดหมุนและมุมหมุน • พิกัดของภาพที่ได้จากการแปลง
+                        </p>
+                    </div>
+                    <div class="flex md:flex-col items-center md:items-end justify-between bg-white border border-slate-300 rounded-xl px-4 py-2.5 shrink-0">
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">รหัสชุดข้อสอบ</span>
+                        <span id="headerSetCode" class="font-mono text-lg font-bold text-blue-700">SET-41-4101</span>
+                    </div>
+                </div>
+
+                <!-- ช่องกรอกข้อมูลนักเรียน -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 pt-4 text-base">
+                    <div class="sm:col-span-5 flex items-end gap-2">
+                        <span class="font-semibold text-slate-700 whitespace-nowrap">ชื่อ - นามสกุล:</span>
+                        <div class="border-b border-dotted border-slate-500 flex-1 h-6"></div>
+                    </div>
+                    <div class="sm:col-span-2 flex items-end gap-2">
+                        <span class="font-semibold text-slate-700 whitespace-nowrap">ชั้น:</span>
+                        <div class="border-b border-dotted border-slate-500 flex-1 h-6"></div>
+                    </div>
+                    <div class="sm:col-span-2 flex items-end gap-2">
+                        <span class="font-semibold text-slate-700 whitespace-nowrap">เลขที่:</span>
+                        <div class="border-b border-dotted border-slate-500 flex-1 h-6"></div>
+                    </div>
+                    <div class="sm:col-span-3 flex items-end gap-2">
+                        <span class="font-semibold text-slate-700 whitespace-nowrap">วันที่:</span>
+                        <div class="border-b border-dotted border-slate-500 flex-1 h-6"></div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- กล่องสรุปสูตรและหลักการแปลงทางเรขาคณิต (Concept Summary Box) -->
+            <section class="concept-box bg-slate-50 border border-slate-200 rounded-xl p-4 mb-7 text-sm text-slate-700">
+                <div class="font-heading font-semibold text-slate-900 mb-2.5 flex items-center gap-2">
+                    <i class="fa-solid fa-lightbulb text-amber-500"></i>
+                    <span>สรุปสูตรพิกัดของการเลื่อนขนาน การสะท้อน และการหมุน (Key Concepts &amp; Coordinate Rules):</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 items-stretch">
+                    <!-- 1. การเลื่อนขนาน -->
+                    <div class="bg-white p-3.5 rounded-xl border border-slate-200">
+                        <strong class="text-blue-700 text-base">1. การเลื่อนขนาน (Translation):</strong>
+                        <div class="mt-1.5 leading-relaxed space-y-1">
+                            <div>• เลื่อนจุดต้นแบบ <strong>P(x, y)</strong> ด้วยเวกเตอร์ <strong><span class="vec-col"><span>a</span><span>b</span></span></strong>:</div>
+                            <div class="pl-2 font-semibold text-slate-900">
+                                P(x, y) &nbsp;→&nbsp; P'(x + a, y + b)
+                            </div>
+                            <div class="text-xs text-slate-600 pl-2">
+                                — a &gt; 0 เลื่อนขวา, a &lt; 0 เลื่อนซ้าย<br>
+                                — b &gt; 0 เลื่อนขึ้น, b &lt; 0 เลื่อนลง<br>
+                                — หาเวกเตอร์จากภาพ: <span class="vec-col"><span>a</span><span>b</span></span> = <span class="vec-col"><span>x' − x</span><span>y' − y</span></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. การสะท้อน -->
+                    <div class="bg-white p-3.5 rounded-xl border border-slate-200">
+                        <strong class="text-rose-700 text-base">2. การสะท้อน (Reflection):</strong>
+                        <div class="mt-1.5 leading-relaxed space-y-1">
+                            <div>• <strong>ข้ามแกน X (y = 0):</strong> (x, y) → <strong>(x, −y)</strong></div>
+                            <div>• <strong>ข้ามแกน Y (x = 0):</strong> (x, y) → <strong>(−x, y)</strong></div>
+                            <div>• <strong>ข้ามเส้นตรง y = x:</strong> (x, y) → <strong>(y, x)</strong></div>
+                            <div>• <strong>ข้ามเส้นตรง y = −x:</strong> (x, y) → <strong>(−y, −x)</strong></div>
+                            <div>• <strong>ข้ามเส้นตรง x = h:</strong> (x, y) → <strong>(2h − x, y)</strong></div>
+                            <div>• <strong>ข้ามเส้นตรง y = k:</strong> (x, y) → <strong>(x, 2k − y)</strong></div>
+                        </div>
+                    </div>
+
+                    <!-- 3. การหมุน -->
+                    <div class="bg-white p-3.5 rounded-xl border border-slate-200">
+                        <strong class="text-teal-700 text-base">3. การหมุน (Rotation):</strong>
+                        <div class="mt-1.5 leading-relaxed space-y-1">
+                            <div>• <strong>รอบจุดกำเนิด O(0, 0):</strong></div>
+                            <div class="pl-2">
+                                — <strong>90° ทวนเข็ม</strong> (= 270° ตามเข็ม): <strong>(−y, x)</strong><br>
+                                — <strong>90° ตามเข็ม</strong> (= 270° ทวนเข็ม): <strong>(y, −x)</strong><br>
+                                — <strong>180°</strong> (ทวนเข็มหรือตามเข็ม): <strong>(−x, −y)</strong>
+                            </div>
+                            <div>• <strong>รอบจุดหมุน C(h, k) ใดๆ:</strong></div>
+                            <div class="text-xs text-slate-600 pl-2">
+                                เลื่อนจุดหมุนไป (0, 0) คือ (x − h, y − k) → หมุนตามสูตร → บวก (h, k) กลับคืน
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= ส่วนที่ 1: ใบงานฝึกทักษะ (แสดงวิธีทำ 5 ข้อ) ================= -->
+            <section class="mb-8">
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-800 text-white px-5 py-3 rounded-xl mb-5">
+                    <div class="flex items-center gap-2.5">
+                        <span class="bg-amber-400 text-slate-900 font-heading font-bold px-2.5 py-0.5 rounded-lg text-sm">ส่วนที่ 1</span>
+                        <h2 class="font-heading text-lg sm:text-xl font-semibold">ใบงานฝึกทักษะ: แสดงวิธีทำอย่างละเอียด (จำนวน 5 ข้อ)</h2>
+                    </div>
+                    <span class="text-xs sm:text-sm text-slate-300">คำชี้แจง: จงแสดงวิธีทำและเขียนพิกัดของภาพที่ได้ลงในช่องว่างที่กำหนด</span>
+                </div>
+
+                <!-- พื้นที่แสดงโจทย์ใบงาน 5 ข้อ -->
+                <div id="worksheetContainer" class="space-y-5">
+                    <!-- เติมข้อมูลด้วย JavaScript -->
+                </div>
+            </section>
+
+            <!-- ================= ส่วนที่ 2: แบบทดสอบปรนัย 4 ตัวเลือก (25 ข้อ) ================= -->
+            <section class="page-break-before">
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-blue-900 text-white px-5 py-3 rounded-xl mb-5">
+                    <div class="flex items-center gap-2.5">
+                        <span class="bg-amber-400 text-slate-900 font-heading font-bold px-2.5 py-0.5 rounded-lg text-sm">ส่วนที่ 2</span>
+                        <h2 class="font-heading text-lg sm:text-xl font-semibold">แบบทดสอบปรนัย 4 ตัวเลือก (จำนวน 25 ข้อ)</h2>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs sm:text-sm text-blue-100">
+                        <span>สัดส่วนความยาก: ง่าย 8 ข้อ • ปานกลาง 9 ข้อ • ยาก 8 ข้อ</span>
+                    </div>
+                </div>
+
+                <!-- ตารางแสดงโจทย์ปรนัย 25 ข้อ (2 คอลัมน์) -->
+                <div id="mcqContainer" class="mcq-grid grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- เติมข้อมูลด้วย JavaScript -->
+                </div>
+            </section>
+
+            <!-- ================= ส่วนที่ 3: ตารางสรุปเฉลยสำหรับครู (แสดงเฉพาะเมื่อเปิดโหมดเฉลย) ================= -->
+            <section id="teacherSummarySection" class="answer-key-section hidden page-break-before mt-8 pt-6 border-t-2 border-emerald-600">
+                <div class="bg-emerald-900 text-white px-5 py-3 rounded-xl mb-4 flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-key text-amber-300"></i>
+                        <h2 class="font-heading text-lg sm:text-xl font-semibold">ตารางสรุปเฉลยแบบทดสอบปรนัย 25 ข้อ (สำหรับครูผู้สอน)</h2>
+                    </div>
+                    <span id="summarySetCode" class="font-mono text-sm bg-emerald-800 px-3 py-1 rounded-lg">SET-41-4101</span>
+                </div>
+                
+                <div id="answerKeyGrid" class="grid grid-cols-5 gap-2.5 text-center">
+                    <!-- ตารางสรุปคำตอบ ก ข ค ง 25 ข้อ -->
+                </div>
+            </section>
+
+            <!-- ท้ายกระดาษ -->
+            <footer class="mt-8 pt-4 border-t border-slate-200 text-center text-xs text-slate-400 flex justify-between items-center">
+                <span>Sheet 4.1: การเลื่อนขนาน การสะท้อน และการหมุนบนพิกัดฉาก</span>
+                <span>สร้างโดยระบบสุ่มโจทย์เรขาคณิตและระนาบพิกัดฉาก SVG อัจฉริยะ (ไม่ซ้ำข้อ)</span>
+            </footer>
+
+        </div>
+    </main>
+
+    <script>
+        /**
+         * ============================================================================
+         * ระบบสร้างโจทย์และกราฟิก SVG คณิตศาสตร์เรื่อง Sheet 4.1:
+         * การเลื่อนขนาน การสะท้อน และการหมุนบนพิกัดฉาก
+         * 1. Dynamic Coordinate Plane SVG Engine (`renderTransformGridSVG`):
+         *    - แสดงกริดพิกัดฉาก [-range, range], รูปต้นแบบ (สีน้ำเงิน),
+         *      องค์ประกอบการแปลง (เวกเตอร์ลูกศร, เส้นสะท้อนเส้นประ, จุดหมุน + ส่วนโค้งมุม),
+         *      และภาพที่ได้จากการแปลง (สีเขียว emerald) เมื่อเปิดเฉลยหรือในโจทย์อ่านกราฟ
+         * 2. ใบงานแสดงวิธีทำ 5 ข้อ ครอบคลุมครบทุกการแปลง (เลื่อนขนาน, สะท้อนเส้นขนานแกน,
+         *    สะท้อน y=x / y=-x, หมุนรอบจุดกำเนิด, หมุนรอบจุด (h,k) / การแปลงประกอบ)
+         * 3. แบบทดสอบปรนัย 25 ข้อ แบ่ง 3 ระดับ (ง่าย 8, ปานกลาง 9, ยาก 8) ไม่ซ้ำกัน 100%
+         * ============================================================================
+         */
+
+        let showAnswers = false;
+        let sheetCounter = 0;
+        let currentSetId = 4101;
+        let currentWorksheetProblems = [];
+        let currentMcqProblems = [];
+
+        // ฟังก์ชันช่วยจัดรูปแบบพิกัดและเวกเตอร์
+        function fmtCoord(x, y) {
+            const sx = x < 0 ? `−${Math.abs(x)}` : `${x}`;
+            const sy = y < 0 ? `−${Math.abs(y)}` : `${y}`;
+            return `(${sx}, ${sy})`;
+        }
+
+        function rawCoord(x, y) {
+            return `(${x},${y})`;
+        }
+
+        function vecHtml(a, b) {
+            const sa = a < 0 ? `−${Math.abs(a)}` : `${a}`;
+            const sb = b < 0 ? `−${Math.abs(b)}` : `${b}`;
+            return `<span class="vec-col"><span>${sa}</span><span>${sb}</span></span>`;
+        }
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function pick(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // ฟังก์ชันคำนวณพิกัดหลังการหมุนจุด (x, y) รอบจุด (h, k) ด้วยมุม deg (90, -90, 180)
+        // deg > 0 หมายถึง ทวนเข็มนาฬิกา (CCW), deg < 0 หมายถึง ตามเข็มนาฬิกา (CW)
+        function rotatePoint(x, y, deg, h = 0, k = 0) {
+            const dx = x - h;
+            const dy = y - k;
+            let rx, ry;
+            if (deg === 90 || deg === -270) {
+                rx = -dy;
+                ry = dx;
+            } else if (deg === -90 || deg === 270) {
+                rx = dy;
+                ry = -dx;
+            } else {
+                rx = -dx;
+                ry = -dy;
+            }
+            return { x: h + rx, y: k + ry };
+        }
+
+        // สร้างตัวเลือก 4 ข้อจากรายการวัตถุ { raw, html } โดยรับประกันว่าไม่ซ้ำกัน
+        function buildChoices(correctItem, distractorPool) {
+            const seen = new Set([correctItem.raw]);
+            const items = [correctItem];
+
+            for (const d of distractorPool) {
+                if (d && d.raw && !seen.has(d.raw)) {
+                    seen.add(d.raw);
+                    items.push(d);
+                }
+                if (items.length === 4) break;
+            }
+
+            while (items.length < 4) {
+                const rx = randInt(-7, 7);
+                const ry = randInt(-7, 7);
+                const key = rawCoord(rx, ry);
+                if (!seen.has(key)) {
+                    seen.add(key);
+                    items.push({ raw: key, html: fmtCoord(rx, ry) });
+                }
+            }
+
+            const shuffled = shuffle(items);
+            const correctIndex = shuffled.findIndex(x => x.raw === correctItem.raw);
+            return {
+                choicesHtml: shuffled.map(x => x.html),
+                correctText: correctItem.html,
+                correctIndex
+            };
+        }
+
+        /**
+         * ============================================================================
+         * ส่วนที่ A: ระบบวาดระนาบพิกัดฉากและการแปลงทางเรขาคณิต SVG (`renderTransformGridSVG`)
+         * ============================================================================
+         */
+        function renderTransformGridSVG(options = {}) {
+            const {
+                range = 6,
+                size = 240,
+                prePoly = [],       // [{ x, y, label }] รูปต้นแบบ (สีน้ำเงิน)
+                imgPoly = [],       // [{ x, y, label }] รูปภาพที่ได้ (สีเขียว emerald)
+                showImg = false,    // แสดง imgPoly หรือไม่
+                vector = null,      // { x1, y1, x2, y2, label } เวกเตอร์การเลื่อนขนาน
+                mirrorLine = null,  // { type: 'x'|'y'|'yx'|'y-x', val: number, label: string } เส้นสะท้อน
+                rotCenter = null    // { x, y, label, deg } จุดหมุนและทิศทางมุมหมุน
+            } = options;
+
+            const pad = 24;
+            const plotW = size - 2 * pad;
+            const step = plotW / (2 * range);
+            const cx = size / 2;
+            const cy = size / 2;
+
+            const toSvgX = (x) => cx + x * step;
+            const toSvgY = (y) => cy - y * step;
+            const uid = `tg_${randInt(10000, 999999)}`;
+
+            // เส้นกริดและสเกลตัวเลข
+            let gridLines = '';
+            let ticksAndLabels = '';
+            const labelStep = range <= 6 ? 2 : 2;
+
+            for (let i = -range; i <= range; i++) {
+                const px = toSvgX(i);
+                const py = toSvgY(i);
+                if (i !== 0) {
+                    gridLines += `<line x1="${px}" y1="${pad}" x2="${px}" y2="${size - pad}" stroke="#e2e8f0" stroke-width="1" />`;
+                    gridLines += `<line x1="${pad}" y1="${py}" x2="${size - pad}" y2="${py}" stroke="#e2e8f0" stroke-width="1" />`;
+                    ticksAndLabels += `<line x1="${px}" y1="${cy - 2.5}" x2="${px}" y2="${cy + 2.5}" stroke="#475569" stroke-width="1.1" />`;
+                    ticksAndLabels += `<line x1="${cx - 2.5}" y1="${py}" x2="${cx + 2.5}" y2="${py}" stroke="#475569" stroke-width="1.1" />`;
+
+                    if (i % labelStep === 0) {
+                        ticksAndLabels += `<text x="${px}" y="${cy + 12}" text-anchor="middle" font-family="Sarabun, sans-serif" font-size="9" fill="#475569">${i}</text>`;
+                        ticksAndLabels += `<text x="${cx - 5}" y="${py + 3}" text-anchor="end" font-family="Sarabun, sans-serif" font-size="9" fill="#475569">${i}</text>`;
+                    }
+                }
+            }
+
+            // เส้นสะท้อน (Mirror Line)
+            let mirrorSvg = '';
+            if (mirrorLine) {
+                let x1, y1, x2, y2, lx, ly;
+                if (mirrorLine.type === 'x') {
+                    // เส้นตั้ง x = val
+                    x1 = mirrorLine.val; y1 = -range;
+                    x2 = mirrorLine.val; y2 = range;
+                    lx = toSvgX(x2) + 4; ly = pad + 11;
+                } else if (mirrorLine.type === 'y') {
+                    // เส้นนอน y = val
+                    x1 = -range; y1 = mirrorLine.val;
+                    x2 = range; y2 = mirrorLine.val;
+                    lx = size - pad - 4; ly = toSvgY(y2) - 5;
+                } else if (mirrorLine.type === 'yx') {
+                    // เส้นเฉียง y = x
+                    x1 = -range; y1 = -range;
+                    x2 = range; y2 = range;
+                    lx = toSvgX(range - 1.2); ly = toSvgY(range - 0.5);
+                } else if (mirrorLine.type === 'y-x') {
+                    // เส้นเฉียง y = -x
+                    x1 = -range; y1 = range;
+                    x2 = range; y2 = -range;
+                    lx = toSvgX(-range + 0.3); ly = toSvgY(range - 0.5);
+                }
+                mirrorSvg = `
+                    <line x1="${toSvgX(x1)}" y1="${toSvgY(y1)}" x2="${toSvgX(x2)}" y2="${toSvgY(y2)}" stroke="#e11d48" stroke-width="1.9" stroke-dasharray="5,3" clip-path="url(#${uid})" />
+                    ${mirrorLine.label ? `<text x="${lx}" y="${ly}" font-family="Prompt, sans-serif" font-size="9.5" font-weight="700" fill="#be123c">${mirrorLine.label}</text>` : ''}
+                `;
+            }
+
+            // เวกเตอร์การเลื่อนขนาน (Translation Vector Arrow)
+            let vectorSvg = '';
+            if (vector) {
+                const vx1 = toSvgX(vector.x1);
+                const vy1 = toSvgY(vector.y1);
+                const vx2 = toSvgX(vector.x2);
+                const vy2 = toSvgY(vector.y2);
+                vectorSvg = `
+                    <line x1="${vx1}" y1="${vy1}" x2="${vx2}" y2="${vy2}" stroke="#d97706" stroke-width="2.2" marker-end="url(#vecArrow_${uid})" />
+                    ${vector.label ? `<text x="${(vx1 + vx2) / 2}" y="${(vy1 + vy2) / 2 - 6}" text-anchor="middle" font-family="Prompt, sans-serif" font-size="9.5" font-weight="700" fill="#b45309">${vector.label}</text>` : ''}
+                `;
+            }
+
+            // วาดรูปหลายเหลี่ยม (หรือจุดเดี่ยว) สำหรับต้นแบบ (Blue) และภาพที่ได้ (Emerald)
+            const drawPoly = (pts, strokeCol, fillCol, textCol) => {
+                if (!pts || pts.length === 0) return '';
+                let out = '';
+                if (pts.length >= 3) {
+                    const pStr = pts.map(p => `${toSvgX(p.x)},${toSvgY(p.y)}`).join(' ');
+                    out += `<polygon points="${pStr}" fill="${fillCol}" fill-opacity="0.24" stroke="${strokeCol}" stroke-width="1.9" stroke-linejoin="round" />`;
+                } else if (pts.length === 2) {
+                    out += `<line x1="${toSvgX(pts[0].x)}" y1="${toSvgY(pts[0].y)}" x2="${toSvgX(pts[1].x)}" y2="${toSvgY(pts[1].y)}" stroke="${strokeCol}" stroke-width="2" />`;
+                }
+                pts.forEach((pt) => {
+                    const sx = toSvgX(pt.x);
+                    const sy = toSvgY(pt.y);
+                    const offX = pt.x >= 0 ? 5 : -5;
+                    const anchor = pt.x >= 0 ? 'start' : 'end';
+                    const offY = pt.y >= 0 ? -5 : 12;
+                    out += `
+                        <circle cx="${sx}" cy="${sy}" r="3.6" fill="${strokeCol}" stroke="#ffffff" stroke-width="1.1" />
+                        ${pt.label ? `<text x="${sx + offX}" y="${sy + offY}" text-anchor="${anchor}" font-family="Prompt, sans-serif" font-size="10" font-weight="700" fill="${textCol}">${pt.label}</text>` : ''}
+                    `;
+                });
+                return out;
+            };
+
+            const preSvg = drawPoly(prePoly, '#2563eb', '#3b82f6', '#1e3a8a');
+            const imgSvg = showImg ? drawPoly(imgPoly, '#059669', '#10b981', '#065f46') : '';
+
+            // จุดหมุน (Rotation Center)
+            let rotSvg = '';
+            if (rotCenter) {
+                const rx = toSvgX(rotCenter.x);
+                const ry = toSvgY(rotCenter.y);
+                rotSvg = `
+                    <circle cx="${rx}" cy="${ry}" r="4.5" fill="#7c3aed" stroke="#ffffff" stroke-width="1.3" />
+                    <text x="${rx + 6}" y="${ry + 12}" font-family="Prompt, sans-serif" font-size="10" font-weight="700" fill="#5b21b6">${rotCenter.label || 'C'}</text>
+                `;
+            }
+
+            return `
+                <div class="geom-box flex justify-center">
+                    <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" class="bg-white border border-slate-200 rounded-xl shadow-xs select-none">
+                        <defs>
+                            <clipPath id="${uid}">
+                                <rect x="${pad - 2}" y="${pad - 2}" width="${plotW + 4}" height="${plotW + 4}" />
+                            </clipPath>
+                            <marker id="axisArr_${uid}" markerWidth="6" markerHeight="6" refX="4.5" refY="3" orient="auto">
+                                <polygon points="0 0, 6 3, 0 6" fill="#1e293b" />
+                            </marker>
+                            <marker id="vecArrow_${uid}" markerWidth="6" markerHeight="6" refX="4.5" refY="3" orient="auto">
+                                <polygon points="0 0, 6 3, 0 6" fill="#d97706" />
+                            </marker>
+                        </defs>
+
+                        ${gridLines}
+                        <line x1="${pad - 8}" y1="${cy}" x2="${size - pad + 10}" y2="${cy}" stroke="#1e293b" stroke-width="1.5" marker-end="url(#axisArr_${uid})" />
+                        <line x1="${cx}" y1="${size - pad + 8}" x2="${cx}" y2="${pad - 10}" stroke="#1e293b" stroke-width="1.5" marker-end="url(#axisArr_${uid})" />
+                        <text x="${size - pad + 11}" y="${cy + 4}" font-family="Prompt, sans-serif" font-size="10.5" font-weight="700" fill="#0f172a">X</text>
+                        <text x="${cx + 5}" y="${pad - 11}" font-family="Prompt, sans-serif" font-size="10.5" font-weight="700" fill="#0f172a">Y</text>
+                        <text x="${cx - 4}" y="${cy + 11}" text-anchor="end" font-family="Sarabun, sans-serif" font-size="9" font-weight="600" fill="#475569">0</text>
+                        ${ticksAndLabels}
+
+                        ${mirrorSvg}
+                        ${vectorSvg}
+                        ${preSvg}
+                        ${imgSvg}
+                        ${rotSvg}
+                    </svg>
+                </div>
+            `;
+        }
+
+        /**
+         * ============================================================================
+         * ส่วนที่ B: คลังตัวสร้างโจทย์แยกตามระดับความยาก (Parametric Generators)
+         * ============================================================================
+         */
+
+        // -------------------- ระดับง่าย (EASY - 8 ข้อ) --------------------
+        function genEasyProblem() {
+            const type = randInt(1, 4);
+
+            if (type === 1) {
+                // แบบที่ 1: เลื่อนขนานจุด P(x, y) ด้วยเวกเตอร์ [a; b]
+                const x = randInt(-6, 6);
+                const y = randInt(-6, 6);
+                const a = pick([-5, -4, -3, -2, 2, 3, 4, 5]);
+                const b = pick([-5, -4, -3, -2, 2, 3, 4, 5]);
+                const nx = x + a;
+                const ny = y + b;
+
+                const correct = { raw: rawCoord(nx, ny), html: fmtCoord(nx, ny) };
+                const distractors = [
+                    { raw: rawCoord(x - a, y - b), html: fmtCoord(x - a, y - b) },
+                    { raw: rawCoord(x + b, y + a), html: fmtCoord(x + b, y + a) },
+                    { raw: rawCoord(nx + 1, ny - 1), html: fmtCoord(nx + 1, ny - 1) },
+                    { raw: rawCoord(-nx, -ny), html: fmtCoord(-nx, -ny) }
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `E1_trans_${x}_${y}_${a}_${b}`,
+                    difficulty: 'easy',
+                    questionHtml: `กำหนดจุด <strong>P${fmtCoord(x, y)}</strong> เมื่อเลื่อนขนานจุด P ด้วยเวกเตอร์ <strong>${vecHtml(a, b)}</strong> จะได้จุดภาพ P' มีพิกัดตรงกับข้อใด`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `P'(x + a, y + b) = (${x} + (${a}), ${y} + (${b})) = <strong>${fmtCoord(nx, ny)}</strong>`
+                };
+            }
+            else if (type === 2) {
+                // แบบที่ 2: สะท้อนจุด P(x, y) ข้ามแกน X หรือ แกน Y
+                const x = pick([-7, -6, -5, -4, -3, -2, 2, 3, 4, 5, 6, 7]);
+                const y = pick([-7, -6, -5, -4, -3, -2, 2, 3, 4, 5, 6, 7]);
+                const acrossX = randInt(0, 1) === 1;
+                const nx = acrossX ? x : -x;
+                const ny = acrossX ? -y : y;
+
+                const correct = { raw: rawCoord(nx, ny), html: fmtCoord(nx, ny) };
+                const distractors = [
+                    { raw: rawCoord(-nx, -ny), html: fmtCoord(-nx, -ny) },
+                    { raw: rawCoord(-x, -y), html: fmtCoord(-x, -y) },
+                    { raw: rawCoord(y, x), html: fmtCoord(y, x) },
+                    { raw: rawCoord(-y, -x), html: fmtCoord(-y, -x) }
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `E2_ref_axis_${x}_${y}_${acrossX}`,
+                    difficulty: 'easy',
+                    questionHtml: `ภาพที่ได้จากการสะท้อนจุด <strong>A${fmtCoord(x, y)}</strong> ข้าม<strong>${acrossX ? 'แกน X' : 'แกน Y'}</strong> มีพิกัดตรงกับข้อใด`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: acrossX
+                        ? `การสะท้อนข้ามแกน X ค่า x คงเดิม และเปลี่ยนเครื่องหมายค่า y เป็นตรงข้าม: (x, −y) = <strong>${fmtCoord(nx, ny)}</strong>`
+                        : `การสะท้อนข้ามแกน Y ค่า y คงเดิม และเปลี่ยนเครื่องหมายค่า x เป็นตรงข้าม: (−x, y) = <strong>${fmtCoord(nx, ny)}</strong>`
+                };
+            }
+            else if (type === 3) {
+                // แบบที่ 3: หมุนจุด P(x, y) รอบจุดกำเนิด O(0, 0) เป็นมุม 180°
+                const x = pick([-6, -5, -4, -3, -2, 2, 3, 4, 5, 6]);
+                const y = pick([-6, -5, -4, -3, -2, 2, 3, 4, 5, 6]);
+                if (Math.abs(x) === Math.abs(y)) return genEasyProblem();
+                const nx = -x;
+                const ny = -y;
+
+                const correct = { raw: rawCoord(nx, ny), html: fmtCoord(nx, ny) };
+                const distractors = [
+                    { raw: rawCoord(-y, x), html: fmtCoord(-y, x) },
+                    { raw: rawCoord(y, -x), html: fmtCoord(y, -x) },
+                    { raw: rawCoord(x, -y), html: fmtCoord(x, -y) },
+                    { raw: rawCoord(-x, y), html: fmtCoord(-x, y) }
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `E3_rot180_${x}_${y}`,
+                    difficulty: 'easy',
+                    questionHtml: `เมื่อหมุนจุด <strong>B${fmtCoord(x, y)}</strong> รอบจุดกำเนิด O(0, 0) เป็นมุม <strong>180°</strong> ภาพที่ได้ B' จะมีพิกัดตรงกับข้อใด`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `การหมุนรอบจุดกำเนิด (0, 0) เป็นมุม 180° จะเปลี่ยนเครื่องหมายทั้ง x และ y เป็นตรงข้าม: (−x, −y) = <strong>${fmtCoord(nx, ny)}</strong>`
+                };
+            }
+            else {
+                // แบบที่ 4: หาเวกเตอร์การเลื่อนขนานจากจุดต้นแบบ P ไปยังภาพ P'
+                const x1 = randInt(-5, 4);
+                const y1 = randInt(-5, 4);
+                const a = pick([-5, -4, -3, -2, 2, 3, 4, 5]);
+                const b = pick([-5, -4, -3, -2, 2, 3, 4, 5]);
+                const x2 = x1 + a;
+                const y2 = y1 + b;
+
+                const correct = { raw: `vec_${a}_${b}`, html: vecHtml(a, b) };
+                const distractors = [
+                    { raw: `vec_${-a}_${-b}`, html: vecHtml(-a, -b) },
+                    { raw: `vec_${b}_${a}`, html: vecHtml(b, a) },
+                    { raw: `vec_${x1 + x2}_${y1 + y2}`, html: vecHtml(x1 + x2, y1 + y2) },
+                    { raw: `vec_${a}_${-b}`, html: vecHtml(a, -b) }
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `E4_findvec_${x1}_${y1}_${x2}_${y2}`,
+                    difficulty: 'easy',
+                    questionHtml: `การเลื่อนขนานที่ส่งจุดต้นแบบ <strong>P${fmtCoord(x1, y1)}</strong> ไปยังจุดภาพ <strong>P'${fmtCoord(x2, y2)}</strong> กำหนดด้วยเวกเตอร์ในข้อใด`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `เวกเตอร์การเลื่อนขนาน = ${vecHtml('x\' − x', 'y\' − y')} = ${vecHtml(`${x2} − (${x1})`, `${y2} − (${y1})`)} = <strong>${vecHtml(a, b)}</strong>`
+                };
+            }
+        }
+
+        // -------------------- ระดับปานกลาง (MEDIUM - 9 ข้อ) --------------------
+        function genMediumProblem() {
+            const type = randInt(1, 5);
+
+            if (type === 1) {
+                // แบบที่ 1: สะท้อนจุดข้ามเส้นตรง y = x หรือ y = -x
+                const x = pick([-6, -5, -4, -3, -2, 2, 3, 4, 5, 6]);
+                const y = pick([-6, -5, -4, -3, -2, 2, 3, 4, 5, 6].filter(v => Math.abs(v) !== Math.abs(x)));
+                const acrossYX = randInt(0, 1) === 1;
+                const nx = acrossYX ? y : -y;
+                const ny = acrossYX ? x : -x;
+
+                const correct = { raw: rawCoord(nx, ny), html: fmtCoord(nx, ny) };
+                const distractors = [
+                    { raw: rawCoord(-nx, -ny), html: fmtCoord(-nx, -ny) },
+                    { raw: rawCoord(-x, y), html: fmtCoord(-x, y) },
+                    { raw: rawCoord(x, -y), html: fmtCoord(x, -y) },
+                    { raw: rawCoord(-x, -y), html: fmtCoord(-x, -y) }
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `M1_ref_diag_${x}_${y}_${acrossYX}`,
+                    difficulty: 'medium',
+                    questionHtml: `ภาพที่ได้จากการสะท้อนจุด <strong>M${fmtCoord(x, y)}</strong> ข้ามเส้นตรง <strong>${acrossYX ? 'y = x' : 'y = −x'}</strong> มีพิกัดตรงกับข้อใด`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: acrossYX
+                        ? `สะท้อนข้ามเส้นตรง y = x ให้สลับพิกัด (x, y) → (y, x) = <strong>${fmtCoord(nx, ny)}</strong>`
+                        : `สะท้อนข้ามเส้นตรง y = −x ให้สลับพิกัดและเปลี่ยนเครื่องหมาย (x, y) → (−y, −x) = <strong>${fmtCoord(nx, ny)}</strong>`
+                };
+            }
+            else if (type === 2) {
+                // แบบที่ 2: สะท้อนจุดข้ามเส้นตรง x = h หรือ y = k
+                const x = randInt(-5, 5);
+                const y = randInt(-5, 5);
+                const isVertLine = randInt(0, 1) === 1;
+
+                if (isVertLine) {
+                    const h = pick([-3, -2, -1, 1, 2, 3].filter(v => v !== x));
+                    const nx = 2 * h - x;
+                    const ny = y;
+                    const correct = { raw: rawCoord(nx, ny), html: fmtCoord(nx, ny) };
+                    const distractors = [
+                        { raw: rawCoord(-x, y), html: fmtCoord(-x, y) },
+                        { raw: rawCoord(h - x, y), html: fmtCoord(h - x, y) },
+                        { raw: rawCoord(x + 2 * h, y), html: fmtCoord(x + 2 * h, y) },
+                        { raw: rawCoord(nx, -y), html: fmtCoord(nx, -y) }
+                    ];
+                    const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                    return {
+                        key: `M2_ref_xh_${x}_${y}_${h}`,
+                        difficulty: 'medium',
+                        questionHtml: `ภาพที่ได้จากการสะท้อนจุด <strong>P${fmtCoord(x, y)}</strong> ข้ามเส้นตรง <strong>x = ${h < 0 ? `−${Math.abs(h)}` : h}</strong> คือจุดในข้อใด`,
+                        choicesHtml,
+                        correctText,
+                        correctIndex,
+                        explanationHtml: `ใช้สูตรสะท้อนข้ามเส้นตรง x = h: (2h − x, y) = (2(${h}) − (${x}), ${y}) = <strong>${fmtCoord(nx, ny)}</strong>`
+                    };
+                } else {
+                    const k = pick([-3, -2, -1, 1, 2, 3].filter(v => v !== y));
+                    const nx = x;
+                    const ny = 2 * k - y;
+                    const correct = { raw: rawCoord(nx, ny), html: fmtCoord(nx, ny) };
+                    const distractors = [
+                        { raw: rawCoord(x, -y), html: fmtCoord(x, -y) },
+                        { raw: rawCoord(x, k - y), html: fmtCoord(x, k - y) },
+                        { raw: rawCoord(x, y + 2 * k), html: fmtCoord(x, y + 2 * k) },
+                        { raw: rawCoord(-x, ny), html: fmtCoord(-x, ny) }
+                    ];
+                    const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                    return {
+                        key: `M2_ref_yk_${x}_${y}_${k}`,
+                        difficulty: 'medium',
+                        questionHtml: `ภาพที่ได้จากการสะท้อนจุด <strong>P${fmtCoord(x, y)}</strong> ข้ามเส้นตรง <strong>y = ${k < 0 ? `−${Math.abs(k)}` : k}</strong> คือจุดในข้อใด`,
+                        choicesHtml,
+                        correctText,
+                        correctIndex,
+                        explanationHtml: `ใช้สูตรสะท้อนข้ามเส้นตรง y = k: (x, 2k − y) = (${x}, 2(${k}) − (${y})) = <strong>${fmtCoord(nx, ny)}</strong>`
+                    };
+                }
+            }
+            else if (type === 3) {
+                // แบบที่ 3: หมุนจุดรอบจุดกำเนิด O(0, 0) ด้วยมุม 90° หรือ 270° (ทวนเข็มนาฬิกา / ตามเข็มนาฬิกา)
+                const x = pick([-6, -5, -4, -3, -2, 2, 3, 4, 5, 6]);
+                const y = pick([-6, -5, -4, -3, -2, 2, 3, 4, 5, 6].filter(v => Math.abs(v) !== Math.abs(x)));
+                const rotConfigs = [
+                    { deg: 90, label: '90° ทวนเข็มนาฬิกา', rule: '(−y, x)' },
+                    { deg: -90, label: '90° ตามเข็มนาฬิกา', rule: '(y, −x)' },
+                    { deg: 270, label: '270° ทวนเข็มนาฬิกา', rule: '(y, −x)' },
+                    { deg: -270, label: '270° ตามเข็มนาฬิกา', rule: '(−y, x)' }
+                ];
+                const cfg = pick(rotConfigs);
+                const res = rotatePoint(x, y, cfg.deg, 0, 0);
+
+                const correct = { raw: rawCoord(res.x, res.y), html: fmtCoord(res.x, res.y) };
+                const distractors = [
+                    { raw: rawCoord(-res.x, -res.y), html: fmtCoord(-res.x, -res.y) },
+                    { raw: rawCoord(-x, -y), html: fmtCoord(-x, -y) },
+                    { raw: rawCoord(y, x), html: fmtCoord(y, x) },
+                    { raw: rawCoord(-y, -x), html: fmtCoord(-y, -x) }
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `M3_rot90_${x}_${y}_${cfg.deg}`,
+                    difficulty: 'medium',
+                    questionHtml: `หมุนจุด <strong>K${fmtCoord(x, y)}</strong> รอบจุดกำเนิด O(0, 0) เป็นมุม <strong>${cfg.label}</strong> ภาพที่ได้ K' มีพิกัดตรงกับข้อใด`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `การหมุน ${cfg.label} รอบจุด (0, 0) ใช้กฎ ${cfg.rule} จะได้ภาพ K' คือ <strong>${fmtCoord(res.x, res.y)}</strong>`
+                };
+            }
+            else if (type === 4) {
+                // แบบที่ 4: อ่านกราฟ SVG ระบุการแปลงทางเรขาคณิตที่เปลี่ยนรูปต้นแบบ ΔABC เป็น ΔA'B'C'
+                const graphScenarios = [
+                    {
+                        id: 'g_refY',
+                        pre: [{ x: 1, y: 1, label: 'A' }, { x: 4, y: 1, label: 'B' }, { x: 2, y: 4, label: 'C' }],
+                        img: [{ x: -1, y: 1, label: "A'" }, { x: -4, y: 1, label: "B'" }, { x: -2, y: 4, label: "C'" }],
+                        mirror: { type: 'y-axis', label: '' },
+                        ans: { raw: 'ref_Y', html: 'การสะท้อนข้ามแกน Y' },
+                        d: [
+                            { raw: 'ref_X', html: 'การสะท้อนข้ามแกน X' },
+                            { raw: 'rot_180', html: 'การหมุนรอบจุดกำเนิด 180°' },
+                            { raw: 'trans_left', html: 'การเลื่อนขนานไปทางซ้าย 2 หน่วย' }
+                        ],
+                        exp: 'พิกัดแต่ละจุดเปลี่ยนจาก (x, y) เป็น (−x, y) เช่น A(1, 1) → A\'(−1, 1) จึงเป็นการ<strong>สะท้อนข้ามแกน Y</strong>'
+                    },
+                    {
+                        id: 'g_rot90ccw',
+                        pre: [{ x: 1, y: 1, label: 'A' }, { x: 4, y: 1, label: 'B' }, { x: 4, y: 3, label: 'C' }],
+                        img: [{ x: -1, y: 1, label: "A'" }, { x: -1, y: 4, label: "B'" }, { x: -3, y: 4, label: "C'" }],
+                        ans: { raw: 'rot_90ccw', html: 'การหมุนรอบจุดกำเนิด 90° ทวนเข็มนาฬิกา' },
+                        d: [
+                            { raw: 'rot_90cw', html: 'การหมุนรอบจุดกำเนิด 90° ตามเข็มนาฬิกา' },
+                            { raw: 'ref_Y', html: 'การสะท้อนข้ามแกน Y' },
+                            { raw: 'ref_yx', html: 'การสะท้อนข้ามเส้นตรง y = x' }
+                        ],
+                        exp: 'พิกัดแต่ละจุดเปลี่ยนจาก (x, y) เป็น (−y, x) เช่น B(4, 1) → B\'(−1, 4) จึงเป็นการ<strong>หมุนรอบจุดกำเนิด 90° ทวนเข็มนาฬิกา</strong>'
+                    },
+                    {
+                        id: 'g_trans',
+                        pre: [{ x: -4, y: -3, label: 'A' }, { x: -1, y: -3, label: 'B' }, { x: -3, y: -1, label: 'C' }],
+                        img: [{ x: 1, y: 2, label: "A'" }, { x: 4, y: 2, label: "B'" }, { x: 2, y: 4, label: "C'" }],
+                        ans: { raw: 'trans_5_5', html: `การเลื่อนขนานด้วยเวกเตอร์ ${vecHtml(5, 5)}` },
+                        d: [
+                            { raw: 'trans_-5_-5', html: `การเลื่อนขนานด้วยเวกเตอร์ ${vecHtml(-5, -5)}` },
+                            { raw: 'rot_180', html: 'การหมุนรอบจุดกำเนิด 180°' },
+                            { raw: 'ref_y-x', html: 'การสะท้อนข้ามเส้นตรง y = −x' }
+                        ],
+                        exp: 'จุดยอดทุกจุดเลื่อนไปทางขวา 5 หน่วย และเลื่อนขึ้นบน 5 หน่วย จึงเป็นการ<strong>เลื่อนขนานด้วยเวกเตอร์ [5; 5]</strong>'
+                    },
+                    {
+                        id: 'g_ref_yx',
+                        pre: [{ x: 1, y: -1, label: 'A' }, { x: 4, y: -1, label: 'B' }, { x: 4, y: -3, label: 'C' }],
+                        img: [{ x: -1, y: 1, label: "A'" }, { x: -1, y: 4, label: "B'" }, { x: -3, y: 4, label: "C'" }],
+                        mirror: { type: 'yx', label: 'y=x' },
+                        ans: { raw: 'ref_yx', html: 'การสะท้อนข้ามเส้นตรง y = x' },
+                        d: [
+                            { raw: 'ref_y-x', html: 'การสะท้อนข้ามเส้นตรง y = −x' },
+                            { raw: 'rot_180', html: 'การหมุนรอบจุดกำเนิด 180°' },
+                            { raw: 'ref_X', html: 'การสะท้อนข้ามแกน X' }
+                        ],
+                        exp: 'พิกัดสลับตำแหน่งจาก (x, y) เป็น (y, x) เช่น B(4, −1) → B\'(−1, 4) จึงเป็นการ<strong>สะท้อนข้ามเส้นตรง y = x</strong>'
+                    }
+                ];
+                const sc = pick(graphScenarios);
+                const svg = renderTransformGridSVG({
+                    range: 5,
+                    size: 215,
+                    prePoly: sc.pre,
+                    imgPoly: sc.img,
+                    showImg: true,
+                    mirrorLine: sc.mirror || null
+                });
+                const { choicesHtml, correctText, correctIndex } = buildChoices(sc.ans, sc.d);
+
+                return {
+                    key: `M4_graph_${sc.id}`,
+                    difficulty: 'medium',
+                    questionHtml: `<div>จากระนาบพิกัดฉาก การแปลงทางเรขาคณิตในข้อใดที่ส่งรูปต้นแบบ ΔABC (สีน้ำเงิน) ไปยังภาพ ΔA'B'C' (สีเขียว)</div><div class="my-1.5">${svg}</div>`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: sc.exp
+                };
+            }
+            else {
+                // แบบที่ 5: หาจุดต้นแบบ (Pre-image) เมื่อกำหนดภาพที่ได้จากการแปลง
+                const xOrig = randInt(-5, 5);
+                const yOrig = randInt(-5, 5);
+                const a = pick([-4, -3, 2, 3, 4]);
+                const b = pick([-4, -3, 2, 3, 4]);
+                const xImg = xOrig + a;
+                const yImg = yOrig + b;
+
+                const correct = { raw: rawCoord(xOrig, yOrig), html: fmtCoord(xOrig, yOrig) };
+                const distractors = [
+                    { raw: rawCoord(xImg + a, yImg + b), html: fmtCoord(xImg + a, yImg + b) },
+                    { raw: rawCoord(-xOrig, -yOrig), html: fmtCoord(-xOrig, -yOrig) },
+                    { raw: rawCoord(xOrig + 1, yOrig - 1), html: fmtCoord(xOrig + 1, yOrig - 1) },
+                    { raw: rawCoord(yOrig, xOrig), html: fmtCoord(yOrig, xOrig) }
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `M5_preimg_${xOrig}_${yOrig}_${a}_${b}`,
+                    difficulty: 'medium',
+                    questionHtml: `จุด <strong>Q'${fmtCoord(xImg, yImg)}</strong> เป็นภาพที่ได้จากการเลื่อนขนานจุดต้นแบบ Q ด้วยเวกเตอร์ <strong>${vecHtml(a, b)}</strong> พิกัดของ<strong>จุดต้นแบบ Q</strong> คือข้อใด`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `ย้อนกลับเวกเตอร์: Q(x' − a, y' − b) = (${xImg} − (${a}), ${yImg} − (${b})) = <strong>${fmtCoord(xOrig, yOrig)}</strong>`
+                };
+            }
+        }
+
+        // -------------------- ระดับยาก (HARD - 8 ข้อ) --------------------
+        function genHardProblem() {
+            const type = randInt(1, 4);
+
+            if (type === 1) {
+                // แบบที่ 1: หมุนจุด P(x, y) รอบจุดหมุน C(h, k) ที่ไม่ใช่จุดกำเนิด
+                const h = pick([-2, -1, 1, 2, 3]);
+                const k = pick([-2, -1, 1, 2, 3]);
+                const x = h + pick([-4, -3, -2, 2, 3, 4]);
+                const y = k + pick([-4, -3, -2, 2, 3, 4]);
+                const rotOpts = [
+                    { deg: 90, label: '90° ทวนเข็มนาฬิกา' },
+                    { deg: -90, label: '90° ตามเข็มนาฬิกา' },
+                    { deg: 180, label: '180°' }
+                ];
+                const ro = pick(rotOpts);
+                const res = rotatePoint(x, y, ro.deg, h, k);
+
+                const correct = { raw: rawCoord(res.x, res.y), html: fmtCoord(res.x, res.y) };
+                // ตัวลวงยอดฮิต: หมุนรอบ (0,0) โดยลืมลบและบวก (h,k)
+                const naiveOrigin = rotatePoint(x, y, ro.deg, 0, 0);
+                const distractors = [
+                    { raw: rawCoord(naiveOrigin.x, naiveOrigin.y), html: fmtCoord(naiveOrigin.x, naiveOrigin.y) },
+                    { raw: rawCoord(res.x + h, res.y + k), html: fmtCoord(res.x + h, res.y + k) },
+                    { raw: rawCoord(-res.x, -res.y), html: fmtCoord(-res.x, -res.y) },
+                    { raw: rawCoord(res.x + 2, res.y - 2), html: fmtCoord(res.x + 2, res.y - 2) }
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `H1_rot_center_${x}_${y}_${h}_${k}_${ro.deg}`,
+                    difficulty: 'hard',
+                    questionHtml: `หมุนจุด <strong>A${fmtCoord(x, y)}</strong> รอบจุดหมุน <strong>C${fmtCoord(h, k)}</strong> เป็นมุม <strong>${ro.label}</strong> ภาพที่ได้ A' จะมีพิกัดตรงกับข้อใด`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `1. เทียบกับจุดหมุน C: (x − h, y − k) = (${x - h}, ${y - k})<br>2. หมุน ${ro.label} ได้ (${res.x - h}, ${res.y - k}) แล้วบวกพิกัดจุดหมุน ${fmtCoord(h, k)} กลับคืนได้ <strong>${fmtCoord(res.x, res.y)}</strong>`
+                };
+            }
+            else if (type === 2) {
+                // แบบที่ 2: การแปลงทางเรขาคณิตประกอบ 2 ขั้นตอน (Composite Transformations)
+                // ขั้นที่ 1: สะท้อนข้ามแกน Y หรือ y = x -> ขั้นที่ 2: หมุน 90° หรือ เลื่อนขนาน
+                const x = pick([-4, -3, -2, 2, 3, 4]);
+                const y = pick([-4, -3, -2, 2, 3, 4].filter(v => Math.abs(v) !== Math.abs(x)));
+                const a = pick([-3, -2, 2, 3]);
+                const b = pick([-3, -2, 2, 3]);
+
+                // ขั้นที่ 1: สะท้อนข้ามเส้นตรง y = x -> (y, x)
+                // ขั้นที่ 2: หมุนรอบ (0, 0) 90° ทวนเข็มนาฬิกา -> (-x, y) แล้วเลื่อนขนาน [a; b] -> (-x + a, y + b)
+                const s1x = y, s1y = x;
+                const s2 = rotatePoint(s1x, s1y, 90, 0, 0); // (-x, y)
+                const fx = s2.x + a;
+                const fy = s2.y + b;
+
+                const correct = { raw: rawCoord(fx, fy), html: fmtCoord(fx, fy) };
+                // ตัวลวง: สลับลำดับการแปลง
+                const swapRot = rotatePoint(x, y, 90, 0, 0); // (-y, x)
+                const swapRefX = swapRot.y, swapRefY = swapRot.x; // (x, -y)
+                const distractors = [
+                    { raw: rawCoord(swapRefX + a, swapRefY + b), html: fmtCoord(swapRefX + a, swapRefY + b) },
+                    { raw: rawCoord(s1x + a, s1y + b), html: fmtCoord(s1x + a, s1y + b) },
+                    { raw: rawCoord(s2.x, s2.y), html: fmtCoord(s2.x, s2.y) },
+                    { raw: rawCoord(-fx, -fy), html: fmtCoord(-fx, -fy) }
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `H2_comp_${x}_${y}_${a}_${b}`,
+                    difficulty: 'hard',
+                    questionHtml: `กำหนดจุด <strong>P${fmtCoord(x, y)}</strong> นำมาสะท้อนข้ามเส้นตรง <strong>y = x</strong> ได้จุด P' จากนั้นหมุนจุด P' รอบจุดกำเนิด <strong>90° ทวนเข็มนาฬิกา</strong> ได้จุด P'' และเลื่อนขนานด้วยเวกเตอร์ <strong>${vecHtml(a, b)}</strong> จะได้จุดสุดท้าย P''' มีพิกัดตรงกับข้อใด`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `P${fmtCoord(x, y)} →(สะท้อน y=x) P'${fmtCoord(s1x, s1y)} →(หมุน 90° ทวนเข็ม) P''${fmtCoord(s2.x, s2.y)} →(เลื่อน ${vecHtml(a, b)}) <strong>P'''${fmtCoord(fx, fy)}</strong>`
+                };
+            }
+            else if (type === 3) {
+                // แบบที่ 3: หาสมการเส้นสะท้อน (Perpendicular Bisector of PP') หรือ พิกัดจุดหมุนจาก 2 คู่จุด
+                const sub = randInt(1, 2);
+                if (sub === 1) {
+                    // กำหนด P(x1, y1) และภาพสะท้อน P'(x2, y2) ที่สะท้อนข้ามเส้นตรง y = x + c หรือ y = -x + c
+                    const c = pick([-4, -2, 2, 4]);
+                    const x1 = 1, y1 = 2;
+                    // สะท้อนข้ามเส้นตรง y = x + c: x' = y - c, y' = x + c
+                    const x2 = y1 - c;
+                    const y2 = x1 + c;
+                    const ansEq = `y = x ${c > 0 ? `+ ${c}` : `− ${Math.abs(c)}`}`;
+
+                    const correct = { raw: ansEq, html: ansEq };
+                    const distractors = [
+                        { raw: `y = −x ${c > 0 ? `+ ${c}` : `− ${Math.abs(c)}`}`, html: `y = −x ${c > 0 ? `+ ${c}` : `− ${Math.abs(c)}`}` },
+                        { raw: `y = x ${c > 0 ? `− ${c}` : `+ ${Math.abs(c)}`}`, html: `y = x ${c > 0 ? `− ${c}` : `+ ${Math.abs(c)}`}` },
+                        { raw: `y = x`, html: `y = x` },
+                        { raw: `y = −x`, html: `y = −x` }
+                    ];
+                    const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                    return {
+                        key: `H3_mirror_eq_${c}`,
+                        difficulty: 'hard',
+                        questionHtml: `ในการสะท้อนบนระนาบพิกัดฉาก หากจุดต้นแบบ <strong>P${fmtCoord(x1, y1)}</strong> ถูกสะท้อนไปยังจุดภาพ <strong>P'${fmtCoord(x2, y2)}</strong> สมการของ<strong>เส้นสะท้อน</strong>คือข้อใด`,
+                        choicesHtml,
+                        correctText,
+                        correctIndex,
+                        explanationHtml: `เส้นสะท้อนคือเส้นแบ่งครึ่งและตั้งฉากกับ PP' ผ่านจุดกึ่งกลาง M(${(x1 + x2) / 2}, ${(y1 + y2) / 2}) และมีความชันตั้งฉากกับ PP' (ความชัน = −1) จึงมีความชัน 1 ได้สมการ <strong>${ansEq}</strong>`
+                    };
+                } else {
+                    // การสะท้อนข้ามเส้นตรง 2 เส้นที่ขนานกัน x = a แล้วตามด้วย x = b เทียบเท่ากับการเลื่อนขนานเวกเตอร์ [2(b - a); 0]
+                    const a = pick([-3, -2, -1, 1, 2]);
+                    const b = pick([-2, 1, 2, 3, 4].filter(v => v !== a));
+                    const shiftX = 2 * (b - a);
+
+                    const correct = { raw: `vec_${shiftX}_0`, html: `เลื่อนขนานด้วยเวกเตอร์ ${vecHtml(shiftX, 0)}` };
+                    const distractors = [
+                        { raw: `vec_${-shiftX}_0`, html: `เลื่อนขนานด้วยเวกเตอร์ ${vecHtml(-shiftX, 0)}` },
+                        { raw: `vec_${b - a}_0`, html: `เลื่อนขนานด้วยเวกเตอร์ ${vecHtml(b - a, 0)}` },
+                        { raw: `rot_180`, html: `หมุนรอบจุด (${a}, ${b}) เป็นมุม 180°` },
+                        { raw: `ref_x_${(a + b) / 2}`, html: `สะท้อนข้ามเส้นตรง x = ${(a + b) / 2}` }
+                    ];
+                    const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                    return {
+                        key: `H3_two_mirrors_${a}_${b}`,
+                        difficulty: 'hard',
+                        questionHtml: `การสะท้อนรูปเรขาคณิตข้ามเส้นตรง <strong>x = ${a < 0 ? `−${Math.abs(a)}` : a}</strong> แล้วสะท้อนภาพที่ได้ข้ามเส้นตรง <strong>x = ${b < 0 ? `−${Math.abs(b)}` : b}</strong> ต่อเนื่องกัน เทียบเท่ากับการแปลงเดียวในข้อใด`,
+                        choicesHtml,
+                        correctText,
+                        correctIndex,
+                        explanationHtml: `(x, y) → (2(${a}) − x, y) → (2(${b}) − (2(${a}) − x), y) = (x + ${shiftX}, y) จึงเทียบเท่ากับการ<strong>เลื่อนขนานด้วยเวกเตอร์ ${vecHtml(shiftX, 0)}</strong>`
+                    };
+                }
+            }
+            else {
+                // แบบที่ 4: จุดตรึง (Invariant Point) หรือ ผลรวมพิกัดของจุดยอดสามเหลี่ยมหลังการแปลง
+                const sub = randInt(1, 2);
+                if (sub === 1) {
+                    // หาจุดตรึง (x, y) ที่ไม่เปลี่ยนตำแหน่งเมื่อสะท้อนข้ามเส้นตรง y = -x + c และ x = h
+                    const h = pick([-3, -2, 1, 2, 4]);
+                    const c = pick([-2, 1, 3, 5]);
+                    const invY = -h + c;
+
+                    const correct = { raw: rawCoord(h, invY), html: fmtCoord(h, invY) };
+                    const distractors = [
+                        { raw: rawCoord(invY, h), html: fmtCoord(invY, h) },
+                        { raw: rawCoord(-h, invY), html: fmtCoord(-h, invY) },
+                        { raw: rawCoord(h, -invY), html: fmtCoord(h, -invY) },
+                        { raw: rawCoord(0, c), html: fmtCoord(0, c) }
+                    ];
+                    const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                    return {
+                        key: `H4_inv_${h}_${c}`,
+                        difficulty: 'hard',
+                        questionHtml: `จุดพิกัดใดต่อไปนี้เป็น<strong>จุดตรึง (Invariant Point)</strong> ที่ไม่เปลี่ยนตำแหน่งทั้งเมื่อสะท้อนข้ามเส้นตรง <strong>x = ${h < 0 ? `−${Math.abs(h)}` : h}</strong> และเมื่อสะท้อนข้ามเส้นตรง <strong>y = −x + ${c < 0 ? `−${Math.abs(c)}` : c}</strong>`,
+                        choicesHtml,
+                        correctText,
+                        correctIndex,
+                        explanationHtml: `จุดตรึงต้องอยู่บนเส้นสะท้อนทั้งสองพร้อมกัน จึงต้องมี x = ${h} และ y = −(${h}) + ${c} = ${invY} คือจุด <strong>${fmtCoord(h, invY)}</strong>`
+                    };
+                } else {
+                    // รูปสามเหลี่ยม ΔABC มีจุดยอด A, B, C นำมาหมุน 90° ตามเข็มนาฬิกาแล้วเลื่อนขนาน ถามผลรวมของพิกัดตัวหน้าทั้งหมด (x'_A + x'_B + x'_C)
+                    const pts = [
+                        { x: 1, y: 2 },
+                        { x: 4, y: -1 },
+                        { x: 2, y: 5 }
+                    ];
+                    const vecA = pick([-3, -2, 2, 4]);
+                    const vecB = pick([-2, 1, 3]);
+                    // หมุน 90° ตามเข็ม: (x, y) -> (y, -x) แล้วเลื่อน [vecA; vecB] -> (y + vecA, -x + vecB)
+                    const sumXPrime = pts.reduce((acc, p) => acc + (p.y + vecA), 0);
+
+                    const correct = { raw: `${sumXPrime}`, html: `${sumXPrime}` };
+                    const distractors = [
+                        { raw: `${pts.reduce((acc, p) => acc + (-p.y + vecA), 0)}`, html: `${pts.reduce((acc, p) => acc + (-p.y + vecA), 0)}` },
+                        { raw: `${pts.reduce((acc, p) => acc + (p.x + vecA), 0)}`, html: `${pts.reduce((acc, p) => acc + (p.x + vecA), 0)}` },
+                        { raw: `${sumXPrime + 3}`, html: `${sumXPrime + 3}` },
+                        { raw: `${sumXPrime - 4}`, html: `${sumXPrime - 4}` }
+                    ];
+                    const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                    return {
+                        key: `H4_tri_sum_${vecA}_${vecB}`,
+                        difficulty: 'hard',
+                        questionHtml: `รูปสามเหลี่ยม ΔABC มีจุดยอด A(1, 2), B(4, −1) และ C(2, 5) นำมาหมุนรอบจุดกำเนิด <strong>90° ตามเข็มนาฬิกา</strong> แล้วเลื่อนขนานด้วยเวกเตอร์ <strong>${vecHtml(vecA, vecB)}</strong> ได้เป็น ΔA'B'C' จงหาผลบวกของพิกัดตัวหน้าทั้งหมด <strong>(x'<sub>A</sub> + x'<sub>B</sub> + x'<sub>C</sub>)</strong>`,
+                        choicesHtml,
+                        correctText,
+                        correctIndex,
+                        explanationHtml: `หมุน 90° ตามเข็มได้ (y, −x) แล้วเลื่อนขนานได้ x' = y + (${vecA}) ดังนั้นผลรวมพิกัดตัวหน้า = (2 + (−1) + 5) + 3(${vecA}) = 6 + ${3 * vecA} = <strong>${sumXPrime}</strong>`
+                    };
+                }
+            }
+        }
+
+        /**
+         * ============================================================================
+         * ส่วนที่ C: สร้างใบงานแสดงวิธีทำ 5 ข้อ ครอบคลุมครบทุกการแปลงบนพิกัดฉาก
+         * ============================================================================
+         */
+        function generateWorksheetProblems(usedKeys) {
+            const ws = [];
+
+            // ข้อ 1: การเลื่อนขนานรูปสามเหลี่ยม ΔABC ด้วยเวกเตอร์ [a; b] (แสดงกราฟต้นแบบ และแสดงภาพในเฉลย)
+            const pre1 = [
+                { x: -4, y: -3, label: 'A' },
+                { x: -1, y: -3, label: 'B' },
+                { x: -3, y: -1, label: 'C' }
+            ];
+            const v1A = 5, v1B = 4;
+            const img1 = pre1.map(p => ({ x: p.x + v1A, y: p.y + v1B, label: `${p.label}'` }));
+            usedKeys.add('WS1_trans_tri');
+
+            ws.push({
+                difficulty: 'easy',
+                questionHtml: `กำหนดรูปสามเหลี่ยม ΔABC มีจุดยอดอยู่ที่ <strong>A(−4, −3), B(−1, −3) และ C(−3, −1)</strong> ดังรูป จงแสดงวิธีหาพิกัดของจุดยอด <strong>A', B' และ C'</strong> ที่เกิดจากการเลื่อนขนาน ΔABC ด้วยเวกเตอร์ <strong>${vecHtml(v1A, v1B)}</strong>`,
+                prePoly: pre1,
+                imgPoly: img1,
+                vector: { x1: -4, y1: -3, x2: 1, y2: 1, label: '' },
+                mirrorLine: null,
+                rotCenter: null,
+                answerText: `A'(1, 1), B'(4, 1), C'(2, 3)`,
+                explanationHtml: `ใช้สูตรเลื่อนขนาน P'(x + 5, y + 4):<br>• A(−4, −3) → A'(−4 + 5, −3 + 4) = <strong>A'(1, 1)</strong><br>• B(−1, −3) → B'(−1 + 5, −3 + 4) = <strong>B'(4, 1)</strong><br>• C(−3, −1) → C'(−3 + 5, −1 + 4) = <strong>C'(2, 3)</strong>`
+            });
+
+            // ข้อ 2: การสะท้อนรูปสามเหลี่ยมข้ามเส้นตรง x = h หรือ y = k
+            const pre2 = [
+                { x: -4, y: 1, label: 'A' },
+                { x: -2, y: 1, label: 'B' },
+                { x: -3, y: 4, label: 'C' }
+            ];
+            const h2 = 1; // สะท้อนข้ามเส้นตรง x = 1 -> (2(1) - x, y)
+            const img2 = pre2.map(p => ({ x: 2 * h2 - p.x, y: p.y, label: `${p.label}'` }));
+            usedKeys.add('WS2_ref_x1');
+
+            ws.push({
+                difficulty: 'medium',
+                questionHtml: `กำหนดรูปสามเหลี่ยม ΔABC มีพิกัดจุดยอด <strong>A(−4, 1), B(−2, 1) และ C(−3, 4)</strong> จงแสดงวิธีหาพิกัดของจุดยอด <strong>A', B' และ C'</strong> ที่เกิดจากการสะท้อน ΔABC ข้ามเส้นตรง <strong>x = 1</strong>`,
+                prePoly: pre2,
+                imgPoly: img2,
+                vector: null,
+                mirrorLine: { type: 'x', val: 1, label: 'x=1' },
+                rotCenter: null,
+                answerText: `A'(6, 1), B'(4, 1), C'(5, 4)`,
+                explanationHtml: `ใช้สูตรสะท้อนข้ามเส้นตรง x = 1 คือ P'(2(1) − x, y) = (2 − x, y):<br>• A(−4, 1) → A'(2 − (−4), 1) = <strong>A'(6, 1)</strong><br>• B(−2, 1) → B'(2 − (−2), 1) = <strong>B'(4, 1)</strong><br>• C(−3, 4) → C'(2 − (−3), 4) = <strong>C'(5, 4)</strong>`
+            });
+
+            // ข้อ 3: การสะท้อนรูปสามเหลี่ยมข้ามเส้นตรง y = -x
+            const pre3 = [
+                { x: 1, y: 1, label: 'P' },
+                { x: 4, y: 1, label: 'Q' },
+                { x: 4, y: 3, label: 'R' }
+            ];
+            const img3 = pre3.map(p => ({ x: -p.y, y: -p.x, label: `${p.label}'` }));
+            usedKeys.add('WS3_ref_y_neg_x');
+
+            ws.push({
+                difficulty: 'medium',
+                questionHtml: `กำหนดรูปสามเหลี่ยม ΔPQR มีพิกัดจุดยอด <strong>P(1, 1), Q(4, 1) และ R(4, 3)</strong> จงแสดงวิธีหาพิกัดของภาพ <strong>P', Q' และ R'</strong> ที่เกิดจากการสะท้อน ΔPQR ข้ามเส้นตรง <strong>y = −x</strong>`,
+                prePoly: pre3,
+                imgPoly: img3,
+                vector: null,
+                mirrorLine: { type: 'y-x', val: 0, label: 'y=−x' },
+                rotCenter: null,
+                answerText: `P'(−1, −1), Q'(−1, −4), R'(−3, −4)`,
+                explanationHtml: `ใช้กฎการสะท้อนข้ามเส้นตรง y = −x คือ (x, y) → (−y, −x):<br>• P(1, 1) → <strong>P'(−1, −1)</strong><br>• Q(4, 1) → <strong>Q'(−1, −4)</strong><br>• R(4, 3) → <strong>R'(−3, −4)</strong>`
+            });
+
+            // ข้อ 4: การหมุนรูปสามเหลี่ยมรอบจุดกำเนิด O(0, 0) เป็นมุม 90° ทวนเข็มนาฬิกา
+            const pre4 = [
+                { x: 1, y: -1, label: 'A' },
+                { x: 4, y: -1, label: 'B' },
+                { x: 4, y: -3, label: 'C' }
+            ];
+            const img4 = pre4.map(p => {
+                const r = rotatePoint(p.x, p.y, 90, 0, 0);
+                return { x: r.x, y: r.y, label: `${p.label}'` };
+            });
+            usedKeys.add('WS4_rot_origin_90');
+
+            ws.push({
+                difficulty: 'hard',
+                questionHtml: `กำหนดรูปสามเหลี่ยม ΔABC มีจุดยอดอยู่ที่ <strong>A(1, −1), B(4, −1) และ C(4, −3)</strong> จงแสดงวิธีหาพิกัดของจุดยอด <strong>A', B' และ C'</strong> ที่เกิดจากการหมุน ΔABC รอบจุดกำเนิด O(0, 0) เป็นมุม <strong>90° ทวนเข็มนาฬิกา</strong>`,
+                prePoly: pre4,
+                imgPoly: img4,
+                vector: null,
+                mirrorLine: null,
+                rotCenter: { x: 0, y: 0, label: 'O' },
+                answerText: `A'(1, 1), B'(1, 4), C'(3, 4)`,
+                explanationHtml: `ใช้กฎการหมุนรอบจุดกำเนิด O(0, 0) เป็นมุม 90° ทวนเข็มนาฬิกา คือ (x, y) → (−y, x):<br>• A(1, −1) → A'(−(−1), 1) = <strong>A'(1, 1)</strong><br>• B(4, −1) → B'(−(−1), 4) = <strong>B'(1, 4)</strong><br>• C(4, −3) → C'(−(−3), 4) = <strong>C'(3, 4)</strong>`
+            });
+
+            // ข้อ 5: การหมุนรอบจุดหมุน C(h, k) ที่ไม่ใช่จุดกำเนิด (ระดับท้าทาย)
+            const pre5 = [
+                { x: 2, y: 1, label: 'A' },
+                { x: 5, y: 1, label: 'B' },
+                { x: 5, y: 3, label: 'C' }
+            ];
+            const rotC = { x: 1, y: 1 };
+            const img5 = pre5.map(p => {
+                const r = rotatePoint(p.x, p.y, 90, rotC.x, rotC.y);
+                return { x: r.x, y: r.y, label: `${p.label}'` };
+            });
+            usedKeys.add('WS5_rot_non_origin');
+
+            ws.push({
+                difficulty: 'hard',
+                questionHtml: `กำหนดรูปสามเหลี่ยม ΔABC มีจุดยอด <strong>A(2, 1), B(5, 1) และ C(5, 3)</strong> จงแสดงวิธีหาพิกัดของภาพ <strong>A', B' และ C'</strong> ที่เกิดจากการหมุน ΔABC รอบจุดหมุน <strong>M(1, 1)</strong> เป็นมุม <strong>90° ทวนเข็มนาฬิกา</strong>`,
+                prePoly: pre5,
+                imgPoly: img5,
+                vector: null,
+                mirrorLine: null,
+                rotCenter: { x: 1, y: 1, label: 'M' },
+                answerText: `A'(1, 2), B'(1, 5), C'(−1, 5)`,
+                explanationHtml: `เลื่อนจุดหมุน M(1, 1) ไปที่จุดกำเนิดโดยลบ (1, 1) ออกจากทุกจุด ใช้กฎ (−y, x) แล้วบวก (1, 1) กลับคืน:<br>• A(2, 1) → เทียบ M ได้ (1, 0) → หมุนได้ (0, 1) → บวก M ได้ <strong>A'(1, 2)</strong><br>• B(5, 1) → เทียบ M ได้ (4, 0) → หมุนได้ (0, 4) → บวก M ได้ <strong>B'(1, 5)</strong><br>• C(5, 3) → เทียบ M ได้ (4, 2) → หมุนได้ (−2, 4) → บวก M ได้ <strong>C'(−1, 5)</strong>`
+            });
+
+            return ws;
+        }
+
+        /**
+         * สร้างชุดโจทย์ที่ไม่ซ้ำกันเลยทั้ง 30 ข้อ (ใบงาน 5 ข้อ + ปรนัย 25 ข้อ)
+         */
+        function generateUniqueProblemSet() {
+            const usedKeys = new Set();
+
+            function pullUnique(generatorFn) {
+                let attempts = 0;
+                while (attempts < 800) {
+                    const prob = generatorFn();
+                    if (!usedKeys.has(prob.key)) {
+                        usedKeys.add(prob.key);
+                        return prob;
+                    }
+                    attempts++;
+                }
+                return generatorFn();
+            }
+
+            // 1. สร้างใบงาน 5 ข้อ
+            const worksheet = generateWorksheetProblems(usedKeys);
+
+            // 2. สร้างแบบทดสอบปรนัย 25 ข้อ (สัดส่วนเท่ากัน: ง่าย 8 ข้อ, ปานกลาง 9 ข้อ, ยาก 8 ข้อ)
+            const mcq = [];
+            for (let i = 0; i < 8; i++) mcq.push(pullUnique(genEasyProblem));
+            for (let i = 0; i < 9; i++) mcq.push(pullUnique(genMediumProblem));
+            for (let i = 0; i < 8; i++) mcq.push(pullUnique(genHardProblem));
+
+            return { worksheet, mcq };
+        }
+
+        // ป้ายแสดงระดับความยาก
+        function getDifficultyBadge(diff) {
+            if (diff === 'easy') {
+                return `<span class="badge-easy text-xs font-heading font-semibold px-2.5 py-0.5 rounded-full">ระดับ: ง่าย</span>`;
+            } else if (diff === 'medium') {
+                return `<span class="badge-medium text-xs font-heading font-semibold px-2.5 py-0.5 rounded-full">ระดับ: ปานกลาง</span>`;
+            } else {
+                return `<span class="badge-hard text-xs font-heading font-semibold px-2.5 py-0.5 rounded-full">ระดับ: ยาก</span>`;
+            }
+        }
+
+        // วาดส่วนที่ 1: ใบงานแสดงวิธีทำ 5 ข้อ (พร้อมกราฟ SVG ที่อัปเดตแสดงภาพสีเขียวอัตโนมัติเมื่อเปิดเฉลย)
+        function renderWorksheet() {
+            const container = document.getElementById('worksheetContainer');
+
+            container.innerHTML = currentWorksheetProblems.map((prob, index) => {
+                const svgHtml = renderTransformGridSVG({
+                    range: 6,
+                    size: 225,
+                    prePoly: prob.prePoly,
+                    imgPoly: prob.imgPoly,
+                    showImg: showAnswers, // แสดงภาพสีเขียวเมื่อครูเปิดโหมดเฉลย!
+                    vector: prob.vector,
+                    mirrorLine: prob.mirrorLine,
+                    rotCenter: prob.rotCenter
+                });
+
+                const writingArea = `
+                    <!-- พื้นที่เว้นว่างบรรทัดให้นักเรียนเขียนแสดงวิธีทำ -->
+                    <div class="worksheet-lines ${showAnswers ? 'hidden' : 'block'} mt-1">
+                        <div class="text-xs font-semibold text-slate-400 mb-1">วิธีทำ:</div>
+                        <div class="writing-line"></div>
+                        <div class="writing-line"></div>
+                        <div class="writing-line"></div>
+                        <div class="writing-line"></div>
+                        <div class="flex items-center justify-end gap-2 mt-2 text-sm font-semibold text-slate-700">
+                            <span>ตอบ:</span>
+                            <div class="border-b-2 border-slate-400 w-72 h-6"></div>
+                        </div>
+                    </div>
+
+                    <!-- กล่องเฉลยสำหรับครู -->
+                    <div class="worksheet-lines ${showAnswers ? 'block' : 'hidden'} mt-2 bg-emerald-50/90 border border-emerald-300 rounded-xl p-4 text-sm sm:text-base text-emerald-950">
+                        <div class="font-heading font-semibold text-emerald-800 flex items-center gap-2 mb-1">
+                            <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                            <span>เฉลยวิธีคิดสำหรับครู (ภาพสีเขียวบนกราฟ):</span>
+                        </div>
+                        <div class="pl-4 leading-relaxed">
+                            ${prob.explanationHtml}
+                            <div class="mt-2.5 inline-flex items-center gap-2 bg-emerald-700 text-white font-heading font-semibold px-3 py-1 rounded-lg text-sm">
+                                <span>คำตอบที่ถูกต้อง:</span>
+                                <span class="bg-white text-emerald-900 px-2.5 py-0.5 rounded">${prob.answerText}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                return `
+                    <div class="question-card border border-slate-300 rounded-xl p-5 bg-white shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <div class="text-base sm:text-lg font-medium text-slate-900">
+                                <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-800 text-white font-heading font-bold text-sm mr-2">${index + 1}</span>
+                                ${prob.questionHtml}
+                            </div>
+                            ${getDifficultyBadge(prob.difficulty)}
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center mt-2">
+                            <div class="md:col-span-4 flex justify-center bg-slate-50/70 rounded-xl p-2 border border-slate-200">
+                                ${svgHtml}
+                            </div>
+                            <div class="md:col-span-8">
+                                ${writingArea}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // วาดส่วนที่ 2: แบบทดสอบปรนัย 25 ข้อ และตารางสรุปเฉลย
+        function renderMcq() {
+            const container = document.getElementById('mcqContainer');
+            const summaryGrid = document.getElementById('answerKeyGrid');
+            const thaiChoices = ['ก.', 'ข.', 'ค.', 'ง.'];
+
+            container.innerHTML = currentMcqProblems.map((prob, index) => {
+                const choicesHtml = prob.choicesHtml.map((choiceHtml, cIdx) => {
+                    const isCorrect = cIdx === prob.correctIndex;
+                    const highlightClass = (showAnswers && isCorrect)
+                        ? 'bg-emerald-100 border-emerald-500 text-emerald-950 font-bold ring-1 ring-emerald-500'
+                        : 'bg-slate-50/70 border-slate-200 text-slate-800';
+                    const checkIcon = (showAnswers && isCorrect)
+                        ? `<i class="fa-solid fa-check text-emerald-600 ml-auto"></i>`
+                        : '';
+
+                    return `
+                        <div class="flex items-center gap-2 px-3 py-2 rounded-lg border text-sm sm:text-base ${highlightClass}">
+                            <span class="font-heading font-semibold text-slate-600 shrink-0">${thaiChoices[cIdx]}</span>
+                            <span class="leading-tight">${choiceHtml}</span>
+                            ${checkIcon}
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="question-card border border-slate-300 rounded-xl p-4 bg-white flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-2.5">
+                                <div class="text-base text-slate-900 leading-snug flex-1">
+                                    <span class="font-heading font-bold text-blue-800 mr-1">${index + 1}.</span>
+                                    ${prob.questionHtml}
+                                </div>
+                                <div class="shrink-0 mt-0.5">
+                                    ${getDifficultyBadge(prob.difficulty)}
+                                </div>
+                            </div>
+
+                            <!-- ตัวเลือก ก ข ค ง -->
+                            <div class="choices-grid grid grid-cols-2 gap-2 mt-2">
+                                ${choicesHtml}
+                            </div>
+                        </div>
+
+                        <!-- คำอธิบายวิธีคิดสั้นๆ เมื่อเปิดเฉลย -->
+                        <div class="${showAnswers ? 'block' : 'hidden'} mt-3 pt-2.5 border-t border-emerald-200 text-xs sm:text-sm text-emerald-900 bg-emerald-50/70 p-2.5 rounded-lg">
+                            <strong class="text-emerald-800">วิธีคิด:</strong> ${prob.explanationHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // อัปเดตตารางสรุปเฉลย 25 ข้อด้านล่างสุด
+            summaryGrid.innerHTML = currentMcqProblems.map((prob, index) => {
+                const letter = thaiChoices[prob.correctIndex].replace('.', '');
+                return `
+                    <div class="border border-emerald-200 bg-emerald-50/60 rounded-lg py-2 px-2 flex flex-col items-center justify-center">
+                        <div class="text-xs text-slate-500 font-semibold">ข้อ ${index + 1}</div>
+                        <div class="font-heading font-bold text-emerald-800 text-base mt-0.5">
+                            ${letter} <span class="text-xs font-normal text-slate-700 ml-1">(${prob.correctText})</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // แสดงข้อความแจ้งเตือน Toast
+        function showToast(msg) {
+            const toast = document.getElementById('toastNotification');
+            const textEl = document.getElementById('toastMessage');
+            textEl.textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2600);
+        }
+
+        // ปุ่มที่ 1: สร้างแบบทดสอบใหม่ทั้งหมด
+        function generateNewSheet() {
+            sheetCounter += 1;
+            currentSetId = randInt(4100, 9999);
+            const setCode = `SET-41-${currentSetId}`;
+            document.getElementById('seedBadge').textContent = `ชุดที่ #${sheetCounter} (${setCode})`;
+            document.getElementById('headerSetCode').textContent = setCode;
+            document.getElementById('summarySetCode').textContent = setCode;
+
+            const generated = generateUniqueProblemSet();
+            currentWorksheetProblems = generated.worksheet;
+            currentMcqProblems = generated.mcq;
+
+            renderWorksheet();
+            renderMcq();
+            showToast(`สร้างแบบทดสอบชุดที่ #${sheetCounter} (${setCode}) จำนวน 30 ข้อไม่ซ้ำกันแล้ว!`);
+        }
+
+        // ปุ่มที่ 2: เปิด/ปิด เฉลยสำหรับครู
+        function toggleAnswerKey() {
+            showAnswers = !showAnswers;
+            const btn = document.getElementById('btnToggleKey');
+            const icon = document.getElementById('iconToggleKey');
+            const text = document.getElementById('textToggleKey');
+            const summarySec = document.getElementById('teacherSummarySection');
+
+            if (showAnswers) {
+                btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
+                btn.classList.add('bg-rose-600', 'hover:bg-rose-500');
+                icon.className = 'fa-solid fa-eye-slash';
+                text.textContent = 'ซ่อนเฉลยสำหรับครู (เปิดอยู่)';
+                summarySec.classList.remove('hidden');
+                showToast('เปิดโหมดเฉลยสำหรับครูแล้ว (แสดงภาพเฉลยสีเขียวบนกราฟ)');
+            } else {
+                btn.classList.remove('bg-rose-600', 'hover:bg-rose-500');
+                btn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+                icon.className = 'fa-solid fa-eye';
+                text.textContent = 'เฉลยสำหรับครู (ปิดอยู่)';
+                summarySec.classList.add('hidden');
+                showToast('ปิดโหมดเฉลยกลับสู่มุมมองนักเรียน');
+            }
+
+            renderWorksheet();
+            renderMcq();
+        }
+
+        // ปุ่มที่ 3: สั่งพิมพ์ / บันทึกเป็น PDF
+        function printSheet() {
+            window.print();
+        }
+
+        // เริ่มต้นสร้างชุดโจทย์ทันทีเมื่อโหลดหน้าเว็บเสร็จ
+        window.addEventListener('DOMContentLoaded', () => {
+            generateNewSheet();
+        });
+    </script>
+</body>
+</html>

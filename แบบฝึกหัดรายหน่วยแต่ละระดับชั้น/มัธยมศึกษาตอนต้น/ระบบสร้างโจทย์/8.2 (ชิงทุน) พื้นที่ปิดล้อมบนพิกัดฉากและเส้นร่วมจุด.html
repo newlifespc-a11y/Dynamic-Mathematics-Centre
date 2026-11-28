@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sheet 8.2 (ชิงทุน): พื้นที่ปิดล้อมบนพิกัดฉากและเส้นร่วมจุด (Concurrent Lines)</title>
+    
+    <!-- โหลด Tailwind CSS สำหรับจัดโครงสร้างและตกแต่ง UI -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- โหลดฟอนต์ภาษาไทย Sarabun (เนื้อหา) และ Prompt (หัวข้อ) จาก Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- โหลด Font Awesome สำหรับไอคอน -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* ตั้งค่าฟอนต์หลักให้อ่านง่าย สบายตา ขนาดมาตรฐาน 16px */
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #e2e8f0;
+            color: #1e293b;
+            font-size: 16px;
+            line-height: 1.65;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        h1, h2, h3, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+
+        /* กำหนดความกว้างเฟรมหลัก 1200px บนหน้าจอเดสก์ท็อป */
+        .main-frame {
+            width: 100%;
+            max-width: 1200px;
+            margin: 24px auto;
+            background-color: #ffffff;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        /* รูปแบบเศษส่วนแนวตั้งทางคณิตศาสตร์ที่คมชัด */
+        .frac {
+            display: inline-flex;
+            flex-direction: column;
+            vertical-align: middle;
+            text-align: center;
+            margin: 0 3px;
+            font-size: 0.88em;
+            line-height: 1.15;
+        }
+        .frac > span.num {
+            border-bottom: 1.3px solid currentColor;
+            padding: 0 5px 1px 5px;
+            display: block;
+        }
+        .frac > span.den {
+            padding: 1px 5px 0 5px;
+            display: block;
+        }
+
+        /* รูปแบบเมทริกซ์ / ดีเทอร์มิแนนต์ขนาด 3x3 สำหรับสูตรเส้นร่วมจุด */
+        .det-box {
+            display: inline-flex;
+            align-items: center;
+            vertical-align: middle;
+            border-left: 1.5px solid currentColor;
+            border-right: 1.5px solid currentColor;
+            padding: 1px 5px;
+            margin: 0 3px;
+            font-size: 0.82em;
+            line-height: 1.25;
+        }
+        .det-grid {
+            display: grid;
+            grid-template-columns: repeat(3, auto);
+            column-gap: 8px;
+            text-align: center;
+        }
+
+        /* รูปแบบเลขยกกำลังและตัวห้อย */
+        sup {
+            font-size: 0.72em;
+            line-height: 0;
+            position: relative;
+            vertical-align: baseline;
+            top: -0.52em;
+            font-weight: 600;
+        }
+        sub {
+            font-size: 0.72em;
+            line-height: 0;
+            position: relative;
+            vertical-align: baseline;
+            bottom: -0.22em;
+        }
+
+        /* เส้นประสำหรับให้นักเรียนเขียนแสดงวิธีทำ */
+        .writing-line {
+            border-bottom: 1.5px dashed #94a3b8;
+            height: 36px;
+            width: 100%;
+            margin-bottom: 4px;
+        }
+
+        /* สไตล์ป้ายกำกับระดับความยาก */
+        .badge-easy {
+            background-color: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+        .badge-medium {
+            background-color: #fef9c3;
+            color: #854d0e;
+            border: 1px solid #fde047;
+        }
+        .badge-hard {
+            background-color: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        /* ป้องกันการตัดแบ่งข้อสอบและกราฟข้ามหน้ากระดาษ */
+        .question-card, .summary-box, .header-box, .svg-diagram-box, .answer-key-box {
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        /* การตั้งค่าสำหรับการพิมพ์ / บันทึกเป็น PDF */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 11mm 13mm;
+            }
+
+            body {
+                background-color: #ffffff !important;
+                margin: 0;
+                padding: 0;
+                font-size: 13.5px;
+            }
+
+            .no-print, .control-bar {
+                display: none !important;
+            }
+
+            .main-frame {
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                box-shadow: none !important;
+                border-radius: 0 !important;
+                border: none !important;
+            }
+
+            .content-padding {
+                padding: 0 !important;
+            }
+
+            /* ขึ้นหน้าใหม่ก่อนเริ่มส่วนแบบทดสอบ 25 ข้อ และส่วนเฉลย */
+            .page-break-before {
+                break-before: page;
+                page-break-before: always;
+            }
+
+            .question-card, .summary-box, .header-box, .svg-diagram-box, .answer-key-box {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+
+            .mcq-grid {
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 10px !important;
+            }
+
+            .writing-line {
+                height: 29px;
+                border-bottom: 1px dashed #64748b;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- แถบปุ่มสั่งการด้านบน (Sticky Control Bar) - ซ่อนอัตโนมัติเมื่อพิมพ์ -->
+    <div class="control-bar no-print sticky top-0 z-50 bg-slate-900/95 backdrop-blur-md text-white shadow-lg border-b border-slate-700">
+        <div class="max-w-[1200px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-indigo-600 p-2.5 rounded-xl shadow-inner">
+                    <i class="fa-solid fa-draw-polygon text-xl text-white"></i>
+                </div>
+                <div>
+                    <div class="font-heading font-semibold text-base sm:text-lg leading-tight text-white">
+                        ระบบสร้างใบงาน &amp; แบบทดสอบคณิตศาสตร์ (ชิงทุน)
+                    </div>
+                    <div class="text-xs text-slate-300 flex items-center gap-2 mt-0.5">
+                        <span id="seedBadge" class="bg-slate-800 px-2 py-0.5 rounded text-indigo-300 font-mono">ชุดที่: #8201</span>
+                        <span>• ใบงาน 5 ข้อ + ปรนัย 25 ข้อ (สุ่มไม่ซ้ำกัน 100%)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ปุ่มสั่งการหลัก 3 ปุ่ม -->
+            <div class="flex flex-wrap items-center gap-2.5">
+                <button id="btnRegenerate" onclick="generateNewSheet()" 
+                    class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-heading font-medium px-4 py-2.5 rounded-xl shadow-md transition-all cursor-pointer text-sm sm:text-base">
+                    <i class="fa-solid fa-shuffle"></i>
+                    <span>สร้างแบบทดสอบใหม่</span>
+                </button>
+
+                <button id="btnToggleKey" onclick="toggleAnswerKey()" 
+                    class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-heading font-medium px-4 py-2.5 rounded-xl shadow-md transition-all cursor-pointer text-sm sm:text-base">
+                    <i id="iconToggleKey" class="fa-solid fa-eye"></i>
+                    <span id="textToggleKey">เฉลยสำหรับครู (ปิดอยู่)</span>
+                </button>
+
+                <button onclick="printSheet()" 
+                    class="flex items-center gap-2 bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-heading font-semibold px-4 py-2.5 rounded-xl shadow-md transition-all cursor-pointer text-sm sm:text-base">
+                    <i class="fa-solid fa-print"></i>
+                    <span>พิมพ์ / บันทึกเป็น PDF</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- กล่องแจ้งเตือนสถานะแบบ Toast (แทนการใช้ alert) -->
+    <div id="toastNotification" class="no-print fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-800 text-white px-5 py-3 rounded-xl shadow-2xl border border-slate-700 flex items-center gap-3">
+            <i class="fa-solid fa-circle-check text-indigo-400 text-lg"></i>
+            <span id="toastMessage" class="text-sm font-medium">สร้างชุดโจทย์ใหม่เรียบร้อยแล้ว</span>
+        </div>
+    </div>
+
+    <!-- เฟรมกระดาษหลัก ความกว้าง 1200px -->
+    <main class="main-frame border border-slate-200">
+        <div class="content-padding p-6 sm:p-10">
+
+            <!-- ================= ส่วนหัวกระดาษ (HEADER) ================= -->
+            <header class="header-box border-2 border-slate-800 rounded-2xl p-6 mb-6 bg-gradient-to-r from-slate-50 via-white to-indigo-50/50">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b-2 border-slate-200 pb-4">
+                    <div>
+                        <div class="inline-flex items-center gap-2 bg-indigo-900 text-white text-xs font-heading font-semibold px-3 py-1 rounded-full mb-2">
+                            <i class="fa-solid fa-trophy text-amber-300"></i>
+                            <span>เอกสารฝึกทักษะคณิตศาสตร์ขั้นสูง (ชิงทุน / แข่งขัน)</span>
+                        </div>
+                        <h1 class="font-heading text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+                            Sheet 8.2 (ชิงทุน): พื้นที่ปิดล้อมบนพิกัดฉากและเส้นร่วมจุด (Concurrent Lines)
+                        </h1>
+                        <p class="text-sm sm:text-base text-slate-600 mt-1">
+                            เนื้อหา: การหาพื้นที่ปิดล้อมด้วยกราฟเส้นตรงและรูปหลายเหลี่ยมโดยใช้ Shoelace Formula • เงื่อนไขที่เส้นตรง 3 เส้นตัดกันที่จุดเดียว (Concurrent Lines)
+                        </p>
+                    </div>
+                    <div class="flex md:flex-col items-center md:items-end justify-between bg-white border border-slate-300 rounded-xl px-4 py-2.5 shrink-0">
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">รหัสชุดข้อสอบ</span>
+                        <span id="headerSetCode" class="font-mono text-lg font-bold text-indigo-700">SET-82-8201</span>
+                    </div>
+                </div>
+
+                <!-- ช่องกรอกข้อมูลนักเรียน -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 pt-4 text-base">
+                    <div class="sm:col-span-5 flex items-end gap-2">
+                        <span class="font-semibold text-slate-700 whitespace-nowrap">ชื่อ - นามสกุล:</span>
+                        <div class="border-b border-dotted border-slate-500 flex-1 h-6"></div>
+                    </div>
+                    <div class="sm:col-span-2 flex items-end gap-2">
+                        <span class="font-semibold text-slate-700 whitespace-nowrap">ชั้น:</span>
+                        <div class="border-b border-dotted border-slate-500 flex-1 h-6"></div>
+                    </div>
+                    <div class="sm:col-span-2 flex items-end gap-2">
+                        <span class="font-semibold text-slate-700 whitespace-nowrap">เลขที่:</span>
+                        <div class="border-b border-dotted border-slate-500 flex-1 h-6"></div>
+                    </div>
+                    <div class="sm:col-span-3 flex items-end gap-2">
+                        <span class="font-semibold text-slate-700 whitespace-nowrap">คะแนนที่ได้:</span>
+                        <div class="border-b border-dotted border-slate-500 flex-1 h-6"></div>
+                        <span class="text-sm text-slate-500">/ 30</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- กล่องสรุปสูตรและหลักการสำคัญ (Summary Box) -->
+            <section class="summary-box bg-slate-50 border border-slate-200 rounded-xl p-4 mb-7 text-sm text-slate-700">
+                <div class="font-heading font-semibold text-slate-900 mb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-lightbulb text-amber-500"></i>
+                    <span>สรุปสูตรลัดและหลักการวิเคราะห์ระดับชิงทุน (Key Concepts):</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                    <div class="bg-white p-3.5 rounded-lg border border-slate-200">
+                        <strong class="text-indigo-700 text-base">1. สูตรเชือกผูกรองเท้า (Shoelace Formula):</strong>
+                        <div class="mt-1.5 leading-relaxed space-y-1">
+                            <div>• กำหนดจุดยอด n จุดเรียงลำดับ<strong>ทวนเข็มนาฬิกา</strong> (x<sub>1</sub>, y<sub>1</sub>), (x<sub>2</sub>, y<sub>2</sub>), …, (x<sub>n</sub>, y<sub>n</sub>):</div>
+                            <div class="pl-2 font-medium text-slate-900">
+                                พื้นที่ = <span class="frac"><span class="num">1</span><span class="den">2</span></span> |(x<sub>1</sub>y<sub>2</sub> + x<sub>2</sub>y<sub>3</sub> + … + x<sub>n</sub>y<sub>1</sub>) − (y<sub>1</sub>x<sub>2</sub> + y<sub>2</sub>x<sub>3</sub> + … + y<sub>n</sub>x<sub>1</sub>)|
+                            </div>
+                            <div class="text-xs text-slate-500">• หมายเหตุ: หากมีจุดหนึ่งอยู่ที่จุดกำเนิด (0, 0) จะได้พื้นที่สามเหลี่ยม = <span class="frac"><span class="num">1</span><span class="den">2</span></span> |x<sub>1</sub>y<sub>2</sub> − x<sub>2</sub>y<sub>1</sub>|</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-3.5 rounded-lg border border-slate-200">
+                        <strong class="text-rose-700 text-base">2. เงื่อนไขเส้นตรง 3 เส้นร่วมจุด (Concurrent Lines):</strong>
+                        <div class="mt-1.5 leading-relaxed space-y-1">
+                            <div>• เส้นตรง L<sub>1</sub>: A<sub>1</sub>x + B<sub>1</sub>y + C<sub>1</sub> = 0, &nbsp; L<sub>2</sub>: A<sub>2</sub>x + B<sub>2</sub>y + C<sub>2</sub> = 0, &nbsp; L<sub>3</sub>: A<sub>3</sub>x + B<sub>3</sub>y + C<sub>3</sub> = 0 ตัดกันที่จุดเดียวก็ต่อเมื่อ:</div>
+                            <div class="pl-2">
+                                <strong>วิธีที่ 1 (แก้จุดตัด):</strong> หาจุดตัด (x<sub>0</sub>, y<sub>0</sub>) ของ 2 เส้นที่ทราบสมการครบ แล้วนำไปแทนค่าในสมการที่ 3<br>
+                                <strong>วิธีที่ 2 (ดีเทอร์มิแนนต์):</strong>
+                                <span class="det-box">
+                                    <span class="det-grid">
+                                        <span>A<sub>1</sub></span><span>B<sub>1</sub></span><span>C<sub>1</sub></span>
+                                        <span>A<sub>2</sub></span><span>B<sub>2</sub></span><span>C<sub>2</sub></span>
+                                        <span>A<sub>3</sub></span><span>B<sub>3</sub></span><span>C<sub>3</sub></span>
+                                    </span>
+                                </span> = 0 (เมื่อเส้นตรงทั้งสามไม่ขนานกัน)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= ส่วนที่ 1: ใบงานฝึกทักษะ (แสดงวิธีทำ 5 ข้อ) ================= -->
+            <section class="mb-8">
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-800 text-white px-5 py-3 rounded-xl mb-5">
+                    <div class="flex items-center gap-2.5">
+                        <span class="bg-amber-400 text-slate-900 font-heading font-bold px-2.5 py-0.5 rounded-lg text-sm">ส่วนที่ 1</span>
+                        <h2 class="font-heading text-lg sm:text-xl font-semibold">ใบงานฝึกทักษะ: แสดงวิธีทำอย่างละเอียด (จำนวน 5 ข้อ)</h2>
+                    </div>
+                    <span class="text-xs sm:text-sm text-slate-300">คำชี้แจง: จงแสดงวิธีทำและหาคำตอบลงในช่องว่างที่กำหนด</span>
+                </div>
+
+                <!-- พื้นที่แสดงโจทย์ใบงาน 5 ข้อ -->
+                <div id="worksheetContainer" class="space-y-5">
+                    <!-- เติมข้อมูลด้วย JavaScript -->
+                </div>
+            </section>
+
+            <!-- ================= ส่วนที่ 2: แบบทดสอบปรนัย 4 ตัวเลือก (25 ข้อ) ================= -->
+            <section class="page-break-before">
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-indigo-900 text-white px-5 py-3 rounded-xl mb-5">
+                    <div class="flex items-center gap-2.5">
+                        <span class="bg-amber-400 text-slate-900 font-heading font-bold px-2.5 py-0.5 rounded-lg text-sm">ส่วนที่ 2</span>
+                        <h2 class="font-heading text-lg sm:text-xl font-semibold">แบบทดสอบปรนัย 4 ตัวเลือก (จำนวน 25 ข้อ)</h2>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs sm:text-sm text-indigo-100">
+                        <span>สัดส่วนความยาก: ง่าย 8 ข้อ • ปานกลาง 9 ข้อ • ยาก 8 ข้อ</span>
+                    </div>
+                </div>
+
+                <!-- ตารางแสดงโจทย์ปรนัย 25 ข้อ (2 คอลัมน์) -->
+                <div id="mcqContainer" class="mcq-grid grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- เติมข้อมูลด้วย JavaScript -->
+                </div>
+            </section>
+
+            <!-- ================= ส่วนที่ 3: ตารางสรุปเฉลยสำหรับครู (แสดงเฉพาะเมื่อเปิดโหมดเฉลย) ================= -->
+            <section id="teacherSummarySection" class="answer-key-box hidden page-break-before mt-8 pt-6 border-t-2 border-emerald-600">
+                <div class="bg-emerald-900 text-white px-5 py-3 rounded-xl mb-4 flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-key text-amber-300"></i>
+                        <h2 class="font-heading text-lg sm:text-xl font-semibold">ตารางสรุปเฉลยแบบทดสอบปรนัย 25 ข้อ (สำหรับครูผู้สอน)</h2>
+                    </div>
+                    <span id="summarySetCode" class="font-mono text-sm bg-emerald-800 px-3 py-1 rounded-lg">SET-82-8201</span>
+                </div>
+                
+                <div id="answerKeyGrid" class="grid grid-cols-5 gap-2.5 text-center">
+                    <!-- ตารางสรุปคำตอบ ก ข ค ง 25 ข้อ -->
+                </div>
+            </section>
+
+            <!-- ท้ายกระดาษ -->
+            <footer class="mt-8 pt-4 border-t border-slate-200 text-center text-xs text-slate-400 flex justify-between items-center">
+                <span>Sheet 8.2 (ชิงทุน): พื้นที่ปิดล้อมบนพิกัดฉากและเส้นร่วมจุด (Concurrent Lines)</span>
+                <span>สร้างโดยระบบสุ่มโจทย์เรขาคณิตวิเคราะห์ SVG อัจฉริยะ (ไม่ซ้ำข้อ)</span>
+            </footer>
+
+        </div>
+    </main>
+
+    <script>
+        /**
+         * ============================================================================
+         * ระบบสร้างโจทย์และกราฟิก SVG คณิตศาสตร์ระดับชิงทุน (Sheet 8.2)
+         * - พื้นที่ปิดล้อมบนพิกัดฉากด้วย Shoelace Formula (สามเหลี่ยม, สี่เหลี่ยม, ห้าเหลี่ยม, กราฟเส้นตรงตัดกัน)
+         * - เส้นร่วมจุด (Concurrent Lines) ทั้งรูปแบบเชิงเส้น กำลังสอง และกลุ่มเส้นตรง (Family of Lines)
+         * - สุ่มสร้างโจทย์ 30 ข้อไม่ซ้ำกันเลย (ใบงาน 5 ข้อ + ปรนัย 25 ข้อ: ง่าย 8, ปานกลาง 9, ยาก 8)
+         * ============================================================================
+         */
+
+        let showAnswers = false;
+        let currentSetId = 8201;
+        let currentWorksheetProblems = [];
+        let currentMcqProblems = [];
+
+        // ฟังก์ชันช่วยทางคณิตศาสตร์และการสุ่ม
+        function gcd(a, b) {
+            a = Math.abs(Math.round(a));
+            b = Math.abs(Math.round(b));
+            while (b !== 0) {
+                const t = b;
+                b = a % b;
+                a = t;
+            }
+            return a;
+        }
+
+        function fracHtml(num, den) {
+            return `<span class="frac"><span class="num">${num}</span><span class="den">${den}</span></span>`;
+        }
+
+        // คำนวณพื้นที่รูปหลายเหลี่ยมจากพิกัดจุดยอดที่เรียงลำดับทวนเข็มนาฬิกาด้วย Shoelace Formula
+        function shoelaceArea(pts) {
+            let sum1 = 0;
+            let sum2 = 0;
+            const n = pts.length;
+            for (let i = 0; i < n; i++) {
+                const j = (i + 1) % n;
+                sum1 += pts[i].x * pts[j].y;
+                sum2 += pts[i].y * pts[j].x;
+            }
+            return Math.abs(sum1 - sum2) / 2;
+        }
+
+        // จัดรูปแบบค่าพื้นที่เป็นจำนวนเต็มหรือทศนิยม .5 หรือเศษส่วนอย่างต่ำ
+        function formatAreaValue(areaNum2) {
+            // areaNum2 = 2 * Area (เป็นจำนวนเต็มเสมอเมื่อพิกัดเป็นจำนวนเต็ม)
+            if (areaNum2 % 2 === 0) {
+                const val = areaNum2 / 2;
+                return { raw: `${val}`, html: `${val} ตารางหน่วย` };
+            }
+            const dec = areaNum2 / 2;
+            return { raw: `${dec}`, html: `${dec} ตารางหน่วย` };
+        }
+
+        // จัดรูปแบบสมการเส้นตรง Ax + By = C ให้สวยงาม
+        function formatStdLine(A, B, C) {
+            let parts = [];
+            if (A !== 0) {
+                if (A === 1) parts.push('x');
+                else if (A === -1) parts.push('−x');
+                else parts.push(`${A}x`);
+            }
+            if (B !== 0) {
+                const absB = Math.abs(B);
+                const bTerm = absB === 1 ? 'y' : `${absB}y`;
+                if (parts.length === 0) {
+                    parts.push(B < 0 ? `−${bTerm}` : bTerm);
+                } else {
+                    parts.push(B < 0 ? `− ${bTerm}` : `+ ${bTerm}`);
+                }
+            }
+            return `${parts.join(' ')} = ${C}`;
+        }
+
+        // จัดรูปแบบสมการ y = mx + c
+        function formatSlopeIntercept(m, c) {
+            let mPart = '';
+            if (m === 1) mPart = 'x';
+            else if (m === -1) mPart = '−x';
+            else if (m !== 0) mPart = `${m}x`;
+
+            if (m === 0) return `y = ${c}`;
+            if (c === 0) return `y = ${mPart}`;
+            return `y = ${mPart} ${c > 0 ? `+ ${c}` : `− ${Math.abs(c)}`}`;
+        }
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function pick(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // สร้างตัวเลือก 4 ข้อจากรายการวัตถุ { raw, html } โดยรับประกันว่าไม่ซ้ำกัน
+        function buildChoices(correctItem, distractorPool) {
+            const seen = new Set([correctItem.raw]);
+            const items = [correctItem];
+
+            for (const d of distractorPool) {
+                if (d && d.raw && !seen.has(d.raw)) {
+                    seen.add(d.raw);
+                    items.push(d);
+                }
+                if (items.length === 4) break;
+            }
+
+            while (items.length < 4) {
+                const fb = randInt(5, 48);
+                const key = `fb_${fb}`;
+                if (!seen.has(key)) {
+                    seen.add(key);
+                    items.push({ raw: key, html: `${fb}` });
+                }
+            }
+
+            const shuffled = shuffle(items);
+            const correctIndex = shuffled.findIndex(x => x.raw === correctItem.raw);
+            return {
+                choicesHtml: shuffled.map(x => x.html),
+                correctText: correctItem.html,
+                correctIndex
+            };
+        }
+
+        /**
+         * ============================================================================
+         * ส่วนที่ A: ระบบวาดระนาบพิกัดฉาก SVG แบบไดนามิกสำหรับรูปหลายเหลี่ยมและเส้นร่วมจุด
+         * ============================================================================
+         */
+        function renderPolygonCoordSVG(options = {}) {
+            const {
+                range = 5,
+                size = 220,
+                polygon = [], // [{ x, y, label }] เรียงลำดับจุดยอด
+                lines = [],   // [{ A, B, C, color, label }] (Ax + By = C)
+                highlightPoint = null, // { x, y, label }
+                fillColor = '#818cf8'
+            } = options;
+
+            const pad = 24;
+            const plotW = size - 2 * pad;
+            const step = plotW / (2 * range);
+            const cx = size / 2;
+            const cy = size / 2;
+
+            const toSvgX = (x) => cx + x * step;
+            const toSvgY = (y) => cy - y * step;
+
+            let gridLines = '';
+            let ticksAndLabels = '';
+            const labelStep = range <= 5 ? 1 : 2;
+
+            for (let i = -range; i <= range; i++) {
+                const px = toSvgX(i);
+                const py = toSvgY(i);
+                if (i !== 0) {
+                    gridLines += `<line x1="${px}" y1="${pad}" x2="${px}" y2="${size - pad}" stroke="#e2e8f0" stroke-width="1" />`;
+                    gridLines += `<line x1="${pad}" y1="${py}" x2="${size - pad}" y2="${py}" stroke="#e2e8f0" stroke-width="1" />`;
+                    ticksAndLabels += `<line x1="${px}" y1="${cy - 3}" x2="${px}" y2="${cy + 3}" stroke="#334155" stroke-width="1.2" />`;
+                    ticksAndLabels += `<line x1="${cx - 3}" y1="${py}" x2="${cx + 3}" y2="${py}" stroke="#334155" stroke-width="1.2" />`;
+
+                    if (i % labelStep === 0) {
+                        ticksAndLabels += `<text x="${px}" y="${cy + 13}" text-anchor="middle" font-family="Sarabun, sans-serif" font-size="9.5" fill="#475569">${i}</text>`;
+                        ticksAndLabels += `<text x="${cx - 6}" y="${py + 3}" text-anchor="end" font-family="Sarabun, sans-serif" font-size="9.5" fill="#475569">${i}</text>`;
+                    }
+                }
+            }
+
+            const clipId = `clip_p_${randInt(10000, 999999)}`;
+
+            // วาดพื้นที่รูปหลายเหลี่ยมปิดล้อม (Shaded Polygon)
+            let polySvg = '';
+            if (polygon.length >= 3) {
+                const ptsStr = polygon.map(p => `${toSvgX(p.x)},${toSvgY(p.y)}`).join(' ');
+                polySvg += `<polygon points="${ptsStr}" fill="${fillColor}" fill-opacity="0.28" stroke="#4f46e5" stroke-width="2" stroke-linejoin="round" />`;
+            }
+
+            // วาดเส้นตรง Ax + By = C
+            let linesSvg = '';
+            lines.forEach((ln) => {
+                let x1, y1, x2, y2;
+                if (Math.abs(ln.B) >= Math.abs(ln.A)) {
+                    x1 = -range - 0.5;
+                    y1 = (ln.C - ln.A * x1) / ln.B;
+                    x2 = range + 0.5;
+                    y2 = (ln.C - ln.A * x2) / ln.B;
+                } else {
+                    y1 = -range - 0.5;
+                    x1 = (ln.C - ln.B * y1) / ln.A;
+                    y2 = range + 0.5;
+                    x2 = (ln.C - ln.B * y2) / ln.A;
+                }
+                linesSvg += `<line x1="${toSvgX(x1)}" y1="${toSvgY(y1)}" x2="${toSvgX(x2)}" y2="${toSvgY(y2)}" stroke="${ln.color || '#2563eb'}" stroke-width="2" clip-path="url(#${clipId})" />`;
+            });
+
+            // วาดจุดยอดและป้ายชื่อคู่อันดับ
+            let ptsSvg = '';
+            polygon.forEach((pt) => {
+                const sx = toSvgX(pt.x);
+                const sy = toSvgY(pt.y);
+                const offX = pt.x >= 0 ? 6 : -6;
+                const anchor = pt.x >= 0 ? 'start' : 'end';
+                const offY = pt.y >= 0 ? -6 : 13;
+                const txt = pt.label ? `${pt.label}(${pt.x},${pt.y})` : `(${pt.x},${pt.y})`;
+                ptsSvg += `
+                    <circle cx="${sx}" cy="${sy}" r="3.8" fill="#4338ca" stroke="#ffffff" stroke-width="1.2" />
+                    <text x="${sx + offX}" y="${sy + offY}" text-anchor="${anchor}" font-family="Prompt, sans-serif" font-size="10" font-weight="700" fill="#1e1b4b">${txt}</text>
+                `;
+            });
+
+            if (highlightPoint) {
+                const sx = toSvgX(highlightPoint.x);
+                const sy = toSvgY(highlightPoint.y);
+                ptsSvg += `
+                    <circle cx="${sx}" cy="${sy}" r="4.8" fill="#dc2626" stroke="#ffffff" stroke-width="1.5" />
+                    <text x="${sx + 7}" y="${sy - 7}" font-family="Prompt, sans-serif" font-size="10.5" font-weight="700" fill="#b91c1c">${highlightPoint.label || ''}</text>
+                `;
+            }
+
+            return `
+                <div class="svg-diagram-box flex justify-center">
+                    <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" class="bg-white border border-slate-200 rounded-xl shadow-xs select-none">
+                        <defs>
+                            <clipPath id="${clipId}">
+                                <rect x="${pad - 2}" y="${pad - 2}" width="${plotW + 4}" height="${plotW + 4}" />
+                            </clipPath>
+                            <marker id="arrAxis" markerWidth="6" markerHeight="6" refX="4.5" refY="3" orient="auto">
+                                <polygon points="0 0, 6 3, 0 6" fill="#1e293b" />
+                            </marker>
+                        </defs>
+                        ${gridLines}
+                        <line x1="${pad - 8}" y1="${cy}" x2="${size - pad + 10}" y2="${cy}" stroke="#1e293b" stroke-width="1.5" marker-end="url(#arrAxis)" />
+                        <line x1="${cx}" y1="${size - pad + 8}" x2="${cx}" y2="${pad - 10}" stroke="#1e293b" stroke-width="1.5" marker-end="url(#arrAxis)" />
+                        <text x="${size - pad + 12}" y="${cy + 4}" font-family="Prompt, sans-serif" font-size="10.5" font-weight="700" fill="#0f172a">X</text>
+                        <text x="${cx + 5}" y="${pad - 11}" font-family="Prompt, sans-serif" font-size="10.5" font-weight="700" fill="#0f172a">Y</text>
+                        <text x="${cx - 5}" y="${cy + 12}" text-anchor="end" font-family="Sarabun, sans-serif" font-size="9.5" font-weight="600" fill="#475569">0</text>
+                        ${ticksAndLabels}
+                        ${linesSvg}
+                        ${polySvg}
+                        ${ptsSvg}
+                    </svg>
+                </div>
+            `;
+        }
+
+        /**
+         * ============================================================================
+         * ส่วนที่ B: คลังตัวสร้างโจทย์แยกตามระดับความยาก (Parametric Generators)
+         * ============================================================================
+         */
+
+        // -------------------- ระดับง่าย (EASY - 8 ข้อ) --------------------
+        function genEasyProblem() {
+            const type = randInt(1, 4);
+
+            if (type === 1) {
+                // แบบที่ 1: พื้นที่สามเหลี่ยมจากจุดยอด 3 จุดบนพิกัดฉากด้วย Shoelace Formula (พร้อมกราฟ SVG)
+                const triPresets = [
+                    [{ x: -3, y: -2, label: 'A' }, { x: 4, y: -1, label: 'B' }, { x: 1, y: 4, label: 'C' }],
+                    [{ x: -4, y: 1, label: 'A' }, { x: 2, y: -3, label: 'B' }, { x: 3, y: 3, label: 'C' }],
+                    [{ x: -2, y: -3, label: 'A' }, { x: 3, y: -2, label: 'B' }, { x: -1, y: 4, label: 'C' }],
+                    [{ x: -3, y: 2, label: 'A' }, { x: -1, y: -4, label: 'B' }, { x: 4, y: 1, label: 'C' }],
+                    [{ x: 0, y: 0, label: 'O' }, { x: 4, y: 1, label: 'A' }, { x: 1, y: 5, label: 'B' }],
+                    [{ x: -4, y: -1, label: 'A' }, { x: 3, y: -3, label: 'B' }, { x: 2, y: 3, label: 'C' }],
+                    [{ x: -2, y: 4, label: 'A' }, { x: -3, y: -2, label: 'B' }, { x: 4, y: 0, label: 'C' }],
+                    [{ x: -1, y: -3, label: 'A' }, { x: 4, y: 2, label: 'B' }, { x: -3, y: 3, label: 'C' }]
+                ];
+                const pts = pick(triPresets);
+                const area = shoelaceArea(pts);
+                const area2 = Math.round(area * 2);
+
+                const correct = formatAreaValue(area2);
+                const distractors = [
+                    formatAreaValue(area2 * 2),
+                    formatAreaValue(area2 + 4),
+                    formatAreaValue(Math.max(4, area2 - 4)),
+                    formatAreaValue(area2 + 6)
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+                const svg = renderPolygonCoordSVG({ range: 5, size: 200, polygon: pts });
+
+                return {
+                    key: `E1_tri_${pts.map(p => `${p.x}_${p.y}`).join('_')}`,
+                    difficulty: 'easy',
+                    questionHtml: `
+                        <div>จากรูป จงใช้สูตร Shoelace Formula คำนวณหาพื้นที่ของรูปสามเหลี่ยมที่มีจุดยอดอยู่ที่ <strong>(${pts[0].x}, ${pts[0].y}), (${pts[1].x}, ${pts[1].y}) และ (${pts[2].x}, ${pts[2].y})</strong></div>
+                        <div class="my-2">${svg}</div>
+                    `,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `ตั้งตาราง Shoelace เรียงจุดยอดทวนเข็มนาฬิกา: พื้นที่ = ${fracHtml(1, 2)} |(${pts[0].x}(${pts[1].y}) + ${pts[1].x}(${pts[2].y}) + ${pts[2].x}(${pts[0].y})) − (${pts[0].y}(${pts[1].x}) + ${pts[1].y}(${pts[2].x}) + ${pts[2].y}(${pts[0].x}))| = <strong>${correct.html}</strong>`
+                };
+            }
+            else if (type === 2) {
+                // แบบที่ 2: หาค่าตัวแปร k เมื่อเส้นตรง y = mx + k หรือ kx + By = C ผ่านจุดตัดของเส้นตรง 2 เส้นที่กำหนด
+                const x0 = pick([-2, -1, 1, 2, 3, 4]);
+                const y0 = pick([-3, -1, 1, 2, 3, 4]);
+                const a3 = pick([2, 3, -2]);
+                const b3 = pick([1, -1, 2]);
+                const kVal = a3 * x0 + b3 * y0;
+
+                // สร้างเส้นตรง 2 เส้นแรกที่ตัดกันที่ (x0, y0)
+                const eq1 = formatStdLine(1, 1, x0 + y0);
+                const eq2 = formatStdLine(1, -1, x0 - y0);
+                const eq3 = formatStdLine(a3, b3, 'k');
+
+                const correct = { raw: `${kVal}`, html: `${kVal}` };
+                const distractors = [
+                    { raw: `${-kVal}`, html: `${-kVal}` },
+                    { raw: `${kVal + 3}`, html: `${kVal + 3}` },
+                    { raw: `${kVal - 3}`, html: `${kVal - 3}` },
+                    { raw: `${a3 * y0 + b3 * x0}`, html: `${a3 * y0 + b3 * x0}` }
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `E2_conc_k_${x0}_${y0}_${a3}_${b3}`,
+                    difficulty: 'easy',
+                    questionHtml: `กำหนดให้เส้นตรง <strong>${eq1}</strong>, <strong>${eq2}</strong> และ <strong>${eq3}</strong> ตัดกันที่จุดเดียวกัน (Concurrent Lines) จงหาค่าของ <strong>k</strong>`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `แก้ระบบสมการ ${eq1} และ ${eq2} ได้จุดตัดร่วมคือ <strong>(${x0}, ${y0})</strong> นำไปแทนใน ${eq3} จะได้ ${a3}(${x0}) + ${b3}(${y0}) = <strong>${kVal}</strong>`
+                };
+            }
+            else if (type === 3) {
+                // แบบที่ 3: ตรวจสอบว่าเส้นตรงเส้นใดผ่านจุดร่วมเดียวกับเส้นตรง 2 เส้นที่กำหนด
+                const x0 = pick([1, 2, 3, -1, -2]);
+                const y0 = pick([2, 3, 4, -2, -3]);
+                const eq1 = formatSlopeIntercept(1, y0 - x0);
+                const eq2 = formatSlopeIntercept(-1, y0 + x0);
+
+                const trueLine = formatSlopeIntercept(2, y0 - 2 * x0);
+                const false1 = formatSlopeIntercept(2, y0 - 2 * x0 + 3);
+                const false2 = formatSlopeIntercept(-2, y0 + 2 * x0 - 2);
+                const false3 = formatSlopeIntercept(3, y0 - 3 * x0 + 4);
+
+                const correct = { raw: trueLine, html: trueLine };
+                const distractors = [
+                    { raw: false1, html: false1 },
+                    { raw: false2, html: false2 },
+                    { raw: false3, html: false3 }
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `E3_which_line_${x0}_${y0}`,
+                    difficulty: 'easy',
+                    questionHtml: `เส้นตรงในข้อใดที่ตัดผ่านจุดเดียวกันกับเส้นตรง <strong>${eq1}</strong> และ <strong>${eq2}</strong>`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `จุดตัดของ ${eq1} และ ${eq2} คือ <strong>(${x0}, ${y0})</strong> เมื่อแทน x = ${x0} ลงในสมการ <strong>${trueLine}</strong> จะได้ y = ${y0} เป็นจริง`
+                };
+            }
+            else {
+                // แบบที่ 4: พื้นที่ปิดล้อมด้วยเส้นตรง Ax + By = C กับแกน X และแกน Y
+                const pairs = [
+                    { A: 3, B: 4, C: 12 },  // ตัด (4,0), (0,3) -> พื้นที่ 6
+                    { A: 2, B: 5, C: 20 },  // ตัด (10,0), (0,4) -> พื้นที่ 20
+                    { A: 4, B: -3, C: 12 }, // ตัด (3,0), (0,-4) -> พื้นที่ 6
+                    { A: 3, B: -5, C: 15 }, // ตัด (5,0), (0,-3) -> พื้นที่ 7.5
+                    { A: 2, B: 3, C: 18 },  // ตัด (9,0), (0,6) -> พื้นที่ 27
+                    { A: 5, B: 4, C: 20 }   // ตัด (4,0), (0,5) -> พื้นที่ 10
+                ];
+                const p = pick(pairs);
+                const xInt = p.C / p.A;
+                const yInt = p.C / p.B;
+                const area = 0.5 * Math.abs(xInt) * Math.abs(yInt);
+                const eqStr = formatStdLine(p.A, p.B, p.C);
+
+                const correct = formatAreaValue(Math.round(area * 2));
+                const distractors = [
+                    formatAreaValue(Math.round(area * 4)),
+                    formatAreaValue(Math.round(area * 2) + 4),
+                    formatAreaValue(Math.max(4, Math.round(area * 2) - 4)),
+                    { raw: `${p.C}`, html: `${p.C} ตารางหน่วย` }
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `E4_axes_area_${p.A}_${p.B}_${p.C}`,
+                    difficulty: 'easy',
+                    questionHtml: `พื้นที่ปิดล้อมด้วยกราฟของสมการ <strong>${eqStr}</strong> กับแกน X และแกน Y เท่ากับกี่ตารางหน่วย`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `จุดยอดทั้งสามคือ (0, 0), (${xInt}, 0) และ (0, ${yInt}) ใช้ Shoelace Formula หรือสูตรพื้นที่สามเหลี่ยมมุมฉากได้ ${fracHtml(1, 2)} × ${Math.abs(xInt)} × ${Math.abs(yInt)} = <strong>${correct.html}</strong>`
+                };
+            }
+        }
+
+        // -------------------- ระดับปานกลาง (MEDIUM - 9 ข้อ) --------------------
+        function genMediumProblem() {
+            const type = randInt(1, 4);
+
+            if (type === 1) {
+                // แบบที่ 1: พื้นที่รูปสี่เหลี่ยมบนระนาบพิกัดฉากด้วย Shoelace Formula (พร้อมกราฟ SVG)
+                const quadPresets = [
+                    [{ x: -3, y: -2, label: 'A' }, { x: 3, y: -3, label: 'B' }, { x: 4, y: 2, label: 'C' }, { x: -2, y: 4, label: 'D' }],
+                    [{ x: -4, y: -1, label: 'A' }, { x: 2, y: -4, label: 'B' }, { x: 4, y: 1, label: 'C' }, { x: -1, y: 3, label: 'D' }],
+                    [{ x: -2, y: -4, label: 'A' }, { x: 4, y: -2, label: 'B' }, { x: 2, y: 3, label: 'C' }, { x: -3, y: 2, label: 'D' }],
+                    [{ x: -3, y: 0, label: 'A' }, { x: 1, y: -4, label: 'B' }, { x: 4, y: 0, label: 'C' }, { x: 0, y: 4, label: 'D' }],
+                    [{ x: -4, y: -2, label: 'A' }, { x: 3, y: -2, label: 'B' }, { x: 2, y: 3, label: 'C' }, { x: -2, y: 4, label: 'D' }],
+                    [{ x: -1, y: -3, label: 'A' }, { x: 4, y: -1, label: 'B' }, { x: 3, y: 4, label: 'C' }, { x: -3, y: 2, label: 'D' }]
+                ];
+                const pts = pick(quadPresets);
+                const area = shoelaceArea(pts);
+                const area2 = Math.round(area * 2);
+
+                const correct = formatAreaValue(area2);
+                const distractors = [
+                    formatAreaValue(area2 * 2),
+                    formatAreaValue(area2 + 6),
+                    formatAreaValue(Math.max(6, area2 - 6)),
+                    formatAreaValue(area2 + 4)
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+                const svg = renderPolygonCoordSVG({ range: 5, size: 205, polygon: pts, fillColor: '#10b981' });
+
+                return {
+                    key: `M1_quad_${pts.map(p => `${p.x}_${p.y}`).join('_')}`,
+                    difficulty: 'medium',
+                    questionHtml: `
+                        <div>รูปสี่เหลี่ยม ABCD มีพิกัดจุดยอดเรียงทวนเข็มนาฬิกาดังรูป พื้นที่ของรูปสี่เหลี่ยม ABCD เท่ากับกี่ตารางหน่วย</div>
+                        <div class="my-2">${svg}</div>
+                    `,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `ใช้สูตร Shoelace Formula กับจุดทั้ง 4 เรียงทวนเข็มนาฬิกา: A(${pts[0].x},${pts[0].y}) → B(${pts[1].x},${pts[1].y}) → C(${pts[2].x},${pts[2].y}) → D(${pts[3].x},${pts[3].y}) จะได้พื้นที่ = <strong>${correct.html}</strong>`
+                };
+            }
+            else if (type === 2) {
+                // แบบที่ 2: พื้นที่ปิดล้อมด้วยเส้นตรง 3 เส้น (หาจุดตัด 3 จุด แล้วใช้ Shoelace Formula)
+                const triLinePresets = [
+                    {
+                        eqs: ['y = x + 1', 'y = −2x + 7', 'y = −1'],
+                        pts: [{ x: -2, y: -1 }, { x: 4, y: -1 }, { x: 2, y: 3 }],
+                        area: 12
+                    },
+                    {
+                        eqs: ['x − y = −2', 'x + 2y = 10', 'y = 1'],
+                        pts: [{ x: -1, y: 1 }, { x: 8, y: 1 }, { x: 2, y: 4 }],
+                        area: 13.5
+                    },
+                    {
+                        eqs: ['2x − y = 0', 'x + y = 6', 'x − 2y = −6'],
+                        pts: [{ x: 2, y: 4 }, { x: 6, y: 0 }, { x: 0, y: 3 }],
+                        area: 9
+                    },
+                    {
+                        eqs: ['y = 2x − 2', 'y = −x + 4', 'x = 0'],
+                        pts: [{ x: 0, y: -2 }, { x: 2, y: 2 }, { x: 0, y: 4 }],
+                        area: 6
+                    },
+                    {
+                        eqs: ['x + y = 5', 'x − y = 1', 'x = 1'],
+                        pts: [{ x: 1, y: 0 }, { x: 3, y: 2 }, { x: 1, y: 4 }],
+                        area: 4
+                    },
+                    {
+                        eqs: ['2x + y = 8', 'x − y = 1', 'y = 0'],
+                        pts: [{ x: 1, y: 0 }, { x: 4, y: 0 }, { x: 3, y: 2 }],
+                        area: 3
+                    }
+                ];
+                const sc = pick(triLinePresets);
+                const area2 = Math.round(sc.area * 2);
+                const correct = formatAreaValue(area2);
+                const distractors = [
+                    formatAreaValue(area2 * 2),
+                    formatAreaValue(area2 + 4),
+                    formatAreaValue(Math.max(4, area2 - 3)),
+                    formatAreaValue(area2 + 6)
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `M2_3lines_area_${sc.eqs.join('_')}`,
+                    difficulty: 'medium',
+                    questionHtml: `พื้นที่รูปสามเหลี่ยมที่ปิดล้อมด้วยกราฟเส้นตรง 3 เส้น ได้แก่ <strong>${sc.eqs[0]}</strong>, <strong>${sc.eqs[1]}</strong> และ <strong>${sc.eqs[2]}</strong> เท่ากับกี่ตารางหน่วย`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `หาจุดตัดของเส้นตรงทีละคู่ได้จุดยอด 3 จุดคือ (${sc.pts[0].x}, ${sc.pts[0].y}), (${sc.pts[1].x}, ${sc.pts[1].y}) และ (${sc.pts[2].x}, ${sc.pts[2].y}) นำมาคำนวณด้วย Shoelace Formula ได้พื้นที่ = <strong>${correct.html}</strong>`
+                };
+            }
+            else if (type === 3) {
+                // แบบที่ 3: เส้นตรง 3 เส้นร่วมจุด (มีพารามิเตอร์ m อยู่ในสัมประสิทธิ์หน้าตัวแปร เช่น mx + 2y = C)
+                const x0 = pick([2, 3, -2, 4]);
+                const y0 = pick([1, 3, -1, 2]);
+                const m = pick([2, 3, -2, -3, 4]);
+                const B3 = pick([1, -1, 2]);
+                const C3 = m * x0 + B3 * y0;
+
+                const eq1 = formatStdLine(2, 1, 2 * x0 + y0);
+                const eq2 = formatStdLine(1, -2, x0 - 2 * y0);
+                const eq3 = formatStdLine('m', B3, C3);
+
+                const correct = { raw: `${m}`, html: `${m}` };
+                const distractors = [
+                    { raw: `${-m}`, html: `${-m}` },
+                    { raw: `${m + 2}`, html: `${m + 2}` },
+                    { raw: `${m - 2}`, html: `${m - 2}` },
+                    { raw: `${C3}`, html: `${C3}` }
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `M3_conc_m_${x0}_${y0}_${m}_${B3}`,
+                    difficulty: 'medium',
+                    questionHtml: `กำหนดให้เส้นตรง <strong>${eq1}</strong>, <strong>${eq2}</strong> และ <strong>${eq3}</strong> ตัดกันที่จุดเดียว จงหาค่าของ <strong>m</strong>`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `แก้ระบบสมการ 2 เส้นแรกได้จุดตัดร่วม (${x0}, ${y0}) นำไปแทนใน ${eq3}: m(${x0}) + (${B3})(${y0}) = ${C3} แก้สมการได้ <strong>m = ${m}</strong>`
+                };
+            }
+            else {
+                // แบบที่ 4: หาพิกัดตัวแปร k ของจุดยอดที่ 3 เมื่อกำหนดพื้นที่สามเหลี่ยมด้วย Shoelace Formula
+                // ใช้จุด (0, 0), (x1, y1) และ (x2, k) โดยให้ k > 0
+                const presets = [
+                    { x1: 4, y1: 1, x2: 2, k: 5, area: 9 },   // 0.5 * |4*5 - 1*2| = 0.5 * 18 = 9
+                    { x1: 3, y1: 2, x2: 1, k: 6, area: 8 },   // 0.5 * |3*6 - 2*1| = 0.5 * 16 = 8
+                    { x1: 5, y1: 1, x2: 2, k: 4, area: 9 },   // 0.5 * |5*4 - 1*2| = 0.5 * 18 = 9
+                    { x1: 4, y1: -1, x2: 2, k: 5, area: 11 }, // 0.5 * |4*5 - (-1)*2| = 0.5 * 22 = 11
+                    { x1: 6, y1: 2, x2: 3, k: 5, area: 12 }   // 0.5 * |6*5 - 2*3| = 0.5 * 24 = 12
+                ];
+                const p = pick(presets);
+                const correct = { raw: `${p.k}`, html: `${p.k}` };
+                const distractors = [
+                    { raw: `${p.k + 2}`, html: `${p.k + 2}` },
+                    { raw: `${Math.max(1, p.k - 2)}`, html: `${Math.max(1, p.k - 2)}` },
+                    { raw: `${p.k + 4}`, html: `${p.k + 4}` },
+                    { raw: `${p.area}`, html: `${p.area}` }
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `M4_find_k_area_${p.x1}_${p.y1}_${p.x2}_${p.k}`,
+                    difficulty: 'medium',
+                    questionHtml: `รูปสามเหลี่ยมรูปหนึ่งมีจุดยอดอยู่ที่ <strong>O(0, 0), A(${p.x1}, ${p.y1}) และ B(${p.x2}, k)</strong> (โดย k &gt; 0) หากพื้นที่ของรูปสามเหลี่ยมนี้เท่ากับ <strong>${p.area} ตารางหน่วย</strong> จงหาค่าของ <strong>k</strong>`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `ใช้สูตร Shoelace Formula: ${fracHtml(1, 2)} |${p.x1}k − (${p.y1})(${p.x2})| = ${p.area} ⇒ |${p.x1}k − ${p.y1 * p.x2}| = ${2 * p.area} เนื่องจาก k &gt; 0 แก้สมการได้ <strong>k = ${p.k}</strong>`
+                };
+            }
+        }
+
+        // -------------------- ระดับยาก (HARD - 8 ข้อ) --------------------
+        function genHardProblem() {
+            const type = randInt(1, 4);
+
+            if (type === 1) {
+                // แบบที่ 1: พื้นที่รูปห้าเหลี่ยมบนพิกัดฉากด้วย Shoelace Formula (พร้อมกราฟ SVG)
+                const pentPresets = [
+                    [{ x: -2, y: -3, label: 'A' }, { x: 2, y: -3, label: 'B' }, { x: 4, y: 1, label: 'C' }, { x: 0, y: 4, label: 'D' }, { x: -4, y: 1, label: 'E' }],
+                    [{ x: -3, y: -2, label: 'A' }, { x: 2, y: -3, label: 'B' }, { x: 4, y: 0, label: 'C' }, { x: 1, y: 4, label: 'D' }, { x: -3, y: 2, label: 'E' }],
+                    [{ x: -1, y: -4, label: 'A' }, { x: 3, y: -2, label: 'B' }, { x: 4, y: 2, label: 'C' }, { x: 0, y: 4, label: 'D' }, { x: -4, y: 0, label: 'E' }],
+                    [{ x: -3, y: -3, label: 'A' }, { x: 3, y: -2, label: 'B' }, { x: 4, y: 2, label: 'C' }, { x: -1, y: 4, label: 'D' }, { x: -4, y: 1, label: 'E' }]
+                ];
+                const pts = pick(pentPresets);
+                const area = shoelaceArea(pts);
+                const area2 = Math.round(area * 2);
+
+                const correct = formatAreaValue(area2);
+                const distractors = [
+                    formatAreaValue(area2 + 6),
+                    formatAreaValue(Math.max(10, area2 - 6)),
+                    formatAreaValue(area2 + 10),
+                    formatAreaValue(Math.max(12, area2 - 4))
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+                const svg = renderPolygonCoordSVG({ range: 5, size: 205, polygon: pts, fillColor: '#f59e0b' });
+
+                return {
+                    key: `H1_pent_${pts.map(p => `${p.x}_${p.y}`).join('_')}`,
+                    difficulty: 'hard',
+                    questionHtml: `
+                        <div>รูปห้าเหลี่ยม ABCDE มีพิกัดจุดยอดเรียงทวนเข็มนาฬิกาดังรูป พื้นที่ของรูปห้าเหลี่ยม ABCDE เท่ากับกี่ตารางหน่วย</div>
+                        <div class="my-2">${svg}</div>
+                    `,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `เรียงพิกัดจุดยอดทั้ง 5 จุดทวนเข็มนาฬิกาในตาราง Shoelace Formula แล้วคำนวณผลต่างของผลคูณทแยงหารด้วย 2 จะได้พื้นที่ = <strong>${correct.html}</strong>`
+                };
+            }
+            else if (type === 2) {
+                // แบบที่ 2: เงื่อนไขเส้นร่วมจุดติดกำลังสอง: เส้นตรง 3 เส้นร่วมจุดทำให้เกิดสมการกำลังสองของ k
+                // เช่น L1: x - y = 0 (y = x), L2: kx + y = k + 1 -> จุดตัดคือ (1, 1) -> ปรับให้มี k^2!
+                // สร้างจากจุดร่วม (x0, y0) ที่ขึ้นกับ k:
+                // L1: x + y = k
+                // L2: x - y = 2  => x0 = (k + 2)/2, y0 = (k - 2)/2
+                // L3: k x + 2 y = C => k(k + 2)/2 + 2(k - 2)/2 = C => k^2 + 4k - 4 = 2C
+                // เลือกราก k1, k2 ที่เป็นจำนวนเต็มต่างกัน: (k - k1)(k - k2) = 0 => k^2 - (k1 + k2)k + k1*k2 = 0
+                // เทียบสัมประสิทธิ์: -(k1 + k2) = 4 => k1 + k2 = -4 (เช่น k1 = -6, k2 = 2 หรือ k1 = -5, k2 = 1)
+                const quadCases = [
+                    {
+                        k1: 2, k2: -6, C: 4,
+                        l1: 'x + y = k', l2: 'x − y = 2', l3: 'kx + 2y = 4',
+                        ask: 'ผลคูณของค่า k ทั้งหมด', ans: -12,
+                        exp: 'หาจุดตัด L<sub>1</sub>, L<sub>2</sub> ได้ x = (k+2)/2, y = (k−2)/2 แทนใน L<sub>3</sub> จัดรูปได้ k<sup>2</sup> + 4k − 12 = 0 ⇒ (k − 2)(k + 6) = 0 ได้ k = 2, −6 ผลคูณคือ <strong>−12</strong>'
+                    },
+                    {
+                        k1: 1, k2: -5, C: 0.5, // เปลี่ยนให้ C เป็นจำนวนเต็ม: (k - 1)(k + 5) = k^2 + 4k - 5 = 0 => 2C = -5 + 4 = -1 -> ไม่ลงตัว -> ใช้ 2C = 20 => k^2 + 4k - 24 (ไม่ลงตัว) -> ใช้ k1=4, k2=-8 => k1*k2 = -32 => 2C = 32 - 4 = 28 => C = 14!
+                        l1: 'x + y = k', l2: 'x − y = 2', l3: 'kx + 2y = 14',
+                        ask: 'ผลคูณของค่า k ทั้งหมด', ans: -32,
+                        exp: 'หาจุดตัด L<sub>1</sub>, L<sub>2</sub> ได้ x = (k+2)/2, y = (k−2)/2 แทนใน L<sub>3</sub> จัดรูปได้ k<sup>2</sup> + 4k − 32 = 0 ⇒ (k − 4)(k + 8) = 0 ได้ k = 4, −8 ผลคูณคือ <strong>−32</strong>'
+                    },
+                    {
+                        k1: 3, k2: -7, C: 8.5, // ใช้ k1=6, k2=-10 => k1*k2 = -60 => 2C = 60 - 4 = 56 => C = 28
+                        l1: 'x + y = k', l2: 'x − y = 2', l3: 'kx + 2y = 28',
+                        ask: 'ผลบวกของค่า k ทั้งหมด', ans: -4,
+                        exp: 'หาจุดตัด L<sub>1</sub>, L<sub>2</sub> ได้ x = (k+2)/2, y = (k−2)/2 แทนใน L<sub>3</sub> จัดรูปได้ k<sup>2</sup> + 4k − 60 = 0 ผลบวกของรากสมการคือ −4/1 = <strong>−4</strong>'
+                    },
+                    {
+                        k1: 2, k2: -6, C: 4,
+                        l1: 'x + y = k', l2: 'x − y = 2', l3: 'kx + 2y = 4',
+                        ask: 'ค่ามากที่สุดของ k', ans: 2,
+                        exp: 'หาจุดตัด L<sub>1</sub>, L<sub>2</sub> ได้ x = (k+2)/2, y = (k−2)/2 แทนใน L<sub>3</sub> จัดรูปได้ k<sup>2</sup> + 4k − 12 = 0 ⇒ (k − 2)(k + 6) = 0 ค่ามากที่สุดคือ <strong>2</strong>'
+                    }
+                ];
+                const qc = pick(quadCases);
+                const correct = { raw: `${qc.ans}`, html: `${qc.ans}` };
+                const distractors = [
+                    { raw: `${-qc.ans}`, html: `${-qc.ans}` },
+                    { raw: `${qc.ans + 4}`, html: `${qc.ans + 4}` },
+                    { raw: `${qc.ans - 4}`, html: `${qc.ans - 4}` },
+                    { raw: `${qc.k2}`, html: `${qc.k2}` }
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `H2_quad_conc_${qc.l3}_${qc.ask}`,
+                    difficulty: 'hard',
+                    questionHtml: `กำหนดให้เส้นตรง 3 เส้น ได้แก่ <strong>${qc.l1}</strong>, <strong>${qc.l2}</strong> และ <strong>${qc.l3}</strong> ตัดกันที่จุดเดียวกัน จงหา<strong>${qc.ask}</strong>ที่เป็นไปได้`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: qc.exp
+                };
+            }
+            else if (type === 3) {
+                // แบบที่ 3: กลุ่มเส้นตรงที่ผ่านจุดตรึง (Family of Lines): (a + 2b)x + (2a - b)y = C ผ่านจุดตรึง (x0, y0) เสมอ
+                // จัดกลุ่มพจน์ a และพจน์ b: a(x + 2y - p) + b(2x - y - q) = 0
+                const x0 = pick([1, 2, 3, -1, -2]);
+                const y0 = pick([2, 3, -1, -2, 4]);
+                const p = x0 + 2 * y0;
+                const q = 2 * x0 - y0;
+
+                const eqFamily = `(a + 2b)x + (2a − b)y = ${p}a ${q >= 0 ? `+ ${q}b` : `− ${Math.abs(q)}b`}`;
+                const correct = { raw: `(${x0},${y0})`, html: `(${x0}, ${y0})` };
+                const distractors = [
+                    { raw: `(${y0},${x0})`, html: `(${y0}, ${x0})` },
+                    { raw: `(${-x0},${y0})`, html: `(${-x0}, ${y0})` },
+                    { raw: `(${x0},${-y0})`, html: `(${x0}, ${-y0})` },
+                    { raw: `(${p},${q})`, html: `(${p}, ${q})` }
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `H3_family_${x0}_${y0}`,
+                    difficulty: 'hard',
+                    questionHtml: `ไม่ว่าค่าคงตัว a และ b จะเป็นจำนวนจริงใดๆ กราฟของสมการเส้นตรง <strong>${eqFamily}</strong> จะตัดผ่าน<strong>จุดตรึง (Fixed Point)</strong> จุดหนึ่งเสมอ จงหาพิกัดของจุดตรึงนั้น`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `จัดกลุ่มพจน์ที่มี a และ b ร่วมกัน: a(x + 2y − ${p}) + b(2x − y − (${q})) = 0 แก้ระบบสมการ x + 2y = ${p} และ 2x − y = ${q} จะได้จุดตรึงคือ <strong>(${x0}, ${y0})</strong>`
+                };
+            }
+            else {
+                // แบบที่ 4: พื้นที่ปิดล้อมด้วยสมการค่าสัมบูรณ์ |x| + |y| <= c หรือ |x - h| + |y - k| <= c (สี่เหลี่ยมจัตุรัสเอียงพื้นที่ = 2c^2)
+                const c = randInt(3, 8);
+                const h = pick([-2, 0, 1, 3]);
+                const k = pick([-1, 0, 2, -3]);
+                const area = 2 * c * c;
+                const xExpr = h === 0 ? '|x|' : (h > 0 ? `|x − ${h}|` : `|x + ${Math.abs(h)}|`);
+                const yExpr = k === 0 ? '|y|' : (k > 0 ? `|y − ${k}|` : `|y + ${Math.abs(k)}|`);
+
+                const correct = { raw: `${area}`, html: `${area} ตารางหน่วย` };
+                const distractors = [
+                    { raw: `${c * c}`, html: `${c * c} ตารางหน่วย` },
+                    { raw: `${4 * c * c}`, html: `${4 * c * c} ตารางหน่วย` },
+                    { raw: `${4 * c}`, html: `${4 * c} ตารางหน่วย` },
+                    { raw: `${area + 4}`, html: `${area + 4} ตารางหน่วย` }
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `H4_abs_diamond_${h}_${k}_${c}`,
+                    difficulty: 'hard',
+                    questionHtml: `พื้นที่ปิดล้อมบนระนาบพิกัดฉากที่สอดคล้องกับอสมการ <strong>${xExpr} + ${yExpr} ≤ ${c}</strong> เท่ากับกี่ตารางหน่วย`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `กราฟเป็นรูปสี่เหลี่ยมจัตุรัสที่มีจุดศูนย์กลางที่ (${h}, ${k}) และเส้นทแยงมุมทั้งสองเส้นยาว 2c = ${2 * c} หน่วย ใช้ Shoelace Formula หรือสูตรพื้นที่สี่เหลี่ยม = ${fracHtml(1, 2)} × ${2 * c} × ${2 * c} = 2c<sup>2</sup> = <strong>${area} ตารางหน่วย</strong>`
+                };
+            }
+        }
+
+        /**
+         * ============================================================================
+         * ส่วนที่ C: สร้างใบงานแสดงวิธีทำ 5 ข้อ ครอบคลุมเนื้อหา Sheet 8.2 อย่างครบถ้วน
+         * ============================================================================
+         */
+        function generateWorksheetProblems(usedKeys) {
+            const ws = [];
+
+            // ข้อ 1: พื้นที่สามเหลี่ยมบนพิกัดฉากด้วย Shoelace Formula (พร้อมกราฟ SVG)
+            const w1Presets = [
+                [{ x: -3, y: -2, label: 'A' }, { x: 4, y: -1, label: 'B' }, { x: 1, y: 4, label: 'C' }],
+                [{ x: -4, y: 1, label: 'A' }, { x: 2, y: -3, label: 'B' }, { x: 3, y: 3, label: 'C' }],
+                [{ x: -2, y: -3, label: 'A' }, { x: 3, y: -2, label: 'B' }, { x: -1, y: 4, label: 'C' }]
+            ];
+            const pts1 = pick(w1Presets);
+            const area1 = shoelaceArea(pts1);
+            const ans1 = formatAreaValue(Math.round(area1 * 2));
+            usedKeys.add(`WS1_tri_${pts1.map(p => `${p.x}_${p.y}`).join('_')}`);
+
+            ws.push({
+                difficulty: 'easy',
+                questionHtml: `กำหนดรูปสามเหลี่ยม ABC มีจุดยอดอยู่ที่ <strong>A(${pts1[0].x}, ${pts1[0].y}), B(${pts1[1].x}, ${pts1[1].y}) และ C(${pts1[2].x}, ${pts1[2].y})</strong> ดังรูป จงแสดงวิธีคำนวณหาพื้นที่ของรูปสามเหลี่ยม ABC โดยใช้สูตร <strong>Shoelace Formula</strong>`,
+                diagramHtml: renderPolygonCoordSVG({ range: 5, size: 215, polygon: pts1 }),
+                answerText: ans1.html,
+                explanationHtml: `1. เรียงพิกัดจุดยอดทวนเข็มนาฬิกา: A(${pts1[0].x}, ${pts1[0].y}) → B(${pts1[1].x}, ${pts1[1].y}) → C(${pts1[2].x}, ${pts1[2].y}) → A(${pts1[0].x}, ${pts1[0].y})<br>2. ผลบวกคูณลง = (${pts1[0].x})(${pts1[1].y}) + (${pts1[1].x})(${pts1[2].y}) + (${pts1[2].x})(${pts1[0].y}) = ${pts1[0].x * pts1[1].y + pts1[1].x * pts1[2].y + pts1[2].x * pts1[0].y}<br>3. ผลบวกคูณขึ้น = (${pts1[0].y})(${pts1[1].x}) + (${pts1[1].y})(${pts1[2].x}) + (${pts1[2].y})(${pts1[0].x}) = ${pts1[0].y * pts1[1].x + pts1[1].y * pts1[2].x + pts1[2].y * pts1[0].x}<br>4. พื้นที่ = ${fracHtml(1, 2)} |ผลคูณลง − ผลคูณขึ้น| = <strong>${ans1.html}</strong>`
+            });
+
+            // ข้อ 2: พื้นที่รูปสี่เหลี่ยมปิดล้อมบนพิกัดฉากด้วย Shoelace Formula (พร้อมกราฟ SVG)
+            const w2Presets = [
+                [{ x: -3, y: -2, label: 'A' }, { x: 3, y: -3, label: 'B' }, { x: 4, y: 2, label: 'C' }, { x: -2, y: 4, label: 'D' }],
+                [{ x: -4, y: -1, label: 'A' }, { x: 2, y: -4, label: 'B' }, { x: 4, y: 1, label: 'C' }, { x: -1, y: 3, label: 'D' }],
+                [{ x: -2, y: -4, label: 'A' }, { x: 4, y: -2, label: 'B' }, { x: 2, y: 3, label: 'C' }, { x: -3, y: 2, label: 'D' }]
+            ];
+            const pts2 = pick(w2Presets);
+            const area2 = shoelaceArea(pts2);
+            const ans2 = formatAreaValue(Math.round(area2 * 2));
+            usedKeys.add(`WS2_quad_${pts2.map(p => `${p.x}_${p.y}`).join('_')}`);
+
+            ws.push({
+                difficulty: 'medium',
+                questionHtml: `รูปสี่เหลี่ยม ABCD บนระนาบพิกัดฉากมีพิกัดจุดยอดเรียงทวนเข็มนาฬิกาที่ <strong>A(${pts2[0].x}, ${pts2[0].y}), B(${pts2[1].x}, ${pts2[1].y}), C(${pts2[2].x}, ${pts2[2].y}) และ D(${pts2[3].x}, ${pts2[3].y})</strong> ดังรูป จงแสดงวิธีหาพื้นที่ของรูปสี่เหลี่ยม ABCD ด้วย <strong>Shoelace Formula</strong>`,
+                diagramHtml: renderPolygonCoordSVG({ range: 5, size: 215, polygon: pts2, fillColor: '#10b981' }),
+                answerText: ans2.html,
+                explanationHtml: `1. เขียนพิกัดเรียงทวนเข็มนาฬิกา A → B → C → D → A แล้วคำนวณผลคูณทแยงลงและทแยงขึ้น<br>2. นำผลต่างสัมบูรณ์มาหารด้วย 2 จะได้พื้นที่ปิดล้อมของรูปสี่เหลี่ยม ABCD เท่ากับ <strong>${ans2.html}</strong>`
+            });
+
+            // ข้อ 3: พื้นที่ปิดล้อมด้วยเส้นตรง 3 เส้น (หาจุดตัด 3 จุดแล้วใช้ Shoelace Formula)
+            const w3Presets = [
+                {
+                    eqs: ['y = x + 1', 'y = −2x + 7', 'y = −1'],
+                    pts: [{ x: -2, y: -1 }, { x: 4, y: -1 }, { x: 2, y: 3 }],
+                    area: 12
+                },
+                {
+                    eqs: ['2x − y = 0', 'x + y = 6', 'x − 2y = −6'],
+                    pts: [{ x: 2, y: 4 }, { x: 6, y: 0 }, { x: 0, y: 3 }],
+                    area: 9
+                },
+                {
+                    eqs: ['2x + y = 8', 'x − y = 1', 'y = 0'],
+                    pts: [{ x: 1, y: 0 }, { x: 4, y: 0 }, { x: 3, y: 2 }],
+                    area: 3
+                }
+            ];
+            const sc3 = pick(w3Presets);
+            const ans3 = formatAreaValue(Math.round(sc3.area * 2));
+            usedKeys.add(`WS3_3lines_${sc3.eqs.join('_')}`);
+
+            ws.push({
+                difficulty: 'medium',
+                questionHtml: `จงแสดงวิธีหาจุดตัดของเส้นตรงทั้งสามคู่ จากสมการ <strong>${sc3.eqs[0]}</strong>, <strong>${sc3.eqs[1]}</strong> และ <strong>${sc3.eqs[2]}</strong> แล้วคำนวณ<strong>พื้นที่ปิดล้อมของรูปสามเหลี่ยม</strong>ที่เกิดขึ้นด้วย Shoelace Formula`,
+                diagramHtml: null,
+                answerText: ans3.html,
+                explanationHtml: `1. แก้สมการหาจุดตัดทั้ง 3 จุดได้พิกัด <strong>(${sc3.pts[0].x}, ${sc3.pts[0].y}), (${sc3.pts[1].x}, ${sc3.pts[1].y}) และ (${sc3.pts[2].x}, ${sc3.pts[2].y})</strong><br>2. นำจุดยอดทั้งสามมาคำนวณด้วย Shoelace Formula จะได้พื้นที่ปิดล้อมเท่ากับ <strong>${ans3.html}</strong>`
+            });
+
+            // ข้อ 4: เงื่อนไขเส้นตรง 3 เส้นตัดกันที่จุดเดียว (Concurrent Lines)
+            const x0_4 = pick([2, 3, 4]);
+            const y0_4 = pick([1, 2, 3]);
+            const k4 = 3 * x0_4 - 2 * y0_4;
+            const eq4_1 = formatStdLine(2, 1, 2 * x0_4 + y0_4);
+            const eq4_2 = formatStdLine(1, -1, x0_4 - y0_4);
+            const eq4_3 = formatStdLine(3, -2, 'k');
+            usedKeys.add(`WS4_conc_${x0_4}_${y0_4}`);
+
+            ws.push({
+                difficulty: 'hard',
+                questionHtml: `กำหนดให้เส้นตรง 3 เส้น ได้แก่ <strong>L<sub>1</sub>: ${eq4_1}</strong>, <strong>L<sub>2</sub>: ${eq4_2}</strong> และ <strong>L<sub>3</sub>: ${eq4_3}</strong> ตัดกันที่จุดเดียวกัน (Concurrent Lines) จงแสดงวิธีหา<strong>พิกัดจุดตัดร่วม</strong>และ<strong>ค่าของ k</strong>`,
+                diagramHtml: null,
+                answerText: `จุดตัดร่วม = (${x0_4}, ${y0_4}), ค่า k = ${k4}`,
+                explanationHtml: `1. แก้ระบบสมการของ L<sub>1</sub> และ L<sub>2</sub>: นำ (${eq4_1}) + (${eq4_2}) ได้ 3x = ${3 * x0_4} ⇒ <strong>x = ${x0_4}</strong> แทนกลับได้ <strong>y = ${y0_4}</strong> (จุดตัดร่วมคือ (${x0_4}, ${y0_4}))<br>2. เนื่องจากเส้นตรงทั้งสามร่วมจุดกัน นำ (${x0_4}, ${y0_4}) แทนลงใน L<sub>3</sub>: 3(${x0_4}) − 2(${y0_4}) = k ⇒ <strong>k = ${k4}</strong>`
+            });
+
+            // ข้อ 5: โจทย์บูรณาการระดับชิงทุน (เส้นร่วมจุด + พื้นที่สามเหลี่ยมจากจุดร่วมและจุดตัดแกน)
+            const x0_5 = 2;
+            const y0_5 = 3;
+            const k5 = 2 * x0_5 + y0_5; // 2x + y = 7 -> ตัดแกน Y ที่ (0, 7), ตัดแกน X ที่ (3.5, 0) -> ปรับเป็น x + 2y = 8 (ตัด X ที่ (8,0), ตัด Y ที่ (0,4))
+            const k5Clean = x0_5 + 2 * y0_5; // 8 -> ตัด X ที่ (8, 0), ตัด Y ที่ (0, 4) -> พื้นที่ OAB = 16
+            usedKeys.add(`WS5_integ_${x0_5}_${y0_5}`);
+
+            ws.push({
+                difficulty: 'hard',
+                questionHtml: `เส้นตรง <strong>x + y = 5</strong>, <strong>2x − y = 1</strong> และ <strong>x + 2y = k</strong> ตัดกันที่จุดเดียวคือจุด P จงหาค่าของ <strong>k</strong> และคำนวณ<strong>พื้นที่ของรูปสามเหลี่ยม</strong>ที่เกิดจากจุด P จุดกำเนิด O(0, 0) และจุดตัดแกน Y ของเส้นตรง x + 2y = k`,
+                diagramHtml: null,
+                answerText: `k = ${k5Clean}, พื้นที่สามเหลี่ยม = 4 ตารางหน่วย`,
+                explanationHtml: `1. แก้สมการ x + y = 5 และ 2x − y = 1 ได้จุดร่วม <strong>P(2, 3)</strong> แทนลงใน x + 2y = k ได้ k = 2 + 2(3) = <strong>8</strong><br>2. จุดตัดแกน Y ของเส้นตรง x + 2y = 8 คือจุด <strong>A(0, 4)</strong><br>3. หาพื้นที่ ΔOPA ที่มีจุดยอด O(0, 0), P(2, 3) และ A(0, 4) ด้วย Shoelace Formula: ${fracHtml(1, 2)} |(2)(4) − (3)(0)| = <strong>4 ตารางหน่วย</strong>`
+            });
+
+            return ws;
+        }
+
+        /**
+         * สร้างชุดโจทย์ที่ไม่ซ้ำกันเลยทั้ง 30 ข้อ (ใบงาน 5 ข้อ + ปรนัย 25 ข้อ)
+         */
+        function generateUniqueProblemSet() {
+            const usedKeys = new Set();
+
+            function pullUnique(generatorFn) {
+                let attempts = 0;
+                while (attempts < 800) {
+                    const prob = generatorFn();
+                    if (!usedKeys.has(prob.key)) {
+                        usedKeys.add(prob.key);
+                        return prob;
+                    }
+                    attempts++;
+                }
+                return generatorFn();
+            }
+
+            // 1. สร้างใบงาน 5 ข้อ
+            const worksheet = generateWorksheetProblems(usedKeys);
+
+            // 2. สร้างแบบทดสอบปรนัย 25 ข้อ (สัดส่วนเท่ากัน: ง่าย 8 ข้อ, ปานกลาง 9 ข้อ, ยาก 8 ข้อ)
+            const mcq = [];
+            for (let i = 0; i < 8; i++) mcq.push(pullUnique(genEasyProblem));
+            for (let i = 0; i < 9; i++) mcq.push(pullUnique(genMediumProblem));
+            for (let i = 0; i < 8; i++) mcq.push(pullUnique(genHardProblem));
+
+            return { worksheet, mcq };
+        }
+
+        // ป้ายแสดงระดับความยาก
+        function getDifficultyBadge(diff) {
+            if (diff === 'easy') {
+                return `<span class="badge-easy text-xs font-heading font-semibold px-2.5 py-0.5 rounded-full">ระดับ: ง่าย</span>`;
+            } else if (diff === 'medium') {
+                return `<span class="badge-medium text-xs font-heading font-semibold px-2.5 py-0.5 rounded-full">ระดับ: ปานกลาง</span>`;
+            } else {
+                return `<span class="badge-hard text-xs font-heading font-semibold px-2.5 py-0.5 rounded-full">ระดับ: ยาก</span>`;
+            }
+        }
+
+        // วาดส่วนที่ 1: ใบงานแสดงวิธีทำ 5 ข้อ
+        function renderWorksheet() {
+            const container = document.getElementById('worksheetContainer');
+
+            container.innerHTML = currentWorksheetProblems.map((prob, index) => {
+                const hasDiagram = Boolean(prob.diagramHtml);
+                const writingArea = `
+                    <!-- พื้นที่เว้นว่างบรรทัดให้นักเรียนเขียนแสดงวิธีทำ -->
+                    <div class="${showAnswers ? 'hidden' : 'block'} mt-1">
+                        <div class="text-xs font-semibold text-slate-400 mb-1">วิธีทำ:</div>
+                        <div class="writing-line"></div>
+                        <div class="writing-line"></div>
+                        <div class="writing-line"></div>
+                        <div class="writing-line"></div>
+                        <div class="flex items-center justify-end gap-2 mt-2 text-sm font-semibold text-slate-700">
+                            <span>ตอบ:</span>
+                            <div class="border-b-2 border-slate-400 w-72 h-6"></div>
+                        </div>
+                    </div>
+
+                    <!-- กล่องเฉลยสำหรับครู -->
+                    <div class="${showAnswers ? 'block' : 'hidden'} mt-2 bg-emerald-50/90 border border-emerald-300 rounded-xl p-4 text-sm sm:text-base text-emerald-950">
+                        <div class="font-heading font-semibold text-emerald-800 flex items-center gap-2 mb-1">
+                            <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                            <span>เฉลยวิธีคิดสำหรับครู:</span>
+                        </div>
+                        <div class="pl-5 leading-relaxed">
+                            ${prob.explanationHtml}
+                            <div class="mt-2.5 inline-flex items-center gap-2 bg-emerald-700 text-white font-heading font-semibold px-3 py-1 rounded-lg text-sm">
+                                <span>คำตอบที่ถูกต้อง:</span>
+                                <span class="bg-white text-emerald-900 px-2.5 py-0.5 rounded">${prob.answerText}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                return `
+                    <div class="question-card border border-slate-300 rounded-xl p-5 bg-white shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <div class="text-base sm:text-lg font-medium text-slate-900">
+                                <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-800 text-white font-heading font-bold text-sm mr-2">${index + 1}</span>
+                                ${prob.questionHtml}
+                            </div>
+                            ${getDifficultyBadge(prob.difficulty)}
+                        </div>
+
+                        ${hasDiagram ? `
+                            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center mt-2">
+                                <div class="md:col-span-4 flex justify-center bg-slate-50/70 rounded-xl p-2 border border-slate-200">
+                                    ${prob.diagramHtml}
+                                </div>
+                                <div class="md:col-span-8">
+                                    ${writingArea}
+                                </div>
+                            </div>
+                        ` : writingArea}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // วาดส่วนที่ 2: แบบทดสอบปรนัย 25 ข้อ และตารางสรุปเฉลย
+        function renderMcq() {
+            const container = document.getElementById('mcqContainer');
+            const summaryGrid = document.getElementById('answerKeyGrid');
+            const thaiChoices = ['ก.', 'ข.', 'ค.', 'ง.'];
+
+            container.innerHTML = currentMcqProblems.map((prob, index) => {
+                const choicesHtml = prob.choicesHtml.map((choiceHtml, cIdx) => {
+                    const isCorrect = cIdx === prob.correctIndex;
+                    const highlightClass = (showAnswers && isCorrect)
+                        ? 'bg-emerald-100 border-emerald-500 text-emerald-950 font-bold ring-1 ring-emerald-500'
+                        : 'bg-slate-50/70 border-slate-200 text-slate-800';
+                    const checkIcon = (showAnswers && isCorrect)
+                        ? `<i class="fa-solid fa-check text-emerald-600 ml-auto"></i>`
+                        : '';
+
+                    return `
+                        <div class="flex items-center gap-2 px-3 py-2 rounded-lg border text-sm sm:text-base ${highlightClass}">
+                            <span class="font-heading font-semibold text-slate-600 shrink-0">${thaiChoices[cIdx]}</span>
+                            <span class="leading-tight">${choiceHtml}</span>
+                            ${checkIcon}
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="question-card border border-slate-300 rounded-xl p-4 bg-white flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-2.5">
+                                <div class="text-base text-slate-900 leading-snug flex-1">
+                                    <span class="font-heading font-bold text-indigo-800 mr-1">${index + 1}.</span>
+                                    ${prob.questionHtml}
+                                </div>
+                                <div class="shrink-0 mt-0.5">
+                                    ${getDifficultyBadge(prob.difficulty)}
+                                </div>
+                            </div>
+
+                            <!-- ตัวเลือก ก ข ค ง -->
+                            <div class="grid grid-cols-2 gap-2 mt-2">
+                                ${choicesHtml}
+                            </div>
+                        </div>
+
+                        <!-- คำอธิบายวิธีคิดสั้นๆ เมื่อเปิดเฉลย -->
+                        <div class="${showAnswers ? 'block' : 'hidden'} mt-3 pt-2.5 border-t border-emerald-200 text-xs sm:text-sm text-emerald-900 bg-emerald-50/70 p-2.5 rounded-lg">
+                            <strong class="text-emerald-800">วิธีคิด:</strong> ${prob.explanationHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // อัปเดตตารางสรุปเฉลย 25 ข้อด้านล่างสุด
+            summaryGrid.innerHTML = currentMcqProblems.map((prob, index) => {
+                const letter = thaiChoices[prob.correctIndex].replace('.', '');
+                return `
+                    <div class="border border-emerald-200 bg-emerald-50/60 rounded-lg py-2 px-2 flex flex-col items-center justify-center">
+                        <div class="text-xs text-slate-500 font-semibold">ข้อ ${index + 1}</div>
+                        <div class="font-heading font-bold text-emerald-800 text-base mt-0.5">
+                            ${letter} <span class="text-xs font-normal text-slate-700 ml-1">(${prob.correctText})</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // แสดงข้อความแจ้งเตือน Toast
+        function showToast(msg) {
+            const toast = document.getElementById('toastNotification');
+            const textEl = document.getElementById('toastMessage');
+            textEl.textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2600);
+        }
+
+        // ปุ่มที่ 1: สร้างแบบทดสอบใหม่ทั้งหมด
+        function generateNewSheet() {
+            currentSetId = randInt(8200, 9999);
+            const setCode = `SET-82-${currentSetId}`;
+            document.getElementById('seedBadge').textContent = `ชุดที่: #${currentSetId}`;
+            document.getElementById('headerSetCode').textContent = setCode;
+            document.getElementById('summarySetCode').textContent = setCode;
+
+            const generated = generateUniqueProblemSet();
+            currentWorksheetProblems = generated.worksheet;
+            currentMcqProblems = generated.mcq;
+
+            renderWorksheet();
+            renderMcq();
+            showToast(`สร้างแบบทดสอบชุดใหม่ (${setCode}) จำนวน 30 ข้อไม่ซ้ำกันแล้ว!`);
+        }
+
+        // ปุ่มที่ 2: เปิด/ปิด เฉลยสำหรับครู
+        function toggleAnswerKey() {
+            showAnswers = !showAnswers;
+            const btn = document.getElementById('btnToggleKey');
+            const icon = document.getElementById('iconToggleKey');
+            const text = document.getElementById('textToggleKey');
+            const summarySec = document.getElementById('teacherSummarySection');
+
+            if (showAnswers) {
+                btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
+                btn.classList.add('bg-rose-600', 'hover:bg-rose-500');
+                icon.className = 'fa-solid fa-eye-slash';
+                text.textContent = 'ซ่อนเฉลยสำหรับครู (เปิดอยู่)';
+                summarySec.classList.remove('hidden');
+                showToast('เปิดโหมดเฉลยสำหรับครูแล้ว');
+            } else {
+                btn.classList.remove('bg-rose-600', 'hover:bg-rose-500');
+                btn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+                icon.className = 'fa-solid fa-eye';
+                text.textContent = 'เฉลยสำหรับครู (ปิดอยู่)';
+                summarySec.classList.add('hidden');
+                showToast('ปิดโหมดเฉลยกลับสู่มุมมองนักเรียน');
+            }
+
+            renderWorksheet();
+            renderMcq();
+        }
+
+        // ปุ่มที่ 3: สั่งพิมพ์ / บันทึกเป็น PDF
+        function printSheet() {
+            window.print();
+        }
+
+        // เริ่มต้นสร้างชุดโจทย์ทันทีเมื่อโหลดหน้าเว็บเสร็จ
+        window.addEventListener('DOMContentLoaded', () => {
+            generateNewSheet();
+        });
+    </script>
+</body>
+</html>

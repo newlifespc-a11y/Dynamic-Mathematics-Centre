@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sheet 4.2 (ชิงทุน): เทคนิคการหมุนรูปสามเหลี่ยมและจุดแฟร์มาต์ (Fermat Point)</title>
+    
+    <!-- โหลด Tailwind CSS สำหรับจัดโครงสร้างและตกแต่ง UI -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- โหลดฟอนต์ภาษาไทย Sarabun (เนื้อหา) และ Prompt (หัวข้อ) จาก Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- โหลด Font Awesome สำหรับไอคอน -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* ตั้งค่าฟอนต์หลักให้อ่านง่าย สบายตา ขนาดมาตรฐาน 16px */
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #e2e8f0;
+            color: #1e293b;
+            font-size: 16px;
+            line-height: 1.65;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        h1, h2, h3, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+
+        /* กำหนดความกว้างเฟรมหลัก 1200px บนหน้าจอเดสก์ท็อป */
+        .main-frame {
+            width: 100%;
+            max-width: 1200px;
+            margin: 24px auto;
+            background-color: #ffffff;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        /* รูปแบบเศษส่วนแนวตั้งทางคณิตศาสตร์ที่คมชัด */
+        .frac {
+            display: inline-flex;
+            flex-direction: column;
+            vertical-align: middle;
+            text-align: center;
+            margin: 0 3px;
+            font-size: 0.88em;
+            line-height: 1.15;
+        }
+        .frac > span.num {
+            border-bottom: 1.3px solid currentColor;
+            padding: 0 5px 1px 5px;
+            display: block;
+        }
+        .frac > span.den {
+            padding: 1px 5px 0 5px;
+            display: block;
+        }
+
+        /* รูปแบบเครื่องหมายกรณฑ์ที่สอง (Square Root) ที่คมชัด */
+        .sqrt-wrap {
+            display: inline-flex;
+            align-items: baseline;
+            white-space: nowrap;
+        }
+        .sqrt-sym {
+            font-size: 1.06em;
+            margin-right: 1px;
+            font-weight: 600;
+        }
+        .sqrt-rad {
+            border-top: 1.3px solid currentColor;
+            padding: 0 3px 0 1px;
+            line-height: 1.15;
+        }
+
+        /* รูปแบบเลขยกกำลังและตัวห้อย */
+        sup {
+            font-size: 0.72em;
+            line-height: 0;
+            position: relative;
+            vertical-align: baseline;
+            top: -0.52em;
+            font-weight: 600;
+        }
+        sub {
+            font-size: 0.72em;
+            line-height: 0;
+            position: relative;
+            vertical-align: baseline;
+            bottom: -0.22em;
+        }
+
+        /* เส้นประสำหรับให้นักเรียนเขียนแสดงวิธีทำ */
+        .writing-line {
+            border-bottom: 1.5px dashed #94a3b8;
+            height: 36px;
+            width: 100%;
+            margin-bottom: 4px;
+        }
+
+        /* สไตล์ป้ายกำกับระดับความยาก */
+        .badge-easy {
+            background-color: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+        .badge-medium {
+            background-color: #fef9c3;
+            color: #854d0e;
+            border: 1px solid #fde047;
+        }
+        .badge-hard {
+            background-color: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        /* ป้องกันการตัดแบ่งข้อสอบ รูปเรขาคณิต SVG และตัวเลือกข้ามหน้ากระดาษเด็ดขาด */
+        .question-card, .concept-box, .header-box, .geom-box, .worksheet-lines, .choices-grid, .answer-key-section {
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        /* การตั้งค่าสำหรับการพิมพ์ / บันทึกเป็น PDF */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 11mm 13mm;
+            }
+
+            body {
+                background-color: #ffffff !important;
+                margin: 0;
+                padding: 0;
+                font-size: 13.5px;
+            }
+
+            .no-print, .control-bar {
+                display: none !important;
+            }
+
+            .main-frame {
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                box-shadow: none !important;
+                border-radius: 0 !important;
+                border: none !important;
+            }
+
+            .content-padding {
+                padding: 0 !important;
+            }
+
+            /* ขึ้นหน้าใหม่ก่อนเริ่มส่วนแบบทดสอบ 25 ข้อ และส่วนเฉลย */
+            .page-break-before {
+                break-before: page;
+                page-break-before: always;
+            }
+
+            .question-card, .concept-box, .header-box, .geom-box, .worksheet-lines, .choices-grid, .answer-key-section {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+
+            .mcq-grid {
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 10px !important;
+            }
+
+            .writing-line {
+                height: 29px;
+                border-bottom: 1px dashed #64748b;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- แถบปุ่มสั่งการด้านบน (Sticky Control Bar) - ซ่อนอัตโนมัติเมื่อพิมพ์ -->
+    <div class="control-bar no-print sticky top-0 z-50 bg-slate-900/95 backdrop-blur-md text-white shadow-lg border-b border-slate-700">
+        <div class="max-w-[1200px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-sky-600 p-2.5 rounded-xl shadow-inner">
+                    <i class="fa-solid fa-compass-drafting text-xl text-white"></i>
+                </div>
+                <div>
+                    <div class="font-heading font-semibold text-base sm:text-lg leading-tight text-white">
+                        ระบบสร้างใบงาน &amp; แบบทดสอบคณิตศาสตร์ (ชิงทุน)
+                    </div>
+                    <div class="text-xs text-slate-300 flex items-center gap-2 mt-0.5">
+                        <span id="seedBadge" class="bg-slate-800 px-2 py-0.5 rounded text-sky-300 font-mono">ชุดที่ #1 (SET-42-4201)</span>
+                        <span>• ใบงาน 5 ข้อ + ปรนัย 25 ข้อ (สุ่มไม่ซ้ำกัน 100%)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ปุ่มสั่งการหลัก 3 ปุ่ม -->
+            <div class="flex flex-wrap items-center gap-2.5">
+                <button id="btnRegenerate" onclick="generateNewSheet()" 
+                    class="flex items-center gap-2 bg-sky-600 hover:bg-sky-500 active:scale-95 text-white font-heading font-medium px-4 py-2.5 rounded-xl shadow-md transition-all cursor-pointer text-sm sm:text-base">
+                    <i class="fa-solid fa-shuffle"></i>
+                    <span>สร้างแบบทดสอบใหม่</span>
+                </button>
+
+                <button id="btnToggleKey" onclick="toggleAnswerKey()" 
+                    class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-heading font-medium px-4 py-2.5 rounded-xl shadow-md transition-all cursor-pointer text-sm sm:text-base">
+                    <i id="iconToggleKey" class="fa-solid fa-eye"></i>
+                    <span id="textToggleKey">เฉลยสำหรับครู (ปิดอยู่)</span>
+                </button>
+
+                <button onclick="printSheet()" 
+                    class="flex items-center gap-2 bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-heading font-semibold px-4 py-2.5 rounded-xl shadow-md transition-all cursor-pointer text-sm sm:text-base">
+                    <i class="fa-solid fa-print"></i>
+                    <span>พิมพ์ / บันทึกเป็น PDF</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- กล่องแจ้งเตือนสถานะแบบ Toast (แทนการใช้ alert) -->
+    <div id="toastNotification" class="no-print fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-800 text-white px-5 py-3 rounded-xl shadow-2xl border border-slate-700 flex items-center gap-3">
+            <i class="fa-solid fa-circle-check text-sky-400 text-lg"></i>
+            <span id="toastMessage" class="text-sm font-medium">สร้างชุดโจทย์ใหม่เรียบร้อยแล้ว</span>
+        </div>
+    </div>
+
+    <!-- เฟรมกระดาษหลัก ความกว้าง 1200px -->
+    <main class="main-frame border border-slate-200">
+        <div class="content-padding p-6 sm:p-10">
+
+            <!-- ================= ส่วนหัวกระดาษ (HEADER) ================= -->
+            <header class="header-box border-2 border-slate-800 rounded-2xl p-6 mb-6 bg-gradient-to-r from-slate-50 via-white to-sky-50/50">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b-2 border-slate-200 pb-4">
+                    <div>
+                        <div class="inline-flex items-center gap-2 bg-sky-900 text-white text-xs font-heading font-semibold px-3 py-1 rounded-full mb-2">
+                            <i class="fa-solid fa-trophy text-amber-300"></i>
+                            <span>เอกสารฝึกทักษะคณิตศาสตร์ขั้นสูง (ชิงทุน / แข่งขัน)</span>
+                        </div>
+                        <h1 class="font-heading text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+                            Sheet 4.2 (ชิงทุน): เทคนิคการหมุนรูปสามเหลี่ยมและจุดแฟร์มาต์ (Fermat Point)
+                        </h1>
+                        <p class="text-sm sm:text-base text-slate-600 mt-1">
+                            เนื้อหา: การหมุนรูป 60° ในสามเหลี่ยมด้านเท่า • การหมุนรูป 90° ในสามเหลี่ยมมุมฉากหน้าจั่วและสี่เหลี่ยมจัตุรัส • การหาจุดแฟร์มาต์ที่ทำให้ PA + PB + PC ต่ำสุด
+                        </p>
+                    </div>
+                    <div class="flex md:flex-col items-center md:items-end justify-between bg-white border border-slate-300 rounded-xl px-4 py-2.5 shrink-0">
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">รหัสชุดข้อสอบ</span>
+                        <span id="headerSetCode" class="font-mono text-lg font-bold text-sky-700">SET-42-4201</span>
+                    </div>
+                </div>
+
+                <!-- ช่องกรอกข้อมูลนักเรียน -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 pt-4 text-base">
+                    <div class="sm:col-span-5 flex items-end gap-2">
+                        <span class="font-semibold text-slate-700 whitespace-nowrap">ชื่อ - นามสกุล:</span>
+                        <div class="border-b border-dotted border-slate-500 flex-1 h-6"></div>
+                    </div>
+                    <div class="sm:col-span-2 flex items-end gap-2">
+                        <span class="font-semibold text-slate-700 whitespace-nowrap">ชั้น:</span>
+                        <div class="border-b border-dotted border-slate-500 flex-1 h-6"></div>
+                    </div>
+                    <div class="sm:col-span-2 flex items-end gap-2">
+                        <span class="font-semibold text-slate-700 whitespace-nowrap">เลขที่:</span>
+                        <div class="border-b border-dotted border-slate-500 flex-1 h-6"></div>
+                    </div>
+                    <div class="sm:col-span-3 flex items-end gap-2">
+                        <span class="font-semibold text-slate-700 whitespace-nowrap">วันที่:</span>
+                        <div class="border-b border-dotted border-slate-500 flex-1 h-6"></div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- กล่องสรุปสูตรและกลยุทธ์ชิงทุน (Concept Summary Box) -->
+            <section class="concept-box bg-slate-50 border border-slate-200 rounded-xl p-4 mb-7 text-sm text-slate-700">
+                <div class="font-heading font-semibold text-slate-900 mb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-lightbulb text-amber-500"></i>
+                    <span>สรุปกลยุทธ์การหมุนรูป 60° / 90° และสมบัติของจุดแฟร์มาต์ (Key Concepts):</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <!-- 1. การหมุน 60° -->
+                    <div class="bg-white p-3 rounded-xl border border-slate-200">
+                        <strong class="text-sky-700 text-base">1. เทคนิคการหมุน 60° (สามเหลี่ยมด้านเท่า):</strong>
+                        <div class="mt-1 leading-relaxed space-y-1">
+                            <div>• เมื่อมีจุด <strong>P</strong> ภายใน ΔABC ด้านเท่า ให้หมุน ΔABP รอบจุด A เป็นมุม <strong>60°</strong> ไปยัง ΔACP':</div>
+                            <div class="pl-2">
+                                — ได้ <strong>ΔAPP' เป็นสามเหลี่ยมด้านเท่า</strong> (PP' = PA, ∠APP' = 60°)<br>
+                                — ได้ <strong>CP' = BP</strong> ทำให้เกิดรูปสามเหลี่ยม ΔPCP' ที่มีด้านทั้งสามยาวเท่ากับ <strong>PA, PB, PC</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. การหมุน 90° -->
+                    <div class="bg-white p-3 rounded-xl border border-slate-200">
+                        <strong class="text-indigo-700 text-base">2. เทคนิคการหมุน 90° (มุมฉากหน้าจั่ว / จัตุรัส):</strong>
+                        <div class="mt-1 leading-relaxed space-y-1">
+                            <div>• <strong>ΔABC มุมฉากหน้าจั่ว (∠C = 90°):</strong> หมุน ΔBCP รอบจุด C มุม 90° ไปยัง ΔACP' ได้ <strong>PP' = PC<span class="sqrt-wrap"><span class="sqrt-sym">√</span><span class="sqrt-rad">2</span></span></strong> และ ∠CPP' = 45°</div>
+                            <div>• <strong>สี่เหลี่ยมจัตุรัส ABCD:</strong> หมุน ΔABP รอบจุด B มุม 90° ไปยัง ΔCBP' ได้ <strong>PP' = PB<span class="sqrt-wrap"><span class="sqrt-sym">√</span><span class="sqrt-rad">2</span></span></strong> และ ∠BPP' = 45°</div>
+                        </div>
+                    </div>
+
+                    <!-- 3. จุดแฟร์มาต์ -->
+                    <div class="bg-white p-3 rounded-xl border border-slate-200">
+                        <strong class="text-rose-700 text-base">3. จุดแฟร์มาต์ (Fermat Point : min(PA+PB+PC)):</strong>
+                        <div class="mt-1 leading-relaxed space-y-1">
+                            <div>• <strong>กรณีมุมภายในทุกมุม &lt; 120°:</strong> จุด P ที่ทำให้ PA + PB + PC ต่ำสุด จะทำมุม <strong>∠APB = ∠BPC = ∠CPA = 120°</strong></div>
+                            <div>• <strong>กรณีมีมุม ≥ 120° (เช่น ∠A ≥ 120°):</strong> จุด P ที่ให้ค่าต่ำสุดจะ<strong>ทับจุดยอด A</strong> และค่าต่ำสุดคือ <strong>AB + AC</strong></div>
+                            <div>• <strong>สูตรระยะทางต่ำสุด:</strong> d = <span class="sqrt-wrap"><span class="sqrt-sym">√</span><span class="sqrt-rad"><span class="frac"><span class="num">a<sup>2</sup> + b<sup>2</sup> + c<sup>2</sup> + 4<span class="sqrt-wrap"><span class="sqrt-sym">√</span><span class="sqrt-rad">3</span></span>·พื้นที่</span><span class="den">2</span></span></span></span></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= ส่วนที่ 1: ใบงานฝึกทักษะ (แสดงวิธีทำ 5 ข้อ) ================= -->
+            <section class="mb-8">
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-800 text-white px-5 py-3 rounded-xl mb-5">
+                    <div class="flex items-center gap-2.5">
+                        <span class="bg-amber-400 text-slate-900 font-heading font-bold px-2.5 py-0.5 rounded-lg text-sm">ส่วนที่ 1</span>
+                        <h2 class="font-heading text-lg sm:text-xl font-semibold">ใบงานฝึกทักษะ: แสดงวิธีทำอย่างละเอียด (จำนวน 5 ข้อ)</h2>
+                    </div>
+                    <span class="text-xs sm:text-sm text-slate-300">คำชี้แจง: จงแสดงวิธีทำและหาคำตอบลงในช่องว่างที่กำหนด</span>
+                </div>
+
+                <!-- พื้นที่แสดงโจทย์ใบงาน 5 ข้อ -->
+                <div id="worksheetContainer" class="space-y-5">
+                    <!-- เติมข้อมูลด้วย JavaScript -->
+                </div>
+            </section>
+
+            <!-- ================= ส่วนที่ 2: แบบทดสอบปรนัย 4 ตัวเลือก (25 ข้อ) ================= -->
+            <section class="page-break-before">
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-sky-900 text-white px-5 py-3 rounded-xl mb-5">
+                    <div class="flex items-center gap-2.5">
+                        <span class="bg-amber-400 text-slate-900 font-heading font-bold px-2.5 py-0.5 rounded-lg text-sm">ส่วนที่ 2</span>
+                        <h2 class="font-heading text-lg sm:text-xl font-semibold">แบบทดสอบปรนัย 4 ตัวเลือก (จำนวน 25 ข้อ)</h2>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs sm:text-sm text-sky-100">
+                        <span>สัดส่วนความยาก: ง่าย 8 ข้อ • ปานกลาง 9 ข้อ • ยาก 8 ข้อ</span>
+                    </div>
+                </div>
+
+                <!-- ตารางแสดงโจทย์ปรนัย 25 ข้อ (2 คอลัมน์) -->
+                <div id="mcqContainer" class="mcq-grid grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- เติมข้อมูลด้วย JavaScript -->
+                </div>
+            </section>
+
+            <!-- ================= ส่วนที่ 3: ตารางสรุปเฉลยสำหรับครู (แสดงเฉพาะเมื่อเปิดโหมดเฉลย) ================= -->
+            <section id="teacherSummarySection" class="answer-key-section hidden page-break-before mt-8 pt-6 border-t-2 border-emerald-600">
+                <div class="bg-emerald-900 text-white px-5 py-3 rounded-xl mb-4 flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-key text-amber-300"></i>
+                        <h2 class="font-heading text-lg sm:text-xl font-semibold">ตารางสรุปเฉลยแบบทดสอบปรนัย 25 ข้อ (สำหรับครูผู้สอน)</h2>
+                    </div>
+                    <span id="summarySetCode" class="font-mono text-sm bg-emerald-800 px-3 py-1 rounded-lg">SET-42-4201</span>
+                </div>
+                
+                <div id="answerKeyGrid" class="grid grid-cols-5 gap-2.5 text-center">
+                    <!-- ตารางสรุปคำตอบ ก ข ค ง 25 ข้อ -->
+                </div>
+            </section>
+
+            <!-- ท้ายกระดาษ -->
+            <footer class="mt-8 pt-4 border-t border-slate-200 text-center text-xs text-slate-400 flex justify-between items-center">
+                <span>Sheet 4.2 (ชิงทุน): เทคนิคการหมุนรูปสามเหลี่ยมและจุดแฟร์มาต์ (Fermat Point)</span>
+                <span>สร้างโดยระบบสุ่มโจทย์เรขาคณิตชิงทุนและกราฟิก SVG อัจฉริยะ (ไม่ซ้ำข้อ)</span>
+            </footer>
+
+        </div>
+    </main>
+
+    <script>
+        /**
+         * ============================================================================
+         * ระบบสร้างโจทย์และกราฟิก SVG คณิตศาสตร์ระดับชิงทุน (Sheet 4.2)
+         * - เทคนิคการหมุนรูป 60° ในสามเหลี่ยมด้านเท่าเพื่อพิสูจน์มุมและหาความยาวด้าน
+         * - เทคนิคการหมุนรูป 90° ในสามเหลี่ยมมุมฉากหน้าจั่วและสี่เหลี่ยมจัตุรัส
+         * - จุดแฟร์มาต์ (Fermat Point): มุม 120°, กรณีมุมป้าน >= 120°, และการคำนวณระยะทางต่ำสุด
+         * - 30 Unique Problems (ใบงาน 5 ข้อ + ปรนัย 25 ข้อ: ง่าย 8, ปานกลาง 9, ยาก 8)
+         * ============================================================================
+         */
+
+        let showAnswers = false;
+        let sheetCounter = 0;
+        let currentSetId = 4201;
+        let currentWorksheetProblems = [];
+        let currentMcqProblems = [];
+
+        // ฟังก์ชันช่วยทางคณิตศาสตร์และการสุ่ม
+        function gcd(a, b) {
+            a = Math.abs(Math.round(a));
+            b = Math.abs(Math.round(b));
+            while (b !== 0) {
+                const t = b;
+                b = a % b;
+                a = t;
+            }
+            return a;
+        }
+
+        function fracHtml(num, den) {
+            return `<span class="frac"><span class="num">${num}</span><span class="den">${den}</span></span>`;
+        }
+
+        function sqrtHtml(rad) {
+            return `<span class="sqrt-wrap"><span class="sqrt-sym">√</span><span class="sqrt-rad">${rad}</span></span>`;
+        }
+
+        // จัดรูป √n เป็น coef * √inner
+        function simplifyRad(n, unit = '') {
+            let coef = 1;
+            let inner = n;
+            for (let k = 2; k * k <= inner; k++) {
+                while (inner % (k * k) === 0) {
+                    coef *= k;
+                    inner /= (k * k);
+                }
+            }
+            const suffix = unit ? ` ${unit}` : '';
+            if (inner === 1) {
+                return { raw: `${coef}_${unit}`, html: `${coef}${suffix}`, coef, inner: 1 };
+            }
+            const cStr = coef === 1 ? '' : `${coef}`;
+            return {
+                raw: `${coef}sqrt${inner}_${unit}`,
+                html: `${cStr}${sqrtHtml(inner)}${suffix}`,
+                coef,
+                inner
+            };
+        }
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function pick(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // สร้างตัวเลือก 4 ข้อจากรายการวัตถุ { raw, html } โดยรับประกันว่าไม่ซ้ำกัน
+        function buildChoices(correctItem, distractorPool) {
+            const seen = new Set([correctItem.raw]);
+            const items = [correctItem];
+
+            for (const d of distractorPool) {
+                if (d && d.raw && !seen.has(d.raw)) {
+                    seen.add(d.raw);
+                    items.push(d);
+                }
+                if (items.length === 4) break;
+            }
+
+            while (items.length < 4) {
+                const fb = randInt(6, 48);
+                const key = `fb_${fb}`;
+                if (!seen.has(key)) {
+                    seen.add(key);
+                    items.push({ raw: key, html: `${fb}` });
+                }
+            }
+
+            const shuffled = shuffle(items);
+            const correctIndex = shuffled.findIndex(x => x.raw === correctItem.raw);
+            return {
+                choicesHtml: shuffled.map(x => x.html),
+                correctText: correctItem.html,
+                correctIndex
+            };
+        }
+
+        /**
+         * ============================================================================
+         * ส่วนที่ A: ระบบวาดภาพประกอบเรขาคณิต SVG แบบไดนามิกสำหรับ Sheet 4.2
+         * ============================================================================
+         */
+
+        // 1. วาดสามเหลี่ยมด้านเท่า ABC ที่มีจุดภายใน P (แสดงการหมุน 60° ไปยัง P' เมื่อเปิดเฉลย)
+        function renderEquilateralRotationSVG(paLabel, pbLabel, pcLabel, showRotated = false, width = 235, height = 180) {
+            // จุดยอดสามเหลี่ยมด้านเท่า A(บน), B(ซ้ายล่าง), C(ขวาล่าง)
+            const A = [110, 22];
+            const B = [42, 140];
+            const C = [178, 140];
+            const P = [102, 98];
+
+            // หมุน P รอบ A ทวนเข็ม 60° (บนพิกัด SVG y ลงล่าง: หมุนทวนเข็มทางเรขาคณิตคือหมุนตามเข็มบนจอไปทางขวา)
+            const dx = P[0] - A[0];
+            const dy = P[1] - A[1];
+            const rad = -Math.PI / 3; // 60° ไปทางด้าน AC
+            const Pp = [
+                A[0] + dx * Math.cos(rad) - dy * Math.sin(rad),
+                A[1] + dx * Math.sin(rad) + dy * Math.cos(rad)
+            ];
+
+            const rotSvg = showRotated ? `
+                <polygon points="${A[0]},${A[1]} ${C[0]},${C[1]} ${Pp[0].toFixed(1)},${Pp[1].toFixed(1)}" fill="#fef3c7" fill-opacity="0.6" stroke="#d97706" stroke-width="1.4" stroke-dasharray="4,2" />
+                <line x1="${P[0]}" y1="${P[1]}" x2="${Pp[0].toFixed(1)}" y2="${Pp[1].toFixed(1)}" stroke="#059669" stroke-width="1.6" stroke-dasharray="3,2" />
+                <circle cx="${Pp[0].toFixed(1)}" cy="${Pp[1].toFixed(1)}" r="3.5" fill="#d97706" />
+                <text x="${Pp[0] + 6}" y="${Pp[1] + 4}" font-family="Prompt, sans-serif" font-size="10.5" font-weight="700" fill="#b45309">P'</text>
+            ` : '';
+
+            return `
+                <div class="geom-box flex justify-center">
+                    <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" class="bg-white border border-slate-200 rounded-xl shadow-xs select-none">
+                        <polygon points="${A[0]},${A[1]} ${B[0]},${B[1]} ${C[0]},${C[1]}" fill="#f0f9ff" stroke="#0369a1" stroke-width="1.8" stroke-linejoin="round" />
+                        ${rotSvg}
+                        <!-- เส้นจาก P ไปยัง A, B, C -->
+                        <line x1="${P[0]}" y1="${P[1]}" x2="${A[0]}" y2="${A[1]}" stroke="#e11d48" stroke-width="1.6" />
+                        <line x1="${P[0]}" y1="${P[1]}" x2="${B[0]}" y2="${B[1]}" stroke="#e11d48" stroke-width="1.6" />
+                        <line x1="${P[0]}" y1="${P[1]}" x2="${C[0]}" y2="${C[1]}" stroke="#e11d48" stroke-width="1.6" />
+                        <circle cx="${P[0]}" cy="${P[1]}" r="3.8" fill="#be123c" />
+
+                        <g font-family="Prompt, sans-serif" font-size="11" font-weight="700" fill="#0f172a">
+                            <text x="${A[0]}" y="${A[1] - 6}" text-anchor="middle">A</text>
+                            <text x="${B[0] - 11}" y="${B[1] + 5}">B</text>
+                            <text x="${C[0] + 5}" y="${C[1] + 5}">C</text>
+                            <text x="${P[0] - 12}" y="${P[1] + 4}" fill="#be123c">P</text>
+                        </g>
+
+                        <g font-family="Prompt, sans-serif" font-size="10" font-weight="700" fill="#be123c">
+                            <text x="${(A[0] + P[0]) / 2 - 5}" y="${(A[1] + P[1]) / 2}" text-anchor="end">${paLabel}</text>
+                            <text x="${(B[0] + P[0]) / 2 - 4}" y="${(B[1] + P[1]) / 2 - 3}" text-anchor="end">${pbLabel}</text>
+                            <text x="${(C[0] + P[0]) / 2 + 4}" y="${(C[1] + P[1]) / 2 - 3}" text-anchor="start">${pcLabel}</text>
+                        </g>
+                    </svg>
+                </div>
+            `;
+        }
+
+        // 2. วาดสามเหลี่ยมมุมฉากหน้าจั่ว ABC (∠C = 90°) หรือสี่เหลี่ยมจัตุรัส ABCD ที่มีจุดภายใน P (แสดงการหมุน 90°)
+        function renderRightIsoscelesOrSquareSVG(shape = 'triangle', p1Label = 'PA', p2Label = 'PB', p3Label = 'PC', showRotated = false, width = 235, height = 180) {
+            if (shape === 'triangle') {
+                // ΔABC มุมฉากที่ C(ซ้ายล่าง 48, 146), B(บน 48, 30), A(ขวา 164, 146)
+                const C = [48, 146];
+                const B = [48, 30];
+                const A = [164, 146];
+                const P = [82, 108];
+
+                // หมุน P รอบ C 90° ตามเข็มบนจอ (ไปทางด้านล่าง CA) -> P'
+                const dx = P[0] - C[0]; // +34
+                const dy = P[1] - C[1]; // -38
+                const Pp = [C[0] - dy, C[1] + dx]; // (86, 180 -> ปรับ C ขึ้นมาที่ y=132)
+
+                const C2 = [48, 130];
+                const B2 = [48, 24];
+                const A2 = [154, 130];
+                const P2 = [78, 96];
+                const dx2 = P2[0] - C2[0]; // 30
+                const dy2 = P2[1] - C2[1]; // -34
+                const Pp2 = [C2[0] - dy2, C2[1] + dx2]; // (82, 160)
+
+                const rotSvg = showRotated ? `
+                    <polygon points="${C2[0]},${C2[1]} ${A2[0]},${A2[1]} ${Pp2[0]},${Pp2[1]}" fill="#fef3c7" fill-opacity="0.6" stroke="#d97706" stroke-width="1.4" stroke-dasharray="4,2" />
+                    <line x1="${P2[0]}" y1="${P2[1]}" x2="${Pp2[0]}" y2="${Pp2[1]}" stroke="#059669" stroke-width="1.6" stroke-dasharray="3,2" />
+                    <circle cx="${Pp2[0]}" cy="${Pp2[1]}" r="3.4" fill="#d97706" />
+                    <text x="${Pp2[0] + 6}" y="${Pp2[1] + 4}" font-family="Prompt, sans-serif" font-size="10" font-weight="700" fill="#b45309">P'</text>
+                ` : '';
+
+                return `
+                    <div class="geom-box flex justify-center">
+                        <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" class="bg-white border border-slate-200 rounded-xl shadow-xs select-none">
+                            <polygon points="${C2[0]},${C2[1]} ${B2[0]},${B2[1]} ${A2[0]},${A2[1]}" fill="#eef2ff" stroke="#3730a3" stroke-width="1.8" stroke-linejoin="round" />
+                            <rect x="${C2[0]}" y="${C2[1] - 11}" width="11" height="11" fill="none" stroke="#dc2626" stroke-width="1.3" />
+                            ${rotSvg}
+                            <line x1="${P2[0]}" y1="${P2[1]}" x2="${A2[0]}" y2="${A2[1]}" stroke="#e11d48" stroke-width="1.6" />
+                            <line x1="${P2[0]}" y1="${P2[1]}" x2="${B2[0]}" y2="${B2[1]}" stroke="#e11d48" stroke-width="1.6" />
+                            <line x1="${P2[0]}" y1="${P2[1]}" x2="${C2[0]}" y2="${C2[1]}" stroke="#e11d48" stroke-width="1.6" />
+                            <circle cx="${P2[0]}" cy="${P2[1]}" r="3.8" fill="#be123c" />
+
+                            <g font-family="Prompt, sans-serif" font-size="11" font-weight="700" fill="#0f172a">
+                                <text x="${C2[0] - 12}" y="${C2[1] + 5}">C</text>
+                                <text x="${B2[0] - 12}" y="${B2[1] + 4}">B</text>
+                                <text x="${A2[0] + 5}" y="${A2[1] + 5}">A</text>
+                                <text x="${P2[0] + 5}" y="${P2[1] - 5}" fill="#be123c">P</text>
+                            </g>
+                            <g font-family="Prompt, sans-serif" font-size="9.5" font-weight="700" fill="#be123c">
+                                <text x="${(A2[0] + P2[0]) / 2 + 4}" y="${(A2[1] + P2[1]) / 2 - 3}">${p1Label}</text>
+                                <text x="${(B2[0] + P2[0]) / 2 - 4}" y="${(B2[1] + P2[1]) / 2}" text-anchor="end">${p2Label}</text>
+                                <text x="${(C2[0] + P2[0]) / 2 - 4}" y="${(C2[1] + P2[1]) / 2 - 2}" text-anchor="end">${p3Label}</text>
+                            </g>
+                        </svg>
+                    </div>
+                `;
+            } else {
+                // สี่เหลี่ยมจัตุรัส ABCD: A(บนซ้าย), B(ล่างซ้าย), C(ล่างขวา), D(บนขวา)
+                const A = [56, 26];
+                const B = [56, 134];
+                const C = [164, 134];
+                const D = [164, 26];
+                const P = [92, 92];
+
+                return `
+                    <div class="geom-box flex justify-center">
+                        <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" class="bg-white border border-slate-200 rounded-xl shadow-xs select-none">
+                            <polygon points="${A[0]},${A[1]} ${B[0]},${B[1]} ${C[0]},${C[1]} ${D[0]},${D[1]}" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.8" stroke-linejoin="round" />
+                            <line x1="${P[0]}" y1="${P[1]}" x2="${A[0]}" y2="${A[1]}" stroke="#e11d48" stroke-width="1.6" />
+                            <line x1="${P[0]}" y1="${P[1]}" x2="${B[0]}" y2="${B[1]}" stroke="#e11d48" stroke-width="1.6" />
+                            <line x1="${P[0]}" y1="${P[1]}" x2="${C[0]}" y2="${C[1]}" stroke="#e11d48" stroke-width="1.6" />
+                            <circle cx="${P[0]}" cy="${P[1]}" r="3.8" fill="#be123c" />
+                            <g font-family="Prompt, sans-serif" font-size="11" font-weight="700" fill="#0f172a">
+                                <text x="${A[0] - 12}" y="${A[1] + 4}">A</text>
+                                <text x="${B[0] - 12}" y="${B[1] + 5}">B</text>
+                                <text x="${C[0] + 5}" y="${C[1] + 5}">C</text>
+                                <text x="${D[0] + 5}" y="${D[1] + 4}">D</text>
+                                <text x="${P[0] + 6}" y="${P[1] - 4}" fill="#be123c">P</text>
+                            </g>
+                            <g font-family="Prompt, sans-serif" font-size="9.5" font-weight="700" fill="#be123c">
+                                <text x="${(A[0] + P[0]) / 2 - 4}" y="${(A[1] + P[1]) / 2}" text-anchor="end">${p1Label}</text>
+                                <text x="${(B[0] + P[0]) / 2 - 4}" y="${(B[1] + P[1]) / 2 + 2}" text-anchor="end">${p2Label}</text>
+                                <text x="${(C[0] + P[0]) / 2 + 4}" y="${(C[1] + P[1]) / 2 - 2}">${p3Label}</text>
+                            </g>
+                        </svg>
+                    </div>
+                `;
+            }
+        }
+
+        // 3. วาดรูปสามเหลี่ยม ABC พร้อมจุดแฟร์มาต์ P และมุม 120° รอบจุด P
+        function renderFermatPointSVG(aLabel = 'a', bLabel = 'b', cLabel = 'c', width = 235, height = 175) {
+            const A = [105, 24];
+            const B = [36, 142];
+            const C = [194, 142];
+            const P = [108, 102];
+
+            return `
+                <div class="geom-box flex justify-center">
+                    <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" class="bg-white border border-slate-200 rounded-xl shadow-xs select-none">
+                        <polygon points="${A[0]},${A[1]} ${B[0]},${B[1]} ${C[0]},${C[1]}" fill="#fff1f2" fill-opacity="0.55" stroke="#be123c" stroke-width="1.8" stroke-linejoin="round" />
+                        <line x1="${P[0]}" y1="${P[1]}" x2="${A[0]}" y2="${A[1]}" stroke="#0284c7" stroke-width="1.7" />
+                        <line x1="${P[0]}" y1="${P[1]}" x2="${B[0]}" y2="${B[1]}" stroke="#0284c7" stroke-width="1.7" />
+                        <line x1="${P[0]}" y1="${P[1]}" x2="${C[0]}" y2="${C[1]}" stroke="#0284c7" stroke-width="1.7" />
+                        <circle cx="${P[0]}" cy="${P[1]}" r="4" fill="#0369a1" stroke="#ffffff" stroke-width="1.2" />
+
+                        <g font-family="Prompt, sans-serif" font-size="11" font-weight="700" fill="#0f172a">
+                            <text x="${A[0]}" y="${A[1] - 6}" text-anchor="middle">A</text>
+                            <text x="${B[0] - 11}" y="${B[1] + 5}">B</text>
+                            <text x="${C[0] + 5}" y="${C[1] + 5}">C</text>
+                            <text x="${P[0] + 6}" y="${P[1] - 5}" fill="#0369a1">P</text>
+                        </g>
+                        <g font-family="Prompt, sans-serif" font-size="10.5" font-weight="700" fill="#9f1239">
+                            <text x="${(B[0] + C[0]) / 2}" y="${B[1] + 16}" text-anchor="middle">${aLabel}</text>
+                            <text x="${(A[0] + C[0]) / 2 + 8}" y="${(A[1] + C[1]) / 2}" text-anchor="start">${bLabel}</text>
+                            <text x="${(A[0] + B[0]) / 2 - 8}" y="${(A[1] + B[1]) / 2}" text-anchor="end">${cLabel}</text>
+                        </g>
+                    </svg>
+                </div>
+            `;
+        }
+
+        /**
+         * ============================================================================
+         * ส่วนที่ B: คลังตัวสร้างโจทย์แยกตามระดับความยาก (Parametric Generators)
+         * ============================================================================
+         */
+
+        // -------------------- ระดับง่าย (EASY - 8 ข้อ) --------------------
+        function genEasyProblem() {
+            const type = randInt(1, 4);
+
+            if (type === 1) {
+                // แบบที่ 1: สามเหลี่ยมด้านเท่า ABC มีจุดภายใน P โดย PA, PB, PC เป็นชุดเลขพีทาโกรัส (เช่น 3, 4, 5)
+                // เมื่อหมุน 60° จะได้ ΔPCP' เป็นสามเหลี่ยมมุมฉาก (∠CP'P = 90°) ดังนั้น ∠APC = 60° + 90° = 150°!
+                const triples = [
+                    [3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [7, 24, 25], [9, 12, 15]
+                ];
+                const [pa, pb, pc] = pick(triples);
+                const svg = renderEquilateralRotationSVG(`PA=${pa}`, `PB=${pb}`, `PC=${pc}`, false);
+
+                const correct = { raw: `150`, html: `150°` };
+                const distractors = [
+                    { raw: `120`, html: `120°` },
+                    { raw: `90`, html: `90°` },
+                    { raw: `135`, html: `135°` },
+                    { raw: `105`, html: `105°` }
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `E1_eq_ang_${pa}_${pb}_${pc}`,
+                    difficulty: 'easy',
+                    questionHtml: `<div>P เป็นจุดภายในรูปสามเหลี่ยมด้านเท่า ABC โดยที่ <strong>PA = ${pa}, PB = ${pb} และ PC = ${pc} หน่วย</strong> ดังรูป ขนาดของมุม <strong>∠APC</strong> กางกี่องศา</div><div class="my-1.5">${svg}</div>`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `หมุน ΔABP รอบจุด A เป็นมุม 60° ไปยัง ΔACP' จะได้ ΔAPP' เป็นสามเหลี่ยมด้านเท่า (∠AP'P = 60°) และ ΔCP'P มีด้านยาว ${pa}, ${pb}, ${pc} ซึ่งเป็นสามเหลี่ยมมุมฉาก (∠CP'P = 90°) ดังนั้น ∠APC = ∠AP'C = 60° + 90° = <strong>150°</strong>`
+                };
+            }
+            else if (type === 2) {
+                // แบบที่ 2: สมบัติมุมของจุดแฟร์มาต์ (Fermat Point) ในรูปสามเหลี่ยมที่มีมุมภายในทุกมุมน้อยกว่า 120°
+                const fermatQs = [
+                    {
+                        id: 'fp_120',
+                        q: 'กำหนดให้ ΔABC มีขนาดของมุมภายในทุกมุมน้อยกว่า 120° และ P เป็นจุดภายในที่ทำให้ผลบวกระยะทาง <strong>PA + PB + PC มีค่าน้อยที่สุด</strong> มุม ∠APB, ∠BPC และ ∠CPA แต่ละมุมกางกี่องศา',
+                        ans: '120°',
+                        d: ['90°', '135°', '150°'],
+                        exp: 'จุดแฟร์มาต์ (Fermat Point) ของสามเหลี่ยมที่มีมุมภายในทุกมุมน้อยกว่า 120° จะแบ่งมุมรอบจุด P ออกเป็น 3 มุมเท่าๆ กัน คือ 360° ÷ 3 = <strong>120°</strong>'
+                    },
+                    {
+                        id: 'fp_obtuse',
+                        q: 'กำหนดให้ ΔABC มีมุม <strong>∠BAC = 135°</strong> จุด P ใดๆ บนระนาบที่ทำให้ผลบวกระยะทาง <strong>PA + PB + PC มีค่าน้อยที่สุด</strong> จะอยู่ที่ตำแหน่งใด',
+                        ans: 'ทับกับจุดยอด A พอดี',
+                        d: ['จุดตัดของเส้นมัธยฐาน', 'จุดศูนย์กลางวงกลมแนบใน', 'จุดภายในที่ทำมุม 120° รอบจุด P'],
+                        exp: 'เมื่อรูปสามเหลี่ยมมีมุมใดมุมหนึ่งกาง<strong>ตั้งแต่ 120° ขึ้นไป</strong> (ในที่นี้ ∠A = 135° ≥ 120°) จุดแฟร์มาต์จะเลื่อนไป<strong>ทับกับจุดยอดของมุมป้านนั้น (จุด A)</strong> พอดี'
+                    },
+                    {
+                        id: 'fp_obtuse_val',
+                        q: 'รูปสามเหลี่ยม ABC มีมุม <strong>∠B = 125°</strong> ด้าน AB ยาว <strong>7 ซม.</strong> และด้าน BC ยาว <strong>11 ซม.</strong> ค่าต่ำสุดที่เป็นไปได้ของ <strong>PA + PB + PC</strong> เท่ากับกี่เซนติเมตร',
+                        ans: '18 ซม.',
+                        d: ['15 ซม.', '20 ซม.', '14 ซม.'],
+                        exp: 'เนื่องจาก ∠B = 125° ≥ 120° จุด P ที่ให้ค่าต่ำสุดจะทับจุดยอด B (PB = 0) ดังนั้น min(PA + PB + PC) = BA + 0 + BC = 7 + 11 = <strong>18 ซม.</strong>'
+                    }
+                ];
+                const fq = pick(fermatQs);
+                const correct = { raw: fq.ans, html: fq.ans };
+                const distractors = fq.d.map(x => ({ raw: x, html: x }));
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `E2_fermat_${fq.id}`,
+                    difficulty: 'easy',
+                    questionHtml: fq.q,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: fq.exp
+                };
+            }
+            else if (type === 3) {
+                // แบบที่ 3: การหมุน 90° ในรูปสี่เหลี่ยมจัตุรัส ABCD ที่มีจุดภายใน P (PA, PB, PC เป็นชุดเลขพิเศษ: PA^2 + PC^2 = 2 PB^2)
+                // พิจารณา ΔPBP' มุมฉากหน้าจั่วด้านประกอบ PB -> PP' = PB√2
+                // เมื่อ ΔCP'P เป็นสามเหลี่ยมมุมฉากที่ P' (∠CP'P = 90°): PC^2 = CP'^2 + PP'^2 = PA^2 + 2 PB^2 -> ∠BPC = 45° + 90° = 135°!
+                const presets = [
+                    { pa: 1, pb: 2, pc: 3 },   // 1^2 + 2(2^2) = 1 + 8 = 9 = 3^2 -> ∠BPC = 135°!
+                    { pa: 2, pb: 4, pc: 6 },   // 4 + 32 = 36 -> ∠BPC = 135°!
+                    { pa: 3, pb: 6, pc: 9 },   // 9 + 72 = 81 -> ∠BPC = 135°!
+                    { pa: 2, pb: 3, pc: 4.69 } // ใช้ชุดลงตัว: pa=1, pb=2, pc=3 หรือ pa=7, pb=5, pc=1? (1^2 + 2*25 = 51) -> pa=7, pb=1, pc=7? (49 + 2 = 51) -> pa=2, pb=1, pc=√6 -> ใช้พหุคูณของ (1, 2, 3): (1,2,3), (2,4,6), (3,6,9), (4,8,12), (5,10,15)
+                ];
+                const k = randInt(1, 5);
+                const pa = k, pb = 2 * k, pc = 3 * k;
+                const svg = renderRightIsoscelesOrSquareSVG('square', `PA=${pa}`, `PB=${pb}`, `PC=${pc}`);
+
+                const correct = { raw: `135`, html: `135°` };
+                const distractors = [
+                    { raw: `120`, html: `120°` },
+                    { raw: `150`, html: `150°` },
+                    { raw: `90`, html: `90°` },
+                    { raw: `105`, html: `105°` }
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `E3_sq90_${k}`,
+                    difficulty: 'easy',
+                    questionHtml: `<div>P เป็นจุดภายในรูปสี่เหลี่ยมจัตุรัส ABCD โดยที่ <strong>PA = ${pa}, PB = ${pb} และ PC = ${pc} หน่วย</strong> ดังรูป ขนาดของมุม <strong>∠BPC</strong> กางกี่องศา</div><div class="my-1.5">${svg}</div>`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `หมุน ΔABP รอบจุด B เป็นมุม 90° ไปยัง ΔCBP' จะได้ PP' = ${pb}${sqrtHtml(2)}, ∠BPP' = 45° และเนื่องจาก (${pa})<sup>2</sup> + (${pb}${sqrtHtml(2)})<sup>2</sup> = ${pa * pa + 2 * pb * pb} = (${pc})<sup>2</sup> ทำให้ ∠CP'P = 90° ดังนั้น ∠BPC = 45° + 90° = <strong>135°</strong>`
+                };
+            }
+            else {
+                // แบบที่ 4: ค่าต่ำสุดของ PA + PB + PC ในรูปสามเหลี่ยมด้านเท่ายาวด้านละ s (d_min = s√3)
+                const s = pick([4, 6, 8, 10, 12, 14, 16]);
+                const ansObj = simplifyRad(3 * s * s, 'ซม.');
+                const svg = renderFermatPointSVG(`${s} ซม.`, `${s} ซม.`, `${s} ซม.`);
+
+                const distractors = [
+                    { raw: `${3 * s}_ซม.`, html: `${3 * s} ซม.` },
+                    { raw: `${2 * s}_ซม.`, html: `${2 * s} ซม.` },
+                    simplifyRad(2 * s * s, 'ซม.'),
+                    { raw: `${s + 2}sqrt3_ซม.`, html: `${s + 2}${sqrtHtml(3)} ซม.` }
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(ansObj, distractors);
+
+                return {
+                    key: `E4_eq_fermat_${s}`,
+                    difficulty: 'easy',
+                    questionHtml: `<div>กำหนดรูปสามเหลี่ยมด้านเท่า ABC ยาวด้านละ <strong>${s} เซนติเมตร</strong> ดังรูป หาก P เป็นจุดใดๆ ภายในรูปสามเหลี่ยม ค่าต่ำสุดของผลบวกระยะทาง <strong>PA + PB + PC</strong> เท่ากับกี่เซนติเมตร</div><div class="my-1.5">${svg}</div>`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `เมื่อหมุน ΔABP รอบจุด A เป็นมุม 60° ระยะทาง PA + PB + PC จะเท่ากับความยาวเส้นตรงเชื่อม C ไปยัง A' (จุดยอดของสามเหลี่ยมด้านเท่าภายนอก) ซึ่งเป็นส่วนสูงของรูปขนมเปียกปูนด้านละ ${s} ซม. ยาวเท่ากับ <strong>${s}${sqrtHtml(3)} ซม.</strong>`
+                };
+            }
+        }
+
+        // -------------------- ระดับปานกลาง (MEDIUM - 9 ข้อ) --------------------
+        function genMediumProblem() {
+            const type = randInt(1, 4);
+
+            if (type === 1) {
+                // แบบที่ 1: หาความยาวด้านของรูปสามเหลี่ยมด้านเท่า ABC เมื่อกำหนดจุดภายใน P(PA, PB, PC) ที่เป็นชุดเลขพีทาโกรัส (เช่น 3, 4, 5)
+                // สูตรจากกฎของโคไซน์ใน ΔACP' (มุม ∠AP'C = 150°): s^2 = a^2 + b^2 - 2ab cos(150°) = a^2 + b^2 + ab√3
+                const triples = [
+                    { pa: 3, pb: 4, pc: 5 },   // s^2 = 9 + 16 + 12√3 = 25 + 12√3
+                    { pa: 6, pb: 8, pc: 10 },  // s^2 = 36 + 64 + 48√3 = 100 + 48√3
+                    { pa: 5, pb: 12, pc: 13 }, // s^2 = 25 + 144 + 60√3 = 169 + 60√3
+                    { pa: 8, pb: 15, pc: 17 }, // s^2 = 64 + 225 + 120√3 = 289 + 120√3
+                    { pa: 9, pb: 12, pc: 15 }  // s^2 = 81 + 144 + 108√3 = 225 + 108√3
+                ];
+                const t = pick(triples);
+                const cSq = t.pc * t.pc;
+                const ab = t.pa * t.pb;
+
+                const ansHtml = sqrtHtml(`${cSq} + ${ab}${sqrtHtml(3)}`);
+                const correct = { raw: `sqrt(${cSq}+${ab}sqrt3)`, html: ansHtml };
+
+                const distractors = [
+                    { raw: `sqrt(${cSq}-${ab}sqrt3)`, html: sqrtHtml(`${cSq} − ${ab}${sqrtHtml(3)}`) },
+                    { raw: `sqrt(${cSq}+${2 * ab}sqrt3)`, html: sqrtHtml(`${cSq} + ${2 * ab}${sqrtHtml(3)}`) },
+                    { raw: `${t.pc}`, html: `${t.pc}` },
+                    { raw: `sqrt(${t.pa * t.pa + t.pb * t.pb}+${ab})`, html: sqrtHtml(`${cSq + ab}`) }
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `M1_eq_side_${t.pa}_${t.pb}_${t.pc}`,
+                    difficulty: 'medium',
+                    questionHtml: `P เป็นจุดภายในรูปสามเหลี่ยมด้านเท่า ABC โดยที่ <strong>PA = ${t.pa}, PB = ${t.pb} และ PC = ${t.pc} หน่วย</strong> ความยาวด้านของรูปสามเหลี่ยมด้านเท่า ABC เท่ากับข้อใด`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `หมุน ΔABP รอบจุด A มุม 60° ได้ ∠AP'C = 60° + 90° = 150° ใช้กฎของโคไซน์กับ ΔAP'C: AC<sup>2</sup> = ${t.pa}<sup>2</sup> + ${t.pb}<sup>2</sup> − 2(${t.pa})(${t.pb})cos 150° = ${cSq} + ${ab}${sqrtHtml(3)} ถอดรากได้ <strong>${ansHtml}</strong>`
+                };
+            }
+            else if (type === 2) {
+                // แบบที่ 2: การหมุน 90° ในรูปสามเหลี่ยมมุมฉากหน้าจั่ว ABC (∠C = 90°) มีจุดภายใน P
+                // กำหนด PA, PB, PC โดยที่ PA^2 + PB^2 = 2 PC^2 (เช่น PA = 1, PB = 7, PC = 5 เพราะ 1 + 49 = 50 = 2(25))
+                // เมื่อหมุน ΔBCP รอบ C มุม 90° ไปยัง ΔACP' จะได้ PP' = PC√2 และ AP' = PB ทำให้ ΔAP'P มีด้าน (PA, PB, PC√2) ซึ่งเป็นสามเหลี่ยมมุมฉากที่ P' -> ∠APC = 45° + 90° = 135°!
+                const isoPresets = [
+                    { pa: 1, pb: 7, pc: 5 },   // 1 + 49 = 50 = 2(25)
+                    { pa: 2, pb: 14, pc: 10 }, // 4 + 196 = 200 = 2(100)
+                    { pa: 7, pb: 17, pc: 13 }, // 49 + 289 = 338 = 2(169)
+                    { pa: 3, pb: 21, pc: 15 }, // 9 + 441 = 450 = 2(225)
+                    { pa: 7, pb: 31, pc: 25 }  // 49 + 961 = 1010? (ใช้ 7, 23, 17: 49 + 529 = 578 = 2(289)!)
+                ];
+                isoPresets[4] = { pa: 7, pb: 23, pc: 17 };
+                const ip = pick(isoPresets);
+                const svg = renderRightIsoscelesOrSquareSVG('triangle', `PA=${ip.pa}`, `PB=${ip.pb}`, `PC=${ip.pc}`);
+
+                const correct = { raw: `135`, html: `135°` };
+                const distractors = [
+                    { raw: `120`, html: `120°` },
+                    { raw: `150`, html: `150°` },
+                    { raw: `90`, html: `90°` },
+                    { raw: `105`, html: `105°` }
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `M2_iso90_${ip.pa}_${ip.pb}_${ip.pc}`,
+                    difficulty: 'medium',
+                    questionHtml: `<div>ΔABC เป็นรูปสามเหลี่ยมมุมฉากหน้าจั่วที่มีมุม <strong>∠C = 90°</strong> และ P เป็นจุดภายในที่ทำให้ <strong>PA = ${ip.pa}, PB = ${ip.pb} และ PC = ${ip.pc} หน่วย</strong> ดังรูป ขนาดของมุม <strong>∠APC</strong> กางกี่องศา</div><div class="my-1.5">${svg}</div>`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `หมุน ΔBCP รอบจุด C เป็นมุม 90° ไปยัง ΔACP' จะได้ PP' = ${ip.pc}${sqrtHtml(2)}, ∠CPP' = 45° และ (${ip.pa})<sup>2</sup> + (${ip.pb})<sup>2</sup> = ${ip.pa ** 2 + ip.pb ** 2} = (${ip.pc}${sqrtHtml(2)})<sup>2</sup> ทำให้ ∠AP'P = 90° ดังนั้น ∠APC = 45° + 90° = <strong>135°</strong>`
+                };
+            }
+            else if (type === 3) {
+                // แบบที่ 3: หาพื้นที่ของรูปสามเหลี่ยมด้านเท่า ABC เมื่อกำหนดจุดภายใน P(3, 4, 5) หรือ (6, 8, 10) หรือ (5, 12, 13)
+                // สูตรพื้นที่ ΔABC ด้านเท่า: Area = (√3 / 4) s^2 = (√3 / 4)(a^2 + b^2 + ab√3) = (3ab + (a^2 + b^2)√3) / 4
+                const triples = [
+                    { pa: 3, pb: 4, pc: 5 },   // (3*12 + 25√3)/4 = (36 + 25√3)/4
+                    { pa: 6, pb: 8, pc: 10 },  // (3*48 + 100√3)/4 = 36 + 25√3
+                    { pa: 5, pb: 12, pc: 13 }, // (3*60 + 169√3)/4 = (180 + 169√3)/4
+                    { pa: 8, pb: 15, pc: 17 }  // (3*120 + 289√3)/4 = (360 + 289√3)/4
+                ];
+                const t = pick(triples);
+                const cSq = t.pc * t.pc;
+                const threeAB = 3 * t.pa * t.pb;
+                const g = gcd(gcd(threeAB, cSq), 4);
+                const n1 = threeAB / g;
+                const n2 = cSq / g;
+                const d = 4 / g;
+
+                const numStr = `${n1} + ${n2}${sqrtHtml(3)}`;
+                const ansHtml = d === 1 ? numStr : fracHtml(numStr, d);
+                const correct = { raw: `(${n1}+${n2}sqrt3)/${d}`, html: ansHtml };
+
+                const distractors = [
+                    { raw: `(${cSq}+${threeAB}sqrt3)/4`, html: fracHtml(`${cSq} + ${threeAB}${sqrtHtml(3)}`, 4) },
+                    { raw: `(${n1}-${n2}sqrt3)/${d}`, html: d === 1 ? `${n1} − ${n2}${sqrtHtml(3)}` : fracHtml(`${n1} − ${n2}${sqrtHtml(3)}`, d) },
+                    { raw: `${(t.pa * t.pb) / 2}`, html: `${(t.pa * t.pb) / 2}` },
+                    { raw: `(${n1 + 4}+${n2}sqrt3)/${d}`, html: d === 1 ? `${n1 + 4} + ${n2}${sqrtHtml(3)}` : fracHtml(`${n1 + 4} + ${n2}${sqrtHtml(3)}`, d) }
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `M3_eq_area_${t.pa}_${t.pb}_${t.pc}`,
+                    difficulty: 'medium',
+                    questionHtml: `P เป็นจุดภายในรูปสามเหลี่ยมด้านเท่า ABC โดยที่ <strong>PA = ${t.pa}, PB = ${t.pb} และ PC = ${t.pc} หน่วย</strong> พื้นที่ของรูปสามเหลี่ยมด้านเท่า ABC เท่ากับกี่ตารางหน่วย`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `จาก s<sup>2</sup> = ${cSq} + ${t.pa * t.pb}${sqrtHtml(3)} นำไปแทนในสูตรพื้นที่สามเหลี่ยมด้านเท่า ${fracHtml(sqrtHtml(3), 4)}s<sup>2</sup> = ${fracHtml(sqrtHtml(3), 4)}(${cSq} + ${t.pa * t.pb}${sqrtHtml(3)}) = <strong>${ansHtml}</strong>`
+                };
+            }
+            else {
+                // แบบที่ 4: คำนวณระยะทางต่ำสุด d_min = PA + PB + PC ของจุดแฟร์มาต์ในสามเหลี่ยมมุมฉาก หรือ สามเหลี่ยมหน้าจั่ว
+                // สูตร: d^2 = (a^2 + b^2 + c^2 + 4√3 * Area) / 2
+                // กรณีสามเหลี่ยมมุมฉาก (3, 4, 5): a^2+b^2+c^2 = 50, Area = 6 -> d^2 = (50 + 24√3)/2 = 25 + 12√3 -> d = √(25 + 12√3)!
+                // กรณีสามเหลี่ยมมุมฉาก (6, 8, 10): a^2+b^2+c^2 = 200, Area = 24 -> d^2 = (200 + 96√3)/2 = 100 + 48√3 -> d = √(100 + 48√3)!
+                // กรณีสามเหลี่ยมมุมฉาก (5, 12, 13): a^2+b^2+c^2 = 338, Area = 30 -> d^2 = (338 + 120√3)/2 = 169 + 60√3 -> d = √(169 + 60√3)!
+                const rtTriples = [
+                    { a: 3, b: 4, c: 5, k1: 25, k2: 12 },
+                    { a: 6, b: 8, c: 10, k1: 100, k2: 48 },
+                    { a: 5, b: 12, c: 13, k1: 169, k2: 60 },
+                    { a: 8, b: 15, c: 17, k1: 289, k2: 120 }
+                ];
+                const t = pick(rtTriples);
+                const ansHtml = sqrtHtml(`${t.k1} + ${t.k2}${sqrtHtml(3)}`);
+                const correct = { raw: `sqrt(${t.k1}+${t.k2}sqrt3)`, html: ansHtml };
+
+                const distractors = [
+                    { raw: `sqrt(${t.k1}-${t.k2}sqrt3)`, html: sqrtHtml(`${t.k1} − ${t.k2}${sqrtHtml(3)}`) },
+                    { raw: `sqrt(${2 * t.k1}+${2 * t.k2}sqrt3)`, html: sqrtHtml(`${2 * t.k1} + ${2 * t.k2}${sqrtHtml(3)}`) },
+                    { raw: `${t.a + t.b}`, html: `${t.a + t.b}` },
+                    { raw: `sqrt(${t.k1}+${t.k2 / 2}sqrt3)`, html: sqrtHtml(`${t.k1} + ${t.k2 / 2}${sqrtHtml(3)}`) }
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `M4_fermat_rt_${t.a}_${t.b}_${t.c}`,
+                    difficulty: 'medium',
+                    questionHtml: `รูปสามเหลี่ยมมุมฉาก ABC มีด้านยาว <strong>${t.a}, ${t.b} และ ${t.c} หน่วย</strong> หาก P เป็นจุดแฟร์มาต์ที่ทำให้ผลบวกระยะทาง <strong>PA + PB + PC มีค่าน้อยที่สุด</strong> ค่าต่ำสุดนั้นเท่ากับกี่หน่วย`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `ใช้สูตรระยะทางจุดแฟร์มาต์: d = ${sqrtHtml(fracHtml('a<sup>2</sup> + b<sup>2</sup> + c<sup>2</sup> + 4' + sqrtHtml(3) + '·พื้นที่', 2))} = ${sqrtHtml(fracHtml(`${2 * t.k1} + ${2 * t.k2}${sqrtHtml(3)}`, 2))} = <strong>${ansHtml}</strong>`
+                };
+            }
+        }
+
+        // -------------------- ระดับยาก (HARD - 8 ข้อ) --------------------
+        function genHardProblem() {
+            const type = randInt(1, 4);
+
+            if (type === 1) {
+                // แบบที่ 1: สามเหลี่ยมด้านเท่า ABC มีจุดภายใน P โดยกำหนดมุม ∠APB = 120° (หรือมุมอื่น) และ PA, PB หา PC หรือความยาวด้าน AB
+                // กรณีจุด P อยู่ที่จุดแฟร์มาต์ของ ΔABC ด้านเท่า: PA = PB = PC = d -> ด้าน s = d√3 -> หากกำหนด PA = PB = PC = d ถามความยาวด้าน s
+                // หรือกรณีทั่วไป: กำหนด ∠APB = 150° และ PA = a, PB = b ใน ΔABC ด้านเท่า (มุม ∠APB = 150° => ∠CP'P = 90° => PC = √(a^2 + b^2)!)
+                const triples = [
+                    { pa: 5, pb: 12, pc: 13 },
+                    { pa: 8, pb: 15, pc: 17 },
+                    { pa: 7, pb: 24, pc: 25 },
+                    { pa: 9, pb: 40, pc: 41 },
+                    { pa: 20, pb: 21, pc: 29 }
+                ];
+                const t = pick(triples);
+                const correct = { raw: `${t.pc}`, html: `${t.pc} หน่วย` };
+                const distractors = [
+                    { raw: `${t.pa + t.pb}`, html: `${t.pa + t.pb} หน่วย` },
+                    { raw: `${t.pc + 2}`, html: `${t.pc + 2} หน่วย` },
+                    { raw: `${Math.max(5, t.pc - 2)}`, html: `${Math.max(5, t.pc - 2)} หน่วย` },
+                    { raw: `${t.pb - t.pa + 10}`, html: `${t.pb - t.pa + 10} หน่วย` }
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `H1_find_pc_${t.pa}_${t.pb}`,
+                    difficulty: 'hard',
+                    questionHtml: `กำหนด P เป็นจุดภายในรูปสามเหลี่ยมด้านเท่า ABC โดยที่ <strong>PA = ${t.pa} หน่วย</strong>, <strong>PB = ${t.pb} หน่วย</strong> และมุม <strong>∠APB = 150°</strong> จงหาความยาวของ <strong>PC</strong>`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `หมุน ΔABP รอบจุด A มุม 60° ไปยัง ΔACP' จะได้ ∠AP'C = ∠APB = 150° เนื่องจาก ΔAPP' เป็นสามเหลี่ยมด้านเท่า (∠AP'P = 60°) จึงเหลือ ∠CP'P = 150° − 60° = 90° ใช้พีทาโกรัสได้ PC = √(${t.pa}<sup>2</sup> + ${t.pb}<sup>2</sup>) = <strong>${t.pc} หน่วย</strong>`
+                };
+            }
+            else if (type === 2) {
+                // แบบที่ 2: การหมุน 90° ในรูปสี่เหลี่ยมจัตุรัส ABCD — กำหนด ∠APB = 135° และ PA = a, PB = b หา PC
+                // เมื่อหมุน ΔABP รอบ B มุม 90° ไปยัง ΔCBP' จะได้ ∠BP'C = ∠APB = 135° และ ∠BP'P = 45° => ∠PP'C = 90°
+                // ดังนั้น PC^2 = PP'^2 + CP'^2 = 2 PB^2 + PA^2!
+                const cases = [
+                    { pa: 1, pb: 2, pcSq: 9, pcHtml: '3 หน่วย', pcRaw: '3_หน่วย' },
+                    { pa: 2, pb: 4, pcSq: 36, pcHtml: '6 หน่วย', pcRaw: '6_หน่วย' },
+                    { pa: 7, pb: 1, pcSq: 51, pcHtml: `${sqrtHtml(51)} หน่วย`, pcRaw: 'sqrt51_หน่วย' },
+                    { pa: 5, pb: 2, pcSq: 33, pcHtml: `${sqrtHtml(33)} หน่วย`, pcRaw: 'sqrt33_หน่วย' },
+                    { pa: 4, pb: 3, pcSq: 34, pcHtml: `${sqrtHtml(34)} หน่วย`, pcRaw: 'sqrt34_หน่วย' }
+                ];
+                const sc = pick(cases);
+                const correct = { raw: sc.pcRaw, html: sc.pcHtml };
+                const distractors = [
+                    simplifyRad(sc.pa * sc.pa + sc.pb * sc.pb, 'หน่วย'),
+                    { raw: `${sc.pa + sc.pb}_หน่วย`, html: `${sc.pa + sc.pb} หน่วย` },
+                    simplifyRad(sc.pcSq + 7, 'หน่วย'),
+                    simplifyRad(Math.max(5, sc.pcSq - 4), 'หน่วย')
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `H2_sq_findpc_${sc.pa}_${sc.pb}`,
+                    difficulty: 'hard',
+                    questionHtml: `P เป็นจุดภายในรูปสี่เหลี่ยมจัตุรัส ABCD โดยที่ <strong>PA = ${sc.pa} หน่วย</strong>, <strong>PB = ${sc.pb} หน่วย</strong> และมุม <strong>∠APB = 135°</strong> จงหาความยาวของ <strong>PC</strong>`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `หมุน ΔABP รอบจุด B มุม 90° ไปยัง ΔCBP' จะได้ PP' = ${sc.pb}${sqrtHtml(2)}, ∠BP'P = 45° และ ∠PP'C = 135° − 45° = 90° ใช้พีทาโกรัสได้ PC = √[(${sc.pb}${sqrtHtml(2)})<sup>2</sup> + ${sc.pa}<sup>2</sup>] = √${sc.pcSq} = <strong>${sc.pcHtml}</strong>`
+                };
+            }
+            else if (type === 3) {
+                // แบบที่ 3: จุดแฟร์มาต์ของรูปสามเหลี่ยมที่มีมุม ≥ 120° หรือ สามเหลี่ยมหน้าจั่ว 120° (30°-30°-120°)
+                // พิจารณา ΔABC หน้าจั่วที่มีมุมยอด ∠A = 120° และด้านประกอบมุมยอด AB = AC = s -> จุดแฟร์มาต์ทับจุด A -> min(PA + PB + PC) = 2s!
+                // หรือ ΔABC ที่มีมุม ∠A = 120° ด้าน AB = c, AC = b -> จุดแฟร์มาต์ทับจุด A -> min(PA + PB + PC) = b + c (เทียบกับสูตรทั่วไปได้ค่าเดียวกัน!)
+                const b = randInt(5, 14);
+                const c = randInt(b + 2, 20);
+                const ansVal = b + c;
+                const aApprox = Math.round(Math.sqrt(b * b + c * c + b * c) * 10) / 10;
+
+                const correct = { raw: `${ansVal}`, html: `${ansVal} ซม.` };
+                const distractors = [
+                    { raw: `${ansVal + 3}`, html: `${ansVal + 3} ซม.` },
+                    { raw: `${Math.max(6, ansVal - 3)}`, html: `${Math.max(6, ansVal - 3)} ซม.` },
+                    { raw: `${Math.round(aApprox)}`, html: `${Math.round(aApprox)} ซม.` },
+                    { raw: `${ansVal + 5}`, html: `${ansVal + 5} ซม.` }
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `H3_fermat120_${b}_${c}`,
+                    difficulty: 'hard',
+                    questionHtml: `รูปสามเหลี่ยม ABC มีด้าน AB ยาว <strong>${c} ซม.</strong> ด้าน AC ยาว <strong>${b} ซม.</strong> และมีมุม <strong>∠BAC = 120°</strong> ค่าต่ำสุดของผลบวกระยะทาง <strong>PA + PB + PC</strong> สำหรับจุด P ใดๆ บนระนาบเท่ากับกี่เซนติเมตร`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `เนื่องจาก ∠BAC = 120° (≥ 120°) จุดแฟร์มาต์ P จะเลื่อนไปทับที่จุดยอด A พอดี ทำให้ PA = 0, PB = ${c} และ PC = ${b} ดังนั้นค่าต่ำสุดคือ ${c} + ${b} = <strong>${ansVal} ซม.</strong>`
+                };
+            }
+            else {
+                // แบบที่ 4: ประยุกต์จุดแฟร์มาต์ (Steiner Tree / สถานีไฟฟ้าเชื่อม 3 เมืองที่จุดยอดสามเหลี่ยมด้านเท่า หรือ 4 เมืองบนมุมจัตุรัส!)
+                // เมือง 4 เมืองอยู่ที่มุมสี่เหลี่ยมจัตุรัสยาวด้านละ s -> จุดแฟร์มาต์คู่ (Steiner Network) ยาว s(1 + √3) !!
+                const s = pick([2, 4, 5, 6, 8, 10]);
+                const ansHtml = `${s}(1 + ${sqrtHtml(3)}) กม.`;
+                const correct = { raw: `${s}(1+sqrt3)`, html: ansHtml };
+
+                const distractors = [
+                    { raw: `${2 * s}sqrt2`, html: `2${s === 1 ? '' : s}${sqrtHtml(2)} กม.` },
+                    { raw: `${3 * s}`, html: `${3 * s} กม.` },
+                    { raw: `${s}(2+sqrt3)`, html: `${s}(2 + ${sqrtHtml(3)}) กม.` },
+                    { raw: `${s}sqrt3`, html: `${s}${sqrtHtml(3)} กม.` }
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `H4_steiner_sq_${s}`,
+                    difficulty: 'hard',
+                    questionHtml: `หมู่บ้าน 4 แห่งตั้งอยู่ที่มุมทั้งสี่ของพื้นที่รูปสี่เหลี่ยมจัตุรัสยาวด้านละ <strong>${s} กิโลเมตร</strong> ต้องการสร้างถนนเชื่อมหมู่บ้านทั้งสี่ให้ถึงกันทั้งหมดโดยใช้<strong>ความยาวถนนรวมสั้นที่สุด</strong> (สร้างจุดเชื่อมแฟร์มาต์ 2 จุดทำมุม 120°) ความยาวถนนรวมสั้นที่สุดเท่ากับข้อใด`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `ใช้โครงข่ายจุดแฟร์มาต์ 2 จุดทำมุม 120° ภายในสี่เหลี่ยมจัตุรัสยาวด้านละ s จะได้ความยาวรวมสั้นที่สุด = s(1 + ${sqrtHtml(3)}) = <strong>${ansHtml}</strong> (ซึ่งสั้นกว่าเส้นทแยงมุมคู่ 2s${sqrtHtml(2)} ≈ ${(2 * s * 1.414).toFixed(2)} กม.)`
+                };
+            }
+        }
+
+        /**
+         * ============================================================================
+         * ส่วนที่ B: สร้างใบงานแสดงวิธีทำ 5 ข้อ ครอบคลุมครบ 5 หัวข้อหลักของ Sheet 4.2
+         * ============================================================================
+         */
+        function generateWorksheetProblems(usedKeys) {
+            const ws = [];
+
+            // ข้อ 1: การหมุน 60° ในรูปสามเหลี่ยมด้านเท่าเพื่อหามุม ∠APC
+            usedKeys.add('WS1_eq_rot60');
+            ws.push({
+                difficulty: 'easy',
+                questionHtml: `กำหนดให้ ΔABC เป็นรูปสามเหลี่ยมด้านเท่า และ P เป็นจุดภายในที่ทำให้ <strong>PA = 6 ซม.</strong>, <strong>PB = 8 ซม.</strong> และ <strong>PC = 10 ซม.</strong> ดังรูป จงแสดงวิธีใช้<strong>เทคนิคการหมุนรูป 60°</strong> รอบจุด A เพื่อพิสูจน์และหาขนาดของมุม <strong>∠APC</strong>`,
+                diagramHtml: renderEquilateralRotationSVG('PA = 6', 'PB = 8', 'PC = 10', showAnswers),
+                answerText: `∠APC = 150°`,
+                explanationHtml: `1. หมุน ΔABP รอบจุด A ทวนเข็มนาฬิกาเป็นมุม <strong>60°</strong> ไปยัง ΔACP' จะได้ AP' = AP = 6 ซม., CP' = BP = 8 ซม. และ ∠PAP' = 60°<br>2. เนื่องจาก AP = AP' และ ∠PAP' = 60° ทำให้ <strong>ΔAPP' เป็นสามเหลี่ยมด้านเท่า</strong> (PP' = 6 ซม. และ ∠AP'P = 60°)<br>3. พิจารณา ΔCP'P มีด้านยาว 6, 8, 10 ซม. ซึ่ง 6<sup>2</sup> + 8<sup>2</sup> = 10<sup>2</sup> จึงเป็นสามเหลี่ยมมุมฉาก (∠CP'P = 90°)<br>4. ดังนั้น ∠APC = ∠AP'C = ∠AP'P + ∠CP'P = 60° + 90° = <strong>150°</strong>`
+            });
+
+            // ข้อ 2: การหมุน 60° เพื่อหาความยาวด้านของรูปสามเหลี่ยมด้านเท่า ABC
+            usedKeys.add('WS2_eq_side');
+            ws.push({
+                difficulty: 'medium',
+                questionHtml: `P เป็นจุดภายในรูปสามเหลี่ยมด้านเท่า ABC โดยที่ <strong>PA = 3 หน่วย</strong>, <strong>PB = 4 หน่วย</strong> และ <strong>PC = 5 หน่วย</strong> จงแสดงวิธีหมุนรูปสามเหลี่ยม 60° และใช้กฎของโคไซน์คำนวณหา<strong>ความยาวด้านของรูปสามเหลี่ยมด้านเท่า ABC</strong>`,
+                diagramHtml: null,
+                answerText: `ความยาวด้านเท่ากับ √(25 + 12√3) หน่วย`,
+                explanationHtml: `1. หมุน ΔABP รอบจุด A มุม 60° ไปยัง ΔACP' ได้ ΔAPP' เป็นสามเหลี่ยมด้านเท่ายาวด้านละ 3 หน่วย และ ΔCP'P มีด้าน 3, 4, 5 เป็นสามเหลี่ยมมุมฉาก (∠CP'P = 90°)<br>2. จะได้มุม ∠AP'C = 60° + 90° = 150° โดยมี AP' = 3 และ CP' = 4<br>3. ใช้กฎของโคไซน์กับ ΔAP'C: AC<sup>2</sup> = 3<sup>2</sup> + 4<sup>2</sup> − 2(3)(4)cos 150° = 9 + 16 − 24(−${fracHtml(sqrtHtml(3), 2)}) = 25 + 12${sqrtHtml(3)} ⇒ <strong>AC = ${sqrtHtml(`25 + 12${sqrtHtml(3)}`)} หน่วย</strong>`
+            });
+
+            // ข้อ 3: การหมุน 90° ในรูปสามเหลี่ยมมุมฉากหน้าจั่ว (∠C = 90°)
+            usedKeys.add('WS3_iso_rot90');
+            ws.push({
+                difficulty: 'medium',
+                questionHtml: `ΔABC เป็นรูปสามเหลี่ยมมุมฉากหน้าจั่วที่มีมุม <strong>∠C = 90°</strong> และ P เป็นจุดภายในที่ทำให้ <strong>PA = 1 ซม.</strong>, <strong>PB = 7 ซม.</strong> และ <strong>PC = 5 ซม.</strong> ดังรูป จงแสดงวิธีใช้<strong>การหมุนรูป 90° รอบจุด C</strong> เพื่อหาขนาดของมุม <strong>∠APC</strong>`,
+                diagramHtml: renderRightIsoscelesOrSquareSVG('triangle', 'PA = 1', 'PB = 7', 'PC = 5', showAnswers),
+                answerText: `∠APC = 135°`,
+                explanationHtml: `1. หมุน ΔBCP รอบจุด C เป็นมุม <strong>90°</strong> ไปยัง ΔACP' จะได้ CP' = CP = 5 ซม., AP' = PB = 7 ซม. และ ∠PCP' = 90°<br>2. ΔPCP' เป็นสามเหลี่ยมมุมฉากหน้าจั่ว ทำให้ <strong>PP' = 5${sqrtHtml(2)} ซม.</strong> และ <strong>∠CP'P = 45°</strong><br>3. พิจารณา ΔAP'P มีด้านยาว 1, 7 และ 5${sqrtHtml(2)} ซม. ตรวจสอบพบว่า 1<sup>2</sup> + 7<sup>2</sup> = 50 = (5${sqrtHtml(2)})<sup>2</sup> จึงเป็นมุมฉาก (∠AP'P = 90°)<br>4. ดังนั้น ∠APC = ∠AP'C = 45° + 90° = <strong>135°</strong>`
+            });
+
+            // ข้อ 4: การหมุน 90° ในรูปสี่เหลี่ยมจัตุรัส ABCD
+            usedKeys.add('WS4_sq_rot90');
+            ws.push({
+                difficulty: 'hard',
+                questionHtml: `P เป็นจุดภายในรูปสี่เหลี่ยมจัตุรัส ABCD โดยที่ <strong>PA = 2 หน่วย</strong>, <strong>PB = 4 หน่วย</strong> และ <strong>PC = 6 หน่วย</strong> ดังรูป จงแสดงวิธีใช้<strong>การหมุนรูป 90° รอบจุด B</strong> เพื่อหาขนาดของมุม <strong>∠APB</strong>`,
+                diagramHtml: renderRightIsoscelesOrSquareSVG('square', 'PA = 2', 'PB = 4', 'PC = 6', showAnswers),
+                answerText: `∠APB = 135°`,
+                explanationHtml: `1. หมุน ΔABP รอบจุด B เป็นมุม <strong>90°</strong> ไปยัง ΔCBP' จะได้ BP' = BP = 4 หน่วย, CP' = AP = 2 หน่วย และ ∠PBP' = 90°<br>2. ΔPBP' เป็นสามเหลี่ยมมุมฉากหน้าจั่ว ได้ <strong>PP' = 4${sqrtHtml(2)} หน่วย</strong> และ <strong>∠BP'P = 45°</strong><br>3. พิจารณา ΔCP'P มีด้านยาว 2, 4${sqrtHtml(2)} และ 6 หน่วย ตรวจสอบพบว่า 2<sup>2</sup> + (4${sqrtHtml(2)})<sup>2</sup> = 4 + 32 = 36 = 6<sup>2</sup> จึงเป็นมุมฉาก (∠CP'P = 90°)<br>4. ดังนั้น ∠APB = ∠CP'B = 45° + 90° = <strong>135°</strong>`
+            });
+
+            // ข้อ 5: จุดแฟร์มาต์ (Fermat Point) — การหาค่าต่ำสุดของ PA + PB + PC
+            usedKeys.add('WS5_fermat_point');
+            ws.push({
+                difficulty: 'hard',
+                questionHtml: `รูปสามเหลี่ยมมุมฉาก ABC มีด้านประกอบมุมฉากยาว <strong>3 หน่วย</strong> และ <strong>4 หน่วย</strong> ด้านตรงข้ามมุมฉากยาว <strong>5 หน่วย</strong> ดังรูป จงแสดงวิธีคำนวณหา<strong>ผลบวกระยะทางที่สั้นที่สุด (PA + PB + PC)</strong> จากจุดแฟร์มาต์ P ไปยังจุดยอดทั้งสามของรูปสามเหลี่ยม`,
+                diagramHtml: renderFermatPointSVG('5', '4', '3'),
+                answerText: `√(25 + 12√3) หน่วย`,
+                explanationHtml: `1. เนื่องจาก ΔABC มีมุมภายในทุกมุมน้อยกว่า 120° จุดแฟร์มาต์ P จะอยู่ภายในสามเหลี่ยมและทำมุมรอบจุด P มุมละ 120°<br>2. พื้นที่ของ ΔABC = ${fracHtml(1, 2)} × 3 × 4 = <strong>6 ตารางหน่วย</strong> และ a<sup>2</sup> + b<sup>2</sup> + c<sup>2</sup> = 3<sup>2</sup> + 4<sup>2</sup> + 5<sup>2</sup> = <strong>50</strong><br>3. แทนค่าในสูตรระยะทางจุดแฟร์มาต์: d = ${sqrtHtml(fracHtml('a<sup>2</sup> + b<sup>2</sup> + c<sup>2</sup> + 4' + sqrtHtml(3) + '·พื้นที่', 2))} = ${sqrtHtml(fracHtml(`50 + 24${sqrtHtml(3)}`, 2))} = <strong>${sqrtHtml(`25 + 12${sqrtHtml(3)}`)} หน่วย</strong>`
+            });
+
+            return ws;
+        }
+
+        /**
+         * สร้างชุดโจทย์ที่ไม่ซ้ำกันเลยทั้ง 30 ข้อ (ใบงาน 5 ข้อ + ปรนัย 25 ข้อ)
+         */
+        function generateUniqueProblemSet() {
+            const usedKeys = new Set();
+
+            function pullUnique(generatorFn) {
+                let attempts = 0;
+                while (attempts < 800) {
+                    const prob = generatorFn();
+                    if (!usedKeys.has(prob.key)) {
+                        usedKeys.add(prob.key);
+                        return prob;
+                    }
+                    attempts++;
+                }
+                return generatorFn();
+            }
+
+            // 1. สร้างใบงาน 5 ข้อ
+            const worksheet = generateWorksheetProblems(usedKeys);
+
+            // 2. สร้างแบบทดสอบปรนัย 25 ข้อ (สัดส่วนเท่ากัน: ง่าย 8 ข้อ, ปานกลาง 9 ข้อ, ยาก 8 ข้อ)
+            const mcq = [];
+            for (let i = 0; i < 8; i++) mcq.push(pullUnique(genEasyProblem));
+            for (let i = 0; i < 9; i++) mcq.push(pullUnique(genMediumProblem));
+            for (let i = 0; i < 8; i++) mcq.push(pullUnique(genHardProblem));
+
+            return { worksheet, mcq };
+        }
+
+        // ป้ายแสดงระดับความยาก
+        function getDifficultyBadge(diff) {
+            if (diff === 'easy') {
+                return `<span class="badge-easy text-xs font-heading font-semibold px-2.5 py-0.5 rounded-full">ระดับ: ง่าย</span>`;
+            } else if (diff === 'medium') {
+                return `<span class="badge-medium text-xs font-heading font-semibold px-2.5 py-0.5 rounded-full">ระดับ: ปานกลาง</span>`;
+            } else {
+                return `<span class="badge-hard text-xs font-heading font-semibold px-2.5 py-0.5 rounded-full">ระดับ: ยาก</span>`;
+            }
+        }
+
+        // วาดส่วนที่ 1: ใบงานแสดงวิธีทำ 5 ข้อ (อัปเดตภาพ SVG เส้นประการหมุนอัตโนมัติเมื่อเปิดโหมดเฉลย)
+        function renderWorksheet() {
+            const container = document.getElementById('worksheetContainer');
+
+            container.innerHTML = currentWorksheetProblems.map((prob, index) => {
+                // สร้างภาพประกอบใหม่ตามสถานะ showAnswers เพื่อแสดงสามเหลี่ยมที่หมุนแล้ว (P') ในโหมดเฉลย
+                let dynamicDiagram = prob.diagramHtml;
+                if (index === 0) {
+                    dynamicDiagram = renderEquilateralRotationSVG('PA = 6', 'PB = 8', 'PC = 10', showAnswers);
+                } else if (index === 2) {
+                    dynamicDiagram = renderRightIsoscelesOrSquareSVG('triangle', 'PA = 1', 'PB = 7', 'PC = 5', showAnswers);
+                }
+
+                const hasDiagram = Boolean(dynamicDiagram);
+                const writingArea = `
+                    <!-- พื้นที่เว้นว่างบรรทัดให้นักเรียนเขียนแสดงวิธีทำ -->
+                    <div class="worksheet-lines ${showAnswers ? 'hidden' : 'block'} mt-1">
+                        <div class="text-xs font-semibold text-slate-400 mb-1">วิธีทำ:</div>
+                        <div class="writing-line"></div>
+                        <div class="writing-line"></div>
+                        <div class="writing-line"></div>
+                        <div class="writing-line"></div>
+                        <div class="flex items-center justify-end gap-2 mt-2 text-sm font-semibold text-slate-700">
+                            <span>ตอบ:</span>
+                            <div class="border-b-2 border-slate-400 w-72 h-6"></div>
+                        </div>
+                    </div>
+
+                    <!-- กล่องเฉลยสำหรับครู -->
+                    <div class="worksheet-lines ${showAnswers ? 'block' : 'hidden'} mt-2 bg-emerald-50/90 border border-emerald-300 rounded-xl p-4 text-sm sm:text-base text-emerald-950">
+                        <div class="font-heading font-semibold text-emerald-800 flex items-center gap-2 mb-1">
+                            <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                            <span>เฉลยวิธีคิดสำหรับครู:</span>
+                        </div>
+                        <div class="pl-4 leading-relaxed">
+                            ${prob.explanationHtml}
+                            <div class="mt-2.5 inline-flex items-center gap-2 bg-emerald-700 text-white font-heading font-semibold px-3 py-1 rounded-lg text-sm">
+                                <span>คำตอบที่ถูกต้อง:</span>
+                                <span class="bg-white text-emerald-900 px-2.5 py-0.5 rounded">${prob.answerText}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                return `
+                    <div class="question-card border border-slate-300 rounded-xl p-5 bg-white shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <div class="text-base sm:text-lg font-medium text-slate-900">
+                                <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-800 text-white font-heading font-bold text-sm mr-2">${index + 1}</span>
+                                ${prob.questionHtml}
+                            </div>
+                            ${getDifficultyBadge(prob.difficulty)}
+                        </div>
+
+                        ${hasDiagram ? `
+                            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center mt-2">
+                                <div class="md:col-span-4 flex justify-center bg-slate-50/70 rounded-xl p-2 border border-slate-200">
+                                    ${dynamicDiagram}
+                                </div>
+                                <div class="md:col-span-8">
+                                    ${writingArea}
+                                </div>
+                            </div>
+                        ` : writingArea}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // วาดส่วนที่ 2: แบบทดสอบปรนัย 25 ข้อ และตารางสรุปเฉลย
+        function renderMcq() {
+            const container = document.getElementById('mcqContainer');
+            const summaryGrid = document.getElementById('answerKeyGrid');
+            const thaiChoices = ['ก.', 'ข.', 'ค.', 'ง.'];
+
+            container.innerHTML = currentMcqProblems.map((prob, index) => {
+                const choicesHtml = prob.choicesHtml.map((choiceHtml, cIdx) => {
+                    const isCorrect = cIdx === prob.correctIndex;
+                    const highlightClass = (showAnswers && isCorrect)
+                        ? 'bg-emerald-100 border-emerald-500 text-emerald-950 font-bold ring-1 ring-emerald-500'
+                        : 'bg-slate-50/70 border-slate-200 text-slate-800';
+                    const checkIcon = (showAnswers && isCorrect)
+                        ? `<i class="fa-solid fa-check text-emerald-600 ml-auto"></i>`
+                        : '';
+
+                    return `
+                        <div class="flex items-center gap-2 px-3 py-2 rounded-lg border text-sm sm:text-base ${highlightClass}">
+                            <span class="font-heading font-semibold text-slate-600 shrink-0">${thaiChoices[cIdx]}</span>
+                            <span class="leading-tight">${choiceHtml}</span>
+                            ${checkIcon}
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="question-card border border-slate-300 rounded-xl p-4 bg-white flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-2.5">
+                                <div class="text-base text-slate-900 leading-snug flex-1">
+                                    <span class="font-heading font-bold text-sky-800 mr-1">${index + 1}.</span>
+                                    ${prob.questionHtml}
+                                </div>
+                                <div class="shrink-0 mt-0.5">
+                                    ${getDifficultyBadge(prob.difficulty)}
+                                </div>
+                            </div>
+
+                            <!-- ตัวเลือก ก ข ค ง -->
+                            <div class="choices-grid grid grid-cols-2 gap-2 mt-2">
+                                ${choicesHtml}
+                            </div>
+                        </div>
+
+                        <!-- คำอธิบายวิธีคิดสั้นๆ เมื่อเปิดเฉลย -->
+                        <div class="${showAnswers ? 'block' : 'hidden'} mt-3 pt-2.5 border-t border-emerald-200 text-xs sm:text-sm text-emerald-900 bg-emerald-50/70 p-2.5 rounded-lg">
+                            <strong class="text-emerald-800">วิธีคิด:</strong> ${prob.explanationHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // อัปเดตตารางสรุปเฉลย 25 ข้อด้านล่างสุด
+            summaryGrid.innerHTML = currentMcqProblems.map((prob, index) => {
+                const letter = thaiChoices[prob.correctIndex].replace('.', '');
+                return `
+                    <div class="border border-emerald-200 bg-emerald-50/60 rounded-lg py-2 px-2 flex flex-col items-center justify-center">
+                        <div class="text-xs text-slate-500 font-semibold">ข้อ ${index + 1}</div>
+                        <div class="font-heading font-bold text-emerald-800 text-base mt-0.5">
+                            ${letter} <span class="text-xs font-normal text-slate-700 ml-1">(${prob.correctText})</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // แสดงข้อความแจ้งเตือน Toast
+        function showToast(msg) {
+            const toast = document.getElementById('toastNotification');
+            const textEl = document.getElementById('toastMessage');
+            textEl.textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2600);
+        }
+
+        // ปุ่มที่ 1: สร้างแบบทดสอบใหม่ทั้งหมด
+        function generateNewSheet() {
+            sheetCounter += 1;
+            currentSetId = randInt(4200, 9999);
+            const setCode = `SET-42-${currentSetId}`;
+            document.getElementById('seedBadge').textContent = `ชุดที่ #${sheetCounter} (${setCode})`;
+            document.getElementById('headerSetCode').textContent = setCode;
+            document.getElementById('summarySetCode').textContent = setCode;
+
+            const generated = generateUniqueProblemSet();
+            currentWorksheetProblems = generated.worksheet;
+            currentMcqProblems = generated.mcq;
+
+            renderWorksheet();
+            renderMcq();
+            showToast(`สร้างแบบทดสอบชุดที่ #${sheetCounter} (${setCode}) จำนวน 30 ข้อไม่ซ้ำกันแล้ว!`);
+        }
+
+        // ปุ่มที่ 2: เปิด/ปิด เฉลยสำหรับครู
+        function toggleAnswerKey() {
+            showAnswers = !showAnswers;
+            const btn = document.getElementById('btnToggleKey');
+            const icon = document.getElementById('iconToggleKey');
+            const text = document.getElementById('textToggleKey');
+            const summarySec = document.getElementById('teacherSummarySection');
+
+            if (showAnswers) {
+                btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
+                btn.classList.add('bg-rose-600', 'hover:bg-rose-500');
+                icon.className = 'fa-solid fa-eye-slash';
+                text.textContent = 'ซ่อนเฉลยสำหรับครู (เปิดอยู่)';
+                summarySec.classList.remove('hidden');
+                showToast('เปิดโหมดเฉลยสำหรับครูแล้ว (แสดงภาพสามเหลี่ยมที่หมุนแล้ว P\' บนกราฟ)');
+            } else {
+                btn.classList.remove('bg-rose-600', 'hover:bg-rose-500');
+                btn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+                icon.className = 'fa-solid fa-eye';
+                text.textContent = 'เฉลยสำหรับครู (ปิดอยู่)';
+                summarySec.classList.add('hidden');
+                showToast('ปิดโหมดเฉลยกลับสู่มุมมองนักเรียน');
+            }
+
+            renderWorksheet();
+            renderMcq();
+        }
+
+        // ปุ่มที่ 3: สั่งพิมพ์ / บันทึกเป็น PDF
+        function printSheet() {
+            window.print();
+        }
+
+        // เริ่มต้นสร้างชุดโจทย์ทันทีเมื่อโหลดหน้าเว็บเสร็จ
+        window.addEventListener('DOMContentLoaded', () => {
+            generateNewSheet();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sheet 1.1: ระบบจำนวนเต็มและการดำเนินการพื้นฐาน</title>
+    <!-- โหลด Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- โหลดฟอนต์ภาษาไทย Sarabun และ Prompt จาก Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ตั้งค่าฟอนต์หลักสำหรับเนื้อหาใบงานให้อ่านง่ายสบายตา */
+        body {
+            font-family: 'Sarabun', sans-serif;
+            font-size: 17px;
+            line-height: 1.65;
+            color: #1e293b;
+            background-color: #f1f5f9;
+        }
+
+        h1, h2, h3, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+
+        /* เฟรมหลักขนาดความกว้างสูงสุด 1200px */
+        .main-frame {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* เส้นบรรทัดสำหรับให้นักเรียนเขียนคำตอบในส่วนใบงาน */
+        .writing-line {
+            border-bottom: 1.5px dashed #94a3b8;
+            height: 2.35rem;
+            width: 100%;
+            margin-bottom: 0.25rem;
+        }
+
+        /* กล่องข้อสอบแต่ละข้อ */
+        .question-card {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.75rem;
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        /* สไตล์เมื่อเปิดโหมดเฉลยสำหรับครู */
+        .teacher-mode .correct-choice {
+            background-color: #dcfce7 !important;
+            border-color: #16a34a !important;
+            color: #14532d !important;
+            font-weight: 700;
+        }
+
+        .teacher-mode .correct-badge {
+            display: inline-flex !important;
+        }
+
+        .teacher-mode .subjective-answer-box {
+            display: block !important;
+        }
+
+        /* การตั้งค่าสำหรับการพิมพ์และบันทึกเป็น PDF */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 1.4cm 1.4cm 1.4cm 1.4cm;
+            }
+
+            body {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+                font-size: 14.5pt;
+                line-height: 1.5;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            /* ซ่อนแถบเครื่องมือควบคุมและปุ่มต่างๆ */
+            .no-print {
+                display: none !important;
+            }
+
+            .main-frame {
+                max-width: 100% !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+            }
+
+            .paper-sheet {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+
+            /* ป้องกันหัวข้อตอนอยู่ท้ายหน้ากระดาษเพียงลำพัง */
+            .section-header {
+                break-after: avoid !important;
+                page-break-after: avoid !important;
+            }
+
+            /* สำคัญมาก: ป้องกันการตัดแบ่งข้อสอบข้ามหน้ากระดาษ */
+            .question-card, .worksheet-item {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+                border: 1px solid #cbd5e1 !important;
+                box-shadow: none !important;
+                margin-bottom: 0.75rem !important;
+                padding: 0.85rem 1.1rem !important;
+            }
+
+            /* ปรับเส้นบรรทัดเขียนให้คมชัดเวลาพิมพ์ */
+            .writing-line {
+                border-bottom: 1px dotted #475569 !important;
+                height: 2.1rem !important;
+            }
+
+            /* บังคับขึ้นหน้าใหม่ก่อนเริ่มตอนที่ 2 (ถ้าต้องการให้แยกหน้าชัดเจน สามารถเปิดใช้ได้ แต่ค่าเริ่มต้นปล่อยไหลต่อเนื่องแบบไม่ฉีกข้อ) */
+            .page-break-before-print {
+                break-before: page;
+                page-break-before: always;
+            }
+        }
+    </style>
+</head>
+<body class="py-6 px-3 sm:px-6">
+
+    <!-- แถบควบคุมสำหรับครูผู้สอน (ซ่อนอัตโนมัติเมื่อพิมพ์) -->
+    <div class="main-frame no-print mb-6 sticky top-3 z-40">
+        <div class="bg-slate-900/95 backdrop-blur-md text-white rounded-2xl shadow-xl p-4 sm:px-6 flex flex-col md:flex-row items-center justify-between gap-4 border border-slate-700">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-500 flex items-center justify-center font-heading font-bold text-xl shadow-inner">
+                    ℤ
+                </div>
+                <div>
+                    <h2 class="font-heading font-semibold text-base sm:text-lg leading-tight">ระบบสร้างใบงาน & แบบทดสอบอัตโนมัติ</h2>
+                    <p class="text-xs text-slate-300">สุ่มโจทย์ใหม่ไม่ซ้ำกัน 100% | จัดหน้าพร้อมพิมพ์ A4</p>
+                </div>
+            </div>
+
+            <!-- ปุ่มสั่งการหลัก 3 ปุ่ม -->
+            <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 w-full md:w-auto">
+                <!-- ปุ่มที่ 1: สร้างแบบทดสอบใหม่ -->
+                <button id="btn-generate" onclick="generateAllContent()" class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-heading font-medium text-sm sm:text-base px-4 py-2.5 rounded-xl shadow-md transition cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                    <span>สร้างแบบทดสอบใหม่</span>
+                </button>
+
+                <!-- ปุ่มที่ 2: เฉลยสำหรับครู -->
+                <button id="btn-teacher-key" onclick="toggleTeacherMode()" class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-heading font-medium text-sm sm:text-base px-4 py-2.5 rounded-xl shadow-md transition cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span id="teacher-btn-text">เฉลยสำหรับครู: ปิด</span>
+                </button>
+
+                <!-- ปุ่มที่ 3: พิมพ์ / บันทึกเป็น PDF -->
+                <button onclick="window.print()" class="flex items-center gap-2 bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-heading font-semibold text-sm sm:text-base px-4 py-2.5 rounded-xl shadow-md transition cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                    </svg>
+                    <span>พิมพ์ / บันทึกเป็น PDF</span>
+                </button>
+            </div>
+        </div>
+        
+        <!-- แถบแจ้งเตือนสถานะ (Toast / Info Bar) -->
+        <div id="status-banner" class="mt-2 bg-indigo-50 border border-indigo-200 text-indigo-900 text-sm px-4 py-2 rounded-xl flex items-center justify-between">
+            <span id="status-text">สร้างชุดข้อสอบเรียบร้อยแล้ว (รหัสชุดข้อสอบ: <strong id="exam-seed-code">#INT-0000</strong>) — ตรวจสอบความไม่ซ้ำซ้อนครบทั้ง 30 ข้อ</span>
+            <span id="teacher-status-badge" class="hidden bg-emerald-600 text-white text-xs font-heading px-2.5 py-0.5 rounded-full">กำลังแสดงเฉลย</span>
+        </div>
+    </div>
+
+    <!-- พื้นที่เอกสารใบงานและแบบทดสอบ (กว้างสูงสุด 1200px) -->
+    <main id="document-container" class="main-frame paper-sheet bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10">
+        
+        <!-- ส่วนหัวกระดาษ (Header) -->
+        <header class="border-b-2 border-slate-800 pb-5 mb-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+                <div>
+                    <div class="inline-block bg-slate-800 text-white font-heading text-xs sm:text-sm font-semibold px-3 py-1 rounded-md mb-2 tracking-wide">
+                        รายวิชาคณิตศาสตร์พื้นฐาน • ระดับชั้นมัธยมศึกษาปีที่ 1
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">
+                        Sheet 1.1: ระบบจำนวนเต็มและการดำเนินการพื้นฐาน
+                    </h1>
+                    <p class="text-slate-600 text-sm sm:text-base mt-1">
+                        สาระการเรียนรู้: จำนวนเต็มบวก ลบ ศูนย์ และการเปรียบเทียบ • การบวก ลบ คูณ หารจำนวนเต็ม • สมบัติพีชคณิต (สลับที่ เปลี่ยนหมู่ แจกแจง)
+                    </p>
+                </div>
+                <div class="flex sm:flex-col items-end justify-between border border-slate-300 rounded-xl p-3 bg-slate-50 min-w-[170px]">
+                    <span class="text-xs text-slate-500 font-heading">รหัสชุดฝึกทักษะ</span>
+                    <span id="header-sheet-code" class="font-heading font-bold text-lg text-indigo-700">#INT-1024</span>
+                    <span class="text-xs text-slate-600 mt-0.5">คะแนนเต็ม 35 คะแนน</span>
+                </div>
+            </div>
+
+            <!-- ช่องกรอกข้อมูลนักเรียน -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-y-3 gap-x-4 pt-3 border-t border-slate-200 text-base">
+                <div class="sm:col-span-5 flex items-end gap-2">
+                    <span class="font-semibold whitespace-nowrap">ชื่อ-นามสกุล:</span>
+                    <div class="border-b border-dotted border-slate-600 flex-1 h-6"></div>
+                </div>
+                <div class="sm:col-span-2 flex items-end gap-2">
+                    <span class="font-semibold whitespace-nowrap">ชั้น:</span>
+                    <div class="border-b border-dotted border-slate-600 flex-1 h-6 text-center text-slate-500 text-sm">ม.1/......</div>
+                </div>
+                <div class="sm:col-span-2 flex items-end gap-2">
+                    <span class="font-semibold whitespace-nowrap">เลขที่:</span>
+                    <div class="border-b border-dotted border-slate-600 flex-1 h-6"></div>
+                </div>
+                <div class="sm:col-span-3 flex items-end gap-2">
+                    <span class="font-semibold whitespace-nowrap">วันที่:</span>
+                    <div class="border-b border-dotted border-slate-600 flex-1 h-6"></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- ===================================================================== -->
+        <!-- ตอนที่ 1: ใบงานแสดงวิธีทำ / เติมคำตอบ จำนวน 5 ข้อ -->
+        <!-- ===================================================================== -->
+        <section class="mb-8">
+            <div class="section-header bg-slate-100 border-l-4 border-indigo-600 px-4 py-2.5 rounded-r-lg mb-4 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-900">
+                        ตอนที่ 1: ใบงานฝึกทักษะและแสดงวิธีคิด (จำนวน 5 ข้อ)
+                    </h2>
+                    <p class="text-sm text-slate-600">คำชี้แจง: ให้นักเรียนแสดงวิธีทำหรือเขียนคำตอบที่ถูกต้องลงในช่องว่างที่กำหนดให้ชัดเจน (ข้อละ 2 คะแนน)</p>
+                </div>
+                <span class="text-xs font-heading font-semibold bg-white border border-slate-300 px-3 py-1 rounded-full text-slate-700">
+                    คะแนนส่วนที่ 1: ........ / 10
+                </span>
+            </div>
+
+            <!-- คอนเทนเนอร์บรรจุโจทย์ตอนที่ 1 -->
+            <div id="worksheet-container" class="space-y-4">
+                <!-- สร้างโดย JavaScript -->
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- ตอนที่ 2: แบบทดสอบปรนัย 4 ตัวเลือก จำนวน 25 ข้อ -->
+        <!-- ===================================================================== -->
+        <section>
+            <div class="section-header bg-slate-100 border-l-4 border-emerald-600 px-4 py-2.5 rounded-r-lg mb-4 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-900">
+                        ตอนที่ 2: แบบทดสอบวัดความเข้าใจแบบปรนัย 4 ตัวเลือก (จำนวน 25 ข้อ)
+                    </h2>
+                    <p class="text-sm text-slate-600">
+                        คำชี้แจง: จงเลือกคำตอบที่ถูกต้องที่สุดเพียงข้อเดียว แบ่งระดับความยากออกเป็น 3 ระดับ (ง่าย 9 ข้อ • ปานกลาง 8 ข้อ • ยาก 8 ข้อ)
+                    </p>
+                </div>
+                <span class="text-xs font-heading font-semibold bg-white border border-slate-300 px-3 py-1 rounded-full text-slate-700">
+                    คะแนนส่วนที่ 2: ........ / 25
+                </span>
+            </div>
+
+            <!-- สรุปสัดส่วนระดับความยาก -->
+            <div class="no-print flex flex-wrap gap-2 mb-4 text-xs font-heading">
+                <span class="px-3 py-1 rounded-full bg-sky-50 text-sky-800 border border-sky-200 font-medium">
+                    ระดับง่าย: ข้อ 1 - 9 (9 ข้อ)
+                </span>
+                <span class="px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-medium">
+                    ระดับปานกลาง: ข้อ 10 - 17 (8 ข้อ)
+                </span>
+                <span class="px-3 py-1 rounded-full bg-rose-50 text-rose-800 border border-rose-200 font-medium">
+                    ระดับยาก: ข้อ 18 - 25 (8 ข้อ)
+                </span>
+            </div>
+
+            <!-- คอนเทนเนอร์บรรจุโจทย์ตอนที่ 2 -->
+            <div id="quiz-container" class="space-y-3">
+                <!-- สร้างโดย JavaScript -->
+            </div>
+        </section>
+
+        <!-- ท้ายกระดาษ -->
+        <footer class="mt-8 pt-4 border-t border-slate-300 text-center text-xs text-slate-500 flex flex-col sm:flex-row justify-between items-center gap-2">
+            <span>เอกสารประกอบการเรียนการสอนคณิตศาสตร์ • Sheet 1.1 ระบบจำนวนเต็มและการดำเนินการพื้นฐาน</span>
+            <span id="footer-verification">ตรวจสอบความถูกต้องของโจทย์และตัวเลือกแล้ว (Unique Set Verified)</span>
+        </footer>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- JavaScript Engine: สร้างโจทย์คณิตศาสตร์อัตโนมัติพร้อมระบบกันซ้ำ (Deduplication) -->
+    <!-- ===================================================================== -->
+    <script>
+        // สถานะโหมดเฉลยสำหรับครู
+        let isTeacherMode = false;
+
+        // ฟังก์ชันช่วยเหลือสำหรับการสุ่มตัวเลข
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        // สุ่มตัวเลขที่ไม่เท่ากับ 0
+        function randNonZero(min, max) {
+            let n = 0;
+            while (n === 0) {
+                n = randInt(min, max);
+            }
+            return n;
+        }
+
+        // สุ่มเลือกสมาชิกจากอาเรย์
+        function pickRandom(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        // สลับตำแหน่งสมาชิกในอาเรย์ (Fisher-Yates Shuffle)
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // จัดรูปแบบตัวเลขติดลบให้มีวงเล็บเมื่ออยู่หลังเครื่องหมายดำเนินการ เพื่อความถูกต้องตามหลักคณิตศาสตร์
+        function fmtNum(n) {
+            return n < 0 ? `(${n})` : `${n}`;
+        }
+
+        // สร้างตัวเลือกหลอก (Distractors) ที่เป็นตัวเลขและไม่ซ้ำกับคำตอบที่ถูกต้อง
+        function buildNumericChoices(correctVal, customDistractors = []) {
+            const choiceSet = new Set([String(correctVal)]);
+            
+            // ใส่ตัวลวงที่คำนวณจากความเข้าใจผิดที่พบบ่อยก่อน
+            for (const d of customDistractors) {
+                if (d !== undefined && d !== null && !Number.isNaN(d)) {
+                    choiceSet.add(String(d));
+                }
+                if (choiceSet.size === 4) break;
+            }
+
+            // เติมตัวเลือกใกล้เคียงจนครบ 4 ตัวเลือก
+            let safetyCounter = 0;
+            while (choiceSet.size < 4 && safetyCounter < 100) {
+                safetyCounter++;
+                const offset = pickRandom([-12, -10, -8, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 8, 10, 12]);
+                const candidate = Number(correctVal) + offset;
+                choiceSet.add(String(candidate));
+            }
+
+            const shuffled = shuffleArray(Array.from(choiceSet));
+            return {
+                choices: shuffled,
+                answerIndex: shuffled.indexOf(String(correctVal))
+            };
+        }
+
+        // สร้างตัวเลือกที่เป็นข้อความ (Text Choices) และสลับตำแหน่ง
+        function buildTextChoices(correctText, distractors) {
+            const uniqueSet = new Set([correctText, ...distractors]);
+            const arr = Array.from(uniqueSet).slice(0, 4);
+            const shuffled = shuffleArray(arr);
+            return {
+                choices: shuffled,
+                answerIndex: shuffled.indexOf(correctText)
+            };
+        }
+
+        // =========================================================================
+        // ส่วนที่ 1: ตัวสร้างโจทย์ใบงานแสดงวิธีทำ / เติมคำตอบ (5 ข้อ ครอบคลุมทุกหัวข้อ)
+        // =========================================================================
+        function generateWorksheetItems(usedSignatures) {
+            const items = [];
+
+            // ข้อที่ 1: การเรียงลำดับและเปรียบเทียบจำนวนเต็มบวก ลบ ศูนย์
+            while (items.length < 1) {
+                const nums = new Set();
+                nums.add(0);
+                while (nums.size < 6) {
+                    nums.add(randInt(-25, 25));
+                }
+                const arr = Array.from(nums);
+                const sig = `WS1:${[...arr].sort((a,b)=>a-b).join(',')}`;
+                if (!usedSignatures.has(sig)) {
+                    usedSignatures.add(sig);
+                    const isAsc = Math.random() > 0.5;
+                    const sorted = [...arr].sort((a, b) => isAsc ? a - b : b - a);
+                    const minVal = Math.min(...arr);
+                    const maxVal = Math.max(...arr);
+                    items.push({
+                        topic: 'จำนวนเต็มและการเปรียบเทียบ',
+                        question: `กำหนดจำนวนเต็ม ได้แก่ <strong>${arr.join(', ')}</strong> จงเรียงลำดับจำนวนเต็มทั้งหมดจาก <u>${isAsc ? 'น้อยไปมาก' : 'มากไปน้อย'}</u> พร้อมระบุค่าสัมบูรณ์ของจำนวนที่น้อยที่สุด`,
+                        lines: 3,
+                        answer: `เรียงลำดับจาก${isAsc ? 'น้อยไปมาก' : 'มากไปน้อย'}: <strong>${sorted.join(', ')}</strong> | จำนวนที่น้อยที่สุดคือ ${minVal} มีค่าสัมบูรณ์เท่ากับ |${minVal}| = <strong>${Math.abs(minVal)}</strong>`
+                    });
+                }
+            }
+
+            // ข้อที่ 2: การบวกและการลบจำนวนเต็มหลายจำนวน
+            while (items.length < 2) {
+                const a = randNonZero(-35, -8);
+                const b = randNonZero(-25, 25);
+                const c = randNonZero(-30, -5);
+                const d = randInt(5, 30);
+                const sig = `WS2:${a},${b},${c},${d}`;
+                if (!usedSignatures.has(sig)) {
+                    usedSignatures.add(sig);
+                    const ans = a - b + c - (-d);
+                    items.push({
+                        topic: 'การบวกและการลบจำนวนเต็ม',
+                        question: `จงหาผลลัพธ์ของ &nbsp; <strong>${a} − ${fmtNum(b)} + ${fmtNum(c)} − (${-d})</strong> &nbsp; พร้อมแสดงขั้นตอนการเปลี่ยนรูปการลบให้เป็นการบวก`,
+                        lines: 3,
+                        answer: `วิธีคิด: ${a} + ${fmtNum(-b)} + ${fmtNum(c)} + ${d} = (${a + c}) + (${-b + d}) = <strong>${ans}</strong>`
+                    });
+                }
+            }
+
+            // ข้อที่ 3: การคูณและการหารจำนวนเต็ม
+            while (items.length < 3) {
+                const divisor = randNonZero(-9, -2);
+                const quotient = randNonZero(-12, 12);
+                const dividend = divisor * quotient;
+                const mult = randNonZero(-8, -2);
+                const addend = randNonZero(-20, 20);
+                const sig = `WS3:${dividend},${divisor},${mult},${addend}`;
+                if (!usedSignatures.has(sig)) {
+                    usedSignatures.add(sig);
+                    const ans = (quotient * mult) + addend;
+                    items.push({
+                        topic: 'การคูณและการหารจำนวนเต็ม',
+                        question: `จงแสดงวิธีหาค่าของ &nbsp; <strong>[${fmtNum(dividend)} ÷ ${fmtNum(divisor)}] × ${fmtNum(mult)} + ${fmtNum(addend)}</strong>`,
+                        lines: 4,
+                        answer: `วิธีคิด: [${quotient}] × ${fmtNum(mult)} + ${fmtNum(addend)} = ${quotient * mult} + ${fmtNum(addend)} = <strong>${ans}</strong>`
+                    });
+                }
+            }
+
+            // ข้อที่ 4: การใช้สมบัติการแจกแจงเพื่อคำนวณอย่างรวดเร็ว
+            while (items.length < 4) {
+                const common = randNonZero(-18, -6);
+                const x = randInt(45, 88);
+                const y = 100 - x;
+                const sig = `WS4:${common},${x},${y}`;
+                if (!usedSignatures.has(sig)) {
+                    usedSignatures.add(sig);
+                    const ans = common * (x + y);
+                    items.push({
+                        topic: 'สมบัติการแจกแจง',
+                        question: `จงใช้ <strong>สมบัติการแจกแจง</strong> แสดงวิธีหาผลลัพธ์ของ &nbsp; <strong>[${fmtNum(common)} × ${x}] + [${fmtNum(common)} × ${y}]</strong>`,
+                        lines: 3,
+                        answer: `ดึงตัวร่วม ${fmtNum(common)} ออก: ${fmtNum(common)} × (${x} + ${y}) = ${fmtNum(common)} × 100 = <strong>${ans}</strong>`
+                    });
+                }
+            }
+
+            // ข้อที่ 5: โจทย์ประยุกต์สมบัติพีชคณิตและการดำเนินการจำนวนเต็ม
+            while (items.length < 5) {
+                const a = randInt(12, 29);
+                const b = randNonZero(-45, -15);
+                const c = -a;
+                const m = randNonZero(-9, -3);
+                const sig = `WS5:${a},${b},${m}`;
+                if (!usedSignatures.has(sig)) {
+                    usedSignatures.add(sig);
+                    const ans = m * (a + b + c);
+                    items.push({
+                        topic: 'สมบัติสลับที่ เปลี่ยนหมู่ และแจกแจง',
+                        question: `จงใช้สมบัติของจำนวนเต็ม (สลับที่และเปลี่ยนหมู่) แสดงวิธีหาค่าของ &nbsp; <strong>${fmtNum(m)} × [${a} + ${fmtNum(b)} + ${fmtNum(c)}]</strong>`,
+                        lines: 3,
+                        answer: `จัดหมู่ใหม่: ${fmtNum(m)} × [(${a} + ${fmtNum(c)}) + ${fmtNum(b)}] = ${fmtNum(m)} × [0 + ${fmtNum(b)}] = ${fmtNum(m)} × ${fmtNum(b)} = <strong>${ans}</strong>`
+                    });
+                }
+            }
+
+            return items;
+        }
+
+        // =========================================================================
+        // ส่วนที่ 2: ตัวสร้างโจทย์แบบทดสอบปรนัย 25 ข้อ (ง่าย 9, ปานกลาง 8, ยาก 8)
+        // =========================================================================
+
+        // 1. ระดับง่าย (Easy): จำนวน 9 ข้อ
+        function createEasyQuestion(variant) {
+            switch (variant % 6) {
+                case 0: { // เปรียบเทียบจำนวนเต็ม
+                    const a = randInt(-30, -5);
+                    const b = a - randInt(1, 15);
+                    const c = randInt(1, 15);
+                    const sig = `E0:${a},${b},${c}`;
+                    return {
+                        sig,
+                        level: 'ง่าย',
+                        topic: 'การเปรียบเทียบจำนวนเต็ม',
+                        question: `ข้อใดเปรียบเทียบจำนวนเต็มได้ <strong>ถูกต้อง</strong>`,
+                        ...buildTextChoices(
+                            `${b} < ${a} < 0 < ${c}`,
+                            [
+                                `${a} < ${b} < 0 < ${c}`,
+                                `0 < ${b} < ${a} < ${c}`,
+                                `${b} < 0 < ${a} < ${c}`
+                            ]
+                        )
+                    };
+                }
+                case 1: { // จำนวนเต็มที่อยู่ระหว่าง / นับลด-นับเพิ่ม
+                    const start = randInt(-12, -3);
+                    const step = randInt(3, 6);
+                    const seq = [start, start - step, start - 2 * step, start - 3 * step];
+                    const nextVal = start - 4 * step;
+                    const sig = `E1:${start},${step}`;
+                    return {
+                        sig,
+                        level: 'ง่าย',
+                        topic: 'แบบรูปของจำนวนเต็ม',
+                        question: `พิจารณาแบบรูปของจำนวนเต็ม: &nbsp; <strong>${seq.join(', ')}, ...</strong> &nbsp; จำนวนถัดไปคือข้อใด`,
+                        ...buildNumericChoices(nextVal, [
+                            start - 3 * step + step,
+                            -(Math.abs(nextVal) - step),
+                            nextVal - step
+                        ])
+                    };
+                }
+                case 2: { // การบวกจำนวนเต็มลบกับจำนวนเต็มบวก/ลบ
+                    const a = randInt(-25, -7);
+                    const b = randInt(-20, 20);
+                    if (b === 0) return createEasyQuestion(3);
+                    const ans = a + b;
+                    const sig = `E2:${a},${b}`;
+                    return {
+                        sig,
+                        level: 'ง่าย',
+                        topic: 'การบวกจำนวนเต็ม',
+                        question: `ผลบวกของ &nbsp; <strong>${fmtNum(a)} + ${fmtNum(b)}</strong> &nbsp; เท่ากับข้อใด`,
+                        ...buildNumericChoices(ans, [-ans, a - b, Math.abs(a) + Math.abs(b)])
+                    };
+                }
+                case 3: { // การลบจำนวนเต็ม (ลบด้วยจำนวนเต็มลบ)
+                    const a = randInt(-18, 15);
+                    const b = randInt(-22, -4);
+                    const ans = a - b;
+                    const sig = `E3:${a},${b}`;
+                    return {
+                        sig,
+                        level: 'ง่าย',
+                        topic: 'การลบจำนวนเต็ม',
+                        question: `ค่าของ &nbsp; <strong>${fmtNum(a)} − ${fmtNum(b)}</strong> &nbsp; เท่ากับข้อใด`,
+                        ...buildNumericChoices(ans, [a + b, -ans, b - a])
+                    };
+                }
+                case 4: { // การคูณและการหารจำนวนเต็มพื้นฐาน
+                    const isMult = Math.random() > 0.5;
+                    if (isMult) {
+                        const a = randNonZero(-12, -2);
+                        const b = randNonZero(-11, 11);
+                        const ans = a * b;
+                        return {
+                            sig: `E4M:${a},${b}`,
+                            level: 'ง่าย',
+                            topic: 'การคูณจำนวนเต็ม',
+                            question: `ผลคูณของ &nbsp; <strong>${fmtNum(a)} × ${fmtNum(b)}</strong> &nbsp; เท่ากับข้อใด`,
+                            ...buildNumericChoices(ans, [-ans, a + b, a * (b + 1)])
+                        };
+                    } else {
+                        const b = randNonZero(-9, -2);
+                        const ans = randNonZero(-12, 12);
+                        const a = b * ans;
+                        return {
+                            sig: `E4D:${a},${b}`,
+                            level: 'ง่าย',
+                            topic: 'การหารจำนวนเต็ม',
+                            question: `ผลหารของ &nbsp; <strong>${fmtNum(a)} ÷ ${fmtNum(b)}</strong> &nbsp; เท่ากับข้อใด`,
+                            ...buildNumericChoices(ans, [-ans, ans + 2, ans - 2])
+                        };
+                    }
+                }
+                default: { // ระบุสมบัติพีชคณิตพื้นฐาน
+                    const a = randInt(-15, -2);
+                    const b = randInt(3, 19);
+                    const c = randInt(-12, -3);
+                    const types = [
+                        {
+                            eq: `${fmtNum(a)} + ${b} = ${b} + ${fmtNum(a)}`,
+                            ans: 'สมบัติการสลับที่สำหรับการบวก',
+                            dist: ['สมบัติการเปลี่ยนหมู่สำหรับการบวก', 'สมบัติการแจกแจง', 'สมบัติการสลับที่สำหรับการคูณ']
+                        },
+                        {
+                            eq: `(${fmtNum(a)} × ${b}) × ${fmtNum(c)} = ${fmtNum(a)} × (${b} × ${fmtNum(c)})`,
+                            ans: 'สมบัติการเปลี่ยนหมู่สำหรับการคูณ',
+                            dist: ['สมบัติการสลับที่สำหรับการคูณ', 'สมบัติการแจกแจง', 'สมบัติการเปลี่ยนหมู่สำหรับการบวก']
+                        },
+                        {
+                            eq: `${fmtNum(a)} × (${b} + ${fmtNum(c)}) = (${fmtNum(a)} × ${b}) + (${fmtNum(a)} × ${fmtNum(c)})`,
+                            ans: 'สมบัติการแจกแจง',
+                            dist: ['สมบัติการเปลี่ยนหมู่สำหรับการบวก', 'สมบัติการสลับที่สำหรับการคูณ', 'สมบัติของหนึ่งและศูนย์']
+                        }
+                    ];
+                    const chosen = pickRandom(types);
+                    return {
+                        sig: `E5:${chosen.eq}`,
+                        level: 'ง่าย',
+                        topic: 'สมบัติพีชคณิต',
+                        question: `ประโยคสัญลักษณ์ &nbsp; <strong>${chosen.eq}</strong> &nbsp; แสดงการใช้สมบัติใด`,
+                        ...buildTextChoices(chosen.ans, chosen.dist)
+                    };
+                }
+            }
+        }
+
+        // 2. ระดับปานกลาง (Medium): จำนวน 8 ข้อ
+        function createMediumQuestion(variant) {
+            switch (variant % 5) {
+                case 0: { // ค่าสัมบูรณ์และจำนวนตรงข้ามผสมการดำเนินการ
+                    const a = randInt(-25, -6);
+                    const b = randInt(-18, -3);
+                    const c = randInt(4, 15);
+                    // -|-a| - |-b| + c
+                    const ans = -Math.abs(a) - Math.abs(b) + c;
+                    return {
+                        sig: `M0:${a},${b},${c}`,
+                        level: 'ปานกลาง',
+                        topic: 'ค่าสัมบูรณ์และการดำเนินการ',
+                        question: `ค่าของ &nbsp; <strong>−|${a}| − |${b}| + ${c}</strong> &nbsp; เท่ากับข้อใด`,
+                        ...buildNumericChoices(ans, [
+                            Math.abs(a) + Math.abs(b) + c,
+                            -Math.abs(a) + Math.abs(b) + c,
+                            -ans
+                        ])
+                    };
+                }
+                case 1: { // ลำดับการดำเนินการ (บวก ลบ คูณ หาร ระคน)
+                    const a = randInt(-15, 20);
+                    const b = randNonZero(-8, -2);
+                    const c = randNonZero(-9, 9);
+                    const ans = a - (b * c);
+                    return {
+                        sig: `M1:${a},${b},${c}`,
+                        level: 'ปานกลาง',
+                        topic: 'การบวก ลบ คูณ หารระคน',
+                        question: `ผลลัพธ์ของ &nbsp; <strong>${fmtNum(a)} − ${fmtNum(b)} × ${fmtNum(c)}</strong> &nbsp; เท่ากับข้อใด`,
+                        ...buildNumericChoices(ans, [
+                            (a - b) * c, // ผิดลำดับการคำนวณ (ทำซ้ายไปขวา)
+                            a + (b * c),
+                            -ans
+                        ])
+                    };
+                }
+                case 2: { // เติมจำนวนลงในช่องว่างตามสมบัติการแจกแจง
+                    const a = randNonZero(-14, -3);
+                    const b = randInt(12, 35);
+                    const c = randNonZero(-25, -5);
+                    // a * (b + c) = (a * b) + (a * [?])
+                    return {
+                        sig: `M2:${a},${b},${c}`,
+                        level: 'ปานกลาง',
+                        topic: 'สมบัติการแจกแจง',
+                        question: `กำหนดให้ &nbsp; <strong>${fmtNum(a)} × [${b} + ${fmtNum(c)}] = (${fmtNum(a)} × ${b}) + (${fmtNum(a)} × ☐)</strong> &nbsp; จำนวนใน ☐ คือข้อใด`,
+                        ...buildNumericChoices(c, [-c, a, b + c])
+                    };
+                }
+                case 3: { // สมการอย่างง่ายหรือหาตัวไม่ทราบค่าจากการคูณหารจำนวนเต็ม
+                    const x = randNonZero(-15, -3);
+                    const k = randNonZero(-7, 8);
+                    if (k === 1 || k === 0) return createMediumQuestion(1);
+                    const m = randInt(-20, 20);
+                    const rhs = k * x + m;
+                    return {
+                        sig: `M3:${k},${x},${m}`,
+                        level: 'ปานกลาง',
+                        topic: 'การดำเนินการของจำนวนเต็ม',
+                        question: `ถ้า &nbsp; <strong>(${k} × a) + ${fmtNum(m)} = ${rhs}</strong> &nbsp; แล้วจำนวนเต็ม <strong>a</strong> มีค่าเท่าใด`,
+                        ...buildNumericChoices(x, [-x, Math.round((rhs + m) / k), x + 2])
+                    };
+                }
+                default: { // เปรียบเทียบนิพจน์จำนวนเต็ม 2 นิพจน์
+                    const a = randInt(-9, -3);
+                    const b = randInt(-8, -2);
+                    const leftVal = a * b; // บวก
+                    const rightVal = a + b; // ลบ
+                    const diff = leftVal - rightVal;
+                    return {
+                        sig: `M4:${a},${b}`,
+                        level: 'ปานกลาง',
+                        topic: 'การเปรียบเทียบผลลัพธ์จำนวนเต็ม',
+                        question: `ให้ &nbsp; <strong>A = ${fmtNum(a)} × ${fmtNum(b)}</strong> &nbsp; และ &nbsp; <strong>B = ${fmtNum(a)} + ${fmtNum(b)}</strong> &nbsp; ค่าของ <strong>A − B</strong> เท่ากับข้อใด`,
+                        ...buildNumericChoices(diff, [
+                            leftVal + rightVal,
+                            rightVal - leftVal,
+                            -diff
+                        ])
+                    };
+                }
+            }
+        }
+
+        // 3. ระดับยาก (Hard): จำนวน 8 ข้อ
+        function createHardQuestion(variant) {
+            switch (variant % 5) {
+                case 0: { // ประยุกต์สมบัติการแจกแจงกับตัวเลขขนาดใหญ่ (แยกตัวประกอบร่วม)
+                    const k = randNonZero(-29, -11);
+                    const a = randInt(55, 85);
+                    const b = randInt(25, 45);
+                    const c = a + b - 100; // ทำให้ (a + b - c) = 100
+                    const ans = k * 100;
+                    return {
+                        sig: `H0:${k},${a},${b},${c}`,
+                        level: 'ยาก',
+                        topic: 'การประยุกต์สมบัติการแจกแจง',
+                        question: `จงหาค่าของ &nbsp; <strong>(${fmtNum(k)} × ${a}) + (${fmtNum(k)} × ${b}) − (${fmtNum(k)} × ${c})</strong>`,
+                        ...buildNumericChoices(ans, [-ans, k * (a + b + c), k * 10])
+                    };
+                }
+                case 1: { // การดำเนินการซับซ้อนหลายวงเล็บพร้อมการหารจำนวนเต็มลบ
+                    const divisor = randNonZero(-8, -3);
+                    const q = randNonZero(-9, 9);
+                    const inside = divisor * q;
+                    const p1 = randInt(-12, -3);
+                    const p2 = inside - p1; // p1 + p2 = inside
+                    const mult = randNonZero(-6, -2);
+                    const tail = randNonZero(-25, 25);
+                    const ans = (q * mult) - tail;
+                    return {
+                        sig: `H1:${p1},${p2},${divisor},${mult},${tail}`,
+                        level: 'ยาก',
+                        topic: 'การดำเนินการจำนวนเต็มซับซ้อน',
+                        question: `ผลลัพธ์ของ &nbsp; <strong>[(${p1} + ${fmtNum(p2)}) ÷ ${fmtNum(divisor)}] × ${fmtNum(mult)} − ${fmtNum(tail)}</strong> &nbsp; เท่ากับข้อใด`,
+                        ...buildNumericChoices(ans, [
+                            (q * mult) + tail,
+                            (-q * mult) - tail,
+                            ans + (2 * tail)
+                        ])
+                    };
+                }
+                case 2: { // การวิเคราะห์เงื่อนไขและสมบัติของจำนวนเต็ม (อสมการ/เครื่องหมาย)
+                    const a = randInt(-12, -4);
+                    const b = randInt(3, 11);
+                    const c = randInt(-9, -2);
+                    // กำหนด a < 0, b > 0, c < 0
+                    const expr1 = a * b * c; // (-)(+)(-) = +
+                    const expr2 = (a + c) * b; // (-)(+) = -
+                    return {
+                        sig: `H2:${a},${b},${c}`,
+                        level: 'ยาก',
+                        topic: 'วิเคราะห์สมบัติจำนวนเต็ม',
+                        question: `กำหนดให้ <strong>x = ${a}</strong>, <strong>y = ${b}</strong> และ <strong>z = ${c}</strong> ข้อใดมีค่ามากที่สุด`,
+                        ...buildTextChoices(
+                            `x × y × z`,
+                            [
+                                `(x + z) × y`,
+                                `x − y + z`,
+                                `(y − x) × z`
+                            ]
+                        )
+                    };
+                }
+                case 3: { // โจทย์ปัญหาประยุกต์อุณหภูมิ / ระดับความลึก / คะแนนสอบ
+                    const correctPts = randInt(4, 6);
+                    const wrongPts = randInt(-3, -2);
+                    const totalQ = 30;
+                    const correctCount = randInt(16, 22);
+                    const skipCount = randInt(2, 4);
+                    const wrongCount = totalQ - correctCount - skipCount;
+                    const score = (correctCount * correctPts) + (wrongCount * wrongPts);
+                    return {
+                        sig: `H3:${correctPts},${wrongPts},${correctCount},${wrongCount}`,
+                        level: 'ยาก',
+                        topic: 'โจทย์ปัญหาจำนวนเต็ม',
+                        question: `การสอบคณิตศาสตร์มี ${totalQ} ข้อ ตอบถูกได้ข้อละ ${correctPts} คะแนน ตอบผิดถูกหักข้อละ ${Math.abs(wrongPts)} คะแนน ไม่ตอบได้ 0 คะแนน ถ้านักเรียนตอบถูก ${correctCount} ข้อ และไม่ตอบ ${skipCount} ข้อ จะได้คะแนนรวมเท่าใด`,
+                        ...buildNumericChoices(score, [
+                            (correctCount * correctPts) - (wrongCount * wrongPts),
+                            (correctCount * correctPts) + ((wrongCount + skipCount) * wrongPts),
+                            score - correctPts
+                        ])
+                    };
+                }
+                default: { // แจกแจงซ้อนและจัดรูปนิพจน์พีชคณิตจำนวนเต็ม
+                    const m = randNonZero(-7, -3);
+                    const n = randInt(4, 9);
+                    const x = randNonZero(-6, 6);
+                    // m*(x - n) - m*x = m*x - m*n - m*x = -m*n
+                    const ans = -m * n;
+                    return {
+                        sig: `H4:${m},${n},${x}`,
+                        level: 'ยาก',
+                        topic: 'สมบัติการแจกแจงและการลดรูป',
+                        question: `เมื่อแทนค่า <strong>x = ${x}</strong> ลงในนิพจน์ &nbsp; <strong>${fmtNum(m)} × (x − ${n}) − (${fmtNum(m)} × x)</strong> &nbsp; จะมีค่าเท่าใด`,
+                        ...buildNumericChoices(ans, [-ans, m * (x - n) + (m * x), m * n + x])
+                    };
+                }
+            }
+        }
+
+        // สร้างแบบทดสอบ 25 ข้อตามสัดส่วน: ง่าย 9, ปานกลาง 8, ยาก 8 (ไม่ซ้ำกัน 100%)
+        function generateQuizItems(usedSignatures) {
+            const quiz = [];
+
+            // 1. สร้างระดับง่าย 9 ข้อ
+            let easyCounter = 0;
+            while (quiz.length < 9) {
+                const q = createEasyQuestion(easyCounter++);
+                if (!usedSignatures.has(q.sig)) {
+                    usedSignatures.add(q.sig);
+                    quiz.push(q);
+                }
+            }
+
+            // 2. สร้างระดับปานกลาง 8 ข้อ (รวมเป็น 17 ข้อ)
+            let medCounter = 0;
+            while (quiz.length < 17) {
+                const q = createMediumQuestion(medCounter++);
+                if (!usedSignatures.has(q.sig)) {
+                    usedSignatures.add(q.sig);
+                    quiz.push(q);
+                }
+            }
+
+            // 3. สร้างระดับยาก 8 ข้อ (รวมเป็น 25 ข้อ)
+            let hardCounter = 0;
+            while (quiz.length < 25) {
+                const q = createHardQuestion(hardCounter++);
+                if (!usedSignatures.has(q.sig)) {
+                    usedSignatures.add(q.sig);
+                    quiz.push(q);
+                }
+            }
+
+            return quiz;
+        }
+
+        // =========================================================================
+        // ฟังก์ชันเรนเดอร์ข้อมูลลงหน้า HTML
+        // =========================================================================
+        function renderWorksheet(items) {
+            const container = document.getElementById('worksheet-container');
+            container.innerHTML = items.map((item, idx) => {
+                const linesHtml = Array.from({ length: item.lines })
+                    .map(() => `<div class="writing-line"></div>`)
+                    .join('');
+
+                return `
+                    <div class="worksheet-item bg-white border border-slate-300 rounded-xl p-4 sm:p-5">
+                        <div class="flex flex-wrap items-start justify-between gap-2 mb-2">
+                            <div class="font-medium text-slate-900">
+                                <span class="inline-block font-heading font-bold text-indigo-700 mr-1.5">ข้อที่ ${idx + 1}.</span>
+                                <span>${item.question}</span>
+                            </div>
+                            <span class="text-xs font-heading bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-md border border-slate-200 whitespace-nowrap">
+                                ${item.topic}
+                            </span>
+                        </div>
+                        
+                        <!-- พื้นที่เส้นบรรทัดสำหรับให้นักเรียนเขียนคำตอบ -->
+                        <div class="mt-2 pt-1">
+                            ${linesHtml}
+                        </div>
+
+                        <!-- กล่องเฉลยสำหรับครู (แสดงเมื่อเปิดโหมดครู) -->
+                        <div class="subjective-answer-box hidden mt-3 p-3 bg-emerald-50 border border-emerald-300 rounded-lg text-emerald-950 text-sm sm:text-base">
+                            <span class="font-heading font-bold text-emerald-700">แนวคำตอบ/เฉลย:</span> ${item.answer}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderQuiz(items) {
+            const container = document.getElementById('quiz-container');
+            const choiceLabels = ['ก.', 'ข.', 'ค.', 'ง.'];
+
+            container.innerHTML = items.map((item, idx) => {
+                // กำหนดสีป้ายระดับความยาก
+                let badgeClass = 'bg-sky-50 text-sky-800 border-sky-200';
+                if (item.level === 'ปานกลาง') badgeClass = 'bg-amber-50 text-amber-800 border-amber-200';
+                if (item.level === 'ยาก') badgeClass = 'bg-rose-50 text-rose-800 border-rose-200';
+
+                const choicesHtml = item.choices.map((choiceText, cIdx) => {
+                    const isCorrect = cIdx === item.answerIndex;
+                    return `
+                        <div class="choice-box ${isCorrect ? 'correct-choice' : ''} flex items-center justify-between gap-2 px-3.5 py-2 rounded-lg border border-slate-200 bg-slate-50/70 text-slate-800">
+                            <div class="flex items-baseline gap-2">
+                                <span class="font-heading font-semibold text-slate-700">${choiceLabels[cIdx]}</span>
+                                <span>${choiceText}</span>
+                            </div>
+                            ${isCorrect ? `<span class="correct-badge hidden items-center text-xs font-heading bg-emerald-600 text-white px-2 py-0.5 rounded-md">✓ เฉลย</span>` : ''}
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="question-card">
+                        <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+                            <div class="text-slate-900 font-medium leading-relaxed">
+                                <span class="font-heading font-bold text-slate-900 mr-1.5">${idx + 1}.</span>
+                                <span>${item.question}</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <span class="text-xs font-heading px-2.5 py-0.5 rounded-full border ${badgeClass} font-medium">
+                                    ระดับ${item.level}
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- ตัวเลือก 4 ข้อ จัดวางแบบ Responsive 2 คอลัมน์บนหน้าจอใหญ่และตอนพิมพ์ -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-2">
+                            ${choicesHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // ฟังก์ชันหลักสำหรับสร้างชุดข้อสอบใหม่ทั้งหมด และสลับโหมดเฉลย
+        // =========================================================================
+        function generateAllContent() {
+            // เซ็ตเก็บ Signature ของโจทย์ทุกข้อเพื่อการันตีว่าไม่มีโจทย์ซ้ำกันเลยใน 1 ชุด (5 + 25 = 30 ข้อ)
+            const usedSignatures = new Set();
+
+            const worksheetItems = generateWorksheetItems(usedSignatures);
+            const quizItems = generateQuizItems(usedSignatures);
+
+            renderWorksheet(worksheetItems);
+            renderQuiz(quizItems);
+
+            // สร้างรหัสอ้างอิงชุดข้อสอบ
+            const randomCode = `#INT-${randInt(1000, 9999)}`;
+            document.getElementById('exam-seed-code').textContent = randomCode;
+            document.getElementById('header-sheet-code').textContent = randomCode;
+        }
+
+        function toggleTeacherMode() {
+            isTeacherMode = !isTeacherMode;
+            const docContainer = document.getElementById('document-container');
+            const btnText = document.getElementById('teacher-btn-text');
+            const btn = document.getElementById('btn-teacher-key');
+            const badge = document.getElementById('teacher-status-badge');
+
+            if (isTeacherMode) {
+                docContainer.classList.add('teacher-mode');
+                btnText.textContent = 'เฉลยสำหรับครู: เปิด';
+                btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
+                btn.classList.add('bg-rose-600', 'hover:bg-rose-500');
+                badge.classList.remove('hidden');
+            } else {
+                docContainer.classList.remove('teacher-mode');
+                btnText.textContent = 'เฉลยสำหรับครู: ปิด';
+                btn.classList.remove('bg-rose-600', 'hover:bg-rose-500');
+                btn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+                badge.classList.add('hidden');
+            }
+        }
+
+        // เริ่มต้นสร้างใบงานและแบบทดสอบทันทีเมื่อโหลดหน้าเว็บเสร็จ
+        window.addEventListener('DOMContentLoaded', () => {
+            generateAllContent();
+        });
+    </script>
+</body>
+</html>

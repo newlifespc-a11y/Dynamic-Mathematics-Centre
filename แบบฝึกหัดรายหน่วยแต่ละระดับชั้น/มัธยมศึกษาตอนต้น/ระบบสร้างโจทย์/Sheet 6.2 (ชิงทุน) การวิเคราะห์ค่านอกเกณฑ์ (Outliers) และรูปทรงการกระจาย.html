@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sheet 6.2 (ชิงทุน): การวิเคราะห์ค่านอกเกณฑ์ (Outliers) และรูปทรงการกระจาย</title>
+    <!-- โหลดฟอนต์ภาษาไทย Sarabun และ Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- โหลด Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- ตั้งค่าและโหลด MathJax 3 -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            svg: {
+                fontCache: 'global'
+            },
+            startup: {
+                typeset: false
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f1f5f9;
+            color: #1e293b;
+            line-height: 1.65;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+
+        /* เฟรมหลักกว้าง 1200px */
+        .main-frame {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            background-color: #ffffff;
+        }
+
+        /* เส้นบรรทัดสำหรับให้นักเรียนเขียนแสดงวิธีทำ */
+        .writing-lines {
+            background-image: repeating-linear-gradient(
+                transparent,
+                transparent 31px,
+                #cbd5e1 31px,
+                #cbd5e1 32px
+            );
+            line-height: 32px;
+            min-height: 224px; /* 7 บรรทัด */
+            border-radius: 0.5rem;
+            padding: 4px 12px;
+        }
+
+        .writing-lines-tall {
+            min-height: 288px; /* 9 บรรทัด สำหรับแสดงวิธีทำละเอียดระดับชิงทุน */
+        }
+
+        /* ป้องกันการตัดกลางสมการ MathJax */
+        mjx-container {
+            display: inline-grid !important;
+            vertical-align: middle;
+        }
+
+        /* ตั้งค่าการจัดหน้าสำหรับการพิมพ์และบันทึกเป็น PDF */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 12mm 12mm 14mm 12mm;
+            }
+
+            body {
+                background-color: #ffffff !important;
+                font-size: 11pt;
+                line-height: 1.5;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .main-frame {
+                max-width: 100% !important;
+                width: 100% !important;
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+
+            /* ป้องกันข้อสอบหรือใบงานตัดข้ามหน้า */
+            .question-card, .worksheet-item, .header-box, .section-banner {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+
+            .page-break-before {
+                break-before: page !important;
+                page-break-before: always !important;
+            }
+
+            .writing-lines {
+                min-height: 168px;
+                background-image: repeating-linear-gradient(
+                    transparent,
+                    transparent 27px,
+                    #94a3b8 27px,
+                    #94a3b8 28px
+                );
+            }
+
+            .writing-lines-tall {
+                min-height: 224px;
+            }
+
+            /* ปรับคอลัมน์ข้อสอบให้เรียงเดี่ยวเมื่อพิมพ์ A4 เพื่อให้อ่านชัดเจนไม่บีบแคบ */
+            .mcq-grid {
+                display: grid !important;
+                grid-template-columns: 1fr !important;
+                gap: 10px !important;
+            }
+        }
+    </style>
+</head>
+<body class="py-6 px-3 sm:px-6">
+
+    <!-- แถบเครื่องมือสั่งการ 3 ปุ่มด้านบน (ซ่อนเมื่อพิมพ์) -->
+    <div class="no-print max-w-[1200px] mx-auto mb-6 bg-white/95 backdrop-blur-md sticky top-3 z-50 rounded-2xl shadow-lg border border-slate-200 p-4 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-500 to-rose-600 text-white flex items-center justify-center font-heading font-bold text-base shadow-sm shrink-0">
+                6.2
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <h2 class="font-heading font-semibold text-slate-800 text-base sm:text-lg leading-tight">ระบบสร้างใบงานและแบบทดสอบ (ระดับชิงทุน)</h2>
+                    <span class="hidden sm:inline-block px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 font-heading font-semibold text-xs">Scholarship Track</span>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-500">เรื่อง การวิเคราะห์ค่านอกเกณฑ์ (Outliers) และรูปทรงการกระจาย (สุ่มใหม่ไม่ซ้ำ 100%)</p>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-2.5 w-full md:w-auto">
+            <!-- ปุ่ม 1: สร้างแบบทดสอบใหม่ -->
+            <button id="btn-generate" onclick="generateAllContent()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-heading font-medium text-sm transition-all shadow-sm cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                <span>สร้างแบบทดสอบใหม่</span>
+            </button>
+
+            <!-- ปุ่ม 2: เฉลยสำหรับครู -->
+            <button id="btn-toggle-key" onclick="toggleAnswerKey()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-heading font-medium text-sm transition-all shadow-sm cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                <span id="text-toggle-key">เฉลยสำหรับครู</span>
+            </button>
+
+            <!-- ปุ่ม 3: พิมพ์/บันทึกเป็น pdf -->
+            <button onclick="window.print()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 active:scale-95 text-white font-heading font-medium text-sm transition-all shadow-sm cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                <span>พิมพ์/บันทึกเป็น pdf</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- กล่องแจ้งเตือนสถานะ -->
+    <div id="toast-notification" class="no-print fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl text-sm font-medium flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+        <span id="toast-message">สร้างชุดใบงานและแบบทดสอบใหม่เรียบร้อยแล้ว</span>
+    </div>
+
+    <!-- เฟรมหลักกว้าง 1200px -->
+    <main class="main-frame rounded-2xl shadow-xl border border-slate-200/90 p-6 sm:p-10">
+
+        <!-- กรอบหัวเรื่องระดับชิงทุน -->
+        <header class="header-box border-2 border-slate-800 rounded-2xl p-5 sm:p-6 mb-7 bg-gradient-to-r from-amber-50/70 via-white to-rose-50/50 relative overflow-hidden">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-300 pb-4 mb-4">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                        <span class="px-3 py-1 rounded-full bg-amber-600 text-white font-heading font-semibold text-xs sm:text-sm shadow-sm">
+                            หลักสูตรเข้มข้น • ระดับเตรียมสอบชิงทุน
+                        </span>
+                        <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 font-heading font-medium text-xs sm:text-sm border border-slate-300">
+                            สาระสถิติและความน่าจะเป็น
+                        </span>
+                    </div>
+                    <h1 class="font-heading text-xl sm:text-2xl font-bold text-slate-900">
+                        Sheet 6.2 (ชิงทุน): การวิเคราะห์ค่านอกเกณฑ์ (Outliers) และรูปทรงการกระจาย
+                    </h1>
+                    <p class="text-sm sm:text-base text-slate-600 mt-0.5">
+                        เนื้อหา: การคำนวณจุดตัดค่านอกเกณฑ์ $Q_1 - 1.5\text{IQR}$ และ $Q_3 + 1.5\text{IQR}$ และการวิเคราะห์ลักษณะความเบ้ของข้อมูลจากหนวดและตัวกล่อง
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-2.5 self-start md:self-center shrink-0">
+                    <div class="border-2 border-slate-700 rounded-xl px-4 py-2 text-center bg-white shadow-xs">
+                        <div class="text-[11px] font-heading font-semibold text-slate-500 uppercase tracking-wider">รหัสชุดข้อสอบ</div>
+                        <div id="sheet-code" class="font-heading font-bold text-rose-700 text-base sm:text-lg">OUT-0000</div>
+                    </div>
+                    <div id="teacher-mode-badge" class="hidden border-2 border-emerald-600 bg-emerald-50 text-emerald-800 rounded-xl px-3.5 py-2 text-center font-heading font-bold text-xs sm:text-sm">
+                        โหมดเฉลย<br>สำหรับครู
+                    </div>
+                </div>
+            </div>
+
+            <!-- ช่องกรอกข้อมูลนักเรียน -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 text-sm sm:text-base pt-1">
+                <div class="sm:col-span-6 flex items-end gap-2">
+                    <span class="font-semibold text-slate-800 whitespace-nowrap">ชื่อ - นามสกุล:</span>
+                    <div class="flex-1 border-b border-dotted border-slate-600 h-6"></div>
+                </div>
+                <div class="sm:col-span-3 flex items-end gap-2">
+                    <span class="font-semibold text-slate-800 whitespace-nowrap">ชั้น ม.3 /</span>
+                    <div class="flex-1 border-b border-dotted border-slate-600 h-6"></div>
+                </div>
+                <div class="sm:col-span-3 flex items-end gap-2">
+                    <span class="font-semibold text-slate-800 whitespace-nowrap">เลขที่:</span>
+                    <div class="flex-1 border-b border-dotted border-slate-600 h-6"></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- กรอบสรุปทฤษฎีและเกณฑ์การวิเคราะห์ระดับชิงทุน -->
+        <div class="header-box bg-slate-50 border border-slate-200 rounded-xl p-4 mb-8 text-sm sm:text-base">
+            <div class="font-heading font-semibold text-slate-800 mb-2 flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-600"></span>
+                เกณฑ์การตรวจสอบค่านอกเกณฑ์ (Tukey's Fences) และการวิเคราะห์รูปทรงการกระจาย:
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-slate-700">
+                <div class="bg-white p-3 rounded-lg border border-slate-200/90">
+                    <span class="font-heading font-semibold text-rose-700 block mb-0.5">1. รั้วกั้นล่างและรั้วกั้นบน:</span>
+                    • รั้วล่าง ($\text{LF}$) $= Q_1 - 1.5\text{IQR}$<br>
+                    • รั้วบน ($\text{UF}$) $= Q_3 + 1.5\text{IQR}$
+                </div>
+                <div class="bg-white p-3 rounded-lg border border-slate-200/90">
+                    <span class="font-heading font-semibold text-rose-700 block mb-0.5">2. เงื่อนไขค่านอกเกณฑ์ (Outliers):</span>
+                    ข้อมูล $x_i$ เป็นค่านอกเกณฑ์เมื่อ $x_i < Q_1 - 1.5\text{IQR}$ หรือ $x_i > Q_3 + 1.5\text{IQR}$ (หนวดจะลากถึงข้อมูลปกติที่ใกล้รั้วที่สุด)
+                </div>
+                <div class="bg-white p-3 rounded-lg border border-slate-200/90">
+                    <span class="font-heading font-semibold text-rose-700 block mb-0.5">3. ลักษณะความเบ้จากกล่องและหนวด:</span>
+                    • <strong>เบ้ขวา:</strong> กล่องขวา ($Q_3-Q_2$) หรือหนวดขวายาวกว่าซ้าย<br>
+                    • <strong>เบ้ซ้าย:</strong> กล่องซ้าย ($Q_2-Q_1$) หรือหนวดซ้ายยาวกว่าขวา
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================================================================== -->
+        <!-- ส่วนที่ 1: ใบงานแบบแสดงวิธีทำระดับชิงทุน (5 ข้อ) -->
+        <!-- ===================================================================== -->
+        <section class="mb-10">
+            <div class="section-banner flex items-center justify-between bg-gradient-to-r from-slate-900 to-rose-950 text-white px-5 py-3.5 rounded-xl mb-6">
+                <div>
+                    <h2 class="font-heading text-lg sm:text-xl font-bold">ส่วนที่ 1: ใบงานแสดงวิธีทำระดับชิงทุน (จำนวน 5 ข้อ)</h2>
+                    <p class="text-xs sm:text-sm text-rose-200">คำชี้แจง: แสดงขั้นตอนการคำนวณจุดตัดค่านอกเกณฑ์ ระบุค่านอกเกณฑ์ วาดแผนภาพกล่องแบบดัดแปลง (Modified Box Plot) และวิเคราะห์ความเบ้ให้ครบถ้วน</p>
+                </div>
+                <span class="hidden sm:inline-block bg-white/10 border border-white/20 px-3 py-1 rounded-lg text-sm font-heading shrink-0">คะแนนเต็ม 25 คะแนน</span>
+            </div>
+
+            <div id="worksheet-container" class="space-y-6">
+                <!-- สร้างด้วย JavaScript -->
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- ส่วนที่ 2: แบบทดสอบปรนัย 4 ตัวเลือก (25 ข้อ) -->
+        <!-- ===================================================================== -->
+        <section class="page-break-before">
+            <div class="section-banner flex flex-col sm:flex-row sm:items-center justify-between bg-slate-900 text-white px-5 py-3.5 rounded-xl mb-6 gap-2">
+                <div>
+                    <h2 class="font-heading text-lg sm:text-xl font-bold">ส่วนที่ 2: แบบทดสอบปรนัย 4 ตัวเลือก (จำนวน 25 ข้อ)</h2>
+                    <p class="text-xs sm:text-sm text-slate-300">คำชี้แจง: จงเลือกคำตอบที่ถูกต้องที่สุดเพียงข้อเดียว (แบ่ง 3 ระดับความยาก: ง่าย 8 ข้อ, กลาง 9 ข้อ, ยาก/ชิงทุน 8 ข้อ)</p>
+                </div>
+                <div class="flex items-center gap-1.5 text-xs font-heading shrink-0">
+                    <span class="px-2.5 py-1 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">ง่าย 8</span>
+                    <span class="px-2.5 py-1 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/40">กลาง 9</span>
+                    <span class="px-2.5 py-1 rounded-md bg-rose-500/20 text-rose-300 border border-rose-500/40">ยาก 8</span>
+                </div>
+            </div>
+
+            <div id="mcq-container" class="mcq-grid grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <!-- สร้างด้วย JavaScript -->
+            </div>
+        </section>
+
+        <footer class="mt-10 pt-4 border-t border-slate-200 text-center text-xs text-slate-400">
+            เอกสารเตรียมสอบชิงทุนคณิตศาสตร์ เรื่อง การวิเคราะห์ค่านอกเกณฑ์และรูปทรงการกระจาย (Sheet 6.2) • สร้างโดยระบบอัตโนมัติ
+        </footer>
+    </main>
+
+    <script>
+        // =========================================================================
+        // สถานะระบบและฟังก์ชันอรรถประโยชน์ทางสถิติ (รวม Tukey's Outliers Analysis)
+        // =========================================================================
+        let showAnswers = false;
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function randChoice(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function fmtNum(num) {
+            if (Number.isInteger(num)) return num.toString();
+            const rounded = Math.round(num * 100) / 100;
+            return rounded.toString();
+        }
+
+        // วิเคราะห์ข้อมูลชุดสมบูรณ์: ควอร์ไทล์, IQR, รั้วค่านอกเกณฑ์, ค่านอกเกณฑ์, หนวดที่ดัดแปลง และความเบ้
+        function analyzeOutlierDataset(rawData) {
+            const sorted = [...rawData].sort((a, b) => a - b);
+            const N = sorted.length;
+
+            function getQuartileDetail(r) {
+                const pos = (r * (N + 1)) / 4;
+                const lowerIdx = Math.floor(pos) - 1;
+                const upperIdx = Math.ceil(pos) - 1;
+                const frac = pos - Math.floor(pos);
+
+                let val, calcText;
+                if (frac === 0) {
+                    val = sorted[lowerIdx];
+                    calcText = `ตำแหน่งที่ $${fmtNum(pos)}$ (ตัวที่ ${lowerIdx + 1}) $= ${fmtNum(val)}$`;
+                } else {
+                    const v1 = sorted[lowerIdx];
+                    const v2 = sorted[upperIdx];
+                    val = v1 + frac * (v2 - v1);
+                    calcText = `ตำแหน่งที่ $${fmtNum(pos)} \\implies ${v1} + ${fmtNum(frac)}(${v2} - ${v1}) = ${fmtNum(val)}$`;
+                }
+                return { r, pos, val, calcText };
+            }
+
+            const q1 = getQuartileDetail(1);
+            const q2 = getQuartileDetail(2);
+            const q3 = getQuartileDetail(3);
+            const iqr = q3.val - q1.val;
+            const lowerFence = q1.val - 1.5 * iqr;
+            const upperFence = q3.val + 1.5 * iqr;
+
+            const lowOutliers = sorted.filter(x => x < lowerFence);
+            const highOutliers = sorted.filter(x => x > upperFence);
+            const allOutliers = [...lowOutliers, ...highOutliers];
+            const inliers = sorted.filter(x => x >= lowerFence && x <= upperFence);
+
+            // ขอบเขตหนวดแมวแบบดัดแปลง (Modified Whisker Ends): ข้อมูลปกติตัวต่ำสุดและสูงสุด
+            const whiskerLow = inliers.length > 0 ? inliers[0] : sorted[0];
+            const whiskerHigh = inliers.length > 0 ? inliers[inliers.length - 1] : sorted[N - 1];
+
+            // วิเคราะห์ความเบ้จากตัวกล่องและหนวด
+            const boxLeft = q2.val - q1.val;
+            const boxRight = q3.val - q2.val;
+            const wLeft = q1.val - whiskerLow;
+            const wRight = whiskerHigh - q3.val;
+            const totalLeft = q2.val - sorted[0];
+            const totalRight = sorted[N - 1] - q2.val;
+
+            let skewLabel = "สมมาตร (Symmetric)";
+            let skewDetail = "ระยะห่างของตัวกล่องและเส้นหนวดทั้งสองข้างใกล้เคียงกัน ข้อมูลกระจายตัวอย่างสมดุล";
+            if (totalRight - totalLeft > (sorted[N - 1] - sorted[0]) * 0.16 || highOutliers.length > lowOutliers.length || (boxRight > boxLeft * 1.35 && wRight >= wLeft)) {
+                skewLabel = "เบ้ขวา (Positively Skewed / Right-Skewed)";
+                skewDetail = "ส่วนของกล่องด้านขวาและ/หรือหนวดด้านขวายาวกว่าด้านซ้าย (และอาจมีค่านอกเกณฑ์ทางขวา) แสดงว่าข้อมูลส่วนใหญ่กระจุกตัวอยู่ในช่วงค่าน้อย";
+            } else if (totalLeft - totalRight > (sorted[N - 1] - sorted[0]) * 0.16 || lowOutliers.length > highOutliers.length || (boxLeft > boxRight * 1.35 && wLeft >= wRight)) {
+                skewLabel = "เบ้ซ้าย (Negatively Skewed / Left-Skewed)";
+                skewDetail = "ส่วนของกล่องด้านซ้ายและ/หรือหนวดด้านซ้ายยาวกว่าด้านขวา (และอาจมีค่านอกเกณฑ์ทางซ้าย) แสดงว่าข้อมูลส่วนใหญ่กระจุกตัวอยู่ในช่วงค่ามาก";
+            }
+
+            return {
+                raw: rawData,
+                sorted,
+                N,
+                min: sorted[0],
+                max: sorted[N - 1],
+                q1,
+                q2,
+                q3,
+                iqr,
+                lowerFence,
+                upperFence,
+                lowOutliers,
+                highOutliers,
+                allOutliers,
+                whiskerLow,
+                whiskerHigh,
+                boxLeft,
+                boxRight,
+                wLeft,
+                wRight,
+                skewLabel,
+                skewDetail
+            };
+        }
+
+        // =========================================================================
+        // ฟังก์ชันวาดภาพ SVG แผนภาพกล่องแบบดัดแปลง (Modified Box Plot) พร้อมจุด Outlier
+        // =========================================================================
+        function renderModifiedBoxPlotSVG(stats, options = {}) {
+            const {
+                width = 580,
+                height = 135,
+                label = "",
+                color = "#be123c",
+                fill = "#ffe4e6",
+                showFences = false
+            } = options;
+
+            const vQ1 = typeof stats.q1 === 'object' ? stats.q1.val : stats.q1;
+            const vQ2 = typeof stats.q2 === 'object' ? stats.q2.val : stats.q2;
+            const vQ3 = typeof stats.q3 === 'object' ? stats.q3.val : stats.q3;
+
+            const wLow = stats.whiskerLow !== undefined ? stats.whiskerLow : stats.min;
+            const wHigh = stats.whiskerHigh !== undefined ? stats.whiskerHigh : stats.max;
+            const outliers = stats.allOutliers || [];
+
+            const allVals = [wLow, vQ1, vQ2, vQ3, wHigh, ...outliers];
+            if (showFences && stats.lowerFence !== undefined) {
+                allVals.push(stats.lowerFence, stats.upperFence);
+            }
+            const dataMin = Math.min(...allVals);
+            const dataMax = Math.max(...allVals);
+
+            const padL = 42;
+            const padR = 42;
+            const plotW = width - padL - padR;
+
+            const span = Math.max(dataMax - dataMin, 5);
+            let step = 2;
+            if (span <= 14) step = 1;
+            else if (span <= 28) step = 2;
+            else if (span <= 65) step = 5;
+            else if (span <= 130) step = 10;
+            else step = 20;
+
+            const axisMin = Math.floor((dataMin - step * 0.6) / step) * step;
+            const axisMax = Math.ceil((dataMax + step * 0.6) / step) * step;
+            const axisSpan = Math.max(axisMax - axisMin, step);
+            const toX = (val) => padL + ((val - axisMin) / axisSpan) * plotW;
+
+            const xWLow = toX(wLow);
+            const xQ1 = toX(vQ1);
+            const xQ2 = toX(vQ2);
+            const xQ3 = toX(vQ3);
+            const xWHigh = toX(wHigh);
+
+            const boxY = 38;
+            const boxH = 34;
+            const midY = boxY + boxH / 2;
+            const axisY = 98;
+
+            // เส้นประแสดงแนวรั้ว LF และ UF (ถ้าเปิดใช้งาน)
+            let fencesSVG = '';
+            if (showFences && stats.lowerFence !== undefined && stats.upperFence !== undefined) {
+                const xLF = toX(stats.lowerFence);
+                const xUF = toX(stats.upperFence);
+                fencesSVG = `
+                    <line x1="${xLF}" y1="22" x2="${xLF}" y2="${axisY}" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3"/>
+                    <text x="${xLF}" y="19" text-anchor="middle" font-size="9.5" fill="#64748b">LF(${fmtNum(stats.lowerFence)})</text>
+                    <line x1="${xUF}" y1="22" x2="${xUF}" y2="${axisY}" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3"/>
+                    <text x="${xUF}" y="19" text-anchor="middle" font-size="9.5" fill="#64748b">UF(${fmtNum(stats.upperFence)})</text>
+                `;
+            }
+
+            // ขีดสเกลบนเส้นจำนวน
+            let ticksSVG = '';
+            for (let v = axisMin; v <= axisMax + 0.0001; v += step) {
+                const tx = toX(v);
+                ticksSVG += `
+                    <line x1="${tx}" y1="${axisY - 4}" x2="${tx}" y2="${axisY + 4}" stroke="#64748b" stroke-width="1.2"/>
+                    <text x="${tx}" y="${axisY + 18}" text-anchor="middle" font-size="11" fill="#475569" font-family="Sarabun, sans-serif">${fmtNum(v)}</text>
+                `;
+            }
+
+            // วาดจุดค่านอกเกณฑ์ (วงกลมโปร่งขอบหนา)
+            let outliersSVG = '';
+            outliers.forEach(ov => {
+                const ox = toX(ov);
+                outliersSVG += `
+                    <circle cx="${ox}" cy="${midY}" r="4.5" fill="#ffffff" stroke="#dc2626" stroke-width="2.4"/>
+                    <text x="${ox}" y="${boxY - 6}" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">${fmtNum(ov)}*</text>
+                `;
+            });
+
+            // ป้ายค่าหลัก 5 จุดของกล่องและหนวด
+            const corePoints = [
+                { x: xWLow, val: wLow },
+                { x: xQ1, val: vQ1 },
+                { x: xQ2, val: vQ2 },
+                { x: xQ3, val: vQ3 },
+                { x: xWHigh, val: wHigh }
+            ];
+
+            let labelsSVG = '';
+            for (let i = 0; i < corePoints.length; i++) {
+                let yPos = boxY - 6;
+                if (i > 0 && Math.abs(corePoints[i].x - corePoints[i - 1].x) < 23) {
+                    yPos -= 12;
+                }
+                labelsSVG += `
+                    <text x="${corePoints[i].x}" y="${yPos}" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">${fmtNum(corePoints[i].val)}</text>
+                `;
+            }
+
+            return `
+                <svg viewBox="0 0 ${width} ${height}" class="w-full max-w-[580px] h-auto mx-auto block select-none">
+                    ${label ? `<text x="${padL}" y="15" font-size="12" font-weight="700" fill="${color}" font-family="Prompt, sans-serif">${label}</text>` : ''}
+                    ${fencesSVG}
+                    <!-- เส้นหนวดแมวลากถึงข้อมูลปกติตัวต่ำสุด/สูงสุด -->
+                    <line x1="${xWLow}" y1="${midY}" x2="${xQ1}" y2="${midY}" stroke="${color}" stroke-width="2.2"/>
+                    <line x1="${xQ3}" y1="${midY}" x2="${xWHigh}" y2="${midY}" stroke="${color}" stroke-width="2.2"/>
+                    <line x1="${xWLow}" y1="${midY - 9}" x2="${xWLow}" y2="${midY + 9}" stroke="${color}" stroke-width="2.4"/>
+                    <line x1="${xWHigh}" y1="${midY - 9}" x2="${xWHigh}" y2="${midY + 9}" stroke="${color}" stroke-width="2.4"/>
+                    <!-- กล่อง Q1 ถึง Q3 -->
+                    <rect x="${xQ1}" y="${boxY}" width="${Math.max(xQ3 - xQ1, 2)}" height="${boxH}" fill="${fill}" stroke="${color}" stroke-width="2.2" rx="3"/>
+                    <!-- เส้นมัธยฐาน Q2 -->
+                    <line x1="${xQ2}" y1="${boxY}" x2="${xQ2}" y2="${boxY + boxH}" stroke="#1e1b4b" stroke-width="2.6"/>
+                    ${labelsSVG}
+                    ${outliersSVG}
+                    <!-- เส้นจำนวน -->
+                    <line x1="${padL - 10}" y1="${axisY}" x2="${width - padR + 10}" y2="${axisY}" stroke="#64748b" stroke-width="1.4"/>
+                    ${ticksSVG}
+                </svg>
+            `;
+        }
+
+        // สร้างแผนภาพกล่องเปรียบเทียบ 2 ชุดข้อมูล (รองรับ Outlier)
+        function renderDualModifiedBoxPlotSVG(stA, stB, nameA = "ชุด A", nameB = "ชุด B") {
+            const width = 580;
+            const height = 195;
+            const padL = 72;
+            const padR = 32;
+            const plotW = width - padL - padR;
+
+            const allVals = [
+                stA.whiskerLow ?? stA.min, stA.whiskerHigh ?? stA.max, ...(stA.allOutliers || []),
+                stB.whiskerLow ?? stB.min, stB.whiskerHigh ?? stB.max, ...(stB.allOutliers || [])
+            ];
+            const dMin = Math.min(...allVals);
+            const dMax = Math.max(...allVals);
+            const span = Math.max(dMax - dMin, 6);
+            const step = span <= 16 ? 2 : (span <= 45 ? 5 : 10);
+
+            const axisMin = Math.floor((dMin - step * 0.5) / step) * step;
+            const axisMax = Math.ceil((dMax + step * 0.5) / step) * step;
+            const axisSpan = Math.max(axisMax - axisMin, step);
+            const toX = (val) => padL + ((val - axisMin) / axisSpan) * plotW;
+
+            function drawRow(st, yTop, color, fill, label) {
+                const vQ1 = typeof st.q1 === 'object' ? st.q1.val : st.q1;
+                const vQ2 = typeof st.q2 === 'object' ? st.q2.val : st.q2;
+                const vQ3 = typeof st.q3 === 'object' ? st.q3.val : st.q3;
+                const wL = st.whiskerLow ?? st.min;
+                const wH = st.whiskerHigh ?? st.max;
+                const outs = st.allOutliers || [];
+
+                const xWL = toX(wL), xQ1 = toX(vQ1), xQ2 = toX(vQ2), xQ3 = toX(vQ3), xWH = toX(wH);
+                const h = 26;
+                const mid = yTop + h / 2;
+
+                const outCircles = outs.map(ov => `
+                    <circle cx="${toX(ov)}" cy="${mid}" r="4" fill="#ffffff" stroke="#dc2626" stroke-width="2.2"/>
+                    <text x="${toX(ov)}" y="${yTop - 5}" text-anchor="middle" font-size="10" font-weight="700" fill="#dc2626">${fmtNum(ov)}*</text>
+                `).join('');
+
+                return `
+                    <text x="8" y="${mid + 4}" font-size="12" font-weight="700" fill="${color}" font-family="Prompt, sans-serif">${label}</text>
+                    <line x1="${xWL}" y1="${mid}" x2="${xQ1}" y2="${mid}" stroke="${color}" stroke-width="2"/>
+                    <line x1="${xQ3}" y1="${mid}" x2="${xWH}" y2="${mid}" stroke="${color}" stroke-width="2"/>
+                    <line x1="${xWL}" y1="${mid - 8}" x2="${xWL}" y2="${mid + 8}" stroke="${color}" stroke-width="2.2"/>
+                    <line x1="${xWH}" y1="${mid - 8}" x2="${xWH}" y2="${mid + 8}" stroke="${color}" stroke-width="2.2"/>
+                    <rect x="${xQ1}" y="${yTop}" width="${Math.max(xQ3 - xQ1, 2)}" height="${h}" fill="${fill}" stroke="${color}" stroke-width="2" rx="3"/>
+                    <line x1="${xQ2}" y1="${yTop}" x2="${xQ2}" y2="${yTop + h}" stroke="#1e1b4b" stroke-width="2.4"/>
+                    <text x="${xWL}" y="${yTop - 5}" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">${fmtNum(wL)}</text>
+                    <text x="${xQ1}" y="${yTop - 5}" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">${fmtNum(vQ1)}</text>
+                    <text x="${xQ2}" y="${yTop - 5}" text-anchor="middle" font-size="10" font-weight="700" fill="#1e1b4b">${fmtNum(vQ2)}</text>
+                    <text x="${xQ3}" y="${yTop - 5}" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">${fmtNum(vQ3)}</text>
+                    <text x="${xWH}" y="${yTop - 5}" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">${fmtNum(wH)}</text>
+                    ${outCircles}
+                `;
+            }
+
+            const axisY = 160;
+            let ticksSVG = '';
+            for (let v = axisMin; v <= axisMax + 0.0001; v += step) {
+                const tx = toX(v);
+                ticksSVG += `
+                    <line x1="${tx}" y1="${axisY - 4}" x2="${tx}" y2="${axisY + 4}" stroke="#64748b" stroke-width="1.2"/>
+                    <text x="${tx}" y="${axisY + 17}" text-anchor="middle" font-size="11" fill="#475569">${fmtNum(v)}</text>
+                `;
+            }
+
+            return `
+                <svg viewBox="0 0 ${width} ${height}" class="w-full max-w-[580px] h-auto mx-auto block select-none">
+                    ${drawRow(stA, 28, "#4f46e5", "#e0e7ff", nameA)}
+                    ${drawRow(stB, 96, "#0d9488", "#ccfbf1", nameB)}
+                    <line x1="${padL - 8}" y1="${axisY}" x2="${width - padR + 8}" y2="${axisY}" stroke="#64748b" stroke-width="1.4"/>
+                    ${ticksSVG}
+                </svg>
+            `;
+        }
+
+        // =========================================================================
+        // ส่วนที่ 1: ตัวสร้างใบงานแสดงวิธีทำระดับชิงทุน 5 ข้อ (ไม่ซ้ำกัน 100%)
+        // =========================================================================
+        function generateWorksheetItems() {
+            const usedSignatures = new Set();
+            const items = [];
+
+            // ข้อ 1: ข้อมูลดิบ N=11 มีค่านอกเกณฑ์ทางขวา 1 ตัว จงหา IQR, LF, UF, ระบุค่านอกเกณฑ์ และวาด Modified Box Plot
+            {
+                let data, st, sig;
+                do {
+                    const base = randInt(20, 35);
+                    // สร้างกลุ่มหลัก 10 ตัวที่เกาะกลุ่มกัน (IQR ประมาณ 6-10) + ตัวที่ 11 เป็นค่าสูงผิดปกติ
+                    const core = [
+                        base,
+                        base + 2,
+                        base + 3,
+                        base + 4,
+                        base + 5,
+                        base + 6,
+                        base + 7,
+                        base + 8,
+                        base + 10,
+                        base + 12
+                    ];
+                    const extremeHigh = base + 12 + randInt(18, 28);
+                    data = shuffleArray([...core, extremeHigh]);
+                    st = analyzeOutlierDataset(data);
+                    sig = st.sorted.join(',');
+                } while (usedSignatures.has(sig) || st.highOutliers.length !== 1 || st.lowOutliers.length !== 0);
+                usedSignatures.add(sig);
+
+                items.push({
+                    num: 1,
+                    title: "การคำนวณจุดตัดค่านอกเกณฑ์และการวาดแผนภาพกล่องแบบดัดแปลง (Modified Box Plot)",
+                    prompt: `คะแนนสอบคัดเลือกทุนการศึกษาวิชาคณิตศาสตร์ (เต็ม $100$ คะแนน) ของนักเรียนจำนวน $11$ คน เป็นดังนี้<br>
+                             <div class="my-2 p-3 bg-slate-50 rounded-lg border border-slate-200 font-semibold text-center tracking-wide text-slate-800">
+                                 ${data.join(' , &nbsp; ')}
+                             </div>
+                             จงแสดงวิธีทำเพื่อหาค่าต่อไปนี้:<br>
+                             (1) ค่าของ $Q_1, Q_2, Q_3$ และพิสัยระหว่างควอร์ไทล์ ($\text{IQR}$)<br>
+                             (2) จุดตัดค่านอกเกณฑ์ล่าง ($Q_1 - 1.5\text{IQR}$) และจุดตัดค่านอกเกณฑ์บน ($Q_3 + 1.5\text{IQR}$)<br>
+                             (3) ระบุว่าข้อมูลชุดนี้มีค่านอกเกณฑ์หรือไม่ ถ้ามีคือค่าใด พร้อมวาดแผนภาพกล่องแบบดัดแปลง (แสดงจุดค่านอกเกณฑ์แยกจากเส้นหนวด)`,
+                    linesClass: "writing-lines writing-lines-tall",
+                    solutionHTML: `
+                        <div class="space-y-1.5 text-sm sm:text-base">
+                            <p><strong>1. เรียงข้อมูลจากน้อยไปมาก ($N = 11$):</strong> ${st.sorted.join(', ')}</p>
+                            <p><strong>2. หาควอร์ไทล์และ $\text{IQR}$:</strong></p>
+                            <p class="pl-4">• $Q_1$ (ตำแหน่งที่ 3) $= ${st.q1.val}$, &nbsp; $Q_2$ (ตำแหน่งที่ 6) $= ${st.q2.val}$, &nbsp; $Q_3$ (ตำแหน่งที่ 9) $= ${st.q3.val}$</p>
+                            <p class="pl-4">• $\text{IQR} = Q_3 - Q_1 = ${st.q3.val} - ${st.q1.val} = ${st.iqr}$</p>
+                            <p><strong>3. คำนวณจุดตัดค่านอกเกณฑ์ (Fences):</strong></p>
+                            <p class="pl-4">• จุดตัดล่าง $= Q_1 - 1.5\text{IQR} = ${st.q1.val} - 1.5(${st.iqr}) = ${st.q1.val} - ${fmtNum(1.5 * st.iqr)} = ${fmtNum(st.lowerFence)}$</p>
+                            <p class="pl-4">• จุดตัดบน $= Q_3 + 1.5\text{IQR} = ${st.q3.val} + 1.5(${st.iqr}) = ${st.q3.val} + ${fmtNum(1.5 * st.iqr)} = ${fmtNum(st.upperFence)}$</p>
+                            <p><strong>4. สรุปค่านอกเกณฑ์และขอบเขตหนวด:</strong> มีค่านอกเกณฑ์ทางขวา $1$ ค่า คือ <strong>$${st.highOutliers.join(', ')}$</strong> (เพราะมากกว่า $${fmtNum(st.upperFence)}$) ส่วนเส้นหนวดด้านขวาจะลากไปสิ้นสุดที่ข้อมูลปกติตัวสูงสุดคือ <strong>$${st.whiskerHigh}$</strong></p>
+                            <div class="pt-2">
+                                ${renderModifiedBoxPlotSVG(st, { label: "แผนภาพกล่องแบบดัดแปลง (เครื่องหมาย * คือ Outlier)", showFences: true })}
+                            </div>
+                        </div>
+                    `
+                });
+            }
+
+            // ข้อ 2: ข้อมูลดิบ N=12 (ตำแหน่งทศนิยม) ที่มีค่านอกเกณฑ์ทั้งด้านซ้ายและด้านขวา (2-sided outliers)
+            {
+                let data, st, sig;
+                do {
+                    const mid = randInt(50, 65);
+                    const lowOut = mid - randInt(28, 36);
+                    const highOut = mid + randInt(32, 42);
+                    const core = [
+                        mid - 6, mid - 4, mid - 3, mid - 2, mid - 1,
+                        mid, mid + 1, mid + 2, mid + 4, mid + 6
+                    ];
+                    data = shuffleArray([lowOut, ...core, highOut]);
+                    st = analyzeOutlierDataset(data);
+                    sig = st.sorted.join(',');
+                } while (usedSignatures.has(sig) || st.lowOutliers.length < 1 || st.highOutliers.length < 1);
+                usedSignatures.add(sig);
+
+                items.push({
+                    num: 2,
+                    title: "การตรวจสอบค่านอกเกณฑ์สองทิศทาง (กรณี $N=12$ ตำแหน่งทศนิยม)",
+                    prompt: `เวลาที่ใช้ในการทำแบบทดสอบตรรกศาสตร์ (นาที) ของผู้เข้าแข่งขันจำนวน $12$ คน เป็นดังนี้<br>
+                             <div class="my-2 p-3 bg-slate-50 rounded-lg border border-slate-200 font-semibold text-center tracking-wide text-slate-800">
+                                 ${data.join(' , &nbsp; ')}
+                             </div>
+                             จงคำนวณค่า $Q_1, Q_2, Q_3$, $\text{IQR}$, จุดตัดค่านอกเกณฑ์ล่างและบน ตรวจสอบว่ามีค่านอกเกณฑ์ทั้งด้านต่ำและด้านสูงหรือไม่ พร้อมวาดแผนภาพกล่องแบบดัดแปลง`,
+                    linesClass: "writing-lines writing-lines-tall",
+                    solutionHTML: `
+                        <div class="space-y-1.5 text-sm sm:text-base">
+                            <p><strong>1. เรียงข้อมูล ($N = 12$):</strong> ${st.sorted.join(', ')}</p>
+                            <p><strong>2. ค่าควอร์ไทล์และ $\text{IQR}$:</strong></p>
+                            <p class="pl-4">• $Q_1$ (${st.q1.calcText}) &nbsp;|&nbsp; $Q_2$ (${st.q2.calcText}) &nbsp;|&nbsp; $Q_3$ (${st.q3.calcText})</p>
+                            <p class="pl-4">• $\text{IQR} = ${fmtNum(st.q3.val)} - ${fmtNum(st.q1.val)} = ${fmtNum(st.iqr)}$</p>
+                            <p><strong>3. จุดตัดค่านอกเกณฑ์:</strong></p>
+                            <p class="pl-4">• จุดตัดล่าง $= ${fmtNum(st.q1.val)} - 1.5(${fmtNum(st.iqr)}) = ${fmtNum(st.lowerFence)}$ &nbsp;|&nbsp; จุดตัดบน $= ${fmtNum(st.q3.val)} + 1.5(${fmtNum(st.iqr)}) = ${fmtNum(st.upperFence)}$</p>
+                            <p><strong>4. ผลการตรวจสอบ:</strong> พบค่านอกเกณฑ์ด้านต่ำคือ <strong>$${st.lowOutliers.join(', ')}$</strong> ($< ${fmtNum(st.lowerFence)}$) และค่านอกเกณฑ์ด้านสูงคือ <strong>$${st.highOutliers.join(', ')}$</strong> ($> ${fmtNum(st.upperFence)}$) โดยหนวดซ้ายสิ้นสุดที่ $${st.whiskerLow}$ และหนวดขวาสิ้นสุดที่ $${st.whiskerHigh}$</p>
+                            <div class="pt-2">
+                                ${renderModifiedBoxPlotSVG(st, { label: "Modified Box Plot แสดงค่านอกเกณฑ์ 2 ด้าน", color: "#0d9488", fill: "#ccfbf1", showFences: true })}
+                            </div>
+                        </div>
+                    `
+                });
+            }
+
+            // ข้อ 3: โจทย์ชิงทุนหาค่าตัวแปร k ที่น้อยที่สุด/มากที่สุดที่ทำให้ข้อมูลตัวสุดท้ายเป็น Outlier
+            {
+                let baseArr, q1Val, q3Val, iqrVal, ufVal, minIntK, sig;
+                do {
+                    // สร้างข้อมูลเรียงแล้ว 7 ตัว: a, b, c, d, e, f, k -> N=7 ตำแหน่ง Q1=2 (b), Q3=6 (f)
+                    const a = randInt(12, 20);
+                    const b = a + randInt(2, 4); // Q1
+                    const c = b + randInt(1, 3);
+                    const d = c + randInt(2, 4);
+                    const e = d + randInt(1, 3);
+                    const f = e + randInt(2, 4); // Q3
+                    baseArr = [a, b, c, d, e, f];
+                    q1Val = b;
+                    q3Val = f;
+                    iqrVal = q3Val - q1Val;
+                    ufVal = q3Val + 1.5 * iqrVal;
+                    // k เป็นจำนวนเต็มที่ทำให้ k > ufVal
+                    minIntK = Math.floor(ufVal) + 1;
+                    sig = `ws3_${baseArr.join('_')}`;
+                } while (usedSignatures.has(sig));
+                usedSignatures.add(sig);
+
+                items.push({
+                    num: 3,
+                    title: "โจทย์ประยุกต์ระดับชิงทุน: การหาเงื่อนไขของตัวแปรเพื่อเป็นค่านอกเกณฑ์",
+                    prompt: `กำหนดข้อมูลที่เรียงลำดับจากน้อยไปมากแล้วจำนวน $7$ จำนวน ดังนี้<br>
+                             <div class="my-2 p-3 bg-slate-50 rounded-lg border border-slate-200 font-semibold text-center tracking-wider text-slate-800">
+                                 ${baseArr.join(' , &nbsp; ')} , &nbsp; k
+                             </div>
+                             โดยที่ $k$ เป็นจำนวนเต็มบวกที่มากกว่าหรือเท่ากับ $${baseArr[5]}$<br>
+                             (1) จงหาค่าของ $Q_1, Q_3$, $\text{IQR}$ และจุดตัดค่านอกเกณฑ์บน ($Q_3 + 1.5\text{IQR}$)<br>
+                             (2) จงหาค่าของจำนวนเต็ม $k$ ที่<strong>น้อยที่สุด</strong> ที่ทำให้ $k$ ถูกจัดเป็นค่านอกเกณฑ์ (Outlier) ของข้อมูลชุดนี้ พร้อมอธิบายเหตุผล`,
+                    linesClass: "writing-lines",
+                    solutionHTML: `
+                        <div class="space-y-1.5 text-sm sm:text-base">
+                            <p><strong>(1) หาค่าควอร์ไทล์และจุดตัดค่านอกเกณฑ์บน:</strong></p>
+                            <p class="pl-4">• จาก $N = 7$ จะได้ตำแหน่ง $Q_1 = \\frac{1(7+1)}{4} = 2 \\implies Q_1 = ${q1Val}$ และตำแหน่ง $Q_3 = \\frac{3(7+1)}{4} = 6 \\implies Q_3 = ${q3Val}$</p>
+                            <p class="pl-4">• $\\text{IQR} = Q_3 - Q_1 = ${q3Val} - ${q1Val} = ${iqrVal}$</p>
+                            <p class="pl-4">• จุดตัดค่านอกเกณฑ์บน $= Q_3 + 1.5\\text{IQR} = ${q3Val} + 1.5(${iqrVal}) = ${q3Val} + ${fmtNum(1.5 * iqrVal)} = ${fmtNum(ufVal)}$</p>
+                            <p><strong>(2) หาค่าจำนวนเต็ม $k$ ที่น้อยที่สุด:</strong></p>
+                            <p class="pl-4">• เงื่อนไขการเป็นค่านอกเกณฑ์ทางขวาคือ $k > Q_3 + 1.5\\text{IQR} \\implies k > ${fmtNum(ufVal)}$</p>
+                            <p class="pl-4">• เนื่องจาก $k$ เป็นจำนวนเต็ม ดังนั้นค่า $k$ ที่น้อยที่สุดที่เป็นไปได้คือ <strong>$${minIntK}$</strong></p>
+                        </div>
+                    `
+                });
+            }
+
+            // ข้อ 4: วิเคราะห์ลักษณะความเบ้ของข้อมูลจากตัวกล่องและเส้นหนวด เปรียบเทียบ 2 ชุดข้อมูล
+            {
+                let stA, stB, sig;
+                do {
+                    // ชุด A: เบ้ขวาชัดเจน (กล่องขวาและหนวดขวายาว)
+                    const minA = randInt(20, 30);
+                    const q1A = minA + 4;
+                    const q2A = q1A + 5;
+                    const q3A = q2A + 15;
+                    const maxA = q3A + 22;
+
+                    // ชุด B: เบ้ซ้ายชัดเจน (กล่องซ้ายและหนวดซ้ายยาว)
+                    const minB = minA;
+                    const q1B = minB + 20;
+                    const q2B = q1B + 14;
+                    const q3B = q2B + 5;
+                    const maxB = maxA;
+
+                    stA = { min: minA, whiskerLow: minA, q1: { val: q1A }, q2: { val: q2A }, q3: { val: q3A }, whiskerHigh: maxA, max: maxA, allOutliers: [], iqr: q3A - q1A };
+                    stB = { min: minB, whiskerLow: minB, q1: { val: q1B }, q2: { val: q2B }, q3: { val: q3B }, whiskerHigh: maxB, max: maxB, allOutliers: [], iqr: q3B - q1B };
+                    sig = `ws4_${minA}_${q2A}_${q2B}_${maxA}`;
+                } while (usedSignatures.has(sig));
+                usedSignatures.add(sig);
+
+                items.push({
+                    num: 4,
+                    title: "การวิเคราะห์รูปทรงการกระจายและความเบ้จากตัวกล่องและเส้นหนวด",
+                    prompt: `แผนภาพกล่องด้านล่างแสดงผลคะแนนสอบคัดเลือกของนักเรียน 2 โรงเรียน (โรงเรียน ก และ โรงเรียน ข) ซึ่งมีคะแนนต่ำสุดและคะแนนสูงสุดเท่ากัน
+                             <div class="my-3 p-3 bg-white rounded-xl border border-slate-200">
+                                 ${renderDualModifiedBoxPlotSVG(stA, stB, "โรงเรียน ก", "โรงเรียน ข")}
+                             </div>
+                             จงวิเคราะห์รูปทรงการกระจายของข้อมูลทั้งสองโรงเรียนโดยตอบคำถามต่อไปนี้:<br>
+                             (1) จงเปรียบเทียบความยาวของส่วนประกอบกล่อง ($Q_2 - Q_1$ กับ $Q_3 - Q_2$) และความยาวเส้นหนวดซ้าย-ขวา ของแต่ละโรงเรียน<br>
+                             (2) โรงเรียนใดมีการกระจายแบบ<strong>เบ้ขวา</strong> และโรงเรียนใดมีการกระจายแบบ<strong>เบ้ซ้าย</strong> จงอธิบายความหมายของการกระจายดังกล่าวต่อผลการสอบของนักเรียนแต่ละโรงเรียน`,
+                    linesClass: "writing-lines",
+                    solutionHTML: `
+                        <div class="space-y-1.5 text-sm sm:text-base">
+                            <p><strong>(1) การเปรียบเทียบความยาวตัวกล่องและหนวด:</strong></p>
+                            <p class="pl-4">• <strong>โรงเรียน ก:</strong> หนวดซ้ายยาว $${stA.q1.val - stA.min}$, กล่องซ้ายยาว $${stA.q2.val - stA.q1.val}$ | กล่องขวายาว $${stA.q3.val - stA.q2.val}$, หนวดขวายาว $${stA.max - stA.q3.val}$ (ด้านขวายาวกว่าด้านซ้ายมาก)</p>
+                            <p class="pl-4">• <strong>โรงเรียน ข:</strong> หนวดซ้ายยาว $${stB.q1.val - stB.min}$, กล่องซ้ายยาว $${stB.q2.val - stB.q1.val}$ | กล่องขวายาว $${stB.q3.val - stB.q2.val}$, หนวดขวายาว $${stB.max - stB.q3.val}$ (ด้านซ้ายยาวกว่าด้านขวามาก)</p>
+                            <p><strong>(2) สรุปลักษณะความเบ้และความหมาย:</strong></p>
+                            <p class="pl-4">• <strong>โรงเรียน ก มีการกระจายแบบเบ้ขวา:</strong> นักเรียนส่วนใหญ่ ($75\\%$) ได้คะแนนกระจุกตัวอยู่ในช่วงต่ำ ($${stA.min}$ ถึง $${stA.q3.val}$ คะแนน) มีเพียงส่วนน้อยที่ได้คะแนนสูงมากดึงหางไปทางขวา</p>
+                            <p class="pl-4">• <strong>โรงเรียน ข มีการกระจายแบบเบ้ซ้าย:</strong> นักเรียนส่วนใหญ่ ($75\\%$) ทำคะแนนได้ดีและกระจุกตัวอยู่ในช่วงสูง ($${stB.q1.val}$ ถึง $${stB.max}$ คะแนน) มีเพียงส่วนน้อยที่ได้คะแนนต่ำมาก</p>
+                        </div>
+                    `
+                });
+            }
+
+            // ข้อ 5: อ่านแผนภาพกล่องแบบดัดแปลงที่มีจุด Outlier แล้วคำนวณย้อนกลับหาช่วง IQR และตรวจสอบจุดตัด
+            {
+                let st, sig;
+                do {
+                    const q1 = randInt(40, 52);
+                    const iqr = randChoice([8, 10, 12, 14]);
+                    const q2 = q1 + iqr / 2;
+                    const q3 = q1 + iqr;
+                    const lf = q1 - 1.5 * iqr;
+                    const uf = q3 + 1.5 * iqr;
+                    const wLow = lf + randInt(2, 5);
+                    const wHigh = uf - randInt(2, 5);
+                    const outHigh1 = uf + randInt(3, 7);
+                    const outHigh2 = outHigh1 + randInt(4, 8);
+
+                    st = {
+                        min: wLow,
+                        whiskerLow: wLow,
+                        q1: { val: q1 },
+                        q2: { val: q2 },
+                        q3: { val: q3 },
+                        whiskerHigh: wHigh,
+                        max: outHigh2,
+                        iqr,
+                        lowerFence: lf,
+                        upperFence: uf,
+                        allOutliers: [outHigh1, outHigh2]
+                    };
+                    sig = `ws5_${q1}_${iqr}_${outHigh1}_${outHigh2}`;
+                } while (usedSignatures.has(sig));
+                usedSignatures.add(sig);
+
+                items.push({
+                    num: 5,
+                    title: "การตีความแผนภาพกล่องแบบดัดแปลง (Modified Box Plot) และผลกระทบของค่านอกเกณฑ์",
+                    prompt: `แผนภาพกล่องแบบดัดแปลงด้านล่างแสดงรายได้พิเศษรายสัปดาห์ (ร้อยบาท) ของนักศึกษาจำนวน $20$ คน โดยสัญลักษณ์วงกลม ($*$) แทนค่านอกเกณฑ์
+                             <div class="my-3 p-3 bg-white rounded-xl border border-slate-200">
+                                 ${renderModifiedBoxPlotSVG(st, { label: "รายได้พิเศษรายสัปดาห์ (ร้อยบาท)", color: "#4f46e5", fill: "#e0e7ff" })}
+                             </div>
+                             จากแผนภาพ จงตอบคำถามต่อไปนี้:<br>
+                             (1) ระบุค่า $Q_1, Q_2, Q_3$, ค่าของค่านอกเกณฑ์ทั้งหมด และค่าสูงสุดของข้อมูลที่ไม่ใช่ค่านอกเกณฑ์<br>
+                             (2) คำนวณจุดตัดค่านอกเกณฑ์ล่าง ($Q_1 - 1.5\text{IQR}$) และจุดตัดค่านอกเกณฑ์บน ($Q_3 + 1.5\text{IQR}$)<br>
+                             (3) หากตัดค่านอกเกณฑ์ทั้ง $2$ ตัวนี้ออกจากข้อมูลชุดนี้ ค่าของ<strong>พิสัย (Range)</strong> จะลดลงเท่าใด`,
+                    linesClass: "writing-lines",
+                    solutionHTML: `
+                        <div class="space-y-1.5 text-sm sm:text-base">
+                            <p><strong>(1) อ่านค่าจากแผนภาพ:</strong> $Q_1 = ${st.q1.val}, Q_2 = ${st.q2.val}, Q_3 = ${st.q3.val}$ | ค่านอกเกณฑ์คือ <strong>$${st.allOutliers.join(' และ ')}$</strong> (ร้อยบาท) | ข้อมูลปกติสูงสุดคือ <strong>$${st.whiskerHigh}$</strong> (ร้อยบาท)</p>
+                            <p><strong>(2) จุดตัดค่านอกเกณฑ์:</strong> $\\text{IQR} = ${st.q3.val} - ${st.q1.val} = ${st.iqr}$</p>
+                            <p class="pl-4">• จุดตัดล่าง $= ${st.q1.val} - 1.5(${st.iqr}) = ${fmtNum(st.lowerFence)}$ &nbsp;|&nbsp; จุดตัดบน $= ${st.q3.val} + 1.5(${st.iqr}) = ${fmtNum(st.upperFence)}$</p>
+                            <p><strong>(3) การเปลี่ยนแปลงของพิสัย:</strong></p>
+                            <p class="pl-4">• พิสัยเดิม $= ${st.max} - ${st.whiskerLow} = ${st.max - st.whiskerLow}$ (ร้อยบาท)</p>
+                            <p class="pl-4">• พิสัยใหม่ (หลังตัดค่านอกเกณฑ์) $= ${st.whiskerHigh} - ${st.whiskerLow} = ${st.whiskerHigh - st.whiskerLow}$ (ร้อยบาท) $\\implies$ พิสัยลดลง <strong>$${st.max - st.whiskerHigh}$</strong> ร้อยบาท (หรือ $${(st.max - st.whiskerHigh) * 100}$ บาท)</p>
+                        </div>
+                    `
+                });
+            }
+
+            return items;
+        }
+
+        // =========================================================================
+        // ส่วนที่ 2: ตัวสร้างแบบทดสอบปรนัย 25 ข้อ (ง่าย 8, กลาง 9, ยาก/ชิงทุน 8) ไม่ซ้ำ 100%
+        // =========================================================================
+        function generateMCQItems() {
+            const usedSignatures = new Set();
+            const questions = [];
+
+            function buildOptions(correctStr, distractorList) {
+                const uniqueDistractors = [];
+                for (const d of distractorList) {
+                    if (d !== correctStr && !uniqueDistractors.includes(d)) {
+                        uniqueDistractors.push(d);
+                    }
+                    if (uniqueDistractors.length === 3) break;
+                }
+                let fallbackIdx = 1;
+                while (uniqueDistractors.length < 3) {
+                    const cand = `${correctStr} [ตัวเลือกเสริม ${fallbackIdx++}]`;
+                    if (!uniqueDistractors.includes(cand)) uniqueDistractors.push(cand);
+                }
+
+                const combined = shuffleArray([
+                    { text: correctStr, isCorrect: true },
+                    ...uniqueDistractors.map(t => ({ text: t, isCorrect: false }))
+                ]);
+
+                const labels = ['ก', 'ข', 'ค', 'ง'];
+                let correctLabel = 'ก';
+                const choices = combined.map((c, idx) => {
+                    if (c.isCorrect) correctLabel = labels[idx];
+                    return { label: labels[idx], text: c.text, isCorrect: c.isCorrect };
+                });
+
+                return { choices, correctLabel };
+            }
+
+            // ---------------------------------------------------------------------
+            // กลุ่มที่ 1: ระดับง่าย (Easy) จำนวน 8 ข้อ (ข้อ 1 - 8)
+            // ---------------------------------------------------------------------
+            // ข้อ 1-3: คำนวณจุดตัดค่านอกเกณฑ์ล่าง (Q1 - 1.5IQR) หรือบน (Q3 + 1.5IQR) โดยตรง
+            for (let i = 0; i < 3; i++) {
+                let q1, q3, iqr, isUpper, ansVal, sig;
+                do {
+                    q1 = randInt(18, 45);
+                    iqr = randChoice([6, 8, 10, 12, 14, 16]);
+                    q3 = q1 + iqr;
+                    isUpper = (i % 2 === 1);
+                    ansVal = isUpper ? (q3 + 1.5 * iqr) : (q1 - 1.5 * iqr);
+                    sig = `easy_fence_${q1}_${q3}_${isUpper}`;
+                } while (usedSignatures.has(sig));
+                usedSignatures.add(sig);
+
+                const { choices, correctLabel } = buildOptions(`$${fmtNum(ansVal)}$`, [
+                    `$${fmtNum(isUpper ? q3 + iqr : q1 - iqr)}$`,
+                    `$${fmtNum(isUpper ? q1 + 1.5 * iqr : q3 - 1.5 * iqr)}$`,
+                    `$${fmtNum(isUpper ? q3 + 2 * iqr : q1 - 2 * iqr)}$`,
+                    `$${fmtNum(isUpper ? q1 - 1.5 * iqr : q3 + 1.5 * iqr)}$`
+                ]);
+
+                questions.push({
+                    difficulty: 'easy',
+                    prompt: isUpper
+                        ? `ข้อมูลชุดหนึ่งมี $Q_1 = ${q1}$ และ $Q_3 = ${q3}$ จุดตัดค่านอกเกณฑ์บน ($Q_3 + 1.5\text{IQR}$) เท่ากับข้อใด`
+                        : `ข้อมูลชุดหนึ่งมี $Q_1 = ${q1}$ และ $Q_3 = ${q3}$ จุดตัดค่านอกเกณฑ์ล่าง ($Q_1 - 1.5\text{IQR}$) เท่ากับข้อใด`,
+                    choices,
+                    correctLabel,
+                    explanation: isUpper
+                        ? `$\\text{IQR} = ${q3} - ${q1} = ${iqr} \\implies Q_3 + 1.5\\text{IQR} = ${q3} + 1.5(${iqr}) = ${fmtNum(ansVal)}$`
+                        : `$\\text{IQR} = ${q3} - ${q1} = ${iqr} \\implies Q_1 - 1.5\\text{IQR} = ${q1} - 1.5(${iqr}) = ${fmtNum(ansVal)}$`
+                });
+            }
+
+            // ข้อ 4-5: ระบุว่าค่าใดเป็นค่านอกเกณฑ์เมื่อกำหนด Q1 และ Q3
+            for (let i = 0; i < 2; i++) {
+                let q1, q3, iqr, lf, uf, outlierVal, normal1, normal2, normal3, sig;
+                do {
+                    q1 = randInt(30, 50);
+                    iqr = randChoice([8, 10, 12]);
+                    q3 = q1 + iqr;
+                    lf = q1 - 1.5 * iqr;
+                    uf = q3 + 1.5 * iqr;
+                    if (i === 0) {
+                        outlierVal = uf + randInt(2, 6);
+                        normal1 = uf; // ค่าที่เท่ากับรั้วพอดี ไม่ใช่ outlier
+                        normal2 = uf - 2;
+                        normal3 = lf + 1;
+                    } else {
+                        outlierVal = lf - randInt(2, 6);
+                        normal1 = lf; // ค่าที่เท่ากับรั้วพอดี ไม่ใช่ outlier
+                        normal2 = lf + 2;
+                        normal3 = uf - 1;
+                    }
+                    sig = `easy_id_out_${q1}_${q3}_${outlierVal}`;
+                } while (usedSignatures.has(sig));
+                usedSignatures.add(sig);
+
+                const { choices, correctLabel } = buildOptions(`$${outlierVal}$`, [
+                    `$${normal1}$`,
+                    `$${normal2}$`,
+                    `$${normal3}$`
+                ]);
+
+                questions.push({
+                    difficulty: 'easy',
+                    prompt: `กำหนดข้อมูลชุดหนึ่งมี $Q_1 = ${q1}$ และ $Q_3 = ${q3}$ ข้อใดต่อไปนี้จัดเป็น<strong>ค่านอกเกณฑ์ (Outlier)</strong> ของข้อมูลชุดนี้`,
+                    choices,
+                    correctLabel,
+                    explanation: `$\\text{IQR} = ${iqr}$ จะได้จุดตัดล่าง $= ${lf}$ และจุดตัดบน $= ${uf}$ ค่าที่น้อยกว่า $${lf}$ หรือมากกว่า $${uf}$ คือ $${outlierVal}$ (หมายเหตุ: ค่าที่เท่ากับจุดตัดพอดีไม่ถือเป็นค่านอกเกณฑ์)`
+                });
+            }
+
+            // ข้อ 6-8: ระบุลักษณะความเบ้ (เบ้ขวา / เบ้ซ้าย / สมมาตร) จากภาพ Box Plot
+            const skewOrder = ['right', 'left', 'sym'];
+            for (let i = 0; i < 3; i++) {
+                let st, ansLabel, expText, sig;
+                const mode = skewOrder[i];
+                do {
+                    const base = randInt(15, 30);
+                    if (mode === 'right') {
+                        st = { min: base, whiskerLow: base, q1: { val: base + 3 }, q2: { val: base + 6 }, q3: { val: base + 18 }, whiskerHigh: base + 34, max: base + 34, allOutliers: [] };
+                        ansLabel = "การกระจายแบบเบ้ขวา (Positively Skewed)";
+                        expText = "สังเกตว่าตัวกล่องด้านขวา ($Q_2$ ถึง $Q_3$) และเส้นหนวดด้านขวายาวกว่าด้านซ้ายอย่างชัดเจน จึงเป็นการกระจายแบบเบ้ขวา";
+                    } else if (mode === 'left') {
+                        st = { min: base, whiskerLow: base, q1: { val: base + 16 }, q2: { val: base + 28 }, q3: { val: base + 31 }, whiskerHigh: base + 34, max: base + 34, allOutliers: [] };
+                        ansLabel = "การกระจายแบบเบ้ซ้าย (Negatively Skewed)";
+                        expText = "สังเกตว่าตัวกล่องด้านซ้าย ($Q_1$ ถึง $Q_2$) และเส้นหนวดด้านซ้ายยาวกว่าด้านซ้าย/ขวาอย่างชัดเจน จึงเป็นการกระจายแบบเบ้ซ้าย";
+                    } else {
+                        const d = randInt(6, 9);
+                        st = { min: base, whiskerLow: base, q1: { val: base + d }, q2: { val: base + 2 * d }, q3: { val: base + 3 * d }, whiskerHigh: base + 4 * d, max: base + 4 * d, allOutliers: [] };
+                        ansLabel = "การกระจายแบบสมมาตร (Symmetric)";
+                        expText = "ความยาวของหนวดและส่วนแบ่งของตัวกล่องทั้งด้านซ้ายและด้านขวาเท่ากัน แสดงว่าข้อมูลสมมาตร";
+                    }
+                    sig = `easy_skew_svg_${mode}_${base}`;
+                } while (usedSignatures.has(sig));
+                usedSignatures.add(sig);
+
+                const { choices, correctLabel } = buildOptions(ansLabel, [
+                    "การกระจายแบบเบ้ขวา (Positively Skewed)",
+                    "การกระจายแบบเบ้ซ้าย (Negatively Skewed)",
+                    "การกระจายแบบสมมาตร (Symmetric)",
+                    "การกระจายแบบสองฐานนิยม (Bimodal)"
+                ]);
+
+                questions.push({
+                    difficulty: 'easy',
+                    prompt: `พิจารณาแผนภาพกล่องต่อไปนี้ ลักษณะการกระจายของข้อมูลตรงกับข้อใด
+                             <div class="my-2 p-2 bg-slate-50 rounded-lg border border-slate-200">
+                                 ${renderModifiedBoxPlotSVG(st, { height: 115, color: "#4f46e5", fill: "#e0e7ff" })}
+                             </div>`,
+                    choices,
+                    correctLabel,
+                    explanation: expText
+                });
+            }
+
+            // ---------------------------------------------------------------------
+            // กลุ่มที่ 2: ระดับกลาง (Medium) จำนวน 9 ข้อ (ข้อ 9 - 17)
+            // ---------------------------------------------------------------------
+            // ข้อ 9-12: ให้ชุดข้อมูลดิบ N=9 หรือ N=11 จงหาค่านอกเกณฑ์ของชุดข้อมูล
+            for (let i = 0; i < 4; i++) {
+                let data, st, ansStr, sig;
+                const N = (i % 2 === 0) ? 9 : 11;
+                const hasOutlier = (i < 3); // 3 ข้อมีค่านอกเกณฑ์, 1 ข้อไม่มีค่านอกเกณฑ์
+                do {
+                    const base = randInt(20, 45);
+                    const core = Array.from({ length: N - 1 }, (_, idx) => base + idx * 2 + randInt(0, 1));
+                    const tail = hasOutlier ? (base + (N - 1) * 2 + randInt(16, 25)) : (base + (N - 1) * 2 + 2);
+                    data = shuffleArray([...core, tail]);
+                    st = analyzeOutlierDataset(data);
+                    ansStr = st.allOutliers.length > 0 ? `$${st.allOutliers.join(' และ ')}$` : "ไม่มีค่านอกเกณฑ์ในข้อมูลชุดนี้";
+                    sig = `med_raw_out_${N}_${hasOutlier}_${st.sorted.join(',')}`;
+                } while (usedSignatures.has(sig) || (hasOutlier && st.allOutliers.length !== 1) || (!hasOutlier && st.allOutliers.length !== 0));
+                usedSignatures.add(sig);
+
+                const { choices, correctLabel } = buildOptions(ansStr, [
+                    `$${st.max}$`,
+                    `$${st.min}$`,
+                    `$${st.min}$ และ $${st.max}$`,
+                    "ไม่มีค่านอกเกณฑ์ในข้อมูลชุดนี้",
+                    `$${st.q3.val}$`
+                ]);
+
+                questions.push({
+                    difficulty: 'medium',
+                    prompt: `กำหนดข้อมูลชุดหนึ่งดังนี้: &nbsp; $${data.join(', ')}$ <br>ข้อใดระบุ<strong>ค่านอกเกณฑ์ (Outliers)</strong> ของข้อมูลชุดนี้ได้ถูกต้อง`,
+                    choices,
+                    correctLabel,
+                    explanation: `เรียงข้อมูล: $${st.sorted.join(', ')}$ จะได้ $Q_1 = ${st.q1.val}, Q_3 = ${st.q3.val}, \\text{IQR} = ${st.iqr}$ จุดตัดล่าง $= ${fmtNum(st.lowerFence)}$ และจุดตัดบน $= ${fmtNum(st.upperFence)}$ ดังนั้นคำตอบคือ ${ansStr}`
+                });
+            }
+
+            // ข้อ 13-15: แปลความหมายความเบ้และตำแหน่งกระจุกตัวของข้อมูลจาก Modified Box Plot
+            for (let i = 0; i < 3; i++) {
+                let st, ansText, expText, sig;
+                do {
+                    const b = randInt(30, 45);
+                    if (i === 0) {
+                        // เบ้ขวา + มี outlier ขวา
+                        st = { min: b, whiskerLow: b, q1: { val: b + 4 }, q2: { val: b + 7 }, q3: { val: b + 15 }, whiskerHigh: b + 24, max: b + 36, allOutliers: [b + 36] };
+                        ansText = `ข้อมูลมีการกระจายแบบเบ้ขวา โดยข้อมูลร้อยละ $75$ มีค่าไม่เกิน $${b + 15}$ และมีค่านอกเกณฑ์ทางขวา $1$ ค่า`;
+                        expText = `จากแผนภาพ $Q_3 = ${b + 15}$ (ข้อมูล $75\\%$ มีค่า $\\le ${b + 15}$) หางด้านขวายาวและมีจุดวงกลมค่านอกเกณฑ์ทางขวาที่ $${b + 36}$`;
+                    } else if (i === 1) {
+                        // เบ้ซ้าย + มี outlier ซ้าย
+                        st = { min: b - 20, whiskerLow: b, q1: { val: b + 12 }, q2: { val: b + 20 }, q3: { val: b + 23 }, whiskerHigh: b + 26, max: b + 26, allOutliers: [b - 20] };
+                        ansText = `ข้อมูลมีการกระจายแบบเบ้ซ้าย โดยข้อมูลร้อยละ $75$ มีค่าตั้งแต่ $${b + 12}$ ขึ้นไป และมีค่านอกเกณฑ์ทางซ้าย`;
+                        expText = `จากแผนภาพ $Q_1 = ${b + 12}$ (ข้อมูล $75\\%$ มีค่า $\\ge ${b + 12}$) หนวดและกล่องซ้ายยาวกว่าขวา พร้อมจุดค่านอกเกณฑ์ที่ $${b - 20}$`;
+                    } else {
+                        // เปรียบเทียบความหนาแน่นช่วง Q1-Q2 กับ Q2-Q3
+                        st = { min: b, whiskerLow: b, q1: { val: b + 5 }, q2: { val: b + 8 }, q3: { val: b + 22 }, whiskerHigh: b + 30, max: b + 30, allOutliers: [] };
+                        ansText = `ช่วงข้อมูลระหว่าง $Q_1$ ถึง $Q_2$ มีความหนาแน่นมากกว่าช่วง $Q_2$ ถึง $Q_3$`;
+                        expText = `ทั้งช่วง $Q_1$ ถึง $Q_2$ และ $Q_2$ ถึง $Q_3$ มีจำนวนข้อมูลเท่ากัน ($25\\%$) แต่ช่วง $Q_1$ ถึง $Q_2$ กว้างเพียง $3$ หน่วย จึงมีความหนาแน่นสูงกว่า`;
+                    }
+                    sig = `med_interp_${i}_${b}`;
+                } while (usedSignatures.has(sig));
+                usedSignatures.add(sig);
+
+                const { choices, correctLabel } = buildOptions(ansText, [
+                    "จำนวนข้อมูลในช่วง $Q_2$ ถึง $Q_3$ มีมากกว่าช่วง $Q_1$ ถึง $Q_2$ เพราะกล่องกว้างกว่า",
+                    "ข้อมูลมีการกระจายแบบสมมาตรสมบูรณ์เนื่องจากมีจุดแบ่งครบทั้ง 5 ค่า",
+                    "ค่าเฉลี่ยเลขคณิตของข้อมูลชุดนี้มีค่าน้อยกว่า $Q_1$ เสมอ",
+                    "ช่วงข้อมูลระหว่าง $Q_1$ ถึง $Q_2$ มีความหนาแน่นน้อยกว่าช่วง $Q_2$ ถึง $Q_3$"
+                ]);
+
+                questions.push({
+                    difficulty: 'medium',
+                    prompt: `พิจารณาแผนภาพกล่องต่อไปนี้ ข้อใดสรุปได้<strong>ถูกต้อง</strong>
+                             <div class="my-2 p-2 bg-slate-50 rounded-lg border border-slate-200">
+                                 ${renderModifiedBoxPlotSVG(st, { height: 118 })}
+                             </div>`,
+                    choices,
+                    correctLabel,
+                    explanation: expText
+                });
+            }
+
+            // ข้อ 16-17: หาจุดสิ้นสุดของเส้นหนวด (Whisker Ends) ใน Modified Box Plot
+            for (let i = 0; i < 2; i++) {
+                let data, st, ansVal, sig;
+                do {
+                    const base = randInt(15, 30);
+                    const core = [base, base + 3, base + 4, base + 5, base + 6, base + 8, base + 9, base + 10];
+                    const out = base + 10 + randInt(15, 22);
+                    data = shuffleArray([...core, out]);
+                    st = analyzeOutlierDataset(data);
+                    ansVal = st.whiskerHigh;
+                    sig = `med_whisker_${st.sorted.join(',')}`;
+                } while (usedSignatures.has(sig) || st.highOutliers.length !== 1);
+                usedSignatures.add(sig);
+
+                const { choices, correctLabel } = buildOptions(`$${ansVal}$`, [
+                    `$${st.max}$`,
+                    `$${fmtNum(st.upperFence)}$`,
+                    `$${st.q3.val}$`,
+                    `$${st.q2.val}$`
+                ]);
+
+                questions.push({
+                    difficulty: 'medium',
+                    prompt: `ข้อมูลชุดหนึ่งประกอบด้วย: &nbsp; $${data.join(', ')}$ <br>เมื่อนำมาสร้าง<strong>แผนภาพกล่องแบบดัดแปลง (Modified Box Plot)</strong> ปลายเส้นหนวดด้านขวาจะลากไปสิ้นสุดที่ค่าใด`,
+                    choices,
+                    correctLabel,
+                    explanation: `จุดตัดค่านอกเกณฑ์บนคือ $${fmtNum(st.upperFence)}$ ทำให้ $${st.max}$ เป็นค่านอกเกณฑ์ เส้นหนวดด้านขวาจึงลากไปหยุดที่ข้อมูลปกติตัวสูงสุดคือ $${ansVal}$`
+                });
+            }
+
+            // ---------------------------------------------------------------------
+            // กลุ่มที่ 3: ระดับยาก / ชิงทุน (Hard) จำนวน 8 ข้อ (ข้อ 18 - 25)
+            // ---------------------------------------------------------------------
+            // ข้อ 18-20: โจทย์ชิงทุนหาค่าตัวแปร k ที่น้อยที่สุด/มากที่สุดที่ทำให้เกิด Outlier
+            for (let i = 0; i < 3; i++) {
+                let promptText, ansVal, explainText, distractors, sig;
+                if (i === 0 || i === 2) {
+                    // หาจำนวนเต็ม k ที่น้อยที่สุดที่ทำให้ k เป็นค่านอกเกณฑ์ทางขวา
+                    let arr, q1, q3, iqr, uf, ansK;
+                    do {
+                        const a = randInt(10, 22);
+                        q1 = a + randInt(2, 4);
+                        const c = q1 + randInt(1, 3);
+                        const d = c + randInt(2, 4);
+                        const e = d + randInt(1, 3);
+                        q3 = e + randInt(2, 4);
+                        arr = [a, q1, c, d, e, q3];
+                        iqr = q3 - q1;
+                        uf = q3 + 1.5 * iqr;
+                        ansK = Math.floor(uf) + 1;
+                        sig = `hard_k_high_${arr.join('_')}`;
+                    } while (usedSignatures.has(sig));
+                    usedSignatures.add(sig);
+
+                    promptText = `กำหนดข้อมูลเรียงจากน้อยไปมาก $7$ จำนวน คือ &nbsp; $${arr.join(', ')}, k$ &nbsp; (โดย $k$ เป็นจำนวนเต็มที่ $k \\ge ${q3}$) <br>ค่าของจำนวนเต็ม $k$ ที่<strong>น้อยที่สุด</strong> ที่ทำให้ $k$ เป็นค่านอกเกณฑ์ (Outlier) เท่ากับข้อใด`;
+                    explainText = `$N=7 \\implies Q_1 = ${q1}, Q_3 = ${q3}, \\text{IQR} = ${iqr}$ จุดตัดบน $= ${q3} + 1.5(${iqr}) = ${fmtNum(uf)}$ ต้องได้ $k > ${fmtNum(uf)}$ ดังนั้นจำนวนเต็ม $k$ ที่น้อยที่สุดคือ $${ansK}$`;
+                    ansVal = `$${ansK}$`;
+                    distractors = [`$${ansK - 1}$`, `$${ansK + 1}$`, `$${q3 + iqr + 1}$`, `$${ansK + 2}$`];
+                } else {
+                    // หาจำนวนเต็ม m ที่มากที่สุดที่ทำให้ m เป็นค่านอกเกณฑ์ทางซ้าย
+                    let arr, q1, q3, iqr, lf, ansM;
+                    do {
+                        const g = randInt(60, 80);
+                        q3 = g - randInt(2, 4);
+                        const e = q3 - randInt(1, 3);
+                        const d = e - randInt(2, 4);
+                        const c = d - randInt(1, 3);
+                        q1 = c - randInt(2, 4);
+                        arr = [q1, c, d, e, q3, g];
+                        iqr = q3 - q1;
+                        lf = q1 - 1.5 * iqr;
+                        ansM = Math.ceil(lf) - 1;
+                        sig = `hard_m_low_${arr.join('_')}`;
+                    } while (usedSignatures.has(sig) || ansM < 1);
+                    usedSignatures.add(sig);
+
+                    promptText = `กำหนดข้อมูลเรียงจากน้อยไปมาก $7$ จำนวน คือ &nbsp; $m, ${arr.join(', ')}$ &nbsp; (โดย $m$ เป็นจำนวนเต็มบวกที่ $m \\le ${q1}$) <br>ค่าของจำนวนเต็ม $m$ ที่<strong>มากที่สุด</strong> ที่ทำให้ $m$ เป็นค่านอกเกณฑ์ (Outlier) เท่ากับข้อใด`;
+                    explainText = `$N=7 \\implies Q_1 = ${q1}, Q_3 = ${q3}, \\text{IQR} = ${iqr}$ จุดตัดล่าง $= ${q1} - 1.5(${iqr}) = ${fmtNum(lf)}$ ต้องได้ $m < ${fmtNum(lf)}$ ดังนั้นจำนวนเต็ม $m$ ที่มากที่สุดคือ $${ansM}$`;
+                    ansVal = `$${ansM}$`;
+                    distractors = [`$${ansM + 1}$`, `$${ansM - 1}$`, `$${q1 - iqr - 1}$`, `$${ansM - 2}$`];
+                }
+
+                const { choices, correctLabel } = buildOptions(ansVal, distractors);
+                questions.push({
+                    difficulty: 'hard',
+                    prompt: promptText,
+                    choices,
+                    correctLabel,
+                    explanation: explainText
+                });
+            }
+
+            // ข้อ 21-22: หาค่า Q1 หรือ Q3 ย้อนกลับเมื่อกำหนด IQR และจุดตัดค่านอกเกณฑ์มาให้
+            for (let i = 0; i < 2; i++) {
+                let q1, q3, iqr, lf, uf, ansVal, sig;
+                do {
+                    q1 = randInt(24, 48);
+                    iqr = randChoice([8, 10, 12, 16]);
+                    q3 = q1 + iqr;
+                    lf = q1 - 1.5 * iqr;
+                    uf = q3 + 1.5 * iqr;
+                    ansVal = (i === 0) ? q3 : q1;
+                    sig = `hard_rev_fence_${q1}_${q3}_${i}`;
+                } while (usedSignatures.has(sig));
+                usedSignatures.add(sig);
+
+                const promptText = (i === 0)
+                    ? `ข้อมูลชุดหนึ่งมีจุดตัดค่านอกเกณฑ์ล่าง ($Q_1 - 1.5\text{IQR}$) เท่ากับ $${fmtNum(lf)}$ และมีจุดตัดค่านอกเกณฑ์บน ($Q_3 + 1.5\text{IQR}$) เท่ากับ $${fmtNum(uf)}$ จงหาค่าของควอร์ไทล์ที่ 3 ($Q_3$)`
+                    : `ข้อมูลชุดหนึ่งมีจุดตัดค่านอกเกณฑ์ล่าง ($Q_1 - 1.5\text{IQR}$) เท่ากับ $${fmtNum(lf)}$ และมีจุดตัดค่านอกเกณฑ์บน ($Q_3 + 1.5\text{IQR}$) เท่ากับ $${fmtNum(uf)}$ จงหาค่าของควอร์ไทล์ที่ 1 ($Q_1$)`;
+
+                const explainText = `นำจุดตัดบนลบจุดตัดล่าง: $(Q_3 + 1.5\\text{IQR}) - (Q_1 - 1.5\\text{IQR}) = (Q_3 - Q_1) + 3\\text{IQR} = 4\\text{IQR} = ${fmtNum(uf - lf)} \\implies \\text{IQR} = ${iqr}$ จากนั้นแทนกลับจะได้ $Q_1 = ${q1}$ และ $Q_3 = ${q3}$`;
+
+                const { choices, correctLabel } = buildOptions(`$${ansVal}$`, [
+                    `$${i === 0 ? q1 : q3}$`,
+                    `$${(q1 + q3) / 2}$`,
+                    `$${ansVal + iqr / 2}$`,
+                    `$${ansVal - iqr / 2}$`
+                ]);
+
+                questions.push({
+                    difficulty: 'hard',
+                    prompt: promptText,
+                    choices,
+                    correctLabel,
+                    explanation: explainText
+                });
+            }
+
+            // ข้อ 23-25: โจทย์วิเคราะห์ระดับชิงทุน (ผลกระทบของการเพิ่ม/ลบ Outlier หรือการแปลงเชิงเส้นต่อ Outlier และความเบ้)
+            {
+                // ข้อ 23: การแปลงเชิงเส้น y = ax + b กับจุดตัดค่านอกเกณฑ์
+                let lfOld, ufOld, a, b, ansUF, sig;
+                do {
+                    lfOld = randInt(10, 20);
+                    ufOld = randInt(40, 60);
+                    a = randChoice([2, 3, 4]);
+                    b = randInt(5, 15);
+                    ansUF = a * ufOld + b;
+                    sig = `hard_linear_fence_${lfOld}_${ufOld}_${a}_${b}`;
+                } while (usedSignatures.has(sig));
+                usedSignatures.add(sig);
+
+                const { choices, correctLabel } = buildOptions(`$${ansUF}$`, [
+                    `$${a * ufOld}$`,
+                    `$${ufOld + b}$`,
+                    `$${a * lfOld + b}$`,
+                    `$${a * (ufOld + b)}$`
+                ]);
+
+                questions.push({
+                    difficulty: 'hard',
+                    prompt: `ข้อมูลชุดหนึ่งมีจุดตัดค่านอกเกณฑ์บนเท่ากับ $${ufOld}$ หากนำข้อมูลทุกตัวมา<strong>คูณด้วย $${a}$ แล้วบวกด้วย $${b}$</strong> จุดตัดค่านอกเกณฑ์บนของข้อมูลชุดใหม่จะเท่ากับข้อใด`,
+                    choices,
+                    correctLabel,
+                    explanation: `เมื่อแปลงข้อมูล $y_i = ${a}x_i + ${b}$ ค่าของ $Q_{3,\\text{ใหม่}} = ${a}Q_3 + ${b}$ และ $\\text{IQR}_{\\text{ใหม่}} = ${a}\\text{IQR}$ ดังนั้นจุดตัดบนใหม่ $= (${a}Q_3 + ${b}) + 1.5(${a}\\text{IQR}) = ${a}(Q_3 + 1.5\\text{IQR}) + ${b} = ${a}(${ufOld}) + ${b} = ${ansUF}$`
+                });
+            }
+
+            {
+                // ข้อ 24: การเพิ่มค่าสุดโต่งทางขวาจำนวน 1 ตัว ในข้อมูลสมมาตร (N คี่ขนาดใหญ่) ส่งผลต่อค่าใดมากที่สุด
+                usedSignatures.add('hard_sensitivity_concept');
+                const { choices, correctLabel } = buildOptions(
+                    "ค่าเฉลี่ยเลขคณิตและพิสัยเพิ่มขึ้นอย่างมาก ในขณะที่มัธยฐานและ $\text{IQR}$ แทบไม่เปลี่ยนแปลง",
+                    [
+                        "มัธยฐานและ $\text{IQR}$ เพิ่มขึ้นในอัตราเดียวกับค่าเฉลี่ยเลขคณิต",
+                        "ข้อมูลจะเปลี่ยนรูปทรงการกระจายจากสมมาตรกลายเป็นแบบเบ้ซ้ายทันที",
+                        "จุดตัดค่านอกเกณฑ์ล่าง ($Q_1 - 1.5\text{IQR}$) จะมีค่าสูงขึ้นกว่ามัธยฐาน"
+                    ]
+                );
+
+                questions.push({
+                    difficulty: 'hard',
+                    prompt: `ข้อมูลชุดหนึ่งมี $101$ จำนวน มีการกระจายแบบสมมาตรและไม่มีค่านอกเกณฑ์ หากเพิ่มข้อมูลใหม่ที่มีค่าสูงมากผิดปกติ (Extreme High Outlier) เข้าไปอีก $1$ จำนวน ข้อใดสรุปผลกระทบได้<strong>ถูกต้องที่สุด</strong>`,
+                    choices,
+                    correctLabel,
+                    explanation: "ค่าเฉลี่ยเลขคณิตและพิสัยเป็นค่าสถิติที่ไวต่อค่านอกเกณฑ์ (Non-resistant) จึงเพิ่มขึ้นอย่างมากและดึงกราฟให้เบ้ขวา ส่วนมัธยฐานและ $\\text{IQR}$ เป็นค่าสถิติที่ทนทานต่อค่านอกเกณฑ์ (Resistant) จึงเปลี่ยนแปลงน้อยมาก"
+                });
+            }
+
+            {
+                // ข้อ 25: วิเคราะห์เปรียบเทียบความเบ้และ Outliers จากแผนภาพกล่องคู่
+                let stA, stB, sig;
+                do {
+                    const b = randInt(30, 40);
+                    stA = { min: b, whiskerLow: b, q1: { val: b + 4 }, q2: { val: b + 7 }, q3: { val: b + 15 }, whiskerHigh: b + 22, max: b + 35, allOutliers: [b + 35] };
+                    stB = { min: b - 12, whiskerLow: b + 2, q1: { val: b + 12 }, q2: { val: b + 18 }, q3: { val: b + 22 }, whiskerHigh: b + 25, max: b + 25, allOutliers: [b - 12] };
+                    sig = `hard_dual_comp_${b}`;
+                } while (usedSignatures.has(sig));
+                usedSignatures.add(sig);
+
+                const { choices, correctLabel } = buildOptions(
+                    "ชุด A เบ้ขวาและมีค่านอกเกณฑ์สูงผิดปกติ ส่วนชุด B เบ้ซ้ายและมีค่านอกเกณฑ์ต่ำผิดปกติ",
+                    [
+                        "ชุด A เบ้ซ้ายและมีค่านอกเกณฑ์ต่ำผิดปกติ ส่วนชุด B เบ้ขวาและมีค่านอกเกณฑ์สูงผิดปกติ",
+                        "ทั้งชุด A และชุด B มีค่าเฉลี่ยเลขคณิตสูงกว่าค่ามัธยฐานของตนเอง",
+                        "พิสัยของชุด A น้อยกว่าพิสัยของชุด B เมื่อนับรวมค่านอกเกณฑ์"
+                    ]
+                );
+
+                questions.push({
+                    difficulty: 'hard',
+                    prompt: `พิจารณาแผนภาพกล่องแบบดัดแปลงเปรียบเทียบข้อมูลชุด A และชุด B ข้อใดวิเคราะห์รูปทรงการกระจายและค่านอกเกณฑ์ได้<strong>ถูกต้อง</strong>
+                             <div class="my-2 p-2 bg-slate-50 rounded-lg border border-slate-200">
+                                 ${renderDualModifiedBoxPlotSVG(stA, stB, "ชุด A", "ชุด B")}
+                             </div>`,
+                    choices,
+                    correctLabel,
+                    explanation: "ชุด A มีตัวกล่องและหนวดด้านขวายาวกว่าซ้ายพร้อมจุดค่านอกเกณฑ์ทางขวาจึงเบ้ขวา ส่วนชุด B มีตัวกล่องและหนวดด้านซ้ายยาวกว่าขวาพร้อมจุดค่านอกเกณฑ์ทางซ้ายจึงเบ้ซ้าย"
+                });
+            }
+
+            return questions.map((q, index) => ({ ...q, number: index + 1 }));
+        }
+
+        // =========================================================================
+        // ฟังก์ชันเรนเดอร์ HTML และสลับโหมดเฉลยสำหรับครู
+        // =========================================================================
+        function renderWorksheet(items) {
+            const container = document.getElementById('worksheet-container');
+            container.innerHTML = items.map(item => `
+                <article class="worksheet-item border border-slate-300 rounded-2xl p-5 bg-white shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-8 h-8 rounded-lg bg-rose-700 text-white font-heading font-bold flex items-center justify-center text-base shrink-0">
+                                ${item.num}
+                            </span>
+                            <h3 class="font-heading font-semibold text-slate-900 text-base sm:text-lg">${item.title}</h3>
+                        </div>
+                        <span class="text-xs font-heading font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-md">ระดับชิงทุน • 5 คะแนน</span>
+                    </div>
+
+                    <div class="text-slate-800 text-sm sm:text-base mb-4 pl-0 sm:pl-10">
+                        ${item.prompt}
+                    </div>
+
+                    <!-- พื้นที่เว้นว่างบรรทัดสำหรับนักเรียนเขียน -->
+                    <div class="student-work-area ${showAnswers ? 'hidden' : 'block'} pl-0 sm:pl-10">
+                        <div class="text-xs font-heading font-semibold text-slate-400 mb-1">แสดงวิธีทำ:</div>
+                        <div class="${item.linesClass} border border-slate-200 bg-slate-50/40"></div>
+                    </div>
+
+                    <!-- เฉลยละเอียดสำหรับครู -->
+                    <div class="teacher-solution ${showAnswers ? 'block' : 'hidden'} mt-3 pl-0 sm:pl-10">
+                        <div class="bg-emerald-50/90 border-l-4 border-emerald-600 rounded-r-xl p-4 text-slate-800">
+                            <div class="font-heading font-bold text-emerald-800 text-sm mb-1.5">
+                                ✓ เฉลยวิธีทำละเอียด (สำหรับครู)
+                            </div>
+                            ${item.solutionHTML}
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function renderMCQ(questions) {
+            const container = document.getElementById('mcq-container');
+
+            const badgeConfig = {
+                easy: { text: 'ระดับง่าย', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+                medium: { text: 'ระดับกลาง', cls: 'bg-amber-50 text-amber-700 border-amber-200' },
+                hard: { text: 'ระดับยาก (ชิงทุน)', cls: 'bg-rose-50 text-rose-700 border-rose-200' }
+            };
+
+            container.innerHTML = questions.map(q => {
+                const badge = badgeConfig[q.difficulty];
+                const choicesHTML = q.choices.map(c => {
+                    const isRight = showAnswers && c.isCorrect;
+                    const boxStyle = isRight
+                        ? 'bg-emerald-100/90 border-emerald-500 text-emerald-950 font-semibold ring-1 ring-emerald-500'
+                        : 'bg-slate-50/70 border-slate-200 text-slate-800';
+                    const circleStyle = isRight
+                        ? 'bg-emerald-600 text-white border-emerald-600'
+                        : 'bg-white text-slate-700 border-slate-300';
+
+                    return `
+                        <div class="flex items-start gap-2.5 p-2.5 rounded-xl border ${boxStyle} transition-colors">
+                            <span class="w-6 h-6 rounded-full border ${circleStyle} text-xs font-heading font-bold flex items-center justify-center shrink-0 mt-0.5">
+                                ${c.label}
+                            </span>
+                            <div class="text-sm sm:text-[15px] leading-snug pt-0.5">${c.text}</div>
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <article class="question-card border border-slate-300 rounded-2xl p-4 sm:p-5 bg-white shadow-sm flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-2.5">
+                                <span class="font-heading font-bold text-slate-900 text-base">ข้อที่ ${q.number}.</span>
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-heading font-medium border ${badge.cls}">
+                                    ${badge.text}
+                                </span>
+                            </div>
+                            <div class="text-slate-800 text-sm sm:text-[15px] mb-3.5 leading-relaxed">
+                                ${q.prompt}
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                ${choicesHTML}
+                            </div>
+                        </div>
+
+                        <div class="teacher-solution ${showAnswers ? 'block' : 'hidden'} mt-3.5 pt-3 border-t border-dashed border-emerald-300">
+                            <div class="bg-emerald-50 rounded-xl p-3 text-xs sm:text-sm text-emerald-950">
+                                <span class="font-heading font-bold text-emerald-800">เฉลยข้อ ${q.correctLabel}:</span>
+                                <span class="mt-0.5 block text-slate-700">${q.explanation}</span>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        let currentWorksheetData = [];
+        let currentMCQData = [];
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast-notification');
+            const text = document.getElementById('toast-message');
+            text.textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2600);
+        }
+
+        function typesetMath() {
+            if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+                window.MathJax.typesetClear();
+                window.MathJax.typesetPromise().catch(err => console.warn('MathJax error:', err));
+            }
+        }
+
+        function generateAllContent() {
+            const randomCode = 'OUT-' + randInt(1000, 9999);
+            document.getElementById('sheet-code').textContent = randomCode;
+
+            currentWorksheetData = generateWorksheetItems();
+            currentMCQData = generateMCQItems();
+
+            renderWorksheet(currentWorksheetData);
+            renderMCQ(currentMCQData);
+            typesetMath();
+            showToast(`สร้างชุดข้อสอบระดับชิงทุนใหม่ (${randomCode}) เรียบร้อยแล้ว`);
+        }
+
+        function toggleAnswerKey() {
+            showAnswers = !showAnswers;
+            const btnText = document.getElementById('text-toggle-key');
+            const btn = document.getElementById('btn-toggle-key');
+            const badge = document.getElementById('teacher-mode-badge');
+
+            if (showAnswers) {
+                btnText.textContent = 'ซ่อนเฉลย (โหมดนักเรียน)';
+                btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
+                btn.classList.add('bg-amber-600', 'hover:bg-amber-700');
+                badge.classList.remove('hidden');
+                showToast('เปิดโหมดเฉลยละเอียดสำหรับครูแล้ว');
+            } else {
+                btnText.textContent = 'เฉลยสำหรับครู';
+                btn.classList.remove('bg-amber-600', 'hover:bg-amber-700');
+                btn.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
+                badge.classList.add('hidden');
+                showToast('กลับสู่โหมดใบงานสำหรับนักเรียน');
+            }
+
+            renderWorksheet(currentWorksheetData);
+            renderMCQ(currentMCQData);
+            typesetMath();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            generateAllContent();
+            const checkMJ = setInterval(() => {
+                if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+                    typesetMath();
+                    clearInterval(checkMJ);
+                }
+            }, 250);
+        });
+    </script>
+</body>
+</html>

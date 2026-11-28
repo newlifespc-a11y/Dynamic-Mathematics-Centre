@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sheet 4.2 (ชิงทุน): เศษส่วนต่อเนื่องและอนุกรมเศษส่วนซ้ำ (Continued Fractions)</title>
+    
+    <!-- โหลด Tailwind CSS สำหรับจัด Layout และตกแต่ง UI -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- โหลดฟอนต์ภาษาไทย Sarabun และ Prompt จาก Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- โหลด Font Awesome สำหรับไอคอน -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* ตั้งค่าฟอนต์หลักให้อ่านง่าย สบายตา ขนาดมาตรฐาน 16px */
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #e2e8f0;
+            color: #1e293b;
+            font-size: 16px;
+            line-height: 1.65;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        h1, h2, h3, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+
+        /* กำหนดความกว้างเฟรมหลัก 1200px บนหน้าจอเดสก์ท็อป */
+        .paper-frame {
+            width: 1200px;
+            max-width: 1200px;
+            margin: 24px auto;
+            background-color: #ffffff;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        /* รูปแบบเศษส่วนแนวตั้งปกติ */
+        .frac {
+            display: inline-flex;
+            flex-direction: column;
+            vertical-align: middle;
+            text-align: center;
+            margin: 0 3px;
+            font-size: 0.9em;
+            line-height: 1.15;
+        }
+        .frac > span.num {
+            border-bottom: 1.35px solid currentColor;
+            padding: 0 5px 2px 5px;
+            display: block;
+        }
+        .frac > span.den {
+            padding: 2px 5px 0 5px;
+            display: block;
+        }
+
+        /* รูปแบบเศษส่วนต่อเนื่องซ้อนหลายชั้น (Nested Continued Fractions) */
+        .cfrac {
+            display: inline-table;
+            vertical-align: middle;
+            border-collapse: collapse;
+            margin: 3px 4px;
+            font-size: 0.92em;
+            line-height: 1.2;
+        }
+        .cfrac-row {
+            display: table-row;
+        }
+        .cfrac-int {
+            display: table-cell;
+            vertical-align: top;
+            padding-right: 4px;
+            padding-top: 2px;
+            white-space: nowrap;
+            font-weight: 500;
+        }
+        .cfrac-body {
+            display: table-cell;
+            vertical-align: top;
+            text-align: center;
+        }
+        .cfrac-num {
+            display: block;
+            border-bottom: 1.35px solid currentColor;
+            padding: 0 6px 2px 6px;
+            white-space: nowrap;
+        }
+        .cfrac-den {
+            display: block;
+            padding: 2px 6px 0 6px;
+            white-space: nowrap;
+        }
+
+        /* รูปแบบเครื่องหมายกรณฑ์ที่สอง (Square Root) ที่คมชัด */
+        .sqrt-wrap {
+            display: inline-flex;
+            align-items: baseline;
+            white-space: nowrap;
+        }
+        .sqrt-sym {
+            font-size: 1.08em;
+            margin-right: 1px;
+            font-weight: 600;
+        }
+        .sqrt-rad {
+            border-top: 1.3px solid currentColor;
+            padding: 0 3px 0 1px;
+            line-height: 1.1;
+        }
+
+        /* รูปแบบเลขยกกำลัง */
+        sup {
+            font-size: 0.72em;
+            line-height: 0;
+            position: relative;
+            vertical-align: baseline;
+            top: -0.52em;
+            font-weight: 600;
+        }
+
+        /* เส้นประสำหรับให้นักเรียนเขียนแสดงวิธีทำ */
+        .writing-line {
+            border-bottom: 1.5px dashed #94a3b8;
+            height: 36px;
+            width: 100%;
+            margin-bottom: 4px;
+        }
+
+        /* สไตล์ป้ายกำกับระดับความยาก */
+        .badge-easy {
+            background-color: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+        .badge-medium {
+            background-color: #fef9c3;
+            color: #854d0e;
+            border: 1px solid #fde047;
+        }
+        .badge-hard {
+            background-color: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        /* ป้องกันการตัดแบ่งข้อสอบข้ามหน้า */
+        .question-card, .summary-box, .header-section, .writing-box {
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        /* การตั้งค่าสำหรับการพิมพ์ / บันทึกเป็น PDF */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 11mm 13mm;
+            }
+
+            body {
+                background-color: #ffffff !important;
+                margin: 0;
+                padding: 0;
+                font-size: 13.5px;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .paper-frame {
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                box-shadow: none !important;
+                border-radius: 0 !important;
+                border: none !important;
+            }
+
+            .content-padding {
+                padding: 0 !important;
+            }
+
+            /* ขึ้นหน้าใหม่ก่อนเริ่มส่วนแบบทดสอบ 25 ข้อ และตารางเฉลย */
+            .page-break-before {
+                break-before: page;
+                page-break-before: always;
+            }
+
+            .question-card, .summary-box, .header-section, .writing-box {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+
+            .mcq-grid {
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 10px !important;
+            }
+
+            .writing-line {
+                height: 29px;
+                border-bottom: 1px dashed #64748b;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- แถบควบคุมด้านบน (Sticky Control Bar) - ซ่อนอัตโนมัติเมื่อพิมพ์ -->
+    <div class="no-print sticky top-0 z-50 bg-slate-900/95 backdrop-blur-md text-white shadow-lg border-b border-slate-700">
+        <div class="w-[1200px] max-w-full mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-purple-600 p-2.5 rounded-xl shadow-inner">
+                    <i class="fa-solid fa-infinity text-xl text-white"></i>
+                </div>
+                <div>
+                    <div class="font-heading font-semibold text-base sm:text-lg leading-tight text-white">
+                        ระบบสร้างใบงาน &amp; แบบทดสอบคณิตศาสตร์ (ชิงทุน)
+                    </div>
+                    <div class="text-xs text-slate-300 flex items-center gap-2 mt-0.5">
+                        <span id="seedBadge" class="bg-slate-800 px-2 py-0.5 rounded text-purple-300 font-mono">ชุดที่: #4201</span>
+                        <span>• ใบงาน 5 ข้อ + ปรนัย 25 ข้อ (สุ่มไม่ซ้ำกัน 100%)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ปุ่มสั่งการหลัก 3 ปุ่ม -->
+            <div class="flex flex-wrap items-center gap-2.5">
+                <button id="btnRegenerate" onclick="generateNewSheet()" 
+                    class="flex items-center gap-2 bg-purple-600 hover:bg-purple-500 active:scale-95 text-white font-heading font-medium px-4 py-2.5 rounded-xl shadow-md transition-all cursor-pointer text-sm sm:text-base">
+                    <i class="fa-solid fa-shuffle"></i>
+                    <span>สร้างแบบทดสอบใหม่</span>
+                </button>
+
+                <button id="btnToggleKey" onclick="toggleAnswerKey()" 
+                    class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-heading font-medium px-4 py-2.5 rounded-xl shadow-md transition-all cursor-pointer text-sm sm:text-base">
+                    <i id="iconToggleKey" class="fa-solid fa-eye"></i>
+                    <span id="textToggleKey">เฉลยสำหรับครู (ปิดอยู่)</span>
+                </button>
+
+                <button onclick="printSheet()" 
+                    class="flex items-center gap-2 bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-heading font-semibold px-4 py-2.5 rounded-xl shadow-md transition-all cursor-pointer text-sm sm:text-base">
+                    <i class="fa-solid fa-print"></i>
+                    <span>พิมพ์ / บันทึกเป็น PDF</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- กล่องแจ้งเตือนสถานะแบบ Toast (แทนการใช้ alert) -->
+    <div id="toastNotification" class="no-print fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-800 text-white px-5 py-3 rounded-xl shadow-2xl border border-slate-700 flex items-center gap-3">
+            <i class="fa-solid fa-circle-check text-purple-400 text-lg"></i>
+            <span id="toastMessage" class="text-sm font-medium">สร้างชุดโจทย์ใหม่เรียบร้อยแล้ว</span>
+        </div>
+    </div>
+
+    <!-- เฟรมกระดาษหลัก ความกว้าง 1200px -->
+    <main class="paper-frame border border-slate-200">
+        <div class="content-padding p-8 sm:p-10">
+
+            <!-- ================= ส่วนหัวกระดาษ (HEADER) ================= -->
+            <header class="header-section border-2 border-slate-800 rounded-2xl p-6 mb-6 bg-gradient-to-r from-slate-50 via-white to-purple-50/40">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b-2 border-slate-200 pb-4">
+                    <div>
+                        <div class="inline-flex items-center gap-2 bg-purple-900 text-white text-xs font-heading font-semibold px-3 py-1 rounded-full mb-2">
+                            <i class="fa-solid fa-award text-amber-300"></i>
+                            <span>เอกสารฝึกทักษะคณิตศาสตร์ขั้นสูง / เตรียมสอบชิงทุน</span>
+                        </div>
+                        <h1 class="font-heading text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+                            Sheet 4.2 (ชิงทุน): เศษส่วนต่อเนื่องและอนุกรมเศษส่วนซ้ำ (Continued Fractions)
+                        </h1>
+                        <p class="text-sm sm:text-base text-slate-600 mt-1">
+                            เนื้อหา: การยุบและการกระจายเศษส่วนต่อเนื่องด้วยขั้นตอนวิธีของยุคลิด • การหาค่าลิมิตของเศษส่วนต่อเนื่องอนันต์ซ้ำซ้อน
+                        </p>
+                    </div>
+                    <div class="flex md:flex-col items-center md:items-end justify-between bg-white border border-slate-300 rounded-xl px-4 py-2.5 shrink-0">
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">รหัสชุดข้อสอบ</span>
+                        <span id="headerSetCode" class="font-mono text-lg font-bold text-purple-700">SET-42-4201</span>
+                    </div>
+                </div>
+
+                <!-- ช่องกรอกข้อมูลนักเรียน -->
+                <div class="grid grid-cols-12 gap-4 pt-4 text-base">
+                    <div class="col-span-5 flex items-end gap-2">
+                        <span class="font-semibold text-slate-700 whitespace-nowrap">ชื่อ - นามสกุล:</span>
+                        <div class="border-b border-dotted border-slate-500 flex-1 h-6"></div>
+                    </div>
+                    <div class="col-span-2 flex items-end gap-2">
+                        <span class="font-semibold text-slate-700 whitespace-nowrap">ชั้น:</span>
+                        <div class="border-b border-dotted border-slate-500 flex-1 h-6"></div>
+                    </div>
+                    <div class="col-span-2 flex items-end gap-2">
+                        <span class="font-semibold text-slate-700 whitespace-nowrap">เลขที่:</span>
+                        <div class="border-b border-dotted border-slate-500 flex-1 h-6"></div>
+                    </div>
+                    <div class="col-span-3 flex items-end gap-2">
+                        <span class="font-semibold text-slate-700 whitespace-nowrap">วันที่:</span>
+                        <div class="border-b border-dotted border-slate-500 flex-1 h-6"></div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- สรุปหลักการและเทคนิคชิงทุน (Key Concepts) -->
+            <section class="summary-box bg-slate-50 border border-slate-200 rounded-xl p-4 mb-7 text-sm text-slate-700">
+                <div class="font-heading font-semibold text-slate-900 mb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-lightbulb text-amber-500"></i>
+                    <span>สรุปหลักการและเทคนิคชิงทุน (Sheet 4.2):</span>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-white p-3.5 rounded-lg border border-slate-200 flex items-center justify-between gap-3">
+                        <div>
+                            <strong class="text-purple-700">1. การกระจายเศษส่วนต่อเนื่องจำกัด (Euclidean Algorithm):</strong>
+                            <div class="mt-1 leading-relaxed">
+                                • <strong>ยุบค่า:</strong> คำนวณจากชั้นล่างสุดขึ้นไปชั้นบนสุดทีละขั้น<br>
+                                • <strong>กระจายหาจำนวนเต็ม:</strong> แยกจำนวนเต็มออก แล้วกลับเศษเป็นส่วนซ้ำเรื่อยๆ เช่น
+                                <span class="frac"><span class="num">23</span><span class="den">10</span></span> = 2 + <span class="frac"><span class="num">3</span><span class="den">10</span></span> = 2 + <span class="frac"><span class="num">1</span><span class="den">3 + 1/3</span></span>
+                            </div>
+                        </div>
+                        <div class="shrink-0 bg-purple-50/70 px-3 py-1.5 rounded-lg border border-purple-100 text-slate-800">
+                            <span class="cfrac">
+                                <span class="cfrac-row">
+                                    <span class="cfrac-int">a +</span>
+                                    <span class="cfrac-body">
+                                        <span class="cfrac-num">1</span>
+                                        <span class="cfrac-den">
+                                            <span class="cfrac" style="margin:0;">
+                                                <span class="cfrac-row">
+                                                    <span class="cfrac-int">b +</span>
+                                                    <span class="cfrac-body">
+                                                        <span class="cfrac-num">1</span>
+                                                        <span class="cfrac-den">c + …</span>
+                                                    </span>
+                                                </span>
+                                            </span>
+                                        </span>
+                                    </span>
+                                </span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-3.5 rounded-lg border border-slate-200 flex items-center justify-between gap-3">
+                        <div>
+                            <strong class="text-purple-700">2. ลิมิตผลบวกเศษส่วนซ้ำซ้อน (Infinite Continued Fractions):</strong>
+                            <div class="mt-1 leading-relaxed">
+                                • สมมติให้ก้อนที่ซ้ำซ้อนอนันต์เท่ากับตัวแปร <strong>x</strong> แล้วแทนกลับเข้าไปในสมการ<br>
+                                • เช่น x = a + <span class="frac"><span class="num">1</span><span class="den">x</span></span> ⇒ x<sup>2</sup> − ax − 1 = 0 ใช้สูตรกำลังสองและเลือกค่า <strong>x &gt; 0</strong>
+                            </div>
+                        </div>
+                        <div class="shrink-0 bg-purple-50/70 px-3 py-1.5 rounded-lg border border-purple-100 text-slate-800">
+                            x = <span class="cfrac">
+                                <span class="cfrac-row">
+                                    <span class="cfrac-int">a +</span>
+                                    <span class="cfrac-body">
+                                        <span class="cfrac-num">1</span>
+                                        <span class="cfrac-den">
+                                            <span class="cfrac" style="margin:0;">
+                                                <span class="cfrac-row">
+                                                    <span class="cfrac-int">a +</span>
+                                                    <span class="cfrac-body">
+                                                        <span class="cfrac-num">1</span>
+                                                        <span class="cfrac-den">a + …</span>
+                                                    </span>
+                                                </span>
+                                            </span>
+                                        </span>
+                                    </span>
+                                </span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= ส่วนที่ 1: ใบงานแสดงวิธีทำ (5 ข้อ) ================= -->
+            <section class="mb-8">
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-800 text-white px-5 py-3 rounded-xl mb-5">
+                    <div class="flex items-center gap-2.5">
+                        <span class="bg-amber-400 text-slate-900 font-heading font-bold px-2.5 py-0.5 rounded-lg text-sm">ส่วนที่ 1</span>
+                        <h2 class="font-heading text-lg sm:text-xl font-semibold">ใบงานแสดงวิธีทำ (จำนวน 5 ข้อ)</h2>
+                    </div>
+                    <span class="text-xs sm:text-sm text-slate-300">คำชี้แจง: จงแสดงวิธีทำอย่างละเอียดลงในช่องว่างที่กำหนด</span>
+                </div>
+
+                <!-- พื้นที่แสดงโจทย์ใบงาน 5 ข้อ -->
+                <div id="worksheetContainer" class="space-y-5">
+                    <!-- เติมข้อมูลด้วย JavaScript -->
+                </div>
+            </section>
+
+            <!-- ================= ส่วนที่ 2: แบบทดสอบปรนัย 4 ตัวเลือก (25 ข้อ) ================= -->
+            <section class="page-break-before">
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-purple-900 text-white px-5 py-3 rounded-xl mb-5">
+                    <div class="flex items-center gap-2.5">
+                        <span class="bg-amber-400 text-slate-900 font-heading font-bold px-2.5 py-0.5 rounded-lg text-sm">ส่วนที่ 2</span>
+                        <h2 class="font-heading text-lg sm:text-xl font-semibold">แบบทดสอบปรนัย 4 ตัวเลือก (จำนวน 25 ข้อ)</h2>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs sm:text-sm text-purple-100">
+                        <span>สัดส่วนความยาก: ง่าย 8 ข้อ • ปานกลาง 9 ข้อ • ยาก 8 ข้อ</span>
+                    </div>
+                </div>
+
+                <!-- ตารางแสดงโจทย์ปรนัย 25 ข้อ (2 คอลัมน์) -->
+                <div id="mcqContainer" class="mcq-grid grid grid-cols-2 gap-4">
+                    <!-- เติมข้อมูลด้วย JavaScript -->
+                </div>
+            </section>
+
+            <!-- ================= ส่วนที่ 3: ตารางสรุปเฉลยสำหรับครู (แสดงเฉพาะเมื่อเปิดโหมดเฉลย) ================= -->
+            <section id="teacherSummarySection" class="hidden page-break-before mt-8 pt-6 border-t-2 border-emerald-600">
+                <div class="bg-emerald-900 text-white px-5 py-3 rounded-xl mb-4 flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-key text-amber-300"></i>
+                        <h2 class="font-heading text-lg sm:text-xl font-semibold">ตารางสรุปเฉลยแบบทดสอบปรนัย 25 ข้อ (สำหรับครูผู้สอน)</h2>
+                    </div>
+                    <span id="summarySetCode" class="font-mono text-sm bg-emerald-800 px-3 py-1 rounded-lg">SET-42-4201</span>
+                </div>
+                
+                <div id="answerKeyGrid" class="grid grid-cols-5 gap-2.5 text-center">
+                    <!-- ตารางสรุปคำตอบ ก ข ค ง 25 ข้อ -->
+                </div>
+            </section>
+
+            <!-- ท้ายกระดาษ -->
+            <footer class="mt-8 pt-4 border-t border-slate-200 text-center text-xs text-slate-400 flex justify-between items-center">
+                <span>Sheet 4.2 (ชิงทุน): เศษส่วนต่อเนื่องและอนุกรมเศษส่วนซ้ำ (Continued Fractions)</span>
+                <span>สร้างโดยระบบสุ่มโจทย์คณิตศาสตร์อัจฉริยะ (ไม่ซ้ำข้อ)</span>
+            </footer>
+
+        </div>
+    </main>
+
+    <script>
+        /**
+         * ============================================================================
+         * ระบบสร้างโจทย์คณิตศาสตร์เรื่อง Sheet 4.2 (ชิงทุน):
+         * เศษส่วนต่อเนื่องและอนุกรมเศษส่วนซ้ำ (Continued Fractions)
+         * 1. ตัวเรนเดอร์เศษส่วนต่อเนื่องซ้อนหลายชั้น (Recursive HTML Table Renderer)
+         * 2. การกระจายและยุบเศษส่วนต่อเนื่องจำกัด (Euclidean Continued Fractions)
+         * 3. การหาลิมิตผลบวกเศษส่วนซ้ำซ้อนอนันต์ (Infinite Periodic Continued Fractions)
+         * 4. ระบบสุ่มไม่ซ้ำกัน 30 ข้อ แบ่ง 3 ระดับ (ง่าย 8, ปานกลาง 9, ยาก 8)
+         * ============================================================================
+         */
+
+        let showAnswers = false;
+        let currentSetId = 4201;
+        let currentWorksheetProblems = [];
+        let currentMcqProblems = [];
+
+        // หา ห.ร.ม. (GCD)
+        function gcd(a, b) {
+            a = Math.abs(Math.round(a));
+            b = Math.abs(Math.round(b));
+            while (b !== 0) {
+                const t = b;
+                b = a % b;
+                a = t;
+            }
+            return a;
+        }
+
+        // สร้าง HTML เศษส่วนแนวตั้งปกติ
+        function fracHtml(num, den) {
+            return `<span class="frac"><span class="num">${num}</span><span class="den">${den}</span></span>`;
+        }
+
+        // สร้าง HTML เครื่องหมายรากที่สอง
+        function sqrtHtml(radicand) {
+            return `<span class="sqrt-wrap"><span class="sqrt-sym">√</span><span class="sqrt-rad">${radicand}</span></span>`;
+        }
+
+        // ทอนเศษส่วนให้เป็นอย่างต่ำ และคืนค่า { n, d, raw, html }
+        function reduceFrac(num, den) {
+            if (den < 0) {
+                num = -num;
+                den = -den;
+            }
+            if (num === 0) return { n: 0, d: 1, raw: '0', html: '0' };
+            const sign = num < 0 ? '-' : '';
+            const absN = Math.abs(num);
+            const g = gcd(absN, den);
+            const n = (num < 0 ? -1 : 1) * (absN / g);
+            const d = den / g;
+            if (d === 1) {
+                return { n, d: 1, raw: `${n}`, html: `${n}` };
+            }
+            return {
+                n,
+                d,
+                raw: `${n}/${d}`,
+                html: `${sign}${fracHtml(Math.abs(n), d)}`
+            };
+        }
+
+        /**
+         * ตัวเรนเดอร์เศษส่วนต่อเนื่องซ้อนหลายชั้นแบบ Recursive
+         * terms: อาร์เรย์ของขั้น [ { intPart, op, num }, ..., { tailHtml } ]
+         * ตัวอย่าง:
+         * renderCFrac([
+         *   { intPart: '2', op: '+', num: '1' },
+         *   { intPart: '3', op: '+', num: '1' },
+         *   { tail: '4' }
+         * ])
+         */
+        function renderCFrac(steps) {
+            if (!steps || steps.length === 0) return '';
+            if (steps.length === 1) {
+                return steps[0].tail !== undefined ? steps[0].tail : steps[0].intPart;
+            }
+            const first = steps[0];
+            const restHtml = renderCFrac(steps.slice(1));
+            const opStr = first.op || '+';
+            const prefix = (first.intPart !== '' && first.intPart !== null && first.intPart !== undefined)
+                ? `<span class="cfrac-int">${first.intPart} ${opStr}</span>`
+                : '';
+
+            return `<span class="cfrac"><span class="cfrac-row">${prefix}<span class="cfrac-body"><span class="cfrac-num">${first.num}</span><span class="cfrac-den">${restHtml}</span></span></span></span>`;
+        }
+
+        // คำนวณค่าเศษส่วนของเศษส่วนต่อเนื่อง [a0; a1, a2, ..., ak] จากล่างขึ้นบน
+        function evalFiniteCFrac(coeffs) {
+            let num = 1;
+            let den = 0;
+            for (let i = coeffs.length - 1; i >= 0; i--) {
+                const nextNum = coeffs[i] * num + den;
+                const nextDen = num;
+                num = nextNum;
+                den = nextDen;
+            }
+            return reduceFrac(num, den);
+        }
+
+        // สร้าง HTML เศษส่วนต่อเนื่องจำกัดจากอาร์เรย์สัมประสิทธิ์ [a0, a1, a2, ...]
+        function finiteCFracHtml(coeffs, numList = null) {
+            const steps = [];
+            for (let i = 0; i < coeffs.length - 1; i++) {
+                steps.push({
+                    intPart: coeffs[i],
+                    op: '+',
+                    num: numList ? numList[i] : '1'
+                });
+            }
+            steps.push({ tail: coeffs[coeffs.length - 1] });
+            return renderCFrac(steps);
+        }
+
+        // จัดรูปแบบนิพจน์รากที่สอง (a + b√d) / c ให้สวยงามและทอนเศษส่วนอย่างต่ำ
+        function formatQuadSurd(a, b, d, c = 1) {
+            // จัดให้ c > 0
+            if (c < 0) {
+                a = -a;
+                b = -b;
+                c = -c;
+            }
+            // ทอนตัวร่วมของ a, b, c
+            const g1 = a === 0 ? Math.abs(b) : gcd(Math.abs(a), Math.abs(b));
+            const g = gcd(g1, c);
+            a /= g;
+            b /= g;
+            c /= g;
+
+            const raw = `(${a}${b >= 0 ? '+' : ''}${b}sqrt${d})/${c}`;
+            const bAbs = Math.abs(b);
+            const bStr = bAbs === 1 ? '' : `${bAbs}`;
+            const surdPart = `${bStr}${sqrtHtml(d)}`;
+
+            let numHtml = '';
+            if (a === 0) {
+                numHtml = b < 0 ? `−${surdPart}` : surdPart;
+            } else {
+                const sign = b >= 0 ? '+' : '−';
+                numHtml = `${a} ${sign} ${surdPart}`;
+            }
+
+            if (c === 1) {
+                return { raw, html: numHtml };
+            }
+            return { raw, html: fracHtml(numHtml, c) };
+        }
+
+        // สุ่มจำนวนเต็มในช่วง [min, max]
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        // สุ่มหยิบสมาชิก 1 ตัวจาก Array
+        function pick(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        // สลับลำดับสมาชิกใน Array (Fisher-Yates Shuffle)
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // สร้างตัวเลือก 4 ข้อจากรายการวัตถุ { raw, html } โดยรับประกันว่าไม่ซ้ำกัน
+        function buildChoices(correctItem, distractorPool) {
+            const seen = new Set([correctItem.raw]);
+            const items = [correctItem];
+
+            for (const d of distractorPool) {
+                if (d && d.raw && !seen.has(d.raw)) {
+                    seen.add(d.raw);
+                    items.push(d);
+                }
+                if (items.length === 4) break;
+            }
+
+            // เติมตัวลวงสำรองหากยังไม่ครบ 4 ตัว
+            while (items.length < 4) {
+                const rn = randInt(5, 45);
+                const rd = randInt(2, 29);
+                const f = reduceFrac(rn, rd);
+                if (!seen.has(f.raw)) {
+                    seen.add(f.raw);
+                    items.push({ raw: f.raw, html: f.html });
+                }
+            }
+
+            const shuffled = shuffle(items);
+            const correctIndex = shuffled.findIndex(x => x.raw === correctItem.raw);
+            return {
+                choicesHtml: shuffled.map(x => x.html),
+                correctText: correctItem.html,
+                correctIndex
+            };
+        }
+
+        /**
+         * ============================================================================
+         * คลังตัวสร้างโจทย์แยกตามระดับความยาก (Parametric Problem Factories)
+         * ============================================================================
+         */
+
+        // -------------------- ระดับง่าย (EASY) --------------------
+        function genEasyProblem() {
+            const type = randInt(1, 3);
+
+            if (type === 1) {
+                // แบบที่ 1: ยุบเศษส่วนต่อเนื่องจำกัด 3 ชั้น [a0; a1, a2]
+                const a0 = randInt(1, 5);
+                const a1 = randInt(2, 5);
+                const a2 = randInt(2, 5);
+                const res = evalFiniteCFrac([a0, a1, a2]);
+                const correct = { raw: res.raw, html: res.html };
+
+                const cfHtml = finiteCFracHtml([a0, a1, a2]);
+                // ตัวลวง: กลับเศษเป็นส่วน, ลืมบวก a0, บวกผิด
+                const inv = reduceFrac(res.d, res.n);
+                const d2 = reduceFrac(a0 * a1 + 1, a1 * a2);
+                const d3 = reduceFrac(res.n + 1, res.d);
+                const distractors = [
+                    { raw: inv.raw, html: inv.html },
+                    { raw: d2.raw, html: d2.html },
+                    { raw: d3.raw, html: d3.html }
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                const step1Den = a1 * a2 + 1;
+                return {
+                    key: `E1_eval3_${a0}_${a1}_${a2}`,
+                    difficulty: 'easy',
+                    questionHtml: `จงหาค่าของเศษส่วนต่อเนื่อง &nbsp;${cfHtml}`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `ยุบจากชั้นล่างสุด: ${a1} + ${fracHtml(1, a2)} = ${fracHtml(step1Den, a2)} จากนั้นกลับเศษเป็นส่วนได้ ${a0} + ${fracHtml(a2, step1Den)} = <strong>${res.html}</strong>`
+                };
+            }
+            else if (type === 2) {
+                // แบบที่ 2: กระจายเศษส่วนอย่างง่าย p/q = a + 1 / (b + 1/c) เพื่อหาค่าตัวแปรตัวเดียว (เช่น b หรือ c หรือ a+b+c)
+                const a = randInt(1, 4);
+                const b = randInt(2, 5);
+                const c = randInt(2, 6);
+                const res = evalFiniteCFrac([a, b, c]);
+
+                const targetVar = pick(['b', 'c', 'sum']);
+                let questionPrompt = '';
+                let ansVal = 0;
+                if (targetVar === 'b') {
+                    ansVal = b;
+                    questionPrompt = `ค่าของจำนวนเต็มบวก <strong>b</strong>`;
+                } else if (targetVar === 'c') {
+                    ansVal = c;
+                    questionPrompt = `ค่าของจำนวนเต็มบวก <strong>c</strong>`;
+                } else {
+                    ansVal = a + b + c;
+                    questionPrompt = `ค่าของ <strong>a + b + c</strong>`;
+                }
+
+                const lhs = fracHtml(res.n, res.d);
+                const rhs = renderCFrac([
+                    { intPart: 'a', op: '+', num: '1' },
+                    { intPart: 'b', op: '+', num: '1' },
+                    { tail: 'c' }
+                ]);
+
+                const correct = { raw: `${ansVal}`, html: `${ansVal}` };
+                const distractors = [
+                    { raw: `${ansVal + 1}`, html: `${ansVal + 1}` },
+                    { raw: `${Math.max(1, ansVal - 1)}`, html: `${Math.max(1, ansVal - 1)}` },
+                    { raw: `${ansVal + 2}`, html: `${ansVal + 2}` },
+                    { raw: `${a * b}`, html: `${a * b}` }
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `E2_solve3_${a}_${b}_${c}_${targetVar}`,
+                    difficulty: 'easy',
+                    questionHtml: `กำหนดให้ ${lhs} = ${rhs} โดยที่ a, b, c เป็นจำนวนเต็มบวก จงหา${questionPrompt}`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `ใช้ขั้นตอนวิธีการหารของยุคลิด: ${fracHtml(res.n, res.d)} = ${a} + ${fracHtml(b * c + 1, c).replace('>', '')} ⇒ แยกจำนวนเต็มได้ a = ${a}, b = ${b}, c = ${c} ดังนั้นคำตอบคือ <strong>${ansVal}</strong>`
+                };
+            }
+            else {
+                // แบบที่ 3: ลิมิตเศษส่วนต่อเนื่องอนันต์รูปแบบพื้นฐาน x = a + 1 / (a + 1 / (a + ...))
+                // สมการ x = a + 1/x => x^2 - ax - 1 = 0 => x = (a + sqrt(a^2 + 4)) / 2
+                const a = pick([1, 2, 3, 4, 5, 6]);
+                const disc = a * a + 4;
+                let correctObj, d1, d2, d3, simpText;
+
+                if (disc % 4 === 0) {
+                    // เช่น a = 2 => disc = 8 => (2 + 2√2)/2 = 1 + √2
+                    // เช่น a = 4 => disc = 20 => (4 + 2√5)/2 = 2 + √5
+                    // เช่น a = 6 => disc = 40 => (6 + 2√10)/2 = 3 + √10
+                    const halfA = a / 2;
+                    const inner = disc / 4;
+                    correctObj = formatQuadSurd(halfA, 1, inner, 1);
+                    d1 = formatQuadSurd(a, 1, inner, 1);
+                    d2 = formatQuadSurd(halfA, 1, disc, 1);
+                    d3 = formatQuadSurd(halfA + 1, 1, inner, 1);
+                    simpText = `= ${fracHtml(`${a} + 2${sqrtHtml(inner)}`, 2)} = <strong>${correctObj.html}</strong>`;
+                } else {
+                    correctObj = formatQuadSurd(a, 1, disc, 2);
+                    d1 = formatQuadSurd(a, 1, disc, 1);
+                    d2 = formatQuadSurd(a, 1, a * a - 4 > 0 ? a * a - 4 : a + 2, 2);
+                    d3 = formatQuadSurd(a + 1, 1, disc, 2);
+                    simpText = `= <strong>${correctObj.html}</strong>`;
+                }
+
+                const cfInf = renderCFrac([
+                    { intPart: a, op: '+', num: '1' },
+                    { intPart: a, op: '+', num: '1' },
+                    { intPart: a, op: '+', num: '1' },
+                    { tail: `${a} + …` }
+                ]);
+
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correctObj, [d1, d2, d3]);
+
+                return {
+                    key: `E3_inf_pure_${a}`,
+                    difficulty: 'easy',
+                    questionHtml: `จงหาค่าของ &nbsp;${cfInf}`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `ให้ x = ${a} + ${fracHtml(1, 'x')} จัดรูปได้ x<sup>2</sup> − ${a}x − 1 = 0 ใช้สูตรกำลังสองเลือกค่าบวก: x = ${fracHtml(`${a} + ${sqrtHtml(disc)}`, 2)} ${simpText}`
+                };
+            }
+        }
+
+        // -------------------- ระดับปานกลาง (MEDIUM) --------------------
+        function genMediumProblem() {
+            const type = randInt(1, 3);
+
+            if (type === 1) {
+                // แบบที่ 1: กระจายเศษส่วน 4 ชั้น p/q = a + 1 / (b + 1 / (c + 1/d)) หาค่าพหุนามของ a, b, c, d
+                const a = randInt(1, 4);
+                const b = randInt(1, 4);
+                const c = randInt(1, 4);
+                const d = randInt(2, 5);
+                const res = evalFiniteCFrac([a, b, c, d]);
+
+                const exprType = pick(['sum', 'prod', 'lin']);
+                let exprLabel = '';
+                let ansVal = 0;
+                if (exprType === 'sum') {
+                    exprLabel = 'a + b + c + d';
+                    ansVal = a + b + c + d;
+                } else if (exprType === 'prod') {
+                    exprLabel = 'a × b × c × d';
+                    ansVal = a * b * c * d;
+                } else {
+                    exprLabel = '2a + 3b − c + d';
+                    ansVal = 2 * a + 3 * b - c + d;
+                }
+
+                const rhs = renderCFrac([
+                    { intPart: 'a', op: '+', num: '1' },
+                    { intPart: 'b', op: '+', num: '1' },
+                    { intPart: 'c', op: '+', num: '1' },
+                    { tail: 'd' }
+                ]);
+
+                const correct = { raw: `${ansVal}`, html: `${ansVal}` };
+                const distractors = [
+                    { raw: `${ansVal + 2}`, html: `${ansVal + 2}` },
+                    { raw: `${Math.max(1, ansVal - 2)}`, html: `${Math.max(1, ansVal - 2)}` },
+                    { raw: `${a + b + c + d + 3}`, html: `${a + b + c + d + 3}` },
+                    { raw: `${a * d + b * c}`, html: `${a * d + b * c}` }
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `M1_euclid4_${a}_${b}_${c}_${d}_${exprType}`,
+                    difficulty: 'medium',
+                    questionHtml: `กำหนดให้ ${fracHtml(res.n, res.d)} = ${rhs} เมื่อ a, b, c, d เป็นจำนวนเต็มบวก จงหาค่าของ <strong>${exprLabel}</strong>`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `ตั้งหารแบบยุคลิดทีละขั้นจะได้ a = ${a}, b = ${b}, c = ${c}, d = ${d} แทนค่าใน ${exprLabel} จะได้ <strong>${ansVal}</strong>`
+                };
+            }
+            else if (type === 2) {
+                // แบบที่ 2: เศษส่วนต่อเนื่องที่มีตัวเศษไม่ใช่ 1 เช่น a + 2 / (b + 3 / c)
+                const a = randInt(1, 4);
+                const b = randInt(2, 5);
+                const c = randInt(2, 5);
+                const n1 = pick([2, 3]);
+                const n2 = pick([2, 3, 4]);
+
+                // คำนวณจากล่างขึ้นบน: b + n2/c = (bc + n2)/c
+                const den1 = b * c + n2;
+                const res = reduceFrac(a * den1 + n1 * c, den1);
+                const correct = { raw: res.raw, html: res.html };
+
+                const cfHtml = renderCFrac([
+                    { intPart: a, op: '+', num: n1 },
+                    { intPart: b, op: '+', num: n2 },
+                    { tail: c }
+                ]);
+
+                const d1 = reduceFrac(res.d, res.n);
+                const d2 = reduceFrac(a * den1 + c, den1);
+                const d3 = reduceFrac(res.n + n1, res.d);
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, [
+                    { raw: d1.raw, html: d1.html },
+                    { raw: d2.raw, html: d2.html },
+                    { raw: d3.raw, html: d3.html }
+                ]);
+
+                return {
+                    key: `M2_nonunit_${a}_${n1}_${b}_${n2}_${c}`,
+                    difficulty: 'medium',
+                    questionHtml: `จงหาค่าของ &nbsp;${cfHtml}`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `ชั้นล่างสุด: ${b} + ${fracHtml(n2, c)} = ${fracHtml(den1, c)} นำไปหาร ${n1} ได้ ${fracHtml(n1 * c, den1)} แล้วบวกกับ ${a} ได้ <strong>${res.html}</strong>`
+                };
+            }
+            else {
+                // แบบที่ 3: ลิมิตเศษส่วนต่อเนื่องอนันต์แบบมีตัวเศษ k หรือพจน์นำหน้าไม่ซ้ำ
+                // รูปแบบ: x = a + k / (a + k / (a + ...)) => x^2 - ax - k = 0 (เลือกชุดที่ลงตัวหรือติดรากสวย)
+                const presets = [
+                    { a: 1, k: 2, ans: { raw: '2', html: '2' }, d1: { raw: '3', html: '3' }, d2: { raw: '1', html: '1' }, d3: { raw: '3/2', html: fracHtml(3, 2) }, exp: `ให้ x = 1 + ${fracHtml(2, 'x')} ⇒ x<sup>2</sup> − x − 2 = 0 ⇒ (x − 2)(x + 1) = 0 เนื่องจาก x &gt; 0 จะได้ <strong>x = 2</strong>` },
+                    { a: 2, k: 3, ans: { raw: '3', html: '3' }, d1: { raw: '4', html: '4' }, d2: { raw: '2', html: '2' }, d3: { raw: '5/2', html: fracHtml(5, 2) }, exp: `ให้ x = 2 + ${fracHtml(3, 'x')} ⇒ x<sup>2</sup> − 2x − 3 = 0 ⇒ (x − 3)(x + 1) = 0 เนื่องจาก x &gt; 0 จะได้ <strong>x = 3</strong>` },
+                    { a: 3, k: 4, ans: { raw: '4', html: '4' }, d1: { raw: '5', html: '5' }, d2: { raw: '3', html: '3' }, d3: { raw: '7/2', html: fracHtml(7, 2) }, exp: `ให้ x = 3 + ${fracHtml(4, 'x')} ⇒ x<sup>2</sup> − 3x − 4 = 0 ⇒ (x − 4)(x + 1) = 0 เนื่องจาก x &gt; 0 จะได้ <strong>x = 4</strong>` },
+                    { a: 1, k: 6, ans: { raw: '3', html: '3' }, d1: { raw: '2', html: '2' }, d2: { raw: '4', html: '4' }, d3: { raw: '6', html: '6' }, exp: `ให้ x = 1 + ${fracHtml(6, 'x')} ⇒ x<sup>2</sup> − x − 6 = 0 ⇒ (x − 3)(x + 2) = 0 เนื่องจาก x &gt; 0 จะได้ <strong>x = 3</strong>` },
+                    { a: 2, k: 8, ans: { raw: '4', html: '4' }, d1: { raw: '6', html: '6' }, d2: { raw: '3', html: '3' }, d3: { raw: '2', html: '2' }, exp: `ให้ x = 2 + ${fracHtml(8, 'x')} ⇒ x<sup>2</sup> − 2x − 8 = 0 ⇒ (x − 4)(x + 2) = 0 เนื่องจาก x &gt; 0 จะได้ <strong>x = 4</strong>` },
+                    { a: 4, k: 5, ans: { raw: '5', html: '5' }, d1: { raw: '6', html: '6' }, d2: { raw: '4', html: '4' }, d3: { raw: '9/2', html: fracHtml(9, 2) }, exp: `ให้ x = 4 + ${fracHtml(5, 'x')} ⇒ x<sup>2</sup> − 4x − 5 = 0 ⇒ (x − 5)(x + 1) = 0 เนื่องจาก x &gt; 0 จะได้ <strong>x = 5</strong>` },
+                    { a: 1, k: 12, ans: { raw: '4', html: '4' }, d1: { raw: '3', html: '3' }, d2: { raw: '6', html: '6' }, d3: { raw: '5', html: '5' }, exp: `ให้ x = 1 + ${fracHtml(12, 'x')} ⇒ x<sup>2</sup> − x − 12 = 0 ⇒ (x − 4)(x + 3) = 0 เนื่องจาก x &gt; 0 จะได้ <strong>x = 4</strong>` },
+                    { a: 3, k: 10, ans: { raw: '5', html: '5' }, d1: { raw: '2', html: '2' }, d2: { raw: '6', html: '6' }, d3: { raw: '4', html: '4' }, exp: `ให้ x = 3 + ${fracHtml(10, 'x')} ⇒ x<sup>2</sup> − 3x − 10 = 0 ⇒ (x − 5)(x + 2) = 0 เนื่องจาก x &gt; 0 จะได้ <strong>x = 5</strong>` },
+                    { a: 5, k: 6, ans: { raw: '6', html: '6' }, d1: { raw: '7', html: '7' }, d2: { raw: '5', html: '5' }, d3: { raw: '3', html: '3' }, exp: `ให้ x = 5 + ${fracHtml(6, 'x')} ⇒ x<sup>2</sup> − 5x − 6 = 0 ⇒ (x − 6)(x + 1) = 0 เนื่องจาก x &gt; 0 จะได้ <strong>x = 6</strong>` }
+                ];
+
+                const p = pick(presets);
+                const cfInf = renderCFrac([
+                    { intPart: p.a, op: '+', num: p.k },
+                    { intPart: p.a, op: '+', num: p.k },
+                    { intPart: p.a, op: '+', num: p.k },
+                    { tail: `${p.a} + …` }
+                ]);
+                const { choicesHtml, correctText, correctIndex } = buildChoices(p.ans, [p.d1, p.d2, p.d3]);
+
+                return {
+                    key: `M3_inf_k_${p.a}_${p.k}`,
+                    difficulty: 'medium',
+                    questionHtml: `ค่าของ &nbsp;${cfInf} &nbsp;มีค่าตรงกับข้อใด`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: p.exp
+                };
+            }
+        }
+
+        // -------------------- ระดับยาก (HARD) --------------------
+        function genHardProblem() {
+            const type = randInt(1, 3);
+
+            if (type === 1) {
+                // แบบที่ 1: เศษส่วนต่อเนื่องอนันต์สลับคาบ 2 พจน์ x = a + 1 / (b + 1 / (a + 1 / (b + ...)))
+                // สมการ: x = a + 1 / (b + 1/x) = a + x / (bx + 1)
+                // => bx^2 + x = abx + a + x => bx^2 - abx - a = 0
+                // => x = (ab + sqrt((ab)^2 + 4ab)) / (2b)
+                const pairs = [
+                    { a: 1, b: 2 }, // 2x^2 - 2x - 1 = 0 => (2 + √12)/4 = (1 + √3)/2
+                    { a: 2, b: 1 }, // x^2 - 2x - 2 = 0 => (2 + √12)/2 = 1 + √3
+                    { a: 1, b: 3 }, // 3x^2 - 3x - 1 = 0 => (3 + √21)/6
+                    { a: 3, b: 1 }, // x^2 - 3x - 3 = 0 => (3 + √21)/2
+                    { a: 2, b: 3 }, // 3x^2 - 6x - 2 = 0 => (6 + √60)/6 = (3 + √15)/3
+                    { a: 3, b: 2 }, // 2x^2 - 6x - 3 = 0 => (6 + √60)/4 = (3 + √15)/2
+                    { a: 1, b: 4 }, // 4x^2 - 4x - 1 = 0 => (4 + √32)/8 = (1 + √2)/2
+                    { a: 4, b: 1 }  // x^2 - 4x - 4 = 0 => 2 + 2√2
+                ];
+                const { a, b } = pick(pairs);
+                const ab = a * b;
+                const disc = ab * ab + 4 * ab;
+
+                // ดึงตัวประกอบกำลังสองออกจาก disc
+                let outFactor = 1;
+                let innerRad = disc;
+                for (let k = 2; k * k <= innerRad; k++) {
+                    while (innerRad % (k * k) === 0) {
+                        outFactor *= k;
+                        innerRad /= (k * k);
+                    }
+                }
+
+                const correctObj = formatQuadSurd(ab, outFactor, innerRad, 2 * b);
+                const d1 = formatQuadSurd(ab, outFactor, innerRad, 2 * a);
+                const d2 = formatQuadSurd(a + b, outFactor, innerRad, 2 * b);
+                const d3 = formatQuadSurd(ab, 1, disc, 2 * b);
+
+                const cfAlt = renderCFrac([
+                    { intPart: a, op: '+', num: '1' },
+                    { intPart: b, op: '+', num: '1' },
+                    { intPart: a, op: '+', num: '1' },
+                    { intPart: b, op: '+', num: '1' },
+                    { tail: `${a} + …` }
+                ]);
+
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correctObj, [d1, d2, d3]);
+
+                return {
+                    key: `H1_alt2_${a}_${b}`,
+                    difficulty: 'hard',
+                    questionHtml: `จงหาค่าของอนุกรมเศษส่วนต่อเนื่องอนันต์ &nbsp;${cfAlt}`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `ให้ x = ${a} + ${fracHtml(1, `${b} + ${fracHtml(1, 'x')}`)} จัดรูปสมการกำลังสองได้ ${b}x<sup>2</sup> − ${ab}x − ${a} = 0 แก้สมการเลือกค่าบวกจะได้ <strong>${correctObj.html}</strong>`
+                };
+            }
+            else if (type === 2) {
+                // แบบที่ 2: เอกลักษณ์พีชคณิตของเศษส่วนต่อเนื่องอนันต์ (เช่น กำหนด x = a + 1/(a + ...) จงหา x^2 - ax หรือ x + 1/x หรือ x^3 - ...)
+                const a = randInt(2, 7);
+                const subType = randInt(1, 2);
+
+                const cfInf = renderCFrac([
+                    { intPart: a, op: '+', num: '1' },
+                    { intPart: a, op: '+', num: '1' },
+                    { intPart: a, op: '+', num: '1' },
+                    { tail: `${a} + …` }
+                ]);
+
+                if (subType === 1) {
+                    // x - 1/x = a => (x + 1/x)^2 = (x - 1/x)^2 + 4 = a^2 + 4
+                    // ถามค่าของ x^2 + 1/x^2 = a^2 + 2
+                    const ansVal = a * a + 2;
+                    const correct = { raw: `${ansVal}`, html: `${ansVal}` };
+                    const distractors = [
+                        { raw: `${a * a}`, html: `${a * a}` },
+                        { raw: `${a * a - 2}`, html: `${a * a - 2}` },
+                        { raw: `${a * a + 4}`, html: `${a * a + 4}` },
+                        { raw: `${2 * a + 2}`, html: `${2 * a + 2}` }
+                    ];
+                    const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                    return {
+                        key: `H2_alg_sq_${a}`,
+                        difficulty: 'hard',
+                        questionHtml: `กำหนดให้ x = &nbsp;${cfInf} &nbsp;จงหาค่าของ <strong>x<sup>2</sup> + ${fracHtml(1, 'x<sup>2</sup>')}</strong>`,
+                        choicesHtml,
+                        correctText,
+                        correctIndex,
+                        explanationHtml: `จาก x = ${a} + ${fracHtml(1, 'x')} ย้ายข้างได้ x − ${fracHtml(1, 'x')} = ${a} ยกกำลังสองทั้งสองข้าง: x<sup>2</sup> − 2 + ${fracHtml(1, 'x<sup>2</sup>')} = ${a * a} ดังนั้น x<sup>2</sup> + ${fracHtml(1, 'x<sup>2</sup>')} = ${a * a} + 2 = <strong>${ansVal}</strong>`
+                    };
+                } else {
+                    // จาก x^2 - ax - 1 = 0 => x^2 = ax + 1 => x^3 = ax^2 + x = a(ax + 1) + x = (a^2 + 1)x + a
+                    // ถามค่าของ x^2 - ax + a^2 = 1 + a^2
+                    const k = randInt(2, 6);
+                    const ansVal = 1 + k;
+                    const correct = { raw: `${ansVal}`, html: `${ansVal}` };
+                    const distractors = [
+                        { raw: `${k}`, html: `${k}` },
+                        { raw: `${a + k}`, html: `${a + k}` },
+                        { raw: `${k - 1}`, html: `${k - 1}` },
+                        { raw: `${a * k}`, html: `${a * k}` }
+                    ];
+                    const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                    return {
+                        key: `H2_alg_poly_${a}_${k}`,
+                        difficulty: 'hard',
+                        questionHtml: `กำหนดให้ x = &nbsp;${cfInf} &nbsp;จงหาค่าของ <strong>x<sup>2</sup> − ${a}x + ${k}</strong>`,
+                        choicesHtml,
+                        correctText,
+                        correctIndex,
+                        explanationHtml: `จาก x = ${a} + ${fracHtml(1, 'x')} คูณ x ตลอดได้ x<sup>2</sup> − ${a}x = 1 แทนค่าลงในโจทย์จะได้ 1 + ${k} = <strong>${ansVal}</strong>`
+                    };
+                }
+            }
+            else {
+                // แบบที่ 3: กระจายเศษส่วนต่อเนื่อง 5 ชั้น p/q = [a; b, c, d, e] และหา a^2 + b^2 + c^2 + d^2 + e^2
+                const a = randInt(1, 3);
+                const b = randInt(1, 3);
+                const c = randInt(1, 3);
+                const d = randInt(1, 3);
+                const e = randInt(2, 4);
+                const res = evalFiniteCFrac([a, b, c, d, e]);
+                const ansVal = a * a + b * b + c * c + d * d + e * e;
+
+                const rhs = renderCFrac([
+                    { intPart: 'a', op: '+', num: '1' },
+                    { intPart: 'b', op: '+', num: '1' },
+                    { intPart: 'c', op: '+', num: '1' },
+                    { intPart: 'd', op: '+', num: '1' },
+                    { tail: 'e' }
+                ]);
+
+                const correct = { raw: `${ansVal}`, html: `${ansVal}` };
+                const distractors = [
+                    { raw: `${ansVal + 3}`, html: `${ansVal + 3}` },
+                    { raw: `${Math.max(1, ansVal - 3)}`, html: `${Math.max(1, ansVal - 3)}` },
+                    { raw: `${a + b + c + d + e}`, html: `${a + b + c + d + e}` },
+                    { raw: `${ansVal + 5}`, html: `${ansVal + 5}` }
+                ];
+                const { choicesHtml, correctText, correctIndex } = buildChoices(correct, distractors);
+
+                return {
+                    key: `H3_euclid5_${a}_${b}_${c}_${d}_${e}`,
+                    difficulty: 'hard',
+                    questionHtml: `กำหนดให้ ${fracHtml(res.n, res.d)} = ${rhs} เมื่อ a, b, c, d, e เป็นจำนวนเต็มบวก จงหาค่าของ <strong>a<sup>2</sup> + b<sup>2</sup> + c<sup>2</sup> + d<sup>2</sup> + e<sup>2</sup></strong>`,
+                    choicesHtml,
+                    correctText,
+                    correctIndex,
+                    explanationHtml: `ตั้งหารยุคลิด 5 ขั้นจะได้ (a, b, c, d, e) = (${a}, ${b}, ${c}, ${d}, ${e}) นำมายกกำลังสองแล้วบวกกัน: ${a * a} + ${b * b} + ${c * c} + ${d * d} + ${e * e} = <strong>${ansVal}</strong>`
+                };
+            }
+        }
+
+        /**
+         * สร้างชุดโจทย์ที่ไม่ซ้ำกันเลยทั้ง 30 ข้อ (ใบงาน 5 ข้อ + ปรนัย 25 ข้อ)
+         */
+        function generateUniqueProblemSet() {
+            const usedKeys = new Set();
+
+            function pullUnique(generatorFn) {
+                let attempts = 0;
+                while (attempts < 700) {
+                    const prob = generatorFn();
+                    if (!usedKeys.has(prob.key)) {
+                        usedKeys.add(prob.key);
+                        return prob;
+                    }
+                    attempts++;
+                }
+                return generatorFn();
+            }
+
+            // 1. สร้างใบงาน 5 ข้อ (คละระดับ: ง่าย 2, ปานกลาง 2, ยาก 1)
+            const worksheet = [
+                pullUnique(genEasyProblem),
+                pullUnique(genEasyProblem),
+                pullUnique(genMediumProblem),
+                pullUnique(genMediumProblem),
+                pullUnique(genHardProblem)
+            ];
+
+            // 2. สร้างแบบทดสอบปรนัย 25 ข้อ (สัดส่วนเท่ากัน: ง่าย 8 ข้อ, ปานกลาง 9 ข้อ, ยาก 8 ข้อ)
+            const mcq = [];
+            for (let i = 0; i < 8; i++) mcq.push(pullUnique(genEasyProblem));
+            for (let i = 0; i < 9; i++) mcq.push(pullUnique(genMediumProblem));
+            for (let i = 0; i < 8; i++) mcq.push(pullUnique(genHardProblem));
+
+            return { worksheet, mcq };
+        }
+
+        // ป้ายแสดงระดับความยาก
+        function getDifficultyBadge(diff) {
+            if (diff === 'easy') {
+                return `<span class="badge-easy text-xs font-heading font-semibold px-2.5 py-0.5 rounded-full">ระดับ: ง่าย</span>`;
+            } else if (diff === 'medium') {
+                return `<span class="badge-medium text-xs font-heading font-semibold px-2.5 py-0.5 rounded-full">ระดับ: ปานกลาง</span>`;
+            } else {
+                return `<span class="badge-hard text-xs font-heading font-semibold px-2.5 py-0.5 rounded-full">ระดับ: ยาก</span>`;
+            }
+        }
+
+        // วาดส่วนที่ 1: ใบงานแสดงวิธีทำ 5 ข้อ
+        function renderWorksheet() {
+            const container = document.getElementById('worksheetContainer');
+
+            container.innerHTML = currentWorksheetProblems.map((prob, index) => {
+                return `
+                    <div class="question-card border border-slate-300 rounded-xl p-5 bg-white shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <div class="text-base sm:text-lg font-medium text-slate-900">
+                                <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-800 text-white font-heading font-bold text-sm mr-2">${index + 1}</span>
+                                ${prob.questionHtml}
+                            </div>
+                            ${getDifficultyBadge(prob.difficulty)}
+                        </div>
+
+                        <!-- พื้นที่เว้นว่างบรรทัดให้นักเรียนเขียนแสดงวิธีทำ -->
+                        <div class="writing-box ${showAnswers ? 'hidden' : 'block'} mt-2 pt-1">
+                            <div class="text-xs font-semibold text-slate-400 mb-1">วิธีทำ:</div>
+                            <div class="writing-line"></div>
+                            <div class="writing-line"></div>
+                            <div class="writing-line"></div>
+                            <div class="writing-line"></div>
+                            <div class="flex items-center justify-end gap-2 mt-2 text-sm font-semibold text-slate-700">
+                                <span>ตอบ:</span>
+                                <div class="border-b-2 border-slate-400 w-44 h-6"></div>
+                            </div>
+                        </div>
+
+                        <!-- กล่องเฉลยสำหรับครู -->
+                        <div class="writing-box ${showAnswers ? 'block' : 'hidden'} mt-3 bg-emerald-50/90 border border-emerald-300 rounded-xl p-4 text-sm sm:text-base text-emerald-950">
+                            <div class="font-heading font-semibold text-emerald-800 flex items-center gap-2 mb-1">
+                                <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                                <span>เฉลยวิธีคิดสำหรับครู:</span>
+                            </div>
+                            <div class="pl-6 leading-relaxed">
+                                ${prob.explanationHtml}
+                                <div class="mt-2 inline-flex items-center gap-2 bg-emerald-700 text-white font-heading font-semibold px-3 py-1 rounded-lg text-sm">
+                                    <span>คำตอบที่ถูกต้อง:</span>
+                                    <span class="bg-white text-emerald-900 px-2.5 py-0.5 rounded">${prob.correctText}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // วาดส่วนที่ 2: แบบทดสอบปรนัย 25 ข้อ และตารางสรุปเฉลย
+        function renderMcq() {
+            const container = document.getElementById('mcqContainer');
+            const summaryGrid = document.getElementById('answerKeyGrid');
+            const thaiChoices = ['ก.', 'ข.', 'ค.', 'ง.'];
+
+            container.innerHTML = currentMcqProblems.map((prob, index) => {
+                const choicesHtml = prob.choicesHtml.map((choiceHtml, cIdx) => {
+                    const isCorrect = cIdx === prob.correctIndex;
+                    const highlightClass = (showAnswers && isCorrect)
+                        ? 'bg-emerald-100 border-emerald-500 text-emerald-950 font-bold ring-1 ring-emerald-500'
+                        : 'bg-slate-50/70 border-slate-200 text-slate-800';
+                    const checkIcon = (showAnswers && isCorrect)
+                        ? `<i class="fa-solid fa-check text-emerald-600 ml-auto"></i>`
+                        : '';
+
+                    return `
+                        <div class="flex items-center gap-2 px-3 py-2 rounded-lg border text-sm sm:text-base ${highlightClass}">
+                            <span class="font-heading font-semibold text-slate-600 shrink-0">${thaiChoices[cIdx]}</span>
+                            <span class="leading-tight">${choiceHtml}</span>
+                            ${checkIcon}
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="question-card border border-slate-300 rounded-xl p-4 bg-white flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-2.5">
+                                <div class="text-base text-slate-900 leading-snug">
+                                    <span class="font-heading font-bold text-purple-800 mr-1">${index + 1}.</span>
+                                    ${prob.questionHtml}
+                                </div>
+                                <div class="shrink-0 mt-0.5">
+                                    ${getDifficultyBadge(prob.difficulty)}
+                                </div>
+                            </div>
+
+                            <!-- ตัวเลือก ก ข ค ง -->
+                            <div class="grid grid-cols-2 gap-2 mt-2">
+                                ${choicesHtml}
+                            </div>
+                        </div>
+
+                        <!-- คำอธิบายวิธีคิดสั้นๆ เมื่อเปิดเฉลย -->
+                        <div class="${showAnswers ? 'block' : 'hidden'} mt-3 pt-2.5 border-t border-emerald-200 text-xs sm:text-sm text-emerald-900 bg-emerald-50/70 p-2.5 rounded-lg">
+                            <strong class="text-emerald-800">วิธีคิด:</strong> ${prob.explanationHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // อัปเดตตารางสรุปเฉลย 25 ข้อด้านล่างสุด
+            summaryGrid.innerHTML = currentMcqProblems.map((prob, index) => {
+                const letter = thaiChoices[prob.correctIndex].replace('.', '');
+                return `
+                    <div class="border border-emerald-200 bg-emerald-50/60 rounded-lg py-2 px-2 flex flex-col items-center justify-center">
+                        <div class="text-xs text-slate-500 font-semibold">ข้อ ${index + 1}</div>
+                        <div class="font-heading font-bold text-emerald-800 text-base mt-0.5">
+                            ${letter} <span class="text-xs font-normal text-slate-700 ml-1">(${prob.correctText})</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // แสดงข้อความแจ้งเตือน Toast
+        function showToast(msg) {
+            const toast = document.getElementById('toastNotification');
+            const textEl = document.getElementById('toastMessage');
+            textEl.textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2600);
+        }
+
+        // ปุ่มที่ 1: สร้างแบบทดสอบใหม่ทั้งหมด
+        function generateNewSheet() {
+            currentSetId = randInt(4200, 9999);
+            const setCode = `SET-42-${currentSetId}`;
+            document.getElementById('seedBadge').textContent = `ชุดที่: #${currentSetId}`;
+            document.getElementById('headerSetCode').textContent = setCode;
+            document.getElementById('summarySetCode').textContent = setCode;
+
+            const generated = generateUniqueProblemSet();
+            currentWorksheetProblems = generated.worksheet;
+            currentMcqProblems = generated.mcq;
+
+            renderWorksheet();
+            renderMcq();
+            showToast(`สร้างแบบทดสอบชุดใหม่ (${setCode}) จำนวน 30 ข้อไม่ซ้ำกันแล้ว!`);
+        }
+
+        // ปุ่มที่ 2: เปิด/ปิด เฉลยสำหรับครู
+        function toggleAnswerKey() {
+            showAnswers = !showAnswers;
+            const btn = document.getElementById('btnToggleKey');
+            const icon = document.getElementById('iconToggleKey');
+            const text = document.getElementById('textToggleKey');
+            const summarySec = document.getElementById('teacherSummarySection');
+
+            if (showAnswers) {
+                btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
+                btn.classList.add('bg-rose-600', 'hover:bg-rose-500');
+                icon.className = 'fa-solid fa-eye-slash';
+                text.textContent = 'ซ่อนเฉลยสำหรับครู (เปิดอยู่)';
+                summarySec.classList.remove('hidden');
+                showToast('เปิดโหมดเฉลยสำหรับครูแล้ว');
+            } else {
+                btn.classList.remove('bg-rose-600', 'hover:bg-rose-500');
+                btn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+                icon.className = 'fa-solid fa-eye';
+                text.textContent = 'เฉลยสำหรับครู (ปิดอยู่)';
+                summarySec.classList.add('hidden');
+                showToast('ปิดโหมดเฉลยกลับสู่มุมมองนักเรียน');
+            }
+
+            renderWorksheet();
+            renderMcq();
+        }
+
+        // ปุ่มที่ 3: สั่งพิมพ์ / บันทึกเป็น PDF
+        function printSheet() {
+            window.print();
+        }
+
+        // เริ่มต้นสร้างชุดโจทย์ทันทีเมื่อโหลดหน้าเว็บเสร็จ
+        window.addEventListener('DOMContentLoaded', () => {
+            generateNewSheet();
+        });
+    </script>
+</body>
+</html>
