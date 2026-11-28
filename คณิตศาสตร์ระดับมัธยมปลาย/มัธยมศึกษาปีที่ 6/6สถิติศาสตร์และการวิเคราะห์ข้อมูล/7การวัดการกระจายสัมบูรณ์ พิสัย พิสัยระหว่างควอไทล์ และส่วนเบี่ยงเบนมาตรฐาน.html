@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>แผนที่ 7: การวัดการกระจายสัมบูรณ์ — พิสัย พิสัยระหว่างควอไทล์ และส่วนเบี่ยงเบนมาตรฐาน</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: IBM Plex Sans Thai & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX for Crisp, Error-Free Mathematical Typography -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"IBM Plex Sans Thai"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'IBM Plex Sans Thai', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+    .katex {
+      font-size: 1.05em;
+    }
+    .katex-display {
+      margin: 0.5rem 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+    canvas {
+      touch-action: none;
+      cursor: grab;
+    }
+    canvas:active {
+      cursor: grabbing;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-800">
+
+  <!-- ===================================================================== -->
+  <!-- HEADER SECTION                                                        -->
+  <!-- ===================================================================== -->
+  <header class="bg-gradient-to-br from-indigo-900 via-indigo-800 to-slate-900 text-white shadow-md">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div class="flex flex-wrap items-center gap-2 mb-3">
+        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/30 text-indigo-100 border border-indigo-400/30">
+          รายวิชาสถิติเบื้องต้น
+        </span>
+        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
+          Interactive Statistics Lab
+        </span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight leading-snug">
+        แผนที่ 7: การวัดการกระจายสัมบูรณ์
+      </h1>
+      <p class="mt-2 text-base sm:text-lg text-indigo-100 font-medium">
+        พิสัย ($R$), พิสัยระหว่างควอไทล์ ($\text{IQR}$) และส่วนเบี่ยงเบนมาตรฐาน ($s$ หรือ $\sigma$)
+      </p>
+    </div>
+  </header>
+
+  <main class="flex-1 space-y-2">
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 1: จุดประสงค์การเรียนรู้ (Learning Objectives)                -->
+    <!-- ===================================================================== -->
+    <section class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+        <div class="flex items-center gap-3 mb-5">
+          <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-lg shrink-0">
+            1
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">จุดประสงค์การเรียนรู้</h2>
+            <p class="text-sm text-slate-500">เป้าหมายสำคัญที่ผู้เรียนจะสามารถทำได้หลังจบบทเรียนนี้</p>
+          </div>
+        </div>
+
+        <ul class="space-y-4 text-slate-700 leading-relaxed">
+          <li class="flex items-start gap-3">
+            <span class="mt-1 w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-sm font-bold shrink-0">✓</span>
+            <span>
+              คำนวณค่าวัดการกระจายสัมบูรณ์ ได้แก่ <strong>พิสัย ($R$)</strong>, <strong>พิสัยระหว่างควอไทล์ ($\text{IQR}$)</strong>, <strong>ความแปรปรวน ($s^2$ หรือ $\sigma^2$)</strong> และ <strong>ส่วนเบี่ยงเบนมาตรฐาน ($s$ หรือ $\sigma$)</strong> ได้อย่างถูกต้อง
+            </span>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="mt-1 w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-sm font-bold shrink-0">✓</span>
+            <span>
+              อธิบายความแตกต่างระหว่างสูตรส่วนเบี่ยงเบนมาตรฐานของ <strong>ประชากร (หาร $N$)</strong> และ <strong>กลุ่มตัวอย่าง (หาร $n - 1$)</strong> ได้
+            </span>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="mt-1 w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-sm font-bold shrink-0">✓</span>
+            <span>
+              เปรียบเทียบความสม่ำเสมอหรือการกระจายตัวของข้อมูล 2 ชุดที่มีหน่วยเดียวกันได้
+            </span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: สรุปเนื้อหา (Concept Summary)                              -->
+    <!-- ===================================================================== -->
+    <section class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-lg shrink-0">
+            2
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">สรุปเนื้อหา: ค่าวัดการกระจายสัมบูรณ์</h2>
+            <p class="text-sm text-slate-500">สูตรคณิตศาสตร์และหลักการแปลผลของค่าวัดการกระจายแต่ละชนิด</p>
+          </div>
+        </div>
+
+        <!-- Grid: Range & IQR -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+          <!-- Card 1: Range -->
+          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="text-lg font-bold text-slate-900">1. พิสัย (Range)</h3>
+                <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-amber-100 text-amber-800">คำนวณเร็วที่สุด</span>
+              </div>
+              <div class="my-3 py-3 px-4 bg-white rounded-lg border border-slate-200 text-center">
+                $$R = X_{\max} - X_{\min}$$
+              </div>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              หาจากผลต่างระหว่างค่าสูงสุด ($X_{\max}$) และค่าต่ำสุด ($X_{\min}$) คำนวณง่ายแต่ <strong>อ่อนไหวต่อค่านอกเกณฑ์ (Outliers) ที่สุด</strong> เพราะใช้ข้อมูลเพียง 2 ตัวหัวท้าย
+            </p>
+          </div>
+
+          <!-- Card 2: IQR -->
+          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="text-lg font-bold text-slate-900">2. พิสัยระหว่างควอไทล์ ($\text{IQR}$)</h3>
+                <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-emerald-100 text-emerald-800">ทนต่อค่านอกเกณฑ์</span>
+              </div>
+              <div class="my-3 py-3 px-4 bg-white rounded-lg border border-slate-200 text-center">
+                $$\text{IQR} = Q_3 - Q_1$$
+              </div>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              วัดการกระจายของข้อมูล <strong>ช่วงกลาง 50%</strong> (ระหว่างควอไทล์ที่ 3 และควอไทล์ที่ 1) ช่วยตัดปัญหาค่านอกเกณฑ์ที่อยู่ปลายสุดทั้งสองด้านออกไป
+            </p>
+          </div>
+        </div>
+
+        <!-- Card 3: Variance & Standard Deviation -->
+        <div class="rounded-xl border border-indigo-200 bg-indigo-50/40 p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="text-lg font-bold text-indigo-950">3. ความแปรปรวน (Variance) และส่วนเบี่ยงเบนมาตรฐาน (Standard Deviation - SD)</h3>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-indigo-100 text-indigo-800">ใช้ข้อมูลทุกตัวในการคำนวณ</span>
+          </div>
+          <p class="text-sm sm:text-base text-slate-700 mb-4 leading-relaxed">
+            วัดระยะห่างเฉลี่ยของข้อมูลทุกตัวออกจากค่าเฉลี่ยเลขคณิต โดยนำผลต่างมายกกำลังสองก่อนเฉลี่ย (ได้ <strong>ความแปรปรวน</strong>) แล้วถอดรากที่สองเพื่อให้หน่วยกลับมาเท่ากับข้อมูลเดิม (ได้ <strong>ส่วนเบี่ยงเบนมาตรฐาน</strong>)
+          </p>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+            <!-- Population Formula -->
+            <div class="bg-white rounded-xl border border-indigo-100 p-4 shadow-xs">
+              <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-1">กรณีข้อมูลประชากร (Population) — หาร $N$</div>
+              <div class="py-2 text-center overflow-x-auto">
+                $$\sigma^2 = \frac{\sum_{i=1}^{N} (x_i - \mu)^2}{N} \quad , \quad \sigma = \sqrt{\frac{\sum_{i=1}^{N} (x_i - \mu)^2}{N}}$$
+              </div>
+              <p class="text-xs text-slate-500 mt-1">เมื่อ $\mu$ คือค่าเฉลี่ยประชากร และ $N$ คือจำนวนข้อมูลประชากรทั้งหมด</p>
+            </div>
+
+            <!-- Sample Formula -->
+            <div class="bg-white rounded-xl border border-emerald-100 p-4 shadow-xs">
+              <div class="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-1">กรณีข้อมูลกลุ่มตัวอย่าง (Sample) — หาร $n - 1$</div>
+              <div class="py-2 text-center overflow-x-auto">
+                $$s^2 = \frac{\sum_{i=1}^{n} (x_i - \bar{x})^2}{n - 1} \quad , \quad s = \sqrt{\frac{\sum_{i=1}^{n} (x_i - \bar{x})^2}{n - 1}}$$
+              </div>
+              <p class="text-xs text-slate-500 mt-1">เมื่อ $\bar{x}$ คือค่าเฉลี่ยตัวอย่าง และ $n - 1$ คือชั้นแห่งความเป็นอิสระ (Degrees of Freedom)</p>
+            </div>
+          </div>
+
+          <!-- Interpretation Callout -->
+          <div class="bg-white rounded-xl border-l-4 border-indigo-600 p-4 text-sm sm:text-base text-slate-700 shadow-xs">
+            <strong class="text-indigo-900">การแปลผลค่า $\text{SD}$:</strong>
+            <ul class="mt-1.5 space-y-1 list-disc list-inside text-slate-600">
+              <li><strong>ค่า $\text{SD}$ น้อย:</strong> ข้อมูลเกาะกลุ่มอยู่ใกล้ค่าเฉลี่ย แสดงว่าข้อมูลมี <strong>ความสม่ำเสมอมาก</strong> (นิ่ง/เสถียร)</li>
+              <li><strong>ค่า $\text{SD}$ มาก:</strong> ข้อมูลกระจายตัวห่างออกจากค่าเฉลี่ยมาก แสดงว่าข้อมูลมี <strong>ความแตกต่างหรือผันผวนสูง</strong></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3: โมเดลอินเทอร์แรกทีฟ (Interactive Model)                  -->
+    <!-- ===================================================================== -->
+    <section class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+        <div class="flex flex-wrap items-start justify-between gap-4 mb-5">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-lg shrink-0">
+              3
+            </div>
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Interactive Model</span>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Standard Deviation Square-Area Visualizer</h2>
+            </div>
+          </div>
+
+          <!-- Preset Buttons -->
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="applyPreset('default')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 border border-slate-200 transition">
+              ค่าเริ่มต้น
+            </button>
+            <button type="button" onclick="applyPreset('clustered')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 hover:bg-emerald-100 text-slate-700 hover:text-emerald-800 border border-slate-200 transition">
+              เกาะกลุ่มใกล้ $\bar{x}$ ($\text{SD}$ ต่ำ)
+            </button>
+            <button type="button" onclick="applyPreset('outlier')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 hover:bg-rose-100 text-slate-700 hover:text-rose-800 border border-slate-200 transition">
+              มีค่านอกเกณฑ์ (Outlier)
+            </button>
+            <button type="button" onclick="applyPreset('zero')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-800 border border-slate-200 transition">
+              ทุกจุดทับเส้น $\bar{x}$ ($\text{SD} = 0$)
+            </button>
+          </div>
+        </div>
+
+        <p class="text-sm sm:text-base text-slate-600 mb-4 leading-relaxed">
+          <strong>วิธีทดลอง:</strong> คลิกค้างแล้ว <strong>ลากจุดข้อมูลสีน้ำเงิน ($x_1$ ถึง $x_n$)</strong> ไปทางซ้ายหรือขวาบนระนาบ สังเกตเส้นประค่าเฉลี่ย $\bar{x}$ ที่ขยับตามอัตโนมัติ และ <strong>รูปสี่เหลี่ยมจัตุรัสสีโปร่งแสง</strong> ที่มีความยาวด้านเท่ากับ $|x_i - \bar{x}|$ ซึ่งมีพื้นที่เท่ากับ $(x_i - \bar{x})^2$
+        </p>
+
+        <!-- Interactive Canvas Container -->
+        <div class="relative w-full rounded-xl border border-slate-300 bg-slate-900 overflow-hidden shadow-inner">
+          <canvas id="sdCanvas" class="w-full block"></canvas>
+          <div class="absolute bottom-2.5 left-3 right-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300 pointer-events-none">
+            <span>💡 ลากจุดข้อมูลซ้าย-ขวาเพื่อเปลี่ยนค่า $x_i$</span>
+            <span class="font-mono">พื้นที่สี่เหลี่ยมแต่ละรูป = $(x_i - \bar{x})^2$</span>
+          </div>
+        </div>
+
+        <!-- Point Controls & Data Pills -->
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+          <div class="flex flex-wrap items-center gap-2" id="dataPillsContainer">
+            <!-- Populated dynamically by JS -->
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="addPoint()" id="btnAddPoint" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition">
+              + เพิ่มจุดข้อมูล
+            </button>
+            <button type="button" onclick="removePoint()" id="btnRemovePoint" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-rose-50 text-rose-600 border border-slate-300 transition">
+              - ลดจุด
+            </button>
+          </div>
+        </div>
+
+        <!-- Real-time Metrics Dashboard -->
+        <div class="mt-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+            <div class="text-xs text-slate-500 font-medium">ค่าเฉลี่ย ($\bar{x}$ หรือ $\mu$)</div>
+            <div id="metricMean" class="text-lg sm:text-xl font-bold font-mono text-indigo-700 mt-1">10.00</div>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+            <div class="text-xs text-slate-500 font-medium">พิสัย ($R$)</div>
+            <div id="metricRange" class="text-lg sm:text-xl font-bold font-mono text-slate-800 mt-1">8.00</div>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+            <div class="text-xs text-slate-500 font-medium">พิสัยระหว่างควอไทล์ ($\text{IQR}$)</div>
+            <div id="metricIQR" class="text-lg sm:text-xl font-bold font-mono text-slate-800 mt-1">4.00</div>
+          </div>
+          <div class="rounded-xl bg-amber-50/70 border border-amber-200 p-3.5">
+            <div class="text-xs text-amber-800 font-medium">พื้นที่รวม $\sum (x_i - \bar{x})^2$</div>
+            <div id="metricSS" class="text-lg sm:text-xl font-bold font-mono text-amber-700 mt-1">40.00</div>
+          </div>
+          <div class="rounded-xl bg-indigo-50/70 border border-indigo-200 p-3.5">
+            <div class="text-xs text-indigo-800 font-medium">ประชากร ($\sigma^2 \mid \sigma$)</div>
+            <div id="metricPopSD" class="text-base sm:text-lg font-bold font-mono text-indigo-700 mt-1">8.00 | 2.83</div>
+          </div>
+          <div class="rounded-xl bg-emerald-50/70 border border-emerald-200 p-3.5">
+            <div class="text-xs text-emerald-800 font-medium">กลุ่มตัวอย่าง ($s^2 \mid s$)</div>
+            <div id="metricSampleSD" class="text-base sm:text-lg font-bold font-mono text-emerald-700 mt-1">10.00 | 3.16</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 4: คำถามหลังการทดลอง (Lab Questions - 5 ข้อ)                 -->
+    <!-- ===================================================================== -->
+    <section class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-lg shrink-0">
+            4
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">คำถามหลังการทดลอง (Lab Questions)</h2>
+            <p class="text-sm text-slate-500">วิเคราะห์ผลจากการทดลองกับโมเดลด้านบน แล้วคลิกปุ่มเพื่อตรวจสอบแนวคำตอบ</p>
+          </div>
+        </div>
+
+        <div class="space-y-4" id="labQuestionsContainer">
+          <!-- Lab Question 1 -->
+          <div class="rounded-xl border border-slate-200 p-5 bg-slate-50/50">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+              <p class="font-medium text-slate-800 leading-relaxed">
+                <span class="inline-block font-bold text-indigo-700 mr-1.5">ข้อ 1.</span>
+                ในโมเดล เหตุใดการคำนวณความแปรปรวนจึงต้องสร้างพื้นที่เป็น <strong>"รูปสี่เหลี่ยมจัตุรัส"</strong> (ยกกำลังสอง) แทนที่จะนำระยะห่าง $(x_i - \bar{x})$ มาบวกกันตรงๆ?
+              </p>
+              <button type="button" onclick="toggleAnswer('labAns1', this)" class="shrink-0 self-start px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 shadow-2xs transition">
+                ดูแนวคำตอบ
+              </button>
+            </div>
+            <div id="labAns1" class="hidden mt-3 pt-3 border-t border-slate-200 text-sm text-slate-700 bg-white p-4 rounded-lg">
+              <strong class="text-emerald-700">แนวคำตอบ:</strong> เพราะผลรวมของค่าเบี่ยงเบนที่ไม่ได้ยกกำลังสอง $\sum (x_i - \bar{x})$ จะมีค่าเท่ากับ <strong>$0$ เสมอ</strong> (เนื่องจากค่าบวกทางขวาของ $\bar{x}$ และค่าลบทางซ้ายของ $\bar{x}$ จะหักล้างกันหมด) การยกกำลังสองหรือสร้างพื้นที่สี่เหลี่ยมจัตุรัสทำให้ค่าทุกตัวเป็นบวกและไม่หักล้างกัน
+            </div>
+          </div>
+
+          <!-- Lab Question 2 -->
+          <div class="rounded-xl border border-slate-200 p-5 bg-slate-50/50">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+              <p class="font-medium text-slate-800 leading-relaxed">
+                <span class="inline-block font-bold text-indigo-700 mr-1.5">ข้อ 2.</span>
+                หากคุณลากจุดข้อมูลทุกจุดให้มาทับอยู่บนเส้นค่าเฉลี่ย $\bar{x}$ พอดี ค่าพิสัย ($R$), พิสัยระหว่างควอไทล์ ($\text{IQR}$) และส่วนเบี่ยงเบนมาตรฐาน ($\text{SD}$) จะมีค่าเท่ากับเท่าใด?
+              </p>
+              <button type="button" onclick="toggleAnswer('labAns2', this)" class="shrink-0 self-start px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 shadow-2xs transition">
+                ดูแนวคำตอบ
+              </button>
+            </div>
+            <div id="labAns2" class="hidden mt-3 pt-3 border-t border-slate-200 text-sm text-slate-700 bg-white p-4 rounded-lg">
+              <strong class="text-emerald-700">แนวคำตอบ:</strong> ทุกค่าจะมีค่าเท่ากับ <strong>$0$</strong> ทั้งหมด ($R = 0$, $\text{IQR} = 0$ และ $\text{SD} = 0$) เพราะข้อมูลทุกตัวมีค่าเท่ากันหมด ไม่มีการกระจายตัวเลย พื้นที่สี่เหลี่ยมจัตุรัสทุกรูปยุบเหลือ $0$
+            </div>
+          </div>
+
+          <!-- Lab Question 3 -->
+          <div class="rounded-xl border border-slate-200 p-5 bg-slate-50/50">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+              <p class="font-medium text-slate-800 leading-relaxed">
+                <span class="inline-block font-bold text-indigo-700 mr-1.5">ข้อ 3.</span>
+                เมื่อคุณดึงจุดข้อมูลเพียง 1 จุดให้ห่างออกไปมากๆ พื้นที่สี่เหลี่ยมจัตุรัสของจุดนั้นขยายใหญ่ขึ้นอย่างรวดเร็ว ส่งผลให้ค่า $\text{SD}$ เปลี่ยนแปลงอย่างไร?
+              </p>
+              <button type="button" onclick="toggleAnswer('labAns3', this)" class="shrink-0 self-start px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 shadow-2xs transition">
+                ดูแนวคำตอบ
+              </button>
+            </div>
+            <div id="labAns3" class="hidden mt-3 pt-3 border-t border-slate-200 text-sm text-slate-700 bg-white p-4 rounded-lg">
+              <strong class="text-emerald-700">แนวคำตอบ:</strong> ค่า $\text{SD}$ จะ <strong>เพิ่มขึ้นอย่างรวดเร็ว</strong> เพราะระยะห่างที่เพิ่มขึ้นถูกนำไป <strong>ยกกำลังสอง</strong> ทำให้พื้นที่สี่เหลี่ยมของค่านอกเกณฑ์ (Outlier) มีขนาดใหญ่มากและดึงค่าเฉลี่ยของพื้นที่รวมให้สูงขึ้นตามไปด้วย
+            </div>
+          </div>
+
+          <!-- Lab Question 4 -->
+          <div class="rounded-xl border border-slate-200 p-5 bg-slate-50/50">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+              <p class="font-medium text-slate-800 leading-relaxed">
+                <span class="inline-block font-bold text-indigo-700 mr-1.5">ข้อ 4.</span>
+                นักยิงปืน A ยิงได้คะแนนเฉลี่ย $8$ คะแนน ($\text{SD} = 0.5$) ส่วนนักยิงปืน B ยิงได้คะแนนเฉลี่ย $8$ คะแนน ($\text{SD} = 2.4$) หากต้องเลือกส่งแข่ง $1$ คน ควรเลือกใคร เพราะเหตุใด?
+              </p>
+              <button type="button" onclick="toggleAnswer('labAns4', this)" class="shrink-0 self-start px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 shadow-2xs transition">
+                ดูแนวคำตอบ
+              </button>
+            </div>
+            <div id="labAns4" class="hidden mt-3 pt-3 border-t border-slate-200 text-sm text-slate-700 bg-white p-4 rounded-lg">
+              <strong class="text-emerald-700">แนวคำตอบ:</strong> ควรเลือก <strong>นักยิงปืน A</strong> เพราะมีค่าเฉลี่ยเท่ากันที่ $8$ คะแนน แต่นักยิงปืน A มีค่า $\text{SD}$ น้อยกว่ามาก ($0.5 < 2.4$) แสดงว่ายิงได้ <strong>สม่ำเสมอและแม่นยำใกล้เคียง $8$ คะแนนทุกนัด</strong> มากกว่านักยิงปืน B ที่คะแนนแกว่งมาก
+            </div>
+          </div>
+
+          <!-- Lab Question 5 -->
+          <div class="rounded-xl border border-slate-200 p-5 bg-slate-50/50">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+              <p class="font-medium text-slate-800 leading-relaxed">
+                <span class="inline-block font-bold text-indigo-700 mr-1.5">ข้อ 5.</span>
+                ทำไมค่าความแปรปรวนจึงมีหน่วยเป็น <strong>"กำลังสอง"</strong> ของหน่วยข้อมูลเดิม (เช่น $\text{บาท}^2$) และเราแก้ปัญหานี้ด้วยค่าวัดใด?
+              </p>
+              <button type="button" onclick="toggleAnswer('labAns5', this)" class="shrink-0 self-start px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 shadow-2xs transition">
+                ดูแนวคำตอบ
+              </button>
+            </div>
+            <div id="labAns5" class="hidden mt-3 pt-3 border-t border-slate-200 text-sm text-slate-700 bg-white p-4 rounded-lg">
+              <strong class="text-emerald-700">แนวคำตอบ:</strong> เพราะในการคำนวณความแปรปรวน เรานำผลต่าง $(x_i - \bar{x})$ มายกกำลังสอง ทำให้หน่วยถูกยกกำลังสองตามไปด้วย (เช่น $\text{บาท} \times \text{บาท} = \text{บาท}^2$) เราแก้ปัญหานี้โดยการ <strong>ถอดรากที่สอง (Square Root)</strong> ซึ่งจะได้ค่าวัดที่เรียกว่า <strong>ส่วนเบี่ยงเบนมาตรฐาน ($\text{SD}$)</strong> ที่มีหน่วยกลับมาเป็นหน่วยเดิม (เช่น $\text{บาท}$)
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 5: คำถามสรุปความเข้าใจ (Summary Quiz - 5 ข้อ)                -->
+    <!-- ===================================================================== -->
+    <section class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-lg shrink-0">
+            5
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">คำถามสรุปความเข้าใจ (Summary Quiz)</h2>
+            <p class="text-sm text-slate-500">ฝึกคำนวณและทดสอบความเข้าใจพร้อมเฉลยวิธีทำอย่างละเอียด</p>
+          </div>
+        </div>
+
+        <div class="space-y-5">
+          <!-- Quiz 1 -->
+          <div class="rounded-xl border border-slate-200 p-5 bg-white shadow-2xs">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+              <p class="font-semibold text-slate-900 leading-relaxed">
+                <span class="inline-block text-emerald-700 font-bold mr-1.5">1.</span>
+                จงหาพิสัย ($R$), ความแปรปรวน ($\sigma^2$) และส่วนเบี่ยงเบนมาตรฐาน ($\sigma$) ของประชากรชุดนี้: <span class="font-mono bg-slate-100 px-2 py-0.5 rounded text-indigo-800">2, 4, 6, 8, 10</span>
+              </p>
+              <button type="button" onclick="toggleAnswer('quizAns1', this)" class="shrink-0 self-start px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs transition">
+                ตรวจคำตอบ / วิธีทำ
+              </button>
+            </div>
+            <div id="quizAns1" class="hidden mt-4 pt-4 border-t border-slate-200 text-sm text-slate-700 bg-emerald-50/40 p-4 rounded-xl space-y-1.5">
+              <p><strong class="text-emerald-800">วิธีทำ (ประชากร $N = 5$):</strong></p>
+              <p>• <strong>พิสัย ($R$):</strong> $R = X_{\max} - X_{\min} = 10 - 2 = \mathbf{8}$</p>
+              <p>• <strong>ค่าเฉลี่ยประชากร ($\mu$):</strong> $\mu = \frac{2 + 4 + 6 + 8 + 10}{5} = \frac{30}{5} = 6$</p>
+              <p>• <strong>ความแปรปรวน ($\sigma^2$):</strong> $\sigma^2 = \frac{(2-6)^2 + (4-6)^2 + (6-6)^2 + (8-6)^2 + (10-6)^2}{5} = \frac{16 + 4 + 0 + 4 + 16}{5} = \frac{40}{5} = \mathbf{8}$</p>
+              <p>• <strong>ส่วนเบี่ยงเบนมาตรฐาน ($\sigma$):</strong> $\sigma = \sqrt{8} = 2\sqrt{2} \approx \mathbf{2.83}$</p>
+            </div>
+          </div>
+
+          <!-- Quiz 2 -->
+          <div class="rounded-xl border border-slate-200 p-5 bg-white shadow-2xs">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+              <p class="font-semibold text-slate-900 leading-relaxed">
+                <span class="inline-block text-emerald-700 font-bold mr-1.5">2.</span>
+                ข้อมูลกลุ่มตัวอย่าง $5$ จำนวนมีค่า: <span class="font-mono bg-slate-100 px-2 py-0.5 rounded text-indigo-800">10, 12, 12, 14, 17</span> จงหาค่าความแปรปรวน ($s^2$)
+              </p>
+              <button type="button" onclick="toggleAnswer('quizAns2', this)" class="shrink-0 self-start px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs transition">
+                ตรวจคำตอบ / วิธีทำ
+              </button>
+            </div>
+            <div id="quizAns2" class="hidden mt-4 pt-4 border-t border-slate-200 text-sm text-slate-700 bg-emerald-50/40 p-4 rounded-xl space-y-1.5">
+              <p><strong class="text-emerald-800">วิธีทำ (กลุ่มตัวอย่าง $n = 5$ ดังนั้นหารด้วย $n - 1 = 4$):</strong></p>
+              <p>• <strong>ค่าเฉลี่ยตัวอย่าง ($\bar{x}$):</strong> $\bar{x} = \frac{10 + 12 + 12 + 14 + 17}{5} = \frac{65}{5} = 13$</p>
+              <p>• <strong>ความแปรปรวนกลุ่มตัวอย่าง ($s^2$):</strong></p>
+              <div class="overflow-x-auto py-1">
+                $$s^2 = \frac{(10-13)^2 + (12-13)^2 + (12-13)^2 + (14-13)^2 + (17-13)^2}{5 - 1} = \frac{9 + 1 + 1 + 1 + 16}{4} = \frac{28}{4} = \mathbf{7}$$
+              </div>
+            </div>
+          </div>
+
+          <!-- Quiz 3 -->
+          <div class="rounded-xl border border-slate-200 p-5 bg-white shadow-2xs">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+              <p class="font-semibold text-slate-900 leading-relaxed">
+                <span class="inline-block text-emerald-700 font-bold mr-1.5">3.</span>
+                ถ้าข้อมูลชุดหนึ่งมีส่วนเบี่ยงเบนมาตรฐานเท่ากับ $0$ จงอธิบายลักษณะของข้อมูลชุดนี้
+              </p>
+              <button type="button" onclick="toggleAnswer('quizAns3', this)" class="shrink-0 self-start px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs transition">
+                ตรวจคำตอบ / วิธีทำ
+              </button>
+            </div>
+            <div id="quizAns3" class="hidden mt-4 pt-4 border-t border-slate-200 text-sm text-slate-700 bg-emerald-50/40 p-4 rounded-xl">
+              <strong class="text-emerald-800">คำตอบ:</strong> ข้อมูลทุกตัวในชุดนั้นมี <strong>ค่าเท่ากันทั้งหมด</strong> (และเท่ากับค่าเฉลี่ยเลขคณิตของข้อมูลชุดนั้นด้วย) ไม่มีความแตกต่างหรือการกระจายตัวเลยแม้แต่น้อย
+            </div>
+          </div>
+
+          <!-- Quiz 4 -->
+          <div class="rounded-xl border border-slate-200 p-5 bg-white shadow-2xs">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+              <p class="font-semibold text-slate-900 leading-relaxed">
+                <span class="inline-block text-emerald-700 font-bold mr-1.5">4.</span>
+                ข้อมูลชุด A: <span class="font-mono bg-slate-100 px-2 py-0.5 rounded">48, 49, 50, 51, 52</span> และข้อมูลชุด B: <span class="font-mono bg-slate-100 px-2 py-0.5 rounded">10, 30, 50, 70, 90</span> โดยไม่ต้องคำนวณ ชุดใดมีค่า $\text{SD}$ มากกว่ากัน?
+              </p>
+              <button type="button" onclick="toggleAnswer('quizAns4', this)" class="shrink-0 self-start px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs transition">
+                ตรวจคำตอบ / วิธีทำ
+              </button>
+            </div>
+            <div id="quizAns4" class="hidden mt-4 pt-4 border-t border-slate-200 text-sm text-slate-700 bg-emerald-50/40 p-4 rounded-xl">
+              <strong class="text-emerald-800">คำตอบ:</strong> <strong>ข้อมูลชุด B</strong> มีค่า $\text{SD}$ มากกว่าอย่างชัดเจน เพราะทั้งสองชุดมีค่าเฉลี่ยเท่ากันคือ $50$ แต่ข้อมูลชุด B กระจายห่างจาก $50$ ทีละ $20$ และ $40$ หน่วย ในขณะที่ชุด A เกาะกลุ่มอยู่ห่างจาก $50$ เพียง $1$ และ $2$ หน่วยเท่านั้น
+            </div>
+          </div>
+
+          <!-- Quiz 5 -->
+          <div class="rounded-xl border border-slate-200 p-5 bg-white shadow-2xs">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+              <p class="font-semibold text-slate-900 leading-relaxed">
+                <span class="inline-block text-emerald-700 font-bold mr-1.5">5.</span>
+                เหตุใดการใช้ $\text{IQR}$ จึงเหมาะสมกว่าพิสัย ($R$) เมื่อข้อมูลชุดนั้นมีค่าสูงสุดที่โดดจากกลุ่มมากผิดปกติ?
+              </p>
+              <button type="button" onclick="toggleAnswer('quizAns5', this)" class="shrink-0 self-start px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs transition">
+                ตรวจคำตอบ / วิธีทำ
+              </button>
+            </div>
+            <div id="quizAns5" class="hidden mt-4 pt-4 border-t border-slate-200 text-sm text-slate-700 bg-emerald-50/40 p-4 rounded-xl">
+              <strong class="text-emerald-800">คำตอบ:</strong> เพราะพิสัย ($R = X_{\max} - X_{\min}$) นำค่าสูงสุด ($X_{\max}$) มาคำนวณโดยตรง ทำให้ค่าพิสัยพุ่งสูงเกินจริงตามค่านอกเกณฑ์ แต่ $\text{IQR} = Q_3 - Q_1$ วัดเฉพาะช่วงข้อมูลตรงกลาง $50\%$ จึงตัดค่านอกเกณฑ์ที่อยู่ปลายสุดออกไป ทำให้สะท้อนการกระจายตัวที่แท้จริงของข้อมูลส่วนใหญ่ได้แม่นยำกว่า
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- FOOTER                                                                -->
+  <!-- ===================================================================== -->
+  <footer class="border-t border-slate-200 bg-white mt-8">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-slate-500">
+      <span>แผนที่ 7: การวัดการกระจายสัมบูรณ์ — สื่อการเรียนรู้คณิตศาสตร์เชิงโต้ตอบ</span>
+      <span>ออกแบบด้วยความแม่นยำทางคณิตศาสตร์ (KaTeX &amp; HTML5 Canvas)</span>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT: KATEX RENDERING & INTERACTIVE SD SQUARE-AREA VISUALIZER   -->
+  <!-- ===================================================================== -->
+  <script>
+    // Render KaTeX safely on DOM load
+    document.addEventListener('DOMContentLoaded', () => {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+          ],
+          throwOnError: false,
+        });
+      }
+      initVisualizer();
+    });
+
+    // Toggle answer visibility
+    function toggleAnswer(elementId, btn) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      const isHidden = el.classList.contains('hidden');
+      if (isHidden) {
+        el.classList.remove('hidden');
+        btn.textContent = 'ซ่อนคำตอบ';
+      } else {
+        el.classList.add('hidden');
+        btn.textContent = elementId.startsWith('quiz') ? 'ตรวจคำตอบ / วิธีทำ' : 'ดูแนวคำตอบ';
+      }
+    }
+
+    // =========================================================================
+    // INTERACTIVE MODEL: Standard Deviation Square-Area Visualizer
+    // =========================================================================
+    const canvas = document.getElementById('sdCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // Domain range for number line [0, 20]
+    const DOMAIN_MIN = 0;
+    const DOMAIN_MAX = 20;
+
+    // Color palette for data points and squares
+    const POINT_COLORS = [
+      { stroke: '#38bdf8', fill: 'rgba(56, 189, 248, 0.24)', solid: '#0284c7' },
+      { stroke: '#34d399', fill: 'rgba(52, 211, 153, 0.24)', solid: '#059669' },
+      { stroke: '#fbbf24', fill: 'rgba(251, 191, 36, 0.24)', solid: '#d97706' },
+      { stroke: '#f472b6', fill: 'rgba(244, 114, 182, 0.24)', solid: '#db2777' },
+      { stroke: '#a78bfa', fill: 'rgba(167, 139, 250, 0.24)', solid: '#7c3aed' },
+      { stroke: '#fb7185', fill: 'rgba(251, 113, 133, 0.24)', solid: '#e11d48' },
+      { stroke: '#2dd4bf', fill: 'rgba(45, 212, 191, 0.24)', solid: '#0d9488' },
+    ];
+
+    // Initial dataset (matches Quiz 1 scaled +4 -> mean 10, R=8, IQR=4, popVar=8)
+    let points = [
+      { id: 1, value: 6.0, rowRatio: 0.20 },
+      { id: 2, value: 8.0, rowRatio: 0.35 },
+      { id: 3, value: 10.0, rowRatio: 0.50 },
+      { id: 4, value: 12.0, rowRatio: 0.65 },
+      { id: 5, value: 14.0, rowRatio: 0.80 },
+    ];
+
+    let draggingIndex = null;
+    let hoverIndex = null;
+
+    function applyPreset(type) {
+      if (type === 'default') {
+        points = [
+          { id: 1, value: 6.0, rowRatio: 0.20 },
+          { id: 2, value: 8.0, rowRatio: 0.35 },
+          { id: 3, value: 10.0, rowRatio: 0.50 },
+          { id: 4, value: 12.0, rowRatio: 0.65 },
+          { id: 5, value: 14.0, rowRatio: 0.80 },
+        ];
+      } else if (type === 'clustered') {
+        points = [
+          { id: 1, value: 9.4, rowRatio: 0.20 },
+          { id: 2, value: 9.8, rowRatio: 0.35 },
+          { id: 3, value: 10.0, rowRatio: 0.50 },
+          { id: 4, value: 10.2, rowRatio: 0.65 },
+          { id: 5, value: 10.6, rowRatio: 0.80 },
+        ];
+      } else if (type === 'outlier') {
+        points = [
+          { id: 1, value: 5.0, rowRatio: 0.20 },
+          { id: 2, value: 5.5, rowRatio: 0.35 },
+          { id: 3, value: 6.0, rowRatio: 0.50 },
+          { id: 4, value: 6.5, rowRatio: 0.65 },
+          { id: 5, value: 19.0, rowRatio: 0.80 },
+        ];
+      } else if (type === 'zero') {
+        points = [
+          { id: 1, value: 10.0, rowRatio: 0.20 },
+          { id: 2, value: 10.0, rowRatio: 0.35 },
+          { id: 3, value: 10.0, rowRatio: 0.50 },
+          { id: 4, value: 10.0, rowRatio: 0.65 },
+          { id: 5, value: 10.0, rowRatio: 0.80 },
+        ];
+      }
+      rebalanceRowRatios();
+      updateAll();
+    }
+
+    function rebalanceRowRatios() {
+      const n = points.length;
+      points.forEach((pt, idx) => {
+        pt.rowRatio = 0.18 + (0.64 * idx) / Math.max(1, n - 1);
+      });
+    }
+
+    function addPoint() {
+      if (points.length >= 7) return;
+      const stats = computeStats();
+      const newVal = Math.min(DOMAIN_MAX, Math.max(DOMAIN_MIN, Number((stats.mean + 2).toFixed(1))));
+      points.push({ id: Date.now(), value: newVal, rowRatio: 0.5 });
+      rebalanceRowRatios();
+      updateAll();
+    }
+
+    function removePoint() {
+      if (points.length <= 3) return;
+      points.pop();
+      rebalanceRowRatios();
+      updateAll();
+    }
+
+    // Calculate Quartile (standard inclusive/exclusive linear interpolation)
+    function getPercentile(sorted, p) {
+      if (sorted.length === 0) return 0;
+      const pos = (sorted.length + 1) * p - 1;
+      const base = Math.floor(pos);
+      const rest = pos - base;
+      if (base < 0) return sorted[0];
+      if (base >= sorted.length - 1) return sorted[sorted.length - 1];
+      return sorted[base] + rest * (sorted[base + 1] - sorted[base]);
+    }
+
+    function computeStats() {
+      const n = points.length;
+      const vals = points.map((p) => p.value);
+      const sorted = [...vals].sort((a, b) => a - b);
+
+      const sum = vals.reduce((acc, v) => acc + v, 0);
+      const mean = sum / n;
+      const range = sorted[n - 1] - sorted[0];
+      const q1 = getPercentile(sorted, 0.25);
+      const q3 = getPercentile(sorted, 0.75);
+      const iqr = q3 - q1;
+
+      const sumSq = vals.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0);
+      const popVar = sumSq / n;
+      const popSD = Math.sqrt(popVar);
+      const sampleVar = n > 1 ? sumSq / (n - 1) : 0;
+      const sampleSD = Math.sqrt(sampleVar);
+
+      return { n, mean, range, iqr, sumSq, popVar, popSD, sampleVar, sampleSD };
+    }
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const targetHeight = Math.max(320, Math.min(420, Math.round(rect.width * 0.42)));
+
+      canvas.width = rect.width * dpr;
+      canvas.height = targetHeight * dpr;
+      canvas.style.height = `${targetHeight}px`;
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawVisualizer();
+    }
+
+    function valueToX(val, plotLeft, plotWidth) {
+      return plotLeft + ((val - DOMAIN_MIN) / (DOMAIN_MAX - DOMAIN_MIN)) * plotWidth;
+    }
+
+    function xToValue(px, plotLeft, plotWidth) {
+      const raw = DOMAIN_MIN + ((px - plotLeft) / plotWidth) * (DOMAIN_MAX - DOMAIN_MIN);
+      const clamped = Math.max(DOMAIN_MIN, Math.min(DOMAIN_MAX, raw));
+      return Math.round(clamped * 10) / 10; // Snap to 0.1
+    }
+
+    function drawVisualizer() {
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight;
+      if (!width || !height) return;
+
+      const padX = Math.max(28, width * 0.05);
+      const padTop = 38;
+      const padBottom = 46;
+      const plotLeft = padX;
+      const plotRight = width - padX;
+      const plotWidth = plotRight - plotLeft;
+      const plotHeight = height - padTop - padBottom;
+
+      const stats = computeStats();
+      const meanX = valueToX(stats.mean, plotLeft, plotWidth);
+
+      // Clear background
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, width, height);
+
+      // Draw vertical grid lines & axis ticks (0 to 20)
+      ctx.textAlign = 'center';
+      ctx.font = '11px "JetBrains Mono", monospace';
+      for (let tick = DOMAIN_MIN; tick <= DOMAIN_MAX; tick += 2) {
+        const tx = valueToX(tick, plotLeft, plotWidth);
+        ctx.strokeStyle = tick % 4 === 0 ? 'rgba(148, 163, 184, 0.18)' : 'rgba(148, 163, 184, 0.08)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(tx, padTop);
+        ctx.lineTo(tx, height - padBottom);
+        ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText(tick.toString(), tx, height - padBottom + 18);
+      }
+
+      // Draw Squares representing (x_i - x_bar)^2
+      points.forEach((pt, idx) => {
+        const color = POINT_COLORS[idx % POINT_COLORS.length];
+        const px = valueToX(pt.value, plotLeft, plotWidth);
+        const py = padTop + pt.rowRatio * plotHeight;
+        const sidePx = Math.abs(px - meanX);
+
+        if (sidePx > 1) {
+          const sqLeft = Math.min(px, meanX);
+          // Center square vertically around the point's row, clamped inside plot bounds
+          let sqTop = py - sidePx / 2;
+          if (sqTop < padTop) sqTop = padTop;
+          if (sqTop + sidePx > height - padBottom) sqTop = Math.max(padTop, height - padBottom - sidePx);
+
+          ctx.fillStyle = color.fill;
+          ctx.fillRect(sqLeft, sqTop, sidePx, sidePx);
+
+          ctx.strokeStyle = color.stroke;
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(sqLeft, sqTop, sidePx, sidePx);
+
+          // Display area value inside square if large enough
+          const areaVal = Math.pow(pt.value - stats.mean, 2);
+          if (sidePx >= 36) {
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = '600 11px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(areaVal.toFixed(1), sqLeft + sidePx / 2, sqTop + sidePx / 2 + 4);
+          }
+        }
+      });
+
+      // Draw Mean Dashed Line
+      ctx.save();
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([6, 5]);
+      ctx.beginPath();
+      ctx.moveTo(meanX, padTop - 8);
+      ctx.lineTo(meanX, height - padBottom + 4);
+      ctx.stroke();
+      ctx.restore();
+
+      // Mean Badge at top
+      const meanLabel = `x̄ = ${stats.mean.toFixed(2)}`;
+      ctx.font = '600 12px "JetBrains Mono", monospace';
+      const badgeW = ctx.measureText(meanLabel).width + 16;
+      const badgeX = Math.max(8, Math.min(width - badgeW - 8, meanX - badgeW / 2));
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.roundRect(badgeX, 8, badgeW, 22, 6);
+      ctx.fill();
+
+      ctx.fillStyle = '#0f172a';
+      ctx.textAlign = 'center';
+      ctx.fillText(meanLabel, badgeX + badgeW / 2, 23);
+
+      // Draw Horizontal Deviation Connectors & Draggable Data Points
+      points.forEach((pt, idx) => {
+        const color = POINT_COLORS[idx % POINT_COLORS.length];
+        const px = valueToX(pt.value, plotLeft, plotWidth);
+        const py = padTop + pt.rowRatio * plotHeight;
+        const isActive = draggingIndex === idx || hoverIndex === idx;
+
+        // Horizontal segment from mean to point
+        ctx.strokeStyle = color.stroke;
+        ctx.lineWidth = isActive ? 3 : 2;
+        ctx.beginPath();
+        ctx.moveTo(meanX, py);
+        ctx.lineTo(px, py);
+        ctx.stroke();
+
+        // Point outer glow if active
+        if (isActive) {
+          ctx.fillStyle = color.fill;
+          ctx.beginPath();
+          ctx.arc(px, py, 16, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Draggable Circle
+        ctx.fillStyle = color.stroke;
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(px, py, isActive ? 10 : 8.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Point Label
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '600 11px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`x${idx + 1}=${pt.value.toFixed(1)}`, px, py - 13);
+      });
+    }
+
+    function updateDashboardAndPills() {
+      const stats = computeStats();
+
+      document.getElementById('metricMean').textContent = stats.mean.toFixed(2);
+      document.getElementById('metricRange').textContent = stats.range.toFixed(2);
+      document.getElementById('metricIQR').textContent = stats.iqr.toFixed(2);
+      document.getElementById('metricSS').textContent = stats.sumSq.toFixed(2);
+      document.getElementById('metricPopSD').textContent = `${stats.popVar.toFixed(2)} | ${stats.popSD.toFixed(2)}`;
+      document.getElementById('metricSampleSD').textContent = `${stats.sampleVar.toFixed(2)} | ${stats.sampleSD.toFixed(2)}`;
+
+      // Update data pills
+      const container = document.getElementById('dataPillsContainer');
+      container.innerHTML = points
+        .map((pt, idx) => {
+          const color = POINT_COLORS[idx % POINT_COLORS.length];
+          const sq = Math.pow(pt.value - stats.mean, 2).toFixed(2);
+          return `
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono bg-white border border-slate-200 shadow-2xs">
+              <span class="w-2.5 h-2.5 rounded-full" style="background-color:${color.solid}"></span>
+              <strong class="text-slate-800">x<sub>${idx + 1}</sub>=${pt.value.toFixed(1)}</strong>
+              <span class="text-slate-400">(พื้นที่ ${sq})</span>
+            </span>
+          `;
+        })
+        .join('');
+
+      document.getElementById('btnAddPoint').disabled = points.length >= 7;
+      document.getElementById('btnRemovePoint').disabled = points.length <= 3;
+    }
+
+    function updateAll() {
+      drawVisualizer();
+      updateDashboardAndPills();
+    }
+
+    // Pointer / Touch Interaction Handlers
+    function getPointerPos(evt) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+      const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+      return {
+        x: clientX - rect.left,
+        y: clientY - rect.top,
+      };
+    }
+
+    function findNearestPoint(pos) {
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight;
+      const padX = Math.max(28, width * 0.05);
+      const padTop = 38;
+      const padBottom = 46;
+      const plotLeft = padX;
+      const plotWidth = width - 2 * padX;
+      const plotHeight = height - padTop - padBottom;
+
+      let closestIdx = null;
+      let minDist = 28; // Hit radius in pixels
+
+      points.forEach((pt, idx) => {
+        const px = valueToX(pt.value, plotLeft, plotWidth);
+        const py = padTop + pt.rowRatio * plotHeight;
+        const dist = Math.hypot(pos.x - px, pos.y - py);
+        if (dist < minDist) {
+          minDist = dist;
+          closestIdx = idx;
+        }
+      });
+      return closestIdx;
+    }
+
+    function handlePointerDown(evt) {
+      const pos = getPointerPos(evt);
+      const idx = findNearestPoint(pos);
+      if (idx !== null) {
+        draggingIndex = idx;
+        drawVisualizer();
+      }
+    }
+
+    function handlePointerMove(evt) {
+      const pos = getPointerPos(evt);
+      if (draggingIndex !== null) {
+        if (evt.cancelable) evt.preventDefault();
+        const width = canvas.clientWidth;
+        const padX = Math.max(28, width * 0.05);
+        const plotLeft = padX;
+        const plotWidth = width - 2 * padX;
+        points[draggingIndex].value = xToValue(pos.x, plotLeft, plotWidth);
+        updateAll();
+      } else {
+        const prevHover = hoverIndex;
+        hoverIndex = findNearestPoint(pos);
+        canvas.style.cursor = hoverIndex !== null ? 'grab' : 'default';
+        if (prevHover !== hoverIndex) drawVisualizer();
+      }
+    }
+
+    function handlePointerUp() {
+      if (draggingIndex !== null) {
+        draggingIndex = null;
+        drawVisualizer();
+      }
+    }
+
+    function initVisualizer() {
+      canvas.addEventListener('mousedown', handlePointerDown);
+      window.addEventListener('mousemove', handlePointerMove);
+      window.addEventListener('mouseup', handlePointerUp);
+
+      canvas.addEventListener('touchstart', handlePointerDown, { passive: false });
+      window.addEventListener('touchmove', handlePointerMove, { passive: false });
+      window.addEventListener('touchend', handlePointerUp);
+
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+      updateDashboardAndPills();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3. ลิมิตของลำดับอนันต์ (การตรวจสอบการลู่เข้าและลู่ออก)</title>
+    
+    <!-- Google Fonts: Prompt, Sarabun, and JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Sarabun', 'sans-serif'],
+                        body: ['Sarabun', 'Prompt', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            200: '#c7d2fe',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- MathJax 3 Configuration -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']],
+                processEscapes: true,
+                packages: {'[+]': ['ams']}
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+            },
+            startup: {
+                pageReady: () => {
+                    return MathJax.startup.defaultPageReady();
+                }
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+        /* Custom Range Slider Styling */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 6px;
+            background: #cbd5e1;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #4f46e5;
+            cursor: pointer;
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 5px rgba(79, 70, 229, 0.4);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        /* MathJax display overflow protection on small screens */
+        mjx-container[display="true"] {
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 0.25rem 0;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Top Navigation Bar (Sticky) -->
+    <nav class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-600 text-white font-heading font-bold text-sm shadow-sm">
+                    $\lim$
+                </span>
+                <span class="font-heading font-semibold text-slate-800 text-sm sm:text-base">ลำดับอนันต์และอนุกรม</span>
+            </div>
+            <div class="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm font-heading overflow-x-auto">
+                <a href="#sec-3-1" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-indigo-600 transition">3.1 จุดประสงค์</a>
+                <a href="#sec-3-2" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-indigo-600 transition">3.2 สรุปเนื้อหา</a>
+                <a href="#sec-3-3" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 font-medium hover:bg-indigo-100 transition">3.3 โมเดลกราฟ</a>
+                <a href="#sec-3-4" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-indigo-600 transition">3.4 คำถามทดลอง</a>
+                <a href="#sec-3-5" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-indigo-600 transition">3.5 แบบฝึกหัด</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HEADER SECTION -->
+    <header class="border-b border-slate-200 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="bg-white/5 border border-white/10 rounded-2xl p-6 sm:p-8 backdrop-blur-sm shadow-xl">
+                <div class="flex flex-wrap items-center gap-2 mb-3">
+                    <span class="px-3 py-1 rounded-full text-xs font-heading font-medium bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">
+                        รายวิชาคณิตศาสตร์เพิ่มเติม • ระดับชั้นมัธยมศึกษาตอนปลาย
+                    </span>
+                    <span class="px-3 py-1 rounded-full text-xs font-mono bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
+                        $n \to \infty$
+                    </span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white leading-snug">
+                    3. ลิมิตของลำดับอนันต์ (การตรวจสอบการลู่เข้าและลู่ออก)
+                </h1>
+                <p class="mt-3 text-slate-300 text-base sm:text-lg max-w-3xl leading-relaxed">
+                    สำรวจพฤติกรรมของพจน์ทั่วไป $a_n$ เมื่อจำนวนพจน์ $n$ เพิ่มขึ้นอย่างไม่มีที่สิ้นสุด ผ่านทฤษฎีบทพื้นฐานและกล้องส่องทางไกลสู่ค่าอนันต์แบบอินเทอร์แรกทีฟ
+                </p>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- SECTION 3.1: จุดประสงค์การเรียนรู้ -->
+        <section id="sec-3-1" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+                <div class="flex items-center gap-3 mb-5">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-heading font-bold text-lg">
+                        3.1
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-800">จุดประสงค์การเรียนรู้</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start gap-3">
+                        <span class="mt-0.5 flex-shrink-0 w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">1</span>
+                        <p class="text-slate-700 text-base leading-relaxed">
+                            อธิบายความหมายของลิมิตของลำดับอนันต์ <strong>ลำดับลู่เข้า (Convergent)</strong> และ <strong>ลำดับลู่ออก (Divergent)</strong> ได้
+                        </p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start gap-3">
+                        <span class="mt-0.5 flex-shrink-0 w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">2</span>
+                        <p class="text-slate-700 text-base leading-relaxed">
+                            ใช้ทฤษฎีบทเกี่ยวกับลิมิตในการหาค่า $\lim_{n \to \infty} a_n$ ของลำดับอนันต์ในรูปแบบเศษส่วนพหุนามและเลขยกกำลังได้
+                        </p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start gap-3">
+                        <span class="mt-0.5 flex-shrink-0 w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">3</span>
+                        <p class="text-slate-700 text-base leading-relaxed">
+                            จำแนกได้ว่าลำดับอนันต์ที่กำหนดให้เป็นลำดับลู่เข้าหรือลำดับลู่ออกได้อย่างถูกต้อง
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3.2: สรุปเนื้อหา -->
+        <section id="sec-3-2" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-heading font-bold text-lg">
+                        3.2
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-800">สรุปเนื้อหาสำคัญ</h2>
+                </div>
+
+                <!-- Card 1: ความหมายของลิมิต -->
+                <div class="mb-6 p-5 sm:p-6 rounded-2xl bg-gradient-to-r from-indigo-50/90 to-blue-50/70 border border-indigo-200/80">
+                    <h3 class="text-lg font-bold text-indigo-950 mb-2 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+                        ความหมายของลิมิตของลำดับอนันต์
+                    </h3>
+                    <p class="text-slate-700 text-base leading-relaxed">
+                        เมื่อ $n$ มีค่ามากขึ้นโดยไม่มีที่สิ้นสุด ($n \to \infty$) หากพจน์ที่ $n$ ($a_n$) เข้าใกล้หรือเท่ากับจำนวนจริง $L$ <strong>เพียงค่าเดียว</strong> จะเรียกว่าลิมิตของลำดับคือ $L$ เขียนแทนด้วย
+                    </p>
+                    <div class="my-3 py-2.5 px-4 bg-white rounded-xl border border-indigo-100 text-center text-lg shadow-2xs">
+                        $$\lim_{n \to \infty} a_n = L$$
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 text-sm sm:text-base">
+                        <div class="p-3 rounded-xl bg-emerald-50/90 border border-emerald-200 text-emerald-950">
+                            <span class="font-heading font-semibold text-emerald-700">✓ ลำดับลู่เข้า (Convergent Sequence):</span> ลำดับที่มีลิมิตเป็นจำนวนจริง $L$ เพียงค่าเดียว
+                        </div>
+                        <div class="p-3 rounded-xl bg-rose-50/90 border border-rose-200 text-rose-950">
+                            <span class="font-heading font-semibold text-rose-700">✕ ลำดับลู่ออก (Divergent Sequence):</span> ลำดับที่ไม่มีลิมิตเป็นจำนวนจริง (เช่น พุ่งสู่ $\pm\infty$ หรือแกว่งกวัด)
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2 & 3: ทฤษฎีบทพื้นฐาน & หลักการหาร -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2 p-5 sm:p-6 rounded-2xl bg-slate-50 border border-slate-200">
+                        <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+                            ทฤษฎีบทพื้นฐานที่สำคัญเกี่ยวกับลิมิต
+                        </h3>
+                        <div class="space-y-3">
+                            <div class="p-3.5 bg-white rounded-xl border border-slate-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <span class="font-heading font-medium text-slate-700">1) ลิมิตของค่าคงตัว:</span>
+                                <span class="text-indigo-900 font-medium">$\lim_{n \to \infty} c = c$ &nbsp;(เมื่อ $c$ เป็นค่าคงตัว)</span>
+                            </div>
+                            <div class="p-3.5 bg-white rounded-xl border border-slate-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <span class="font-heading font-medium text-slate-700">2) ลิมิตของเศษส่วนยกกำลัง:</span>
+                                <span class="text-indigo-900 font-medium">$\lim_{n \to \infty} \frac{1}{n^k} = 0$ &nbsp;(เมื่อ $k > 0$)</span>
+                            </div>
+                            <div class="p-3.5 bg-white rounded-xl border border-slate-200/90 space-y-2">
+                                <div class="font-heading font-medium text-slate-700">3) ลิมิตของลำดับเรขาคณิต $a_n = r^n$:</div>
+                                <ul class="list-disc list-inside text-slate-700 space-y-1 pl-2 text-sm sm:text-base">
+                                    <li>$\lim_{n \to \infty} r^n = 0$ &nbsp;เมื่อ $|r| < 1$ (หรือ $-1 < r < 1$)</li>
+                                    <li>$\lim_{n \to \infty} r^n = 1$ &nbsp;เมื่อ $r = 1$</li>
+                                    <li>หาค่าไม่ได้ (<strong>ลำดับลู่ออก</strong>) เมื่อ $|r| > 1$ หรือ $r = -1$</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-5 sm:p-6 rounded-2xl bg-amber-50/70 border border-amber-200/90 flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-lg font-bold text-amber-950 mb-3 flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                                หลักการหารด้วยตัวแปรดีกรีสูงสุด
+                            </h3>
+                            <p class="text-slate-700 text-base leading-relaxed mb-4">
+                                สำหรับลำดับเศษส่วนพหุนาม $\frac{P(n)}{Q(n)}$ ให้นำ <strong>$n$ ยกกำลังสูงสุดของตัวส่วน</strong> หารทั้งตัวเศษและตัวส่วนก่อนเทกลิมิต
+                            </p>
+                        </div>
+                        <div class="p-4 bg-white rounded-xl border border-amber-200 text-sm text-slate-700">
+                            <div class="font-heading font-semibold text-amber-800 mb-1">ตัวอย่างแนวคิด:</div>
+                            $$\lim_{n \to \infty} \frac{2n+1}{n} = \lim_{n \to \infty} \left(2 + \frac{1}{n}\right) = 2 + 0 = 2$$
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3.3: โมเดลอินเทอร์แรกทีฟ -->
+        <section id="sec-3-3" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-heading font-bold text-lg shadow-sm">
+                            3.3
+                        </div>
+                        <div>
+                            <h2 class="text-xl sm:text-2xl font-bold text-slate-800">กล้องส่องทางไกลสู่ค่าอนันต์ (Infinity Limit Explorer)</h2>
+                            <p class="text-sm text-slate-500">เลือกพจน์ทั่วไป $a_n$ และเลื่อนค่า $n$ เพื่อสังเกตการบีบตัวเข้าสู่เส้นลิมิต $L$ หรือการดีดตัวลู่ออก</p>
+                        </div>
+                    </div>
+                    <span id="status-badge" class="self-start sm:self-center px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-heading font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                        ลำดับลู่เข้า (Convergent)
+                    </span>
+                </div>
+
+                <!-- 2-Zone Interactive Layout -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    
+                    <!-- Left/Top Control Panel (4 cols on lg) -->
+                    <div class="lg:col-span-4 space-y-5 bg-slate-50 p-5 rounded-2xl border border-slate-200">
+                        <!-- Sequence Selector -->
+                        <div>
+                            <label class="block text-sm font-heading font-semibold text-slate-700 mb-2">
+                                1. เลือกฟังก์ชันพจน์ทั่วไป $a_n$
+                            </label>
+                            <div class="grid grid-cols-1 gap-2" id="seq-buttons">
+                                <button type="button" data-seq="rational1" class="seq-btn text-left px-3.5 py-2.5 rounded-xl border text-sm font-medium transition flex items-center justify-between bg-indigo-600 text-white border-indigo-600 shadow-xs">
+                                    <span>$a_n = \frac{2n+1}{n}$</span>
+                                    <span class="text-xs opacity-90 font-mono">L = 2</span>
+                                </button>
+                                <button type="button" data-seq="oscillating" class="seq-btn text-left px-3.5 py-2.5 rounded-xl border text-sm font-medium transition flex items-center justify-between bg-white text-slate-700 border-slate-200 hover:border-indigo-300">
+                                    <span>$a_n = (-1)^n$</span>
+                                    <span class="text-xs text-slate-400 font-mono">แกว่งกวัด</span>
+                                </button>
+                                <button type="button" data-seq="harmonic" class="seq-btn text-left px-3.5 py-2.5 rounded-xl border text-sm font-medium transition flex items-center justify-between bg-white text-slate-700 border-slate-200 hover:border-indigo-300">
+                                    <span>$a_n = \frac{1}{n}$</span>
+                                    <span class="text-xs text-slate-400 font-mono">L = 0</span>
+                                </button>
+                                <button type="button" data-seq="invSquare" class="seq-btn text-left px-3.5 py-2.5 rounded-xl border text-sm font-medium transition flex items-center justify-between bg-white text-slate-700 border-slate-200 hover:border-indigo-300">
+                                    <span>$a_n = \frac{1}{n^2}$</span>
+                                    <span class="text-xs text-slate-400 font-mono">L = 0 (เร็ว)</span>
+                                </button>
+                                <button type="button" data-seq="divergentInf" class="seq-btn text-left px-3.5 py-2.5 rounded-xl border text-sm font-medium transition flex items-center justify-between bg-white text-slate-700 border-slate-200 hover:border-indigo-300">
+                                    <span>$a_n = \frac{n^2}{n+1}$</span>
+                                    <span class="text-xs text-slate-400 font-mono">→ +∞</span>
+                                </button>
+                                <button type="button" data-seq="geometric" class="seq-btn text-left px-3.5 py-2.5 rounded-xl border text-sm font-medium transition flex items-center justify-between bg-white text-slate-700 border-slate-200 hover:border-indigo-300">
+                                    <span>$a_n = r^n$ (ปรับค่าฐาน $r$ อิสระ)</span>
+                                    <span class="text-xs text-indigo-600 font-mono">โหมดทดลอง</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Base r Slider (Only visible when geometric is active) -->
+                        <div id="r-control-box" class="hidden p-3.5 rounded-xl bg-indigo-50/90 border border-indigo-200 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <label for="r-slider" class="text-sm font-heading font-semibold text-indigo-950">ค่าฐาน $r$:</label>
+                                <span id="r-value-display" class="font-mono font-bold text-indigo-700 bg-white px-2.5 py-0.5 rounded-md border border-indigo-200 text-sm">0.80</span>
+                            </div>
+                            <input type="range" id="r-slider" min="-1.5" max="1.5" step="0.05" value="0.80" class="w-full">
+                            <div class="flex justify-between text-[11px] font-mono text-slate-500">
+                                <span>-1.5</span>
+                                <span>-1.0</span>
+                                <span>0</span>
+                                <span>+1.0</span>
+                                <span>+1.5</span>
+                            </div>
+                            <div class="flex flex-wrap gap-1 pt-1">
+                                <button type="button" onclick="setRValue(-1.1)" class="px-2 py-0.5 text-xs font-mono bg-white border border-slate-200 rounded hover:bg-indigo-100">r=-1.1</button>
+                                <button type="button" onclick="setRValue(-1)" class="px-2 py-0.5 text-xs font-mono bg-white border border-slate-200 rounded hover:bg-indigo-100">r=-1</button>
+                                <button type="button" onclick="setRValue(-0.7)" class="px-2 py-0.5 text-xs font-mono bg-white border border-slate-200 rounded hover:bg-indigo-100">r=-0.7</button>
+                                <button type="button" onclick="setRValue(0.8)" class="px-2 py-0.5 text-xs font-mono bg-white border border-slate-200 rounded hover:bg-indigo-100">r=0.8</button>
+                                <button type="button" onclick="setRValue(1)" class="px-2 py-0.5 text-xs font-mono bg-white border border-slate-200 rounded hover:bg-indigo-100">r=1</button>
+                                <button type="button" onclick="setRValue(1.1)" class="px-2 py-0.5 text-xs font-mono bg-white border border-slate-200 rounded hover:bg-indigo-100">r=1.1</button>
+                            </div>
+                        </div>
+
+                        <!-- n_max Slider & Play Button -->
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between">
+                                <label for="n-slider" class="text-sm font-heading font-semibold text-slate-700">
+                                    2. จำนวนพจน์สูงสุด ($n_{\max}$):
+                                </label>
+                                <span id="n-value-display" class="font-mono font-bold text-indigo-700 bg-white px-2.5 py-0.5 rounded-md border border-slate-200 text-sm">25</span>
+                            </div>
+                            <input type="range" id="n-slider" min="10" max="100" step="1" value="25" class="w-full">
+                            <div class="flex items-center justify-between pt-1">
+                                <span class="text-xs font-mono text-slate-500">n = 10 ถึง 100</span>
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" id="play-btn" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-heading font-medium transition flex items-center gap-1 shadow-2xs">
+                                        <span id="play-icon">▶</span> <span id="play-text">เล่นอัตโนมัติ</span>
+                                    </button>
+                                    <button type="button" id="reset-n-btn" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-heading font-medium transition">
+                                        รีเซ็ต
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Epsilon-band Slider -->
+                        <div class="space-y-2 pt-1 border-t border-slate-200">
+                            <div class="flex items-center justify-between">
+                                <label for="eps-slider" class="text-sm font-heading font-semibold text-slate-700">
+                                    3. รัศมีแถบช่วงแคบ ($\varepsilon$-band):
+                                </label>
+                                <span id="eps-value-display" class="font-mono font-bold text-emerald-700 bg-white px-2.5 py-0.5 rounded-md border border-slate-200 text-sm">0.10</span>
+                            </div>
+                            <input type="range" id="eps-slider" min="0.02" max="0.50" step="0.02" value="0.10" class="w-full">
+                            <div class="flex items-center justify-between text-xs text-slate-500">
+                                <span>ช่วง $(L - \varepsilon, L + \varepsilon)$</span>
+                                <label class="inline-flex items-center gap-1.5 cursor-pointer select-none text-slate-700 font-medium">
+                                    <input type="checkbox" id="auto-zoom-check" checked class="rounded text-indigo-600 focus:ring-indigo-500">
+                                    ซูมแนวตั้งอัตโนมัติ
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right/Bottom Graph & Telemetry Area (8 cols on lg) -->
+                    <div class="lg:col-span-8 space-y-4">
+                        <!-- Telemetry Cards -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="text-xs text-slate-500 font-heading">พจน์ปัจจุบัน ($n$)</div>
+                                <div id="stat-n" class="text-lg font-mono font-bold text-slate-800 mt-0.5">25</div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="text-xs text-slate-500 font-heading">ค่าของพจน์ ($a_n$)</div>
+                                <div id="stat-an" class="text-lg font-mono font-bold text-indigo-600 mt-0.5">2.0400</div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="text-xs text-slate-500 font-heading">ค่าลิมิต ($L$)</div>
+                                <div id="stat-limit" class="text-lg font-mono font-bold text-emerald-600 mt-0.5">2</div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="text-xs text-slate-500 font-heading">จุดในแถบ $\varepsilon$</div>
+                                <div id="stat-inband" class="text-lg font-mono font-bold text-slate-800 mt-0.5">16 / 25</div>
+                            </div>
+                        </div>
+
+                        <!-- Responsive Canvas Container -->
+                        <div class="relative w-full rounded-2xl border border-slate-200 bg-slate-950 overflow-hidden shadow-inner">
+                            <div id="canvas-wrapper" class="w-full h-[340px] sm:h-[400px]">
+                                <canvas id="limit-canvas" class="block w-full h-full"></canvas>
+                            </div>
+                            <!-- Legend Overlay -->
+                            <div class="absolute top-3 right-3 bg-slate-900/85 backdrop-blur-xs border border-slate-700/80 rounded-xl px-3 py-2 text-xs text-slate-200 space-y-1 pointer-events-none">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block"></span>
+                                    <span>จุด $(n, a_n)$ นอกแถบ $\varepsilon$</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span>
+                                    <span>จุด $(n, a_n)$ ในแถบ $\varepsilon$</span>
+                                </div>
+                                <div id="legend-limit-row" class="flex items-center gap-2">
+                                    <span class="w-4 border-t-2 border-dashed border-amber-400 inline-block"></span>
+                                    <span>เส้นลิมิต $y = L$</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Dynamic Interpretation Banner -->
+                        <div id="explorer-explanation" class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-200/80 text-sm sm:text-base text-slate-700 leading-relaxed">
+                            เมื่อ $n$ เพิ่มขึ้น ค่าของ $a_n = \frac{2n+1}{n} = 2 + \frac{1}{n}$ จะค่อยๆ ลดลงและบีบตัวเข้าใกล้เส้นประ $L = 2$ อย่างต่อเนื่อง
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3.4: คำถามหลังการทดลอง (5 ข้อ) -->
+        <section id="sec-3-4" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+                <div class="flex items-center gap-3 mb-2">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-heading font-bold text-lg">
+                        3.4
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-800">คำถามหลังการทดลอง (5 ข้อ)</h2>
+                </div>
+                <p class="text-slate-600 mb-6 text-sm sm:text-base">
+                    ทดลองปรับค่าในโมเดล 3.3 ด้านบนเพื่อหาคำตอบ แล้วคลิกปุ่ม <strong>"ดูแนวคำตอบ"</strong> เพื่อตรวจสอบความเข้าใจ
+                </p>
+
+                <div class="space-y-4" id="experiment-questions-container">
+                    <!-- Rendered dynamically via JS so MathJax formats cleanly -->
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3.5: คำถามสรุปความเข้าใจ (5 ข้อ) -->
+        <section id="sec-3-5" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-heading font-bold text-lg">
+                            3.5
+                        </div>
+                        <div>
+                            <h2 class="text-xl sm:text-2xl font-bold text-slate-800">คำถามสรุปความเข้าใจ (5 ข้อ)</h2>
+                            <p class="text-sm text-slate-500">เลือกคำตอบที่ถูกต้องที่สุดเพื่อตรวจผลทันที พร้อมดูวิธีทำละเอียดทีละขั้นตอน</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 bg-slate-100 px-4 py-2 rounded-xl border border-slate-200 self-start sm:self-center">
+                        <span class="text-sm font-heading text-slate-600">คะแนนสะสม:</span>
+                        <span id="quiz-score" class="font-mono font-bold text-lg text-indigo-700">0 / 5</span>
+                    </div>
+                </div>
+
+                <div class="space-y-6" id="quiz-container">
+                    <!-- Rendered dynamically via JS -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER SECTION -->
+    <footer class="border-t border-slate-200 bg-slate-100 mt-4">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500">
+                <div class="font-heading font-medium text-slate-700">
+                    บทเรียนอินเทอร์แรกทีฟ: ลิมิตของลำดับอนันต์ (การตรวจสอบการลู่เข้าและลู่ออก)
+                </div>
+                <div>
+                    สื่อการเรียนรู้คณิตศาสตร์ระดับมัธยมศึกษาตอนปลาย • เรนเดอร์สมการด้วย MathJax 3
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // =========================================================================
+        // 1. DATA DEFINITIONS (Experiment Questions & Summary Quiz)
+        // =========================================================================
+        const experimentQuestions = [
+            {
+                id: 1,
+                question: "เมื่อเลือก $a_n = \\frac{2n+1}{n}$ และลาก $n$ ไปที่ $100$ จุดกราฟทั้งหมดเข้าไปอยู่ในแถบสีรอบเส้นประที่ระดับค่า $L$ เท่าใด",
+                answer: "เข้าสู่แถบสีรอบเส้นประที่ระดับค่า $L = 2$ เนื่องจาก $\\frac{2n+1}{n} = 2 + \\frac{1}{n}$ เมื่อ $n \\to \\infty$ พจน์ $\\frac{1}{n} \\to 0$ ทำให้ค่าของ $a_n$ บีบตัวเข้าใกล้ $2$ เสมอ",
+                preset: { seq: 'rational1', n: 100, eps: 0.10 }
+            },
+            {
+                id: 2,
+                question: "เมื่อเลือก $a_n = (-1)^n$ แม้จะลาก $n$ ไปไกลเพียงใด จุดกราฟมีพฤติกรรมอย่างไร และเหตุใดจึงไม่สามารถวางเส้นประ $L$ เพียงเส้นเดียวได้",
+                answer: "จุดกราฟจะกระโดดสลับไปมาระหว่างค่า $1$ (เมื่อ $n$ เป็นเลขคู่) กับ $-1$ (เมื่อ $n$ เป็นเลขคี่) ตลอดเวลา ไม่เข้าใกล้จำนวนจริงเพียงค่าเดียว จึงไม่สามารถวางเส้นประ $L$ เพียงเส้นเดียวได้ และจัดเป็น<strong>ลำดับลู่ออก (Divergent)</strong>",
+                preset: { seq: 'oscillating', n: 60, eps: 0.10 }
+            },
+            {
+                id: 3,
+                question: "เปรียบเทียบความเร็วในการเข้าใกล้ $0$ ระหว่าง $a_n = \\frac{1}{n}$ กับ $a_n = \\frac{1}{n^2}$ เมื่อ $n = 50$ ลำดับใดเข้าใกล้ $0$ ได้มากกว่า",
+                answer: "ลำดับ $a_n = \\frac{1}{n^2}$ เข้าใกล้ $0$ ได้มากกว่าและเร็วกว่าอย่างเห็นได้ชัด โดยที่ $n = 50$ จะได้ $\\frac{1}{50^2} = \\frac{1}{2500} = 0.0004$ ในขณะที่ $a_n = \\frac{1}{50} = 0.02$ (ห่างจาก $0$ มากกว่าถึง $50$ เท่า)",
+                preset: { seq: 'invSquare', n: 50, eps: 0.06 }
+            },
+            {
+                id: 4,
+                question: "เมื่อเลือก $a_n = \\frac{n^2}{n+1}$ และเพิ่มค่า $n$ ขึ้นเรื่อย ๆ แนวโน้มของกราฟเป็นอย่างไร จัดเป็นลำดับประเภทใด",
+                answer: "จุดกราฟมีแนวโน้มพุ่งสูงขึ้นเรื่อย ๆ อย่างไม่มีขอบเขต (เข้าใกล้ $+\\infty$) เนื่องจากดีกรีของตัวเศษมากกว่าตัวส่วน ไม่มีค่าคงตัว $L$ ใดที่กราฟลู่เข้าหา จึงจัดเป็น<strong>ลำดับลู่ออก (Divergent Sequence)</strong>",
+                preset: { seq: 'divergentInf', n: 50, eps: 0.10 }
+            },
+            {
+                id: 5,
+                question: "จากการทดลองเปลี่ยนค่าฐาน $r$ ในรูปแบบ $a_n = r^n$ ช่วงค่า $r$ ใดบ้างที่ทำให้จุดกราฟลู่เข้าสู่แกน $X$ ($L = 0$)",
+                answer: "ช่วงค่า $-1 < r < 1$ หรือ $|r| < 1$ (เช่น $r = 0.8$ หรือ $r = -0.7$) จุดกราฟจะค่อย ๆ บีบตัวเข้าใกล้แกน $X$ ($L = 0$) ส่วนเมื่อ $r = 1$ กราฟจะลู่เข้าสู่ $1$ และหาก $|r| > 1$ หรือ $r = -1$ กราฟจะลู่ออก",
+                preset: { seq: 'geometric', r: -0.8, n: 40, eps: 0.10 }
+            }
+        ];
+
+        const quizQuestions = [
+            {
+                id: 1,
+                prompt: "จงหาค่าของ $\\lim_{n \\to \\infty} \\frac{4n^2 - 3n + 5}{2n^2 + 7n - 1}$",
+                options: [
+                    "$0$",
+                    "$2$",
+                    "$4$",
+                    "หาค่าไม่ได้ (ลู่ออก)"
+                ],
+                correctIndex: 1,
+                solution: `
+                    <p class="mb-2">นำ $n^2$ ซึ่งเป็นตัวแปรที่มีดีกรีสูงสุดของตัวส่วน หารทั้งตัวเศษและตัวส่วน:</p>
+                    $$\\lim_{n \\to \\infty} \\frac{4n^2 - 3n + 5}{2n^2 + 7n - 1} = \\lim_{n \\to \\infty} \\frac{4 - \\frac{3}{n} + \\frac{5}{n^2}}{2 + \\frac{7}{n} - \\frac{1}{n^2}}$$
+                    <p class="mt-2">ใช้ทฤษฎีบท $\\lim_{n \\to \\infty} \\frac{1}{n^k} = 0$ จะได้:</p>
+                    $$= \\frac{4 - 0 + 0}{2 + 0 - 0} = \\frac{4}{2} = 2$$
+                `
+            },
+            {
+                id: 2,
+                prompt: "จงพิจารณาว่าลำดับ $a_n = \\frac{3n + 1}{n^2 + 4}$ เป็นลำดับลู่เข้าหรือลำดับลู่ออก ถ้าลู่เข้า จงหาลิมิต",
+                options: [
+                    "ลำดับลู่เข้า มีลิมิตเท่ากับ $0$",
+                    "ลำดับลู่เข้า มีลิมิตเท่ากับ $3$",
+                    "ลำดับลู่เข้า มีลิมิตเท่ากับ $\\frac{1}{4}$",
+                    "ลำดับลู่ออก"
+                ],
+                correctIndex: 0,
+                solution: `
+                    <p class="mb-2">นำ $n^2$ ซึ่งเป็นดีกรีสูงสุดของตัวส่วนหารทั้งตัวเศษและตัวส่วน:</p>
+                    $$\\lim_{n \\to \\infty} \\frac{3n + 1}{n^2 + 4} = \\lim_{n \\to \\infty} \\frac{\\frac{3}{n} + \\frac{1}{n^2}}{1 + \\frac{4}{n^2}} = \\frac{0 + 0}{1 + 0} = 0$$
+                    <p class="mt-2">เนื่องจากมีลิมิตเป็นจำนวนจริง $0$ เพียงค่าเดียว จึงเป็น <strong>ลำดับลู่เข้า</strong> ที่มีลิมิตเท่ากับ $0$</p>
+                `
+            },
+            {
+                id: 3,
+                prompt: "จงหาค่าของ $\\lim_{n \\to \\infty} \\frac{5^n + 2^n}{5^{n+1} - 3^n}$",
+                options: [
+                    "$1$",
+                    "$5$",
+                    "$\\frac{1}{5}$",
+                    "$0$"
+                ],
+                correctIndex: 2,
+                solution: `
+                    <p class="mb-2">จัดรูป $5^{n+1} = 5 \\cdot 5^n$ แล้วนำ $5^n$ (ฐานที่มีค่าสัมบูรณ์มากที่สุด) หารทั้งเศษและส่วน:</p>
+                    $$\\lim_{n \\to \\infty} \\frac{5^n + 2^n}{5 \\cdot 5^n - 3^n} = \\lim_{n \\to \\infty} \\frac{1 + \\left(\\frac{2}{5}\\right)^n}{5 - \\left(\\frac{3}{5}\\right)^n}$$
+                    <p class="mt-2">เนื่องจาก $|\\frac{2}{5}| < 1$ และ $|\\frac{3}{5}| < 1$ ทำให้ $\\lim_{n \\to \\infty} \\left(\\frac{2}{5}\\right)^n = 0$ และ $\\lim_{n \\to \\infty} \\left(\\frac{3}{5}\\right)^n = 0$ ดังนั้น:</p>
+                    $$= \\frac{1 + 0}{5 - 0} = \\frac{1}{5}$$
+                `
+            },
+            {
+                id: 4,
+                prompt: "ข้อใดต่อไปนี้เป็น <strong>ลำดับลู่ออก</strong>",
+                options: [
+                    "(ก) $a_n = \\left(-\\frac{3}{4}\\right)^n$",
+                    "(ข) $a_n = \\frac{6n - 1}{3n + 2}$",
+                    "(ค) $a_n = \\frac{n^3 + 2}{2n^2 - 5}$",
+                    "(ง) $a_n = 5 + \\frac{1}{n}$"
+                ],
+                correctIndex: 2,
+                solution: `
+                    <ul class="list-disc list-inside space-y-1">
+                        <li>ข้อ (ก) เป็นลำดับเรขาคณิตที่มี $|r| = \\left|-\\frac{3}{4}\\right| < 1$ จึงลู่เข้าสู่ $0$</li>
+                        <li>ข้อ (ข) ดีกรีเศษเท่ากับดีกรีส่วน ลู่เข้าสู่ $\\frac{6}{3} = 2$</li>
+                        <li><strong>ข้อ (ค) ดีกรีของตัวเศษ ($3$) มากกว่าดีกรีของตัวส่วน ($2$) เมื่อ $n \\to \\infty$ ค่าของ $a_n$ จะพุ่งสู่ $+\\infty$ จึงเป็นลำดับลู่ออก</strong></li>
+                        <li>ข้อ (ง) $\\lim_{n \\to \\infty} \\left(5 + \\frac{1}{n}\\right) = 5 + 0 = 5$ ลู่เข้าสู่ $5$</li>
+                    </ul>
+                `
+            },
+            {
+                id: 5,
+                prompt: "จงหาค่าของ $\\lim_{n \\to \\infty} \\left(\\sqrt{n^2 + 6n} - n\\right)$",
+                options: [
+                    "$0$",
+                    "$3$",
+                    "$6$",
+                    "หาค่าไม่ได้ (ลู่ออก)"
+                ],
+                correctIndex: 1,
+                solution: `
+                    <p class="mb-2">คูณทั้งเศษและส่วนด้วยสังยุค (Conjugate) คือ $\\sqrt{n^2 + 6n} + n$ เพื่อขจัดรูปแบบไม่กำหนด $(\\infty - \\infty)$:</p>
+                    $$\\lim_{n \\to \\infty} \\left(\\sqrt{n^2 + 6n} - n\\right) \\cdot \\frac{\\sqrt{n^2 + 6n} + n}{\\sqrt{n^2 + 6n} + n} = \\lim_{n \\to \\infty} \\frac{(n^2 + 6n) - n^2}{\\sqrt{n^2 + 6n} + n}$$
+                    $$= \\lim_{n \\to \\infty} \\frac{6n}{\\sqrt{n^2 + 6n} + n}$$
+                    <p class="mt-2">นำ $n$ (ซึ่งเท่ากับ $\\sqrt{n^2}$ เมื่อ $n > 0$) หารทั้งเศษและส่วน:</p>
+                    $$= \\lim_{n \\to \\infty} \\frac{6}{\\sqrt{1 + \\frac{6}{n}} + 1} = \\frac{6}{\\sqrt{1 + 0} + 1} = \\frac{6}{2} = 3$$
+                `
+            }
+        ];
+
+        // =========================================================================
+        // 2. RENDER EXPERIMENT QUESTIONS & QUIZ
+        // =========================================================================
+        function renderExperimentQuestions() {
+            const container = document.getElementById('experiment-questions-container');
+            container.innerHTML = experimentQuestions.map(q => `
+                <div class="rounded-xl border border-slate-200 bg-slate-50/60 overflow-hidden transition">
+                    <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <span class="flex-shrink-0 w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 font-mono font-bold text-sm flex items-center justify-center mt-0.5">
+                                ${q.id}
+                            </span>
+                            <p class="text-slate-800 text-base leading-relaxed font-medium">${q.question}</p>
+                        </div>
+                        <div class="flex items-center gap-2 self-end sm:self-center flex-shrink-0">
+                            <button type="button" onclick="applyExperimentPreset(${q.id})" class="px-3 py-1.5 rounded-lg bg-white hover:bg-indigo-50 text-indigo-600 border border-indigo-200 text-xs font-heading font-medium transition">
+                                ทดลองในกราฟ ↑
+                            </button>
+                            <button type="button" onclick="toggleExpAnswer(${q.id})" id="exp-btn-${q.id}" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-heading font-medium transition shadow-2xs">
+                                ดูแนวคำตอบ
+                            </button>
+                        </div>
+                    </div>
+                    <div id="exp-ans-${q.id}" class="hidden px-4 sm:px-5 pb-4 sm:pb-5 pt-2 border-t border-slate-200/80 bg-white text-slate-700 text-sm sm:text-base leading-relaxed">
+                        <span class="inline-block font-heading font-semibold text-emerald-700 mb-1">แนวคำตอบ:</span>
+                        <div>${q.answer}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleExpAnswer(id) {
+            const ansEl = document.getElementById(`exp-ans-${id}`);
+            const btnEl = document.getElementById(`exp-btn-${id}`);
+            const isHidden = ansEl.classList.contains('hidden');
+            if (isHidden) {
+                ansEl.classList.remove('hidden');
+                btnEl.textContent = 'ซ่อนคำตอบ';
+                btnEl.classList.replace('bg-indigo-600', 'bg-slate-600');
+                btnEl.classList.replace('hover:bg-indigo-700', 'hover:bg-slate-700');
+            } else {
+                ansEl.classList.add('hidden');
+                btnEl.textContent = 'ดูแนวคำตอบ';
+                btnEl.classList.replace('bg-slate-600', 'bg-indigo-600');
+                btnEl.classList.replace('hover:bg-slate-700', 'hover:bg-indigo-700');
+            }
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                MathJax.typesetPromise([ansEl]);
+            }
+        }
+
+        function applyExperimentPreset(id) {
+            const item = experimentQuestions.find(q => q.id === id);
+            if (!item || !item.preset) return;
+            const p = item.preset;
+            selectSequence(p.seq);
+            if (p.r !== undefined) {
+                setRValue(p.r);
+            }
+            if (p.n !== undefined) {
+                state.nMax = p.n;
+                document.getElementById('n-slider').value = p.n;
+                document.getElementById('n-value-display').textContent = p.n;
+            }
+            if (p.eps !== undefined) {
+                state.eps = p.eps;
+                document.getElementById('eps-slider').value = p.eps;
+                document.getElementById('eps-value-display').textContent = p.eps.toFixed(2);
+            }
+            updateExplorer();
+            document.getElementById('sec-3-3').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        const quizUserAnswers = {};
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            const letters = ['A', 'B', 'C', 'D'];
+            container.innerHTML = quizQuestions.map((q, qIdx) => `
+                <div class="p-5 sm:p-6 rounded-2xl border border-slate-200 bg-slate-50/50 space-y-4" id="quiz-card-${q.id}">
+                    <div class="flex items-start gap-3">
+                        <span class="flex-shrink-0 w-8 h-8 rounded-xl bg-indigo-600 text-white font-mono font-bold text-sm flex items-center justify-center">
+                            ${q.id}
+                        </span>
+                        <div class="text-slate-800 text-base sm:text-lg font-medium leading-relaxed pt-0.5">
+                            ${q.prompt}
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pl-0 sm:pl-11">
+                        ${q.options.map((opt, optIdx) => `
+                            <button type="button"
+                                onclick="selectQuizOption(${q.id}, ${optIdx})"
+                                id="q-${q.id}-opt-${optIdx}"
+                                class="quiz-opt-${q.id} text-left p-3.5 rounded-xl border border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40 transition flex items-center gap-3 text-slate-700 text-base">
+                                <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 font-mono font-bold text-xs flex items-center justify-center flex-shrink-0 opt-badge">
+                                    ${letters[optIdx]}
+                                </span>
+                                <span>${opt}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <div class="pl-0 sm:pl-11 flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <div id="q-feedback-${q.id}" class="text-sm font-heading font-medium"></div>
+                        <button type="button" onclick="toggleQuizSolution(${q.id})" id="q-sol-btn-${q.id}" class="px-3.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-heading font-medium transition">
+                            แสดงวิธีทำละเอียด
+                        </button>
+                    </div>
+
+                    <div id="q-solution-${q.id}" class="hidden sm:ml-11 p-4 sm:p-5 rounded-xl bg-indigo-50/70 border border-indigo-200 text-slate-800 text-sm sm:text-base leading-relaxed">
+                        <div class="font-heading font-bold text-indigo-900 mb-2">วิธีทำละเอียด:</div>
+                        ${q.solution}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectQuizOption(qId, optIdx) {
+            const q = quizQuestions.find(item => item.id === qId);
+            if (!q) return;
+
+            quizUserAnswers[qId] = optIdx;
+            const isCorrect = optIdx === q.correctIndex;
+
+            // Reset styles for this question
+            const buttons = document.querySelectorAll(`.quiz-opt-${qId}`);
+            buttons.forEach((btn, idx) => {
+                btn.className = `quiz-opt-${qId} text-left p-3.5 rounded-xl border transition flex items-center gap-3 text-base`;
+                const badge = btn.querySelector('.opt-badge');
+                badge.className = 'w-7 h-7 rounded-lg font-mono font-bold text-xs flex items-center justify-center flex-shrink-0 opt-badge';
+
+                if (idx === optIdx) {
+                    if (isCorrect) {
+                        btn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-950', 'font-medium');
+                        badge.classList.add('bg-emerald-600', 'text-white');
+                    } else {
+                        btn.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-950', 'font-medium');
+                        badge.classList.add('bg-rose-600', 'text-white');
+                    }
+                } else if (!isCorrect && idx === q.correctIndex) {
+                    btn.classList.add('border-emerald-400', 'bg-emerald-50/50', 'text-emerald-900');
+                    badge.classList.add('bg-emerald-500', 'text-white');
+                } else {
+                    btn.classList.add('border-slate-200', 'bg-white', 'text-slate-600', 'opacity-80');
+                    badge.classList.add('bg-slate-100', 'text-slate-500');
+                }
+            });
+
+            const feedbackEl = document.getElementById(`q-feedback-${qId}`);
+            if (isCorrect) {
+                feedbackEl.innerHTML = `<span class="text-emerald-700">✓ ถูกต้อง! ยอดเยี่ยมมาก</span>`;
+            } else {
+                feedbackEl.innerHTML = `<span class="text-rose-600">✕ ยังไม่ถูกต้อง ลองตรวจสอบวิธีทำด้านล่าง</span>`;
+                // Auto-open solution when wrong to help learning
+                const solEl = document.getElementById(`q-solution-${qId}`);
+                if (solEl.classList.contains('hidden')) {
+                    toggleQuizSolution(qId);
+                }
+            }
+
+            // Update total score
+            let score = 0;
+            quizQuestions.forEach(item => {
+                if (quizUserAnswers[item.id] === item.correctIndex) score++;
+            });
+            document.getElementById('quiz-score').textContent = `${score} / ${quizQuestions.length}`;
+        }
+
+        function toggleQuizSolution(qId) {
+            const solEl = document.getElementById(`q-solution-${qId}`);
+            const btnEl = document.getElementById(`q-sol-btn-${qId}`);
+            const isHidden = solEl.classList.contains('hidden');
+            if (isHidden) {
+                solEl.classList.remove('hidden');
+                btnEl.textContent = 'ซ่อนวิธีทำ';
+            } else {
+                solEl.classList.add('hidden');
+                btnEl.textContent = 'แสดงวิธีทำละเอียด';
+            }
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                MathJax.typesetPromise([solEl]);
+            }
+        }
+
+        // =========================================================================
+        // 3. INTERACTIVE GRAPH EXPLORER (Infinity Limit Explorer)
+        // =========================================================================
+        const state = {
+            seq: 'rational1',
+            r: 0.80,
+            nMax: 25,
+            eps: 0.10,
+            autoZoom: true,
+            isPlaying: false,
+            playTimer: null
+        };
+
+        function evaluateSequence(seqType, n, rVal) {
+            switch (seqType) {
+                case 'rational1':
+                    return (2 * n + 1) / n;
+                case 'oscillating':
+                    return Math.pow(-1, n);
+                case 'harmonic':
+                    return 1 / n;
+                case 'invSquare':
+                    return 1 / (n * n);
+                case 'divergentInf':
+                    return (n * n) / (n + 1);
+                case 'geometric':
+                    return Math.pow(rVal, n);
+                default:
+                    return 0;
+            }
+        }
+
+        function getSequenceMetadata(seqType, rVal) {
+            switch (seqType) {
+                case 'rational1':
+                    return {
+                        convergent: true,
+                        limit: 2,
+                        limitText: '2',
+                        explanation: 'เมื่อ $n$ เพิ่มขึ้น พจน์ $a_n = \\frac{2n+1}{n} = 2 + \\frac{1}{n}$ จะลดลงเข้าใกล้เส้นลิมิต $L = 2$ อย่างต่อเนื่อง และจุดกราฟทั้งหมดหลังค่า $n$ หนึ่งจะบีบตัวเข้าไปอยู่ในแถบสี $(2 - \\varepsilon, 2 + \\varepsilon)$'
+                    };
+                case 'oscillating':
+                    return {
+                        convergent: false,
+                        limit: null,
+                        limitText: 'ไม่มีลิมิต',
+                        explanation: 'ลำดับ $a_n = (-1)^n$ แกว่งกวัดสลับค่าระหว่าง $1$ และ $-1$ ตลอดไป ไม่เข้าใกล้จำนวนจริงเพียงค่าเดียว จึงเป็น <strong>ลำดับลู่ออก (Divergent)</strong>'
+                    };
+                case 'harmonic':
+                    return {
+                        convergent: true,
+                        limit: 0,
+                        limitText: '0',
+                        explanation: 'ลำดับ $a_n = \\frac{1}{n}$ มีค่าลดลงเรื่อย ๆ เข้าใกล้ $0$ เมื่อ $n \\to \\infty$ (ที่ $n = 50$ ได้ $a_{50} = 0.02$)'
+                    };
+                case 'invSquare':
+                    return {
+                        convergent: true,
+                        limit: 0,
+                        limitText: '0',
+                        explanation: 'ลำดับ $a_n = \\frac{1}{n^2}$ ลู่เข้าสู่ $0$ ได้รวดเร็วกว่า $\\frac{1}{n}$ มาก (ที่ $n = 50$ ได้ $a_{50} = 0.0004$ ซึ่งอยู่ชิดแกน $X$ แทบเป็นเส้นเดียว)'
+                    };
+                case 'divergentInf':
+                    return {
+                        convergent: false,
+                        limit: null,
+                        limitText: '+∞ (ลู่ออก)',
+                        explanation: 'ลำดับ $a_n = \\frac{n^2}{n+1}$ มีดีกรีตัวเศษสูงกว่าตัวส่วน เมื่อเพิ่ม $n$ ค่าของ $a_n$ จะพุ่งสูงขึ้นอย่างไม่มีที่สิ้นสุด เป็น <strong>ลำดับลู่ออก</strong>'
+                    };
+                case 'geometric': {
+                    const absR = Math.abs(rVal);
+                    if (absR < 1) {
+                        return {
+                            convergent: true,
+                            limit: 0,
+                            limitText: '0',
+                            explanation: `เนื่องจาก $|r| = |${rVal.toFixed(2)}| < 1$ ลำดับ $a_n = (${rVal.toFixed(2)})^n$ จึงบีบตัวเข้าสู่แกน $X$ ($L = 0$) ${rVal < 0 ? 'แบบสลับเครื่องหมายบวก-ลบ' : 'อย่างสม่ำเสมอ'}`
+                        };
+                    } else if (Math.abs(rVal - 1) < 1e-9) {
+                        return {
+                            convergent: true,
+                            limit: 1,
+                            limitText: '1',
+                            explanation: 'เมื่อ $r = 1$ ทุกพจน์มีค่าเท่ากับ $1^n = 1$ คงที่ตลอดไป จึงเป็นลำดับลู่เข้าที่มีลิมิต $L = 1$'
+                        };
+                    } else if (Math.abs(rVal + 1) < 1e-9) {
+                        return {
+                            convergent: false,
+                            limit: null,
+                            limitText: 'ไม่มีลิมิต',
+                            explanation: 'เมื่อ $r = -1$ กราฟจะแกว่งกวัดสลับระหว่าง $1$ กับ $-1$ ไม่มีลิมิต จึงเป็น <strong>ลำดับลู่ออก</strong>'
+                        };
+                    } else {
+                        return {
+                            convergent: false,
+                            limit: null,
+                            limitText: 'ลู่ออก',
+                            explanation: `เนื่องจาก $|r| = |${rVal.toFixed(2)}| > 1$ ค่าของ $|a_n|$ จะขยายใหญ่ขึ้นอย่างไม่มีที่สิ้นสุด (ดีดตัวออกจากแกน $X$) เป็น <strong>ลำดับลู่ออก</strong>`
+                        };
+                    }
+                }
+            }
+        }
+
+        function selectSequence(seqType) {
+            state.seq = seqType;
+            document.querySelectorAll('.seq-btn').forEach(btn => {
+                const isSelected = btn.getAttribute('data-seq') === seqType;
+                if (isSelected) {
+                    btn.className = 'seq-btn text-left px-3.5 py-2.5 rounded-xl border text-sm font-medium transition flex items-center justify-between bg-indigo-600 text-white border-indigo-600 shadow-xs';
+                    btn.querySelector('span:last-child').className = 'text-xs opacity-90 font-mono';
+                } else {
+                    btn.className = 'seq-btn text-left px-3.5 py-2.5 rounded-xl border text-sm font-medium transition flex items-center justify-between bg-white text-slate-700 border-slate-200 hover:border-indigo-300';
+                    btn.querySelector('span:last-child').className = 'text-xs text-slate-400 font-mono';
+                }
+            });
+
+            const rBox = document.getElementById('r-control-box');
+            if (seqType === 'geometric') {
+                rBox.classList.remove('hidden');
+            } else {
+                rBox.classList.add('hidden');
+            }
+
+            updateExplorer();
+        }
+
+        function setRValue(val) {
+            state.r = parseFloat(val);
+            document.getElementById('r-slider').value = state.r;
+            document.getElementById('r-value-display').textContent = state.r.toFixed(2);
+            updateExplorer();
+        }
+
+        function updateExplorer() {
+            const meta = getSequenceMetadata(state.seq, state.r);
+            const points = [];
+            let inBandCount = 0;
+
+            for (let n = 1; n <= state.nMax; n++) {
+                const y = evaluateSequence(state.seq, n, state.r);
+                const inBand = meta.convergent && Math.abs(y - meta.limit) < state.eps;
+                if (inBand) inBandCount++;
+                points.push({ n, y, inBand });
+            }
+
+            const lastPt = points[points.length - 1];
+
+            // Update Telemetry UI
+            document.getElementById('stat-n').textContent = state.nMax;
+            document.getElementById('stat-an').textContent = Math.abs(lastPt.y) > 10000 ? lastPt.y.toExponential(2) : lastPt.y.toFixed(4);
+            document.getElementById('stat-limit').textContent = meta.limitText;
+            document.getElementById('stat-limit').className = meta.convergent
+                ? 'text-lg font-mono font-bold text-emerald-600 mt-0.5'
+                : 'text-lg font-mono font-bold text-rose-600 mt-0.5';
+
+            document.getElementById('stat-inband').textContent = meta.convergent
+                ? `${inBandCount} / ${state.nMax}`
+                : 'ไม่มีแถบ L';
+
+            const badge = document.getElementById('status-badge');
+            if (meta.convergent) {
+                badge.textContent = `ลำดับลู่เข้า (Convergent) • L = ${meta.limitText}`;
+                badge.className = 'self-start sm:self-center px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-heading font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200';
+                document.getElementById('legend-limit-row').classList.remove('hidden');
+            } else {
+                badge.textContent = 'ลำดับลู่ออก (Divergent)';
+                badge.className = 'self-start sm:self-center px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-heading font-semibold bg-rose-100 text-rose-800 border border-rose-200';
+                document.getElementById('legend-limit-row').classList.add('hidden');
+            }
+
+            const expEl = document.getElementById('explorer-explanation');
+            expEl.innerHTML = meta.explanation;
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                MathJax.typesetPromise([expEl]);
+            }
+
+            drawCanvas(points, meta);
+        }
+
+        function drawCanvas(points, meta) {
+            const canvas = document.getElementById('limit-canvas');
+            const wrapper = document.getElementById('canvas-wrapper');
+            if (!canvas || !wrapper) return;
+
+            const dpr = window.devicePixelRatio || 1;
+            const rect = wrapper.getBoundingClientRect();
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+
+            const W = rect.width;
+            const H = rect.height;
+            const padLeft = 56;
+            const padRight = 24;
+            const padTop = 28;
+            const padBottom = 38;
+            const plotW = W - padLeft - padRight;
+            const plotH = H - padTop - padBottom;
+
+            // Clear Background
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(0, 0, W, H);
+
+            // Determine Y-Axis Range
+            let yMin, yMax;
+            if (meta.convergent && state.autoZoom) {
+                // Smooth vertical zoom towards L as nMax increases
+                const zoomFactor = Math.max(0.18, 1.35 - (state.nMax - 10) * 0.011);
+                const halfSpan = Math.max(state.eps * 2.2, zoomFactor);
+                yMin = meta.limit - halfSpan;
+                yMax = meta.limit + halfSpan;
+            } else {
+                const ys = points.map(p => p.y);
+                let rawMin = Math.min(...ys, 0);
+                let rawMax = Math.max(...ys, 0);
+                if (meta.convergent) {
+                    rawMin = Math.min(rawMin, meta.limit - state.eps * 1.5);
+                    rawMax = Math.max(rawMax, meta.limit + state.eps * 1.5);
+                }
+                if (Math.abs(rawMax - rawMin) < 0.5) {
+                    rawMin -= 1;
+                    rawMax += 1;
+                }
+                const margin = (rawMax - rawMin) * 0.15;
+                yMin = rawMin - margin;
+                yMax = rawMax + margin;
+            }
+
+            const toX = (n) => padLeft + ((n - 1) / Math.max(1, state.nMax - 1)) * plotW;
+            const toY = (y) => padTop + ((yMax - y) / (yMax - yMin)) * plotH;
+
+            // Draw Horizontal Gridlines & Y Labels
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 1;
+            ctx.font = '11px "JetBrains Mono", monospace';
+            ctx.fillStyle = '#94a3b8';
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+
+            const gridSteps = 5;
+            for (let i = 0; i <= gridSteps; i++) {
+                const val = yMin + (i / gridSteps) * (yMax - yMin);
+                const py = toY(val);
+                ctx.beginPath();
+                ctx.moveTo(padLeft, py);
+                ctx.lineTo(W - padRight, py);
+                ctx.stroke();
+
+                const label = Math.abs(val) >= 1000 ? val.toExponential(1) : val.toFixed(2);
+                ctx.fillText(label, padLeft - 8, py);
+            }
+
+            // Draw X-Axis (y = 0) if in range
+            if (0 >= yMin && 0 <= yMax) {
+                const yZero = toY(0);
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(padLeft, yZero);
+                ctx.lineTo(W - padRight, yZero);
+                ctx.stroke();
+            }
+
+            // Draw X-Axis Ticks (n)
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            ctx.fillStyle = '#94a3b8';
+            const xStep = state.nMax <= 20 ? 2 : (state.nMax <= 50 ? 5 : 10);
+            for (let n = 1; n <= state.nMax; n++) {
+                if (n === 1 || n === state.nMax || n % xStep === 0) {
+                    const px = toX(n);
+                    ctx.beginPath();
+                    ctx.strokeStyle = '#1e293b';
+                    ctx.moveTo(px, padTop);
+                    ctx.lineTo(px, H - padBottom);
+                    ctx.stroke();
+                    ctx.fillText(n.toString(), px, H - padBottom + 8);
+                }
+            }
+
+            // Axis Titles
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = '12px "Prompt", sans-serif';
+            ctx.fillText('ลำดับพจน์ (n)', padLeft + plotW / 2, H - 14);
+
+            // Clip to Plot Area for Band, Limit Line, and Points
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(padLeft, padTop, plotW, plotH);
+            ctx.clip();
+
+            // Draw Epsilon-Band & Dashed Limit Line if Convergent
+            if (meta.convergent) {
+                const yLimit = toY(meta.limit);
+                const yTopBand = toY(meta.limit + state.eps);
+                const yBotBand = toY(meta.limit - state.eps);
+
+                // Shaded Epsilon Band
+                ctx.fillStyle = 'rgba(16, 185, 129, 0.16)';
+                ctx.fillRect(padLeft, yTopBand, plotW, yBotBand - yTopBand);
+
+                // Band Borders
+                ctx.strokeStyle = 'rgba(16, 185, 129, 0.45)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(padLeft, yTopBand);
+                ctx.lineTo(W - padRight, yTopBand);
+                ctx.moveTo(padLeft, yBotBand);
+                ctx.lineTo(W - padRight, yBotBand);
+                ctx.stroke();
+
+                // Dashed Limit Line L
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([6, 5]);
+                ctx.beginPath();
+                ctx.moveTo(padLeft, yLimit);
+                ctx.lineTo(W - padRight, yLimit);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+
+            // Draw Connecting Faint Line
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            points.forEach((pt, i) => {
+                const px = toX(pt.n);
+                const py = toY(pt.y);
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            });
+            ctx.stroke();
+
+            // Draw Sequence Points (n, a_n)
+            const radius = state.nMax > 60 ? 3 : (state.nMax > 30 ? 3.8 : 4.5);
+            points.forEach((pt, idx) => {
+                const px = toX(pt.n);
+                const py = toY(pt.y);
+                const isLast = idx === points.length - 1;
+
+                ctx.beginPath();
+                ctx.arc(px, py, isLast ? radius + 2 : radius, 0, Math.PI * 2);
+                ctx.fillStyle = pt.inBand ? '#34d399' : '#38bdf8';
+                ctx.fill();
+
+                if (isLast) {
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 1.8;
+                    ctx.stroke();
+                }
+            });
+
+            ctx.restore();
+
+            // Plot Frame Border
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(padLeft, padTop, plotW, plotH);
+        }
+
+        // =========================================================================
+        // 4. EVENT LISTENERS & INITIALIZATION
+        // =========================================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            renderExperimentQuestions();
+            renderQuiz();
+
+            // Bind Sequence Buttons
+            document.querySelectorAll('.seq-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    selectSequence(btn.getAttribute('data-seq'));
+                });
+            });
+
+            // Bind Sliders
+            const nSlider = document.getElementById('n-slider');
+            nSlider.addEventListener('input', (e) => {
+                state.nMax = parseInt(e.target.value, 10);
+                document.getElementById('n-value-display').textContent = state.nMax;
+                updateExplorer();
+            });
+
+            const epsSlider = document.getElementById('eps-slider');
+            epsSlider.addEventListener('input', (e) => {
+                state.eps = parseFloat(e.target.value);
+                document.getElementById('eps-value-display').textContent = state.eps.toFixed(2);
+                updateExplorer();
+            });
+
+            const rSlider = document.getElementById('r-slider');
+            rSlider.addEventListener('input', (e) => {
+                state.r = parseFloat(e.target.value);
+                document.getElementById('r-value-display').textContent = state.r.toFixed(2);
+                updateExplorer();
+            });
+
+            const autoZoomCheck = document.getElementById('auto-zoom-check');
+            autoZoomCheck.addEventListener('change', (e) => {
+                state.autoZoom = e.target.checked;
+                updateExplorer();
+            });
+
+            // Play / Pause Auto Increment
+            const playBtn = document.getElementById('play-btn');
+            playBtn.addEventListener('click', () => {
+                if (state.isPlaying) {
+                    stopAutoPlay();
+                } else {
+                    if (state.nMax >= 100) {
+                        state.nMax = 10;
+                        nSlider.value = 10;
+                        document.getElementById('n-value-display').textContent = 10;
+                    }
+                    state.isPlaying = true;
+                    document.getElementById('play-icon').textContent = '⏸';
+                    document.getElementById('play-text').textContent = 'หยุดชั่วคราว';
+                    state.playTimer = setInterval(() => {
+                        if (state.nMax < 100) {
+                            state.nMax += 1;
+                            nSlider.value = state.nMax;
+                            document.getElementById('n-value-display').textContent = state.nMax;
+                            updateExplorer();
+                        } else {
+                            stopAutoPlay();
+                        }
+                    }, 90);
+                }
+            });
+
+            document.getElementById('reset-n-btn').addEventListener('click', () => {
+                stopAutoPlay();
+                state.nMax = 25;
+                nSlider.value = 25;
+                document.getElementById('n-value-display').textContent = 25;
+                updateExplorer();
+            });
+
+            function stopAutoPlay() {
+                state.isPlaying = false;
+                clearInterval(state.playTimer);
+                document.getElementById('play-icon').textContent = '▶';
+                document.getElementById('play-text').textContent = 'เล่นอัตโนมัติ';
+            }
+
+            // Responsive Resize Redraw
+            window.addEventListener('resize', () => {
+                updateExplorer();
+            });
+
+            // Initial Draw & MathJax Typeset
+            updateExplorer();
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                MathJax.typesetPromise();
+            }
+        });
+    </script>
+</body>
+</html>

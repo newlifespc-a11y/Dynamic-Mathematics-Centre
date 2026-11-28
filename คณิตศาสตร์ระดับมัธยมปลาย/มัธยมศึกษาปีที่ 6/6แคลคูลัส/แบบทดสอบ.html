@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แบบทดสอบวัดผลสัมฤทธิ์ทางการเรียน แคลคูลัสเบื้องต้น (30 ข้อ)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- MathJax 3 Configuration -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre']
+            },
+            startup: {
+                pageReady: () => {
+                    return MathJax.startup.defaultPageReady();
+                }
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        mjx-container {
+            display: inline-block !important;
+            margin: 0 2px;
+        }
+        .option-btn {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .option-btn:hover:not(.locked) {
+            background-color: #f1f5f9;
+            border-color: #94a3b8;
+        }
+        .option-circle {
+            transition: all 0.2s ease;
+        }
+        .option-btn.selected {
+            background-color: #eff6ff;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 1px #2563eb;
+        }
+        .option-btn.selected .option-circle {
+            background-color: #2563eb;
+            color: #ffffff;
+            border-color: #2563eb;
+        }
+        .option-btn.correct {
+            background-color: #ecfdf5 !important;
+            border-color: #10b981 !important;
+            box-shadow: 0 0 0 1px #10b981 !important;
+        }
+        .option-btn.correct .option-circle {
+            background-color: #10b981 !important;
+            color: #ffffff !important;
+            border-color: #10b981 !important;
+        }
+        .option-btn.wrong {
+            background-color: #fef2f2 !important;
+            border-color: #ef4444 !important;
+            box-shadow: 0 0 0 1px #ef4444 !important;
+        }
+        .option-btn.wrong .option-circle {
+            background-color: #ef4444 !important;
+            color: #ffffff !important;
+            border-color: #ef4444 !important;
+        }
+        .solution-box {
+            animation: slideDown 0.25s ease-out;
+        }
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-blue-100 selection:text-blue-900">
+
+    <!-- Sticky Header & Score Summary -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-indigo-100 text-indigo-800">คณิตศาสตร์เพิ่มเติม</span>
+                        <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-slate-100 text-slate-700">30 ข้อ (4 ตัวเลือก)</span>
+                    </div>
+                    <h1 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">แบบทดสอบวัดผลสัมฤทธิ์ทางการเรียน เรื่อง แคลคูลัสเบื้องต้น</h1>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-1.5 text-sm">
+                        <span class="text-slate-500">ทำแล้ว:</span>
+                        <span id="answered-count" class="font-bold text-blue-600">0</span><span class="text-slate-400">/30</span>
+                    </div>
+                    <div id="score-badge" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-1.5 text-sm">
+                        <span class="text-emerald-700">คะแนนรวม:</span>
+                        <span id="total-score" class="font-bold text-emerald-700 text-base">0</span><span class="text-emerald-600">/30</span>
+                    </div>
+                    <button onclick="submitQuiz()" id="submit-btn" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl shadow-sm transition cursor-pointer">
+                        ตรวจคำตอบทั้งหมด
+                    </button>
+                    <button onclick="resetQuiz()" class="px-3.5 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-sm font-semibold rounded-xl transition cursor-pointer">
+                        เริ่มใหม่
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-semibold text-slate-600">กรองระดับความยาก:</span>
+                    <button onclick="setFilter('diff', 'all')" data-filter-diff="all" class="filter-btn active-diff px-3 py-1 rounded-lg font-medium bg-slate-800 text-white cursor-pointer">ทั้งหมด (30)</button>
+                    <button onclick="setFilter('diff', 'ง่าย')" data-filter-diff="ง่าย" class="filter-btn px-3 py-1 rounded-lg font-medium bg-emerald-50 text-emerald-700 hover:bg-emerald-100 cursor-pointer">ง่าย (10)</button>
+                    <button onclick="setFilter('diff', 'กลาง')" data-filter-diff="กลาง" class="filter-btn px-3 py-1 rounded-lg font-medium bg-amber-50 text-amber-700 hover:bg-amber-100 cursor-pointer">กลาง (10)</button>
+                    <button onclick="setFilter('diff', 'ยาก')" data-filter-diff="ยาก" class="filter-btn px-3 py-1 rounded-lg font-medium bg-rose-50 text-rose-700 hover:bg-rose-100 cursor-pointer">ยาก (10)</button>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-semibold text-slate-600">กรองด้านพฤติกรรม:</span>
+                    <button onclick="setFilter('domain', 'all')" data-filter-domain="all" class="filter-btn active-domain px-3 py-1 rounded-lg font-medium bg-slate-800 text-white cursor-pointer">ทุกด้าน</button>
+                    <button onclick="setFilter('domain', 'K')" data-filter-domain="K" class="filter-btn px-3 py-1 rounded-lg font-medium bg-blue-50 text-blue-700 hover:bg-blue-100 cursor-pointer">ด้าน K (10)</button>
+                    <button onclick="setFilter('domain', 'P')" data-filter-domain="P" class="filter-btn px-3 py-1 rounded-lg font-medium bg-purple-50 text-purple-700 hover:bg-purple-100 cursor-pointer">ด้าน P (10)</button>
+                    <button onclick="setFilter('domain', 'A')" data-filter-domain="A" class="filter-btn px-3 py-1 rounded-lg font-medium bg-teal-50 text-teal-700 hover:bg-teal-100 cursor-pointer">ด้าน A (10)</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Summary Report Modal / Banner -->
+    <section id="result-banner" class="hidden max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+        <div class="bg-white border-2 border-blue-200 rounded-2xl p-6 shadow-md">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900">สรุปผลการประเมินผลสัมฤทธิ์ทางการเรียน</h2>
+                    <p class="text-sm text-slate-600 mt-0.5">วิเคราะห์คะแนนจำแนกตามระดับความยากและพฤติกรรมการเรียนรู้ (K, P, A)</p>
+                </div>
+                <div class="text-left md:text-right">
+                    <span class="text-sm text-slate-500">คะแนนสุทธิ</span>
+                    <div id="banner-total" class="text-3xl font-extrabold text-blue-600">0 / 30 คะแนน</div>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
+                <div>
+                    <h3 class="text-sm font-bold text-slate-700 mb-2">จำแนกตามระดับความยาก</h3>
+                    <div class="grid grid-cols-3 gap-3 text-center">
+                        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+                            <div class="text-xs font-semibold text-emerald-700">ระดับง่าย</div>
+                            <div id="score-easy" class="text-lg font-bold text-emerald-900 mt-1">0/10</div>
+                        </div>
+                        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3">
+                            <div class="text-xs font-semibold text-amber-700">ระดับกลาง</div>
+                            <div id="score-medium" class="text-lg font-bold text-amber-900 mt-1">0/10</div>
+                        </div>
+                        <div class="bg-rose-50 border border-rose-200 rounded-xl p-3">
+                            <div class="text-xs font-semibold text-rose-700">ระดับยาก</div>
+                            <div id="score-hard" class="text-lg font-bold text-rose-900 mt-1">0/10</div>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-sm font-bold text-slate-700 mb-2">จำแนกตามด้าน K, P, A</h3>
+                    <div class="grid grid-cols-3 gap-3 text-center">
+                        <div class="bg-blue-50 border border-blue-200 rounded-xl p-3">
+                            <div class="text-xs font-semibold text-blue-700">ด้าน K (ความรู้)</div>
+                            <div id="score-k" class="text-lg font-bold text-blue-900 mt-1">0/10</div>
+                        </div>
+                        <div class="bg-purple-50 border border-purple-200 rounded-xl p-3">
+                            <div class="text-xs font-semibold text-purple-700">ด้าน P (ทักษะ)</div>
+                            <div id="score-p" class="text-lg font-bold text-purple-900 mt-1">0/10</div>
+                        </div>
+                        <div class="bg-teal-50 border border-teal-200 rounded-xl p-3">
+                            <div class="text-xs font-semibold text-teal-700">ด้าน A (เจตคติ)</div>
+                            <div id="score-a" class="text-lg font-bold text-teal-900 mt-1">0/10</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Quiz Container -->
+    <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div id="quiz-container" class="space-y-6"></div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 border-t border-slate-200 text-center text-sm text-slate-500">
+        แบบทดสอบวัดผลสัมฤทธิ์ทางการเรียน เรื่อง แคลคูลัสเบื้องต้น (ครอบคลุมตัวชี้วัดครบทั้ง 8 แผนการเรียนรู้)
+    </footer>
+
+    <script>
+        const questions = [
+            // --- ระดับง่าย (10 ข้อ: ข้อ 1 - 10) ---
+            {
+                id: 1,
+                difficulty: "ง่าย",
+                domain: "K",
+                domainLabel: "ด้าน K (ความรู้ความเข้าใจ)",
+                indicator: "ตัวชี้วัดที่ 1: อธิบายความหมายและหาค่าลิมิตของฟังก์ชัน",
+                question: "จากนิยามเชิงแนวคิดของลิมิต ข้อความใดกล่าวถึงความหมายของ $\\lim_{x \\to 2} f(x) = 5$ ได้ถูกต้องที่สุด?",
+                options: [
+                    "เมื่อ $x$ มีค่าเข้าใกล้ $2$ โดยที่ $x \\neq 2$ ค่าของ $f(x)$ จะเข้าใกล้ $5$",
+                    "ค่าของฟังก์ชัน $f$ ที่จุด $x = 2$ ต้องเท่ากับ $5$ เสมอ",
+                    "กราฟของฟังก์ชัน $f$ ต้องไม่มีจุดโปร่งที่ตำแหน่ง $x = 2$",
+                    "เมื่อ $x$ เข้าใกล้ $5$ ค่าของ $f(x)$ จะเข้าใกล้ $2$"
+                ],
+                answer: 0,
+                solution: "ตามนิยามของลิมิต $\\lim_{x \\to a} f(x) = L$ หมายถึง เมื่อค่า $x$ เข้าใกล้ $a$ จากทั้งทางซ้ายและทางขวา (โดยที่ $x \\neq a$) ค่าของ $f(x)$ จะเข้าใกล้จำนวนจริง $L$ เพียงค่าเดียว โดยไม่จำเป็นว่า $f(a)$ ต้องหาค่าได้หรือเท่ากับ $L$ ดังนั้นตัวเลือก ก. ถูกต้อง"
+            },
+            {
+                id: 2,
+                difficulty: "ง่าย",
+                domain: "P",
+                domainLabel: "ด้าน P (ทักษะ/กระบวนการ)",
+                indicator: "ตัวชี้วัดที่ 1: หาค่าลิมิตของฟังก์ชัน",
+                question: "จงหาค่าของ $\\lim_{x \\to 3} \\frac{x^2 - 9}{x - 3}$",
+                options: [
+                    "$0$",
+                    "$3$",
+                    "$6$",
+                    "หาค่าไม่ได้"
+                ],
+                answer: 2,
+                solution: "เมื่อแทนค่า $x = 3$ จะได้รูปแบบไม่กำหนด $\\frac{0}{0}$ จึงแยกตัวประกอบตัวเศษเพื่อตัดทอนตัวประกอบร่วม $(x - 3)$ ดังนี้:<br>$\\lim_{x \\to 3} \\frac{x^2 - 9}{x - 3} = \\lim_{x \\to 3} \\frac{(x - 3)(x + 3)}{x - 3} = \\lim_{x \\to 3} (x + 3) = 3 + 3 = 6$"
+            },
+            {
+                id: 3,
+                difficulty: "ง่าย",
+                domain: "K",
+                domainLabel: "ด้าน K (ความรู้ความเข้าใจ)",
+                indicator: "ตัวชี้วัดที่ 2: ตรวจสอบความต่อเนื่องของฟังก์ชัน",
+                question: "ฟังก์ชัน $f$ จะต่อเนื่องที่จุด $x = c$ ก็ต่อเมื่อเป็นไปตามเงื่อนไขทั้ง 3 ข้อ ยกเว้นข้อใด?",
+                options: [
+                    "$f(c)$ หาค่าได้",
+                    "$\\lim_{x \\to c} f(x)$ หาค่าได้",
+                    "$\\lim_{x \\to c} f(x) = f(c)$",
+                    "$f'(c) = 0$"
+                ],
+                answer: 3,
+                solution: "เงื่อนไขความต่อเนื่องของฟังก์ชัน $f$ ณ จุด $x = c$ มี 3 ข้อ ได้แก่ (1) $f(c)$ หาค่าได้ (2) $\\lim_{x \\to c} f(x)$ หาค่าได้ และ (3) $\\lim_{x \\to c} f(x) = f(c)$ ส่วนเงื่อนไข $f'(c) = 0$ เป็นการหาจุดวิกฤต ไม่ใช่เงื่อนไขของความต่อเนื่อง"
+            },
+            {
+                id: 4,
+                difficulty: "ง่าย",
+                domain: "A",
+                domainLabel: "ด้าน A (เจตคติ/การตระหนักรู้)",
+                indicator: "ตัวชี้วัดที่ 2: ตระหนักถึงความสำคัญของความต่อเนื่องในชีวิตจริง",
+                question: "ในการออกแบบรางรถไฟความเร็วสูง วิศวกรต้องคำนึงถึงความต่อเนื่องของฟังก์ชันเส้นทาง ณ รอยต่อราง เพราะเหตุใด?",
+                options: [
+                    "เพื่อไม่ให้ระดับความสูงของรางขาดตอน (Jump Discontinuity) ซึ่งจะทำให้รถไฟตกรางหรือเกิดแรงกระแทกรุนแรง",
+                    "เพื่อให้ความชันของรางเป็นศูนย์ตลอดทั้งสาย",
+                    "เพื่อให้พื้นที่ใต้กราฟของรางรถไฟมีค่าเท่ากับศูนย์เสมอ",
+                    "เพื่อลดจำนวนตัวแปรในสมการพหุนามให้เหลือเพียงตัวแปรเดียว"
+                ],
+                answer: 0,
+                solution: "ความต่อเนื่องทางคณิตศาสตร์สะท้อนการเชื่อมต่อที่ไร้รอยขาด ในงานวิศวกรรมรางรถไฟ หากลิมิตซ้ายไม่เท่ากับลิมิตขวา ณ จุดเชื่อมต่อ จะเกิดความต่างระดับของรางทันที ทำให้เกิดอันตรายและแรงกระแทกสูง"
+            },
+            {
+                id: 5,
+                difficulty: "ง่าย",
+                domain: "K",
+                domainLabel: "ด้าน K (ความรู้ความเข้าใจ)",
+                indicator: "ตัวชี้วัดที่ 3: อธิบายความหมายของอนุพันธ์และอัตราการเปลี่ยนแปลง",
+                question: "ในทางเรขาคณิต ค่าของอนุพันธ์ $f'(a)$ มีความหมายตรงกับข้อใด?",
+                options: [
+                    "ความชันของเส้นตัดโค้งที่ผ่านจุด $(a, f(a))$ และจุด $(0, 0)$",
+                    "ความชันของเส้นสัมผัสเส้นโค้ง $y = f(x)$ ณ จุด $(a, f(a))$",
+                    "พื้นที่ใต้เส้นโค้ง $y = f(x)$ จาก $x = 0$ ถึง $x = a$",
+                    "จุดตัดแกน $y$ ของเส้นโค้ง $y = f(x)$"
+                ],
+                answer: 1,
+                solution: "จากนิยาม $f'(a) = \\lim_{h \\to 0} \\frac{f(a+h) - f(a)}{h}$ คือลิมิตของความชันเส้นตัดโค้งเมื่อจุดสองจุดเคลื่อนเข้าหากันจนชิดเป็นจุดเดียว ซึ่งก็คือความชันของเส้นสัมผัสเส้นโค้ง ณ จุด $(a, f(a))$"
+            },
+            {
+                id: 6,
+                difficulty: "ง่าย",
+                domain: "P",
+                domainLabel: "ด้าน P (ทักษะ/กระบวนการ)",
+                indicator: "ตัวชี้วัดที่ 4: หาอนุพันธ์ของฟังก์ชันพีชคณิตโดยใช้สูตร",
+                question: "กำหนดให้ $f(x) = 4x^3 - 5x^2 + 7x - 9$ จงหาค่าของ $f'(x)$",
+                options: [
+                    "$12x^2 - 10x + 7$",
+                    "$12x^2 - 10x - 2$",
+                    "$4x^2 - 5x + 7$",
+                    "$12x^3 - 10x^2 + 7x$"
+                ],
+                answer: 0,
+                solution: "ใช้สูตร $\\frac{d}{dx}(x^n) = nx^{n-1}$ และอนุพันธ์ของค่าคงตัวเท่ากับ $0$:<br>$f'(x) = 4(3x^2) - 5(2x^1) + 7(1) - 0 = 12x^2 - 10x + 7$"
+            },
+            {
+                id: 7,
+                difficulty: "ง่าย",
+                domain: "K",
+                domainLabel: "ด้าน K (ความรู้ความเข้าใจ)",
+                indicator: "ตัวชี้วัดที่ 5: แปลความหมายอนุพันธ์อันดับสูงทางฟิสิกส์",
+                question: "ถ้า $s(t)$ แทนระยะทางที่วัตถุเคลื่อนที่ได้ในเวลา $t$ วินาที อนุพันธ์อันดับที่สอง $s''(t)$ แทนปริมาณทางฟิสิกส์ใด?",
+                options: [
+                    "ความเร็วเฉลี่ยของวัตถุ",
+                    "ความเร็วขณะเวลา $t$ วินาที",
+                    "ความเร่งขณะเวลา $t$ วินาที",
+                    "ระยะทางทั้งหมดที่วัตถุเคลื่อนที่ได้"
+                ],
+                answer: 2,
+                solution: "อัตราการเปลี่ยนแปลงของระยะทางเทียบกับเวลาคือความเร็ว $v(t) = s'(t)$ และอัตราการเปลี่ยนแปลงของความเร็วเทียบกับเวลาคือความเร่ง $a(t) = v'(t) = s''(t)$"
+            },
+            {
+                id: 8,
+                difficulty: "ง่าย",
+                domain: "A",
+                domainLabel: "ด้าน A (เจตคติ/การตระหนักรู้)",
+                indicator: "ตัวชี้วัดที่ 6: ตระหนักถึงความรอบคอบในการตรวจสอบเงื่อนไขทางคณิตศาสตร์",
+                question: "เมื่อนักเรียนคำนวณได้ $f'(c) = 0$ เพื่อหาค่าสุดขีดสัมพัทธ์ เหตุใดจึงไม่ควรด่วนสรุปทันทีว่าจุด $x = c$ เป็นจุดสูงสุดสัมพัทธ์หรือต่ำสุดสัมพัทธ์?",
+                options: [
+                    "เพราะ $f'(c) = 0$ อาจเป็นจุดเปลี่ยนเว้าแนวนอน (เช่น กราฟ $f(x) = x^3$ ที่ $x = 0$) ซึ่งไม่ใช่ค่าสุดขีด",
+                    "เพราะจุดวิกฤตจะเกิดขึ้นเฉพาะเมื่อ $f'(c)$ หาค่าไม่ได้เท่านั้น",
+                    "เพราะฟังก์ชันพหุนามทุกชนิดไม่มีค่าสูงสุดสัมพัทธ์หรือต่ำสุดสัมพัทธ์",
+                    "เพราะต้องนำค่า $c$ ไปอินทิเกรตซ้ำอีกครั้งก่อนจึงจะสรุปได้"
+                ],
+                answer: 0,
+                solution: "การมีอนุพันธ์เป็นศูนย์เป็นเพียงเงื่อนไขจำเป็นสำหรับฟังก์ชันที่หาอนุพันธ์ได้ แต่ไม่เพียงพอที่จะสรุปว่าเป็นค่าสุดขีด จำเป็นต้องทดสอบการเปลี่ยนเครื่องหมายของ $f'(x)$ หรือตรวจสอบค่า $f''(c)$ เพื่อความแม่นยำและรอบคอบ"
+            },
+            {
+                id: 9,
+                difficulty: "ง่าย",
+                domain: "P",
+                domainLabel: "ด้าน P (ทักษะ/กระบวนการ)",
+                indicator: "ตัวชี้วัดที่ 8: หาปริพันธ์ไม่จำกัดเขตของฟังก์ชันพีชคณิต",
+                question: "จงหาค่าของ $\\int (6x^2 + 4x - 3)\\,dx$",
+                options: [
+                    "$12x + 4 + C$",
+                    "$2x^3 + 2x^2 - 3x + C$",
+                    "$3x^3 + 2x^2 - 3x + C$",
+                    "$2x^3 + 4x^2 - 3x + C$"
+                ],
+                answer: 1,
+                solution: "ใช้สูตร $\\int x^n\\,dx = \\frac{x^{n+1}}{n+1} + C$:<br>$\\int (6x^2 + 4x - 3)\\,dx = 6\\left(\\frac{x^3}{3}\\right) + 4\\left(\\frac{x^2}{2}\\right) - 3x + C = 2x^3 + 2x^2 - 3x + C$"
+            },
+            {
+                id: 10,
+                difficulty: "ง่าย",
+                domain: "A",
+                domainLabel: "ด้าน A (เจตคติ/การตระหนักรู้)",
+                indicator: "ตัวชี้วัดที่ 8: เห็นความสำคัญของความสมบูรณ์ในการเขียนคำตอบทางคณิตศาสตร์",
+                question: "เหตุใดในการหาปริพันธ์ไม่จำกัดเขต $\\int f(x)\\,dx$ จึงต้องเขียนค่าคงตัว $+ C$ กำกับไว้ท้ายคำตอบเสมอ?",
+                options: [
+                    "เพื่อแสดงว่าปฏิยานุพันธ์ของ $f(x)$ มีได้เป็นอนันต์ฟังก์ชันที่ต่างกันเพียงค่าคงตัว เพราะอนุพันธ์ของค่าคงตัวใด ๆ มีค่าเท่ากับ $0$",
+                    "เพื่อป้องกันไม่ให้ตัวส่วนของเศษส่วนมีค่าเป็นศูนย์",
+                    "เพื่อใช้แทนขอบเขตล่างของการอินทิเกรตจำกัดเขต",
+                    "เป็นเพียงสัญลักษณ์ตกแต่งสมการให้ดูสวยงามตามมาตรฐานสากล"
+                ],
+                answer: 0,
+                solution: "เนื่องจาก $\\frac{d}{dx}[F(x) + C] = F'(x) + 0 = f(x)$ สำหรับทุกจำนวนจริง $C$ ดังนั้นปฏิยานุพันธ์ทั่วไปจึงต้องมี $+ C$ เพื่อครอบคลุมคำตอบทั้งหมดอย่างสมบูรณ์"
+            },
+
+            // --- ระดับกลาง (10 ข้อ: ข้อ 11 - 20) ---
+            {
+                id: 11,
+                difficulty: "กลาง",
+                domain: "P",
+                domainLabel: "ด้าน P (ทักษะ/กระบวนการ)",
+                indicator: "ตัวชี้วัดที่ 1: คำนวณลิมิตในรูปแบบไม่กำหนดด้วยการคูณสังยุค",
+                question: "จงหาค่าของ $\\lim_{x \\to 4} \\frac{\\sqrt{x} - 2}{x - 4}$",
+                options: [
+                    "$\\frac{1}{2}$",
+                    "$\\frac{1}{4}$",
+                    "$4$",
+                    "$0$"
+                ],
+                answer: 1,
+                solution: "คูณทั้งตัวเศษและตัวส่วนด้วยสังยุค $\\sqrt{x} + 2$:<br>$\\lim_{x \\to 4} \\frac{(\\sqrt{x} - 2)(\\sqrt{x} + 2)}{(x - 4)(\\sqrt{x} + 2)} = \\lim_{x \\to 4} \\frac{x - 4}{(x - 4)(\\sqrt{x} + 2)} = \\lim_{x \\to 4} \\frac{1}{\\sqrt{x} + 2} = \\frac{1}{\\sqrt{4} + 2} = \\frac{1}{4}$"
+            },
+            {
+                id: 12,
+                difficulty: "กลาง",
+                domain: "P",
+                domainLabel: "ด้าน P (ทักษะ/กระบวนการ)",
+                indicator: "ตัวชี้วัดที่ 2: หาค่าพารามิเตอร์ที่ทำให้ฟังก์ชันต่อเนื่อง",
+                question: "กำหนดให้ $f(x) = \\begin{cases} x^2 + k & \\text{เมื่อ } x < 2 \\\\ 3x - 1 & \\text{เมื่อ } x \\ge 2 \\end{cases}$ จงหาค่า $k$ ที่ทำให้ฟังก์ชัน $f$ ต่อเนื่องที่จุด $x = 2$",
+                options: [
+                    "$k = 1$",
+                    "$k = 2$",
+                    "$k = 3$",
+                    "$k = 5$"
+                ],
+                answer: 0,
+                solution: "เพื่อให้ $f$ ต่อเนื่องที่ $x = 2$ ต้องได้ $\\lim_{x \\to 2^-} f(x) = \\lim_{x \\to 2^+} f(x) = f(2)$<br>ลิมิตซ้าย: $\\lim_{x \\to 2^-} (x^2 + k) = 2^2 + k = 4 + k$<br>ลิมิตขวาและค่าฟังก์ชัน: $f(2) = 3(2) - 1 = 5$<br>จับเท่ากันจะได้ $4 + k = 5 \\Rightarrow k = 1$"
+            },
+            {
+                id: 13,
+                difficulty: "กลาง",
+                domain: "P",
+                domainLabel: "ด้าน P (ทักษะ/กระบวนการ)",
+                indicator: "ตัวชี้วัดที่ 3: หาอัตราการเปลี่ยนแปลงเฉลี่ยและขณะใดขณะหนึ่ง",
+                question: "กำหนด $f(x) = x^2 + 3x$ จงหาผลต่างระหว่างอัตราการเปลี่ยนแปลงขณะ $x = 2$ กับอัตราการเปลี่ยนแปลงเฉลี่ยของ $f$ เมื่อ $x$ เปลี่ยนจาก $1$ เป็น $3$",
+                options: [
+                    "$0$",
+                    "$1$",
+                    "$2$",
+                    "$7$"
+                ],
+                answer: 0,
+                solution: "1) อัตราการเปลี่ยนแปลงขณะ $x = 2$ คือ $f'(2)$ โดย $f'(x) = 2x + 3 \\Rightarrow f'(2) = 2(2) + 3 = 7$<br>2) อัตราการเปลี่ยนแปลงเฉลี่ยบนช่วง $[1, 3]$ คือ $\\frac{f(3) - f(1)}{3 - 1} = \\frac{(9 + 9) - (1 + 3)}{2} = \\frac{18 - 4}{2} = 7$<br>ผลต่างเท่ากับ $7 - 7 = 0$ (สอดคล้องกับสมบัติของพาราโบลาที่ความชัน ณ จุดกึ่งกลางช่วงเท่ากับความชันเส้นตัดโค้ง)"
+            },
+            {
+                id: 14,
+                difficulty: "กลาง",
+                domain: "P",
+                domainLabel: "ด้าน P (ทักษะ/กระบวนการ)",
+                indicator: "ตัวชี้วัดที่ 4: ประยุกต์ใช้สูตรอนุพันธ์ของผลคูณและผลหาร",
+                question: "กำหนดให้ $y = \\frac{2x + 1}{x - 3}$ จงหาค่าของ $\\frac{dy}{dx}$ เมื่อ $x = 2$",
+                options: [
+                    "$-7$",
+                    "$-5$",
+                    "$5$",
+                    "$7$"
+                ],
+                answer: 0,
+                solution: "ใช้สูตรอนุพันธ์ผลหาร $\\frac{d}{dx}\\left(\\frac{u}{v}\\right) = \\frac{v u' - u v'}{v^2}$:<br>$\\frac{dy}{dx} = \\frac{(x - 3)(2) - (2x + 1)(1)}{(x - 3)^2} = \\frac{2x - 6 - 2x - 1}{(x - 3)^2} = \\frac{-7}{(x - 3)^2}$<br>แทนค่า $x = 2$ จะได้ $\\frac{-7}{(2 - 3)^2} = \\frac{-7}{1} = -7$"
+            },
+            {
+                id: 15,
+                difficulty: "กลาง",
+                domain: "K",
+                domainLabel: "ด้าน K (ความรู้ความเข้าใจ)",
+                indicator: "ตัวชี้วัดที่ 5: เข้าใจโครงสร้างของกฎลูกโซ่",
+                question: "กำหนดให้ $y = (3x^2 - 4x + 1)^5$ หากเขียนในรูปกฎลูกโซ่ $\\frac{dy}{dx} = \\frac{dy}{du} \\cdot \\frac{du}{dx}$ โดยให้ $u = 3x^2 - 4x + 1$ ข้อใดแสดงผลคูณของอนุพันธ์ทั้งสองส่วนได้ถูกต้อง?",
+                options: [
+                    "$5u^4 \\cdot (6x - 4)$",
+                    "$5u^4 \\cdot (3x^2 - 4x)$",
+                    "$u^4 \\cdot (6x - 4)$",
+                    "$5(6x - 4)^4$"
+                ],
+                answer: 0,
+                solution: "เมื่อ $y = u^5$ จะได้ $\\frac{dy}{du} = 5u^4$ และเมื่อ $u = 3x^2 - 4x + 1$ จะได้ $\\frac{du}{dx} = 6x - 4$ ดังนั้น $\\frac{dy}{dx} = 5u^4 \\cdot (6x - 4)$"
+            },
+            {
+                id: 16,
+                difficulty: "กลาง",
+                domain: "P",
+                domainLabel: "ด้าน P (ทักษะ/กระบวนการ)",
+                indicator: "ตัวชี้วัดที่ 6: สร้างสมการเส้นสัมผัสเส้นโค้ง",
+                question: "จงหาสมการเส้นสัมผัสเส้นโค้ง $y = x^2 - 4x + 5$ ณ จุด $(3, 2)$",
+                options: [
+                    "$y = 2x - 4$",
+                    "$y = 2x + 4$",
+                    "$y = -2x + 8$",
+                    "$y = 3x - 7$"
+                ],
+                answer: 0,
+                solution: "หาความชันเส้นสัมผัส: $m = y' = 2x - 4$ ที่จุด $x = 3$ จะได้ $m = 2(3) - 4 = 2$<br>สร้างสมการเส้นตรงผ่านจุด $(3, 2)$: $y - 2 = 2(x - 3) \\Rightarrow y = 2x - 6 + 2 \\Rightarrow y = 2x - 4$"
+            },
+            {
+                id: 17,
+                difficulty: "กลาง",
+                domain: "K",
+                domainLabel: "ด้าน K (ความรู้ความเข้าใจ)",
+                indicator: "ตัวชี้วัดที่ 6: ระบุช่วงฟังก์ชันเพิ่มและฟังก์ชันลด",
+                question: "กำหนดให้ $f(x) = x^3 - 3x^2 - 9x + 5$ ช่วงในข้อใดที่ $f$ เป็นฟังก์ชันลด?",
+                options: [
+                    "$(-\\infty, -1)$",
+                    "$(-1, 3)$",
+                    "$(3, \\infty)$",
+                    "$(-3, 1)$"
+                ],
+                answer: 1,
+                solution: "หา $f'(x) = 3x^2 - 6x - 9 = 3(x^2 - 2x - 3) = 3(x - 3)(x + 1)$<br>ฟังก์ชันลดเกิดเมื่อ $f'(x) < 0 \\Rightarrow 3(x - 3)(x + 1) < 0$ ซึ่งแก้อสมการได้ $-1 < x < 3$ หรือช่วง $(-1, 3)$"
+            },
+            {
+                id: 18,
+                difficulty: "กลาง",
+                domain: "A",
+                domainLabel: "ด้าน A (เจตคติ/การตระหนักรู้)",
+                indicator: "ตัวชี้วัดที่ 7: ตระหนักถึงการกำหนดโดเมนในโจทย์ปัญหา Optimization",
+                question: "ในการตัดมุมกระดาษสี่เหลี่ยมจัตุรัสยาวด้านละ $12\\text{ ซม.}$ ออกเป็นรูปสี่เหลี่ยมจัตุรัสยาวด้านละ $x\\text{ ซม.}$ ทั้งสี่มุมเพื่อพับเป็นกล่องเปิดฝา เหตุใดผู้แก้ปัญหาจึงต้องกำหนดเงื่อนไข $0 < x < 6$?",
+                options: [
+                    "เพราะหาก $x \\le 0$ จะไม่มีการตัดมุมเกิดเป็นความสูง และหาก $x \\ge 6$ ความยาวฐาน $12 - 2x$ จะเป็นศูนย์หรือติดลบซึ่งสร้างกล่องจริงไม่ได้",
+                    "เพราะสูตรปริมาตรพหุนามดีกรี 3 ไม่สามารถหาอนุพันธ์ได้เมื่อ $x > 6$",
+                    "เพราะค่าวิกฤตของพหุนามทุกชนิดต้องอยู่ระหว่าง $0$ ถึง $6$ เสมอ",
+                    "เพื่อทำให้พื้นที่ฐานของกล่องเท่ากับพื้นที่ผิวข้างพอดี"
+                ],
+                answer: 0,
+                solution: "การระบุโดเมนให้สอดคล้องกับบริบททางกายภาพเป็นหัวใจสำคัญของการสร้างแบบจำลองทางคณิตศาสตร์ เพราะความยาวด้านฐาน $12 - 2x > 0$ และความสูง $x > 0$ ทำให้ได้ช่วง $(0, 6)$"
+            },
+            {
+                id: 19,
+                difficulty: "กลาง",
+                domain: "P",
+                domainLabel: "ด้าน P (ทักษะ/กระบวนการ)",
+                indicator: "ตัวชี้วัดที่ 8: คำนวณค่าปริพันธ์จำกัดเขต",
+                question: "จงหาค่าของ $\\int_{1}^{3} (3x^2 - 2x + 1)\\,dx$",
+                options: [
+                    "$18$",
+                    "$20$",
+                    "$22$",
+                    "$24$"
+                ],
+                answer: 1,
+                solution: "ใช้ทฤษฎีบทหลักมูลของแคลคูลัส:<br>$\\int_{1}^{3} (3x^2 - 2x + 1)\\,dx = \\Big[ x^3 - x^2 + x \\Big]_{1}^{3} = (3^3 - 3^2 + 3) - (1^3 - 1^2 + 1) = (27 - 9 + 3) - (1 - 1 + 1) = 21 - 1 = 20$"
+            },
+            {
+                id: 20,
+                difficulty: "กลาง",
+                domain: "A",
+                domainLabel: "ด้าน A (เจตคติ/การตระหนักรู้)",
+                indicator: "ตัวชี้วัดที่ 8: ตระหนักถึงความแตกต่างระหว่างค่าอินทิกรัลกับพื้นที่จริง",
+                question: "นักเรียนคนหนึ่งคำนวณพื้นที่ปิดล้อมด้วยเส้นโค้ง $y = x^3$ กับแกน $x$ จาก $x = -2$ ถึง $x = 2$ โดยหาค่า $\\int_{-2}^{2} x^3\\,dx$ แล้วตอบว่าพื้นที่เท่ากับ $0$ ตารางหน่วย นักเรียนคนนี้ควรปรับปรุงแนวคิดอย่างไร?",
+                options: [
+                    "ควรตระหนักว่าพื้นที่ต้องเป็นบวกเสมอ จึงต้องแยกช่วงอินทิเกรตส่วนที่อยู่ใต้แกน $x$ ($[-2, 0]$) แล้วใส่เครื่องหมายลบหรือค่าสัมบูรณ์ก่อนนำมารวมกับส่วนเหนือแกน $x$",
+                    "ควรเปลี่ยนขอบเขตการอินทิเกรตเป็น $x = 0$ ถึง $x = 4$ แทน",
+                    "ควรหาอนุพันธ์ของ $x^3$ ก่อนนำไปอินทิเกรตจำกัดเขต",
+                    "ไม่ต้องแก้ไข เพราะพื้นที่ปิดล้อมทางเรขาคณิตสามารถเป็นศูนย์ได้เมื่อกราฟสมมาตร"
+                ],
+                answer: 0,
+                solution: "ค่าของอินทิกรัลจำกัดเขต $\\int_{-2}^{2} x^3\\,dx = 0$ เป็นผลรวมเชิงพีชคณิตที่หักล้างกันระหว่างพื้นที่ใต้แกน $x$ ($-4$) กับเหนือแกน $x$ ($+4$) หากต้องการพื้นที่ปิดล้อมจริงต้องคำนวณ $\\int_{-2}^{0} (-x^3)\\,dx + \\int_{0}^{2} x^3\\,dx = 4 + 4 = 8$ ตารางหน่วย"
+            },
+
+            // --- ระดับยาก (10 ข้อ: ข้อ 21 - 30) ---
+            {
+                id: 21,
+                difficulty: "ยาก",
+                domain: "P",
+                domainLabel: "ด้าน P (ทักษะ/กระบวนการ)",
+                indicator: "ตัวชี้วัดที่ 1 และ 2: วิเคราะห์ลิมิตและความต่อเนื่องของฟังก์ชัน",
+                question: "กำหนดให้ $f(x) = \\begin{cases} \\frac{x^2 + ax - 6}{x - 2} & \\text{เมื่อ } x \\neq 2 \\\\ b & \\text{เมื่อ } x = 2 \\end{cases}$ ถ้าฟังก์ชัน $f$ ต่อเนื่องที่ $x = 2$ จงหาค่าของ $a + b$",
+                options: [
+                    "$5$",
+                    "$6$",
+                    "$7$",
+                    "$8$"
+                ],
+                answer: 1,
+                solution: "เพื่อให้ $\\lim_{x \\to 2} \\frac{x^2 + ax - 6}{x - 2}$ หาค่าได้ ตัวเศษต้องมี $(x - 2)$ เป็นตัวประกอบ นั่นคือแทน $x = 2$ ในตัวเศษแล้วเท่ากับ $0$:<br>$2^2 + 2a - 6 = 0 \\Rightarrow 2a = 2 \\Rightarrow a = 1$<br>เมื่อแทน $a = 1$ จะได้ $\\lim_{x \\to 2} \\frac{x^2 + x - 6}{x - 2} = \\lim_{x \\to 2} \\frac{(x - 2)(x + 3)}{x - 2} = 2 + 3 = 5$<br>เพราะ $f$ ต่อเนื่องที่ $x = 2$ จึงได้ $b = f(2) = 5$ ดังนั้น $a + b = 1 + 5 = 6$"
+            },
+            {
+                id: 22,
+                difficulty: "ยาก",
+                domain: "K",
+                domainLabel: "ด้าน K (ความรู้ความเข้าใจ)",
+                indicator: "ตัวชี้วัดที่ 2 และ 3: เชื่อมโยงความต่อเนื่องกับการมีอนุพันธ์",
+                question: "พิจารณาฟังก์ชัน $f(x) = |x - 3| + 2$ ข้อใดสรุปสมบัติของฟังก์ชัน $f$ ณ จุด $x = 3$ ได้ถูกต้องที่สุด?",
+                options: [
+                    "$f$ ต่อเนื่องที่ $x = 3$ และหาอนุพันธ์ $f'(3)$ ได้เท่ากับ $0$",
+                    "$f$ ต่อเนื่องที่ $x = 3$ แต่หาอนุพันธ์ $f'(3)$ ไม่ได้ เนื่องจากอนุพันธ์ซ้ายไม่เท่ากับอนุพันธ์ขวา",
+                    "$f$ ไม่ต่อเนื่องที่ $x = 3$ จึงหาอนุพันธ์ $f'(3)$ ไม่ได้",
+                    "$f$ ไม่ต่อเนื่องที่ $x = 3$ แต่หาอนุพันธ์ $f'(3)$ ได้เท่ากับ $1$"
+                ],
+                answer: 1,
+                solution: "ที่จุด $x = 3$: $\\lim_{x \\to 3^-} f(x) = \\lim_{x \\to 3^+} f(x) = f(3) = 2$ ดังนั้น $f$ ต่อเนื่องที่ $x = 3$<br>แต่เมื่อพิจารณาความชัน: สำหรับ $x < 3$, $f(x) = -x + 5 \\Rightarrow f'_-(3) = -1$ และสำหรับ $x > 3$, $f(x) = x - 1 \\Rightarrow f'_+(3) = 1$ เนื่องจากอนุพันธ์ซ้ายไม่เท่ากับอนุพันธ์ขวา (เป็นจุดหักมุม) จึงหา $f'(3)$ ไม่ได้"
+            },
+            {
+                id: 23,
+                difficulty: "ยาก",
+                domain: "P",
+                domainLabel: "ด้าน P (ทักษะ/กระบวนการ)",
+                indicator: "ตัวชี้วัดที่ 4 และ 5: ผสานกฎผลคูณและกฎลูกโซ่",
+                question: "กำหนดให้ $f(x) = (2x - 1)^3 (x + 2)^2$ จงหาค่าของ $f'(1)$",
+                options: [
+                    "$54$",
+                    "$60$",
+                    "$66$",
+                    "$72$"
+                ],
+                answer: 1,
+                solution: "ใช้สูตรผลคูณร่วมกับกฎลูกโซ่:<br>$f'(x) = (2x - 1)^3 \\cdot 2(x + 2)(1) + (x + 2)^2 \\cdot 3(2x - 1)^2(2)$<br>แทนค่า $x = 1$:<br>$f'(1) = (2(1) - 1)^3 \\cdot 2(1 + 2) + (1 + 2)^2 \\cdot 6(2(1) - 1)^2$<br>$f'(1) = (1)^3 \\cdot 2(3) + (3)^2 \\cdot 6(1)^2 = 6 + 9(6) = 6 + 54 = 60$"
+            },
+            {
+                id: 24,
+                difficulty: "ยาก",
+                domain: "K",
+                domainLabel: "ด้าน K (ความรู้ความเข้าใจ)",
+                indicator: "ตัวชี้วัดที่ 5: ประยุกต์ใช้กฎลูกโซ่กับฟังก์ชันประกอบเชิงสัญลักษณ์",
+                question: "กำหนดให้ $h(x) = f(g(x^2))$ โดยที่ $g(1) = 4$, $g'(1) = 3$ และ $f'(4) = -5$ จงหาค่าของ $h'(1)$",
+                options: [
+                    "$-15$",
+                    "$-30$",
+                    "$15$",
+                    "$30$"
+                ],
+                answer: 1,
+                solution: "ใช้กฎลูกโซ่ซ้อน 2 ชั้น:<br>$h'(x) = f'(g(x^2)) \\cdot g'(x^2) \\cdot 2x$<br>แทนค่า $x = 1$:<br>$h'(1) = f'(g(1)) \\cdot g'(1) \\cdot 2(1) = f'(4) \\cdot (3) \\cdot 2 = (-5)(3)(2) = -30$"
+            },
+            {
+                id: 25,
+                difficulty: "ยาก",
+                domain: "P",
+                domainLabel: "ด้าน P (ทักษะ/กระบวนการ)",
+                indicator: "ตัวชี้วัดที่ 6: ประยุกต์ความชันเส้นตั้งฉากกับเส้นโค้ง",
+                question: "เส้นตรง $L$ ตั้งฉากกับเส้นสัมผัสเส้นโค้ง $y = x^3 - 3x + 4$ ณ จุด $(2, 6)$ จงหาจุดตัดแกน $x$ ของเส้นตรง $L$",
+                options: [
+                    "$(56, 0)$",
+                    "$(54, 0)$",
+                    "$(-52, 0)$",
+                    "$(6, 0)$"
+                ],
+                answer: 0,
+                solution: "ความชันเส้นสัมผัส: $y' = 3x^2 - 3$ ที่ $x = 2$ ได้ $m_{\\text{tan}} = 3(4) - 3 = 9$<br>ความชันเส้นตั้งฉาก $L$: $m_{\\text{norm}} = -\\frac{1}{9}$<br>สมการเส้นตรง $L$ ผ่านจุด $(2, 6)$: $y - 6 = -\\frac{1}{9}(x - 2)$<br>หาจุดตัดแกน $x$ โดยแทน $y = 0$: $-6 = -\\frac{1}{9}(x - 2) \\Rightarrow 54 = x - 2 \\Rightarrow x = 56$ จุดตัดคือ $(56, 0)$"
+            },
+            {
+                id: 26,
+                difficulty: "ยาก",
+                domain: "P",
+                domainLabel: "ด้าน P (ทักษะ/กระบวนการ)",
+                indicator: "ตัวชี้วัดที่ 7: แก้โจทย์ปัญหาค่าสูงสุด-ต่ำสุด (Optimization)",
+                question: "ต้องการสร้างกล่องทรงสี่เหลี่ยมมุมฉากฐานเป็นรูปสี่เหลี่ยมจัตุรัสไม่มีฝา ให้มีปริมาตร $32$ ลูกบาศก์เมตร จงหาความสูงของกล่องที่ทำให้ใช้วัสดุทำกล่องน้อยที่สุด",
+                options: [
+                    "$1\\text{ เมตร}$",
+                    "$2\\text{ เมตร}$",
+                    "$4\\text{ เมตร}$",
+                    "$8\\text{ เมตร}$"
+                ],
+                answer: 1,
+                solution: "ให้ฐานยาวด้านละ $x$ เมตร และสูง $h$ เมตร<br>สมการเงื่อนไข: $x^2 h = 32 \\Rightarrow h = \\frac{32}{x^2}$<br>สมการเป้าหมาย (พื้นที่ผิวไม่มีฝา): $S(x) = x^2 + 4xh = x^2 + 4x\\left(\\frac{32}{x^2}\\right) = x^2 + \\frac{128}{x}$<br>หาอนุพันธ์จับเท่ากับ $0$: $S'(x) = 2x - \\frac{128}{x^2} = 0 \\Rightarrow 2x^3 = 128 \\Rightarrow x^3 = 64 \\Rightarrow x = 4\\text{ เมตร}$<br>ตรวจสอบ $S''(4) = 2 + \\frac{256}{64} = 6 > 0$ (ต่ำสุดจริง) ดังนั้นความสูง $h = \\frac{32}{4^2} = 2\\text{ เมตร}$"
+            },
+            {
+                id: 27,
+                difficulty: "ยาก",
+                domain: "A",
+                domainLabel: "ด้าน A (เจตคติ/การตระหนักรู้)",
+                indicator: "ตัวชี้วัดที่ 7: ประยุกต์คณิตศาสตร์เพื่อการตัดสินใจทางเศรษฐศาสตร์",
+                question: "ผู้ประกอบการรายหนึ่งพบว่าฟังก์ชันกำไรจากการผลิตสินค้า $x$ ชิ้น คือ $P(x) = -0.5x^2 + 60x - 800$ บาท โดยโรงงานมีกำลังการผลิตสูงสุดเพียง $50$ ชิ้นต่อวัน หากต้องการกำไรสูงสุดต่อวัน ผู้ประกอบการควรตัดสินใจอย่างไร?",
+                options: [
+                    "ผลิตเต็มกำลังการผลิต $50$ ชิ้นต่อวัน เพราะจุดยอดของพาราโบลาอยู่ที่ $x = 60$ ซึ่งเกินกำลังการผลิต ทำให้บนช่วง $[0, 50]$ กำไรเพิ่มขึ้นตลอด",
+                    "ผลิต $60$ ชิ้นต่อวัน แม้จะเกินกำลังการผลิตของโรงงาน",
+                    "ผลิต $40$ ชิ้นต่อวัน เพื่อประหยัดต้นทุนคงที่ $800$ บาท",
+                    "หยุดการผลิต เพราะทุกจำนวนการผลิตจะประสบภาวะขาดทุน"
+                ],
+                answer: 0,
+                solution: "หาจุดวิกฤต: $P'(x) = -x + 60 = 0 \\Rightarrow x = 60$ แต่เนื่องจากข้อจำกัดเชิงปฏิบัติคือ $0 \\le x \\le 50$ และบนช่วง $[0, 50]$ ค่า $P'(x) > 0$ (ฟังก์ชันเพิ่ม) ดังนั้นกำไรสูงสุดบนช่วงที่เป็นไปได้จึงเกิดที่ขอบขวา $x = 50$ ชิ้น (ได้กำไร $950$ บาท) การตัดสินใจที่ดีต้องยึดเงื่อนไขความจริงควบคู่กับผลคำนวณ"
+            },
+            {
+                id: 28,
+                difficulty: "ยาก",
+                domain: "P",
+                domainLabel: "ด้าน P (ทักษะ/กระบวนการ)",
+                indicator: "ตัวชี้วัดที่ 8: หาพื้นที่ปิดล้อมระหว่างเส้นโค้งสองเส้น",
+                question: "จงหาพื้นที่ที่ปิดล้อมด้วยเส้นโค้ง $y = x^2$ และเส้นตรง $y = 2x + 3$",
+                options: [
+                    "$\\frac{28}{3}$ ตารางหน่วย",
+                    "$\\frac{32}{3}$ ตารางหน่วย",
+                    "$10$ ตารางหน่วย",
+                    "$12$ ตารางหน่วย"
+                ],
+                answer: 1,
+                solution: "1) หาจุดตัดของกราฟทั้งสอง: $x^2 = 2x + 3 \\Rightarrow x^2 - 2x - 3 = 0 \\Rightarrow (x - 3)(x + 1) = 0 \\Rightarrow x = -1, 3$<br>2) บนช่วง $[-1, 3]$ เส้นตรง $y = 2x + 3$ อยู่เหนือพาราโบลา $y = x^2$<br>3) พื้นที่ $A = \\int_{-1}^{3} [(2x + 3) - x^2]\\,dx = \\Big[ x^2 + 3x - \\frac{x^3}{3} \\Big]_{-1}^{3}$<br>$A = (9 + 9 - 9) - (1 - 3 + \\frac{1}{3}) = 9 - (-\\frac{5}{3}) = 9 + \\frac{5}{3} = \\frac{32}{3}$ ตารางหน่วย"
+            },
+            {
+                id: 29,
+                difficulty: "ยาก",
+                domain: "A",
+                domainLabel: "ด้าน A (เจตคติ/การตระหนักรู้)",
+                indicator: "ตัวชี้วัดที่ 8: วิเคราะห์กระบวนการแก้โจทย์พื้นที่ระหว่างเส้นโค้งอย่างเป็นระบบ",
+                question: "ในการหาพื้นที่ปิดล้อมระหว่างเส้นโค้ง $y = f(x)$ และ $y = g(x)$ บนช่วง $[a, b]$ ซึ่งกราฟทั้งสองตัดกันที่จุด $x = c$ (โดย $a < c < b$) ข้อใดแสดงแนวคิดการวางแผนแก้ปัญหาอย่างมีระบบและแม่นยำ?",
+                options: [
+                    "แบ่งช่วงการอินทิเกรตออกเป็น $[a, c]$ และ $[c, b]$ พร้อมตรวจสอบว่าบนแต่ละช่วงย่อยกราฟใดอยู่ด้านบน แล้วนำ [บน - ล่าง] มาอินทิเกรตแยกกัน",
+                    "นำ $[f(x) - g(x)]$ อินทิเกรตตั้งแต่ $a$ ถึง $b$ รวดเดียว แล้วใส่เครื่องหมายค่าสัมบูรณ์ครอบผลลัพธ์สุดท้าย",
+                    "หาค่าเฉลี่ยของ $f(c)$ และ $g(c)$ แล้วคูณด้วยความกว้างช่วง $(b - a)$",
+                    "เลือกอินทิเกรตเฉพาะช่วงที่ $f(x) > g(x)$ แล้วคูณด้วย $2$ เสมอ"
+                ],
+                answer: 0,
+                solution: "เมื่อกราฟสองเส้นตัดกัน ตำแหน่งบน-ล่างจะสลับกันหลังผ่านจุดตัด หากอินทิเกรตรวดเดียวพื้นที่บวกและลบจะหักล้างกัน ทำให้ค่าคลาดเคลื่อน การแบ่งช่วงที่จุดตัด $c$ และตั้งสมการ $\\int_{a}^{c} |f(x)-g(x)|\\,dx + \\int_{c}^{b} |f(x)-g(x)|\\,dx$ เป็นกระบวนการที่ถูกต้องและเป็นระบบ"
+            },
+            {
+                id: 30,
+                difficulty: "ยาก",
+                domain: "A",
+                domainLabel: "ด้าน A (เจตคติ/การตระหนักรู้)",
+                indicator: "ตัวชี้วัดที่ 1-8: บูรณาการทฤษฎีบทหลักมูลของแคลคูลัส",
+                question: "ทฤษฎีบทหลักมูลของแคลคูลัส (Fundamental Theorem of Calculus) เชื่อมโยงแนวคิดระหว่างอนุพันธ์กับปริพันธ์เข้าด้วยกันอย่างไร และสะท้อนคุณค่าความงามทางคณิตศาสตร์ในแง่ใด?",
+                options: [
+                    "เชื่อมโยงการหาอัตราการเปลี่ยนแปลงขณะใดขณะหนึ่ง (อนุพันธ์) กับการสะสมปริมาณหรือพื้นที่ใต้เส้นโค้ง (ปริพันธ์) ว่าเป็นกระบวนการผกผันกัน ทำให้คำนวณพื้นที่โค้งซับซ้อนได้โดยไม่ต้องบวกสี่เหลี่ยมอนันต์แท่ง",
+                    "พิสูจน์ว่าทุกฟังก์ชันที่หาปริพันธ์ได้จะต้องเป็นฟังก์ชันเชิงเส้นที่มีความชันคงที่เสมอ",
+                    "เปลี่ยนการหาลิมิตให้กลายเป็นสมการกำลังสองที่แก้ได้โดยไม่ต้องใช้ตัวแปร",
+                    "แสดงให้เห็นว่าอนุพันธ์และปริพันธ์เป็นคนละศาสตร์ที่ไม่เกี่ยวข้องกันโดยสิ้นเชิง"
+                ],
+                answer: 0,
+                solution: "ทฤษฎีบทหลักมูลของแคลคูลัส $\\int_{a}^{b} f(x)\\,dx = F(b) - F(a)$ เมื่อ $F'(x) = f(x)$ เป็นสะพานเชื่อมแคลคูลัสเชิงอนุพันธ์กับแคลคูลัสเชิงปริพันธ์ ช่วยเปลี่ยนการคำนวณลิมิตของผลบวกรีมันน์อนันต์พจน์ให้กลายเป็นการแทนค่าปฏิยานุพันธ์ที่เรียบง่ายและทรงพลัง"
+            }
+        ];
+
+        let userAnswers = new Array(questions.length).fill(null);
+        let isSubmitted = false;
+        let activeDiff = 'all';
+        let activeDomain = 'all';
+
+        const choiceLabels = ['ก', 'ข', 'ค', 'ง'];
+
+        function getDiffBadgeStyle(diff) {
+            if (diff === 'ง่าย') return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+            if (diff === 'กลาง') return 'bg-amber-100 text-amber-800 border-amber-200';
+            return 'bg-rose-100 text-rose-800 border-rose-200';
+        }
+
+        function getDomainBadgeStyle(domain) {
+            if (domain === 'K') return 'bg-blue-100 text-blue-800 border-blue-200';
+            if (domain === 'P') return 'bg-purple-100 text-purple-800 border-purple-200';
+            return 'bg-teal-100 text-teal-800 border-teal-200';
+        }
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = '';
+
+            const filtered = questions.filter(q => {
+                const matchDiff = activeDiff === 'all' || q.difficulty === activeDiff;
+                const matchDomain = activeDomain === 'all' || q.domain === activeDomain;
+                return matchDiff && matchDomain;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-slate-500">
+                        ไม่พบข้อสอบที่ตรงกับตัวกรองที่เลือก กรุณาเลือกตัวกรองใหม่อีกครั้ง
+                    </div>`;
+                return;
+            }
+
+            filtered.forEach((q) => {
+                const qIndex = q.id - 1;
+                const selectedOpt = userAnswers[qIndex];
+
+                const card = document.createElement('article');
+                card.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 transition-all';
+                card.id = `question-card-${q.id}`;
+
+                // Badges Header
+                const badgesHTML = `
+                    <div class="flex flex-wrap items-center gap-2 mb-3.5 pb-3 border-b border-slate-100 text-xs font-semibold">
+                        <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-white">ข้อที่ ${q.id}</span>
+                        <span class="text-slate-300">|</span>
+                        <span class="px-2.5 py-1 rounded-lg border ${getDiffBadgeStyle(q.difficulty)}">ระดับ: ${q.difficulty}</span>
+                        <span class="text-slate-300">|</span>
+                        <span class="px-2.5 py-1 rounded-lg border ${getDomainBadgeStyle(q.domain)}">${q.domainLabel}</span>
+                        <span class="text-slate-300">|</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200">${q.indicator}</span>
+                    </div>
+                `;
+
+                // Question Body
+                const questionHTML = `
+                    <div class="text-base sm:text-lg font-medium text-slate-900 leading-relaxed mb-4">
+                        ${q.question}
+                    </div>
+                `;
+
+                // Options List
+                let optionsHTML = '<div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">';
+                q.options.forEach((opt, optIdx) => {
+                    let btnClass = 'option-btn w-full text-left flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 bg-white cursor-pointer';
+                    if (isSubmitted) {
+                        btnClass += ' locked';
+                        if (optIdx === q.answer) {
+                            btnClass += ' correct';
+                        } else if (selectedOpt === optIdx && selectedOpt !== q.answer) {
+                            btnClass += ' wrong';
+                        }
+                    } else if (selectedOpt === optIdx) {
+                        btnClass += ' selected';
+                    }
+
+                    optionsHTML += `
+                        <button type="button" onclick="selectOption(${qIndex}, ${optIdx})" class="${btnClass}">
+                            <span class="option-circle shrink-0 w-7 h-7 rounded-full border-2 border-slate-300 flex items-center justify-center text-sm font-bold text-slate-600 mt-0.5">
+                                ${choiceLabels[optIdx]}
+                            </span>
+                            <span class="text-sm sm:text-base text-slate-800 leading-relaxed pt-0.5">${opt}</span>
+                        </button>
+                    `;
+                });
+                optionsHTML += '</div>';
+
+                // Toggle Solution Button & Hidden Solution Box
+                const solutionHTML = `
+                    <div class="flex items-center justify-between pt-2">
+                        <button type="button" onclick="toggleSolution(${q.id})" id="sol-btn-${q.id}" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                            </svg>
+                            <span>เปิดดูเฉลยและวิธีคิด</span>
+                        </button>
+                        ${isSubmitted ? getStatusTag(selectedOpt, q.answer) : ''}
+                    </div>
+                    <div id="solution-${q.id}" class="hidden solution-box mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm sm:text-base text-slate-800">
+                        <div class="font-bold text-emerald-700 mb-1.5">
+                            คำตอบที่ถูกต้อง: ตัวเลือก ${choiceLabels[q.answer]}. ${q.options[q.answer]}
+                        </div>
+                        <div class="text-slate-700 leading-relaxed">
+                            <span class="font-semibold text-slate-900">วิธีคิดละเอียด:</span><br>
+                            ${q.solution}
+                        </div>
+                    </div>
+                `;
+
+                card.innerHTML = badgesHTML + questionHTML + optionsHTML + solutionHTML;
+                container.appendChild(card);
+            });
+
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                window.MathJax.typesetPromise([container]).catch((err) => console.log(err.message));
+            }
+        }
+
+        function getStatusTag(selected, correct) {
+            if (selected === null) {
+                return '<span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">ไม่ได้ตอบ</span>';
+            }
+            if (selected === correct) {
+                return '<span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700">ตอบถูกต้อง (+1)</span>';
+            }
+            return '<span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700">ตอบผิด (0)</span>';
+        }
+
+        function selectOption(qIndex, optIdx) {
+            if (isSubmitted) return;
+            userAnswers[qIndex] = optIdx;
+            updateAnsweredCount();
+            renderQuiz();
+        }
+
+        function updateAnsweredCount() {
+            const count = userAnswers.filter(a => a !== null).length;
+            document.getElementById('answered-count').textContent = count;
+        }
+
+        function toggleSolution(qId) {
+            const box = document.getElementById(`solution-${qId}`);
+            const btn = document.getElementById(`sol-btn-${qId}`);
+            const isHidden = box.classList.contains('hidden');
+
+            if (isHidden) {
+                box.classList.remove('hidden');
+                btn.querySelector('span').textContent = 'ซ่อนเฉลยและวิธีคิด';
+                btn.classList.replace('bg-indigo-50', 'bg-slate-200');
+                btn.classList.replace('text-indigo-700', 'text-slate-800');
+                if (window.MathJax && window.MathJax.typesetPromise) {
+                    window.MathJax.typesetPromise([box]).catch((err) => console.log(err.message));
+                }
+            } else {
+                box.classList.add('hidden');
+                btn.querySelector('span').textContent = 'เปิดดูเฉลยและวิธีคิด';
+                btn.classList.replace('bg-slate-200', 'bg-indigo-50');
+                btn.classList.replace('text-slate-800', 'text-indigo-700');
+            }
+        }
+
+        function setFilter(type, value) {
+            if (type === 'diff') {
+                activeDiff = value;
+                document.querySelectorAll('[data-filter-diff]').forEach(el => {
+                    if (el.dataset.filterDiff === value) {
+                        el.classList.add('ring-2', 'ring-offset-1', 'ring-slate-400');
+                    } else {
+                        el.classList.remove('ring-2', 'ring-offset-1', 'ring-slate-400');
+                    }
+                });
+            } else {
+                activeDomain = value;
+                document.querySelectorAll('[data-filter-domain]').forEach(el => {
+                    if (el.dataset.filterDomain === value) {
+                        el.classList.add('ring-2', 'ring-offset-1', 'ring-slate-400');
+                    } else {
+                        el.classList.remove('ring-2', 'ring-offset-1', 'ring-slate-400');
+                    }
+                });
+            }
+            renderQuiz();
+        }
+
+        function submitQuiz() {
+            isSubmitted = true;
+            let total = 0;
+            let diffScore = { 'ง่าย': 0, 'กลาง': 0, 'ยาก': 0 };
+            let domainScore = { 'K': 0, 'P': 0, 'A': 0 };
+
+            questions.forEach((q, idx) => {
+                if (userAnswers[idx] === q.answer) {
+                    total++;
+                    diffScore[q.difficulty]++;
+                    domainScore[q.domain]++;
+                }
+            });
+
+            document.getElementById('total-score').textContent = total;
+            document.getElementById('score-badge').classList.remove('hidden');
+            document.getElementById('submit-btn').classList.add('opacity-50', 'cursor-not-allowed');
+            document.getElementById('submit-btn').disabled = true;
+
+            document.getElementById('banner-total').textContent = `${total} / 30 คะแนน`;
+            document.getElementById('score-easy').textContent = `${diffScore['ง่าย']}/10`;
+            document.getElementById('score-medium').textContent = `${diffScore['กลาง']}/10`;
+            document.getElementById('score-hard').textContent = `${diffScore['ยาก']}/10`;
+            document.getElementById('score-k').textContent = `${domainScore['K']}/10`;
+            document.getElementById('score-p').textContent = `${domainScore['P']}/10`;
+            document.getElementById('score-a').textContent = `${domainScore['A']}/10`;
+            document.getElementById('result-banner').classList.remove('hidden');
+
+            renderQuiz();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function resetQuiz() {
+            userAnswers = new Array(questions.length).fill(null);
+            isSubmitted = false;
+            updateAnsweredCount();
+            document.getElementById('score-badge').classList.add('hidden');
+            document.getElementById('result-banner').classList.add('hidden');
+            const submitBtn = document.getElementById('submit-btn');
+            submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            submitBtn.disabled = false;
+            renderQuiz();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderQuiz();
+        });
+    </script>
+</body>
+</html>

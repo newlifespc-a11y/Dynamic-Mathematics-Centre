@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แผนที่ 3: ความแปรปรวนและส่วนเบี่ยงเบนมาตรฐานของตัวแปรสุ่ม</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Prompt & Sarabun -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX for crisp mathematical typesetting -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Sarabun', 'sans-serif'],
+                        body: ['Sarabun', 'Prompt', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #1e293b;
+            font-family: 'Prompt', sans-serif;
+            overflow-x: hidden;
+        }
+        .math-font .katex {
+            font-size: 1.05em;
+        }
+        /* Custom Range Slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 8px;
+            border-radius: 999px;
+            background: #e2e8f0;
+        }
+        input[type="range"].slider-emerald::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -5px;
+            background-color: #059669;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 5px rgba(5, 150, 105, 0.4);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"].slider-rose::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -5px;
+            background-color: #e11d48;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 5px rgba(225, 29, 72, 0.4);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        .smooth-transition {
+            transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.96); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Toast Notification (No alert()) -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div id="toast-content" class="flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-xl border text-sm font-medium bg-slate-800 text-white border-slate-700">
+            <i id="toast-icon" class="fa-solid fa-circle-info text-indigo-400 text-lg"></i>
+            <span id="toast-text">ข้อความแจ้งเตือน</span>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 1: HERO HEADER                                                -->
+    <!-- ===================================================================== -->
+    <header class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white shadow-lg relative overflow-hidden">
+        <!-- Ambient Glows -->
+        <div class="absolute top-0 right-0 -mr-20 -mt-20 w-80 h-80 rounded-full bg-rose-500/15 blur-3xl pointer-events-none"></div>
+        <div class="absolute bottom-0 left-0 -ml-20 -mb-20 w-72 h-72 rounded-full bg-emerald-500/15 blur-3xl pointer-events-none"></div>
+
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 relative z-10">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6 py-3">
+                <div class="space-y-3 max-w-3xl">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-indigo-100 text-xs sm:text-sm font-medium">
+                        <i class="fa-solid fa-chart-area text-amber-300"></i>
+                        <span>แผนที่ 3 • คณิตศาสตร์เพิ่มเติม (ความน่าจะเป็นและสถิติ)</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-4xl font-bold tracking-tight leading-snug text-white">
+                        ความแปรปรวนและส่วนเบี่ยงเบนมาตรฐานของตัวแปรสุ่ม
+                    </h1>
+                    <p class="text-indigo-100/90 text-sm sm:text-base font-body leading-relaxed">
+                        เรียนรู้วิธีวัดการกระจายตัวและความผันผวนของตัวแปรสุ่มไม่ต่อเนื่อง ผ่านความแปรปรวน ($\sigma_X^2$) และส่วนเบี่ยงเบนมาตรฐาน ($\sigma_X$) พร้อมประลองการตัดสินใจลงทุนในสถานการณ์ความเสี่ยงที่แตกต่างกัน
+                    </p>
+                </div>
+
+                <!-- Formula Highlight Card -->
+                <div class="shrink-0 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 sm:p-5 text-center shadow-inner">
+                    <div class="text-xs uppercase tracking-wider text-indigo-200 mb-1">สูตรวัดการกระจาย</div>
+                    <div class="text-base sm:text-lg font-bold text-amber-300 math-font">
+                        $$\sigma_X^2 = \sum (x_i - \mu_X)^2 P(X = x_i)$$
+                    </div>
+                    <div class="text-xs text-emerald-300 font-semibold mt-1 math-font">
+                        $$\sigma_X = \sqrt{\sigma_X^2}$$
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: LEARNING OBJECTIVES                                        -->
+    <!-- ===================================================================== -->
+    <section class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+            <div class="flex items-center gap-3 mb-5">
+                <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-lg shadow-sm">
+                    <i class="fa-solid fa-bullseye"></i>
+                </div>
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-800">จุดประสงค์การเรียนรู้</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">เป้าหมายความเข้าใจเมื่อศึกษาแผนที่การเรียนรู้นี้จบ</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+                <!-- Objective 1 -->
+                <div class="flex items-start gap-4 p-4 sm:p-5 rounded-2xl bg-emerald-50/60 border border-emerald-100">
+                    <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white font-bold flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                        1
+                    </div>
+                    <p class="text-slate-700 text-sm sm:text-base leading-relaxed font-body">
+                        คำนวณความแปรปรวน ($\sigma_X^2$) และส่วนเบี่ยงเบนมาตรฐาน ($\sigma_X$) ของตัวแปรสุ่มไม่ต่อเนื่องได้
+                    </p>
+                </div>
+
+                <!-- Objective 2 -->
+                <div class="flex items-start gap-4 p-4 sm:p-5 rounded-2xl bg-indigo-50/60 border border-indigo-100">
+                    <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                        2
+                    </div>
+                    <p class="text-slate-700 text-sm sm:text-base leading-relaxed font-body">
+                        เปรียบเทียบการกระจายและความเสี่ยงของตัวแปรสุ่ม 2 ชุดโดยใช้ค่าคาดหมายและส่วนเบี่ยงเบนมาตรฐานได้
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3: CONCEPT SUMMARY (สรุปเนื้อหา)                              -->
+    <!-- ===================================================================== -->
+    <section class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="flex items-center gap-3 mb-6">
+            <div class="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-lg shadow-sm">
+                <i class="fa-solid fa-book-open"></i>
+            </div>
+            <div>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-800">สรุปเนื้อหาสำคัญ</h2>
+                <p class="text-xs sm:text-sm text-slate-500">ความหมาย สูตรคำนวณ และสมบัติสำคัญของความแปรปรวนและส่วนเบี่ยงเบนมาตรฐาน</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Concept 1: Variance -->
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 sm:p-7 flex flex-col justify-between space-y-5 hover:shadow-md transition-shadow">
+                <div class="space-y-3">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-rose-50 text-rose-700 text-xs font-semibold">
+                        <span>แนวคิดที่ 1</span>
+                        <span>•</span>
+                        <span>Variance ($\sigma_X^2$)</span>
+                    </div>
+                    <h3 class="text-lg sm:text-xl font-bold text-slate-800">
+                        ความแปรปรวน (Variance)
+                    </h3>
+                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed font-body">
+                        คือ <span class="font-semibold text-rose-700 bg-rose-50 px-1.5 py-0.5 rounded">ค่าวัดการกระจายของค่าตัวแปรสุ่มรอบค่าคาดหมาย ($\mu_X$)</span> คำนวณได้จากสูตรนิยาม:
+                    </p>
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 text-center math-font">
+                        $$\sigma_X^2 = V(X) = \sum_{i=1}^{n} (x_i - \mu_X)^2 P(X = x_i)$$
+                    </div>
+                    <p class="text-slate-600 text-sm leading-relaxed font-body">
+                        หรือใช้ <strong>สูตรลัด</strong> เพื่อความสะดวกในการคำนวณ:
+                    </p>
+                    <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-3.5 text-center math-font">
+                        $$\sigma_X^2 = E(X^2) - [E(X)]^2 \quad \text{โดยที่ } E(X^2) = \sum_{i=1}^{n} x_i^2 P(X = x_i)$$
+                    </div>
+                </div>
+            </div>
+
+            <!-- Concept 2: Standard Deviation & Linear Properties -->
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 sm:p-7 flex flex-col justify-between space-y-5 hover:shadow-md transition-shadow">
+                <div class="space-y-3">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-semibold">
+                        <span>แนวคิดที่ 2</span>
+                        <span>•</span>
+                        <span>Standard Deviation ($\sigma_X$)</span>
+                    </div>
+                    <h3 class="text-lg sm:text-xl font-bold text-slate-800">
+                        ส่วนเบี่ยงเบนมาตรฐาน (Standard Deviation)
+                    </h3>
+                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed font-body">
+                        คือ <span class="font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">รากที่สองที่เป็นบวกของความแปรปรวน</span> ($\sigma_X = \sqrt{\sigma_X^2}$) มีหน่วยเดียวกับตัวแปรสุ่ม $X$ จึงนิยมใช้บอก <strong>ความผันผวนหรือความเสี่ยง</strong> ในสถานการณ์จริงได้โดยตรง
+                    </p>
+                </div>
+
+                <!-- Helpful Linear Transformation Properties Box -->
+                <div class="bg-amber-50/70 rounded-2xl p-4 sm:p-5 border border-amber-200/80 space-y-2.5">
+                    <div class="text-xs sm:text-sm font-bold text-amber-900 flex items-center gap-2">
+                        <i class="fa-solid fa-star text-amber-500"></i>
+                        <span>สมบัติสำคัญเมื่อแปลงตัวแปรสุ่มเชิงเส้น ($Y = aX + b$)</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm font-body text-slate-700">
+                        <div class="bg-white/90 rounded-xl p-3 border border-amber-100">
+                            <div class="font-semibold text-indigo-800 mb-0.5">ความแปรปรวน:</div>
+                            <div class="math-font">$V(aX + b) = a^2 V(X)$</div>
+                            <div class="text-[11px] text-slate-500 mt-1">ค่าคงที่ $+b$ ไม่มีผลต่อการกระจาย</div>
+                        </div>
+                        <div class="bg-white/90 rounded-xl p-3 border border-amber-100">
+                            <div class="font-semibold text-emerald-800 mb-0.5">ส่วนเบี่ยงเบนมาตรฐาน:</div>
+                            <div class="math-font">$\sigma_{aX+b} = |a|\sigma_X$</div>
+                            <div class="text-[11px] text-slate-500 mt-1">คูณด้วย $|a|$ เท่านั้น ($+b$ ไม่เปลี่ยน)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 4: INTERACTIVE MODEL (Investment Risk Arena)                  -->
+    <!-- ===================================================================== -->
+    <section class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-white rounded-3xl shadow-md border border-indigo-100 overflow-hidden">
+            
+            <!-- Model Header -->
+            <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-6 sm:p-8">
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs font-medium mb-2">
+                            <i class="fa-solid fa-chess-knight text-amber-300"></i>
+                            <span>โมเดลอินเทอร์แรกทีฟ (Interactive Simulation)</span>
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-white">
+                            สนามประลองการลงทุน (Investment Risk Arena)
+                        </h2>
+                        <p class="text-slate-300 text-xs sm:text-sm mt-1">
+                            เปรียบเทียบการกระจายผลตอบแทนของ <strong>หุ้น A</strong> และ <strong>หุ้น B</strong> ที่มีค่าคาดหมาย $\mu_X$ เท่ากัน พร้อมจำลองพื้นที่สี่เหลี่ยมจัตุรัส $(x_i - \mu_X)^2$
+                        </p>
+                    </div>
+
+                    <!-- Experiment Preset Buttons -->
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                        <button onclick="applyArenaPreset('default')" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition shadow-sm">
+                            <i class="fa-solid fa-scale-balanced mr-1"></i>A กระจุกกลาง vs B สุดโต่ง
+                        </button>
+                        <button onclick="applyArenaPreset('certain')" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium transition">
+                            <i class="fa-solid fa-bullseye mr-1 text-emerald-300"></i>เกิดค่าเดียว $P(X=\mu_X)=1$
+                        </button>
+                        <button onclick="applyArenaPreset('scale2x')" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium transition">
+                            <i class="fa-solid fa-xmark mr-1 text-amber-300"></i>ทดสอบ $Y = 2X$
+                        </button>
+                        <button onclick="applyArenaPreset('shift10')" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium transition">
+                            <i class="fa-solid fa-plus mr-1 text-cyan-300"></i>ทดสอบ $Z = X + 10$
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Arena Body -->
+            <div class="p-6 sm:p-8 space-y-6 bg-slate-50/50">
+
+                <!-- Mode Banner (Displays active transformation mode) -->
+                <div id="transform-banner" class="bg-white rounded-2xl p-4 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-sliders"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs font-semibold text-indigo-600">โหมดการทดลองปัจจุบัน</div>
+                            <div id="mode-title" class="text-sm sm:text-base font-bold text-slate-800">
+                                โหมดมาตรฐาน: เปรียบเทียบหุ้น A (กระจุกตรงกลาง) และหุ้น B (กระจายซ้าย-ขวา) โดย $\mu_X = 10$
+                            </div>
+                        </div>
+                    </div>
+                    <div id="mode-scale-badge" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold shrink-0">
+                        แกนผลตอบแทน $x_i$: $\{0, 5, 10, 15, 20\}$
+                    </div>
+                </div>
+
+                <!-- TWO-COLUMN STOCK COMPARISON CARDS -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    
+                    <!-- STOCK A CARD (Emerald Theme - Low Risk / Concentrated) -->
+                    <div class="bg-white rounded-3xl border-2 border-emerald-200/80 p-5 sm:p-6 shadow-sm flex flex-col justify-between space-y-5">
+                        <div>
+                            <!-- Header -->
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white font-bold flex items-center justify-center shadow-sm">A</span>
+                                    <div>
+                                        <h3 class="font-bold text-slate-800 text-base sm:text-lg">หุ้น A (ความเสี่ยงต่ำ / กระจุกตัว)</h3>
+                                        <p class="text-xs text-slate-500">ผลตอบแทนเกาะกลุ่มใกล้ค่าคาดหมาย $\mu_A$</p>
+                                    </div>
+                                </div>
+                                <span id="badge-risk-a" class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
+                                    ผันผวนต่ำ
+                                </span>
+                            </div>
+
+                            <!-- Spread Control Slider for Stock A -->
+                            <div class="bg-emerald-50/70 rounded-2xl p-3.5 border border-emerald-100 mb-4">
+                                <div class="flex items-center justify-between text-xs font-semibold text-emerald-900 mb-1.5">
+                                    <span><i class="fa-solid fa-arrows-left-right mr-1"></i>ปรับระดับการกระจายของหุ้น A:</span>
+                                    <span id="spread-label-a" class="bg-white px-2 py-0.5 rounded-md border border-emerald-200 font-bold">ระดับ 20%</span>
+                                </div>
+                                <input id="slider-a" type="range" min="0" max="100" step="5" value="20" class="w-full slider-emerald" oninput="onSpreadChange('A', this.value)">
+                                <div class="flex justify-between text-[10px] text-emerald-700 mt-1">
+                                    <span>0% (เกิดค่าเดียวแน่นอน)</span>
+                                    <span>50% (กระจายปานกลาง)</span>
+                                    <span>100% (กระจายสุดโต่ง)</span>
+                                </div>
+                            </div>
+
+                            <!-- Distribution Bar Chart for Stock A -->
+                            <div class="bg-slate-50 rounded-2xl border border-slate-200/80 p-4">
+                                <div class="text-[11px] font-semibold text-slate-500 mb-2 flex justify-between">
+                                    <span>การแจกแจงความน่าจะเป็น $P(X = x_i)$</span>
+                                    <span class="text-emerald-700 font-bold">$\mu_A = <span id="mu-chart-a">10.00</span>$</span>
+                                </div>
+                                <div id="chart-a" class="grid grid-cols-5 gap-2 items-end h-36 pt-4 border-b border-slate-300">
+                                    <!-- Bars generated by JS -->
+                                </div>
+                                <div id="xaxis-a" class="grid grid-cols-5 gap-2 text-center mt-1.5 text-xs font-bold text-slate-700">
+                                    <!-- X labels generated by JS -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Metrics Summary for Stock A -->
+                        <div class="grid grid-cols-3 gap-2.5 pt-2">
+                            <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200/80 text-center">
+                                <div class="text-[11px] text-slate-500">ค่าคาดหมาย ($\mu_A$)</div>
+                                <div id="stat-mu-a" class="text-base sm:text-lg font-bold text-slate-800 mt-0.5">10.00</div>
+                            </div>
+                            <div class="bg-emerald-50/70 rounded-2xl p-3 border border-emerald-200/80 text-center">
+                                <div class="text-[11px] text-emerald-800">ความแปรปรวน ($\sigma_A^2$)</div>
+                                <div id="stat-var-a" class="text-base sm:text-lg font-bold text-emerald-700 mt-0.5">5.00</div>
+                            </div>
+                            <div class="bg-emerald-600 text-white rounded-2xl p-3 shadow-sm text-center">
+                                <div class="text-[11px] text-emerald-100">ส่วนเบี่ยงเบน ($\sigma_A$)</div>
+                                <div id="stat-sd-a" class="text-base sm:text-lg font-bold mt-0.5">2.24</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- STOCK B CARD (Rose Theme - High Risk / Wide Spread) -->
+                    <div class="bg-white rounded-3xl border-2 border-rose-200/80 p-5 sm:p-6 shadow-sm flex flex-col justify-between space-y-5">
+                        <div>
+                            <!-- Header -->
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-9 h-9 rounded-xl bg-rose-600 text-white font-bold flex items-center justify-center shadow-sm">B</span>
+                                    <div>
+                                        <h3 class="font-bold text-slate-800 text-base sm:text-lg">หุ้น B (ความเสี่ยงสูง / กระจายสุดโต่ง)</h3>
+                                        <p class="text-xs text-slate-500">มีโอกาสได้ผลตอบแทนสูงมากหรือต่ำมาก</p>
+                                    </div>
+                                </div>
+                                <span id="badge-risk-b" class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-bold">
+                                    ผันผวนสูง
+                                </span>
+                            </div>
+
+                            <!-- Spread Control Slider for Stock B -->
+                            <div class="bg-rose-50/70 rounded-2xl p-3.5 border border-rose-100 mb-4">
+                                <div class="flex items-center justify-between text-xs font-semibold text-rose-900 mb-1.5">
+                                    <span><i class="fa-solid fa-arrows-left-right mr-1"></i>ปรับระดับการกระจายของหุ้น B:</span>
+                                    <span id="spread-label-b" class="bg-white px-2 py-0.5 rounded-md border border-rose-200 font-bold">ระดับ 85%</span>
+                                </div>
+                                <input id="slider-b" type="range" min="0" max="100" step="5" value="85" class="w-full slider-rose" oninput="onSpreadChange('B', this.value)">
+                                <div class="flex justify-between text-[10px] text-rose-700 mt-1">
+                                    <span>0% (เกิดค่าเดียวแน่นอน)</span>
+                                    <span>50% (กระจายปานกลาง)</span>
+                                    <span>100% (กระจายสุดโต่ง)</span>
+                                </div>
+                            </div>
+
+                            <!-- Distribution Bar Chart for Stock B -->
+                            <div class="bg-slate-50 rounded-2xl border border-slate-200/80 p-4">
+                                <div class="text-[11px] font-semibold text-slate-500 mb-2 flex justify-between">
+                                    <span>การแจกแจงความน่าจะเป็น $P(X = x_i)$</span>
+                                    <span class="text-rose-700 font-bold">$\mu_B = <span id="mu-chart-b">10.00</span>$</span>
+                                </div>
+                                <div id="chart-b" class="grid grid-cols-5 gap-2 items-end h-36 pt-4 border-b border-slate-300">
+                                    <!-- Bars generated by JS -->
+                                </div>
+                                <div id="xaxis-b" class="grid grid-cols-5 gap-2 text-center mt-1.5 text-xs font-bold text-slate-700">
+                                    <!-- X labels generated by JS -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Metrics Summary for Stock B -->
+                        <div class="grid grid-cols-3 gap-2.5 pt-2">
+                            <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200/80 text-center">
+                                <div class="text-[11px] text-slate-500">ค่าคาดหมาย ($\mu_B$)</div>
+                                <div id="stat-mu-b" class="text-base sm:text-lg font-bold text-slate-800 mt-0.5">10.00</div>
+                            </div>
+                            <div class="bg-rose-50/70 rounded-2xl p-3 border border-rose-200/80 text-center">
+                                <div class="text-[11px] text-rose-800">ความแปรปรวน ($\sigma_B^2$)</div>
+                                <div id="stat-var-b" class="text-base sm:text-lg font-bold text-rose-700 mt-0.5">72.50</div>
+                            </div>
+                            <div class="bg-rose-600 text-white rounded-2xl p-3 shadow-sm text-center">
+                                <div class="text-[11px] text-rose-100">ส่วนเบี่ยงเบน ($\sigma_B$)</div>
+                                <div id="stat-sd-b" class="text-base sm:text-lg font-bold mt-0.5">8.51</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SQUARED DEVIATION VISUALIZER: (x_i - \mu_X)^2 -->
+                <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-5">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                        <div>
+                            <span class="px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-xs font-bold">เจาะลึกกลไกทางคณิตศาสตร์</span>
+                            <h3 class="inline-block ml-1.5 font-bold text-slate-800 text-base sm:text-lg">
+                                พื้นที่สี่เหลี่ยมจัตุรัสของส่วนเบี่ยงเบน $(x_i - \mu_X)^2$
+                            </h3>
+                            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                                สังเกตขนาดพื้นที่สี่เหลี่ยมจัตุรัสเมื่อค่า $x_i$ อยู่ห่างจากค่าคาดหมาย $\mu_X$ มากขึ้น พื้นที่จะขยายตัวแบบทวีคูณ (กำลังสอง)
+                            </p>
+                        </div>
+
+                        <!-- Toggle Stock A vs Stock B for Squared Area Table -->
+                        <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 shrink-0">
+                            <button id="sq-btn-a" onclick="selectSquareInspect('A')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-emerald-700 shadow-xs transition">
+                                ดูสี่เหลี่ยมของหุ้น A
+                            </button>
+                            <button id="sq-btn-b" onclick="selectSquareInspect('B')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-rose-700 transition">
+                                ดูสี่เหลี่ยมของหุ้น B
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Visual Squares Grid (5 outcomes) -->
+                    <div id="squares-visual-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-3 sm:gap-4">
+                        <!-- Visual square cards injected by JS -->
+                    </div>
+
+                    <!-- Live Variance Summation Formula -->
+                    <div id="variance-formula-box" class="bg-indigo-50/70 rounded-2xl p-4 border border-indigo-100 text-xs sm:text-sm text-slate-800 font-medium overflow-x-auto math-font">
+                        <!-- Formula updated dynamically -->
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 5: POST-EXPERIMENT QUESTIONS (5 ข้อ)                          -->
+    <!-- ===================================================================== -->
+    <section class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-lg shadow-sm">
+                        <i class="fa-solid fa-magnifying-glass-chart"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-800">คำถามหลังการทดลอง (5 ข้อ)</h2>
+                        <p class="text-xs sm:text-sm text-slate-500">ทดลองปรับค่าในสนามประลองการลงทุนข้างต้น แล้วตอบคำถามต่อไปนี้</p>
+                    </div>
+                </div>
+                <button onclick="revealAllInSection('post-exp-container')" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-list-check"></i>
+                    <span>แสดงเฉลยทั้งหมดในส่วนนี้</span>
+                </button>
+            </div>
+
+            <div class="space-y-4" id="post-exp-container">
+                <!-- Post Q1 -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/40 p-5 space-y-3 transition hover:border-indigo-200">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">1</span>
+                            <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                                เมื่อเปรียบเทียบหุ้น A และหุ้น B ที่มีค่าคาดหมาย $E(X)$ เท่ากัน กราฟของหุ้นตัวใดมีค่าส่วนเบี่ยงเบนมาตรฐาน $\sigma_X$ สูงกว่า?
+                            </p>
+                        </div>
+                        <button onclick="toggleAnswer('post-ans-1', this)" class="shrink-0 self-end sm:self-start px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-600 text-slate-600 text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูเฉลย</span>
+                        </button>
+                    </div>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-body focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 transition"></textarea>
+                    <div id="post-ans-1" class="answer-box hidden text-sm text-slate-700 bg-emerald-50/80 border border-emerald-200 p-4 rounded-xl font-body leading-relaxed">
+                        <strong class="text-emerald-800"><i class="fa-solid fa-check-circle mr-1"></i>แนวคำตอบ:</strong>
+                        <strong>หุ้น B</strong> มีค่าส่วนเบี่ยงเบนมาตรฐาน $\sigma_X$ สูงกว่า เพราะกราฟความน่าจะเป็นของหุ้น B กระจายตัวออกไปทางซ้ายและขวาห่างจากค่าคาดหมาย $\mu_X$ มากกว่าหุ้น A ที่กระจุกตัวอยู่ตรงกลาง แสดงถึงความผันผวนและความเสี่ยงที่สูงกว่า
+                    </div>
+                </div>
+
+                <!-- Post Q2 -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/40 p-5 space-y-3 transition hover:border-indigo-200">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">2</span>
+                            <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                                หากปรับความน่าจะเป็นให้ $P(X = \mu_X) = 1$ (เกิดค่าเดียวแน่นอน $100\%$) ค่าความแปรปรวนและส่วนเบี่ยงเบนมาตรฐานในโมเดลจะแสดงผลเป็นเท่าใด?
+                            </p>
+                        </div>
+                        <button onclick="toggleAnswer('post-ans-2', this)" class="shrink-0 self-end sm:self-start px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-600 text-slate-600 text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูเฉลย</span>
+                        </button>
+                    </div>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-body focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 transition"></textarea>
+                    <div id="post-ans-2" class="answer-box hidden text-sm text-slate-700 bg-emerald-50/80 border border-emerald-200 p-4 rounded-xl font-body leading-relaxed">
+                        <strong class="text-emerald-800"><i class="fa-solid fa-check-circle mr-1"></i>แนวคำตอบ:</strong>
+                        ทั้งความแปรปรวน ($\sigma_X^2$) และส่วนเบี่ยงเบนมาตรฐาน ($\sigma_X$) จะแสดงผลเป็น <strong>$0$</strong> (ศูนย์) เพราะไม่มีการกระจายตัวของข้อมูลเลย ผลลัพธ์ทุกครั้งเกิดขึ้นตรงกับค่าคาดหมาย $\mu_X$ เสมอ ($x_i - \mu_X = 0$)
+                    </div>
+                </div>
+
+                <!-- Post Q3 -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/40 p-5 space-y-3 transition hover:border-indigo-200">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">3</span>
+                            <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                                ในโมเดล ทำไมค่า $x_i$ ที่อยู่ห่างจาก $\mu_X$ มากๆ จึงส่งผลให้ค่าความแปรปรวนเพิ่มขึ้นอย่างรวดเร็วแบบทวีคูณ?
+                            </p>
+                        </div>
+                        <button onclick="toggleAnswer('post-ans-3', this)" class="shrink-0 self-end sm:self-start px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-600 text-slate-600 text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูเฉลย</span>
+                        </button>
+                    </div>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-body focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 transition"></textarea>
+                    <div id="post-ans-3" class="answer-box hidden text-sm text-slate-700 bg-emerald-50/80 border border-emerald-200 p-4 rounded-xl font-body leading-relaxed">
+                        <strong class="text-emerald-800"><i class="fa-solid fa-check-circle mr-1"></i>แนวคำตอบ:</strong>
+                        เพราะระยะห่าง $(x_i - \mu_X)$ ถูกนำไป <strong>ยกกำลังสอง</strong> เป็น $(x_i - \mu_X)^2$ (ซึ่งเปรียบเสมือนพื้นที่ของรูปสี่เหลี่ยมจัตุรัส) เช่น เมื่อระยะห่างเพิ่มขึ้น $2$ เท่า พื้นที่สี่เหลี่ยมจัตุรัสจะเพิ่มขึ้นถึง $2^2 = 4$ เท่า ทำให้ค่าสุดโต่งที่อยู่ห่างจากค่าเฉลี่ยส่งผลกระทบต่อความแปรปรวนอย่างมาก
+                    </div>
+                </div>
+
+                <!-- Post Q4 -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/40 p-5 space-y-3 transition hover:border-indigo-200">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">4</span>
+                            <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                                หากคูณผลตอบแทนทุกค่าด้วย $2$ (เช่น $Y = 2X$) ค่า $\sigma_Y$ จะเปลี่ยนแปลงเป็นกี่เท่าของ $\sigma_X$?
+                            </p>
+                        </div>
+                        <button onclick="toggleAnswer('post-ans-4', this)" class="shrink-0 self-end sm:self-start px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-600 text-slate-600 text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูเฉลย</span>
+                        </button>
+                    </div>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-body focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 transition"></textarea>
+                    <div id="post-ans-4" class="answer-box hidden text-sm text-slate-700 bg-emerald-50/80 border border-emerald-200 p-4 rounded-xl font-body leading-relaxed">
+                        <strong class="text-emerald-800"><i class="fa-solid fa-check-circle mr-1"></i>แนวคำตอบ:</strong>
+                        ค่า $\sigma_Y$ จะเพิ่มขึ้นเป็น <strong>$2$ เท่าของ $\sigma_X$</strong> (นั่นคือ $\sigma_Y = |2|\sigma_X = 2\sigma_X$) ในขณะที่ความแปรปรวน $V(Y)$ จะเพิ่มขึ้นเป็น $2^2 = 4$ เท่าของ $V(X)$
+                    </div>
+                </div>
+
+                <!-- Post Q5 -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/40 p-5 space-y-3 transition hover:border-indigo-200">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">5</span>
+                            <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                                หากบวกโบนัสคงที่ $10$ บาทให้ผลตอบแทนทุกค่า (เช่น $Z = X + 10$) ค่า $\sigma_Z$ เปลี่ยนแปลงไปจาก $\sigma_X$ หรือไม่?
+                            </p>
+                        </div>
+                        <button onclick="toggleAnswer('post-ans-5', this)" class="shrink-0 self-end sm:self-start px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-600 text-slate-600 text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูเฉลย</span>
+                        </button>
+                    </div>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-body focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 transition"></textarea>
+                    <div id="post-ans-5" class="answer-box hidden text-sm text-slate-700 bg-emerald-50/80 border border-emerald-200 p-4 rounded-xl font-body leading-relaxed">
+                        <strong class="text-emerald-800"><i class="fa-solid fa-check-circle mr-1"></i>แนวคำตอบ:</strong>
+                        <strong>ไม่เปลี่ยนแปลงครับ ($\sigma_Z = \sigma_X$)</strong> เพราะการบวกค่าคงที่ $10$ เข้าไปในข้อมูลทุกตัว จะทำให้ค่าคาดหมายเลื่อนเพิ่มขึ้น $10$ ด้วย ($\mu_Z = \mu_X + 10$) ส่งผลให้ระยะห่าง $(z_i - \mu_Z) = (x_i + 10) - (\mu_X + 10) = x_i - \mu_X$ ยังคงเท่าเดิมทุกประการ
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 6: SUMMARY QUESTIONS (5 ข้อ)                                  -->
+    <!-- ===================================================================== -->
+    <section class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-lg shadow-sm">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-800">คำถามสรุปความเข้าใจ (5 ข้อ)</h2>
+                        <p class="text-xs sm:text-sm text-slate-500">ตรวจสอบความเข้าใจเชิงลึกและการคำนวณจริง พร้อมกดดูเฉลยละเอียด</p>
+                    </div>
+                </div>
+                <button onclick="revealAllInSection('summary-exp-container')" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-list-check"></i>
+                    <span>แสดงเฉลยทั้งหมดในส่วนนี้</span>
+                </button>
+            </div>
+
+            <div class="space-y-5" id="summary-exp-container">
+                <!-- Summary Q1 -->
+                <div class="rounded-2xl border border-slate-200 p-5 space-y-3 bg-white hover:border-indigo-200 transition">
+                    <div class="flex items-start gap-3.5">
+                        <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">1</span>
+                        <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                            เหตุใดในการวัดการกระจายของตัวแปรสุ่ม เราจึงต้องนำ $(x_i - \mu_X)$ มายกกำลังสองก่อนนำไปคูณกับความน่าจะเป็น?
+                        </p>
+                    </div>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-sm font-body focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition"></textarea>
+                    <div class="flex justify-end">
+                        <button onclick="toggleAnswer('sum-ans-1', this)" class="px-3.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูเฉลย</span>
+                        </button>
+                    </div>
+                    <div id="sum-ans-1" class="answer-box hidden text-sm text-slate-700 bg-indigo-50/60 border border-indigo-100 p-4 rounded-xl font-body leading-relaxed">
+                        <strong class="text-indigo-900"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i>แนวคำตอบ:</strong>
+                        เพราะหากไม่ยกกำลังสอง ค่า $(x_i - \mu_X)$ ที่มีทั้งค่าบวก (มากกว่า $\mu_X$) และค่าลบ (น้อยกว่า $\mu_X$) เมื่อนำไปถ่วงน้ำหนักด้วยความน่าจะเป็นแล้วบวกรวมกันจะ <strong>หักล้างกันจนได้ผลรวมเป็น $0$ เสมอ</strong> ($\sum (x_i - \mu_X)P(X=x_i) = 0$) การยกกำลังสองจึงช่วยเปลี่ยนค่าเบี่ยงเบนทุกตัวให้เป็นบวกและสามารถนำไปวิเคราะห์ต่อทางแคลคูลัสและสถิติได้สะดวก
+                    </div>
+                </div>
+
+                <!-- Summary Q2 -->
+                <div class="rounded-2xl border border-slate-200 p-5 space-y-3 bg-white hover:border-indigo-200 transition">
+                    <div class="flex items-start gap-3.5">
+                        <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">2</span>
+                        <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                            ส่วนเบี่ยงเบนมาตรฐาน ($\sigma_X$) มีข้อได้เปรียบเหนือความแปรปรวน ($\sigma_X^2$) อย่างไรในการนำไปแปลความหมาย?
+                        </p>
+                    </div>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-sm font-body focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition"></textarea>
+                    <div class="flex justify-end">
+                        <button onclick="toggleAnswer('sum-ans-2', this)" class="px-3.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูเฉลย</span>
+                        </button>
+                    </div>
+                    <div id="sum-ans-2" class="answer-box hidden text-sm text-slate-700 bg-indigo-50/60 border border-indigo-100 p-4 rounded-xl font-body leading-relaxed">
+                        <strong class="text-indigo-900"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i>แนวคำตอบ:</strong>
+                        ส่วนเบี่ยงเบนมาตรฐาน ($\sigma_X$) มี <strong>"หน่วยเดียวกับตัวแปรสุ่ม $X$ และค่าคาดหมาย $\mu_X$"</strong> (เช่น บาท, เปอร์เซ็นต์, คะแนน) ทำให้สามารถนำมาเปรียบเทียบหรือบวกลบกับค่าคาดหมายได้โดยตรง ส่วนความแปรปรวน ($\sigma_X^2$) มีหน่วยเป็น "กำลังสอง" (เช่น บาท$^2$) ซึ่งแปลความหมายเชิงกายภาพได้ยากกว่า
+                    </div>
+                </div>
+
+                <!-- Summary Q3 -->
+                <div class="rounded-2xl border border-slate-200 p-5 space-y-3 bg-white hover:border-indigo-200 transition">
+                    <div class="flex items-start gap-3.5">
+                        <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">3</span>
+                        <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                            กองทุน $X$ และกองทุน $Y$ ให้ผลตอบแทนคาดหวัง $10\%$ เท่ากัน แต่ $\sigma_X = 2\%$ และ $\sigma_Y = 8\%$ นักลงทุนที่รับความเสี่ยงได้ต่ำควรเลือกกองทุนใด?
+                        </p>
+                    </div>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-sm font-body focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition"></textarea>
+                    <div class="flex justify-end">
+                        <button onclick="toggleAnswer('sum-ans-3', this)" class="px-3.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูเฉลย</span>
+                        </button>
+                    </div>
+                    <div id="sum-ans-3" class="answer-box hidden text-sm text-slate-700 bg-indigo-50/60 border border-indigo-100 p-4 rounded-xl font-body leading-relaxed">
+                        <strong class="text-indigo-900"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i>แนวคำตอบ:</strong>
+                        ควรเลือก <strong>กองทุน $X$</strong> ครับ เพราะให้ผลตอบแทนคาดหวัง $10\%$ เท่ากับกองทุน $Y$ แต่มีส่วนเบี่ยงเบนมาตรฐานต่ำกว่า ($\sigma_X = 2\% < \sigma_Y = 8\%$) หมายความว่าผลตอบแทนของกองทุน $X$ มีความสม่ำเสมอและผันผวนน้อยกว่า จึงเหมาะสมกับนักลงทุนที่รับความเสี่ยงได้ต่ำ
+                    </div>
+                </div>
+
+                <!-- Summary Q4 -->
+                <div class="rounded-2xl border border-slate-200 p-5 space-y-3 bg-white hover:border-indigo-200 transition">
+                    <div class="flex items-start gap-3.5">
+                        <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">4</span>
+                        <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                            จงแสดงวิธีคำนวณความแปรปรวนของตัวแปรสุ่ม $X$ ที่กำหนดให้ $P(X = 0) = 0.4$ และ $P(X = 5) = 0.6$
+                        </p>
+                    </div>
+                    <textarea rows="3" placeholder="พิมพ์วิธีทำและคำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-sm font-body focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition"></textarea>
+                    <div class="flex justify-end">
+                        <button onclick="toggleAnswer('sum-ans-4', this)" class="px-3.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูเฉลย</span>
+                        </button>
+                    </div>
+                    <div id="sum-ans-4" class="answer-box hidden text-sm text-slate-700 bg-indigo-50/60 border border-indigo-100 p-4 rounded-xl font-body leading-relaxed space-y-2">
+                        <strong class="text-indigo-900"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i>วิธีทำและคำตอบ (แสดงได้ 2 วิธี):</strong><br>
+                        <strong>ขั้นที่ 1: หาค่าคาดหมาย $\mu_X = E(X)$</strong>
+                        $$\mu_X = 0(0.4) + 5(0.6) = 0 + 3 = 3$$
+                        <strong>ขั้นที่ 2: หาความแปรปรวน $\sigma_X^2$ (ใช้นิยาม)</strong>
+                        $$\sigma_X^2 = (0 - 3)^2(0.4) + (5 - 3)^2(0.6) = (-3)^2(0.4) + (2)^2(0.6) = 9(0.4) + 4(0.6) = 3.6 + 2.4 = \mathbf{6}$$
+                        <em>(หรือใช้สูตรลัด: $E(X^2) = 0^2(0.4) + 5^2(0.6) = 15 \implies \sigma_X^2 = 15 - 3^2 = 15 - 9 = \mathbf{6}$)</em>
+                    </div>
+                </div>
+
+                <!-- Summary Q5 -->
+                <div class="rounded-2xl border border-slate-200 p-5 space-y-3 bg-white hover:border-indigo-200 transition">
+                    <div class="flex items-start gap-3.5">
+                        <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">5</span>
+                        <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                            ค่าความแปรปรวนของตัวแปรสุ่มสามารถมีค่าติดลบได้หรือไม่ จงให้เหตุผลทางคณิตศาสตร์
+                        </p>
+                    </div>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-sm font-body focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition"></textarea>
+                    <div class="flex justify-end">
+                        <button onclick="toggleAnswer('sum-ans-5', this)" class="px-3.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูเฉลย</span>
+                        </button>
+                    </div>
+                    <div id="sum-ans-5" class="answer-box hidden text-sm text-slate-700 bg-indigo-50/60 border border-indigo-100 p-4 rounded-xl font-body leading-relaxed">
+                        <strong class="text-indigo-900"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i>แนวคำตอบ:</strong>
+                        <strong>ไม่สามารถมีค่าติดลบได้ครับ ($\sigma_X^2 \ge 0$ เสมอ)</strong> เพราะความแปรปรวนคำนวณจากผลรวมของ $(x_i - \mu_X)^2 P(X = x_i)$ โดยที่จำนวนจริงยกกำลังสอง $(x_i - \mu_X)^2 \ge 0$ เสมอ และความน่าจะเป็น $P(X = x_i) \ge 0$ เสมอ ผลคูณและผลบวกของจำนวนที่ไม่เป็นลบจึงต้องมากกว่าหรือเท่ากับศูนย์เสมอ (เป็น $0$ ได้เฉพาะกรณีที่ข้อมูลทุกตัวมีค่าเท่ากันหมด)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- FOOTER                                                                -->
+    <!-- ===================================================================== -->
+    <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 text-center text-xs sm:text-sm text-slate-500">
+        <div class="border-t border-slate-200 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <div>สื่อการเรียนรู้คณิตศาสตร์เชิงโต้ตอบ • แผนที่ 3: ความแปรปรวนและส่วนเบี่ยงเบนมาตรฐานของตัวแปรสุ่ม</div>
+            <div class="text-slate-400">ออกแบบเพื่อการเรียนรู้ที่เห็นภาพชัดเจนและเข้าใจแก่นคณิตศาสตร์</div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT LOGIC                                                      -->
+    <!-- ===================================================================== -->
+    <script>
+        // Render KaTeX safely
+        function renderMath(element = document.body) {
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(element, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        // Toast Helper (No alert())
+        let toastTimer;
+        function showToast(msg, type = 'info') {
+            const box = document.getElementById('toast-box');
+            const content = document.getElementById('toast-content');
+            const icon = document.getElementById('toast-icon');
+            const text = document.getElementById('toast-text');
+
+            text.textContent = msg;
+            if (type === 'success') {
+                content.className = 'flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-xl border text-sm font-medium bg-emerald-600 text-white border-emerald-500';
+                icon.className = 'fa-solid fa-circle-check text-white text-lg';
+            } else {
+                content.className = 'flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-xl border text-sm font-medium bg-slate-800 text-white border-slate-700';
+                icon.className = 'fa-solid fa-circle-info text-indigo-400 text-lg';
+            }
+
+            box.classList.remove('translate-y-24', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.add('translate-y-24', 'opacity-0');
+            }, 3000);
+        }
+
+        // =====================================================================
+        // INVESTMENT RISK ARENA MODEL STATE & CALCULATIONS
+        // =====================================================================
+        const baseReturns = [0, 5, 10, 15, 20];
+        let scaleFactor = 1; // Multiplier 'a' in Y = aX + b
+        let shiftOffset = 0; // Constant 'b' in Z = X + b
+        let spreadA = 20;    // 0 to 100
+        let spreadB = 85;    // 0 to 100
+        let activeSquareStock = 'B'; // 'A' or 'B' for visual square inspection
+
+        // Generate symmetric probabilities around center index 2 (mean = 10*a + b)
+        // spread in [0, 100] -> t = spread / 100
+        // At t = 0: [0, 0, 1, 0, 0] (Certainty, variance = 0)
+        // At t = 1: [0.45, 0.05, 0, 0.05, 0.45] (Extreme bimodal spread)
+        function getProbsFromSpread(spreadPct) {
+            const t = Math.max(0, Math.min(1, spreadPct / 100));
+            const pExtreme = 0.45 * Math.pow(t, 1.35);
+            const pMid = 0.35 * t * (1 - 0.85 * t);
+            const pCenter = Math.max(0, 1 - 2 * pExtreme - 2 * pMid);
+
+            // Round nicely while guaranteeing exact sum = 1.00
+            const rExt = Math.round(pExtreme * 1000) / 1000;
+            const rMid = Math.round(pMid * 1000) / 1000;
+            const rCen = Math.max(0, Math.round((1 - 2 * rExt - 2 * rMid) * 1000) / 1000);
+            return [rExt, rMid, rCen, rMid, rExt];
+        }
+
+        function getTransformedX() {
+            return baseReturns.map(x => x * scaleFactor + shiftOffset);
+        }
+
+        function calculateStats(xVals, probs) {
+            const mu = xVals.reduce((acc, x, i) => acc + x * probs[i], 0);
+            const variance = xVals.reduce((acc, x, i) => acc + Math.pow(x - mu, 2) * probs[i], 0);
+            const sd = Math.sqrt(variance);
+            return { mu, variance, sd };
+        }
+
+        function onSpreadChange(stock, val) {
+            const num = parseInt(val, 10) || 0;
+            if (stock === 'A') {
+                spreadA = num;
+            } else {
+                spreadB = num;
+            }
+            updateArena();
+        }
+
+        function selectSquareInspect(stock) {
+            activeSquareStock = stock;
+            const btnA = document.getElementById('sq-btn-a');
+            const btnB = document.getElementById('sq-btn-b');
+            if (stock === 'A') {
+                btnA.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-emerald-700 shadow-xs transition';
+                btnB.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-rose-700 transition';
+            } else {
+                btnB.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-rose-700 shadow-xs transition';
+                btnA.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-emerald-700 transition';
+            }
+            updateArena();
+        }
+
+        // Preset Scenarios for Post-Experiment Exploration
+        function applyArenaPreset(preset) {
+            const titleEl = document.getElementById('mode-title');
+            const badgeEl = document.getElementById('mode-scale-badge');
+
+            if (preset === 'default') {
+                scaleFactor = 1;
+                shiftOffset = 0;
+                spreadA = 20;
+                spreadB = 85;
+                activeSquareStock = 'B';
+                titleEl.innerHTML = 'โหมดมาตรฐาน: เปรียบเทียบหุ้น A (กระจุกตรงกลาง) และหุ้น B (กระจายซ้าย-ขวา) โดย $\\mu_X = 10$';
+                showToast('ตั้งค่าเปรียบเทียบหุ้น A และหุ้น B เรียบร้อยแล้ว', 'success');
+            } else if (preset === 'certain') {
+                scaleFactor = 1;
+                shiftOffset = 0;
+                spreadA = 0;
+                spreadB = 85;
+                activeSquareStock = 'A';
+                titleEl.innerHTML = 'ทดลองกรณีเกิดค่าเดียวแน่นอน: ตั้งให้หุ้น A มี $P(X = \\mu_X) = 1.00$';
+                showToast('ตั้งค่าหุ้น A ให้เกิดผลลัพธ์เดียวแน่นอน 100% ($\\sigma_A = 0$)', 'info');
+            } else if (preset === 'scale2x') {
+                scaleFactor = 2;
+                shiftOffset = 0;
+                titleEl.innerHTML = 'ทดสอบการคูณผลตอบแทน 2 เท่า ($Y = 2X$): สังเกตว่า $\\sigma_Y$ เพิ่มขึ้นเป็น 2 เท่า!';
+                showToast('คูณผลตอบแทนทุกค่าด้วย 2 ($Y = 2X$)', 'info');
+            } else if (preset === 'shift10') {
+                scaleFactor = 1;
+                shiftOffset = 10;
+                titleEl.innerHTML = 'ทดสอบการบวกโบนัส +10 ($Z = X + 10$): สังเกตว่า $\\mu_Z$ เพิ่มขึ้น 10 แต่ $\\sigma_Z$ เท่าเดิม!';
+                showToast('บวกโบนัสคงที่ +10 ให้ผลตอบแทนทุกค่า ($Z = X + 10$)', 'info');
+            }
+
+            // Sync sliders & inspect buttons
+            document.getElementById('slider-a').value = spreadA;
+            document.getElementById('slider-b').value = spreadB;
+            selectSquareInspect(activeSquareStock);
+
+            const xVals = getTransformedX();
+            badgeEl.innerHTML = `แกนผลตอบแทน: $\\{${xVals.join(', ')}\\}$`;
+            renderMath(titleEl);
+            renderMath(badgeEl);
+            updateArena();
+        }
+
+        function renderStockChart(containerId, xAxisId, xVals, probs, colorTheme) {
+            const chartEl = document.getElementById(containerId);
+            const axisEl = document.getElementById(xAxisId);
+            chartEl.innerHTML = '';
+            axisEl.innerHTML = '';
+
+            xVals.forEach((x, idx) => {
+                const p = probs[idx];
+                const barHeightPct = Math.max(2, p * 100);
+                const isCenter = idx === 2;
+
+                const barCol = document.createElement('div');
+                barCol.className = 'flex flex-col items-center justify-end h-full';
+
+                const barColorClass = colorTheme === 'emerald'
+                    ? (isCenter ? 'bg-emerald-600' : 'bg-emerald-400')
+                    : (isCenter ? 'bg-rose-400' : 'bg-rose-600');
+
+                barCol.innerHTML = `
+                    <span class="text-[10px] font-bold text-slate-600 mb-1">${p.toFixed(2)}</span>
+                    <div class="smooth-transition w-full max-w-[38px] ${barColorClass} rounded-t-xl shadow-2xs" style="height: ${barHeightPct}%;"></div>
+                `;
+                chartEl.appendChild(barCol);
+
+                const tick = document.createElement('div');
+                tick.className = isCenter ? 'text-indigo-700 underline decoration-2 underline-offset-4' : '';
+                tick.textContent = x;
+                axisEl.appendChild(tick);
+            });
+        }
+
+        function getRiskBadge(sd, scale) {
+            const normSd = sd / scale;
+            if (normSd < 0.01) return { text: 'ไม่มีความเสี่ยง (0)', cls: 'bg-slate-100 text-slate-700' };
+            if (normSd <= 3.5) return { text: 'ผันผวนต่ำ', cls: 'bg-emerald-100 text-emerald-800' };
+            if (normSd <= 6.5) return { text: 'ผันผวนปานกลาง', cls: 'bg-amber-100 text-amber-800' };
+            return { text: 'ผันผวนสูง', cls: 'bg-rose-100 text-rose-800' };
+        }
+
+        function updateArena() {
+            const xVals = getTransformedX();
+            const probsA = getProbsFromSpread(spreadA);
+            const probsB = getProbsFromSpread(spreadB);
+
+            const statsA = calculateStats(xVals, probsA);
+            const statsB = calculateStats(xVals, probsB);
+
+            // Update Labels & Stats for A
+            document.getElementById('spread-label-a').textContent = `ระดับ ${spreadA}%`;
+            document.getElementById('mu-chart-a').textContent = statsA.mu.toFixed(2);
+            document.getElementById('stat-mu-a').textContent = statsA.mu.toFixed(2);
+            document.getElementById('stat-var-a').textContent = statsA.variance.toFixed(2);
+            document.getElementById('stat-sd-a').textContent = statsA.sd.toFixed(2);
+
+            const badgeA = getRiskBadge(statsA.sd, scaleFactor);
+            const badgeAEl = document.getElementById('badge-risk-a');
+            badgeAEl.textContent = badgeA.text;
+            badgeAEl.className = `px-2.5 py-1 rounded-full text-xs font-bold ${badgeA.cls}`;
+
+            // Update Labels & Stats for B
+            document.getElementById('spread-label-b').textContent = `ระดับ ${spreadB}%`;
+            document.getElementById('mu-chart-b').textContent = statsB.mu.toFixed(2);
+            document.getElementById('stat-mu-b').textContent = statsB.mu.toFixed(2);
+            document.getElementById('stat-var-b').textContent = statsB.variance.toFixed(2);
+            document.getElementById('stat-sd-b').textContent = statsB.sd.toFixed(2);
+
+            const badgeB = getRiskBadge(statsB.sd, scaleFactor);
+            const badgeBEl = document.getElementById('badge-risk-b');
+            badgeBEl.textContent = badgeB.text;
+            badgeBEl.className = `px-2.5 py-1 rounded-full text-xs font-bold ${badgeB.cls}`;
+
+            // Render Bar Charts
+            renderStockChart('chart-a', 'xaxis-a', xVals, probsA, 'emerald');
+            renderStockChart('chart-b', 'xaxis-b', xVals, probsB, 'rose');
+
+            // Render Squared Deviation Visual Boxes
+            const inspectProbs = activeSquareStock === 'A' ? probsA : probsB;
+            const inspectStats = activeSquareStock === 'A' ? statsA : statsB;
+            const sqGrid = document.getElementById('squares-visual-grid');
+            sqGrid.innerHTML = '';
+
+            // Max squared distance for proportional box sizing
+            const maxDist = Math.max(...xVals.map(x => Math.abs(x - inspectStats.mu)), 1);
+
+            xVals.forEach((x, idx) => {
+                const p = inspectProbs[idx];
+                const diff = x - inspectStats.mu;
+                const sqDiff = diff * diff;
+                const weightedSq = sqDiff * p;
+
+                // Visual square pixel size proportional to |x - mu| (from 12px up to 64px)
+                const ratio = Math.abs(diff) / maxDist;
+                const boxPx = Math.round(12 + ratio * 52);
+
+                const isRose = activeSquareStock === 'B';
+                const sqColor = sqDiff === 0
+                    ? 'bg-slate-300 border-slate-400'
+                    : (isRose ? 'bg-rose-500/20 border-rose-500' : 'bg-emerald-500/20 border-emerald-500');
+
+                const card = document.createElement('div');
+                card.className = 'rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 flex flex-col items-center justify-between text-center space-y-2';
+                card.innerHTML = `
+                    <div class="text-xs font-bold text-slate-700">$x_${idx + 1} = ${x}$</div>
+                    <div class="h-20 w-full flex items-center justify-center">
+                        <div class="smooth-transition border-2 ${sqColor} rounded-md flex items-center justify-center text-[10px] font-bold text-slate-800"
+                             style="width: ${boxPx}px; height: ${boxPx}px;">
+                            ${sqDiff === 0 ? '0' : sqDiff}
+                        </div>
+                    </div>
+                    <div class="w-full space-y-0.5 text-[11px] border-t border-slate-200/80 pt-2">
+                        <div class="text-slate-500">$(x_i - \\mu)^2 = \\mathbf{${sqDiff}}$</div>
+                        <div class="text-slate-500">$P(X=${x}) = ${p.toFixed(2)}$</div>
+                        <div class="font-bold ${isRose ? 'text-rose-700' : 'text-emerald-700'}">
+                            ผลคูณ = ${weightedSq.toFixed(2)}
+                        </div>
+                    </div>
+                `;
+                sqGrid.appendChild(card);
+            });
+
+            // Variance Summation Formula Breakdown
+            const formulaBox = document.getElementById('variance-formula-box');
+            const sym = activeSquareStock;
+            const terms = xVals.map((x, idx) => {
+                const sq = Math.pow(x - inspectStats.mu, 2);
+                return `(${sq})(${inspectProbs[idx].toFixed(2)})`;
+            }).join(' + ');
+
+            formulaBox.innerHTML = `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <span class="font-bold text-indigo-900">การคำนวณความแปรปรวนของหุ้น ${sym}:</span>
+                        <div class="mt-1">
+                            $\\sigma_${sym}^2 = ${terms} = \\mathbf{${inspectStats.variance.toFixed(2)}} \\implies \\sigma_${sym} = \\sqrt{${inspectStats.variance.toFixed(2)}} = \\mathbf{${inspectStats.sd.toFixed(2)}}$
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            renderMath(sqGrid);
+            renderMath(formulaBox);
+        }
+
+        // Toggle Single Answer Box
+        function toggleAnswer(id, btn) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const hidden = el.classList.contains('hidden');
+            if (hidden) {
+                el.classList.remove('hidden');
+                el.classList.add('animate-pop');
+                btn.innerHTML = `<i class="fa-solid fa-eye-slash"></i><span>ซ่อนเฉลย</span>`;
+                renderMath(el);
+            } else {
+                el.classList.add('hidden');
+                btn.innerHTML = `<i class="fa-solid fa-eye"></i><span>ดูเฉลย</span>`;
+            }
+        }
+
+        // Reveal All Answers in a Section
+        function revealAllInSection(containerId) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            const boxes = container.querySelectorAll('.answer-box');
+            boxes.forEach(box => {
+                box.classList.remove('hidden');
+                box.classList.add('animate-pop');
+            });
+            const buttons = container.querySelectorAll('button[onclick^="toggleAnswer"]');
+            buttons.forEach(btn => {
+                btn.innerHTML = `<i class="fa-solid fa-eye-slash"></i><span>ซ่อนเฉลย</span>`;
+            });
+            renderMath(container);
+            showToast('แสดงแนวคำตอบเฉลยทั้งหมดในส่วนนี้แล้ว', 'success');
+        }
+
+        // Initialize on Load
+        window.addEventListener('DOMContentLoaded', () => {
+            applyArenaPreset('default');
+            setTimeout(() => renderMath(), 200);
+        });
+    </script>
+</body>
+</html>

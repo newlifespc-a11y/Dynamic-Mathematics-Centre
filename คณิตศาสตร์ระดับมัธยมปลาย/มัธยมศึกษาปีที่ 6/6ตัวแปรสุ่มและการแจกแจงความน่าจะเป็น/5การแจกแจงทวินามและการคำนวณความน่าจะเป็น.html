@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แผนที่ 5: การแจกแจงทวินาม (Binomial Distribution) และการคำนวณความน่าจะเป็น</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Prompt & Sarabun -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX for crisp mathematical typesetting -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Sarabun', 'sans-serif'],
+                        body: ['Sarabun', 'Prompt', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #1e293b;
+            font-family: 'Prompt', sans-serif;
+            overflow-x: hidden;
+        }
+        .math-font .katex {
+            font-size: 1.05em;
+        }
+        /* Custom Range Slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 8px;
+            border-radius: 999px;
+            background: #e2e8f0;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -5px;
+            background-color: #4f46e5;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 5px rgba(79, 70, 229, 0.4);
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            background-color: #4338ca;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.95); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Toast Notification (No alert()) -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div id="toast-content" class="flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-xl border text-sm font-medium bg-slate-800 text-white border-slate-700">
+            <i id="toast-icon" class="fa-solid fa-circle-info text-indigo-400 text-lg"></i>
+            <span id="toast-text">ข้อความแจ้งเตือน</span>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 1: HERO HEADER                                                -->
+    <!-- ===================================================================== -->
+    <header class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white shadow-lg relative overflow-hidden">
+        <!-- Decorative Ambient Glows -->
+        <div class="absolute top-0 right-0 -mr-20 -mt-20 w-80 h-80 rounded-full bg-indigo-500/20 blur-3xl pointer-events-none"></div>
+        <div class="absolute bottom-0 left-0 -ml-20 -mb-20 w-72 h-72 rounded-full bg-emerald-400/15 blur-3xl pointer-events-none"></div>
+
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 relative z-10">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6 py-3">
+                <div class="space-y-3 max-w-3xl">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-indigo-100 text-xs sm:text-sm font-medium">
+                        <i class="fa-solid fa-diagram-project text-amber-300"></i>
+                        <span>รายวิชาคณิตศาสตร์เพิ่มเติม • บทที่ 4 การแจกแจงความน่าจะเป็นเบื้องต้น</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-4xl font-bold tracking-tight leading-snug text-white">
+                        แผนที่ 5: การแจกแจงทวินาม (Binomial Distribution) และการคำนวณความน่าจะเป็น
+                    </h1>
+                    <p class="text-indigo-100/90 text-sm sm:text-base font-body leading-relaxed">
+                        เรียนรู้การวิเคราะห์สถานการณ์การทดลองซ้ำที่มีผลลัพธ์ 2 แบบ (สำเร็จ / ไม่สำเร็จ) ผ่านหลักเกณฑ์ BINS พร้อมทดลองปล่อยลูกบอลบนกระดานกอลตันจำลองเพื่อเห็นที่มาของสูตรทวินามอย่างชัดเจน
+                    </p>
+                </div>
+
+                <!-- Formula Highlight Card -->
+                <div class="shrink-0 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 sm:p-5 text-center shadow-inner">
+                    <div class="text-xs uppercase tracking-wider text-indigo-200 mb-1">สูตรการแจกแจงทวินาม $X \sim B(n, p)$</div>
+                    <div class="text-base sm:text-lg font-bold text-amber-300 math-font">
+                        $$P(X = x) = \binom{n}{x} p^x (1-p)^{n-x}$$
+                    </div>
+                    <div class="text-xs text-emerald-300 mt-1">เมื่อ $x \in \{0, 1, 2, \dots, n\}$</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: LEARNING OBJECTIVES                                        -->
+    <!-- ===================================================================== -->
+    <section class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+            <div class="flex items-center gap-3 mb-5">
+                <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-lg shadow-sm">
+                    <i class="fa-solid fa-bullseye"></i>
+                </div>
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-800">จุดประสงค์การเรียนรู้</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">เป้าหมายความเข้าใจเมื่อศึกษาแผนที่การเรียนรู้นี้จบ</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+                <!-- Objective 1 -->
+                <div class="flex items-start gap-4 p-4 sm:p-5 rounded-2xl bg-emerald-50/60 border border-emerald-100">
+                    <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white font-bold flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                        1
+                    </div>
+                    <p class="text-slate-700 text-sm sm:text-base leading-relaxed font-body">
+                        ตรวจสอบเงื่อนไข 4 ประการของการทดลองทวินาม (Bernoulli Trials) จากสถานการณ์ที่กำหนดได้
+                    </p>
+                </div>
+
+                <!-- Objective 2 -->
+                <div class="flex items-start gap-4 p-4 sm:p-5 rounded-2xl bg-indigo-50/60 border border-indigo-100">
+                    <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                        2
+                    </div>
+                    <p class="text-slate-700 text-sm sm:text-base leading-relaxed font-body">
+                        คำนวณความน่าจะเป็นของการแจกแจงทวินาม $P(X = x) = \binom{n}{x} p^x (1-p)^{n-x}$ ได้
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3: SUMMARY OF CONTENT (สรุปเนื้อหา: BINS + สูตร)              -->
+    <!-- ===================================================================== -->
+    <section class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="flex items-center gap-3 mb-6">
+            <div class="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-lg shadow-sm">
+                <i class="fa-solid fa-book-open"></i>
+            </div>
+            <div>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-800">สรุปเนื้อหาสำคัญ</h2>
+                <p class="text-xs sm:text-sm text-slate-500">หลักการตรวจสอบเงื่อนไข 4 ประการ (BINS) และสูตรความน่าจะเป็นของการแจกแจงทวินาม</p>
+            </div>
+        </div>
+
+        <div class="space-y-6">
+            <!-- 4 Conditions Cards (BINS) -->
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 sm:p-7">
+                <div class="flex items-center justify-between flex-wrap gap-2 mb-5">
+                    <div>
+                        <span class="px-3 py-1 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-bold">ส่วนที่ 1 • เกณฑ์การตรวจสอบ</span>
+                        <h3 class="text-lg sm:text-xl font-bold text-slate-800 mt-1.5">เงื่อนไข 4 ประการของการทดลองทวินาม (BINS)</h3>
+                    </div>
+                    <span class="text-xs text-slate-500 bg-slate-100 px-3 py-1.5 rounded-xl font-medium">ต้องครบทั้ง 4 ข้อจึงจะเป็นการแจกแจงทวินาม</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- B: Binary -->
+                    <div class="rounded-2xl bg-indigo-50/60 border border-indigo-100 p-5 flex flex-col justify-between space-y-3 hover:shadow-sm transition">
+                        <div class="flex items-center gap-3">
+                            <span class="w-10 h-10 rounded-xl bg-indigo-600 text-white font-bold text-lg flex items-center justify-center shadow-sm shrink-0">B</span>
+                            <div>
+                                <div class="font-bold text-indigo-950 text-base">Binary</div>
+                                <div class="text-[11px] font-semibold text-indigo-600">ผลลัพธ์มี 2 แบบ</div>
+                            </div>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-700 font-body leading-relaxed">
+                            การทดลองแต่ละครั้งต้องให้ผลลัพธ์ได้เพียง <strong>2 แบบ</strong> เท่านั้น คือ <strong>"สำเร็จ (Success)"</strong> หรือ <strong>"ไม่สำเร็จ (Failure)"</strong>
+                        </p>
+                    </div>
+
+                    <!-- I: Independent -->
+                    <div class="rounded-2xl bg-emerald-50/60 border border-emerald-100 p-5 flex flex-col justify-between space-y-3 hover:shadow-sm transition">
+                        <div class="flex items-center gap-3">
+                            <span class="w-10 h-10 rounded-xl bg-emerald-600 text-white font-bold text-lg flex items-center justify-center shadow-sm shrink-0">I</span>
+                            <div>
+                                <div class="font-bold text-emerald-950 text-base">Independent</div>
+                                <div class="text-[11px] font-semibold text-emerald-600">เป็นอิสระต่อกัน</div>
+                            </div>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-700 font-body leading-relaxed">
+                            การทดลองแต่ละครั้งต้อง <strong>เป็นอิสระต่อกัน</strong> ผลของการทดลองครั้งก่อนหน้าไม่มีผลกระทบต่อครั้งถัดไป
+                        </p>
+                    </div>
+
+                    <!-- N: Number -->
+                    <div class="rounded-2xl bg-amber-50/60 border border-amber-100 p-5 flex flex-col justify-between space-y-3 hover:shadow-sm transition">
+                        <div class="flex items-center gap-3">
+                            <span class="w-10 h-10 rounded-xl bg-amber-500 text-white font-bold text-lg flex items-center justify-center shadow-sm shrink-0">N</span>
+                            <div>
+                                <div class="font-bold text-amber-950 text-base">Number ($n$)</div>
+                                <div class="text-[11px] font-semibold text-amber-700">จำนวนครั้งคงที่</div>
+                            </div>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-700 font-body leading-relaxed">
+                            จำนวนครั้งที่ทำการทดลอง ($n$) ต้องเป็น <strong>จำนวนเต็มบวกที่คงที่และทราบล่วงหน้า</strong>
+                        </p>
+                    </div>
+
+                    <!-- S: Success probability -->
+                    <div class="rounded-2xl bg-rose-50/60 border border-rose-100 p-5 flex flex-col justify-between space-y-3 hover:shadow-sm transition">
+                        <div class="flex items-center gap-3">
+                            <span class="w-10 h-10 rounded-xl bg-rose-600 text-white font-bold text-lg flex items-center justify-center shadow-sm shrink-0">S</span>
+                            <div>
+                                <div class="font-bold text-rose-950 text-base">Success ($p$)</div>
+                                <div class="text-[11px] font-semibold text-rose-600">โอกาสสำเร็จคงที่</div>
+                            </div>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-700 font-body leading-relaxed">
+                            ความน่าจะเป็นที่จะเกิดผลลัพธ์ "สำเร็จ" ($p$) ต้อง <strong>มีค่าคงที่เท่ากันทุกครั้ง</strong> ที่ทดลอง (และไม่สำเร็จคือ $1-p$)
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Binomial Probability Formula Card -->
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 sm:p-7">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <div class="lg:col-span-5 space-y-2.5">
+                        <span class="px-3 py-1 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold">ส่วนที่ 2 • สูตรความน่าจะเป็น</span>
+                        <h3 class="text-lg sm:text-xl font-bold text-slate-800">
+                            สัญลักษณ์และสูตรคำนวณ $X \sim B(n, p)$
+                        </h3>
+                        <p class="text-sm text-slate-600 font-body leading-relaxed">
+                            หากตัวแปรสุ่ม $X$ แทนจำนวนครั้งที่เกิดผลลัพธ์ "สำเร็จ" จากการทดลองทั้งหมด $n$ ครั้ง โดยมีความน่าจะเป็นสำเร็จแต่ละครั้งเป็น $p$ จะเขียนแทนด้วย $X \sim B(n, p)$
+                        </p>
+                    </div>
+
+                    <div class="lg:col-span-7 bg-gradient-to-r from-indigo-50 via-slate-50 to-emerald-50 rounded-2xl p-5 border border-indigo-100 space-y-3">
+                        <div class="text-center text-base sm:text-xl font-bold text-slate-800 math-font">
+                            $$P(X = x) = \binom{n}{x} p^x (1-p)^{n-x} \quad \text{เมื่อ } x \in \{0, 1, 2, \dots, n\}$$
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-indigo-200/60 text-xs text-center">
+                            <div class="bg-white/90 rounded-xl p-2.5 border border-indigo-100">
+                                <span class="font-bold text-indigo-700 block math-font">$\binom{n}{x} = \frac{n!}{x!(n-x)!}$</span>
+                                <span class="text-slate-500">จำนวนวิธีเรียงลำดับสำเร็จ $x$ ครั้ง</span>
+                            </div>
+                            <div class="bg-white/90 rounded-xl p-2.5 border border-emerald-100">
+                                <span class="font-bold text-emerald-700 block math-font">$p^x$</span>
+                                <span class="text-slate-500">โอกาสสำเร็จ $x$ ครั้ง</span>
+                            </div>
+                            <div class="bg-white/90 rounded-xl p-2.5 border border-rose-100">
+                                <span class="font-bold text-rose-700 block math-font">$(1-p)^{n-x}$</span>
+                                <span class="text-slate-500">โอกาสไม่สำเร็จ $n-x$ ครั้ง</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 4: INTERACTIVE MODEL (Galton Board / Binomial Bean Machine)   -->
+    <!-- ===================================================================== -->
+    <section class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-white rounded-3xl shadow-md border border-indigo-100 overflow-hidden">
+            
+            <!-- Model Header -->
+            <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-6 sm:p-8">
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs font-medium mb-2">
+                            <i class="fa-solid fa-braille text-amber-300"></i>
+                            <span>โมเดลอินเทอร์แรกทีฟ (Interactive Simulation)</span>
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-white">
+                            กระดานกอลตันจำลอง (Interactive Galton Board / Binomial Bean Machine)
+                        </h2>
+                        <p class="text-slate-300 text-xs sm:text-sm mt-1">
+                            ปรับจำนวนแถวของหมุด ($n$) และโอกาสที่ลูกบอลกระดอนไปทางขวา ($p$) ปล่อยลูกบอลสะสมเป็นฮิสโทแกรม แล้วคลิกแต่ละช่อง $x$ เพื่อดูสูตรแยกตัวประกอบ
+                        </p>
+                    </div>
+
+                    <!-- Quick Presets for Post-Experiment Questions -->
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                        <button onclick="applyGaltonPreset(6, 0.5, 3)" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition shadow-sm">
+                            สมมาตร ($n=6, p=0.5$)
+                        </button>
+                        <button onclick="applyGaltonPreset(6, 0.2, 1)" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium transition">
+                            เบ้ขวา ($p=0.2$)
+                        </button>
+                        <button onclick="applyGaltonPreset(4, 0.5, 2)" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium transition">
+                            $n=4, p=0.5$ ($x=2$)
+                        </button>
+                        <button onclick="applyGaltonPreset(10, 0.8, 8)" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium transition">
+                            $n=10, p=0.8$
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Workspace -->
+            <div class="p-6 sm:p-8 space-y-6 bg-slate-50/50">
+                
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                    
+                    <!-- LEFT: GALTON BOARD CANVAS & HISTOGRAM (7 cols) -->
+                    <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200 p-4 sm:p-6 shadow-sm flex flex-col justify-between space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-lg bg-indigo-100 text-indigo-700 text-xs font-bold">กระดานหมุดและถังรับลูกบอล</span>
+                                <span id="board-param-tag" class="text-xs sm:text-sm font-bold text-slate-700">$X \sim B(6, 0.50)$</span>
+                            </div>
+                            <div class="text-xs text-slate-500">
+                                ปล่อยแล้ว: <strong id="total-balls-count" class="text-indigo-700">0</strong> ลูก
+                            </div>
+                        </div>
+
+                        <!-- Interactive Canvas Wrapper -->
+                        <div class="relative w-full h-[380px] sm:h-[420px] bg-slate-900 rounded-2xl overflow-hidden border border-slate-800 shadow-inner">
+                            <canvas id="galton-canvas" class="w-full h-full block cursor-pointer"></canvas>
+                            
+                            <!-- Legend Overlay -->
+                            <div class="absolute top-3 left-3 bg-slate-800/85 backdrop-blur-xs border border-slate-700 rounded-xl px-3 py-2 text-[11px] text-slate-200 space-y-1 pointer-events-none">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>
+                                    <span>ลูกบอลวิ่งลง (ขวา = สำเร็จ $p$, ซ้าย = ไม่สำเร็จ $1-p$)</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="w-3 h-2.5 bg-indigo-500 rounded-xs inline-block"></span>
+                                    <span>สัดส่วนลูกบอลจริง &nbsp;|&nbsp; <span class="text-emerald-400 font-bold">---</span> ความน่าจะเป็นทฤษฎี $P(X=x)$</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Drop Ball Controls -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                            <button onclick="dropBalls(1)" class="py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-bold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-circle-dot"></i>
+                                <span>ปล่อย 1 ลูก</span>
+                            </button>
+                            <button onclick="dropBalls(50)" class="py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-bold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-layer-group"></i>
+                                <span>ปล่อย 50 ลูก</span>
+                            </button>
+                            <button onclick="dropBalls(300)" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-bolt"></i>
+                                <span>ปล่อย 300 ลูก</span>
+                            </button>
+                            <button onclick="resetBoard()" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold text-xs sm:text-sm border border-slate-200 transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-rotate-right"></i>
+                                <span>รีเซ็ต</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT: PARAMETER SLIDERS & BIN INSPECTOR (5 cols) -->
+                    <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col justify-between space-y-5">
+                        
+                        <!-- Sliders Section -->
+                        <div class="space-y-4">
+                            <h3 class="font-bold text-slate-800 text-base sm:text-lg border-b border-slate-100 pb-2.5">
+                                <i class="fa-solid fa-sliders text-indigo-600 mr-1.5"></i>ปรับพารามิเตอร์ของกระดาน
+                            </h3>
+
+                            <!-- Slider n -->
+                            <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80 space-y-2">
+                                <div class="flex items-center justify-between text-xs sm:text-sm">
+                                    <span class="font-semibold text-slate-700">จำนวนแถวของหมุด ($n$):</span>
+                                    <span id="n-display-badge" class="px-2.5 py-0.5 rounded-lg bg-indigo-600 text-white font-bold">n = 6 แถว</span>
+                                </div>
+                                <input id="slider-n" type="range" min="2" max="12" step="1" value="6" class="w-full" oninput="onParamChange()">
+                                <div class="flex justify-between text-[11px] text-slate-400">
+                                    <span>2 แถว</span>
+                                    <span>6 แถว</span>
+                                    <span>10 แถว</span>
+                                    <span>12 แถว</span>
+                                </div>
+                            </div>
+
+                            <!-- Slider p -->
+                            <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80 space-y-2">
+                                <div class="flex items-center justify-between text-xs sm:text-sm">
+                                    <span class="font-semibold text-slate-700">ความเอียงไปทางขวา ($p$):</span>
+                                    <span id="p-display-badge" class="px-2.5 py-0.5 rounded-lg bg-emerald-600 text-white font-bold">p = 0.50 (สมมาตร)</span>
+                                </div>
+                                <input id="slider-p" type="range" min="0.05" max="0.95" step="0.05" value="0.50" class="w-full" oninput="onParamChange()">
+                                <div class="flex justify-between text-[11px] text-slate-400">
+                                    <span>0.05 (เอียงซ้ายมาก)</span>
+                                    <span>0.50 (ตรงกลาง)</span>
+                                    <span>0.95 (เอียงขวามาก)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bin Selector & Factorization Breakdown -->
+                        <div class="space-y-3 border-t border-slate-100 pt-4">
+                            <div class="flex items-center justify-between">
+                                <span class="font-bold text-slate-800 text-sm sm:text-base">
+                                    <i class="fa-solid fa-magnifying-glass text-amber-500 mr-1.5"></i>คลิกเลือกช่อง $x$ เพื่อแยกตัวประกอบ:
+                                </span>
+                            </div>
+
+                            <!-- Bin Pill Buttons (0 to n) -->
+                            <div id="bin-selector-pills" class="flex flex-wrap gap-1.5">
+                                <!-- Pills injected by JS -->
+                            </div>
+
+                            <!-- Detailed Factorization Card -->
+                            <div id="factorization-card" class="bg-gradient-to-br from-indigo-50 via-white to-emerald-50 rounded-2xl p-4 border-2 border-indigo-200/80 space-y-2.5 shadow-2xs">
+                                <!-- Updated dynamically by JS -->
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 5: POST-EXPERIMENT QUESTIONS (5 ข้อ)                          -->
+    <!-- ===================================================================== -->
+    <section class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-lg shadow-sm">
+                        <i class="fa-solid fa-magnifying-glass-chart"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-800">คำถามหลังการทดลอง (5 ข้อ)</h2>
+                        <p class="text-xs sm:text-sm text-slate-500">ทดลองปรับค่าบนกระดานกอลตันจำลองข้างต้น แล้วตอบคำถามเพื่อตรวจสอบความเข้าใจ</p>
+                    </div>
+                </div>
+                <button onclick="revealAllInSection('post-exp-container')" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-list-check"></i>
+                    <span>แสดงเฉลยทั้งหมดในส่วนนี้</span>
+                </button>
+            </div>
+
+            <div class="space-y-4" id="post-exp-container">
+                <!-- Post Q1 -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/40 p-5 space-y-3 transition hover:border-indigo-200">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">1</span>
+                            <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                                เมื่อตั้งค่า $p = 0.5$ (หมุดตรงกลางไม่เอียง) รูปร่างของกองลูกบอลที่ตกลงมาด้านล่างมีลักษณะสมมาตรหรือไม่ และช่องใดมีลูกบอลมากที่สุด?
+                            </p>
+                        </div>
+                        <button onclick="toggleAnswer('post-ans-1', this)" class="shrink-0 self-end sm:self-start px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-600 text-slate-600 text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูเฉลย</span>
+                        </button>
+                    </div>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-body focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 transition"></textarea>
+                    <div id="post-ans-1" class="answer-box hidden text-sm text-slate-700 bg-emerald-50/80 border border-emerald-200 p-4 rounded-xl font-body leading-relaxed">
+                        <strong class="text-emerald-800"><i class="fa-solid fa-check-circle mr-1"></i>แนวคำตอบ:</strong>
+                        <strong>มีลักษณะสมมาตรซ้าย-ขวา (ทรงระฆังคว่ำ)</strong> และช่องที่อยู่ <strong>ตรงกลาง ($x = \frac{n}{2}$)</strong> จะมีลูกบอลตกลงมามากที่สุด เพราะมีจำนวนเส้นทางที่เป็นไปได้มากที่สุดและโอกาสเลี้ยวซ้ายกับขวาเท่ากัน
+                    </div>
+                </div>
+
+                <!-- Post Q2 -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/40 p-5 space-y-3 transition hover:border-indigo-200">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">2</span>
+                            <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                                เมื่อปรับค่า $p = 0.2$ (โอกาสไปทางขวาน้อย) กองลูกบอลจะเบ้ไปทางด้านใดของกระดาน?
+                            </p>
+                        </div>
+                        <button onclick="toggleAnswer('post-ans-2', this)" class="shrink-0 self-end sm:self-start px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-600 text-slate-600 text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูเฉลย</span>
+                        </button>
+                    </div>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-body focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 transition"></textarea>
+                    <div id="post-ans-2" class="answer-box hidden text-sm text-slate-700 bg-emerald-50/80 border border-emerald-200 p-4 rounded-xl font-body leading-relaxed">
+                        <strong class="text-emerald-800"><i class="fa-solid fa-check-circle mr-1"></i>แนวคำตอบ:</strong>
+                        ลูกบอลส่วนใหญ่จะไปกองรวมกันอยู่ทาง <strong>ด้านซ้ายของกระดาน</strong> (ค่า $x$ น้อยๆ) และมีหางยาวลาดไปทางขวา (ในทางสถิติเรียกว่า <strong>การแจกแจงเบ้ขวา / Positively Skewed</strong>)
+                    </div>
+                </div>
+
+                <!-- Post Q3 -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/40 p-5 space-y-3 transition hover:border-indigo-200">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">3</span>
+                            <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                                เมื่อคลิกดูรายละเอียดที่ช่อง $x = 2$ สำหรับ $n = 4$ ค่าสัมประสิทธิ์ทวินาม $\binom{4}{2} = 6$ แสดงถึงสิ่งใดบนกระดานหมุด?
+                            </p>
+                        </div>
+                        <button onclick="toggleAnswer('post-ans-3', this)" class="shrink-0 self-end sm:self-start px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-600 text-slate-600 text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูเฉลย</span>
+                        </button>
+                    </div>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-body focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 transition"></textarea>
+                    <div id="post-ans-3" class="answer-box hidden text-sm text-slate-700 bg-emerald-50/80 border border-emerald-200 p-4 rounded-xl font-body leading-relaxed">
+                        <strong class="text-emerald-800"><i class="fa-solid fa-check-circle mr-1"></i>แนวคำตอบ:</strong>
+                        แสดงถึง <strong>จำนวนเส้นทางที่เป็นไปได้ทั้งหมด $6$ เส้นทาง</strong> ที่ลูกบอลสามารถวิ่งผ่านหมุด $4$ แถวแล้วเลี้ยวขวา $2$ ครั้งและเลี้ยวซ้าย $2$ ครั้ง เพื่อตกลงสู่ช่อง $x = 2$ (ได้แก่ $RRLL, RLRL, RLLR, LRRL, LRLR, LLRR$)
+                    </div>
+                </div>
+
+                <!-- Post Q4 -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/40 p-5 space-y-3 transition hover:border-indigo-200">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">4</span>
+                            <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                                หากปรับค่า $n = 10$ และ $p = 0.8$ ช่องใดมีโอกาสที่ลูกบอลจะตกลงมามากที่สุด?
+                            </p>
+                        </div>
+                        <button onclick="toggleAnswer('post-ans-4', this)" class="shrink-0 self-end sm:self-start px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-600 text-slate-600 text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูเฉลย</span>
+                        </button>
+                    </div>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-body focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 transition"></textarea>
+                    <div id="post-ans-4" class="answer-box hidden text-sm text-slate-700 bg-emerald-50/80 border border-emerald-200 p-4 rounded-xl font-body leading-relaxed">
+                        <strong class="text-emerald-800"><i class="fa-solid fa-check-circle mr-1"></i>แนวคำตอบ:</strong>
+                        <strong>ช่องที่ $x = 8$</strong> ครับ (ซึ่งตรงกับค่าคาดหมาย $\mu_X = np = 10 \times 0.8 = 8$) โดยมีความน่าจะเป็นสูงถึง $P(X = 8) = \binom{10}{8}(0.8)^8(0.2)^2 \approx 0.3020$ หรือประมาณ $30.2\%$
+                    </div>
+                </div>
+
+                <!-- Post Q5 -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/40 p-5 space-y-3 transition hover:border-indigo-200">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">5</span>
+                            <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                                ทำไมลูกบอลจึงไม่สามารถตกลงในช่องที่ $x > n$ หรือ $x < 0$ ได้?
+                            </p>
+                        </div>
+                        <button onclick="toggleAnswer('post-ans-5', this)" class="shrink-0 self-end sm:self-start px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-600 text-slate-600 text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูเฉลย</span>
+                        </button>
+                    </div>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-body focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 transition"></textarea>
+                    <div id="post-ans-5" class="answer-box hidden text-sm text-slate-700 bg-emerald-50/80 border border-emerald-200 p-4 rounded-xl font-body leading-relaxed">
+                        <strong class="text-emerald-800"><i class="fa-solid fa-check-circle mr-1"></i>แนวคำตอบ:</strong>
+                        เพราะ $x$ คือจำนวนครั้งที่ลูกบอลเลี้ยวขวา (จำนวนครั้งที่สำเร็จ) จากการกระทบหมุดทั้งหมด <strong>$n$ แถว</strong> ดังนั้นจำนวนครั้งที่เลี้ยวขวาอย่างน้อยที่สุดคือไม่เลี้ยวขวาเลย ($x = 0$) และมากที่สุดคือเลี้ยวขวาทุกแถว ($x = n$) จึงเป็นไปไม่ได้ที่จะน้อยกว่า $0$ หรือมากกว่าจำนวนครั้งที่ทดลอง $n$
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 6: SUMMARY QUESTIONS (5 ข้อ)                                  -->
+    <!-- ===================================================================== -->
+    <section class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-lg shadow-sm">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-800">คำถามสรุปความเข้าใจ (5 ข้อ)</h2>
+                        <p class="text-xs sm:text-sm text-slate-500">ทบทวนเงื่อนไข BINS และการเขียนนิพจน์คำนวณความน่าจะเป็นทวินาม</p>
+                    </div>
+                </div>
+                <button onclick="revealAllInSection('summary-exp-container')" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-list-check"></i>
+                    <span>แสดงเฉลยทั้งหมดในส่วนนี้</span>
+                </button>
+            </div>
+
+            <div class="space-y-5" id="summary-exp-container">
+                <!-- Summary Q1 -->
+                <div class="rounded-2xl border border-slate-200 p-5 space-y-3 bg-white hover:border-indigo-200 transition">
+                    <div class="flex items-start gap-3.5">
+                        <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">1</span>
+                        <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                            จงสรุปเงื่อนไขทั้ง $4$ ข้อที่ทำให้สถานการณ์หนึ่งเป็นการแจกแจงทวินาม
+                        </p>
+                    </div>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-sm font-body focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition"></textarea>
+                    <div class="flex justify-end">
+                        <button onclick="toggleAnswer('sum-ans-1', this)" class="px-3.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูเฉลย</span>
+                        </button>
+                    </div>
+                    <div id="sum-ans-1" class="answer-box hidden text-sm text-slate-700 bg-indigo-50/60 border border-indigo-100 p-4 rounded-xl font-body leading-relaxed">
+                        <strong class="text-indigo-900"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i>แนวคำตอบ (หลักเกณฑ์ BINS):</strong><br>
+                        1. <strong>B (Binary):</strong> ผลลัพธ์ของการทดลองแต่ละครั้งแบ่งออกได้เป็น 2 แบบเท่านั้น (สำเร็จ หรือ ไม่สำเร็จ)<br>
+                        2. <strong>I (Independent):</strong> การทดลองแต่ละครั้งเป็นอิสระต่อกัน<br>
+                        3. <strong>N (Number):</strong> จำนวนครั้งที่ทำการทดลอง ($n$) มีค่าคงที่และทราบล่วงหน้า<br>
+                        4. <strong>S (Success probability):</strong> ความน่าจะเป็นที่จะสำเร็จ ($p$) มีค่าคงที่เท่ากันทุกครั้งที่ทดลอง
+                    </div>
+                </div>
+
+                <!-- Summary Q2 -->
+                <div class="rounded-2xl border border-slate-200 p-5 space-y-3 bg-white hover:border-indigo-200 transition">
+                    <div class="flex items-start gap-3.5">
+                        <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">2</span>
+                        <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                            การสุ่มหยิบไพ่ $5$ ใบจากสำรับ <strong>โดยไม่ใส่คืน</strong> แล้วนับจำนวนไพ่โพแดง เป็นการแจกแจงทวินามหรือไม่ เพราะเหตุใด?
+                        </p>
+                    </div>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-sm font-body focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition"></textarea>
+                    <div class="flex justify-end">
+                        <button onclick="toggleAnswer('sum-ans-2', this)" class="px-3.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูเฉลย</span>
+                        </button>
+                    </div>
+                    <div id="sum-ans-2" class="answer-box hidden text-sm text-slate-700 bg-indigo-50/60 border border-indigo-100 p-4 rounded-xl font-body leading-relaxed">
+                        <strong class="text-indigo-900"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i>แนวคำตอบ:</strong>
+                        <strong>ไม่เป็นการแจกแจงทวินามครับ</strong> เพราะการหยิบไพ่ <strong>"โดยไม่ใส่คืน"</strong> ทำให้การทดลองแต่ละครั้ง <strong>ไม่เป็นอิสระต่อกัน (ผิดเงื่อนไข I)</strong> และส่งผลให้ความน่าจะเป็นที่จะหยิบได้ไพ่โพแดง ($p$) <strong>เปลี่ยนแปลงไปในแต่ละครั้ง (ผิดเงื่อนไข S)</strong> เช่น ใบแรกมีโอกาส $\frac{13}{52}$ แต่ใบที่สองจะเปลี่ยนเป็น $\frac{12}{51}$ หรือ $\frac{13}{51}$
+                    </div>
+                </div>
+
+                <!-- Summary Q3 -->
+                <div class="rounded-2xl border border-slate-200 p-5 space-y-3 bg-white hover:border-indigo-200 transition">
+                    <div class="flex items-start gap-3.5">
+                        <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">3</span>
+                        <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                            ในสูตร $P(X = x) = \binom{n}{x} p^x (1-p)^{n-x}$ พจน์ $\binom{n}{x}$ และพจน์ $p^x (1-p)^{n-x}$ มีความหมายต่างกันอย่างไร?
+                        </p>
+                    </div>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-sm font-body focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition"></textarea>
+                    <div class="flex justify-end">
+                        <button onclick="toggleAnswer('sum-ans-3', this)" class="px-3.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูเฉลย</span>
+                        </button>
+                    </div>
+                    <div id="sum-ans-3" class="answer-box hidden text-sm text-slate-700 bg-indigo-50/60 border border-indigo-100 p-4 rounded-xl font-body leading-relaxed">
+                        <strong class="text-indigo-900"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i>แนวคำตอบ:</strong><br>
+                        • พจน์ <strong>$\binom{n}{x}$</strong> คือ <strong>"จำนวนวิธี (จำนวนรูปแบบ/เส้นทาง)"</strong> ที่จะเลือกให้เกิดความสำเร็จ $x$ ครั้ง จากการทดลองทั้งหมด $n$ ครั้ง<br>
+                        • พจน์ <strong>$p^x (1-p)^{n-x}$</strong> คือ <strong>"ความน่าจะเป็นของแต่ละรูปแบบ"</strong> ที่เกิดความสำเร็จ $x$ ครั้ง และไม่สำเร็จ $n-x$ ครั้ง
+                    </div>
+                </div>
+
+                <!-- Summary Q4 -->
+                <div class="rounded-2xl border border-slate-200 p-5 space-y-3 bg-white hover:border-indigo-200 transition">
+                    <div class="flex items-start gap-3.5">
+                        <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">4</span>
+                        <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                            นักบาสเกตบอลชู้ตลูกโทษเข้าด้วยความน่าจะเป็น $0.7$ หากเขามีโอกาสชู้ต $4$ ครั้ง จงเขียนนิพจน์คำนวณความน่าจะเป็นที่เขาจะชู้ตเข้า <strong>อย่างน้อย $3$ ครั้ง</strong>
+                        </p>
+                    </div>
+                    <textarea rows="2" placeholder="พิมพ์นิพจน์คำนวณและคำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-sm font-body focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition"></textarea>
+                    <div class="flex justify-end">
+                        <button onclick="toggleAnswer('sum-ans-4', this)" class="px-3.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูเฉลย</span>
+                        </button>
+                    </div>
+                    <div id="sum-ans-4" class="answer-box hidden text-sm text-slate-700 bg-indigo-50/60 border border-indigo-100 p-4 rounded-xl font-body leading-relaxed space-y-1.5">
+                        <strong class="text-indigo-900"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i>แนวคำตอบ:</strong><br>
+                        กำหนด $X \sim B(n=4, p=0.7)$ โดยชู้ตเข้า "อย่างน้อย $3$ ครั้ง" หมายถึง $X \ge 3$ (คือ $X = 3$ หรือ $X = 4$):
+                        $$P(X \ge 3) = P(X = 3) + P(X = 4) = \binom{4}{3}(0.7)^3(0.3)^1 + \binom{4}{4}(0.7)^4(0.3)^0$$
+                        <em>(คำนวณค่าตัวเลขได้: $4(0.343)(0.3) + 1(0.2401)(1) = 0.4116 + 0.2401 = \mathbf{0.6517}$)</em>
+                    </div>
+                </div>
+
+                <!-- Summary Q5 -->
+                <div class="rounded-2xl border border-slate-200 p-5 space-y-3 bg-white hover:border-indigo-200 transition">
+                    <div class="flex items-start gap-3.5">
+                        <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">5</span>
+                        <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                            ถ้า $X \sim B(n, p)$ และ $Y$ คือจำนวนครั้งที่ <strong>"ไม่สำเร็จ"</strong> การแจกแจงของ $Y$ จะเขียนในรูปทวินามได้อย่างไร?
+                        </p>
+                    </div>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-sm font-body focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition"></textarea>
+                    <div class="flex justify-end">
+                        <button onclick="toggleAnswer('sum-ans-5', this)" class="px-3.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูเฉลย</span>
+                        </button>
+                    </div>
+                    <div id="sum-ans-5" class="answer-box hidden text-sm text-slate-700 bg-indigo-50/60 border border-indigo-100 p-4 rounded-xl font-body leading-relaxed">
+                        <strong class="text-indigo-900"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i>แนวคำตอบ:</strong>
+                        เขียนในรูปการแจกแจงทวินามได้เป็น <strong>$Y \sim B(n, 1 - p)$</strong> (หรือ $Y \sim B(n, q)$ เมื่อ $q = 1 - p$) เพราะจำนวนครั้งที่ทดลองยังคงเป็น $n$ ครั้งเท่าเดิม แต่ความน่าจะเป็นของเหตุการณ์ที่สนใจ ("ไม่สำเร็จ") ในแต่ละครั้งคือ $1 - p$
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- FOOTER                                                                -->
+    <!-- ===================================================================== -->
+    <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 text-center text-xs sm:text-sm text-slate-500">
+        <div class="border-t border-slate-200 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <div>สื่อการเรียนรู้คณิตศาสตร์เชิงโต้ตอบ • แผนที่ 5: การแจกแจงทวินาม (Binomial Distribution)</div>
+            <div class="text-slate-400">ออกแบบเพื่อการเรียนรู้ที่เห็นภาพชัดเจนและแม่นยำ</div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT LOGIC (GALTON BOARD & BINOMIAL INSPECTOR)                  -->
+    <!-- ===================================================================== -->
+    <script>
+        // Render KaTeX safely
+        function renderMath(element = document.body) {
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(element, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        // Toast Helper (No alert())
+        let toastTimer;
+        function showToast(msg, type = 'info') {
+            const box = document.getElementById('toast-box');
+            const content = document.getElementById('toast-content');
+            const icon = document.getElementById('toast-icon');
+            const text = document.getElementById('toast-text');
+
+            text.textContent = msg;
+            if (type === 'success') {
+                content.className = 'flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-xl border text-sm font-medium bg-emerald-600 text-white border-emerald-500';
+                icon.className = 'fa-solid fa-circle-check text-white text-lg';
+            } else {
+                content.className = 'flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-xl border text-sm font-medium bg-slate-800 text-white border-slate-700';
+                icon.className = 'fa-solid fa-circle-info text-indigo-400 text-lg';
+            }
+
+            box.classList.remove('translate-y-24', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.add('translate-y-24', 'opacity-0');
+            }, 2800);
+        }
+
+        // =====================================================================
+        // MATHEMATICAL HELPERS: COMBINATION & BINOMIAL PMF
+        // =====================================================================
+        function nCr(n, r) {
+            if (r < 0 || r > n) return 0;
+            if (r === 0 || r === n) return 1;
+            if (r > n / 2) r = n - r;
+            let res = 1;
+            for (let i = 1; i <= r; i++) {
+                res = (res * (n - i + 1)) / i;
+            }
+            return Math.round(res);
+        }
+
+        function binomialPMF(n, x, p) {
+            const comb = nCr(n, x);
+            return comb * Math.pow(p, x) * Math.pow(1 - p, n - x);
+        }
+
+        // =====================================================================
+        // GALTON BOARD STATE & SIMULATION ENGINE
+        // =====================================================================
+        let numRows = 6;       // n (2 to 12)
+        let probRight = 0.50;  // p (0.05 to 0.95)
+        let selectedBin = 3;   // Selected x in [0, n]
+        let binCounts = [];    // Empirical count of balls per bin
+        let totalLanded = 0;   // Total balls landed
+        let activeBalls = [];  // Balls currently animating down the pegs
+        let animFrameId = null;
+
+        // Initialize or Reset Counts
+        function initBinCounts() {
+            binCounts = new Array(numRows + 1).fill(0);
+            totalLanded = 0;
+            activeBalls = [];
+            document.getElementById('total-balls-count').textContent = '0';
+        }
+
+        // Apply Preset Configurations
+        function applyGaltonPreset(nVal, pVal, xVal) {
+            numRows = nVal;
+            probRight = pVal;
+            selectedBin = Math.min(nVal, Math.max(0, xVal));
+
+            document.getElementById('slider-n').value = numRows;
+            document.getElementById('slider-p').value = probRight.toFixed(2);
+
+            initBinCounts();
+            updateUIControls();
+            // Drop 200 balls automatically on preset so user sees immediate shape
+            dropBalls(200, true);
+            showToast(`ตั้งค่า n = ${numRows}, p = ${probRight.toFixed(2)} และไฮไลต์ช่อง x = ${selectedBin}`, 'success');
+        }
+
+        // Handle Slider Changes
+        function onParamChange() {
+            const newN = parseInt(document.getElementById('slider-n').value, 10) || 6;
+            const newP = parseFloat(document.getElementById('slider-p').value) || 0.5;
+
+            const nChanged = newN !== numRows;
+            numRows = newN;
+            probRight = Math.round(newP * 100) / 100;
+
+            if (selectedBin > numRows) {
+                selectedBin = Math.floor(numRows / 2);
+            }
+
+            if (nChanged) {
+                initBinCounts();
+            } else {
+                // Reset counts when p changes so histogram reflects new p
+                initBinCounts();
+            }
+
+            updateUIControls();
+        }
+
+        function selectBin(x) {
+            selectedBin = x;
+            updateUIControls();
+        }
+
+        // Update Labels, Bin Pills, and Factorization Card
+        function updateUIControls() {
+            document.getElementById('n-display-badge').textContent = `n = ${numRows} แถว`;
+
+            let biasText = 'สมมาตร';
+            if (probRight < 0.45) biasText = 'เอียงซ้าย';
+            else if (probRight > 0.55) biasText = 'เอียงขวา';
+            document.getElementById('p-display-badge').textContent = `p = ${probRight.toFixed(2)} (${biasText})`;
+
+            document.getElementById('board-param-tag').innerHTML = `$X \\sim B(${numRows}, ${probRight.toFixed(2)})$`;
+
+            // Build Bin Pill Buttons
+            const pillsContainer = document.getElementById('bin-selector-pills');
+            pillsContainer.innerHTML = '';
+            for (let x = 0; x <= numRows; x++) {
+                const btn = document.createElement('button');
+                const isSel = x === selectedBin;
+                btn.className = `px-2.5 py-1 rounded-xl text-xs font-bold border transition ${
+                    isSel
+                        ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs scale-105'
+                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-indigo-400 hover:text-indigo-700'
+                }`;
+                btn.textContent = `x=${x}`;
+                btn.onclick = () => selectBin(x);
+                pillsContainer.appendChild(btn);
+            }
+
+            // Update Factorization Card for selectedBin
+            const x = selectedBin;
+            const n = numRows;
+            const p = probRight;
+            const q = Math.round((1 - p) * 100) / 100;
+            const comb = nCr(n, x);
+            const pTerm = Math.pow(p, x);
+            const qTerm = Math.pow(q, n - x);
+            const exactProb = comb * pTerm * qTerm;
+            const empProb = totalLanded > 0 ? (binCounts[x] / totalLanded) : 0;
+
+            const card = document.getElementById('factorization-card');
+            card.innerHTML = `
+                <div class="flex items-center justify-between border-b border-indigo-100 pb-2">
+                    <span class="text-xs font-bold text-indigo-800">
+                        <i class="fa-solid fa-code-branch mr-1"></i>แยกตัวประกอบช่อง $x = ${x}$ (เลี้ยวขวา ${x} ครั้ง, ซ้าย ${n - x} ครั้ง)
+                    </span>
+                    <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[11px] font-bold">
+                        ${comb.toLocaleString()} เส้นทาง
+                    </span>
+                </div>
+                <div class="text-xs sm:text-sm text-slate-800 math-font overflow-x-auto py-1">
+                    $$P(X = ${x}) = \\binom{${n}}{${x}} \\times (${p.toFixed(2)})^{${x}} \\times (${q.toFixed(2)})^{${n - x}}$$
+                </div>
+                <div class="bg-white rounded-xl p-2.5 border border-indigo-100 text-xs space-y-1">
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">1) จำนวนเส้นทาง $\\binom{${n}}{${x}}$:</span>
+                        <span class="font-bold text-indigo-700">${comb.toLocaleString()} วิธี</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">2) โอกาสต่อ 1 เส้นทาง $(${p.toFixed(2)})^{${x}}(${q.toFixed(2)})^{${n - x}}$:</span>
+                        <span class="font-bold text-slate-700">${(pTerm * qTerm).toFixed(5)}</span>
+                    </div>
+                    <div class="flex justify-between border-t border-slate-100 pt-1 text-sm">
+                        <span class="font-bold text-emerald-800">ความน่าจะเป็นทางทฤษฎี $P(X=${x})$:</span>
+                        <span class="font-bold text-emerald-600">${exactProb.toFixed(4)} (${(exactProb * 100).toFixed(1)}%)</span>
+                    </div>
+                    <div class="flex justify-between text-[11px] text-slate-500">
+                        <span>สัดส่วนลูกบอลจริงในช่องนี้ (${binCounts[x]}/${totalLanded} ลูก):</span>
+                        <span class="font-semibold text-indigo-600">${totalLanded > 0 ? empProb.toFixed(4) : '-'}</span>
+                    </div>
+                </div>
+            `;
+
+            renderMath(document.getElementById('board-param-tag'));
+            renderMath(card);
+        }
+
+        // Generate a single ball path through n rows
+        function createBall(fastMode = false) {
+            const choices = []; // 0 = left, 1 = right
+            let rightCount = 0;
+            for (let r = 0; r < numRows; r++) {
+                const goRight = Math.random() < probRight ? 1 : 0;
+                choices.push(goRight);
+                rightCount += goRight;
+            }
+            return {
+                choices,
+                finalBin: rightCount,
+                progress: fastMode ? Math.random() * 0.25 : 0, // stagger start in batch
+                speed: fastMode ? (0.045 + Math.random() * 0.025) : 0.022
+            };
+        }
+
+        function dropBalls(count, instant = false) {
+            if (instant) {
+                for (let i = 0; i < count; i++) {
+                    const b = createBall(true);
+                    binCounts[b.finalBin]++;
+                    totalLanded++;
+                }
+                document.getElementById('total-balls-count').textContent = totalLanded.toLocaleString();
+                updateUIControls();
+                return;
+            }
+
+            // Cap simultaneous animated balls for smooth 60fps; excess added smoothly
+            const maxAnimated = 120;
+            const toAnimate = Math.min(count, maxAnimated);
+            const immediate = count - toAnimate;
+
+            for (let i = 0; i < immediate; i++) {
+                const b = createBall(true);
+                binCounts[b.finalBin]++;
+                totalLanded++;
+            }
+            for (let i = 0; i < toAnimate; i++) {
+                const b = createBall(count > 1);
+                b.progress = -(i / toAnimate) * 0.6; // smooth stream
+                activeBalls.push(b);
+            }
+
+            document.getElementById('total-balls-count').textContent = totalLanded.toLocaleString();
+            updateUIControls();
+        }
+
+        function resetBoard() {
+            initBinCounts();
+            updateUIControls();
+            showToast('ล้างลูกบอลบนกระดานเรียบร้อยแล้ว', 'info');
+        }
+
+        // =====================================================================
+        // CANVAS RENDERING LOOP FOR GALTON BOARD
+        // =====================================================================
+        function getBoardGeometry(w, h) {
+            const topMargin = 46;
+            const binAreaHeight = 125;
+            const pegAreaHeight = h - topMargin - binAreaHeight - 28;
+            const maxCols = numRows + 1;
+            const hSpacing = Math.min(46, (w - 64) / maxCols);
+            const vSpacing = pegAreaHeight / Math.max(1, numRows);
+            const centerX = w / 2;
+
+            return { topMargin, binAreaHeight, pegAreaHeight, hSpacing, vSpacing, centerX };
+        }
+
+        function drawGaltonBoard() {
+            const canvas = document.getElementById('galton-canvas');
+            if (!canvas) return;
+            const parent = canvas.parentElement;
+            const rect = parent.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+
+            if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+                canvas.width = Math.round(rect.width * dpr);
+                canvas.height = Math.round(rect.height * dpr);
+            }
+
+            const ctx = canvas.getContext('2d');
+            ctx.save();
+            ctx.scale(dpr, dpr);
+
+            const w = rect.width;
+            const h = rect.height;
+            ctx.clearRect(0, 0, w, h);
+
+            const geo = getBoardGeometry(w, h);
+            const { topMargin, binAreaHeight, pegAreaHeight, hSpacing, vSpacing, centerX } = geo;
+
+            // 1. Draw Funnel Entry at Top
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(centerX - 18, 12);
+            ctx.lineTo(centerX - 8, topMargin - 12);
+            ctx.moveTo(centerX + 18, 12);
+            ctx.lineTo(centerX + 8, topMargin - 12);
+            ctx.stroke();
+
+            // 2. Highlight Sample Path to selectedBin (Shows one example of \binom{n}{x} paths)
+            ctx.save();
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.32)';
+            ctx.lineWidth = 3.5;
+            ctx.setLineDash([5, 4]);
+            ctx.beginPath();
+            let pathCol = 0;
+            ctx.moveTo(centerX, topMargin - 10);
+            for (let r = 0; r < numRows; r++) {
+                const pegX = centerX + (pathCol - r / 2) * hSpacing;
+                const pegY = topMargin + r * vSpacing;
+                ctx.lineTo(pegX, pegY);
+                // Deterministic example path: go right for the first `selectedBin` rows, then left
+                if (pathCol < selectedBin) {
+                    pathCol++;
+                }
+            }
+            const targetBinX = centerX + (selectedBin - numRows / 2) * hSpacing;
+            const binTopY = topMargin + numRows * vSpacing + 6;
+            ctx.lineTo(targetBinX, binTopY);
+            ctx.stroke();
+            ctx.restore();
+
+            // 3. Draw Pegs (Triangular Lattice) with Bias Indicator
+            for (let r = 0; r < numRows; r++) {
+                for (let c = 0; c <= r; c++) {
+                    const px = centerX + (c - r / 2) * hSpacing;
+                    const py = topMargin + r * vSpacing;
+
+                    // Peg body
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.beginPath();
+                    ctx.arc(px, py, 3.6, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Small directional tilt tick showing p bias
+                    const tiltOffset = (probRight - 0.5) * 6;
+                    ctx.strokeStyle = probRight > 0.5 ? '#34d399' : (probRight < 0.5 ? '#fb7185' : '#64748b');
+                    ctx.lineWidth = 1.4;
+                    ctx.beginPath();
+                    ctx.moveTo(px, py);
+                    ctx.lineTo(px + tiltOffset, py - 4.5);
+                    ctx.stroke();
+                }
+            }
+
+            // 4. Draw Bins & Histogram Bars at Bottom
+            const binBottomY = h - 24;
+            const maxBarHeight = binAreaHeight - 10;
+
+            // Compute theoretical probabilities & empirical proportions for scaling
+            const theoProbs = [];
+            let maxScaleVal = 0.01;
+            for (let x = 0; x <= numRows; x++) {
+                const tp = binomialPMF(numRows, x, probRight);
+                theoProbs.push(tp);
+                if (tp > maxScaleVal) maxScaleVal = tp;
+                if (totalLanded > 0) {
+                    const ep = binCounts[x] / totalLanded;
+                    if (ep > maxScaleVal) maxScaleVal = ep;
+                }
+            }
+
+            for (let x = 0; x <= numRows; x++) {
+                const bx = centerX + (x - numRows / 2) * hSpacing;
+                const barW = Math.max(10, hSpacing * 0.72);
+                const isSelected = x === selectedBin;
+
+                // Selected bin highlight column
+                if (isSelected) {
+                    ctx.fillStyle = 'rgba(99, 102, 241, 0.16)';
+                    ctx.fillRect(bx - hSpacing / 2, binTopY, hSpacing, binBottomY - binTopY);
+                }
+
+                // Bin divider walls
+                ctx.strokeStyle = '#334155';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(bx - hSpacing / 2, binTopY);
+                ctx.lineTo(bx - hSpacing / 2, binBottomY);
+                if (x === numRows) {
+                    ctx.moveTo(bx + hSpacing / 2, binTopY);
+                    ctx.lineTo(bx + hSpacing / 2, binBottomY);
+                }
+                ctx.stroke();
+
+                // Empirical Bar (Balls landed)
+                if (totalLanded > 0 && binCounts[x] > 0) {
+                    const empRatio = binCounts[x] / totalLanded;
+                    const barH = (empRatio / maxScaleVal) * maxBarHeight;
+                    ctx.fillStyle = isSelected ? '#6366f1' : '#3b82f6';
+                    ctx.beginPath();
+                    ctx.roundRect(bx - barW / 2, binBottomY - barH, barW, barH, [4, 4, 0, 0]);
+                    ctx.fill();
+                }
+
+                // Theoretical Probability Marker Line (Emerald dashed cap)
+                const theoH = (theoProbs[x] / maxScaleVal) * maxBarHeight;
+                const theoY = binBottomY - theoH;
+                ctx.strokeStyle = '#10b981';
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                ctx.moveTo(bx - barW / 2 - 1, theoY);
+                ctx.lineTo(bx + barW / 2 + 1, theoY);
+                ctx.stroke();
+
+                // X-axis label (0 .. n)
+                ctx.fillStyle = isSelected ? '#fbbf24' : '#cbd5e1';
+                ctx.font = isSelected ? 'bold 12px Prompt, sans-serif' : '11px Prompt, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(x.toString(), bx, h - 8);
+            }
+
+            // Base line
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(centerX - ((numRows + 1) / 2) * hSpacing, binBottomY);
+            ctx.lineTo(centerX + ((numRows + 1) / 2) * hSpacing, binBottomY);
+            ctx.stroke();
+
+            // 5. Update & Draw Falling Balls
+            let newlyLanded = false;
+            for (let i = activeBalls.length - 1; i >= 0; i--) {
+                const ball = activeBalls[i];
+                ball.progress += ball.speed;
+
+                if (ball.progress < 0) continue; // Waiting in stream
+
+                if (ball.progress >= 1) {
+                    // Ball reached bin
+                    binCounts[ball.finalBin]++;
+                    totalLanded++;
+                    activeBalls.splice(i, 1);
+                    newlyLanded = true;
+                    continue;
+                }
+
+                // Compute smooth position along pegs
+                const exactRow = ball.progress * numRows;
+                const rowIdx = Math.floor(exactRow);
+                const frac = exactRow - rowIdx;
+
+                let colBefore = 0;
+                for (let r = 0; r < rowIdx; r++) {
+                    colBefore += ball.choices[r];
+                }
+                const dir = ball.choices[rowIdx] || 0;
+                const colAfter = colBefore + dir;
+
+                const xStart = centerX + (colBefore - rowIdx / 2) * hSpacing;
+                const yStart = topMargin + rowIdx * vSpacing;
+                const xEnd = centerX + (colAfter - (rowIdx + 1) / 2) * hSpacing;
+                const yEnd = topMargin + (rowIdx + 1) * vSpacing;
+
+                // Parabolic bounce arc between rows
+                const currX = xStart + (xEnd - xStart) * frac;
+                const bounceArc = Math.sin(frac * Math.PI) * (vSpacing * 0.25);
+                const currY = yStart + (yEnd - yStart) * frac - bounceArc - 4;
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(currX, currY, 4.2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            if (newlyLanded) {
+                document.getElementById('total-balls-count').textContent = totalLanded.toLocaleString();
+                updateUIControls();
+            }
+
+            ctx.restore();
+            animFrameId = requestAnimationFrame(drawGaltonBoard);
+        }
+
+        // Allow clicking directly on a bin inside the Canvas to inspect x
+        function setupCanvasClick() {
+            const canvas = document.getElementById('galton-canvas');
+            canvas.addEventListener('click', (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const clickX = e.clientX - rect.left;
+                const geo = getBoardGeometry(rect.width, rect.height);
+                const approxBin = Math.round((clickX - geo.centerX) / geo.hSpacing + numRows / 2);
+                if (approxBin >= 0 && approxBin <= numRows) {
+                    selectBin(approxBin);
+                }
+            });
+        }
+
+        // Toggle Single Answer Accordion
+        function toggleAnswer(id, btn) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const hidden = el.classList.contains('hidden');
+            if (hidden) {
+                el.classList.remove('hidden');
+                el.classList.add('animate-pop');
+                btn.innerHTML = `<i class="fa-solid fa-eye-slash"></i><span>ซ่อนเฉลย</span>`;
+                renderMath(el);
+            } else {
+                el.classList.add('hidden');
+                btn.innerHTML = `<i class="fa-solid fa-eye"></i><span>ดูเฉลย</span>`;
+            }
+        }
+
+        // Reveal All Answers in a Section
+        function revealAllInSection(containerId) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            const boxes = container.querySelectorAll('.answer-box');
+            boxes.forEach(box => {
+                box.classList.remove('hidden');
+                box.classList.add('animate-pop');
+            });
+            const buttons = container.querySelectorAll('button[onclick^="toggleAnswer"]');
+            buttons.forEach(btn => {
+                btn.innerHTML = `<i class="fa-solid fa-eye-slash"></i><span>ซ่อนเฉลย</span>`;
+            });
+            renderMath(container);
+            showToast('แสดงแนวคำตอบเฉลยทั้งหมดในส่วนนี้แล้ว', 'success');
+        }
+
+        // Initialize on Page Load
+        window.addEventListener('DOMContentLoaded', () => {
+            initBinCounts();
+            updateUIControls();
+            setupCanvasClick();
+            drawGaltonBoard();
+            setTimeout(() => renderMath(), 200);
+        });
+    </script>
+</body>
+</html>

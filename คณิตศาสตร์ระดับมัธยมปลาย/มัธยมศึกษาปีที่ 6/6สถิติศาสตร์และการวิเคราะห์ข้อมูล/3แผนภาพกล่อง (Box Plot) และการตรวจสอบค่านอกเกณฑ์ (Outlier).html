@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แผนที่ 3: แผนภาพกล่อง (Box Plot) และการตรวจสอบค่านอกเกณฑ์ (Outlier)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Prompt, Sarabun & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- KaTeX CSS & JS for Accurate Mathematical Typography -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+        onload="renderAllMath();"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        heading: ['Prompt', 'sans-serif'],
+                        body: ['Sarabun', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+        .font-mono-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-variant-numeric: tabular-nums;
+        }
+        .katex {
+            font-size: 1.04em;
+        }
+        /* Prevent unwanted scrolling while dragging points on touch screens */
+        .draggable-point {
+            touch-action: none;
+            cursor: grab;
+        }
+        .draggable-point:active,
+        .draggable-point.is-dragging {
+            cursor: grabbing;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- STICKY TOP NAVIGATION -->
+    <nav class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-xs">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-600 text-white font-heading font-bold text-sm shadow-xs">3</span>
+                <span class="font-heading font-semibold text-slate-800 text-sm sm:text-base">สถิติเบื้องต้น: แผนภาพกล่อง &amp; Outlier</span>
+            </div>
+            <div class="flex items-center gap-1 sm:gap-2.5 text-xs sm:text-sm font-medium text-slate-600">
+                <a href="#objectives" class="px-2.5 py-1.5 rounded-lg hover:bg-indigo-50 hover:text-indigo-700 transition">จุดประสงค์</a>
+                <a href="#content" class="px-2.5 py-1.5 rounded-lg hover:bg-indigo-50 hover:text-indigo-700 transition">เนื้อหา</a>
+                <a href="#interactive-lab" class="px-2.5 py-1.5 rounded-lg hover:bg-indigo-50 hover:text-indigo-700 transition">ทดลองโมเดล</a>
+                <a href="#lab-questions" class="px-2.5 py-1.5 rounded-lg hover:bg-indigo-50 hover:text-indigo-700 transition">คำถาม Lab</a>
+                <a href="#summary-quiz" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition">แบบทดสอบ</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HEADER SECTION -->
+    <header class="bg-gradient-to-br from-slate-900 via-indigo-950 to-rose-950 text-white border-b border-slate-800">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 py-2">
+                <div class="space-y-3 max-w-3xl">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-amber-300 text-xs sm:text-sm font-heading font-medium">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"/></svg>
+                        <span>รายวิชาสถิติพื้นฐาน (คณิตศาสตร์) • การวิเคราะห์การกระจายตัวของข้อมูล</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl lg:text-4xl font-heading font-bold tracking-tight leading-snug">
+                        แผนที่ 3: แผนภาพกล่อง (Box Plot) และการตรวจสอบค่านอกเกณฑ์ (Outlier)
+                    </h1>
+                    <p class="text-slate-200 text-base sm:text-lg leading-relaxed">
+                        เรียนรู้การสรุปการกระจายตัวของข้อมูลด้วยค่าสถิติ 5 ค่า ($5$-Number Summary) การสร้างโครงสร้างกล่องและหนวดแมว (Whiskers) พร้อมทดลองลากจุดข้อมูลเพื่อตรวจจับค่านอกเกณฑ์ผ่านรั้ว $1.5(\text{IQR})$ แบบเรียลไทม์
+                    </p>
+                </div>
+                <div class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl p-4 sm:p-5 shrink-0 flex flex-col justify-center gap-2 text-sm">
+                    <div class="flex items-center gap-2 text-amber-300 font-heading font-semibold">
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+                        <span>องค์ประกอบการเรียนรู้ 5 ส่วน</span>
+                    </div>
+                    <ul class="text-slate-200 space-y-1 text-xs sm:text-sm">
+                        <li>1. จุดประสงค์การเรียนรู้ (3 ข้อ)</li>
+                        <li>2. สรุปเนื้อหา: ค่าสถิติ 5 ค่า &amp; เกณฑ์ Outlier</li>
+                        <li>3. Interactive Box Plot &amp; Outlier Detector</li>
+                        <li>4. คำถามหลังการทดลอง (5 ข้อ)</li>
+                        <li>5. แบบทดสอบสรุปความเข้าใจ (5 ข้อ)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="space-y-2">
+
+        <!-- SECTION 1: LEARNING OBJECTIVES -->
+        <section id="objectives" class="scroll-mt-16">
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                    <div class="flex items-center gap-3 mb-5">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        </div>
+                        <div>
+                            <span class="text-xs font-heading font-semibold uppercase tracking-wider text-indigo-600">Section 01</span>
+                            <h2 class="text-xl sm:text-2xl font-heading font-bold text-slate-800">1. จุดประสงค์การเรียนรู้</h2>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="p-5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start gap-3.5 hover:border-indigo-300 transition">
+                            <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">1</span>
+                            <p class="text-slate-700 text-base leading-relaxed">
+                                หา<span class="font-semibold text-indigo-700">ค่าสถิติที่สำคัญ 5 ค่า (Five-Number Summary)</span> เพื่อนำไปสร้างแผนภาพกล่องได้
+                            </p>
+                        </div>
+                        <div class="p-5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start gap-3.5 hover:border-rose-300 transition">
+                            <span class="w-7 h-7 rounded-lg bg-rose-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">2</span>
+                            <p class="text-slate-700 text-base leading-relaxed">
+                                คำนวณเกณฑ์การตรวจสอบ<span class="font-semibold text-rose-700">ค่านอกเกณฑ์ (Outlier)</span> โดยใช้พิสัยระหว่างควอไทล์ ($\text{IQR}$) ได้
+                            </p>
+                        </div>
+                        <div class="p-5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start gap-3.5 hover:border-emerald-300 transition">
+                            <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">3</span>
+                            <p class="text-slate-700 text-base leading-relaxed">
+                                อ่านและเปรียบเทียบ<span class="font-semibold text-emerald-700">การกระจายตัวของข้อมูล</span>จากแผนภาพกล่องได้
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: CONTENT SUMMARY -->
+        <section id="content" class="scroll-mt-16">
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                        </div>
+                        <div>
+                            <span class="text-xs font-heading font-semibold uppercase tracking-wider text-emerald-600">Section 02</span>
+                            <h2 class="text-xl sm:text-2xl font-heading font-bold text-slate-800">2. สรุปเนื้อหาสำคัญ</h2>
+                        </div>
+                    </div>
+
+                    <!-- 3 Concept Cards -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                        <!-- Card 1: Five-Number Summary -->
+                        <div class="rounded-2xl border border-indigo-200 bg-indigo-50/40 p-5 flex flex-col justify-between space-y-4">
+                            <div class="space-y-2.5">
+                                <span class="inline-block text-xs font-heading font-semibold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800">องค์ประกอบพื้นฐาน</span>
+                                <h3 class="text-lg font-heading font-bold text-indigo-950">2.1 ค่าสถิติ 5 ค่า (Five-Number Summary)</h3>
+                                <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                                    เมื่อเรียงลำดับข้อมูลจากน้อยไปมาก ค่าสถิติสำคัญ 5 ค่าที่แบ่งข้อมูลออกเป็น 4 ส่วนเท่าๆ กัน (ส่วนละ $25\%$) ประกอบด้วย:
+                                </p>
+                            </div>
+                            <ul class="bg-white rounded-xl border border-indigo-200/80 p-3.5 space-y-1.5 text-sm text-slate-700">
+                                <li class="flex justify-between"><span>1. ค่าต่ำสุด</span> <strong class="text-indigo-700">$\text{Min}$</strong></li>
+                                <li class="flex justify-between"><span>2. ควอไทล์ที่ 1</span> <strong class="text-indigo-700">$Q_1$</strong></li>
+                                <li class="flex justify-between"><span>3. มัธยฐาน (ควอไทล์ที่ 2)</span> <strong class="text-indigo-700">$Q_2$</strong></li>
+                                <li class="flex justify-between"><span>4. ควอไทล์ที่ 3</span> <strong class="text-indigo-700">$Q_3$</strong></li>
+                                <li class="flex justify-between"><span>5. ค่าสูงสุด</span> <strong class="text-indigo-700">$\text{Max}$</strong></li>
+                            </ul>
+                        </div>
+
+                        <!-- Card 2: Box Plot Structure -->
+                        <div class="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-5 flex flex-col justify-between space-y-4">
+                            <div class="space-y-2.5">
+                                <span class="inline-block text-xs font-heading font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">โครงสร้างกราฟ</span>
+                                <h3 class="text-lg font-heading font-bold text-emerald-950">2.2 โครงสร้างแผนภาพกล่อง</h3>
+                                <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                                    ตัวกล่องคลุมช่วงตั้งแต่ $Q_1$ ถึง $Q_3$ (บรรจุข้อมูลตรงกลาง $50\%$ ของทั้งหมด) เส้นขีดแนวตั้งภายในกล่องคือค่ามัธยฐาน ($Q_2$) และเส้นหนวดแมว (Whiskers) ลากออกไปหาค่าต่ำสุดและค่าสูงสุด<strong>ที่ไม่ใช่ค่านอกเกณฑ์</strong>
+                                </p>
+                            </div>
+                            <!-- Clean Schematic SVG -->
+                            <div class="bg-white rounded-xl border border-emerald-200/80 p-3 text-center">
+                                <svg viewBox="0 0 320 92" class="w-full h-auto">
+                                    <!-- Whiskers -->
+                                    <line x1="30" y1="38" x2="95" y2="38" stroke="#0f172a" stroke-width="2"/>
+                                    <line x1="25" y1="28" x2="25" y2="48" stroke="#0f172a" stroke-width="2"/>
+                                    <line x1="225" y1="38" x2="275" y2="38" stroke="#0f172a" stroke-width="2"/>
+                                    <line x1="275" y1="28" x2="275" y2="48" stroke="#0f172a" stroke-width="2"/>
+                                    <!-- Box Q1 to Q3 -->
+                                    <rect x="95" y="18" width="130" height="40" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="2.5"/>
+                                    <!-- Median Q2 -->
+                                    <line x1="150" y1="18" x2="150" y2="58" stroke="#047857" stroke-width="3"/>
+                                    <!-- Outlier asterisk -->
+                                    <text x="302" y="44" text-anchor="middle" fill="#e11d48" font-size="20" font-weight="bold">*</text>
+                                    <!-- Labels -->
+                                    <text x="25" y="72" text-anchor="middle" font-size="11" fill="#334155" font-weight="bold">Min*</text>
+                                    <text x="95" y="72" text-anchor="middle" font-size="11" fill="#065f46" font-weight="bold">Q₁</text>
+                                    <text x="150" y="72" text-anchor="middle" font-size="11" fill="#065f46" font-weight="bold">Q₂</text>
+                                    <text x="225" y="72" text-anchor="middle" font-size="11" fill="#065f46" font-weight="bold">Q₃</text>
+                                    <text x="302" y="72" text-anchor="middle" font-size="10" fill="#e11d48" font-weight="bold">Outlier</text>
+                                    <text x="160" y="11" text-anchor="middle" font-size="10" fill="#059669" font-weight="bold">IQR = Q₃ - Q₁ (ข้อมูลตรงกลาง 50%)</text>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <!-- Card 3: Outlier Criterion -->
+                        <div class="rounded-2xl border border-rose-200 bg-rose-50/40 p-5 flex flex-col justify-between space-y-4">
+                            <div class="space-y-2.5">
+                                <span class="inline-block text-xs font-heading font-semibold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800">เกณฑ์การตรวจสอบ</span>
+                                <h3 class="text-lg font-heading font-bold text-rose-950">2.3 ค่านอกเกณฑ์ (Outlier)</h3>
+                                <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                                    ข้อมูลที่มีค่าต่ำหรือสูงผิดปกติจากกลุ่ม จะถูกตรวจสอบด้วยพิสัยระหว่างควอไทล์ ($\text{IQR} = Q_3 - Q_1$) หากอยู่นอกรั้วทั้งสองข้าง จะถูกพล็อตแยกเป็นสัญลักษณ์ ($*$) อยู่นอกเส้นหนวดแมว:
+                                </p>
+                            </div>
+                            <div class="bg-white rounded-xl border border-rose-200/80 p-3.5 space-y-2 text-sm text-slate-800">
+                                <div class="bg-rose-50/80 rounded-lg px-3 py-2 text-center">
+                                    $$\text{IQR} = Q_3 - Q_1$$
+                                </div>
+                                <div class="space-y-1 text-xs sm:text-sm pt-1">
+                                    <p>• <strong>ค่านอกเกณฑ์ฝั่งซ้าย:</strong> น้อยกว่า $Q_1 - 1.5(\text{IQR})$</p>
+                                    <p>• <strong>ค่านอกเกณฑ์ฝั่งขวา:</strong> มากกว่า $Q_3 + 1.5(\text{IQR})$</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: INTERACTIVE MODEL -->
+        <section id="interactive-lab" class="scroll-mt-16">
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <div class="bg-white rounded-2xl shadow-md border border-indigo-200 p-6 sm:p-8 space-y-6">
+                    <!-- Model Header & Controls -->
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 pb-5">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-600 to-rose-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+                            </div>
+                            <div>
+                                <span class="text-xs font-heading font-semibold uppercase tracking-wider text-indigo-600">Section 03 • Interactive Model</span>
+                                <h2 class="text-xl sm:text-2xl font-heading font-bold text-slate-800">3. Interactive Box Plot &amp; Outlier Detector</h2>
+                            </div>
+                        </div>
+
+                        <!-- Preset & Point Controls -->
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="loadDatasetPreset('normal')"
+                                class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-heading font-semibold transition">
+                                ชุดข้อมูลสมมาตร (11 จุด)
+                            </button>
+                            <button type="button" onclick="loadDatasetPreset('rightSkew')"
+                                class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-heading font-semibold transition">
+                                ชุดข้อมูลเบ้ขวา (11 จุด)
+                            </button>
+                            <button type="button" onclick="loadDatasetPreset('withOutlier')"
+                                class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-heading font-semibold transition">
+                                มี Outlier ฝั่งขวา (11 จุด)
+                            </button>
+                            <button type="button" onclick="resetDataset()"
+                                class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-heading font-semibold transition">
+                                รีเซ็ต
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- User Instruction & Legend Banner -->
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-xs sm:text-sm">
+                        <div class="flex items-center gap-2 text-slate-700">
+                            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-indigo-600 text-white font-bold text-xs shrink-0">!</span>
+                            <span><strong>วิธีเล่น:</strong> ใช้นิ้วหรือเมาส์ <strong>คลิกค้างแล้วลากจุดวงกลมสีน้ำเงินบนเส้นจำนวนด้านบน</strong> ไปทางซ้ายหรือขวาอย่างอิสระ เพื่อดูการเปลี่ยนแปลงของกล่อง หนวดแมว และรั้วกั้น Outlier</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-3 shrink-0 font-heading text-xs">
+                            <span class="inline-flex items-center gap-1.5 text-indigo-700"><span class="w-3 h-3 rounded-full bg-indigo-600 inline-block"></span> ข้อมูลปกติ</span>
+                            <span class="inline-flex items-center gap-1.5 text-rose-600"><span class="w-3 h-3 rounded-full bg-rose-600 inline-block"></span> Outlier ($*$)</span>
+                            <span class="inline-flex items-center gap-1.5 text-rose-600"><span class="w-4 border-t-2 border-dashed border-rose-500 inline-block"></span> รั้วกั้น $1.5(\text{IQR})$</span>
+                        </div>
+                    </div>
+
+                    <!-- INTERACTIVE SVG STAGE (SYNCHRONIZED NUMBER LINE + BOX PLOT) -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-inner p-2 sm:p-4 overflow-x-auto">
+                        <div class="min-w-[680px]">
+                            <svg id="boxplot-svg" viewBox="0 0 920 335" class="w-full h-auto select-none">
+                                <!-- Background Grid & Fences Layer -->
+                                <g id="layer-grid"></g>
+                                <!-- Outlier Fences Layer (Dashed Red Vertical Lines) -->
+                                <g id="layer-fences"></g>
+                                <!-- Top Number Line & Draggable Data Points -->
+                                <g id="layer-numberline"></g>
+                                <!-- Bottom Box Plot (Whiskers, Box, Median, Outlier Asterisks) -->
+                                <g id="layer-boxplot"></g>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- LIVE FIVE-NUMBER SUMMARY & OUTLIER FENCE READOUT CARDS -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 sm:gap-3">
+                        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-center">
+                            <div class="text-xs font-heading text-slate-500">ต่ำสุด ($\text{Min}$)</div>
+                            <div id="stat-min" class="text-lg sm:text-xl font-mono-num font-bold text-slate-800 mt-0.5">-</div>
+                        </div>
+                        <div class="rounded-xl bg-indigo-50/70 border border-indigo-200 p-3 text-center">
+                            <div class="text-xs font-heading text-indigo-700">ควอไทล์ 1 ($Q_1$)</div>
+                            <div id="stat-q1" class="text-lg sm:text-xl font-mono-num font-bold text-indigo-900 mt-0.5">-</div>
+                        </div>
+                        <div class="rounded-xl bg-emerald-50/70 border border-emerald-200 p-3 text-center">
+                            <div class="text-xs font-heading text-emerald-700">มัธยฐาน ($Q_2$)</div>
+                            <div id="stat-q2" class="text-lg sm:text-xl font-mono-num font-bold text-emerald-900 mt-0.5">-</div>
+                        </div>
+                        <div class="rounded-xl bg-indigo-50/70 border border-indigo-200 p-3 text-center">
+                            <div class="text-xs font-heading text-indigo-700">ควอไทล์ 3 ($Q_3$)</div>
+                            <div id="stat-q3" class="text-lg sm:text-xl font-mono-num font-bold text-indigo-900 mt-0.5">-</div>
+                        </div>
+                        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-center">
+                            <div class="text-xs font-heading text-slate-500">สูงสุด ($\text{Max}$)</div>
+                            <div id="stat-max" class="text-lg sm:text-xl font-mono-num font-bold text-slate-800 mt-0.5">-</div>
+                        </div>
+                        <div class="rounded-xl bg-amber-50/80 border border-amber-200 p-3 text-center">
+                            <div class="text-xs font-heading text-amber-800">$\text{IQR} = Q_3 - Q_1$</div>
+                            <div id="stat-iqr" class="text-lg sm:text-xl font-mono-num font-bold text-amber-900 mt-0.5">-</div>
+                        </div>
+                        <div class="rounded-xl bg-rose-50/70 border border-rose-200 p-3 text-center">
+                            <div class="text-xs font-heading text-rose-700">รั้วล่าง ($Q_1 - 1.5\text{IQR}$)</div>
+                            <div id="stat-lower-fence" class="text-lg sm:text-xl font-mono-num font-bold text-rose-800 mt-0.5">-</div>
+                        </div>
+                        <div class="rounded-xl bg-rose-50/70 border border-rose-200 p-3 text-center">
+                            <div class="text-xs font-heading text-rose-700">รั้วบน ($Q_3 + 1.5\text{IQR}$)</div>
+                            <div id="stat-upper-fence" class="text-lg sm:text-xl font-mono-num font-bold text-rose-800 mt-0.5">-</div>
+                        </div>
+                    </div>
+
+                    <!-- SORTED DATA ARRAY & OUTLIER STATUS BAR -->
+                    <div class="bg-slate-900 text-slate-100 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                        <div class="space-y-1">
+                            <div class="text-xs font-heading text-slate-400">ชุดข้อมูลที่เรียงลำดับจากน้อยไปมาก ($N = 11$ ตัว):</div>
+                            <div id="sorted-data-chips" class="flex flex-wrap items-center gap-1.5 font-mono-num text-sm">
+                                <!-- Rendered by JS -->
+                            </div>
+                        </div>
+                        <div id="outlier-status-box" class="px-3.5 py-2 rounded-lg bg-slate-800 border border-slate-700 text-xs sm:text-sm shrink-0">
+                            <!-- Outlier status message -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: LAB QUESTIONS (5 ITEMS) -->
+        <section id="lab-questions" class="scroll-mt-16">
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        </div>
+                        <div>
+                            <span class="text-xs font-heading font-semibold uppercase tracking-wider text-amber-600">Section 04 • Lab Reflection</span>
+                            <h2 class="text-xl sm:text-2xl font-heading font-bold text-slate-800">4. คำถามหลังการทดลอง (Lab Questions - 5 ข้อ)</h2>
+                        </div>
+                    </div>
+                    <p class="text-slate-600 text-sm sm:text-base">
+                        ทดลองลากจุดข้อมูลในโมเดลด้านบนเพื่อสังเกตพฤติกรรมของกล่อง เส้นหนวดแมว และค่านอกเกณฑ์ จากนั้นพิมพ์คำตอบของคุณและกด <strong>"ดูแนวคำตอบ"</strong> เพื่อตรวจสอบความถูกต้อง
+                    </p>
+
+                    <div id="lab-questions-container" class="space-y-4">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 5: SUMMARY QUIZ (5 ITEMS) -->
+        <section id="summary-quiz" class="scroll-mt-16">
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-5">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                            </div>
+                            <div>
+                                <span class="text-xs font-heading font-semibold uppercase tracking-wider text-emerald-600">Section 05 • Assessment</span>
+                                <h2 class="text-xl sm:text-2xl font-heading font-bold text-slate-800">5. คำถามสรุปความเข้าใจ (Summary Quiz - 5 ข้อ)</h2>
+                            </div>
+                        </div>
+                        <div id="quiz-score-badge" class="hidden px-4 py-2 rounded-xl bg-indigo-600 text-white font-heading font-bold text-sm sm:text-base shadow-xs">
+                            คะแนนรวม: <span id="quiz-score-text">0 / 5</span>
+                        </div>
+                    </div>
+
+                    <div id="quiz-container" class="space-y-6">
+                        <!-- Rendered by JS -->
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4">
+                        <div id="quiz-warning" class="text-sm text-rose-600 font-medium hidden">
+                            กรุณาเลือกคำตอบให้ครบทั้ง 5 ข้อก่อนกดตรวจคำตอบ
+                        </div>
+                        <div class="flex items-center gap-3 ml-auto">
+                            <button type="button" onclick="resetQuiz()" class="px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-heading font-medium text-sm transition">
+                                ล้างคำตอบทำใหม่
+                            </button>
+                            <button type="button" onclick="submitQuiz()" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-heading font-semibold text-sm shadow-xs transition">
+                                ตรวจคำตอบและดูเฉลย
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-slate-200 bg-white mt-8">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-slate-500">
+                <p class="font-heading font-medium text-slate-700">แผนที่ 3: แผนภาพกล่อง (Box Plot) และการตรวจสอบค่านอกเกณฑ์ (Outlier)</p>
+                <p>สื่อการเรียนรู้คณิตศาสตร์เชิงโต้ตอบ (Interactive Learning Module)</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT APPLICATION LOGIC -->
+    <script>
+        /* =====================================================================
+           HELPER: RENDER KATEX SAFELY
+           ===================================================================== */
+        function renderAllMath(rootEl = document.body) {
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(rootEl, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        /* =====================================================================
+           INTERACTIVE BOX PLOT & OUTLIER DETECTOR STATE & MATH ENGINE
+           ===================================================================== */
+        // 11 data points so Q1, Q2, Q3 fall cleanly on exact indices (indices 2, 5, 8 in 0-indexed sorted array)
+        const presets = {
+            normal: [28, 34, 40, 44, 47, 50, 53, 56, 60, 66, 72],
+            rightSkew: [20, 22, 24, 25, 27, 30, 36, 44, 54, 66, 78],
+            withOutlier: [25, 32, 38, 41, 43, 45, 47, 49, 52, 57, 86]
+        };
+
+        let currentPresetKey = 'normal';
+        let points = presets.normal.map((val, idx) => ({ id: idx, value: val }));
+        let draggingId = null;
+
+        // SVG Coordinate System Constants (Domain: 0 to 100)
+        const SVG_LEFT = 55;
+        const SVG_RIGHT = 865;
+        const SVG_WIDTH = SVG_RIGHT - SVG_LEFT; // 810px for 100 units -> 8.1px per unit
+        const DOMAIN_MIN = 0;
+        const DOMAIN_MAX = 100;
+
+        function valToX(val) {
+            const clamped = Math.max(DOMAIN_MIN, Math.min(DOMAIN_MAX, val));
+            return SVG_LEFT + ((clamped - DOMAIN_MIN) / (DOMAIN_MAX - DOMAIN_MIN)) * SVG_WIDTH;
+        }
+
+        function xToVal(x) {
+            const ratio = (x - SVG_LEFT) / SVG_WIDTH;
+            const raw = DOMAIN_MIN + ratio * (DOMAIN_MAX - DOMAIN_MIN);
+            return Math.round(Math.max(DOMAIN_MIN, Math.min(DOMAIN_MAX, raw)));
+        }
+
+        function computeMedian(sortedArr) {
+            const n = sortedArr.length;
+            if (n === 0) return 0;
+            const mid = Math.floor(n / 2);
+            return n % 2 === 1 ? sortedArr[mid] : (sortedArr[mid - 1] + sortedArr[mid]) / 2;
+        }
+
+        function computeBoxStats(pts) {
+            const sortedObjs = [...pts].sort((a, b) => a.value - b.value);
+            const vals = sortedObjs.map(p => p.value);
+            const n = vals.length;
+
+            // Standard Tukey / Thai curriculum quartile method (splitting around median when N is odd)
+            const q2 = computeMedian(vals);
+            const mid = Math.floor(n / 2);
+            const lowerHalf = vals.slice(0, mid);
+            const upperHalf = n % 2 === 1 ? vals.slice(mid + 1) : vals.slice(mid);
+
+            const q1 = computeMedian(lowerHalf);
+            const q3 = computeMedian(upperHalf);
+            const iqr = q3 - q1;
+
+            const lowerFence = q1 - 1.5 * iqr;
+            const upperFence = q3 + 1.5 * iqr;
+
+            const nonOutliers = vals.filter(v => v >= lowerFence && v <= upperFence);
+            const whiskerMin = nonOutliers.length > 0 ? nonOutliers[0] : q1;
+            const whiskerMax = nonOutliers.length > 0 ? nonOutliers[nonOutliers.length - 1] : q3;
+
+            const outliers = sortedObjs.filter(p => p.value < lowerFence || p.value > upperFence);
+
+            return {
+                sortedObjs,
+                vals,
+                min: vals[0],
+                max: vals[n - 1],
+                q1,
+                q2,
+                q3,
+                iqr,
+                lowerFence,
+                upperFence,
+                whiskerMin,
+                whiskerMax,
+                outliers
+            };
+        }
+
+        function formatNum(num) {
+            return Number.isInteger(num) ? num.toString() : num.toFixed(2).replace(/\.00$/, '');
+        }
+
+        function drawGridOnce() {
+            const layerGrid = document.getElementById('layer-grid');
+            let html = '';
+
+            // Title labels for top and bottom tracks
+            html += `<text x="${SVG_LEFT}" y="22" font-size="12" font-weight="bold" fill="#475569">เส้นจำนวนและจุดข้อมูล (ลากจุดวงกลมซ้าย-ขวาได้อิสระ)</text>`;
+            html += `<text x="${SVG_LEFT}" y="168" font-size="12" font-weight="bold" fill="#475569">แผนภาพกล่อง (Box Plot) &amp; เส้นหนวดแมว (Whiskers)</text>`;
+
+            // Vertical grid lines every 5 units (0..100)
+            for (let v = 0; v <= 100; v += 5) {
+                const x = valToX(v);
+                const isMajor = v % 10 === 0;
+                html += `<line x1="${x}" y1="34" x2="${x}" y2="305" stroke="${isMajor ? '#e2e8f0' : '#f1f5f9'}" stroke-width="${isMajor ? 1.5 : 1}"/>`;
+                if (isMajor) {
+                    html += `<text x="${x}" y="324" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#64748b">${v}</text>`;
+                }
+            }
+
+            // Top Number Line Axis
+            html += `<line x1="${SVG_LEFT}" y1="108" x2="${SVG_RIGHT}" y2="108" stroke="#334155" stroke-width="2"/>`;
+            // Bottom Reference Axis
+            html += `<line x1="${SVG_LEFT}" y1="305" x2="${SVG_RIGHT}" y2="305" stroke="#94a3b8" stroke-width="1.5"/>`;
+
+            layerGrid.innerHTML = html;
+        }
+
+        function renderInteractiveBoxPlot() {
+            const stats = computeBoxStats(points);
+
+            // 1. Update Numeric Readout Cards
+            document.getElementById('stat-min').textContent = formatNum(stats.min);
+            document.getElementById('stat-q1').textContent = formatNum(stats.q1);
+            document.getElementById('stat-q2').textContent = formatNum(stats.q2);
+            document.getElementById('stat-q3').textContent = formatNum(stats.q3);
+            document.getElementById('stat-max').textContent = formatNum(stats.max);
+            document.getElementById('stat-iqr').textContent = formatNum(stats.iqr);
+            document.getElementById('stat-lower-fence').textContent = formatNum(stats.lowerFence);
+            document.getElementById('stat-upper-fence').textContent = formatNum(stats.upperFence);
+
+            // 2. Render Outlier Fences (Dashed Red Lines spanning both tracks)
+            const layerFences = document.getElementById('layer-fences');
+            let fencesHtml = '';
+
+            // Lower Fence
+            if (stats.lowerFence >= DOMAIN_MIN && stats.lowerFence <= DOMAIN_MAX) {
+                const lx = valToX(stats.lowerFence);
+                fencesHtml += `
+                    <line x1="${lx}" y1="32" x2="${lx}" y2="305" stroke="#f43f5e" stroke-width="2" stroke-dasharray="6 4"/>
+                    <rect x="${lx - 38}" y="132" width="76" height="20" rx="5" fill="#fff1f2" stroke="#fda4af" stroke-width="1"/>
+                    <text x="${lx}" y="145" text-anchor="middle" font-size="10" font-family="JetBrains Mono, monospace" font-weight="bold" fill="#e11d48">รั้วล่าง ${formatNum(stats.lowerFence)}</text>
+                `;
+            } else {
+                fencesHtml += `<text x="${SVG_LEFT}" y="145" font-size="10" font-family="JetBrains Mono, monospace" fill="#e11d48">← รั้วล่างอยู่นอกสเกล (${formatNum(stats.lowerFence)})</text>`;
+            }
+
+            // Upper Fence
+            if (stats.upperFence >= DOMAIN_MIN && stats.upperFence <= DOMAIN_MAX) {
+                const ux = valToX(stats.upperFence);
+                fencesHtml += `
+                    <line x1="${ux}" y1="32" x2="${ux}" y2="305" stroke="#f43f5e" stroke-width="2" stroke-dasharray="6 4"/>
+                    <rect x="${ux - 38}" y="132" width="76" height="20" rx="5" fill="#fff1f2" stroke="#fda4af" stroke-width="1"/>
+                    <text x="${ux}" y="145" text-anchor="middle" font-size="10" font-family="JetBrains Mono, monospace" font-weight="bold" fill="#e11d48">รั้วบน ${formatNum(stats.upperFence)}</text>
+                `;
+            } else {
+                fencesHtml += `<text x="${SVG_RIGHT}" y="145" text-anchor="end" font-size="10" font-family="JetBrains Mono, monospace" fill="#e11d48">รั้วบนอยู่นอกสเกล (${formatNum(stats.upperFence)}) →</text>`;
+            }
+            layerFences.innerHTML = fencesHtml;
+
+            // 3. Render Top Draggable Data Points (Stack overlapping values vertically so all 11 remain grabbable!)
+            const layerNumLine = document.getElementById('layer-numberline');
+            const stackTracker = {};
+            let pointsHtml = '';
+
+            // Sort by id or value consistently so stacking is deterministic
+            const orderedForRender = [...points].sort((a, b) => a.value - b.value || a.id - b.id);
+
+            orderedForRender.forEach(pt => {
+                const bucket = pt.value;
+                const stackIdx = stackTracker[bucket] || 0;
+                stackTracker[bucket] = stackIdx + 1;
+
+                const cx = valToX(pt.value);
+                const cy = 96 - stackIdx * 18;
+                const isOutlier = pt.value < stats.lowerFence || pt.value > stats.upperFence;
+                const isActive = pt.id === draggingId;
+
+                const fill = isOutlier ? '#e11d48' : '#4f46e5';
+                const stroke = isActive ? '#fbbf24' : '#ffffff';
+                const r = isActive ? 10 : 8.5;
+
+                pointsHtml += `
+                    <g class="draggable-point ${isActive ? 'is-dragging' : ''}" data-id="${pt.id}">
+                        <!-- Invisible larger touch hit area for mobile friendliness -->
+                        <circle cx="${cx}" cy="${cy}" r="18" fill="transparent"/>
+                        <circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${isActive ? 3 : 2}"/>
+                        ${isActive || stackIdx === 0 ? `
+                            <text x="${cx}" y="${cy - 12}" text-anchor="middle" font-size="10" font-family="JetBrains Mono, monospace" font-weight="bold" fill="${isOutlier ? '#be123c' : '#1e293b'}">${pt.value}</text>
+                        ` : ''}
+                    </g>
+                `;
+            });
+            layerNumLine.innerHTML = pointsHtml;
+
+            // 4. Render Bottom Box Plot
+            const layerBox = document.getElementById('layer-boxplot');
+            const boxY = 210;
+            const boxH = 54;
+            const midY = boxY + boxH / 2;
+
+            const xQ1 = valToX(stats.q1);
+            const xQ2 = valToX(stats.q2);
+            const xQ3 = valToX(stats.q3);
+            const xWMin = valToX(stats.whiskerMin);
+            const xWMax = valToX(stats.whiskerMax);
+            const boxW = Math.max(2, xQ3 - xQ1);
+
+            let boxHtml = '';
+
+            // Left Whisker (whiskerMin to Q1)
+            boxHtml += `
+                <line x1="${xWMin}" y1="${midY}" x2="${xQ1}" y2="${midY}" stroke="#1e293b" stroke-width="2.5"/>
+                <line x1="${xWMin}" y1="${midY - 13}" x2="${xWMin}" y2="${midY + 13}" stroke="#1e293b" stroke-width="2.5"/>
+            `;
+
+            // Right Whisker (Q3 to whiskerMax)
+            boxHtml += `
+                <line x1="${xQ3}" y1="${midY}" x2="${xWMax}" y2="${midY}" stroke="#1e293b" stroke-width="2.5"/>
+                <line x1="${xWMax}" y1="${midY - 13}" x2="${xWMax}" y2="${midY + 13}" stroke="#1e293b" stroke-width="2.5"/>
+            `;
+
+            // Main Box (Q1 to Q3)
+            boxHtml += `
+                <rect x="${xQ1}" y="${boxY}" width="${boxW}" height="${boxH}" rx="4" fill="#e0e7ff" stroke="#4338ca" stroke-width="2.5"/>
+            `;
+
+            // Median Line (Q2)
+            boxHtml += `
+                <line x1="${xQ2}" y1="${boxY}" x2="${xQ2}" y2="${boxY + boxH}" stroke="#059669" stroke-width="3.5"/>
+            `;
+
+            // Labels underneath Box Plot
+            boxHtml += `
+                <text x="${xWMin}" y="${boxY + boxH + 18}" text-anchor="middle" font-size="10" font-family="JetBrains Mono, monospace" fill="#334155">${formatNum(stats.whiskerMin)}</text>
+                <text x="${xQ1}" y="${boxY - 8}" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" font-weight="bold" fill="#3730a3">Q₁=${formatNum(stats.q1)}</text>
+                <text x="${xQ2}" y="${boxY + boxH + 18}" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" font-weight="bold" fill="#047857">Q₂=${formatNum(stats.q2)}</text>
+                <text x="${xQ3}" y="${boxY - 8}" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" font-weight="bold" fill="#3730a3">Q₃=${formatNum(stats.q3)}</text>
+                <text x="${xWMax}" y="${boxY + boxH + 18}" text-anchor="middle" font-size="10" font-family="JetBrains Mono, monospace" fill="#334155">${formatNum(stats.whiskerMax)}</text>
+            `;
+
+            // Outlier Asterisks (*) plotted outside whiskers
+            stats.outliers.forEach(outPt => {
+                const ox = valToX(outPt.value);
+                boxHtml += `
+                    <g>
+                        <circle cx="${ox}" cy="${midY}" r="11" fill="#ffe4e6" stroke="#f43f5e" stroke-width="1.5"/>
+                        <text x="${ox}" y="${midY + 6}" text-anchor="middle" font-size="20" font-weight="bold" fill="#e11d48">*</text>
+                        <text x="${ox}" y="${boxY - 8}" text-anchor="middle" font-size="10" font-family="JetBrains Mono, monospace" font-weight="bold" fill="#e11d48">${outPt.value}</text>
+                    </g>
+                `;
+            });
+
+            layerBox.innerHTML = boxHtml;
+
+            // 5. Render Sorted Chips & Outlier Status Box
+            const chipsContainer = document.getElementById('sorted-data-chips');
+            chipsContainer.innerHTML = stats.sortedObjs.map((pt, i) => {
+                const isOut = pt.value < stats.lowerFence || pt.value > stats.upperFence;
+                const isQuartile = i === 2 || i === 5 || i === 8;
+                let badgeTag = '';
+                if (i === 2) badgeTag = '<span class="text-[9px] ml-1 opacity-75">Q₁</span>';
+                if (i === 5) badgeTag = '<span class="text-[9px] ml-1 opacity-75">Q₂</span>';
+                if (i === 8) badgeTag = '<span class="text-[9px] ml-1 opacity-75">Q₃</span>';
+
+                return `
+                    <span class="px-2 py-0.5 rounded border ${
+                        isOut
+                            ? 'bg-rose-600/30 border-rose-500 text-rose-200 font-bold'
+                            : isQuartile
+                                ? 'bg-indigo-600/30 border-indigo-400 text-indigo-200 font-semibold'
+                                : 'bg-slate-800 border-slate-700 text-slate-200'
+                    }">${pt.value}${badgeTag}</span>
+                `;
+            }).join('');
+
+            const statusBox = document.getElementById('outlier-status-box');
+            if (stats.outliers.length === 0) {
+                statusBox.innerHTML = `<span class="text-emerald-400 font-heading font-semibold">✓ ไม่พบค่านอกเกณฑ์ (Outlier)</span> <span class="text-slate-400 text-xs block sm:inline">ข้อมูลทุกตัวอยู่ระหว่าง [${formatNum(stats.lowerFence)}, ${formatNum(stats.upperFence)}]</span>`;
+            } else {
+                const outVals = stats.outliers.map(o => o.value).join(', ');
+                statusBox.innerHTML = `<span class="text-rose-400 font-heading font-bold">⚠ พบค่านอกเกณฑ์ (${stats.outliers.length} ค่า): ${outVals}</span> <span class="text-slate-300 text-xs block">อยู่นอกช่วง [${formatNum(stats.lowerFence)}, ${formatNum(stats.upperFence)}]</span>`;
+            }
+
+            attachDragListeners();
+        }
+
+        function attachDragListeners() {
+            const svg = document.getElementById('boxplot-svg');
+            const draggables = svg.querySelectorAll('.draggable-point');
+
+            draggables.forEach(el => {
+                el.addEventListener('pointerdown', (e) => {
+                    e.preventDefault();
+                    draggingId = parseInt(el.getAttribute('data-id'), 10);
+                    el.setPointerCapture(e.pointerId);
+                    renderInteractiveBoxPlot();
+                });
+            });
+        }
+
+        function initGlobalPointerEvents() {
+            const svg = document.getElementById('boxplot-svg');
+
+            window.addEventListener('pointermove', (e) => {
+                if (draggingId === null) return;
+                const rect = svg.getBoundingClientRect();
+                const scaleX = 920 / rect.width;
+                const svgX = (e.clientX - rect.left) * scaleX;
+                const newVal = xToVal(svgX);
+
+                const target = points.find(p => p.id === draggingId);
+                if (target && target.value !== newVal) {
+                    target.value = newVal;
+                    renderInteractiveBoxPlot();
+                }
+            });
+
+            window.addEventListener('pointerup', () => {
+                if (draggingId !== null) {
+                    draggingId = null;
+                    renderInteractiveBoxPlot();
+                }
+            });
+        }
+
+        function loadDatasetPreset(key) {
+            currentPresetKey = key;
+            points = presets[key].map((val, idx) => ({ id: idx, value: val }));
+            renderInteractiveBoxPlot();
+        }
+
+        function resetDataset() {
+            loadDatasetPreset(currentPresetKey);
+        }
+
+        /* =====================================================================
+           SECTION 4: LAB QUESTIONS (5 ITEMS)
+           ===================================================================== */
+        const labQuestions = [
+            {
+                q: '1. เมื่อคุณลากจุดข้อมูลที่อยู่กึ่งกลางกล่อง ($Q_2$) ขยับไปทางขวาเล็กน้อย ส่วนประกอบใดของกล่องเปลี่ยนแปลงบ้าง และส่วนใดยังคงเดิม?',
+                a: 'เส้นขีดแสดงค่ามัธยฐาน ($Q_2$) ภายในกล่องจะเลื่อนขยับไปทางขวาตามตำแหน่งของจุดข้อมูลนั้น ทำให้กล่องฝั่งซ้าย ($Q_1$ ถึง $Q_2$) กว้างขึ้น และกล่องฝั่งขวา ($Q_2$ ถึง $Q_3$) แคบลง ส่วนขอบซ้ายของกล่อง ($Q_1$), ขอบขวาของกล่อง ($Q_3$), ความยาวรวมของกล่อง ($\\text{IQR}$), รั้วกั้น Outlier และเส้นหนวดแมวทั้งสองข้างยังคงเดิมไม่เปลี่ยนแปลง (ตราบใดที่จุดยังไม่ขยับเลยตำแหน่งของ $Q_3$)'
+            },
+            {
+                q: '2. ต้องดึงจุดข้อมูลที่มีค่ามากที่สุดออกไปไกลแค่ไหน จุดนั้นจึงจะเปลี่ยนสถานะเป็นค่านอกเกณฑ์ (Outlier)?',
+                a: 'ต้องดึงจุดข้อมูลนั้นออกไปทางขวาจนมีค่า<strong>มากกว่า</strong>ตำแหน่งของรั้วกั้นบน คือมากกว่า $Q_3 + 1.5(\\text{IQR})$ (เช่น หาก $Q_1 = 40$ และ $Q_3 = 60$ จะได้ $\\text{IQR} = 20$ ดังนั้นต้องดึงจุดให้มีค่ามากกว่า $60 + 1.5(20) = 90$ จึงจะเปลี่ยนเป็นค่านอกเกณฑ์สีแดง)'
+            },
+            {
+                q: '3. ทันทีที่จุดข้อมูลสูงสุดกลายเป็น Outlier เส้นหนวดแมว (Whisker) ด้านขวาจะหดกลับมาหยุดอยู่ที่ตำแหน่งใด?',
+                a: 'เส้นหนวดแมวด้านขวาจะหดกลับมาหยุดอยู่ที่<strong>ค่าของข้อมูลตัวที่มีค่ามากที่สุดที่ยังไม่เกินรั้วกั้นบน</strong> (ค่าสูงสุดที่ไม่ใช่ค่านอกเกณฑ์) ไม่ได้หยุดอยู่ที่เส้นประรั้วกั้น $Q_3 + 1.5(\\text{IQR})$'
+            },
+            {
+                q: '4. หากกล่องด้านซ้าย (ช่วง $Q_1$ ถึง $Q_2$) แคบกว่ากล่องด้านขวา (ช่วง $Q_2$ ถึง $Q_3$) มาก แสดงว่าข้อมูลใน $25\\%$ แรกมีการกระจุกตัวหรือกระจายตัวมากกว่ากัน?',
+                a: 'แสดงว่าข้อมูลในช่วง $25\\%$ ระหว่าง $Q_1$ ถึง $Q_2$ มี<strong>การกระจุกตัวหนาแน่นมากกว่า</strong> (พิสัยแคบกว่า ค่าข้อมูลเกาะกลุ่มใกล้เคียงกันมากกว่า) ในขณะที่ข้อมูลในช่วง $Q_2$ ถึง $Q_3$ ซึ่งมีจำนวนข้อมูลเท่ากัน ($25\\%$) มีการกระจายตัวห่างกันมากกว่า'
+            },
+            {
+                q: '5. ถ้าข้อมูลมี $20$ จำนวน แต่ละส่วนของแผนภาพกล่อง (หนวดซ้าย, กล่องซ้าย, กล่องขวา, หนวดขวา) มีจำนวนข้อมูลบรรจุอยู่ส่วนละกี่ตัว?',
+                a: 'แผนภาพกล่องแบ่งข้อมูลออกเป็น $4$ ส่วนเท่าๆ กัน ส่วนละ $25\\%$ ของข้อมูลทั้งหมด ดังนั้นเมื่อมีข้อมูล $20$ จำนวน แต่ละส่วนจะมีข้อมูลบรรจุอยู่ส่วนละ $\\frac{20}{4} = 5$ ตัวเท่ากันทุกส่วน'
+            }
+        ];
+
+        function renderLabQuestions() {
+            const container = document.getElementById('lab-questions-container');
+            container.innerHTML = '';
+            labQuestions.forEach((item, idx) => {
+                const div = document.createElement('div');
+                div.className = 'rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5 space-y-3';
+                div.innerHTML = `
+                    <p class="font-heading font-semibold text-slate-800 text-base leading-relaxed">${item.q}</p>
+                    <textarea rows="2" class="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm sm:text-base text-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none transition" placeholder="พิมพ์คำตอบจากการทดลองของคุณ..."></textarea>
+                    <div class="flex items-center justify-between">
+                        <button type="button" onclick="toggleLabAns(${idx})" id="lab-btn-${idx}"
+                            class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-heading font-semibold text-indigo-600 hover:text-indigo-800 transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                            <span>ดูแนวคำตอบ</span>
+                        </button>
+                    </div>
+                    <div id="lab-ans-${idx}" class="hidden rounded-xl bg-emerald-50 border border-emerald-200 p-3.5 text-sm sm:text-base text-emerald-950 leading-relaxed">
+                        <strong class="font-heading text-emerald-800">แนวคำตอบ:</strong> ${item.a}
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+            renderAllMath(container);
+        }
+
+        function toggleLabAns(idx) {
+            const box = document.getElementById(`lab-ans-${idx}`);
+            const btn = document.getElementById(`lab-btn-${idx}`);
+            const hidden = box.classList.contains('hidden');
+            if (hidden) {
+                box.classList.remove('hidden');
+                btn.querySelector('span').textContent = 'ซ่อนแนวคำตอบ';
+            } else {
+                box.classList.add('hidden');
+                btn.querySelector('span').textContent = 'ดูแนวคำตอบ';
+            }
+        }
+
+        /* =====================================================================
+           SECTION 5: SUMMARY QUIZ (5 MULTIPLE-CHOICE QUESTIONS)
+           ===================================================================== */
+        const quizQuestions = [
+            {
+                q: '1. กำหนดให้ข้อมูลชุดหนึ่งมี $Q_1 = 20,\\; Q_2 = 28,\\; Q_3 = 36$ จงหาช่วงของค่าปกติ (ที่ไม่ใช่ค่านอกเกณฑ์)',
+                options: [
+                    'ก. ช่วง $[-4, 60]$',
+                    'ข. ช่วง $[4, 52]$',
+                    'ค. ช่วง $[12, 44]$',
+                    'ง. ช่วง $[20, 36]$'
+                ],
+                correct: 0,
+                explanation: 'หาค่า $\\text{IQR} = Q_3 - Q_1 = 36 - 20 = 16$ จากนั้นคำนวณรั้วล่าง $= Q_1 - 1.5(\\text{IQR}) = 20 - 1.5(16) = 20 - 24 = -4$ และรั้วบน $= Q_3 + 1.5(\\text{IQR}) = 36 + 1.5(16) = 36 + 24 = 60$ ดังนั้นช่วงค่าปกติคือ $[-4, 60]$'
+            },
+            {
+                q: '2. ข้อมูลชุดหนึ่งมีค่า: $10, 12, 14, 15, 16, 18, 20, 45$ จงตรวจสอบว่า $45$ เป็นค่านอกเกณฑ์หรือไม่',
+                options: [
+                    'ก. เป็นค่านอกเกณฑ์ เพราะรั้วบนเท่ากับ $27.5$ และ $45 > 27.5$',
+                    'ข. เป็นค่านอกเกณฑ์ เพราะรั้วบนเท่ากับ $30.0$ และ $45 > 30.0$',
+                    'ค. ไม่เป็นค่านอกเกณฑ์ เพราะรั้วบนเท่ากับ $46.5$ และ $45 < 46.5$',
+                    'ง. ไม่เป็นค่านอกเกณฑ์ เพราะ $45$ เป็นค่าสูงสุดในชุดข้อมูล'
+                ],
+                correct: 0,
+                explanation: 'ข้อมูลมี $8$ ตัว แบ่งครึ่งล่างได้ $10, 12, 14, 15 \\implies Q_1 = \\frac{12+14}{2} = 13$ และครึ่งบน $16, 18, 20, 45 \\implies Q_3 = \\frac{18+20}{2} = 19$ จะได้ $\\text{IQR} = 19 - 13 = 6$ ดังนั้นรั้วบน $= 19 + 1.5(6) = 19 + 9 = 28$ (หรือหากคำนวณตำแหน่ง $Q_1, Q_3$ แบบ $(N+1)/4$ จะได้ $Q_1 = 12.5, Q_3 = 19.5, \\text{IQR} = 7$, รั้วบน $= 30$ หรือแบบเฉลี่ยได้ $27.5$) ซึ่งไม่ว่าจะใช้วิธีใด $45$ ก็มีค่าสูงเกินรั้วบนมาก จึงเป็นค่านอกเกณฑ์ชัดเจน (ตัวเลือก ก. ตรงตามเกณฑ์รั้วบน $27.5 < 45$)'
+            },
+            {
+                q: '3. จากแผนภาพกล่อง ข้อใดสรุป<strong>ผิด</strong>',
+                options: [
+                    'ก. ข้อมูลระหว่าง $Q_1$ ถึง $Q_3$ คิดเป็น $50\\%$ ของข้อมูลทั้งหมด',
+                    'ข. เส้นในกล่องคือค่าเฉลี่ยเลขคณิต',
+                    'ค. ความยาวของกล่องคือค่า $\\text{IQR}$',
+                    'ง. ข้อมูลที่อยู่นอกรั้ว $1.5$ เท่าของ $\\text{IQR}$ คือค่านอกเกณฑ์'
+                ],
+                correct: 1,
+                explanation: 'ข้อ ข. สรุปผิด เพราะเส้นขีดแนวตั้งภายในกล่องคือ <strong>ค่ามัธยฐาน ($Q_2$)</strong> ไม่ใช่ค่าเฉลี่ยเลขคณิต (Mean)'
+            },
+            {
+                q: '4. หากเปรียบเทียบแผนภาพกล่องของคะแนนสอบ $2$ ห้อง ห้อง A มีกล่องสั้นมาก ส่วนห้อง B มีกล่องยาวมาก ข้อใดสรุปได้ถูกต้อง?',
+                options: [
+                    'ก. นักเรียนห้อง A สอบได้คะแนนเฉลี่ยสูงกว่าห้อง B เสมอ',
+                    'ข. คะแนนของนักเรียนตรงกลาง $50\\%$ ในห้อง A เกาะกลุ่มใกล้เคียงกัน (กระจายน้อยกว่า) ห้อง B',
+                    'ค. ห้อง A มีจำนวนนักเรียนน้อยกว่าห้อง B มาก',
+                    'ง. ห้อง B มีค่านอกเกณฑ์มากกว่าห้อง A แน่นอน'
+                ],
+                correct: 1,
+                explanation: 'ความยาวของกล่องคือพิสัยระหว่างควอไทล์ ($\\text{IQR} = Q_3 - Q_1$) ซึ่งวัดการกระจายของข้อมูลตรงกลาง $50\\%$ กล่องที่สั้นมากแสดงว่าข้อมูลช่วงกลางเกาะกลุ่มใกล้เคียงกันมาก (มีการกระจายน้อย)'
+            },
+            {
+                q: '5. จงหาค่าสถิติ $5$ ค่าของข้อมูล: $5, 7, 8, 10, 12, 15, 18, 21, 25$',
+                options: [
+                    'ก. $\\text{Min} = 5,\\; Q_1 = 8,\\; Q_2 = 12,\\; Q_3 = 18,\\; \\text{Max} = 25$',
+                    'ข. $\\text{Min} = 5,\\; Q_1 = 7.5,\\; Q_2 = 12,\\; Q_3 = 19.5,\\; \\text{Max} = 25$',
+                    'ค. $\\text{Min} = 5,\\; Q_1 = 7,\\; Q_2 = 12,\\; Q_3 = 21,\\; \\text{Max} = 25$',
+                    'ง. $\\text{Min} = 5,\\; Q_1 = 8,\\; Q_2 = 13.5,\\; Q_3 = 18,\\; \\text{Max} = 25$'
+                ],
+                correct: 1,
+                explanation: 'ข้อมูลเรียงแล้วมี $9$ จำนวน: ค่าต่ำสุด $\\text{Min} = 5$, ค่าสูงสุด $\\text{Max} = 25$, มัธยฐานตัวที่ $5$ คือ $Q_2 = 12$ ส่วนครึ่งล่างมี $4$ ตัว ($5, 7, 8, 10$) จะได้ $Q_1 = \\frac{7+8}{2} = 7.5$ และครึ่งบนมี $4$ ตัว ($15, 18, 21, 25$) จะได้ $Q_3 = \\frac{18+21}{2} = 19.5$'
+            }
+        ];
+
+        let quizSelections = new Array(quizQuestions.length).fill(null);
+        let isQuizSubmitted = false;
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = '';
+
+            quizQuestions.forEach((item, qIdx) => {
+                const card = document.createElement('div');
+                card.className = 'rounded-xl border border-slate-200 bg-slate-50/50 p-5 space-y-3.5';
+
+                let optsHtml = '';
+                item.options.forEach((opt, oIdx) => {
+                    const selected = quizSelections[qIdx] === oIdx;
+                    let cls = 'bg-white border-slate-300 text-slate-700 hover:border-indigo-400';
+
+                    if (isQuizSubmitted) {
+                        if (oIdx === item.correct) {
+                            cls = 'bg-emerald-50 border-emerald-500 text-emerald-950 font-semibold ring-1 ring-emerald-400';
+                        } else if (selected && oIdx !== item.correct) {
+                            cls = 'bg-rose-50 border-rose-400 text-rose-900';
+                        } else {
+                            cls = 'bg-white border-slate-200 text-slate-400';
+                        }
+                    } else if (selected) {
+                        cls = 'bg-indigo-50 border-indigo-600 text-indigo-950 font-semibold ring-1 ring-indigo-500';
+                    }
+
+                    optsHtml += `
+                        <button type="button" onclick="chooseQuizOption(${qIdx}, ${oIdx})" ${isQuizSubmitted ? 'disabled' : ''}
+                            class="w-full text-left px-4 py-3 rounded-xl border text-sm sm:text-base transition flex items-center justify-between gap-3 ${cls}">
+                            <div>${opt}</div>
+                            ${isQuizSubmitted && oIdx === item.correct ? '<span class="text-xs font-heading font-bold px-2 py-0.5 rounded bg-emerald-200 text-emerald-900 shrink-0">เฉลย</span>' : ''}
+                            ${isQuizSubmitted && selected && oIdx !== item.correct ? '<span class="text-xs font-heading font-bold px-2 py-0.5 rounded bg-rose-200 text-rose-900 shrink-0">ที่เลือก</span>' : ''}
+                        </button>
+                    `;
+                });
+
+                const expHtml = isQuizSubmitted ? `
+                    <div class="mt-3 rounded-xl p-3.5 text-sm border ${
+                        quizSelections[qIdx] === item.correct
+                            ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
+                            : 'bg-amber-50 border-amber-200 text-amber-950'
+                    }">
+                        <strong class="font-heading">คำอธิบาย:</strong> ${item.explanation}
+                    </div>
+                ` : '';
+
+                card.innerHTML = `
+                    <p class="font-heading font-semibold text-slate-800 text-base leading-relaxed">${item.q}</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        ${optsHtml}
+                    </div>
+                    ${expHtml}
+                `;
+                container.appendChild(card);
+            });
+
+            renderAllMath(container);
+        }
+
+        function chooseQuizOption(qIdx, oIdx) {
+            if (isQuizSubmitted) return;
+            quizSelections[qIdx] = oIdx;
+            document.getElementById('quiz-warning').classList.add('hidden');
+            renderQuiz();
+        }
+
+        function submitQuiz() {
+            if (quizSelections.includes(null)) {
+                document.getElementById('quiz-warning').classList.remove('hidden');
+                return;
+            }
+            isQuizSubmitted = true;
+            let score = 0;
+            quizQuestions.forEach((item, idx) => {
+                if (quizSelections[idx] === item.correct) score++;
+            });
+
+            const badge = document.getElementById('quiz-score-badge');
+            badge.classList.remove('hidden');
+            document.getElementById('quiz-score-text').textContent = `${score} / ${quizQuestions.length}`;
+            renderQuiz();
+        }
+
+        function resetQuiz() {
+            quizSelections = new Array(quizQuestions.length).fill(null);
+            isQuizSubmitted = false;
+            document.getElementById('quiz-score-badge').classList.add('hidden');
+            document.getElementById('quiz-warning').classList.add('hidden');
+            renderQuiz();
+        }
+
+        /* =====================================================================
+           INITIALIZE ON LOAD
+           ===================================================================== */
+        window.addEventListener('DOMContentLoaded', () => {
+            drawGridOnce();
+            renderInteractiveBoxPlot();
+            initGlobalPointerEvents();
+            renderLabQuestions();
+            renderQuiz();
+            renderAllMath();
+        });
+    </script>
+</body>
+</html>

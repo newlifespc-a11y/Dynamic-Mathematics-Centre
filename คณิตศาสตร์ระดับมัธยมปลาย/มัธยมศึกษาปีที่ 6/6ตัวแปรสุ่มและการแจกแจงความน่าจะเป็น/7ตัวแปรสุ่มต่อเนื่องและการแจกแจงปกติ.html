@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แผนที่ 7: ตัวแปรสุ่มต่อเนื่องและการแจกแจงปกติ (Normal Distribution)</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Prompt & Sarabun -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX for crisp mathematical typesetting -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Sarabun', 'sans-serif'],
+                        body: ['Sarabun', 'Prompt', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #1e293b;
+            font-family: 'Prompt', sans-serif;
+            overflow-x: hidden;
+        }
+        .math-font .katex {
+            font-size: 1.06em;
+        }
+        /* Custom Range Sliders */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 8px;
+            border-radius: 999px;
+            background: #e2e8f0;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -5px;
+            background-color: #4f46e5;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 5px rgba(79, 70, 229, 0.4);
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            background-color: #4338ca;
+        }
+        input[type="range"].slider-teal::-webkit-slider-thumb {
+            background-color: #0d9488;
+            box-shadow: 0 2px 5px rgba(13, 148, 136, 0.4);
+        }
+        input[type="range"].slider-amber::-webkit-slider-thumb {
+            background-color: #d97706;
+            box-shadow: 0 2px 5px rgba(217, 119, 6, 0.4);
+        }
+        input[type="range"].slider-rose::-webkit-slider-thumb {
+            background-color: #e11d48;
+            box-shadow: 0 2px 5px rgba(225, 29, 72, 0.4);
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.97); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.22s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Toast Notification (Replaces alert()) -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div id="toast-content" class="flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-xl border text-sm font-medium bg-slate-800 text-white border-slate-700">
+            <i id="toast-icon" class="fa-solid fa-circle-info text-teal-400 text-lg"></i>
+            <span id="toast-text">ข้อความแจ้งเตือน</span>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 1: HERO HEADER & QUICK NAVIGATION                             -->
+    <!-- ===================================================================== -->
+    <header class="bg-gradient-to-br from-slate-900 via-indigo-950 to-teal-950 text-white shadow-lg relative overflow-hidden">
+        <!-- Decorative Ambient Glows -->
+        <div class="absolute top-0 right-0 -mr-20 -mt-20 w-80 h-80 rounded-full bg-teal-400/20 blur-3xl pointer-events-none"></div>
+        <div class="absolute bottom-0 left-0 -ml-20 -mb-20 w-72 h-72 rounded-full bg-indigo-500/20 blur-3xl pointer-events-none"></div>
+
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 relative z-10">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 py-2">
+                <div class="space-y-3 max-w-3xl">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-teal-200 text-xs sm:text-sm font-medium">
+                        <i class="fa-solid fa-bell-concierge text-amber-300"></i>
+                        <span>แผนที่ 7 • การแจกแจงความน่าจะเป็นแบบต่อเนื่อง</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-4xl font-bold tracking-tight leading-snug text-white">
+                        ตัวแปรสุ่มต่อเนื่องและการแจกแจงปกติ (Normal Distribution)
+                    </h1>
+                    <p class="text-slate-200 text-sm sm:text-base font-body leading-relaxed">
+                        เปลี่ยนมุมมองจากการนับจุดความน่าจะเป็น สู่การหาพื้นที่ใต้เส้นโค้งระฆังคว่ำอันสมมาตร พร้อมสำรวจกฎ 68-95-99.7 ด้วยเครื่องสแกนพื้นที่แบบอินเทอร์แรกทีฟ
+                    </p>
+                </div>
+
+                <!-- Formula Highlight Card -->
+                <div class="shrink-0 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 sm:p-5 text-center shadow-inner space-y-1.5">
+                    <div class="text-xs uppercase tracking-wider text-teal-200">สัญลักษณ์การแจกแจงปกติ</div>
+                    <div class="text-lg sm:text-xl font-bold text-amber-300 math-font">
+                        $$X \sim N(\mu, \sigma^2)$$
+                    </div>
+                    <div class="text-xs text-slate-200 math-font">
+                        $P(a \le X \le b) = \int_a^b f(x)\,dx$
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Navigation Bar -->
+            <nav aria-label="แถบนำทางด่วน" class="mt-6 pt-4 border-t border-white/15 flex flex-wrap items-center gap-2 sm:gap-3 text-xs sm:text-sm">
+                <span class="text-slate-300 font-medium mr-1"><i class="fa-solid fa-compass mr-1 text-teal-300"></i>ไปยังส่วน:</span>
+                <a href="#sec-objectives" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 transition">
+                    1. จุดประสงค์การเรียนรู้
+                </a>
+                <a href="#sec-summary" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 transition">
+                    2. สรุปเนื้อหาสำคัญ
+                </a>
+                <a href="#sec-interactive" class="px-3.5 py-1.5 rounded-xl bg-teal-500/30 hover:bg-teal-500/40 text-teal-100 border border-teal-400/30 font-semibold transition">
+                    3. เครื่องปั้นเส้นโค้งระฆังคว่ำ
+                </a>
+                <a href="#sec-post-questions" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 transition">
+                    4. คำถามหลังการทดลอง (5 ข้อ)
+                </a>
+                <a href="#sec-summary-questions" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 transition">
+                    5. คำถามสรุป (5 ข้อ)
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: LEARNING OBJECTIVES                                        -->
+    <!-- ===================================================================== -->
+    <section id="sec-objectives" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+            <div class="flex items-center gap-3 mb-5">
+                <div class="w-10 h-10 rounded-2xl bg-teal-100 text-teal-700 flex items-center justify-center text-lg shadow-sm">
+                    <i class="fa-solid fa-bullseye"></i>
+                </div>
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-800">จุดประสงค์การเรียนรู้</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">เป้าหมายความเข้าใจเมื่อศึกษาแผนที่การเรียนรู้นี้จบ</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+                <!-- Objective 1 -->
+                <div class="flex items-start gap-4 p-4 sm:p-5 rounded-2xl bg-teal-50/60 border border-teal-100">
+                    <div class="w-8 h-8 rounded-xl bg-teal-600 text-white font-bold flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                        1
+                    </div>
+                    <p class="text-slate-700 text-sm sm:text-base leading-relaxed font-body">
+                        อธิบายความแตกต่างระหว่างการหาความน่าจะเป็นของตัวแปรสุ่มไม่ต่อเนื่องกับตัวแปรสุ่มต่อเนื่อง (พื้นที่ใต้เส้นโค้ง) ได้
+                    </p>
+                </div>
+
+                <!-- Objective 2 -->
+                <div class="flex items-start gap-4 p-4 sm:p-5 rounded-2xl bg-indigo-50/60 border border-indigo-100">
+                    <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                        2
+                    </div>
+                    <p class="text-slate-700 text-sm sm:text-base leading-relaxed font-body">
+                        ระบุสมบัติสำคัญของเส้นโค้งปกติและผลกระทบของค่าพารามิเตอร์ $\mu$ และ $\sigma$ ต่อรูปร่างกราฟได้
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3: SUMMARY OF CONTENT (สรุปเนื้อหา)                           -->
+    <!-- ===================================================================== -->
+    <section id="sec-summary" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="flex items-center gap-3 mb-6">
+            <div class="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-lg shadow-sm">
+                <i class="fa-solid fa-book-open"></i>
+            </div>
+            <div>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-800">สรุปเนื้อหาสำคัญ</h2>
+                <p class="text-xs sm:text-sm text-slate-500">แนวคิดหลักของตัวแปรสุ่มต่อเนื่องและสมบัติของเส้นโค้งปกติ</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Topic 1: Continuous Random Variable -->
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 sm:p-7 flex flex-col justify-between space-y-5 hover:shadow-md transition-shadow">
+                <div class="space-y-3">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-teal-50 text-teal-700 text-xs font-semibold">
+                        <span>หัวข้อที่ 1</span>
+                        <span>•</span>
+                        <span>Continuous Random Variable</span>
+                    </div>
+                    <h3 class="text-lg sm:text-xl font-bold text-slate-800">
+                        ตัวแปรสุ่มต่อเนื่อง (Continuous Random Variable)
+                    </h3>
+                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed font-body">
+                        คือ ตัวแปรสุ่มที่ค่าที่เป็นไปได้อยู่ในช่วงของจำนวนจริง (มักเกิดจากการ <strong>"วัด"</strong> เช่น ส่วนสูง เวลา อุณหภูมิ) โดยความน่าจะเป็นคำนวณจาก <strong>พื้นที่ใต้เส้นโค้งความหนาแน่นความน่าจะเป็น (PDF)</strong>
+                    </p>
+                </div>
+
+                <div class="space-y-3">
+                    <div class="bg-teal-50/70 border border-teal-200/80 rounded-2xl p-4 text-center space-y-1.5 math-font">
+                        <div class="text-xs font-semibold text-teal-800">สมบัติสำคัญของการหาพื้นที่ใต้เส้นโค้ง:</div>
+                        <div class="text-base sm:text-lg font-bold text-slate-800">
+                            $$P(X = c) = 0 \quad \text{เสมอสำหรับจุดใดจุดหนึ่ง}$$
+                        </div>
+                        <div class="text-sm sm:text-base font-bold text-indigo-700">
+                            $$\text{ดังนั้น } P(a < X < b) = P(a \le X \le b)$$
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 text-center text-xs">
+                        <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/70">
+                            <i class="fa-solid fa-ruler-vertical text-teal-600 mb-1 block text-sm"></i>
+                            <span class="font-semibold text-slate-700">ส่วนสูง (ซม.)</span>
+                        </div>
+                        <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/70">
+                            <i class="fa-solid fa-stopwatch text-indigo-600 mb-1 block text-sm"></i>
+                            <span class="font-semibold text-slate-700">เวลา (วินาที)</span>
+                        </div>
+                        <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/70">
+                            <i class="fa-solid fa-temperature-half text-rose-500 mb-1 block text-sm"></i>
+                            <span class="font-semibold text-slate-700">อุณหภูมิ ($^\circ\text{C}$)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Topic 2: Normal Distribution & Empirical Rule -->
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 sm:p-7 flex flex-col justify-between space-y-5 hover:shadow-md transition-shadow">
+                <div class="space-y-3">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-semibold">
+                        <span>หัวข้อที่ 2</span>
+                        <span>•</span>
+                        <span>Normal Distribution</span>
+                    </div>
+                    <h3 class="text-lg sm:text-xl font-bold text-slate-800">
+                        การแจกแจงปกติ ($X \sim N(\mu, \sigma^2)$)
+                    </h3>
+                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed font-body">
+                        มีกราฟเป็น <strong>รูประฆังคว่ำ (Bell Curve)</strong> สมมาตรรอบเส้นตรง $x = \mu$ พื้นที่ใต้เส้นโค้งทั้งหมดเท่ากับ $1$ ปลายทั้งสองข้างลู่เข้าใกล้แกนนอนแต่ไม่ตัดแกน และเป็นไปตาม <strong>กฎ 68-95-99.7 (Empirical Rule)</strong>
+                    </p>
+                </div>
+
+                <!-- Empirical Rule Graphic Summary -->
+                <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 space-y-2.5">
+                    <div class="text-xs font-bold text-slate-700 flex items-center justify-between">
+                        <span><i class="fa-solid fa-chart-area text-indigo-600 mr-1.5"></i>กฎ 68 - 95 - 99.7 (Empirical Rule)</span>
+                        <span class="text-[11px] text-slate-500">พื้นที่รวมทั้งหมด = $1.00$ ($100\%$)</span>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2.5 text-center">
+                        <div class="bg-indigo-600 text-white rounded-xl p-3 shadow-xs">
+                            <div class="text-base sm:text-lg font-bold">$\approx 68\%$</div>
+                            <div class="text-[11px] text-indigo-100 mt-0.5 math-font">$\mu \pm 1\sigma$</div>
+                            <div class="text-[10px] text-indigo-200 mt-0.5">($0.6827$)</div>
+                        </div>
+                        <div class="bg-teal-600 text-white rounded-xl p-3 shadow-xs">
+                            <div class="text-base sm:text-lg font-bold">$\approx 95\%$</div>
+                            <div class="text-[11px] text-teal-100 mt-0.5 math-font">$\mu \pm 2\sigma$</div>
+                            <div class="text-[10px] text-teal-200 mt-0.5">($0.9545$)</div>
+                        </div>
+                        <div class="bg-slate-800 text-white rounded-xl p-3 shadow-xs">
+                            <div class="text-base sm:text-lg font-bold">$\approx 99.7\%$</div>
+                            <div class="text-[11px] text-slate-300 mt-0.5 math-font">$\mu \pm 3\sigma$</div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">($0.9973$)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 4: INTERACTIVE MODEL (Bell Curve Sculptor & Area Scanner)     -->
+    <!-- ===================================================================== -->
+    <section id="sec-interactive" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-white rounded-3xl shadow-md border border-indigo-100 overflow-hidden">
+            
+            <!-- Model Header -->
+            <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-teal-950 text-white p-6 sm:p-8">
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/20 border border-teal-400/30 text-teal-200 text-xs font-medium mb-2">
+                            <i class="fa-solid fa-wave-square text-amber-300"></i>
+                            <span>โมเดลอินเทอร์แรกทีฟ (Interactive Simulation)</span>
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-white">
+                            เครื่องปั้นเส้นโค้งระฆังคว่ำ (Bell Curve Sculptor & Area Scanner)
+                        </h2>
+                        <p class="text-slate-300 text-xs sm:text-sm mt-1">
+                            ปรับค่าเฉลี่ย ($\mu$) และส่วนเบี่ยงเบนมาตรฐาน ($\sigma$) บนสเกลแกนคงที่ พร้อมลากจุดจับขอบเขต $[a, b]$ บนกราฟเพื่อแรเงาและคำนวณพื้นที่ความน่าจะเป็นทันที
+                        </p>
+                    </div>
+
+                    <!-- Quick Preset Buttons -->
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                        <button onclick="applyPreset('sd1')" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition shadow-sm">
+                            $\mu \pm 1\sigma$ (68%)
+                        </button>
+                        <button onclick="applyPreset('sd2')" class="px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold transition shadow-sm">
+                            $\mu \pm 2\sigma$ (95%)
+                        </button>
+                        <button onclick="applyPreset('sd3')" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium transition">
+                            $\mu \pm 3\sigma$ (99.7%)
+                        </button>
+                        <button onclick="applyPreset('leftHalf')" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium transition">
+                            ซ้ายของ $x = \mu$ ($0.5$)
+                        </button>
+                        <button onclick="applyPreset('singlePoint')" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium transition">
+                            จุดเดียว $a = b$
+                        </button>
+                        <button onclick="applyPreset('examScore')" class="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/30 text-amber-200 text-xs font-medium transition">
+                            คะแนนสอบ $\mu=65, \sigma=5$
+                        </button>
+                        <button onclick="applyPreset('compareCurves')" class="px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/30 text-rose-200 text-xs font-medium transition">
+                            เทียบ $\sigma_1=4$ vs $\sigma_2=10$
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Body -->
+            <div class="p-6 sm:p-8 space-y-6 bg-slate-50/50">
+                
+                <!-- TOP METRIC BANNER (Scanned Probability Readout) -->
+                <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-600 to-teal-600 text-white flex items-center justify-center text-xl shadow-sm shrink-0">
+                            <i class="fa-solid fa-highlighter"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs font-semibold text-teal-700 uppercase tracking-wide">ผลการสแกนพื้นที่ใต้เส้นโค้ง (Scanned Area)</div>
+                            <div id="area-math-expression" class="text-base sm:text-xl font-bold text-slate-800 mt-0.5 math-font">
+                                $P(40.0 \le X \le 60.0) = \mathbf{0.6827}$
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-3">
+                        <div class="bg-indigo-50 border border-indigo-100 rounded-2xl px-4 py-2.5 text-center">
+                            <div class="text-[11px] font-semibold text-indigo-700">ความน่าจะเป็น (ทศนิยม)</div>
+                            <div id="prob-decimal-val" class="text-lg sm:text-xl font-bold text-indigo-900">0.6827</div>
+                        </div>
+                        <div class="bg-teal-50 border border-teal-100 rounded-2xl px-4 py-2.5 text-center">
+                            <div class="text-[11px] font-semibold text-teal-700">คิดเป็นร้อยละ (%)</div>
+                            <div id="prob-percent-val" class="text-lg sm:text-xl font-bold text-teal-800">68.27%</div>
+                        </div>
+                        <div class="bg-slate-100 border border-slate-200 rounded-2xl px-4 py-2.5 text-center">
+                            <div class="text-[11px] font-semibold text-slate-600">ความสูงยอดระฆัง $f(\mu)$</div>
+                            <div id="peak-height-val" class="text-lg sm:text-xl font-bold text-slate-800">0.0399</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MAIN INTERACTIVE GRID: CANVAS (8 cols) + CONTROLS (4 cols) -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                    
+                    <!-- LEFT: FIXED-SCALE BELL CURVE CANVAS (8 cols) -->
+                    <div class="lg:col-span-8 bg-white rounded-3xl border border-slate-200 p-4 sm:p-6 shadow-sm flex flex-col justify-between space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-lg bg-indigo-100 text-indigo-700 text-xs font-bold">สเกลแกนคงที่ (Fixed Viewport)</span>
+                                <span id="curve-tag" class="text-xs sm:text-sm font-bold text-slate-700">$X \sim N(50, 10^2)$</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 cursor-pointer select-none bg-slate-100 px-3 py-1.5 rounded-xl hover:bg-slate-200/70 transition">
+                                    <input id="toggle-ref-curve" type="checkbox" class="rounded text-indigo-600 focus:ring-indigo-500" onchange="drawBellCurve()">
+                                    <span>แสดงเส้นประอ้างอิง $N(50, 10^2)$</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Responsive Canvas Container -->
+                        <div class="relative w-full h-72 sm:h-80 bg-slate-50 rounded-2xl border border-slate-200 overflow-hidden select-none">
+                            <canvas id="normal-canvas" class="w-full h-full block cursor-ew-resize"></canvas>
+                            
+                            <!-- Drag Hint Badge -->
+                            <div class="absolute top-3 left-3 bg-white/90 backdrop-blur-xs border border-slate-200 rounded-xl px-3 py-1.5 text-[11px] font-medium text-slate-600 shadow-2xs pointer-events-none">
+                                <i class="fa-solid fa-hand-pointer text-teal-600 mr-1"></i>คลิกหรือลากจุดจับ <strong class="text-amber-600">a</strong> และ <strong class="text-rose-600">b</strong> บนเส้นโค้งได้โดยตรง
+                            </div>
+                        </div>
+
+                        <!-- Chart Legend -->
+                        <div class="flex flex-wrap items-center justify-center gap-4 text-[11px] text-slate-600 pt-1">
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-4 h-3 rounded-xs bg-teal-500/30 border border-teal-600 inline-block"></span>
+                                <span>พื้นที่แรเงา $P(a \le X \le b)$</span>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-5 h-0.5 border-t-2 border-dashed border-indigo-600 inline-block"></span>
+                                <span>แกนสมมาตร $x = \mu$</span>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span>
+                                <span>ขอบซ้าย $a$</span>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-rose-600 inline-block"></span>
+                                <span>ขอบขวา $b$</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT: SCULPTOR & SCANNER SLIDERS (4 cols) -->
+                    <div class="lg:col-span-4 bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col justify-between space-y-5">
+                        
+                        <!-- Part 1: Curve Shape Parameters (\mu and \sigma) -->
+                        <div class="space-y-3.5">
+                            <h3 class="font-bold text-slate-800 text-base border-b border-slate-100 pb-2">
+                                <i class="fa-solid fa-sliders text-indigo-600 mr-1.5"></i>1. ปั้นรูปร่างเส้นโค้ง ($\mu, \sigma$)
+                            </h3>
+
+                            <!-- Mean \mu Slider -->
+                            <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80 space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <label for="slider-mu" class="text-xs sm:text-sm font-semibold text-slate-700">
+                                        ค่าเฉลี่ย ($\mu$):
+                                    </label>
+                                    <input id="input-mu" type="number" min="-10" max="110" step="1" value="50"
+                                        class="w-20 text-center rounded-xl border border-slate-300 bg-white py-1 px-2 text-xs sm:text-sm font-bold text-indigo-700 focus:outline-none focus:border-indigo-500"
+                                        onchange="onMuChange(this.value)">
+                                </div>
+                                <input id="slider-mu" type="range" min="-10" max="110" step="1" value="50" class="w-full" oninput="onMuChange(this.value)">
+                                <div class="flex justify-between text-[10px] text-slate-400">
+                                    <span>-10 (เลื่อนซ้าย)</span>
+                                    <span>50</span>
+                                    <span>110 (เลื่อนขวา)</span>
+                                </div>
+                            </div>
+
+                            <!-- Standard Deviation \sigma Slider -->
+                            <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80 space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <label for="slider-sigma" class="text-xs sm:text-sm font-semibold text-slate-700">
+                                        ส่วนเบี่ยงเบน ($\sigma$):
+                                    </label>
+                                    <input id="input-sigma" type="number" min="2" max="25" step="0.5" value="10"
+                                        class="w-20 text-center rounded-xl border border-slate-300 bg-white py-1 px-2 text-xs sm:text-sm font-bold text-teal-700 focus:outline-none focus:border-teal-500"
+                                        onchange="onSigmaChange(this.value)">
+                                </div>
+                                <input id="slider-sigma" type="range" min="2" max="25" step="0.5" value="10" class="w-full slider-teal" oninput="onSigmaChange(this.value)">
+                                <div class="flex justify-between text-[10px] text-slate-400">
+                                    <span>2 (แคบ-โด่งสูง)</span>
+                                    <span>10</span>
+                                    <span>25 (กว้าง-แบนราบ)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Part 2: Area Scanner Bounds [a, b] -->
+                        <div class="space-y-3.5 border-t border-slate-100 pt-4">
+                            <h3 class="font-bold text-slate-800 text-base">
+                                <i class="fa-solid fa-vector-square text-teal-600 mr-1.5"></i>2. ตัวสแกนพื้นที่ช่วง $[a, b]$
+                            </h3>
+
+                            <!-- Lower Bound a -->
+                            <div class="bg-amber-50/70 rounded-2xl p-3 border border-amber-200/80 space-y-1.5">
+                                <div class="flex items-center justify-between">
+                                    <label for="slider-a" class="text-xs font-bold text-amber-900">
+                                        ขอบเขตซ้าย ($a$):
+                                    </label>
+                                    <input id="input-a" type="number" min="-40" max="140" step="0.5" value="40"
+                                        class="w-20 text-center rounded-xl border border-amber-300 bg-white py-1 px-2 text-xs font-bold text-amber-800 focus:outline-none focus:border-amber-500"
+                                        onchange="onBoundAChange(this.value)">
+                                </div>
+                                <input id="slider-a" type="range" min="-40" max="140" step="0.5" value="40" class="w-full slider-amber" oninput="onBoundAChange(this.value)">
+                            </div>
+
+                            <!-- Upper Bound b -->
+                            <div class="bg-rose-50/70 rounded-2xl p-3 border border-rose-200/80 space-y-1.5">
+                                <div class="flex items-center justify-between">
+                                    <label for="slider-b" class="text-xs font-bold text-rose-900">
+                                        ขอบเขตขวา ($b$):
+                                    </label>
+                                    <input id="input-b" type="number" min="-40" max="140" step="0.5" value="60"
+                                        class="w-20 text-center rounded-xl border border-rose-300 bg-white py-1 px-2 text-xs font-bold text-rose-800 focus:outline-none focus:border-rose-500"
+                                        onchange="onBoundBChange(this.value)">
+                                </div>
+                                <input id="slider-b" type="range" min="-40" max="140" step="0.5" value="60" class="w-full slider-rose" oninput="onBoundBChange(this.value)">
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 5: POST-EXPERIMENT QUESTIONS (5 ข้อ)                          -->
+    <!-- ===================================================================== -->
+    <section id="sec-post-questions" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-lg shadow-sm">
+                        <i class="fa-solid fa-magnifying-glass-chart"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-800">คำถามหลังการทดลอง (5 ข้อ)</h2>
+                        <p class="text-xs sm:text-sm text-slate-500">ทดลองปรับค่าในเครื่องปั้นเส้นโค้งระฆังคว่ำข้างต้น แล้วตอบคำถามเพื่อตรวจสอบความเข้าใจ</p>
+                    </div>
+                </div>
+                <button onclick="revealAllInSection('post-exp-container')" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-list-check"></i>
+                    <span>แสดงเฉลยทั้งหมดในส่วนนี้</span>
+                </button>
+            </div>
+
+            <div class="space-y-4" id="post-exp-container">
+                <!-- Post Q1 -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/40 p-5 space-y-3 transition hover:border-indigo-200">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">1</span>
+                            <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                                เมื่อเลื่อนแถบค่า $\mu$ เพิ่มขึ้น โดยที่ $\sigma$ คงที่ รูปร่างความโด่งของเส้นโค้งเปลี่ยนแปลงหรือไม่ หรือเกิดการเปลี่ยนแปลงอย่างไร?
+                            </p>
+                        </div>
+                        <button onclick="toggleAnswer('post-ans-1', this)" class="shrink-0 self-end sm:self-start px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-600 text-slate-600 text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูเฉลย</span>
+                        </button>
+                    </div>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-body focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 transition"></textarea>
+                    <div id="post-ans-1" class="answer-box hidden text-sm text-slate-700 bg-emerald-50/80 border border-emerald-200 p-4 rounded-xl font-body leading-relaxed">
+                        <strong class="text-emerald-800"><i class="fa-solid fa-check-circle mr-1"></i>แนวคำตอบ:</strong>
+                        <strong>รูปร่างและความโด่งของเส้นโค้งไม่เปลี่ยนแปลงเลยครับ</strong> แต่กราฟทั้งเส้นจะ <strong>เลื่อนขนานไปทางขวา</strong> ตามค่า $\mu$ ที่เพิ่มขึ้น เพราะค่าเฉลี่ย $\mu$ เป็นเพียงตัวกำหนดตำแหน่งจุดศูนย์กลางของเส้นโค้งเท่านั้น
+                    </div>
+                </div>
+
+                <!-- Post Q2 -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/40 p-5 space-y-3 transition hover:border-indigo-200">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">2</span>
+                            <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                                เมื่อปรับค่า $\sigma$ ให้เล็กลง เส้นโค้งปกติจะมีรูปร่างเปลี่ยนแปลงไปอย่างไร และเพราะเหตุใดความสูงยอดระฆังจึงเพิ่มขึ้น?
+                            </p>
+                        </div>
+                        <button onclick="toggleAnswer('post-ans-2', this)" class="shrink-0 self-end sm:self-start px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-600 text-slate-600 text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูเฉลย</span>
+                        </button>
+                    </div>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-body focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 transition"></textarea>
+                    <div id="post-ans-2" class="answer-box hidden text-sm text-slate-700 bg-emerald-50/80 border border-emerald-200 p-4 rounded-xl font-body leading-relaxed">
+                        <strong class="text-emerald-800"><i class="fa-solid fa-check-circle mr-1"></i>แนวคำตอบ:</strong>
+                        เส้นโค้งจะ <strong>บีบตัวแคบลง (เรียวแหลมขึ้น) และมียอดสูงโด่งขึ้น</strong> สาเหตุที่ยอดระฆังต้องสูงขึ้นเป็นเพราะ <strong>พื้นที่ใต้เส้นโค้งทั้งหมดต้องมีค่าคงที่เท่ากับ $1$ เสมอ</strong> เมื่อฐานของกราฟแคบลง ความสูงจึงต้องเพิ่มขึ้นเพื่อชดเชยให้พื้นที่รวมยังคงเท่ากับ $1$ (ตามสูตรความสูงจุดยอด $f(\mu) = \frac{1}{\sigma\sqrt{2\pi}}$)
+                    </div>
+                </div>
+
+                <!-- Post Q3 -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/40 p-5 space-y-3 transition hover:border-indigo-200">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">3</span>
+                            <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                                ลองใช้ตัวสแกนพื้นที่ลากให้ขอบเขตซ้าย $a$ และขอบเขตขวา $b$ มาทับกันที่จุดเดียว ($a = b$) ค่าความน่าจะเป็นที่ได้เป็นเท่าใด?
+                            </p>
+                        </div>
+                        <button onclick="toggleAnswer('post-ans-3', this)" class="shrink-0 self-end sm:self-start px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-600 text-slate-600 text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูเฉลย</span>
+                        </button>
+                    </div>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-body focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 transition"></textarea>
+                    <div id="post-ans-3" class="answer-box hidden text-sm text-slate-700 bg-emerald-50/80 border border-emerald-200 p-4 rounded-xl font-body leading-relaxed">
+                        <strong class="text-emerald-800"><i class="fa-solid fa-check-circle mr-1"></i>แนวคำตอบ:</strong>
+                        ค่าความน่าจะเป็นที่ได้เท่ากับ <strong>$0$</strong> ($P(X = a) = 0$) เพราะเส้นตรงเพียงเส้นเดียวมีความกว้างเท่ากับ $0$ จึงไม่มีพื้นที่ใต้เส้นโค้งเกิดขึ้น
+                    </div>
+                </div>
+
+                <!-- Post Q4 -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/40 p-5 space-y-3 transition hover:border-indigo-200">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">4</span>
+                            <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                                เมื่อกดปุ่มแสดงช่วง $\mu \pm 1\sigma$, $\mu \pm 2\sigma$, และ $\mu \pm 3\sigma$ พื้นที่ใต้เส้นโค้งในแต่ละช่วงมีค่าประมาณกี่เปอร์เซ็นต์?
+                            </p>
+                        </div>
+                        <button onclick="toggleAnswer('post-ans-4', this)" class="shrink-0 self-end sm:self-start px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-600 text-slate-600 text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูเฉลย</span>
+                        </button>
+                    </div>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-body focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 transition"></textarea>
+                    <div id="post-ans-4" class="answer-box hidden text-sm text-slate-700 bg-emerald-50/80 border border-emerald-200 p-4 rounded-xl font-body leading-relaxed">
+                        <strong class="text-emerald-800"><i class="fa-solid fa-check-circle mr-1"></i>แนวคำตอบ:</strong><br>
+                        • ช่วง $\mu \pm 1\sigma$ มีพื้นที่ประมาณ <strong>$68\%$</strong> ($68.27\%$)<br>
+                        • ช่วง $\mu \pm 2\sigma$ มีพื้นที่ประมาณ <strong>$95\%$</strong> ($95.45\%$)<br>
+                        • ช่วง $\mu \pm 3\sigma$ มีพื้นที่ประมาณ <strong>$99.7\%$</strong> ($99.73\%$)
+                    </div>
+                </div>
+
+                <!-- Post Q5 -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/40 p-5 space-y-3 transition hover:border-indigo-200">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">5</span>
+                            <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                                หากแรเงาพื้นที่ทางด้านซ้ายของเส้นตรง $x = \mu$ ทั้งหมด พื้นที่ส่วนนี้มีค่าเท่าใดเสมอ ไม่ว่า $\mu$ และ $\sigma$ จะเป็นเท่าใด?
+                            </p>
+                        </div>
+                        <button onclick="toggleAnswer('post-ans-5', this)" class="shrink-0 self-end sm:self-start px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-600 text-slate-600 text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูเฉลย</span>
+                        </button>
+                    </div>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-body focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 transition"></textarea>
+                    <div id="post-ans-5" class="answer-box hidden text-sm text-slate-700 bg-emerald-50/80 border border-emerald-200 p-4 rounded-xl font-body leading-relaxed">
+                        <strong class="text-emerald-800"><i class="fa-solid fa-check-circle mr-1"></i>แนวคำตอบ:</strong>
+                        มีค่าเท่ากับ <strong>$0.5$ (หรือ $50\%$) เสมอ</strong> ($P(X \le \mu) = 0.5$) เพราะเส้นตรง $x = \mu$ เป็นแกนสมมาตรที่แบ่งครึ่งพื้นที่ใต้เส้นโค้งปกติออกเป็นสองส่วนเท่ากันพอดี
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 6: SUMMARY QUESTIONS (5 ข้อ)                                  -->
+    <!-- ===================================================================== -->
+    <section id="sec-summary-questions" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-lg shadow-sm">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-800">คำถามสรุปความเข้าใจ (5 ข้อ)</h2>
+                        <p class="text-xs sm:text-sm text-slate-500">ตรวจสอบความเข้าใจเชิงลึกเกี่ยวกับตัวแปรสุ่มต่อเนื่องและการแจกแจงปกติ</p>
+                    </div>
+                </div>
+                <button onclick="revealAllInSection('summary-exp-container')" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-list-check"></i>
+                    <span>แสดงเฉลยทั้งหมดในส่วนนี้</span>
+                </button>
+            </div>
+
+            <div class="space-y-5" id="summary-exp-container">
+                <!-- Summary Q1 -->
+                <div class="rounded-2xl border border-slate-200 p-5 space-y-3 bg-white hover:border-indigo-200 transition">
+                    <div class="flex items-start gap-3.5">
+                        <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">1</span>
+                        <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                            เหตุใดความน่าจะเป็นที่นักเรียนคนหนึ่งจะสูง $170.000\dots$ เซนติเมตรพอดีจึงมีค่าเท่ากับ $0$ ในทางทฤษฎีของตัวแปรสุ่มต่อเนื่อง?
+                        </p>
+                    </div>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-sm font-body focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition"></textarea>
+                    <div class="flex justify-end">
+                        <button onclick="toggleAnswer('sum-ans-1', this)" class="px-3.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูเฉลย</span>
+                        </button>
+                    </div>
+                    <div id="sum-ans-1" class="answer-box hidden text-sm text-slate-700 bg-indigo-50/60 border border-indigo-100 p-4 rounded-xl font-body leading-relaxed">
+                        <strong class="text-indigo-900"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i>แนวคำตอบ:</strong>
+                        เพราะในทางทฤษฎี ตัวแปรสุ่มต่อเนื่องสามารถมีค่าทศนิยมละเอียดได้ไม่สิ้นสุด (มีจำนวนจุดที่เป็นไปได้เป็นอนันต์แบบนับไม่ได้ในช่วงจำนวนจริง) โอกาสที่จะตรงกับค่าเฉพาะจุดเดียวที่ทศนิยมเป็นศูนย์ทุกตำแหน่ง ($170.000\dots$) จึงมีสัดส่วนเป็น $\frac{1}{\infty} = \mathbf{0}$ และเมื่อมองในแง่พื้นที่ใต้เส้นโค้ง จุดเดียวมีความกว้างเท่ากับ $0$ จึงไม่มีพื้นที่ ($P(X = c) = 0$)
+                    </div>
+                </div>
+
+                <!-- Summary Q2 -->
+                <div class="rounded-2xl border border-slate-200 p-5 space-y-3 bg-white hover:border-indigo-200 transition">
+                    <div class="flex items-start gap-3.5">
+                        <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">2</span>
+                        <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                            สำหรับตัวแปรสุ่มต่อเนื่อง $P(X < 50)$ กับ $P(X \le 50)$ มีค่าเท่ากันหรือไม่ เพราะเหตุใด?
+                        </p>
+                    </div>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-sm font-body focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition"></textarea>
+                    <div class="flex justify-end">
+                        <button onclick="toggleAnswer('sum-ans-2', this)" class="px-3.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูเฉลย</span>
+                        </button>
+                    </div>
+                    <div id="sum-ans-2" class="answer-box hidden text-sm text-slate-700 bg-indigo-50/60 border border-indigo-100 p-4 rounded-xl font-body leading-relaxed">
+                        <strong class="text-indigo-900"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i>แนวคำตอบ:</strong>
+                        <strong>มีค่าเท่ากันครับ ($P(X < 50) = P(X \le 50)$)</strong> เพราะ $P(X \le 50) = P(X < 50) + P(X = 50)$ และสำหรับตัวแปรสุ่มต่อเนื่อง $P(X = 50) = 0$ ดังนั้นการรวมจุดขอบ $50$ เข้ามาด้วยจึงไม่ทำให้พื้นที่ใต้เส้นโค้งเปลี่ยนแปลง
+                    </div>
+                </div>
+
+                <!-- Summary Q3 -->
+                <div class="rounded-2xl border border-slate-200 p-5 space-y-3 bg-white hover:border-indigo-200 transition">
+                    <div class="flex items-start gap-3.5">
+                        <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">3</span>
+                        <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                            จงบอกสมบัติสำคัญของเส้นโค้งปกติมา $4$ ประการ
+                        </p>
+                    </div>
+                    <textarea rows="3" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-sm font-body focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition"></textarea>
+                    <div class="flex justify-end">
+                        <button onclick="toggleAnswer('sum-ans-3', this)" class="px-3.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูเฉลย</span>
+                        </button>
+                    </div>
+                    <div id="sum-ans-3" class="answer-box hidden text-sm text-slate-700 bg-indigo-50/60 border border-indigo-100 p-4 rounded-xl font-body leading-relaxed space-y-1">
+                        <strong class="text-indigo-900"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i>แนวคำตอบ (4 ประการสำคัญ):</strong><br>
+                        1. กราฟมีลักษณะเป็น <strong>รูประฆังคว่ำ</strong> และมีจุดยอดสูงสุดเพียงจุดเดียวที่ $x = \mu$<br>
+                        2. เส้นโค้งมีความ <strong>สมมาตรรอบเส้นตรง $x = \mu$</strong> ทำให้ค่าเฉลี่ย มัธยฐาน และฐานนิยมมีค่าเท่ากัน ($\mu$)<br>
+                        3. <strong>พื้นที่ใต้เส้นโค้งทั้งหมดมีค่าเท่ากับ $1$</strong> (แบ่งเป็นด้านซ้าย $0.5$ และด้านขวา $0.5$)<br>
+                        4. ปลายทั้งสองข้างของเส้นโค้งจะ <strong>ลู่เข้าใกล้แกนนอนเมื่อเข้าสู่ $\pm\infty$ แต่จะไม่ตัดแกนนอน</strong> ($f(x) > 0$ เสมอ)
+                    </div>
+                </div>
+
+                <!-- Summary Q4 -->
+                <div class="rounded-2xl border border-slate-200 p-5 space-y-3 bg-white hover:border-indigo-200 transition">
+                    <div class="flex items-start gap-3.5">
+                        <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">4</span>
+                        <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                            คะแนนสอบวิชาหนึ่งมีการแจกแจงปกติ โดยมี $\mu = 65$ และ $\sigma = 5$ จงใช้กฎ 68-95-99.7 ประมาณร้อยละของนักเรียนที่ได้คะแนนอยู่ระหว่าง $55$ ถึง $75$ คะแนน
+                        </p>
+                    </div>
+                    <textarea rows="2" placeholder="พิมพ์วิธีทำและคำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-sm font-body focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition"></textarea>
+                    <div class="flex justify-end">
+                        <button onclick="toggleAnswer('sum-ans-4', this)" class="px-3.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูเฉลย</span>
+                        </button>
+                    </div>
+                    <div id="sum-ans-4" class="answer-box hidden text-sm text-slate-700 bg-indigo-50/60 border border-indigo-100 p-4 rounded-xl font-body leading-relaxed space-y-1">
+                        <strong class="text-indigo-900"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i>วิธีทำและคำตอบ:</strong><br>
+                        • สังเกตขอบเขตคะแนน $55$ และ $75$ เทียบกับ $\mu = 65$ และ $\sigma = 5$:<br>
+                        &nbsp;&nbsp;$55 = 65 - 10 = \mu - 2\sigma$ และ $75 = 65 + 10 = \mu + 2\sigma$<br>
+                        • ช่วง $[55, 75]$ คือช่วง $\mu \pm 2\sigma$ พอดี ตามกฎ 68-95-99.7 จะมีนักเรียนอยู่ประมาณ <strong>$95\%$</strong> ($95.45\%$)
+                    </div>
+                </div>
+
+                <!-- Summary Q5 -->
+                <div class="rounded-2xl border border-slate-200 p-5 space-y-3 bg-white hover:border-indigo-200 transition">
+                    <div class="flex items-start gap-3.5">
+                        <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">5</span>
+                        <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                            เส้นโค้งปกติ $2$ เส้น มี $\mu_1 = 50, \sigma_1 = 4$ และ $\mu_2 = 50, \sigma_2 = 10$ เส้นโค้งใดมียอดสูงกว่ากัน จงอธิบายเหตุผล
+                        </p>
+                    </div>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-sm font-body focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition"></textarea>
+                    <div class="flex justify-end">
+                        <button onclick="toggleAnswer('sum-ans-5', this)" class="px-3.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูเฉลย</span>
+                        </button>
+                    </div>
+                    <div id="sum-ans-5" class="answer-box hidden text-sm text-slate-700 bg-indigo-50/60 border border-indigo-100 p-4 rounded-xl font-body leading-relaxed">
+                        <strong class="text-indigo-900"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i>แนวคำตอบ:</strong>
+                        <strong>เส้นโค้งที่ 1 ($\mu_1 = 50, \sigma_1 = 4$) มียอดสูงกว่าครับ</strong> เพราะมีส่วนเบี่ยงเบนมาตรฐานน้อยกว่า ($\sigma_1 = 4 < \sigma_2 = 10$) ทำให้ข้อมูลเกาะกลุ่มกระจุกตัวใกล้ค่าเฉลี่ย $50$ มากกว่า และเนื่องจากพื้นที่ใต้เส้นโค้งทั้งสองเส้นต้องเท่ากับ $1$ เท่ากัน เส้นโค้งที่ฐานแคบกว่าจึงต้องมียอดสูงโด่งกว่า (สูงกว่าถึง $\frac{10}{4} = 2.5$ เท่า)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- FOOTER                                                                -->
+    <!-- ===================================================================== -->
+    <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 text-center text-xs sm:text-sm text-slate-500">
+        <div class="border-t border-slate-200 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <div>สื่อการเรียนรู้คณิตศาสตร์เชิงโต้ตอบ • แผนที่ 7: ตัวแปรสุ่มต่อเนื่องและการแจกแจงปกติ (Normal Distribution)</div>
+            <div class="text-slate-400">ออกแบบเพื่อการเรียนรู้ที่เห็นภาพชัดเจนและแม่นยำ</div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT LOGIC (BELL CURVE SCULPTOR & AREA SCANNER)                  -->
+    <!-- ===================================================================== -->
+    <script>
+        // Render KaTeX safely
+        function renderMath(element = document.body) {
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(element, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        // Toast Helper (No alert())
+        let toastTimer;
+        function showToast(msg, type = 'info') {
+            const box = document.getElementById('toast-box');
+            const content = document.getElementById('toast-content');
+            const icon = document.getElementById('toast-icon');
+            const text = document.getElementById('toast-text');
+
+            text.textContent = msg;
+            if (type === 'success') {
+                content.className = 'flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-xl border text-sm font-medium bg-teal-600 text-white border-teal-500';
+                icon.className = 'fa-solid fa-circle-check text-white text-lg';
+            } else {
+                content.className = 'flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-xl border text-sm font-medium bg-slate-800 text-white border-slate-700';
+                icon.className = 'fa-solid fa-circle-info text-teal-400 text-lg';
+            }
+
+            box.classList.remove('translate-y-24', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.add('translate-y-24', 'opacity-0');
+            }, 3000);
+        }
+
+        // =====================================================================
+        // MATHEMATICAL FUNCTIONS: NORMAL PDF & HIGH-PRECISION ERF / CDF
+        // =====================================================================
+        function normalPDF(x, mu, sigma) {
+            const z = (x - mu) / sigma;
+            return Math.exp(-0.5 * z * z) / (sigma * Math.sqrt(2 * Math.PI));
+        }
+
+        // Abramowitz & Stegun formula 7.1.26 approximation for erf(x) (error < 1.5e-7)
+        function erf(x) {
+            const sign = x >= 0 ? 1 : -1;
+            x = Math.abs(x);
+
+            const a1 = 0.254829592;
+            const a2 = -0.284496736;
+            const a3 = 1.421413741;
+            const a4 = -1.453152027;
+            const a5 = 1.061405429;
+            const p = 0.3275911;
+
+            const t = 1.0 / (1.0 + p * x);
+            const y = 1.0 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-x * x);
+            return sign * y;
+        }
+
+        function normalCDF(x, mu, sigma) {
+            if (x === -Infinity) return 0;
+            if (x === Infinity) return 1;
+            const z = (x - mu) / (sigma * Math.SQRT2);
+            return 0.5 * (1 + erf(z));
+        }
+
+        // =====================================================================
+        // BELL CURVE SCULPTOR & AREA SCANNER STATE
+        // =====================================================================
+        // Fixed viewport axes so user truly sees horizontal shifts and vertical stretching!
+        const X_MIN = -40;
+        const X_MAX = 140;
+        const Y_MAX = 0.22; // Accommodates peak height at sigma = 2 (1/(2*sqrt(2*pi)) ~ 0.1995)
+
+        let mu = 50;
+        let sigma = 10;
+        let boundA = 40;
+        let boundB = 60;
+        let isLeftTailInfinite = false; // Flag when user clicks "Left of x = \mu"
+        let draggingTarget = null;      // 'a' or 'b'
+
+        function onMuChange(val) {
+            const newMu = Math.max(-10, Math.min(110, parseFloat(val) || 0));
+            const delta = newMu - mu;
+            mu = newMu;
+            // Shift bounds along with mu so interval stays visually coherent
+            if (isLeftTailInfinite) {
+                boundA = X_MIN;
+                boundB = mu;
+            } else {
+                boundA = Math.max(X_MIN, Math.min(X_MAX, Math.round((boundA + delta) * 2) / 2));
+                boundB = Math.max(X_MIN, Math.min(X_MAX, Math.round((boundB + delta) * 2) / 2));
+            }
+            syncInputs();
+            updateReadouts();
+            drawBellCurve();
+        }
+
+        function onSigmaChange(val) {
+            sigma = Math.max(2, Math.min(25, parseFloat(val) || 10));
+            if (isLeftTailInfinite) {
+                boundA = X_MIN;
+                boundB = mu;
+            }
+            syncInputs();
+            updateReadouts();
+            drawBellCurve();
+        }
+
+        function onBoundAChange(val) {
+            isLeftTailInfinite = false;
+            let parsed = Math.max(X_MIN, Math.min(X_MAX, parseFloat(val) || 0));
+            if (parsed > boundB) {
+                boundB = parsed;
+            }
+            boundA = parsed;
+            syncInputs();
+            updateReadouts();
+            drawBellCurve();
+        }
+
+        function onBoundBChange(val) {
+            isLeftTailInfinite = false;
+            let parsed = Math.max(X_MIN, Math.min(X_MAX, parseFloat(val) || 0));
+            if (parsed < boundA) {
+                boundA = parsed;
+            }
+            boundB = parsed;
+            syncInputs();
+            updateReadouts();
+            drawBellCurve();
+        }
+
+        // Apply Preset Scenarios
+        function applyPreset(type) {
+            isLeftTailInfinite = false;
+            const refCheckbox = document.getElementById('toggle-ref-curve');
+
+            if (type === 'sd1') {
+                boundA = Math.max(X_MIN, mu - sigma);
+                boundB = Math.min(X_MAX, mu + sigma);
+                showToast(`แรเงาช่วง $\\mu \\pm 1\\sigma$ [${boundA.toFixed(1)}, ${boundB.toFixed(1)}]`, 'success');
+            } else if (type === 'sd2') {
+                boundA = Math.max(X_MIN, mu - 2 * sigma);
+                boundB = Math.min(X_MAX, mu + 2 * sigma);
+                showToast(`แรเงาช่วง $\\mu \\pm 2\\sigma$ [${boundA.toFixed(1)}, ${boundB.toFixed(1)}]`, 'success');
+            } else if (type === 'sd3') {
+                boundA = Math.max(X_MIN, mu - 3 * sigma);
+                boundB = Math.min(X_MAX, mu + 3 * sigma);
+                showToast(`แรเงาช่วง $\\mu \\pm 3\\sigma$ [${boundA.toFixed(1)}, ${boundB.toFixed(1)}]`, 'success');
+            } else if (type === 'leftHalf') {
+                isLeftTailInfinite = true;
+                boundA = X_MIN;
+                boundB = mu;
+                showToast(`แรเงาพื้นที่ทั้งหมดทางซ้ายของ x = ${mu} (พื้นที่ = 0.5000)`, 'info');
+            } else if (type === 'singlePoint') {
+                boundA = mu;
+                boundB = mu;
+                showToast(`ตั้งค่าขอบเขตซ้ายและขวาที่จุดเดียว a = b = ${mu} (P(X = c) = 0)`, 'info');
+            } else if (type === 'examScore') {
+                mu = 65;
+                sigma = 5;
+                boundA = 55;
+                boundB = 75;
+                refCheckbox.checked = false;
+                showToast('จำลองโจทย์คะแนนสอบ μ = 65, σ = 5 ช่วง [55, 75]', 'success');
+            } else if (type === 'compareCurves') {
+                mu = 50;
+                sigma = 4;
+                boundA = 46;
+                boundB = 54;
+                refCheckbox.checked = true;
+                showToast('เปรียบเทียบเส้นโค้ง σ₁ = 4 (ยอดสูง) กับเส้นประ σ₂ = 10', 'info');
+            }
+
+            syncInputs();
+            updateReadouts();
+            drawBellCurve();
+        }
+
+        function syncInputs() {
+            document.getElementById('slider-mu').value = mu;
+            document.getElementById('input-mu').value = mu;
+
+            document.getElementById('slider-sigma').value = sigma;
+            document.getElementById('input-sigma').value = sigma;
+
+            document.getElementById('slider-a').value = boundA;
+            document.getElementById('input-a').value = boundA;
+
+            document.getElementById('slider-b').value = boundB;
+            document.getElementById('input-b').value = boundB;
+        }
+
+        function updateReadouts() {
+            document.getElementById('curve-tag').innerHTML = `$X \\sim N(${mu}, ${sigma}^2)$`;
+
+            let prob = 0;
+            let exprText = '';
+
+            if (Math.abs(boundB - boundA) < 1e-6) {
+                prob = 0;
+                exprText = `$P(X = ${boundA.toFixed(1)}) = \\mathbf{0.0000}$`;
+            } else if (isLeftTailInfinite) {
+                prob = normalCDF(boundB, mu, sigma);
+                exprText = `$P(X \\le ${boundB.toFixed(1)}) = \\mathbf{${prob.toFixed(4)}}$`;
+            } else {
+                prob = Math.max(0, normalCDF(boundB, mu, sigma) - normalCDF(boundA, mu, sigma));
+                exprText = `$P(${boundA.toFixed(1)} \\le X \\le ${boundB.toFixed(1)}) = \\mathbf{${prob.toFixed(4)}}$`;
+            }
+
+            const peakH = normalPDF(mu, mu, sigma);
+            const exprEl = document.getElementById('area-math-expression');
+            exprEl.innerHTML = exprText;
+
+            document.getElementById('prob-decimal-val').textContent = prob.toFixed(4);
+            document.getElementById('prob-percent-val').textContent = `${(prob * 100).toFixed(2)}%`;
+            document.getElementById('peak-height-val').textContent = peakH.toFixed(4);
+
+            renderMath(document.getElementById('curve-tag'));
+            renderMath(exprEl);
+        }
+
+        // =====================================================================
+        // DRAW FIXED-SCALE BELL CURVE & INTERACTIVE HANDLES ON CANVAS
+        // =====================================================================
+        function getCanvasGeometry(w, h) {
+            const padLeft = 46;
+            const padRight = 22;
+            const padTop = 26;
+            const padBottom = 34;
+            const plotW = w - padLeft - padRight;
+            const plotH = h - padTop - padBottom;
+
+            const toPxX = (xVal) => padLeft + ((xVal - X_MIN) / (X_MAX - X_MIN)) * plotW;
+            const toPxY = (yVal) => padTop + plotH - (yVal / Y_MAX) * plotH;
+            const toDataX = (pxX) => X_MIN + ((pxX - padLeft) / plotW) * (X_MAX - X_MIN);
+
+            return { padLeft, padRight, padTop, padBottom, plotW, plotH, toPxX, toPxY, toDataX };
+        }
+
+        function drawBellCurve() {
+            const canvas = document.getElementById('normal-canvas');
+            if (!canvas) return;
+            const parent = canvas.parentElement;
+            const rect = parent.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+
+            canvas.width = Math.round(rect.width * dpr);
+            canvas.height = Math.round(rect.height * dpr);
+
+            const ctx = canvas.getContext('2d');
+            ctx.save();
+            ctx.scale(dpr, dpr);
+
+            const w = rect.width;
+            const h = rect.height;
+            ctx.clearRect(0, 0, w, h);
+
+            const geo = getCanvasGeometry(w, h);
+            const { padLeft, padRight, padTop, plotW, plotH, toPxX, toPxY } = geo;
+
+            if (plotW <= 0 || plotH <= 0) {
+                ctx.restore();
+                return;
+            }
+
+            // 1. Horizontal Y-Axis Gridlines
+            ctx.font = '10px Prompt, sans-serif';
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            const yTicks = [0, 0.05, 0.10, 0.15, 0.20];
+            yTicks.forEach(yv => {
+                const py = toPxY(yv);
+                ctx.strokeStyle = yv === 0 ? '#94a3b8' : '#e2e8f0';
+                ctx.lineWidth = yv === 0 ? 1.5 : 1;
+                ctx.beginPath();
+                ctx.moveTo(padLeft, py);
+                ctx.lineTo(w - padRight, py);
+                ctx.stroke();
+
+                ctx.fillStyle = '#64748b';
+                ctx.fillText(yv.toFixed(2), padLeft - 6, py);
+            });
+
+            // 2. X-Axis Gridlines & Ticks (-40 to 140 step 20)
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            for (let xv = X_MIN; xv <= X_MAX; xv += 20) {
+                const px = toPxX(xv);
+                ctx.strokeStyle = '#f1f5f9';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(px, padTop);
+                ctx.lineTo(px, padTop + plotH);
+                ctx.stroke();
+
+                ctx.fillStyle = '#475569';
+                ctx.fillText(xv.toString(), px, padTop + plotH + 8);
+            }
+
+            // 3. Optional Reference Curve N(50, 10^2)
+            const showRef = document.getElementById('toggle-ref-curve').checked;
+            if (showRef) {
+                ctx.save();
+                ctx.strokeStyle = '#94a3b8';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([5, 4]);
+                ctx.beginPath();
+                const steps = 280;
+                for (let i = 0; i <= steps; i++) {
+                    const xVal = X_MIN + (i / steps) * (X_MAX - X_MIN);
+                    const yVal = normalPDF(xVal, 50, 10);
+                    const px = toPxX(xVal);
+                    const py = toPxY(yVal);
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // 4. Shaded Area Under Curve for [boundA, boundB]
+            if (boundB > boundA + 1e-6) {
+                const grad = ctx.createLinearGradient(0, toPxY(normalPDF(mu, mu, sigma)), 0, toPxY(0));
+                grad.addColorStop(0, 'rgba(13, 148, 136, 0.42)');
+                grad.addColorStop(1, 'rgba(79, 70, 229, 0.14)');
+
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.moveTo(toPxX(boundA), toPxY(0));
+
+                const shadeSteps = 180;
+                for (let i = 0; i <= shadeSteps; i++) {
+                    const xVal = boundA + (i / shadeSteps) * (boundB - boundA);
+                    const yVal = normalPDF(xVal, mu, sigma);
+                    ctx.lineTo(toPxX(xVal), toPxY(yVal));
+                }
+
+                ctx.lineTo(toPxX(boundB), toPxY(0));
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            // 5. Main Normal Curve Stroke
+            ctx.strokeStyle = '#4f46e5';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            const totalSteps = 320;
+            for (let i = 0; i <= totalSteps; i++) {
+                const xVal = X_MIN + (i / totalSteps) * (X_MAX - X_MIN);
+                const yVal = normalPDF(xVal, mu, sigma);
+                const px = toPxX(xVal);
+                const py = toPxY(yVal);
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+
+            // 6. Symmetry Line x = \mu
+            const muPx = toPxX(mu);
+            const muPeakPy = toPxY(normalPDF(mu, mu, sigma));
+            ctx.save();
+            ctx.strokeStyle = '#4338ca';
+            ctx.lineWidth = 1.6;
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(muPx, muPeakPy);
+            ctx.lineTo(muPx, toPxY(0));
+            ctx.stroke();
+            ctx.restore();
+
+            ctx.fillStyle = '#312e81';
+            ctx.font = 'bold 11px Prompt, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(`μ=${mu}`, muPx, Math.max(12, muPeakPy - 12));
+
+            // 7. Interactive Boundary Lines & Draggable Handles for a and b
+            const drawHandle = (xVal, colorHex, labelStr, offsetSign) => {
+                const px = toPxX(xVal);
+                const topY = toPxY(normalPDF(xVal, mu, sigma));
+                const baseY = toPxY(0);
+
+                // Vertical boundary line
+                ctx.strokeStyle = colorHex;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(px, topY);
+                ctx.lineTo(px, baseY);
+                ctx.stroke();
+
+                // Draggable circular handle on the X-axis
+                ctx.fillStyle = colorHex;
+                ctx.beginPath();
+                ctx.arc(px, baseY, 7.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                // Handle label tag
+                ctx.fillStyle = colorHex;
+                ctx.font = 'bold 11px Prompt, sans-serif';
+                ctx.textAlign = 'center';
+                const labelX = px + (Math.abs(boundB - boundA) < 4 ? offsetSign * 12 : 0);
+                ctx.fillText(labelStr, labelX, baseY - 14);
+            };
+
+            if (!isLeftTailInfinite) {
+                drawHandle(boundA, '#d97706', `a=${boundA}`, -1);
+            }
+            drawHandle(boundB, '#e11d48', `b=${boundB}`, 1);
+
+            ctx.restore();
+        }
+
+        // =====================================================================
+        // MOUSE & TOUCH DRAGGING ON CANVAS FOR BOUNDS a AND b
+        // =====================================================================
+        function setupCanvasDrag() {
+            const canvas = document.getElementById('normal-canvas');
+
+            const getPointerX = (clientX) => {
+                const rect = canvas.getBoundingClientRect();
+                return clientX - rect.left;
+            };
+
+            const startDrag = (clientX) => {
+                const rect = canvas.getBoundingClientRect();
+                const geo = getCanvasGeometry(rect.width, rect.height);
+                const px = getPointerX(clientX);
+
+                const distA = isLeftTailInfinite ? Infinity : Math.abs(px - geo.toPxX(boundA));
+                const distB = Math.abs(px - geo.toPxX(boundB));
+
+                if (distA <= distB && distA < 36) {
+                    draggingTarget = 'a';
+                } else if (distB < 36) {
+                    draggingTarget = 'b';
+                } else {
+                    // Click anywhere on canvas moves nearest bound
+                    draggingTarget = distA <= distB ? 'a' : 'b';
+                    moveDrag(clientX);
+                }
+            };
+
+            const moveDrag = (clientX) => {
+                if (!draggingTarget) return;
+                const rect = canvas.getBoundingClientRect();
+                const geo = getCanvasGeometry(rect.width, rect.height);
+                const px = getPointerX(clientX);
+                let newVal = Math.round(geo.toDataX(px) * 2) / 2;
+                newVal = Math.max(X_MIN, Math.min(X_MAX, newVal));
+
+                isLeftTailInfinite = false;
+                if (draggingTarget === 'a') {
+                    if (newVal > boundB) {
+                        boundA = boundB;
+                        boundB = newVal;
+                        draggingTarget = 'b';
+                    } else {
+                        boundA = newVal;
+                    }
+                } else if (draggingTarget === 'b') {
+                    if (newVal < boundA) {
+                        boundB = boundA;
+                        boundA = newVal;
+                        draggingTarget = 'a';
+                    } else {
+                        boundB = newVal;
+                    }
+                }
+
+                syncInputs();
+                updateReadouts();
+                drawBellCurve();
+            };
+
+            const endDrag = () => {
+                draggingTarget = null;
+            };
+
+            // Mouse Events
+            canvas.addEventListener('mousedown', (e) => startDrag(e.clientX));
+            window.addEventListener('mousemove', (e) => moveDrag(e.clientX));
+            window.addEventListener('mouseup', endDrag);
+
+            // Touch Events
+            canvas.addEventListener('touchstart', (e) => {
+                if (e.touches.length > 0) {
+                    startDrag(e.touches[0].clientX);
+                }
+            }, { passive: true });
+            window.addEventListener('touchmove', (e) => {
+                if (draggingTarget && e.touches.length > 0) {
+                    moveDrag(e.touches[0].clientX);
+                }
+            }, { passive: true });
+            window.addEventListener('touchend', endDrag);
+        }
+
+        // Toggle Single Answer Accordion
+        function toggleAnswer(id, btn) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const hidden = el.classList.contains('hidden');
+            if (hidden) {
+                el.classList.remove('hidden');
+                el.classList.add('animate-pop');
+                btn.innerHTML = `<i class="fa-solid fa-eye-slash"></i><span>ซ่อนเฉลย</span>`;
+                renderMath(el);
+            } else {
+                el.classList.add('hidden');
+                btn.innerHTML = `<i class="fa-solid fa-eye"></i><span>ดูเฉลย</span>`;
+            }
+        }
+
+        // Reveal All Answers in a Section
+        function revealAllInSection(containerId) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            const boxes = container.querySelectorAll('.answer-box');
+            boxes.forEach(box => {
+                box.classList.remove('hidden');
+                box.classList.add('animate-pop');
+            });
+            const buttons = container.querySelectorAll('button[onclick^="toggleAnswer"]');
+            buttons.forEach(btn => {
+                btn.innerHTML = `<i class="fa-solid fa-eye-slash"></i><span>ซ่อนเฉลย</span>`;
+            });
+            renderMath(container);
+            showToast('แสดงแนวคำตอบเฉลยทั้งหมดในส่วนนี้แล้ว', 'success');
+        }
+
+        // Initialize on Load
+        window.addEventListener('DOMContentLoaded', () => {
+            syncInputs();
+            setupCanvasDrag();
+            updateReadouts();
+            drawBellCurve();
+            setTimeout(() => renderMath(), 200);
+        });
+
+        window.addEventListener('resize', () => {
+            drawBellCurve();
+        });
+    </script>
+</body>
+</html>

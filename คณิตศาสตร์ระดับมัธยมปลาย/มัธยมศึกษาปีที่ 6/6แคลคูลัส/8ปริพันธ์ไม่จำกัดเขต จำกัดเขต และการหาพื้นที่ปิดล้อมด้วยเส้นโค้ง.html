@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แผนที่ 8: ปริพันธ์ (อินทิกรัล) ไม่จำกัดเขต จำกัดเขต และการหาพื้นที่ปิดล้อมด้วยเส้นโค้ง</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Prompt, Sarabun & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX for 100% Accurate Mathematical Typesetting -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+        onload="renderAllMath();"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                        display: ['Prompt', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        h1, h2, h3, h4, .font-display {
+            font-family: 'Prompt', sans-serif;
+        }
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .katex {
+            font-size: 1.07em;
+        }
+        .katex-display {
+            margin: 0.45rem 0;
+            overflow-x: auto;
+            overflow-y: hidden;
+        }
+
+        /* Calculus Geometric Grid Background */
+        .calc-grid {
+            background-color: #0b1120;
+            background-image: 
+                linear-gradient(to right, rgba(45, 212, 191, 0.09) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(99, 102, 241, 0.09) 1px, transparent 1px);
+            background-size: 26px 26px;
+        }
+
+        /* Custom Range Slider */
+        input[type="range"].riemann-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 8px;
+            border-radius: 9999px;
+            background: #e2e8f0;
+            outline: none;
+        }
+        input[type="range"].riemann-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #0d9488; /* teal-600 */
+            cursor: pointer;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 8px rgba(13, 148, 136, 0.5);
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+        input[type="range"].riemann-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            background: #0f766e;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-teal-100 selection:text-teal-950">
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 1: HEADER                                                     -->
+    <!-- ===================================================================== -->
+    <header class="calc-grid text-white border-b border-teal-500/30 shadow-lg">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-5">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-teal-500/15 border border-teal-400/40 text-teal-300 text-xs font-display font-medium mb-3">
+                        <i data-lucide="award" class="w-3.5 h-3.5 text-teal-400"></i>
+                        <span>แผนที่การเรียนรู้แคลคูลัส • แผนที่ที่ 8 จาก 8 (แผนที่สุดท้าย)</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white leading-snug">
+                        แผนที่ 8: ปริพันธ์ (อินทิกรัล) ไม่จำกัดเขต จำกัดเขต และการหาพื้นที่ปิดล้อมด้วยเส้นโค้ง
+                    </h1>
+                    <p class="mt-2.5 text-slate-300 text-base sm:text-lg max-w-3xl leading-relaxed">
+                        เชื่อมโยงกระบวนการผกผันของอนุพันธ์ ทฤษฎีบทหลักมูลของแคลคูลัส และการรวมพื้นที่อนันต์ผ่านผลบวกรีมันน์ (Riemann Sum) เพื่อคำนวณพื้นที่ปิดล้อมด้วยเส้นโค้งอย่างแม่นยำ
+                    </p>
+                </div>
+
+                <!-- Integral Lab Badge Card -->
+                <div class="flex items-center gap-3.5 bg-slate-900/90 backdrop-blur-md border border-indigo-500/30 rounded-2xl p-4 shrink-0 shadow-xl">
+                    <div class="w-12 h-12 rounded-xl bg-teal-500/20 border border-teal-400/40 flex items-center justify-center text-teal-300 font-display font-bold text-xl">
+                        $\int_{a}^{b}$
+                    </div>
+                    <div class="text-sm">
+                        <div class="text-teal-400 font-display text-xs font-semibold uppercase tracking-wider">Geometric Area Lab</div>
+                        <div class="text-white font-display font-bold text-base">Riemann & Integral</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: จุดประสงค์การเรียนรู้ (3 ข้อ)                                -->
+    <!-- ===================================================================== -->
+    <section aria-labelledby="objectives-heading">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+                <div class="flex items-center gap-3 mb-5">
+                    <div class="w-10 h-10 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center shrink-0">
+                        <i data-lucide="target" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h2 id="objectives-heading" class="text-xl sm:text-2xl font-bold text-slate-900">
+                            จุดประสงค์การเรียนรู้
+                        </h2>
+                        <p class="text-sm text-slate-500">เป้าหมายการเรียนรู้เมื่อศึกษาจบแผนที่ที่ 8</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- Objective 1 -->
+                    <div class="flex items-start gap-3.5 p-4 rounded-xl bg-slate-50 border border-slate-200/90 hover:border-teal-400 transition-colors">
+                        <span class="w-7 h-7 rounded-lg bg-teal-600 text-white font-display font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">
+                            1
+                        </span>
+                        <p class="text-slate-700 text-base leading-relaxed">
+                            หาปริพันธ์ไม่จำกัดเขตของฟังก์ชันพีชคณิตในฐานะกระบวนการผกผันของอนุพันธ์ได้
+                        </p>
+                    </div>
+
+                    <!-- Objective 2 -->
+                    <div class="flex items-start gap-3.5 p-4 rounded-xl bg-slate-50 border border-slate-200/90 hover:border-indigo-400 transition-colors">
+                        <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-display font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">
+                            2
+                        </span>
+                        <p class="text-slate-700 text-base leading-relaxed">
+                            คำนวณค่าปริพันธ์จำกัดเขตโดยใช้ทฤษฎีบทหลักมูลของแคลคูลัสได้
+                        </p>
+                    </div>
+
+                    <!-- Objective 3 -->
+                    <div class="flex items-start gap-3.5 p-4 rounded-xl bg-slate-50 border border-slate-200/90 hover:border-emerald-400 transition-colors">
+                        <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-display font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">
+                            3
+                        </span>
+                        <p class="text-slate-700 text-base leading-relaxed">
+                            ประยุกต์ใช้ปริพันธ์จำกัดเขตหาพื้นที่ปิดล้อมด้วยเส้นโค้งและแกน $x$ รวมถึงพื้นที่ระหว่างเส้นโค้งสองเส้นได้
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3: สรุปเนื้อหา (CONCEPT SUMMARY)                             -->
+    <!-- ===================================================================== -->
+    <section aria-labelledby="summary-heading">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+                    <i data-lucide="book-open" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h2 id="summary-heading" class="text-xl sm:text-2xl font-bold text-slate-900">
+                        สรุปเนื้อหาสำคัญ
+                    </h2>
+                    <p class="text-sm text-slate-500">โครงสร้างหลักของปริพันธ์ไม่จำกัดเขต ปริพันธ์จำกัดเขต และการคำนวณพื้นที่</p>
+                </div>
+            </div>
+
+            <!-- Top Row: Indefinite Integral & Fundamental Theorem of Calculus -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <!-- Card 1: ปริพันธ์ไม่จำกัดเขต -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-teal-50 text-teal-800 border border-teal-200/80 font-display font-semibold text-sm mb-4">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4 text-teal-600"></i>
+                            <span>1. ปริพันธ์ไม่จำกัดเขต (Indefinite Integral)</span>
+                        </div>
+                        <div class="bg-slate-900 text-white rounded-xl p-4 text-center mb-4 overflow-x-auto space-y-2">
+                            <div>$$\int f(x)\,dx = F(x) + C \quad \text{เมื่อ } F'(x) = f(x)$$</div>
+                            <div class="text-sm text-teal-300">สูตรพื้นฐาน: $\quad \displaystyle \int x^n\,dx = \frac{x^{n+1}}{n+1} + C \quad (n \neq -1)$</div>
+                        </div>
+                        <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                            คือกระบวนการย้อนกลับของการหาอนุพันธ์ (Antiderivative) โดยต้องบวก <strong>ค่าคงตัวของการอินทิเกรต ($C$)</strong> เสมอ เพราะอนุพันธ์ของค่าคงตัวใดๆ มีค่าเป็น $0$
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500 flex items-center gap-1.5">
+                        <i data-lucide="info" class="w-4 h-4 text-teal-600 shrink-0"></i>
+                        <span>อย่าลืม $+ C$ ทุกครั้งเมื่อหาปริพันธ์ไม่จำกัดเขต</span>
+                    </div>
+                </div>
+
+                <!-- Card 2: ทฤษฎีบทหลักมูลของแคลคูลัส -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200/80 font-display font-semibold text-sm mb-4">
+                            <i data-lucide="sparkles" class="w-4 h-4 text-indigo-600"></i>
+                            <span>2. ทฤษฎีบทหลักมูลของแคลคูลัส (Fundamental Theorem of Calculus)</span>
+                        </div>
+                        <div class="bg-indigo-950 text-white rounded-xl p-4 text-center mb-4 overflow-x-auto space-y-2">
+                            <div>$$\int_{a}^{b} f(x)\,dx = \Big[F(x)\Big]_{a}^{b} = F(b) - F(a)$$</div>
+                            <div class="text-xs text-indigo-300">โดยที่ $F(x)$ เป็นปฏิยานุพันธ์ของ $f(x)$ บนช่วงปิด $[a, b]$</div>
+                        </div>
+                        <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                            เชื่อมโยงการคำนวณพื้นที่สุทธิใต้เส้นโค้งเข้ากับปฏิยานุพันธ์ โดยแทนค่าขอบเขตบน $b$ ลบด้วยขอบเขตล่าง $a$ ทำให้ค่าคงตัว $C$ หักล้างกันหมดไป
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500 flex items-center gap-1.5">
+                        <i data-lucide="check-circle" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+                        <span>ผลลัพธ์ของปริพันธ์จำกัดเขตจะเป็นค่าคงตัว (จำนวนจริง)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Row: Area Under & Between Curves -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                <div class="flex items-center gap-2.5 mb-4 pb-3 border-b border-slate-100">
+                    <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                        <i data-lucide="layers" class="w-4 h-4"></i>
+                    </span>
+                    <h3 class="font-display font-bold text-slate-900 text-base sm:text-lg">
+                        3. การหาพื้นที่ปิดล้อมด้วยเส้นโค้ง (Area Under & Between Curves)
+                    </h3>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <!-- Area Under/Above X-Axis -->
+                    <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                        <div class="font-display font-bold text-slate-900 text-sm sm:text-base">
+                            1) พื้นที่เทียบกับแกน $x$ บนช่วง $[a, b]$
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="p-3 rounded-xl bg-emerald-50/80 border border-emerald-200">
+                                <div class="text-xs font-display font-bold text-emerald-800 mb-1">เหนือแกน $x$ ($f(x) \ge 0$):</div>
+                                <div class="text-sm text-emerald-950">$$A = \int_{a}^{b} f(x)\,dx$$</div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-rose-50/80 border border-rose-200">
+                                <div class="text-xs font-display font-bold text-rose-800 mb-1">ใต้แกน $x$ ($f(x) \le 0$):</div>
+                                <div class="text-sm text-rose-950">$$A = -\int_{a}^{b} f(x)\,dx = \left|\int_{a}^{b} f(x)\,dx\right|$$</div>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            * หากกราฟมีทั้งส่วนที่อยู่เหนือและใต้แกน $x$ ต้องแยกช่วงอินทิกรัลตรงจุดตัดแกน $x$ แล้วนำขนาดพื้นที่ที่เป็นบวกมารวมกัน
+                        </p>
+                    </div>
+
+                    <!-- Area Between Two Curves -->
+                    <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
+                        <div>
+                            <div class="font-display font-bold text-slate-900 text-sm sm:text-base mb-2.5">
+                                2) พื้นที่ระหว่างเส้นโค้ง $f(x)$ (บน) และ $g(x)$ (ล่าง)
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-indigo-50/80 border border-indigo-200 text-center text-indigo-950">
+                                $$A = \int_{a}^{b} \big[f(x) - g(x)\big]\,dx \quad \text{เมื่อ } f(x) \ge g(x)$$
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed mt-3">
+                            * หลักการจำ: <strong>"อินทิกรัลจากซ้ายไปขวา ของ (เส้นบน ลบ เส้นล่าง)"</strong> โดยหาขอบเขต $a, b$ จากจุดตัดของกราฟทั้งสอง
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 4: โมเดลอินเทอร์แรกทีฟ — RIEMANN SUM TO INTEGRAL AREA VISUALIZER -->
+    <!-- ===================================================================== -->
+    <section aria-labelledby="model-heading">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-md overflow-hidden">
+                
+                <!-- Top Visualizer Header -->
+                <div class="calc-grid text-white px-6 py-5 sm:px-8 border-b border-slate-800 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-11 h-11 rounded-2xl bg-teal-500/20 border border-teal-400/40 flex items-center justify-center text-teal-300 shrink-0">
+                            <i data-lucide="bar-chart-2" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs font-display uppercase tracking-wider text-teal-400 font-semibold">
+                                โมเดลอินเทอร์แรกทีฟ (Interactive Model)
+                            </div>
+                            <h2 id="model-heading" class="text-xl sm:text-2xl font-bold text-white">
+                                Riemann Sum to Integral Area Visualizer
+                            </h2>
+                        </div>
+                    </div>
+
+                    <!-- Function Selector Pills -->
+                    <div class="flex flex-wrap items-center gap-1.5 bg-slate-900/90 p-1.5 rounded-2xl border border-slate-700 self-start lg:self-auto">
+                        <button type="button" data-fn="quad" class="fn-pill px-3 py-1.5 rounded-xl text-xs sm:text-sm font-display font-bold bg-teal-500 text-slate-950 shadow cursor-pointer">
+                            $f(x) = x^2 - 4$ บน $[0, 3]$
+                        </button>
+                        <button type="button" data-fn="sine" class="fn-pill px-3 py-1.5 rounded-xl text-xs sm:text-sm font-display font-medium text-slate-300 hover:text-white cursor-pointer">
+                            $f(x) = \sin(x)$ บน $[0, 2\pi]$
+                        </button>
+                        <button type="button" data-fn="arch" class="fn-pill px-3 py-1.5 rounded-xl text-xs sm:text-sm font-display font-medium text-slate-300 hover:text-white cursor-pointer">
+                            $f(x) = -x^2 + 4x - 3$ บน $[0, 4]$
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Visualizer Main Workspace -->
+                <div class="p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+                    
+                    <!-- Left Column: High-DPI Riemann Canvas & Approximation Mode Controls (7 cols) -->
+                    <div class="lg:col-span-7 flex flex-col gap-4">
+                        
+                        <!-- Equation & Interval Info Banner -->
+                        <div class="bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+                            <div id="visualizer-eq-banner" class="text-slate-800 text-sm sm:text-base font-medium">
+                                <!-- Rendered dynamically with KaTeX -->
+                            </div>
+                            <span id="dx-width-badge" class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800 font-mono font-semibold text-xs">
+                                Δx = 0.5000
+                            </span>
+                        </div>
+
+                        <!-- Interactive Canvas -->
+                        <div class="relative w-full aspect-[4/3] bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden shadow-inner">
+                            <canvas id="riemannCanvas" class="w-full h-full block"></canvas>
+
+                            <!-- Color Legend Overlay -->
+                            <div class="absolute bottom-3 left-3 right-3 bg-slate-900/90 backdrop-blur-md border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+                                <div class="flex items-center gap-3">
+                                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500/80 border border-emerald-300 inline-block"></span>เหนือแกน $x$ (บวก $+$)</span>
+                                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-500/80 border border-rose-300 inline-block"></span>ใต้แกน $x$ (ลบ $-$)</span>
+                                </div>
+                                <div class="text-slate-400 font-mono text-[11px]" id="canvas-method-tag">
+                                    Midpoint Rule
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Approximation Rule Selector Bar -->
+                        <div class="bg-slate-900 text-white p-3.5 rounded-2xl border border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-display text-slate-400 px-1">วิธีเลือกจุดความสูงแท่ง:</span>
+                            <div class="flex flex-wrap gap-1.5">
+                                <button type="button" data-rule="left" class="rule-btn px-3 py-1.5 rounded-xl text-xs font-display font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer">
+                                    Left Sum (ซ้าย)
+                                </button>
+                                <button type="button" data-rule="mid" class="rule-btn px-3 py-1.5 rounded-xl text-xs font-display font-bold bg-indigo-600 text-white shadow cursor-pointer">
+                                    Midpoint (กึ่งกลาง)
+                                </button>
+                                <button type="button" data-rule="right" class="rule-btn px-3 py-1.5 rounded-xl text-xs font-display font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer">
+                                    Right Sum (ขวา)
+                                </button>
+                                <button type="button" data-rule="exact" class="rule-btn px-3 py-1.5 rounded-xl text-xs font-display font-medium bg-slate-800 hover:bg-emerald-800 text-emerald-300 border border-emerald-500/30 cursor-pointer">
+                                    Exact Integral ($n \to \infty$)
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Slider n & 4-Metric Comparison Telemetry (5 cols) -->
+                    <div class="lg:col-span-5 flex flex-col gap-5">
+                        
+                        <!-- Slider for Number of Rectangles n -->
+                        <div class="bg-teal-50/70 border border-teal-200 rounded-2xl p-5">
+                            <div class="flex items-center justify-between mb-2">
+                                <label for="slider-n" class="font-display font-bold text-teal-950 text-sm sm:text-base flex items-center gap-2">
+                                    <i data-lucide="columns" class="w-4 h-4 text-teal-600"></i>
+                                    <span>จำนวนแท่งสี่เหลี่ยม ($n$):</span>
+                                </label>
+                                <span id="badge-n" class="font-mono text-sm font-bold px-3 py-1 rounded-lg bg-teal-600 text-white">
+                                    n = 6 แท่ง
+                                </span>
+                            </div>
+                            <input id="slider-n" type="range" min="2" max="100" step="1" value="6" class="w-full riemann-slider my-2">
+                            <div class="flex justify-between text-xs font-mono text-teal-800/80 mt-1">
+                                <span>n = 2 (หยาบ)</span>
+                                <span>n = 50</span>
+                                <span>n = 100 (ละเอียด)</span>
+                            </div>
+
+                            <!-- Quick n Preset Buttons -->
+                            <div class="flex flex-wrap gap-1.5 mt-3 pt-3 border-t border-teal-200/80">
+                                <button type="button" data-n="3" class="n-preset px-2.5 py-1 rounded-lg text-xs font-mono bg-white hover:bg-teal-100 text-teal-900 border border-teal-200 cursor-pointer">n = 3</button>
+                                <button type="button" data-n="6" class="n-preset px-2.5 py-1 rounded-lg text-xs font-mono bg-white hover:bg-teal-100 text-teal-900 border border-teal-200 cursor-pointer">n = 6</button>
+                                <button type="button" data-n="12" class="n-preset px-2.5 py-1 rounded-lg text-xs font-mono bg-white hover:bg-teal-100 text-teal-900 border border-teal-200 cursor-pointer">n = 12</button>
+                                <button type="button" data-n="30" class="n-preset px-2.5 py-1 rounded-lg text-xs font-mono bg-white hover:bg-teal-100 text-teal-900 border border-teal-200 cursor-pointer">n = 30</button>
+                                <button type="button" data-n="100" class="n-preset px-2.5 py-1 rounded-lg text-xs font-mono bg-teal-600 hover:bg-teal-700 text-white font-semibold cursor-pointer">n = 100</button>
+                            </div>
+                        </div>
+
+                        <!-- 4-Value Comparison Telemetry Dashboard -->
+                        <div class="bg-slate-900 text-white rounded-2xl p-5 border border-slate-800 space-y-4 shadow-inner">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-display uppercase tracking-wider text-slate-400">
+                                    ตารางเปรียบเทียบผลบวกรีมันน์ vs ค่าอินทิกรัลจริง
+                                </span>
+                                <span id="error-pct-badge" class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                                    Error: 1.09%
+                                </span>
+                            </div>
+
+                            <!-- Group A: Net Signed Integral (Allows Negative) -->
+                            <div class="p-3.5 rounded-xl bg-slate-800/90 border border-slate-700 space-y-2">
+                                <div class="text-xs font-display font-semibold text-indigo-300 flex items-center justify-between">
+                                    <span>A. ค่าอินทิกรัลสุทธิ (คิดเครื่องหมาย $+/-$)</span>
+                                    <span class="font-mono text-[11px] text-slate-400">Net Signed</span>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2.5 font-mono">
+                                    <div class="bg-slate-900/90 p-2.5 rounded-lg border border-slate-700/80">
+                                        <div class="text-[11px] text-slate-400 font-sans mb-0.5">1) ผลบวกรีมันน์สุทธิ</div>
+                                        <div id="val-signed-riemann" class="text-sm sm:text-base font-bold text-indigo-300">-3.0313</div>
+                                    </div>
+                                    <div class="bg-slate-900/90 p-2.5 rounded-lg border border-indigo-500/40">
+                                        <div class="text-[11px] text-indigo-300 font-sans mb-0.5">2) ค่าจริง $\int_a^b f(x)\,dx$</div>
+                                        <div id="val-signed-exact" class="text-sm sm:text-base font-bold text-white">-3.0000</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Group B: Total Geometric Area (Always Positive) -->
+                            <div class="p-3.5 rounded-xl bg-slate-800/90 border border-slate-700 space-y-2">
+                                <div class="text-xs font-display font-semibold text-emerald-300 flex items-center justify-between">
+                                    <span>B. พื้นที่ปิดล้อมจริงทั้งหมด (ค่าบวกเสมอ)</span>
+                                    <span class="font-mono text-[11px] text-slate-400">Total Area</span>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2.5 font-mono">
+                                    <div class="bg-slate-900/90 p-2.5 rounded-lg border border-slate-700/80">
+                                        <div class="text-[11px] text-slate-400 font-sans mb-0.5">3) ผลบวกรีมันน์สัมบูรณ์</div>
+                                        <div id="val-abs-riemann" class="text-sm sm:text-base font-bold text-emerald-300">7.6250</div>
+                                    </div>
+                                    <div class="bg-slate-900/90 p-2.5 rounded-lg border border-emerald-500/40">
+                                        <div class="text-[11px] text-emerald-300 font-sans mb-0.5">4) พื้นที่จริง $\int_a^b |f(x)|\,dx$</div>
+                                        <div id="val-abs-exact" class="text-sm sm:text-base font-bold text-amber-400">7.6667</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Sub-area Breakdown Note -->
+                            <div id="area-breakdown-note" class="text-xs text-slate-300 bg-slate-800/60 p-3 rounded-xl border border-slate-700/70 leading-relaxed">
+                                <!-- Filled dynamically -->
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 5: คำถามหลังการทดลอง (5 ข้อ)                                 -->
+    <!-- ===================================================================== -->
+    <section aria-labelledby="postlab-heading">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                        <i data-lucide="flask-conical" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h2 id="postlab-heading" class="text-xl sm:text-2xl font-bold text-slate-900">
+                            คำถามหลังการทดลอง (5 ข้อ)
+                        </h2>
+                        <p class="text-sm text-slate-500">ทดลองปรับจำนวนแท่ง $n$ และสังเกตพื้นที่เหนือ/ใต้แกน $x$ แล้วคลิกดูแนวคำตอบ</p>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <!-- Post-Lab Question 1 -->
+                    <div class="border border-slate-200 rounded-2xl p-4 sm:p-5 bg-slate-50/60">
+                        <div class="flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-slate-950 font-display font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">1</span>
+                            <div class="w-full">
+                                <p class="font-medium text-slate-900 text-base">
+                                    เมื่อเพิ่มจำนวนแท่งสี่เหลี่ยม $n$ ให้มากขึ้นเรื่อยๆ พื้นที่ส่วนเกิน/ส่วนขาดบริเวณขอบโค้งเปลี่ยนแปลงอย่างไร?
+                                </p>
+                                <div class="mt-3 flex flex-col sm:flex-row gap-2">
+                                    <input type="text" placeholder="พิมพ์คำตอบหรือข้อสังเกตของคุณที่นี่..."
+                                        class="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                                    <button type="button" onclick="toggleReveal('postlab-ans-1', this)"
+                                        class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-display text-xs sm:text-sm font-medium transition-colors shrink-0 cursor-pointer">
+                                        ดูแนวคำตอบ
+                                    </button>
+                                </div>
+                                <div id="postlab-ans-1" class="hidden mt-3 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm leading-relaxed">
+                                    <strong>แนวคำตอบ:</strong> พื้นที่ส่วนเกิน (Overestimate) และส่วนขาด (Underestimate) บริเวณขอบโค้งจะมีขนาด <strong>เล็กลงเรื่อยๆ จนลู่เข้าหา $0$</strong> ทำให้ผลบวกรีมันน์เข้าใกล้ค่าพื้นที่จริงจากอินทิกรัลจำกัดเขตอย่างแม่นยำเมื่อ $n \to \infty$
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Post-Lab Question 2 -->
+                    <div class="border border-slate-200 rounded-2xl p-4 sm:p-5 bg-slate-50/60">
+                        <div class="flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-slate-950 font-display font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">2</span>
+                            <div class="w-full">
+                                <p class="font-medium text-slate-900 text-base">
+                                    หากกราฟมีพื้นที่อยู่เหนือแกน $x$ ขนาด $7$ ตารางหน่วย และใต้แกน $x$ ขนาด $4$ ตารางหน่วย ค่าอินทิกรัลจำกัดเขตตลอดช่วงจะได้เท่าใด?
+                                </p>
+                                <div class="mt-3 flex flex-col sm:flex-row gap-2">
+                                    <input type="text" placeholder="พิมพ์คำตอบหรือข้อสังเกตของคุณที่นี่..."
+                                        class="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                                    <button type="button" onclick="toggleReveal('postlab-ans-2', this)"
+                                        class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-display text-xs sm:text-sm font-medium transition-colors shrink-0 cursor-pointer">
+                                        ดูแนวคำตอบ
+                                    </button>
+                                </div>
+                                <div id="postlab-ans-2" class="hidden mt-3 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm leading-relaxed">
+                                    <strong>แนวคำตอบ:</strong> ได้เท่ากับ <strong>$7 + (-4) = 3$</strong> เนื่องจากปริพันธ์จำกัดเขตคิดเครื่องหมายบวก/ลบสุทธิ (Net Signed Area) โดยส่วนที่อยู่ใต้แกน $x$ จะให้ค่าอินทิกรัลติดลบ
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Post-Lab Question 3 -->
+                    <div class="border border-slate-200 rounded-2xl p-4 sm:p-5 bg-slate-50/60">
+                        <div class="flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-slate-950 font-display font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">3</span>
+                            <div class="w-full">
+                                <p class="font-medium text-slate-900 text-base">
+                                    จากข้อ 2 หากโจทย์ถามหา "พื้นที่ปิดล้อมด้วยเส้นโค้ง" คำตอบควรเป็น $3$ หรือ $11$ ตารางหน่วย และต้องแก้ไขการคำนวณอย่างไร?
+                                </p>
+                                <div class="mt-3 flex flex-col sm:flex-row gap-2">
+                                    <input type="text" placeholder="พิมพ์คำตอบหรือข้อสังเกตของคุณที่นี่..."
+                                        class="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                                    <button type="button" onclick="toggleReveal('postlab-ans-3', this)"
+                                        class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-display text-xs sm:text-sm font-medium transition-colors shrink-0 cursor-pointer">
+                                        ดูแนวคำตอบ
+                                    </button>
+                                </div>
+                                <div id="postlab-ans-3" class="hidden mt-3 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm leading-relaxed">
+                                    <strong>แนวคำตอบ:</strong> คำตอบควรเป็น <strong>$11$ ตารางหน่วย</strong> ต้องแก้ไขการคำนวณโดยแบ่งช่วงอินทิกรัลตรงจุดตัดแกน $x$ แล้วใส่เครื่องหมายลบหน้าช่วงที่กราฟอยู่ใต้แกน $x$ (หรือใช้ค่าสัมบูรณ์ $\int_a^b |f(x)|\,dx = 7 - (-4) = 11$)
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Post-Lab Question 4 -->
+                    <div class="border border-slate-200 rounded-2xl p-4 sm:p-5 bg-slate-50/60">
+                        <div class="flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-slate-950 font-display font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">4</span>
+                            <div class="w-full">
+                                <p class="font-medium text-slate-900 text-base">
+                                    ค่าคงตัว $C$ ที่เกิดขึ้นในปริพันธ์ไม่จำกัดเขต หายไปไหนเมื่อคำนวณในสูตร $\int_a^b f(x)\,dx = F(b) - F(a)$?
+                                </p>
+                                <div class="mt-3 flex flex-col sm:flex-row gap-2">
+                                    <input type="text" placeholder="พิมพ์คำตอบหรือข้อสังเกตของคุณที่นี่..."
+                                        class="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                                    <button type="button" onclick="toggleReveal('postlab-ans-4', this)"
+                                        class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-display text-xs sm:text-sm font-medium transition-colors shrink-0 cursor-pointer">
+                                        ดูแนวคำตอบ
+                                    </button>
+                                </div>
+                                <div id="postlab-ans-4" class="hidden mt-3 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm leading-relaxed">
+                                    <strong>แนวคำตอบ:</strong> ค่าคงตัว $C$ จะ <strong>หักล้างกันหมดไปในการลบ</strong> เพราะ $[F(b) + C] - [F(a) + C] = F(b) + C - F(a) - C = F(b) - F(a)$
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Post-Lab Question 5 -->
+                    <div class="border border-slate-200 rounded-2xl p-4 sm:p-5 bg-slate-50/60">
+                        <div class="flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-slate-950 font-display font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">5</span>
+                            <div class="w-full">
+                                <p class="font-medium text-slate-900 text-base">
+                                    เมื่อหาพื้นที่ระหว่างเส้นโค้ง $2$ เส้นที่ตัดกัน เหตุใดเราจึงต้องหาจุดตัดของกราฟทั้งสองก่อนตั้งสมการอินทิกรัล?
+                                </p>
+                                <div class="mt-3 flex flex-col sm:flex-row gap-2">
+                                    <input type="text" placeholder="พิมพ์คำตอบหรือข้อสังเกตของคุณที่นี่..."
+                                        class="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                                    <button type="button" onclick="toggleReveal('postlab-ans-5', this)"
+                                        class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-display text-xs sm:text-sm font-medium transition-colors shrink-0 cursor-pointer">
+                                        ดูแนวคำตอบ
+                                    </button>
+                                </div>
+                                <div id="postlab-ans-5" class="hidden mt-3 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm leading-relaxed">
+                                    <strong>แนวคำตอบ:</strong> เพื่อใช้พิกัด $x$ ของจุดตัดเป็น <strong>ขอบเขตล่าง ($a$) และขอบเขตบน ($b$)</strong> ของอินทิกรัล และเพื่อตรวจสอบว่าในช่วงย่อยแต่ละช่วง เส้นโค้งใดอยู่ด้านบน ($f(x)$) และเส้นโค้งใดอยู่ด้านล่าง ($g(x)$)
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 6: คำถามสรุป (5 ข้อ - SUMMARY PRACTICE PROBLEMS)              -->
+    <!-- ===================================================================== -->
+    <section aria-labelledby="practice-heading">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center shrink-0">
+                        <i data-lucide="calculator" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h2 id="practice-heading" class="text-xl sm:text-2xl font-bold text-slate-900">
+                            คำถามสรุป (5 ข้อ)
+                        </h2>
+                        <p class="text-sm text-slate-500">แบบฝึกหัดตรวจสอบความเข้าใจพร้อมวิธีทำและเฉลยละเอียดทีละขั้นตอน</p>
+                    </div>
+                </div>
+
+                <div class="space-y-5">
+                    <!-- Problem 1 -->
+                    <div class="border border-slate-200 rounded-2xl p-5 hover:border-teal-300 transition-colors">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div class="flex items-start gap-3.5">
+                                <span class="w-8 h-8 rounded-xl bg-teal-600 text-white font-display font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">1</span>
+                                <div class="text-slate-900 text-base sm:text-lg leading-relaxed">
+                                    จงหาค่าของ $\displaystyle \int (6x^2 - 4x + 5)\,dx$
+                                </div>
+                            </div>
+                            <button type="button" onclick="toggleReveal('sol-1', this)"
+                                class="self-start sm:self-center px-4 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 font-display text-xs sm:text-sm font-semibold transition-colors shrink-0 cursor-pointer">
+                                แสดงวิธีทำละเอียด
+                            </button>
+                        </div>
+                        <div id="sol-1" class="hidden mt-4 pt-4 border-t border-slate-100 text-sm sm:text-base text-slate-700 space-y-2 bg-slate-50 p-4 rounded-xl">
+                            <p><strong>วิธีทำ:</strong> ใช้สูตร $\int x^n\,dx = \frac{x^{n+1}}{n+1} + C$ กระจายทีละพจน์:</p>
+                            <div class="overflow-x-auto py-1">
+                                $$\int (6x^2 - 4x + 5)\,dx = 6\left(\frac{x^3}{3}\right) - 4\left(\frac{x^2}{2}\right) + 5x + C$$
+                            </div>
+                            <div class="overflow-x-auto py-1">
+                                $$= 2x^3 - 2x^2 + 5x + C$$
+                            </div>
+                            <p class="text-teal-800 font-semibold"><strong>สรุปคำตอบ:</strong> $2x^3 - 2x^2 + 5x + C$</p>
+                        </div>
+                    </div>
+
+                    <!-- Problem 2 -->
+                    <div class="border border-slate-200 rounded-2xl p-5 hover:border-teal-300 transition-colors">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div class="flex items-start gap-3.5">
+                                <span class="w-8 h-8 rounded-xl bg-teal-600 text-white font-display font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">2</span>
+                                <div class="text-slate-900 text-base sm:text-lg leading-relaxed">
+                                    กำหนด $f'(x) = 3x^2 - 2$ และ $f(1) = 4$ จงหาฟังก์ชัน $f(x)$
+                                </div>
+                            </div>
+                            <button type="button" onclick="toggleReveal('sol-2', this)"
+                                class="self-start sm:self-center px-4 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 font-display text-xs sm:text-sm font-semibold transition-colors shrink-0 cursor-pointer">
+                                แสดงวิธีทำละเอียด
+                            </button>
+                        </div>
+                        <div id="sol-2" class="hidden mt-4 pt-4 border-t border-slate-100 text-sm sm:text-base text-slate-700 space-y-2 bg-slate-50 p-4 rounded-xl">
+                            <p><strong>ขั้นที่ 1 (หาปริพันธ์ไม่จำกัดเขต):</strong></p>
+                            <div class="overflow-x-auto py-1">
+                                $$f(x) = \int (3x^2 - 2)\,dx = 3\left(\frac{x^3}{3}\right) - 2x + C = x^3 - 2x + C$$
+                            </div>
+                            <p><strong>ขั้นที่ 2 (หาค่าคงตัว $C$ จากเงื่อนไข $f(1) = 4$):</strong></p>
+                            <div class="overflow-x-auto py-1">
+                                $$f(1) = (1)^3 - 2(1) + C = 4 \implies 1 - 2 + C = 4 \implies -1 + C = 4 \implies C = 5$$
+                            </div>
+                            <p class="text-teal-800 font-semibold"><strong>สรุปคำตอบ:</strong> $f(x) = x^3 - 2x + 5$</p>
+                        </div>
+                    </div>
+
+                    <!-- Problem 3 -->
+                    <div class="border border-slate-200 rounded-2xl p-5 hover:border-teal-300 transition-colors">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div class="flex items-start gap-3.5">
+                                <span class="w-8 h-8 rounded-xl bg-teal-600 text-white font-display font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">3</span>
+                                <div class="text-slate-900 text-base sm:text-lg leading-relaxed">
+                                    จงหาค่าของ $\displaystyle \int_{1}^{3} (2x + 1)\,dx$
+                                </div>
+                            </div>
+                            <button type="button" onclick="toggleReveal('sol-3', this)"
+                                class="self-start sm:self-center px-4 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 font-display text-xs sm:text-sm font-semibold transition-colors shrink-0 cursor-pointer">
+                                แสดงวิธีทำละเอียด
+                            </button>
+                        </div>
+                        <div id="sol-3" class="hidden mt-4 pt-4 border-t border-slate-100 text-sm sm:text-base text-slate-700 space-y-2 bg-slate-50 p-4 rounded-xl">
+                            <p><strong>วิธีทำ:</strong> ใช้ทฤษฎีบทหลักมูลของแคลคูลัส $\int_a^b f(x)\,dx = F(b) - F(a)$:</p>
+                            <div class="overflow-x-auto py-1">
+                                $$\int_{1}^{3} (2x + 1)\,dx = \Big[x^2 + x\Big]_{1}^{3}$$
+                            </div>
+                            <div class="overflow-x-auto py-1">
+                                $$= (3^2 + 3) - (1^2 + 1) = (9 + 3) - (1 + 1) = 12 - 2 = 10$$
+                            </div>
+                            <p class="text-teal-800 font-semibold"><strong>สรุปคำตอบ:</strong> $10$</p>
+                        </div>
+                    </div>
+
+                    <!-- Problem 4 -->
+                    <div class="border border-slate-200 rounded-2xl p-5 hover:border-teal-300 transition-colors">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div class="flex items-start gap-3.5">
+                                <span class="w-8 h-8 rounded-xl bg-teal-600 text-white font-display font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">4</span>
+                                <div class="text-slate-900 text-base sm:text-lg leading-relaxed">
+                                    จงหาพื้นที่ที่ปิดล้อมด้วยเส้นโค้ง $y = x^2 - 4$ กับแกน $x$ จาก $x = 0$ ถึง $x = 3$
+                                </div>
+                            </div>
+                            <button type="button" onclick="toggleReveal('sol-4', this)"
+                                class="self-start sm:self-center px-4 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 font-display text-xs sm:text-sm font-semibold transition-colors shrink-0 cursor-pointer">
+                                แสดงวิธีทำละเอียด
+                            </button>
+                        </div>
+                        <div id="sol-4" class="hidden mt-4 pt-4 border-t border-slate-100 text-sm sm:text-base text-slate-700 space-y-2 bg-slate-50 p-4 rounded-xl">
+                            <p><strong>ขั้นที่ 1 (หาจุดตัดแกน $x$):</strong> $x^2 - 4 = 0 \implies x = 2$ (อยู่ในช่วง $[0, 3]$)</p>
+                            <p><strong>ขั้นที่ 2 (แบ่งช่วงหาพื้นที่):</strong></p>
+                            <div class="overflow-x-auto py-1 space-y-1.5">
+                                <div>$\bullet$ ช่วง $[0, 2]$ กราฟอยู่ใต้แกน $x$ ($x^2 - 4 \le 0$):
+                                    $$A_1 = -\int_{0}^{2} (x^2 - 4)\,dx = -\left[\frac{x^3}{3} - 4x\right]_{0}^{2} = -\left(\frac{8}{3} - 8 - 0\right) = \frac{16}{3}$$
+                                </div>
+                                <div>$\bullet$ ช่วง $[2, 3]$ กราฟอยู่เหนือแกน $x$ ($x^2 - 4 \ge 0$):
+                                    $$A_2 = \int_{2}^{3} (x^2 - 4)\,dx = \left[\frac{x^3}{3} - 4x\right]_{2}^{3} = (9 - 12) - \left(\frac{8}{3} - 8\right) = -3 + \frac{16}{3} = \frac{7}{3}$$
+                                </div>
+                            </div>
+                            <p><strong>ขั้นที่ 3 (รวมพื้นที่ทั้งหมด):</strong> $A = A_1 + A_2 = \dfrac{16}{3} + \dfrac{7}{3} = \dfrac{23}{3}$ ตารางหน่วย</p>
+                            <p class="text-teal-800 font-semibold"><strong>สรุปคำตอบ:</strong> $\dfrac{23}{3}$ ตารางหน่วย (หรือ $7\frac{2}{3}$ ตารางหน่วย)</p>
+                        </div>
+                    </div>
+
+                    <!-- Problem 5 -->
+                    <div class="border border-slate-200 rounded-2xl p-5 hover:border-teal-300 transition-colors">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div class="flex items-start gap-3.5">
+                                <span class="w-8 h-8 rounded-xl bg-teal-600 text-white font-display font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">5</span>
+                                <div class="text-slate-900 text-base sm:text-lg leading-relaxed">
+                                    จงหาพื้นที่ที่ปิดล้อมด้วยเส้นโค้ง $y = x^2$ และเส้นตรง $y = 2x + 3$
+                                </div>
+                            </div>
+                            <button type="button" onclick="toggleReveal('sol-5', this)"
+                                class="self-start sm:self-center px-4 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 font-display text-xs sm:text-sm font-semibold transition-colors shrink-0 cursor-pointer">
+                                แสดงวิธีทำละเอียด
+                            </button>
+                        </div>
+                        <div id="sol-5" class="hidden mt-4 pt-4 border-t border-slate-100 text-sm sm:text-base text-slate-700 space-y-2 bg-slate-50 p-4 rounded-xl">
+                            <p><strong>ขั้นที่ 1 (หาจุดตัดของกราฟทั้งสอง):</strong> จับสมการเท่ากันเพื่อหาขอบเขต $a$ และ $b$:</p>
+                            <div class="overflow-x-auto py-1">
+                                $$x^2 = 2x + 3 \implies x^2 - 2x - 3 = 0 \implies (x - 3)(x + 1) = 0 \implies x = -1, 3$$
+                            </div>
+                            <p><strong>ขั้นที่ 2 (ตั้งสมการอินทิกรัลหาพื้นที่):</strong> บนช่วง $[-1, 3]$ เส้นตรง $y = 2x + 3$ อยู่ด้านบน และพาราโบลา $y = x^2$ อยู่ด้านล่าง:</p>
+                            <div class="overflow-x-auto py-1">
+                                $$A = \int_{-1}^{3} \big[(2x + 3) - x^2\big]\,dx = \left[x^2 + 3x - \frac{x^3}{3}\right]_{-1}^{3}$$
+                            </div>
+                            <div class="overflow-x-auto py-1">
+                                $$= \left(9 + 9 - \frac{27}{3}\right) - \left(1 - 3 - \frac{-1}{3}\right) = (18 - 9) - \left(-2 + \frac{1}{3}\right) = 9 - \left(-\frac{5}{3}\right) = \frac{32}{3}$$
+                            </div>
+                            <p class="text-teal-800 font-semibold"><strong>สรุปคำตอบ:</strong> $\dfrac{32}{3}$ ตารางหน่วย (หรือ $10\frac{2}{3}$ ตารางหน่วย)</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 7: FOOTER                                                     -->
+    <!-- ===================================================================== -->
+    <footer class="border-t border-slate-200 bg-white mt-6">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-slate-500">
+            <div>สื่อการสอนคณิตศาสตร์เชิงโต้ตอบ • แผนที่ 8: ปริพันธ์ (อินทิกรัล) ไม่จำกัดเขต จำกัดเขต และการหาพื้นที่ปิดล้อมด้วยเส้นโค้ง</div>
+            <div class="font-mono text-xs text-slate-400">Riemann Sum to Integral Area Visualizer • KaTeX</div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- INTERACTIVE RIEMANN SUM TO INTEGRAL AREA VISUALIZER ENGINE            -->
+    <!-- ===================================================================== -->
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // Global KaTeX Helper
+        function renderAllMath(root = document.body) {
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(root, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false },
+                        { left: '\\(', right: '\\)', display: false },
+                        { left: '\\[', right: '\\]', display: true }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        // Toggle Step-by-Step Solution Accordion
+        function toggleReveal(elementId, btnElement) {
+            const target = document.getElementById(elementId);
+            if (!target) return;
+            const isHidden = target.classList.contains('hidden');
+            if (isHidden) {
+                target.classList.remove('hidden');
+                renderAllMath(target);
+                btnElement.textContent = btnElement.textContent.includes('แนวคำตอบ') ? 'ซ่อนแนวคำตอบ' : 'ซ่อนวิธีทำ';
+            } else {
+                target.classList.add('hidden');
+                btnElement.textContent = btnElement.textContent.includes('แนวคำตอบ') ? 'ดูแนวคำตอบ' : 'แสดงวิธีทำละเอียด';
+            }
+        }
+
+        // =====================================================================
+        // RIEMANN SUM & INTEGRAL VISUALIZER ENGINE
+        // =====================================================================
+        (function() {
+            const canvas = document.getElementById('riemannCanvas');
+            const ctx = canvas.getContext('2d');
+
+            const state = {
+                fnKey: 'quad',      // 'quad' | 'sine' | 'arch'
+                n: 6,               // Number of rectangles (2..100)
+                rule: 'mid'         // 'left' | 'mid' | 'right' | 'exact'
+            };
+
+            // Function Definitions with Exact Signed & Absolute Integrals
+            const functions = {
+                quad: {
+                    eqTex: 'ฟังก์ชัน: $f(x) = x^2 - 4$ บนช่วง $[0, 3]$ (ตัดแกน $x$ ที่ $x = 2$)',
+                    a: 0,
+                    b: 3,
+                    yRange: [-5.0, 6.0],
+                    f: (x) => x * x - 4,
+                    exactSigned: -3.0,          // -16/3 + 7/3 = -9/3 = -3
+                    exactAbs: 23 / 3,           // 16/3 + 7/3 = 23/3 ≈ 7.6667
+                    breakdownHtml: 'บนช่วง $[0, 2]$ กราฟอยู่ใต้แกน $x$ (พื้นที่ $\\frac{16}{3} \\approx 5.3333$) และช่วง $[2, 3]$ อยู่เหนือแกน $x$ (พื้นที่ $\\frac{7}{3} \\approx 2.3333$) &rArr; อินทิกรัลสุทธิ $= -3$ แต่พื้นที่จริงรวม $= \\frac{23}{3} \\approx 7.6667$'
+                },
+                sine: {
+                    eqTex: 'ฟังก์ชัน: $f(x) = \\sin(x)$ บนช่วง $[0, 2\\pi]$ (ตัดแกน $x$ ที่ $x = \\pi$)',
+                    a: 0,
+                    b: Math.PI * 2,
+                    yRange: [-1.4, 1.4],
+                    f: (x) => Math.sin(x),
+                    exactSigned: 0.0,           // +2 + (-2) = 0
+                    exactAbs: 4.0,              // 2 + 2 = 4
+                    breakdownHtml: 'บนช่วง $[0, \\pi]$ กราฟอยู่เหนือแกน $x$ (พื้นที่ $= 2$) และช่วง $[\\pi, 2\\pi]$ อยู่ใต้แกน $x$ (พื้นที่ $= 2$) &rArr; อินทิกรัลสุทธิ $= 0$ แต่พื้นที่จริงรวม $= 4.0000$'
+                },
+                arch: {
+                    eqTex: 'ฟังก์ชัน: $f(x) = -x^2 + 4x - 3$ บนช่วง $[0, 4]$ (ตัดแกน $x$ ที่ $x = 1, 3$)',
+                    a: 0,
+                    b: 4,
+                    yRange: [-4.0, 2.0],
+                    f: (x) => -x * x + 4 * x - 3,
+                    exactSigned: -4 / 3,        // -4/3 + 4/3 - 4/3 = -4/3 ≈ -1.3333
+                    exactAbs: 4.0,              // 4/3 + 4/3 + 4/3 = 12/3 = 4
+                    breakdownHtml: 'ช่วง $[0, 1]$ และ $[3, 4]$ อยู่ใต้แกน $x$ (ช่วงละ $\\frac{4}{3}$) ส่วนช่วง $[1, 3]$ อยู่เหนือแกน $x$ (พื้นที่ $\\frac{4}{3}$) &rArr; อินทิกรัลสุทธิ $= -\\frac{4}{3}$ แต่พื้นที่จริงรวม $= 4.0000$'
+                }
+            };
+
+            // UI References
+            const fnPills = document.querySelectorAll('.fn-pill');
+            const ruleBtns = document.querySelectorAll('.rule-btn');
+            const nPresets = document.querySelectorAll('.n-preset');
+            const sliderN = document.getElementById('slider-n');
+            const badgeN = document.getElementById('badge-n');
+            const dxWidthBadge = document.getElementById('dx-width-badge');
+            const visualizerEqBanner = document.getElementById('visualizer-eq-banner');
+            const canvasMethodTag = document.getElementById('canvas-method-tag');
+
+            const errorPctBadge = document.getElementById('error-pct-badge');
+            const valSignedRiemann = document.getElementById('val-signed-riemann');
+            const valSignedExact = document.getElementById('val-signed-exact');
+            const valAbsRiemann = document.getElementById('val-abs-riemann');
+            const valAbsExact = document.getElementById('val-abs-exact');
+            const areaBreakdownNote = document.getElementById('area-breakdown-note');
+
+            function computeRiemannSums() {
+                const fnObj = functions[state.fnKey];
+                const { a, b, f, exactSigned, exactAbs } = fnObj;
+                const n = state.n;
+                const dx = (b - a) / n;
+
+                if (state.rule === 'exact') {
+                    return {
+                        dx,
+                        signedSum: exactSigned,
+                        absSum: exactAbs,
+                        errorPct: 0
+                    };
+                }
+
+                let signedSum = 0;
+                let absSum = 0;
+
+                for (let i = 0; i < n; i++) {
+                    const xLeft = a + i * dx;
+                    let sampleX = xLeft;
+                    if (state.rule === 'mid') sampleX = xLeft + dx / 2;
+                    else if (state.rule === 'right') sampleX = xLeft + dx;
+
+                    const yVal = f(sampleX);
+                    signedSum += yVal * dx;
+                    absSum += Math.abs(yVal) * dx;
+                }
+
+                const errorPct = exactAbs > 0 ? (Math.abs(absSum - exactAbs) / exactAbs) * 100 : 0;
+                return { dx, signedSum, absSum, errorPct };
+            }
+
+            function updateUI() {
+                const fnObj = functions[state.fnKey];
+                const { dx, signedSum, absSum, errorPct } = computeRiemannSums();
+
+                visualizerEqBanner.innerHTML = fnObj.eqTex;
+                renderAllMath(visualizerEqBanner);
+
+                if (state.rule === 'exact') {
+                    badgeN.textContent = 'n → ∞ (Exact)';
+                    dxWidthBadge.textContent = 'dx → 0';
+                    canvasMethodTag.textContent = 'Exact Definite Integral';
+                } else {
+                    badgeN.textContent = `n = ${state.n} แท่ง`;
+                    dxWidthBadge.textContent = `Δx = ${dx.toFixed(4)}`;
+                    const ruleNames = { left: 'Left Riemann Sum', mid: 'Midpoint Rule', right: 'Right Riemann Sum' };
+                    canvasMethodTag.textContent = ruleNames[state.rule];
+                }
+
+                valSignedRiemann.textContent = signedSum.toFixed(4);
+                valSignedExact.textContent = fnObj.exactSigned.toFixed(4);
+                valAbsRiemann.textContent = absSum.toFixed(4);
+                valAbsExact.textContent = fnObj.exactAbs.toFixed(4);
+
+                errorPctBadge.textContent = `Error: ${errorPct.toFixed(2)}%`;
+                if (errorPct < 0.5) {
+                    errorPctBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+                } else {
+                    errorPctBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40';
+                }
+
+                areaBreakdownNote.innerHTML = fnObj.breakdownHtml;
+                renderAllMath(areaBreakdownNote);
+
+                drawVisualizer();
+            }
+
+            // Event Listeners
+            fnPills.forEach(pill => {
+                pill.addEventListener('click', () => {
+                    state.fnKey = pill.getAttribute('data-fn');
+                    fnPills.forEach(p => {
+                        p.className = 'fn-pill px-3 py-1.5 rounded-xl text-xs sm:text-sm font-display font-medium text-slate-300 hover:text-white cursor-pointer';
+                    });
+                    pill.className = 'fn-pill px-3 py-1.5 rounded-xl text-xs sm:text-sm font-display font-bold bg-teal-500 text-slate-950 shadow cursor-pointer';
+                    updateUI();
+                });
+            });
+
+            ruleBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.rule = btn.getAttribute('data-rule');
+                    ruleBtns.forEach(b => {
+                        if (b.getAttribute('data-rule') === 'exact') {
+                            b.className = 'rule-btn px-3 py-1.5 rounded-xl text-xs font-display font-medium bg-slate-800 hover:bg-emerald-800 text-emerald-300 border border-emerald-500/30 cursor-pointer';
+                        } else {
+                            b.className = 'rule-btn px-3 py-1.5 rounded-xl text-xs font-display font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer';
+                        }
+                    });
+                    if (state.rule === 'exact') {
+                        btn.className = 'rule-btn px-3 py-1.5 rounded-xl text-xs font-display font-bold bg-emerald-600 text-white shadow cursor-pointer';
+                    } else {
+                        btn.className = 'rule-btn px-3 py-1.5 rounded-xl text-xs font-display font-bold bg-indigo-600 text-white shadow cursor-pointer';
+                    }
+                    updateUI();
+                });
+            });
+
+            sliderN.addEventListener('input', (e) => {
+                state.n = Number(e.target.value);
+                if (state.rule === 'exact') {
+                    state.rule = 'mid';
+                    ruleBtns.forEach(b => {
+                        if (b.getAttribute('data-rule') === 'mid') {
+                            b.className = 'rule-btn px-3 py-1.5 rounded-xl text-xs font-display font-bold bg-indigo-600 text-white shadow cursor-pointer';
+                        } else if (b.getAttribute('data-rule') === 'exact') {
+                            b.className = 'rule-btn px-3 py-1.5 rounded-xl text-xs font-display font-medium bg-slate-800 hover:bg-emerald-800 text-emerald-300 border border-emerald-500/30 cursor-pointer';
+                        } else {
+                            b.className = 'rule-btn px-3 py-1.5 rounded-xl text-xs font-display font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer';
+                        }
+                    });
+                }
+                updateUI();
+            });
+
+            nPresets.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.n = Number(btn.getAttribute('data-n'));
+                    sliderN.value = state.n;
+                    if (state.rule === 'exact') {
+                        state.rule = 'mid';
+                        ruleBtns.forEach(b => {
+                            if (b.getAttribute('data-rule') === 'mid') {
+                                b.className = 'rule-btn px-3 py-1.5 rounded-xl text-xs font-display font-bold bg-indigo-600 text-white shadow cursor-pointer';
+                            } else if (b.getAttribute('data-rule') === 'exact') {
+                                b.className = 'rule-btn px-3 py-1.5 rounded-xl text-xs font-display font-medium bg-slate-800 hover:bg-emerald-800 text-emerald-300 border border-emerald-500/30 cursor-pointer';
+                            } else {
+                                b.className = 'rule-btn px-3 py-1.5 rounded-xl text-xs font-display font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer';
+                            }
+                        });
+                    }
+                    updateUI();
+                });
+            });
+
+            // =================================================================
+            // CANVAS RENDERING ENGINE
+            // =================================================================
+            function resizeCanvas() {
+                const rect = canvas.parentElement.getBoundingClientRect();
+                const dpr = window.devicePixelRatio || 1;
+                canvas.width = rect.width * dpr;
+                canvas.height = rect.height * dpr;
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                drawVisualizer();
+            }
+            window.addEventListener('resize', resizeCanvas);
+
+            function drawVisualizer() {
+                const width = canvas.clientWidth;
+                const height = canvas.clientHeight;
+                if (!width || !height) return;
+
+                ctx.fillStyle = '#020617';
+                ctx.fillRect(0, 0, width, height);
+
+                const fnObj = functions[state.fnKey];
+                const { a, b, yRange, f } = fnObj;
+                const [yMin, yMax] = yRange;
+
+                const padL = 48, padR = 24, padT = 26, padB = 46;
+                const plotW = width - padL - padR;
+                const plotH = height - padT - padB;
+
+                const xMinPlot = a - (b - a) * 0.08;
+                const xMaxPlot = b + (b - a) * 0.08;
+
+                const toSX = (mx) => padL + ((mx - xMinPlot) / (xMaxPlot - xMinPlot)) * plotW;
+                const toSY = (my) => padT + plotH - ((my - yMin) / (yMax - yMin)) * plotH;
+
+                const zeroY = toSY(0);
+
+                // Horizontal Grid Lines
+                ctx.lineWidth = 1;
+                const yStep = state.fnKey === 'sine' ? 0.5 : 1;
+                for (let gy = Math.ceil(yMin / yStep) * yStep; gy <= yMax; gy += yStep) {
+                    const sy = toSY(gy);
+                    const isZero = Math.abs(gy) < 1e-6;
+                    ctx.strokeStyle = isZero ? '#64748b' : '#1e293b';
+                    ctx.lineWidth = isZero ? 1.8 : 1;
+                    ctx.beginPath();
+                    ctx.moveTo(padL, sy);
+                    ctx.lineTo(width - padR, sy);
+                    ctx.stroke();
+
+                    ctx.fillStyle = isZero ? '#e2e8f0' : '#64748b';
+                    ctx.font = '11px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'right';
+                    ctx.fillText(state.fnKey === 'sine' ? gy.toFixed(1) : gy.toFixed(0), padL - 8, sy + 4);
+                }
+
+                // Vertical Interval Boundary Lines (x = a and x = b)
+                [a, b].forEach((boundX, idx) => {
+                    const sx = toSX(boundX);
+                    ctx.save();
+                    ctx.setLineDash([4, 4]);
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.moveTo(sx, padT);
+                    ctx.lineTo(sx, height - padB);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.font = '11px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    const label = state.fnKey === 'sine'
+                        ? (idx === 0 ? '0' : '2π')
+                        : boundX.toFixed(0);
+                    ctx.fillText(label, sx, height - padB + 16);
+                });
+
+                // Draw Shaded Area (Either Exact Smooth Fill or Riemann Rectangles)
+                if (state.rule === 'exact') {
+                    const steps = 240;
+                    const stepX = (b - a) / steps;
+                    for (let i = 0; i < steps; i++) {
+                        const x1 = a + i * stepX;
+                        const x2 = x1 + stepX;
+                        const yMid = f((x1 + x2) / 2);
+                        const sx1 = toSX(x1);
+                        const sx2 = toSX(x2);
+                        const sy = toSY(yMid);
+
+                        ctx.fillStyle = yMid >= 0 ? 'rgba(16, 185, 129, 0.38)' : 'rgba(244, 63, 94, 0.38)';
+                        ctx.fillRect(sx1, Math.min(zeroY, sy), sx2 - sx1 + 0.6, Math.abs(sy - zeroY));
+                    }
+                } else {
+                    const n = state.n;
+                    const dx = (b - a) / n;
+                    for (let i = 0; i < n; i++) {
+                        const xLeft = a + i * dx;
+                        const xRight = xLeft + dx;
+                        let sampleX = xLeft;
+                        if (state.rule === 'mid') sampleX = xLeft + dx / 2;
+                        else if (state.rule === 'right') sampleX = xRight;
+
+                        const yVal = f(sampleX);
+                        const sx1 = toSX(xLeft);
+                        const sx2 = toSX(xRight);
+                        const sy = toSY(yVal);
+                        const rectW = Math.max(1, sx2 - sx1);
+                        const rectH = Math.abs(sy - zeroY);
+                        const rectTop = Math.min(zeroY, sy);
+
+                        // Green/Teal above x-axis, Rose/Coral below x-axis
+                        ctx.fillStyle = yVal >= 0 ? 'rgba(16, 185, 129, 0.42)' : 'rgba(244, 63, 94, 0.42)';
+                        ctx.fillRect(sx1, rectTop, rectW, rectH);
+
+                        if (n <= 60) {
+                            ctx.strokeStyle = yVal >= 0 ? '#34d399' : '#fb7185';
+                            ctx.lineWidth = 1.2;
+                            ctx.strokeRect(sx1, rectTop, rectW, rectH);
+                        }
+
+                        // Sample Point Dot on Top/Bottom Edge of Rectangle when n <= 25
+                        if (n <= 25) {
+                            ctx.fillStyle = yVal >= 0 ? '#a7f3d0' : '#fecdd3';
+                            ctx.beginPath();
+                            ctx.arc(toSX(sampleX), sy, 2.8, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                    }
+                }
+
+                // Draw Function Curve y = f(x)
+                ctx.strokeStyle = '#38bdf8'; // sky-400
+                ctx.lineWidth = 3.2;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                const curveSteps = 200;
+                for (let i = 0; i <= curveSteps; i++) {
+                    const mx = xMinPlot + (i / curveSteps) * (xMaxPlot - xMinPlot);
+                    const my = f(mx);
+                    const sx = toSX(mx);
+                    const sy = toSY(my);
+                    if (i === 0) ctx.moveTo(sx, sy);
+                    else ctx.lineTo(sx, sy);
+                }
+                ctx.stroke();
+            }
+
+            // Initialize on Window Load
+            window.addEventListener('load', () => {
+                resizeCanvas();
+                updateUI();
+                renderAllMath();
+            });
+        })();
+    </script>
+</body>
+</html>

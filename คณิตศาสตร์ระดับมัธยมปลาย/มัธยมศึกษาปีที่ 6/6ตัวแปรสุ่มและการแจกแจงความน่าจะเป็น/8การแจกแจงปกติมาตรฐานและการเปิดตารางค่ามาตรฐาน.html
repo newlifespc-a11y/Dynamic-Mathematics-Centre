@@ -1,0 +1,1685 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แผนที่ 8: การแจกแจงปกติมาตรฐานและการเปิดตารางค่ามาตรฐาน (Z-score)</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Prompt & Sarabun -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX for crisp mathematical typesetting -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Sarabun', 'sans-serif'],
+                        body: ['Sarabun', 'Prompt', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #1e293b;
+            font-family: 'Prompt', sans-serif;
+            overflow-x: hidden;
+        }
+        .math-font .katex {
+            font-size: 1.06em;
+        }
+        /* Custom Range Sliders */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 8px;
+            border-radius: 999px;
+            background: #e2e8f0;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -5px;
+            background-color: #4f46e5;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 5px rgba(79, 70, 229, 0.4);
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            background-color: #4338ca;
+        }
+        input[type="range"].slider-teal::-webkit-slider-thumb {
+            background-color: #0d9488;
+            box-shadow: 0 2px 5px rgba(13, 148, 136, 0.4);
+        }
+        input[type="range"].slider-amber::-webkit-slider-thumb {
+            background-color: #d97706;
+            box-shadow: 0 2px 5px rgba(217, 119, 6, 0.4);
+        }
+        /* Custom Scrollbar for Z-Table */
+        .z-table-scroll::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        .z-table-scroll::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 8px;
+        }
+        .z-table-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 8px;
+        }
+        .z-table-scroll::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.97); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.22s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Toast Notification (No alert()) -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div id="toast-content" class="flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-xl border text-sm font-medium bg-slate-800 text-white border-slate-700">
+            <i id="toast-icon" class="fa-solid fa-circle-info text-teal-400 text-lg"></i>
+            <span id="toast-text">ข้อความแจ้งเตือน</span>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 1: HERO HEADER & QUICK JUMP BAR                               -->
+    <!-- ===================================================================== -->
+    <header class="bg-gradient-to-br from-slate-900 via-indigo-950 to-blue-950 text-white shadow-lg relative overflow-hidden">
+        <!-- Decorative Ambient Glows -->
+        <div class="absolute top-0 right-0 -mr-20 -mt-20 w-80 h-80 rounded-full bg-indigo-500/20 blur-3xl pointer-events-none"></div>
+        <div class="absolute bottom-0 left-0 -ml-20 -mb-20 w-72 h-72 rounded-full bg-teal-400/20 blur-3xl pointer-events-none"></div>
+
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 relative z-10">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 py-2">
+                <div class="space-y-3 max-w-3xl">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-indigo-100 text-xs sm:text-sm font-medium">
+                        <i class="fa-solid fa-table-cells text-amber-300"></i>
+                        <span>แผนที่การเรียนรู้ที่ 8 • คณิตศาสตร์เพิ่มเติม (สถิติและความน่าจะเป็น)</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-4xl font-bold tracking-tight leading-snug text-white">
+                        การแจกแจงปกติมาตรฐานและการเปิดตารางค่ามาตรฐาน ($Z$-score)
+                    </h1>
+                    <p class="text-indigo-100/90 text-sm sm:text-base font-body leading-relaxed">
+                        เรียนรู้การแปลงข้อมูลจากทุกเส้นโค้งปกติ $X \sim N(\mu, \sigma^2)$ สู่มาตรฐานหนึ่งเดียว $Z \sim N(0, 1)$ เพื่อเปรียบเทียบตำแหน่งข้อมูลและอ่านค่าความน่าจะเป็นจากตาราง $Z$ ได้อย่างแม่นยำ
+                    </p>
+                </div>
+
+                <!-- Formula Highlight Card -->
+                <div class="shrink-0 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 sm:p-5 text-center shadow-inner space-y-1.5">
+                    <div class="text-xs uppercase tracking-wider text-teal-200">สูตรแปลงค่ามาตรฐาน</div>
+                    <div class="text-lg sm:text-2xl font-bold text-amber-300 math-font">
+                        $$Z = \frac{X - \mu}{\sigma}$$
+                    </div>
+                    <div class="text-xs text-indigo-100 math-font">
+                        โดยที่ $Z \sim N(0, 1)$
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Jump Bar -->
+            <nav aria-label="แถบนำทางด่วน" class="mt-6 pt-4 border-t border-white/15 flex flex-wrap items-center gap-2 sm:gap-3 text-xs sm:text-sm">
+                <span class="text-slate-300 font-medium mr-1"><i class="fa-solid fa-compass mr-1 text-teal-300"></i>ไปยังส่วน:</span>
+                <a href="#sec-objectives" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 transition">
+                    1. จุดประสงค์การเรียนรู้
+                </a>
+                <a href="#sec-summary" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 transition">
+                    2. สรุปเนื้อหาสำคัญ
+                </a>
+                <a href="#sec-interactive" class="px-3.5 py-1.5 rounded-xl bg-teal-500/30 hover:bg-teal-500/40 text-teal-100 border border-teal-400/30 font-semibold transition">
+                    3. เครื่องแปลงพิกัด Z และตารางอัจฉริยะ
+                </a>
+                <a href="#sec-post-questions" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 transition">
+                    4. คำถามหลังการทดลอง (5 ข้อ)
+                </a>
+                <a href="#sec-summary-questions" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 transition">
+                    5. คำถามสรุป (5 ข้อ)
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: LEARNING OBJECTIVES                                        -->
+    <!-- ===================================================================== -->
+    <section id="sec-objectives" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+            <div class="flex items-center gap-3 mb-5">
+                <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-lg shadow-sm">
+                    <i class="fa-solid fa-bullseye"></i>
+                </div>
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-800">จุดประสงค์การเรียนรู้</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">เป้าหมายความเข้าใจเมื่อศึกษาแผนที่การเรียนรู้นี้จบ</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+                <!-- Objective 1 -->
+                <div class="flex items-start gap-4 p-4 sm:p-5 rounded-2xl bg-emerald-50/60 border border-emerald-100">
+                    <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white font-bold flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                        1
+                    </div>
+                    <p class="text-slate-700 text-sm sm:text-base leading-relaxed font-body">
+                        แปลงค่าตัวแปรสุ่มปกติ $X$ ให้เป็นตัวแปรสุ่มปกติมาตรฐาน $Z = \frac{X - \mu}{\sigma}$ และแปลความหมายค่า $Z$ ได้
+                    </p>
+                </div>
+
+                <!-- Objective 2 -->
+                <div class="flex items-start gap-4 p-4 sm:p-5 rounded-2xl bg-indigo-50/60 border border-indigo-100">
+                    <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                        2
+                    </div>
+                    <p class="text-slate-700 text-sm sm:text-base leading-relaxed font-body">
+                        อ่านตารางการแจกแจงปกติมาตรฐานเพื่อหาความน่าจะเป็นและหาค่าของตัวแปรสุ่มย้อนกลับได้
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3: SUMMARY OF CONTENT (3 Cards)                               -->
+    <!-- ===================================================================== -->
+    <section id="sec-summary" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="flex items-center gap-3 mb-6">
+            <div class="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-lg shadow-sm">
+                <i class="fa-solid fa-book-open"></i>
+            </div>
+            <div>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-800">สรุปเนื้อหาสำคัญ</h2>
+                <p class="text-xs sm:text-sm text-slate-500">แนวคิดหลักของการแจกแจงปกติมาตรฐาน การแปลงค่า $Z$-score และการเปิดตาราง</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Card 1: Standard Normal Distribution -->
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 flex flex-col justify-between space-y-4 hover:shadow-md transition-shadow">
+                <div class="space-y-3">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-semibold">
+                        <span>หัวข้อที่ 1</span>
+                        <span>•</span>
+                        <span>Standard Normal</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-800">
+                        การแจกแจงปกติมาตรฐาน
+                    </h3>
+                    <p class="text-slate-600 text-sm leading-relaxed font-body">
+                        คือ การแจกแจงปกติที่มีค่าเฉลี่ย <strong>$\mu = 0$</strong> และส่วนเบี่ยงเบนมาตรฐาน <strong>$\sigma = 1$</strong> นิยมเขียนแทนด้วยตัวแปรสุ่ม $Z$ ดังนี้:
+                    </p>
+                </div>
+                <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-4 text-center math-font">
+                    $$Z \sim N(0, 1)$$
+                    <div class="text-xs text-slate-500 mt-1">สมมาตรรอบแกนกลาง $Z = 0$</div>
+                </div>
+            </div>
+
+            <!-- Card 2: Z-score Transformation -->
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 flex flex-col justify-between space-y-4 hover:shadow-md transition-shadow">
+                <div class="space-y-3">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-teal-50 text-teal-700 text-xs font-semibold">
+                        <span>หัวข้อที่ 2</span>
+                        <span>•</span>
+                        <span>Z-score Transformation</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-800">
+                        การแปลงค่ามาตรฐาน ($Z$-score)
+                    </h3>
+                    <p class="text-slate-600 text-sm leading-relaxed font-body">
+                        บอกว่าค่า $X$ อยู่ห่างจากค่าเฉลี่ย $\mu$ เป็นระยะทางกี่เท่าของส่วนเบี่ยงเบนมาตรฐาน (<strong>ค่าบวก</strong> คือสูงกว่าค่าเฉลี่ย <strong>ค่าลบ</strong> คือต่ำกว่าค่าเฉลี่ย)
+                    </p>
+                </div>
+                <div class="bg-teal-50/70 border border-teal-200/80 rounded-2xl p-4 text-center math-font">
+                    $$Z = \frac{X - \mu}{\sigma} \iff X = \mu + Z\sigma$$
+                </div>
+            </div>
+
+            <!-- Card 3: Finding Probability -->
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 flex flex-col justify-between space-y-4 hover:shadow-md transition-shadow">
+                <div class="space-y-3">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-amber-50 text-amber-700 text-xs font-semibold">
+                        <span>หัวข้อที่ 3</span>
+                        <span>•</span>
+                        <span>Probability Lookup</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-800">
+                        การหาความน่าจะเป็น
+                    </h3>
+                    <p class="text-slate-600 text-sm leading-relaxed font-body">
+                        แปลงขอบเขตของตัวแปรสุ่ม $X$ ให้เป็นขอบเขตของค่ามาตรฐาน $Z$ ทั้งซ้ายและขวา แล้วเปิดตารางความน่าจะเป็นสะสม $P(Z < z)$:
+                    </p>
+                </div>
+                <div class="bg-amber-50/70 border border-amber-200/80 rounded-2xl p-3.5 text-center math-font">
+                    $$P(a < X < b) = P\left(\frac{a - \mu}{\sigma} < Z < \frac{b - \mu}{\sigma}\right)$$
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 4: INTERACTIVE MODEL (Z-Score Transformer & Interactive Table) -->
+    <!-- ===================================================================== -->
+    <section id="sec-interactive" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-white rounded-3xl shadow-md border border-indigo-100 overflow-hidden">
+            
+            <!-- Model Header -->
+            <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-6 sm:p-8">
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/20 border border-teal-400/30 text-teal-200 text-xs font-medium mb-2">
+                            <i class="fa-solid fa-arrow-right-arrow-left text-amber-300"></i>
+                            <span>โมเดลอินเทอร์แรกทีฟ (Interactive Simulation)</span>
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-white">
+                            เครื่องแปลงพิกัด $Z$ และตารางอัจฉริยะ (Z-Score Transformer & Interactive Table)
+                        </h2>
+                        <p class="text-slate-300 text-xs sm:text-sm mt-1">
+                            สังเกตการจับคู่ระหว่างแกน $X$ ด้านบนกับแกนมาตรฐาน $Z$ ด้านล่าง พร้อมไฮไลต์แถวและคอลัมน์ในตาราง $Z$ แบบเรียลไทม์
+                        </p>
+                    </div>
+
+                    <!-- Quick Experiment Presets -->
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                        <button onclick="applyZPreset('atMean')" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium transition">
+                            $X = \mu$ ($Z = 0$)
+                        </button>
+                        <button onclick="applyZPreset('exam80')" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition shadow-sm">
+                            $X=80, \mu=70, \sigma=5$
+                        </button>
+                        <button onclick="applyZPreset('sym15')" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium transition">
+                            $Z = -1.5$ vs $1.5$
+                        </button>
+                        <button onclick="applyZPreset('betweenRange')" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium transition">
+                            ช่วง $-1.2$ ถึง $2.1$
+                        </button>
+                        <button onclick="applyZPreset('top10')" class="px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold transition shadow-sm">
+                            Top 10% ($P(Z>z)=0.10$)
+                        </button>
+                        <button onclick="applyZPreset('commute95')" class="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/30 text-amber-200 text-xs font-medium transition">
+                            เดินทาง 95% ($\mu=30, \sigma=5$)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3 Mode Switcher Tabs -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-6 pt-5 border-t border-white/10">
+                    <button id="mode-btn-1" onclick="setModelMode(1)" class="mode-tab text-left p-3.5 rounded-2xl border transition flex items-center gap-3 bg-indigo-600 border-indigo-400 text-white shadow-md">
+                        <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center text-base shrink-0 font-bold">1</div>
+                        <div>
+                            <div class="font-bold text-xs sm:text-sm">แปลงพิกัด $X \to Z$ &amp; พื้นที่สะสม</div>
+                            <div class="text-[11px] text-indigo-100 opacity-90">หา $P(Z < z)$ และเปิดตารางอัตโนมัติ</div>
+                        </div>
+                    </button>
+
+                    <button id="mode-btn-2" onclick="setModelMode(2)" class="mode-tab text-left p-3.5 rounded-2xl border transition flex items-center gap-3 bg-white/5 border-white/10 text-slate-300 hover:bg-white/10">
+                        <div class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-base shrink-0 font-bold">2</div>
+                        <div>
+                            <div class="font-bold text-xs sm:text-sm">พื้นที่ระหว่างช่วง / ด้านขวา</div>
+                            <div class="text-[11px] text-slate-400">คำนวณ $P(a < X < b)$ และ $P(Z > z)$</div>
+                        </div>
+                    </button>
+
+                    <button id="mode-btn-3" onclick="setModelMode(3)" class="mode-tab text-left p-3.5 rounded-2xl border transition flex items-center gap-3 bg-white/5 border-white/10 text-slate-300 hover:bg-white/10">
+                        <div class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-base shrink-0 font-bold">3</div>
+                        <div>
+                            <div class="font-bold text-xs sm:text-sm">หาค่า $X$ ย้อนกลับ (Inverse $Z$)</div>
+                            <div class="text-[11px] text-slate-400">ป้อน % พื้นที่ เพื่อหาค่า $Z$ และ $X = \mu + Z\sigma$</div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Interactive Workspace Body -->
+            <div class="p-6 sm:p-8 space-y-6 bg-slate-50/50">
+                
+                <!-- PARAMETER BAR (\mu and \sigma for X-axis) -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-2xs grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                    <div class="md:col-span-4 space-y-1">
+                        <span class="px-2.5 py-0.5 rounded-lg bg-indigo-100 text-indigo-700 text-xs font-bold">พารามิเตอร์ของแกน $X$ (ชั้นบน)</span>
+                        <div id="dist-summary-label" class="text-sm sm:text-base font-bold text-slate-800 pt-1">
+                            $X \sim N(70, 5^2)$ &nbsp;$\longrightarrow$&nbsp; $Z \sim N(0, 1)$
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-4 bg-slate-50 rounded-xl p-3 border border-slate-200/80 space-y-1.5">
+                        <div class="flex items-center justify-between text-xs font-semibold">
+                            <span class="text-slate-700">ค่าเฉลี่ย ($\mu$):</span>
+                            <input id="input-mu" type="number" step="1" value="70" class="w-20 text-center rounded-lg border border-slate-300 bg-white py-0.5 px-2 font-bold text-indigo-700" onchange="onMuInput(this.value)">
+                        </div>
+                        <input id="slider-mu" type="range" min="0" max="150" step="1" value="70" class="w-full" oninput="onMuInput(this.value)">
+                    </div>
+
+                    <div class="md:col-span-4 bg-slate-50 rounded-xl p-3 border border-slate-200/80 space-y-1.5">
+                        <div class="flex items-center justify-between text-xs font-semibold">
+                            <span class="text-slate-700">ส่วนเบี่ยงเบนมาตรฐาน ($\sigma$):</span>
+                            <input id="input-sigma" type="number" min="1" max="30" step="0.5" value="5" class="w-20 text-center rounded-lg border border-slate-300 bg-white py-0.5 px-2 font-bold text-teal-700" onchange="onSigmaInput(this.value)">
+                        </div>
+                        <input id="slider-sigma" type="range" min="1" max="30" step="0.5" value="5" class="w-full slider-teal" oninput="onSigmaInput(this.value)">
+                    </div>
+                </div>
+
+                <!-- MODE-SPECIFIC CONTROL PANEL -->
+                <div id="mode-controls-panel" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-2xs">
+                    <!-- Dynamic controls for Mode 1, Mode 2, or Mode 3 injected by JS -->
+                </div>
+
+                <!-- MAIN SPLIT WORKSPACE: DUAL SVG GRAPH (Left 7 cols) + INTERACTIVE Z-TABLE (Right 5 cols) -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                    
+                    <!-- LEFT: DUAL LAYERED SVG CURVE (X-Axis Top + Z-Axis Bottom) (7 cols) -->
+                    <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200 p-4 sm:p-6 shadow-sm flex flex-col justify-between space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-lg bg-teal-100 text-teal-800 text-xs font-bold">กราฟ 2 ชั้นซ้อนกัน (Dual-Layer Alignment)</span>
+                            </div>
+                            <span class="text-[11px] text-slate-500">
+                                <i class="fa-solid fa-hand-pointer text-indigo-500 mr-1"></i>ลากจุดสีส้มบนเส้นโค้งได้โดยตรง
+                            </span>
+                        </div>
+
+                        <!-- Responsive Dual SVG Container -->
+                        <div class="w-full bg-slate-50 rounded-2xl border border-slate-200/80 p-2 sm:p-3 overflow-hidden select-none">
+                            <svg id="dual-normal-svg" viewBox="0 0 640 370" class="w-full h-auto block cursor-ew-resize touch-none"></svg>
+                        </div>
+
+                        <!-- Step-by-Step Calculation Box -->
+                        <div id="calculation-steps-box" class="bg-gradient-to-r from-indigo-50 via-white to-teal-50 rounded-2xl p-4 border border-indigo-200/80 space-y-2 text-xs sm:text-sm text-slate-800 math-font">
+                            <!-- Updated dynamically by JS -->
+                        </div>
+                    </div>
+
+                    <!-- RIGHT: INTERACTIVE Z-SCORE TABLE P(Z < z) (5 cols) -->
+                    <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col justify-between space-y-3">
+                        <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-sm sm:text-base flex items-center gap-1.5">
+                                    <i class="fa-solid fa-table text-indigo-600"></i>
+                                    <span>ตารางมาตรฐาน $P(Z < z)$</span>
+                                </h3>
+                                <p class="text-[11px] text-slate-500">คลิกช่องตัวเลขในตารางเพื่อเลือกค่า $z$ ได้ทันที</p>
+                            </div>
+                            <div id="table-lookup-badge" class="px-2.5 py-1 rounded-xl bg-amber-100 text-amber-900 text-xs font-bold border border-amber-200">
+                                $z = +2.00 \implies 0.9772$
+                            </div>
+                        </div>
+
+                        <!-- Scrollable Z-Table Container -->
+                        <div id="z-table-wrapper" class="z-table-scroll overflow-auto max-h-[370px] rounded-xl border border-slate-200 relative">
+                            <table class="w-full text-center border-collapse text-[11px] font-mono">
+                                <thead class="sticky top-0 z-20 bg-slate-800 text-white shadow-2xs">
+                                    <tr>
+                                        <th class="sticky left-0 z-30 bg-slate-900 py-2 px-2 border-r border-slate-700 font-sans font-bold">z</th>
+                                        <th class="py-2 px-1.5">.00</th>
+                                        <th class="py-2 px-1.5">.01</th>
+                                        <th class="py-2 px-1.5">.02</th>
+                                        <th class="py-2 px-1.5">.03</th>
+                                        <th class="py-2 px-1.5">.04</th>
+                                        <th class="py-2 px-1.5">.05</th>
+                                        <th class="py-2 px-1.5">.06</th>
+                                        <th class="py-2 px-1.5">.07</th>
+                                        <th class="py-2 px-1.5">.08</th>
+                                        <th class="py-2 px-1.5">.09</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="z-table-body" class="divide-y divide-slate-100 bg-white">
+                                    <!-- Rows from -3.0 to +3.0 generated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Table Legend Footer -->
+                        <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/80 text-[11px] text-slate-600 flex items-center justify-between">
+                            <span><span class="inline-block w-2.5 h-2.5 rounded-xs bg-amber-400 mr-1"></span>เซลล์ที่ตรงกับค่า $z$ ปัจจุบัน</span>
+                            <span id="table-row-col-hint" class="font-semibold text-indigo-700">แถว 2.0 • คอลัมน์ .00</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 5: POST-EXPERIMENT QUESTIONS (5 ข้อ)                          -->
+    <!-- ===================================================================== -->
+    <section id="sec-post-questions" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-lg shadow-sm">
+                        <i class="fa-solid fa-magnifying-glass-chart"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-800">คำถามหลังการทดลอง (5 ข้อ)</h2>
+                        <p class="text-xs sm:text-sm text-slate-500">ทดลองใช้งานเครื่องแปลงพิกัด $Z$ และตารางอัจฉริยะข้างต้น แล้วตรวจสอบคำตอบของคุณ</p>
+                    </div>
+                </div>
+                <button onclick="revealAllInSection('post-exp-container')" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-list-check"></i>
+                    <span>แสดงเฉลยทั้งหมดในส่วนนี้</span>
+                </button>
+            </div>
+
+            <div class="space-y-4" id="post-exp-container">
+                <!-- Post Q1 -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/40 p-5 space-y-3 transition hover:border-indigo-200">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">1</span>
+                            <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                                เมื่อจุด $X$ อยู่ตรงกับค่า $\mu$ พอดี ค่า $Z$ บนแกนด้านล่างจะมีค่าเท่ากับเท่าใดเสมอ?
+                            </p>
+                        </div>
+                        <button onclick="toggleAnswer('post-ans-1', this)" class="shrink-0 self-end sm:self-start px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-600 text-slate-600 text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูแนวคำตอบ / เฉลย</span>
+                        </button>
+                    </div>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-body focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 transition"></textarea>
+                    <div id="post-ans-1" class="answer-box hidden text-sm text-slate-700 bg-emerald-50/80 border border-emerald-200 p-4 rounded-xl font-body leading-relaxed">
+                        <strong class="text-emerald-800"><i class="fa-solid fa-check-circle mr-1"></i>แนวคำตอบ:</strong>
+                        จะมีค่าเท่ากับ <strong>$Z = 0$ เสมอ</strong> เพราะเมื่อแทน $X = \mu$ ลงในสูตรจะได้ $Z = \frac{\mu - \mu}{\sigma} = \frac{0}{\sigma} = 0$ ซึ่งตรงกับจุดกึ่งกลางของเส้นโค้งปกติมาตรฐานพอดี
+                    </div>
+                </div>
+
+                <!-- Post Q2 -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/40 p-5 space-y-3 transition hover:border-indigo-200">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">2</span>
+                            <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                                หากคะแนนสอบ $X = 80$ ในวิชาที่ $\mu = 70, \sigma = 5$ ค่า $Z$ ที่แปลงได้เป็นเท่าใด และหมายความว่าอย่างไร?
+                            </p>
+                        </div>
+                        <button onclick="toggleAnswer('post-ans-2', this)" class="shrink-0 self-end sm:self-start px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-600 text-slate-600 text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูแนวคำตอบ / เฉลย</span>
+                        </button>
+                    </div>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-body focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 transition"></textarea>
+                    <div id="post-ans-2" class="answer-box hidden text-sm text-slate-700 bg-emerald-50/80 border border-emerald-200 p-4 rounded-xl font-body leading-relaxed">
+                        <strong class="text-emerald-800"><i class="fa-solid fa-check-circle mr-1"></i>แนวคำตอบ:</strong>
+                        แปลงได้ <strong>$Z = \frac{80 - 70}{5} = +2.00$</strong> หมายความว่า คะแนนสอบ $80$ คะแนนนี้ <strong>สูงกว่าค่าเฉลี่ยของห้องอยู่เป็นระยะทาง $2$ เท่าของส่วนเบี่ยงเบนมาตรฐาน</strong> (ซึ่งจัดอยู่ในกลุ่มคะแนนดีมาก ประมาณเปอร์เซ็นไทล์ที่ $97.72$)
+                    </div>
+                </div>
+
+                <!-- Post Q3 -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/40 p-5 space-y-3 transition hover:border-indigo-200">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">3</span>
+                            <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                                เปรียบเทียบพื้นที่แรเงาของ $P(Z < -1.5)$ กับ $P(Z > 1.5)$ บนกราฟมาตรฐาน พื้นที่ทั้งสองส่วนมีความสัมพันธ์กันอย่างไร?
+                            </p>
+                        </div>
+                        <button onclick="toggleAnswer('post-ans-3', this)" class="shrink-0 self-end sm:self-start px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-600 text-slate-600 text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูแนวคำตอบ / เฉลย</span>
+                        </button>
+                    </div>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-body focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 transition"></textarea>
+                    <div id="post-ans-3" class="answer-box hidden text-sm text-slate-700 bg-emerald-50/80 border border-emerald-200 p-4 rounded-xl font-body leading-relaxed">
+                        <strong class="text-emerald-800"><i class="fa-solid fa-check-circle mr-1"></i>แนวคำตอบ:</strong>
+                        <strong>มีพื้นที่เท่ากันทุกประการครับ ($P(Z < -1.5) = P(Z > 1.5) = 0.0668$)</strong> เนื่องจากเส้นโค้งปกติมาตรฐานมีความสมมาตรรอบแกน $Z = 0$ พื้นที่ปลายหางด้านซ้ายที่น้อยกว่า $-1.5$ จึงเท่ากับพื้นที่ปลายหางด้านขวาที่มากกว่า $+1.5$ เสมอ
+                    </div>
+                </div>
+
+                <!-- Post Q4 -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/40 p-5 space-y-3 transition hover:border-indigo-200">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">4</span>
+                            <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                                หากต้องการหาพื้นที่ระหว่าง $Z = -1.2$ ถึง $Z = 2.1$ โมเดลใช้วิธีคำนวณจากพื้นที่สะสม $P(Z < 2.1)$ และ $P(Z < -1.2)$ อย่างไร?
+                            </p>
+                        </div>
+                        <button onclick="toggleAnswer('post-ans-4', this)" class="shrink-0 self-end sm:self-start px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-600 text-slate-600 text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูแนวคำตอบ / เฉลย</span>
+                        </button>
+                    </div>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-body focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 transition"></textarea>
+                    <div id="post-ans-4" class="answer-box hidden text-sm text-slate-700 bg-emerald-50/80 border border-emerald-200 p-4 rounded-xl font-body leading-relaxed">
+                        <strong class="text-emerald-800"><i class="fa-solid fa-check-circle mr-1"></i>แนวคำตอบ:</strong>
+                        ใช้วิธี <strong>นำพื้นที่สะสมถึงขอบขวา ลบด้วยพื้นที่สะสมถึงขอบซ้าย</strong> นั่นคือ:<br>
+                        $$P(-1.2 < Z < 2.1) = P(Z < 2.1) - P(Z < -1.2) = 0.9821 - 0.1151 = \mathbf{0.8670}$$
+                    </div>
+                </div>
+
+                <!-- Post Q5 -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/40 p-5 space-y-3 transition hover:border-indigo-200">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">5</span>
+                            <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                                ในโหมด "หาค่า $X$ ย้อนกลับ" หากต้องการคัดเลือกผู้สมัครที่ได้คะแนนสูงสุด $10\%$ แรก ($P(Z > z) = 0.10$) ค่า $Z$ ที่เปิดได้จากตารางมีค่าประมาณเท่าใด?
+                            </p>
+                        </div>
+                        <button onclick="toggleAnswer('post-ans-5', this)" class="shrink-0 self-end sm:self-start px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-600 text-slate-600 text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูแนวคำตอบ / เฉลย</span>
+                        </button>
+                    </div>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-body focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 transition"></textarea>
+                    <div id="post-ans-5" class="answer-box hidden text-sm text-slate-700 bg-emerald-50/80 border border-emerald-200 p-4 rounded-xl font-body leading-relaxed">
+                        <strong class="text-emerald-800"><i class="fa-solid fa-check-circle mr-1"></i>แนวคำตอบ:</strong>
+                        มีค่าประมาณ <strong>$Z \approx 1.28$</strong> (หรือละเอียดคือ $1.2816$) เพราะการอยู่กลุ่มสูงสุด $10\%$ แรก หมายถึงมีพื้นที่สะสมทางด้านซ้าย $P(Z < z) = 1 - 0.10 = 0.9000$ ซึ่งเมื่อเปิดตาราง $Z$ จะพบว่า $P(Z < 1.28) = 0.8997 \approx 0.9000$
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 6: SUMMARY QUESTIONS (5 ข้อ)                                  -->
+    <!-- ===================================================================== -->
+    <section id="sec-summary-questions" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-lg shadow-sm">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-800">คำถามสรุปความเข้าใจ (5 ข้อ)</h2>
+                        <p class="text-xs sm:text-sm text-slate-500">ฝึกคำนวณค่า $Z$-score การเปิดตาราง และการประยุกต์ใช้ในโจทย์ปัญหาจริง</p>
+                    </div>
+                </div>
+                <button onclick="revealAllInSection('summary-exp-container')" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-list-check"></i>
+                    <span>แสดงเฉลยทั้งหมดในส่วนนี้</span>
+                </button>
+            </div>
+
+            <div class="space-y-5" id="summary-exp-container">
+                <!-- Summary Q1 -->
+                <div class="rounded-2xl border border-slate-200 p-5 space-y-3 bg-white hover:border-indigo-200 transition">
+                    <div class="flex items-start gap-3.5">
+                        <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">1</span>
+                        <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                            เหตุใดนักสถิติจึงต้องสร้าง "การแจกแจงปกติมาตรฐาน" ขึ้นมาแทนที่จะสร้างตารางความน่าจะเป็นสำหรับทุกค่า $\mu$ และ $\sigma$?
+                        </p>
+                    </div>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-sm font-body focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition"></textarea>
+                    <div class="flex justify-end">
+                        <button onclick="toggleAnswer('sum-ans-1', this)" class="px-3.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูแนวคำตอบ / เฉลยละเอียด</span>
+                        </button>
+                    </div>
+                    <div id="sum-ans-1" class="answer-box hidden text-sm text-slate-700 bg-indigo-50/60 border border-indigo-100 p-4 rounded-xl font-body leading-relaxed">
+                        <strong class="text-indigo-900"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i>แนวคำตอบ:</strong>
+                        เพราะค่าเฉลี่ย ($\mu$) และส่วนเบี่ยงเบนมาตรฐาน ($\sigma$) ในโลกจริงมีได้ไม่จำกัด (เป็นอนันต์ชุด) จึงเป็นไปไม่ได้ที่จะพิมพ์ตารางความน่าจะเป็นแยกสำหรับทุกคู่ $(\mu, \sigma)$ การสร้าง <strong>การแจกแจงปกติมาตรฐาน $Z \sim N(0, 1)$</strong> เพียงตารางเดียว แล้วใช้สูตร $Z = \frac{X - \mu}{\sigma}$ แปลงข้อมูลทุกชุดให้มาอยู่บนมาตรฐานเดียวกันจึงช่วยแก้ปัญหาได้ทั้งหมดอย่างสะดวกและเป็นสากล
+                    </div>
+                </div>
+
+                <!-- Summary Q2 -->
+                <div class="rounded-2xl border border-slate-200 p-5 space-y-3 bg-white hover:border-indigo-200 transition">
+                    <div class="flex items-start gap-3.5">
+                        <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">2</span>
+                        <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                            สอบวิชาคณิตศาสตร์ได้ $72$ คะแนน ($\mu = 60, \sigma = 8$) และสอบวิชาฟิสิกส์ได้ $68$ คะแนน ($\mu = 50, \sigma = 12$) นักเรียนคนนี้ทำคะแนนวิชาใดได้ดีกว่าเมื่อเทียบกับกลุ่มเพื่อน?
+                        </p>
+                    </div>
+                    <textarea rows="3" placeholder="พิมพ์วิธีทำและคำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-sm font-body focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition"></textarea>
+                    <div class="flex justify-end">
+                        <button onclick="toggleAnswer('sum-ans-2', this)" class="px-3.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูแนวคำตอบ / เฉลยละเอียด</span>
+                        </button>
+                    </div>
+                    <div id="sum-ans-2" class="answer-box hidden text-sm text-slate-700 bg-indigo-50/60 border border-indigo-100 p-4 rounded-xl font-body leading-relaxed space-y-1.5">
+                        <strong class="text-indigo-900"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i>วิธีทำและคำตอบ:</strong><br>
+                        เปรียบเทียบโดยแปลงคะแนนทั้งสองวิชาเป็นค่ามาตรฐาน $Z$:<br>
+                        • <strong>วิชาคณิตศาสตร์:</strong> $Z_{\text{คณิต}} = \frac{72 - 60}{8} = \frac{12}{8} = \mathbf{+1.50}$<br>
+                        • <strong>วิชาฟิสิกส์:</strong> $Z_{\text{ฟิสิกส์}} = \frac{68 - 50}{12} = \frac{18}{12} = \mathbf{+1.50}$<br>
+                        <strong>สรุป:</strong> นักเรียนคนนี้ทำคะแนนทั้งสองวิชาได้ <strong>ดีเท่ากันเมื่อเทียบกับกลุ่มเพื่อน</strong> เพราะอยู่สูงกว่าค่าเฉลี่ยของแต่ละวิชาเท่ากันคือ $+1.50$ เท่าของส่วนเบี่ยงเบนมาตรฐาน
+                    </div>
+                </div>
+
+                <!-- Summary Q3 -->
+                <div class="rounded-2xl border border-slate-200 p-5 space-y-3 bg-white hover:border-indigo-200 transition">
+                    <div class="flex items-start gap-3.5">
+                        <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">3</span>
+                        <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                            ค่า $Z = -2.4$ สื่อความหมายถึงตำแหน่งของข้อมูลชุดนั้นอย่างไร?
+                        </p>
+                    </div>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-sm font-body focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition"></textarea>
+                    <div class="flex justify-end">
+                        <button onclick="toggleAnswer('sum-ans-3', this)" class="px-3.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูแนวคำตอบ / เฉลยละเอียด</span>
+                        </button>
+                    </div>
+                    <div id="sum-ans-3" class="answer-box hidden text-sm text-slate-700 bg-indigo-50/60 border border-indigo-100 p-4 rounded-xl font-body leading-relaxed">
+                        <strong class="text-indigo-900"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i>แนวคำตอบ:</strong>
+                        สื่อความหมายว่า ข้อมูลตัวนั้นมีค่า <strong>ต่ำกว่าค่าเฉลี่ย ($\mu$) อยู่เป็นระยะทาง $2.4$ เท่าของส่วนเบี่ยงเบนมาตรฐาน ($\sigma$)</strong> ซึ่งจัดเป็นค่าที่อยู่ค่อนข้างต่ำมากเมื่อเทียบกับกลุ่มข้อมูลทั้งหมด (มีข้อมูลที่ต่ำกว่านี้อยู่เพียงประมาณ $0.82\%$ เท่านั้น)
+                    </div>
+                </div>
+
+                <!-- Summary Q4 -->
+                <div class="rounded-2xl border border-slate-200 p-5 space-y-3 bg-white hover:border-indigo-200 transition">
+                    <div class="flex items-start gap-3.5">
+                        <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">4</span>
+                        <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                            กำหนด $Z \sim N(0, 1)$ ถ้าตารางกำหนดให้ $P(Z < 1.25) = 0.8944$ จงหาค่าของ $P(Z > 1.25)$ และ $P(-1.25 < Z < 1.25)$
+                        </p>
+                    </div>
+                    <textarea rows="3" placeholder="พิมพ์วิธีทำและคำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-sm font-body focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition"></textarea>
+                    <div class="flex justify-end">
+                        <button onclick="toggleAnswer('sum-ans-4', this)" class="px-3.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูแนวคำตอบ / เฉลยละเอียด</span>
+                        </button>
+                    </div>
+                    <div id="sum-ans-4" class="answer-box hidden text-sm text-slate-700 bg-indigo-50/60 border border-indigo-100 p-4 rounded-xl font-body leading-relaxed space-y-1.5">
+                        <strong class="text-indigo-900"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i>วิธีทำและคำตอบ:</strong><br>
+                        1. <strong>หา $P(Z > 1.25)$:</strong> ใช้พื้นที่รวมใต้เส้นโค้งเท่ากับ $1$<br>
+                        $$P(Z > 1.25) = 1 - P(Z < 1.25) = 1 - 0.8944 = \mathbf{0.1056}$$
+                        2. <strong>หา $P(-1.25 < Z < 1.25)$:</strong> ใช้ความสมมาตรของเส้นโค้งปกติ ($P(Z < -1.25) = P(Z > 1.25) = 0.1056$)<br>
+                        $$P(-1.25 < Z < 1.25) = P(Z < 1.25) - P(Z < -1.25) = 0.8944 - 0.1056 = \mathbf{0.7888}$$
+                    </div>
+                </div>
+
+                <!-- Summary Q5 -->
+                <div class="rounded-2xl border border-slate-200 p-5 space-y-3 bg-white hover:border-indigo-200 transition">
+                    <div class="flex items-start gap-3.5">
+                        <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">5</span>
+                        <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                            ระยะเวลาเดินทางไปโรงเรียนมีการแจกแจงปกติ โดยมี $\mu = 30$ นาที และ $\sigma = 5$ นาที หากต้องการไปถึงโรงเรียนก่อนเวลาเข้าเรียน $95\%$ ของจำนวนวันทั้งหมด นักเรียนควรเผื่อเวลาเดินทางอย่างน้อยกี่นาที? (กำหนด $P(Z < 1.645) = 0.95$)
+                        </p>
+                    </div>
+                    <textarea rows="3" placeholder="พิมพ์วิธีทำและคำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-sm font-body focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition"></textarea>
+                    <div class="flex justify-end">
+                        <button onclick="toggleAnswer('sum-ans-5', this)" class="px-3.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูแนวคำตอบ / เฉลยละเอียด</span>
+                        </button>
+                    </div>
+                    <div id="sum-ans-5" class="answer-box hidden text-sm text-slate-700 bg-indigo-50/60 border border-indigo-100 p-4 rounded-xl font-body leading-relaxed space-y-1.5">
+                        <strong class="text-indigo-900"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i>วิธีทำและคำตอบ:</strong><br>
+                        • ต้องการให้ระยะเวลาเดินทางจริง $X$ น้อยกว่าหรือเท่ากับเวลาที่เผื่อไว้ $x$ คิดเป็นความน่าจะเป็น $P(X \le x) = 0.95$<br>
+                        • จาก $P(Z < 1.645) = 0.95$ แสดงว่าค่ามาตรฐานที่ต้องการคือ $Z = 1.645$<br>
+                        • แปลงย้อนกลับเป็นค่า $X$ จากสูตร $X = \mu + Z\sigma$:<br>
+                        $$X = 30 + (1.645)(5) = 30 + 8.225 = \mathbf{38.225\text{ นาที}}$$
+                        ดังนั้น นักเรียนควรเผื่อเวลาเดินทางอย่างน้อย <strong>$38.23$ นาที</strong> (หรือประมาณ $39$ นาที)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- FOOTER                                                                -->
+    <!-- ===================================================================== -->
+    <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 text-center text-xs sm:text-sm text-slate-500">
+        <div class="border-t border-slate-200 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <div>สื่อการเรียนรู้คณิตศาสตร์เชิงโต้ตอบ • แผนที่ 8: การแจกแจงปกติมาตรฐานและการเปิดตารางค่ามาตรฐาน ($Z$-score)</div>
+            <div class="text-slate-400">ออกแบบเพื่อการเรียนรู้ที่เห็นภาพชัดเจนและแม่นยำ</div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT LOGIC (Z-SCORE TRANSFORMER & INTERACTIVE TABLE)            -->
+    <!-- ===================================================================== -->
+    <script>
+        // Render KaTeX safely across the page or specific container
+        function renderMath(element = document.body) {
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(element, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        // Toast Notification Helper (Replaces alert())
+        let toastTimer;
+        function showToast(msg, type = 'info') {
+            const box = document.getElementById('toast-box');
+            const content = document.getElementById('toast-content');
+            const icon = document.getElementById('toast-icon');
+            const text = document.getElementById('toast-text');
+
+            text.textContent = msg;
+            if (type === 'success') {
+                content.className = 'flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-xl border text-sm font-medium bg-teal-600 text-white border-teal-500';
+                icon.className = 'fa-solid fa-circle-check text-white text-lg';
+            } else {
+                content.className = 'flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-xl border text-sm font-medium bg-slate-800 text-white border-slate-700';
+                icon.className = 'fa-solid fa-circle-info text-teal-400 text-lg';
+            }
+
+            box.classList.remove('translate-y-24', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.add('translate-y-24', 'opacity-0');
+            }, 3000);
+        }
+
+        // =====================================================================
+        // MATHEMATICAL HELPERS: NORMAL PDF, CDF, AND INVERSE CDF (PROBIT)
+        // =====================================================================
+        function standardNormalPDF(z) {
+            return Math.exp(-0.5 * z * z) / Math.sqrt(2 * Math.PI);
+        }
+
+        // High-precision error function erf(x) (Abramowitz & Stegun 7.1.26)
+        function erf(x) {
+            const sign = x >= 0 ? 1 : -1;
+            x = Math.abs(x);
+            const a1 = 0.254829592;
+            const a2 = -0.284496736;
+            const a3 = 1.421413741;
+            const a4 = -1.453152027;
+            const a5 = 1.061405429;
+            const p = 0.3275911;
+
+            const t = 1.0 / (1.0 + p * x);
+            const y = 1.0 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-x * x);
+            return sign * y;
+        }
+
+        function standardNormalCDF(z) {
+            return 0.5 * (1 + erf(z / Math.SQRT2));
+        }
+
+        // Peter J. Acklam's Rational Approximation for Inverse Standard Normal CDF
+        function inverseStandardNormalCDF(p) {
+            if (p <= 0.0001) return -3.49;
+            if (p >= 0.9999) return 3.49;
+
+            const a = [
+                -3.969683028665376e+01,
+                 2.209460984245205e+02,
+                -2.759285104469687e+02,
+                 1.383577518672690e+02,
+                -3.066479806614716e+01,
+                 2.506628277459239e+00
+            ];
+            const b = [
+                -5.447609879822406e+01,
+                 1.615858368580409e+02,
+                -1.556989798598866e+02,
+                 6.680131188771972e+01,
+                -1.328068155288572e+01
+            ];
+            const c = [
+                -7.784894002430293e-03,
+                -3.223964580411365e-01,
+                -2.400758277161838e+00,
+                -2.549732539343734e+00,
+                 4.374664141464968e+00,
+                 2.938163982698783e+00
+            ];
+            const d = [
+                 7.784695709041462e-03,
+                 3.224671290700398e-01,
+                 2.445134137142996e+00,
+                 3.754408661907416e+00
+            ];
+
+            const pLow = 0.02425;
+            const pHigh = 1 - pLow;
+            let q, r;
+
+            if (p < pLow) {
+                q = Math.sqrt(-2 * Math.log(p));
+                return (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) /
+                       ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
+            } else if (p <= pHigh) {
+                q = p - 0.5;
+                r = q * q;
+                return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q /
+                       (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+            } else {
+                q = Math.sqrt(-2 * Math.log(1 - p));
+                return -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) /
+                        ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
+            }
+        }
+
+        // =====================================================================
+        // STATE VARIABLES
+        // =====================================================================
+        let currentMode = 1; // 1 = Transform X->Z (Left), 2 = Interval / Right, 3 = Inverse Z
+        let mu = 70;
+        let sigma = 5;
+
+        // Mode 1 & Mode 3 primary Z value
+        let zVal = 2.00;
+
+        // Mode 2 interval type & bounds: 'left' (Z < z2), 'right' (Z > z2), 'between' (z1 < Z < z2)
+        let intervalType = 'between';
+        let z1Val = -1.20;
+        let z2Val = 2.10;
+
+        // Mode 3 inverse tail type & target probability
+        let inverseTail = 'right'; // 'left' = P(Z < z) = p, 'right' = P(Z > z) = p
+        let targetProb = 0.10;
+
+        let draggingHandle = null; // 'main', 'z1', 'z2'
+
+        // =====================================================================
+        // BUILD INTERACTIVE Z-TABLE (-3.0 to +3.0)
+        // =====================================================================
+        function buildZTable() {
+            const tbody = document.getElementById('z-table-body');
+            tbody.innerHTML = '';
+
+            // Row tenths from -30 (-3.0) to +30 (+3.0)
+            for (let rInt = -30; rInt <= 30; rInt++) {
+                const tr = document.createElement('tr');
+                tr.id = `zrow-${rInt}`;
+                tr.className = 'hover:bg-slate-50 transition-colors';
+
+                // Format row header carefully for negative zero (-0.0 vs +0.0)
+                const isNegZero = rInt === 0; // We'll render -0.0 and +0.0 cleanly or -3.0..3.0
+                const rowPrefix = (rInt / 10).toFixed(1);
+
+                const th = document.createElement('th');
+                th.id = `zrow-head-${rInt}`;
+                th.className = 'sticky left-0 z-10 bg-slate-100 text-slate-700 font-bold py-1.5 px-2 border-r border-slate-200 transition-colors';
+                th.textContent = rInt > 0 ? `+${rowPrefix}` : rowPrefix;
+                tr.appendChild(th);
+
+                for (let cInt = 0; cInt <= 9; cInt++) {
+                    // Compute exact z represented by this cell
+                    const sign = rInt < 0 ? -1 : 1;
+                    const absTenths = Math.abs(rInt);
+                    const cellZ = sign * (absTenths * 10 + cInt) / 100;
+                    const cdfVal = standardNormalCDF(cellZ);
+
+                    const td = document.createElement('td');
+                    td.id = `zcell-${rInt}-${cInt}`;
+                    td.className = 'py-1.5 px-1.5 text-slate-600 cursor-pointer hover:bg-indigo-100 hover:text-indigo-900 transition-colors';
+                    td.textContent = cdfVal.toFixed(4);
+                    td.title = `z = ${cellZ >= 0 ? '+' : ''}${cellZ.toFixed(2)} → P(Z < z) = ${cdfVal.toFixed(4)}`;
+
+                    td.addEventListener('click', () => {
+                        onTableCellClick(cellZ);
+                    });
+
+                    tr.appendChild(td);
+                }
+
+                tbody.appendChild(tr);
+            }
+        }
+
+        function onTableCellClick(clickedZ) {
+            if (currentMode === 1) {
+                zVal = clickedZ;
+            } else if (currentMode === 2) {
+                if (intervalType === 'between') {
+                    // Move whichever bound is closer to clickedZ
+                    if (Math.abs(clickedZ - z1Val) < Math.abs(clickedZ - z2Val)) {
+                        z1Val = clickedZ;
+                        if (z1Val > z2Val) [z1Val, z2Val] = [z2Val, z1Val];
+                    } else {
+                        z2Val = clickedZ;
+                        if (z1Val > z2Val) [z1Val, z2Val] = [z2Val, z1Val];
+                    }
+                } else {
+                    z2Val = clickedZ;
+                }
+            } else if (currentMode === 3) {
+                zVal = clickedZ;
+                const leftP = standardNormalCDF(zVal);
+                targetProb = inverseTail === 'left' ? Math.round(leftP * 10000) / 10000 : Math.round((1 - leftP) * 10000) / 10000;
+            }
+            renderAll();
+            showToast(`เลือกค่าจากตาราง z = ${clickedZ >= 0 ? '+' : ''}${clickedZ.toFixed(2)}`, 'info');
+        }
+
+        // Highlight the matching row, column, and exact cell in the Z-table
+        function highlightZTable(targetZ) {
+            // Clear previous highlights
+            document.querySelectorAll('#z-table-body td.z-active-cell').forEach(el => {
+                el.className = 'py-1.5 px-1.5 text-slate-600 cursor-pointer hover:bg-indigo-100 hover:text-indigo-900 transition-colors';
+            });
+            document.querySelectorAll('#z-table-body td.z-cross-cell').forEach(el => {
+                el.className = 'py-1.5 px-1.5 text-slate-600 cursor-pointer hover:bg-indigo-100 hover:text-indigo-900 transition-colors';
+            });
+            document.querySelectorAll('#z-table-body th.z-active-row').forEach(el => {
+                el.className = 'sticky left-0 z-10 bg-slate-100 text-slate-700 font-bold py-1.5 px-2 border-r border-slate-200 transition-colors';
+            });
+
+            // Clamp to [-3.09, +3.09] for table display
+            const clampedZ = Math.max(-3.09, Math.min(3.09, targetZ));
+            const roundedHundredths = Math.round(clampedZ * 100);
+            const sign = roundedHundredths < 0 ? -1 : 1;
+            const absH = Math.abs(roundedHundredths);
+            const rInt = sign * Math.floor(absH / 10);
+            const cInt = absH % 10;
+
+            const rowHead = document.getElementById(`zrow-head-${rInt}`);
+            if (rowHead) {
+                rowHead.className = 'z-active-row sticky left-0 z-10 bg-indigo-600 text-white font-bold py-1.5 px-2 border-r border-indigo-500 transition-colors';
+            }
+
+            // Crosshair row highlight
+            for (let c = 0; c <= 9; c++) {
+                const cell = document.getElementById(`zcell-${rInt}-${c}`);
+                if (cell && c !== cInt) {
+                    cell.className = 'z-cross-cell py-1.5 px-1.5 bg-indigo-50/80 text-indigo-900 cursor-pointer transition-colors';
+                }
+            }
+
+            // Exact target cell highlight
+            const activeCell = document.getElementById(`zcell-${rInt}-${cInt}`);
+            if (activeCell) {
+                activeCell.className = 'z-active-cell py-1.5 px-1.5 bg-amber-400 text-slate-950 font-bold rounded-xs shadow-2xs cursor-pointer transition-colors';
+
+                // Smoothly scroll wrapper so active cell stays centered
+                const wrapper = document.getElementById('z-table-wrapper');
+                if (wrapper) {
+                    const targetTop = activeCell.offsetTop - wrapper.clientHeight / 2 + activeCell.clientHeight / 2;
+                    wrapper.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
+                }
+            }
+
+            const cdfVal = standardNormalCDF(clampedZ);
+            const zStr = `${clampedZ >= 0 ? '+' : ''}${clampedZ.toFixed(2)}`;
+            const badge = document.getElementById('table-lookup-badge');
+            badge.innerHTML = `$z = ${zStr} \\implies ${cdfVal.toFixed(4)}$`;
+            renderMath(badge);
+
+            const rowStr = rInt > 0 ? `+${(rInt / 10).toFixed(1)}` : (rInt / 10).toFixed(1);
+            document.getElementById('table-row-col-hint').textContent = `แถว ${rowStr} • คอลัมน์ .0${cInt}`;
+        }
+
+        // =====================================================================
+        // MODE SWITCHING & PRESETS
+        // =====================================================================
+        function setModelMode(mode) {
+            currentMode = mode;
+
+            // Update Mode Tab Styling
+            [1, 2, 3].forEach(m => {
+                const btn = document.getElementById(`mode-btn-${m}`);
+                if (m === mode) {
+                    btn.className = 'mode-tab text-left p-3.5 rounded-2xl border transition flex items-center gap-3 bg-indigo-600 border-indigo-400 text-white shadow-md';
+                } else {
+                    btn.className = 'mode-tab text-left p-3.5 rounded-2xl border transition flex items-center gap-3 bg-white/5 border-white/10 text-slate-300 hover:bg-white/10';
+                }
+            });
+
+            renderAll();
+        }
+
+        function applyZPreset(preset) {
+            if (preset === 'atMean') {
+                currentMode = 1;
+                zVal = 0.00;
+                showToast('ตั้งจุด X ตรงกับค่าเฉลี่ย μ พอดี (ได้ Z = 0.00)', 'info');
+            } else if (preset === 'exam80') {
+                currentMode = 1;
+                mu = 70;
+                sigma = 5;
+                zVal = 2.00; // X = 80
+                showToast('จำลองคะแนนสอบ X = 80, μ = 70, σ = 5 (ได้ Z = +2.00)', 'success');
+            } else if (preset === 'sym15') {
+                currentMode = 2;
+                intervalType = 'right';
+                z2Val = 1.50;
+                showToast('เปรียบเทียบพื้นที่หางขวา P(Z > 1.50) = 0.0668 (เท่ากับ P(Z < -1.50))', 'info');
+            } else if (preset === 'betweenRange') {
+                currentMode = 2;
+                intervalType = 'between';
+                z1Val = -1.20;
+                z2Val = 2.10;
+                showToast('คำนวณพื้นที่ระหว่าง Z = -1.20 ถึง Z = 2.10', 'success');
+            } else if (preset === 'top10') {
+                currentMode = 3;
+                inverseTail = 'right';
+                targetProb = 0.10;
+                zVal = inverseStandardNormalCDF(1 - targetProb); // ~ 1.2816
+                showToast('ค้นหาย้อนกลับสำหรับกลุ่มสูงสุด 10% แรก (Z ≈ 1.28)', 'success');
+            } else if (preset === 'commute95') {
+                currentMode = 3;
+                mu = 30;
+                sigma = 5;
+                inverseTail = 'left';
+                targetProb = 0.95;
+                zVal = 1.645;
+                showToast('จำลองเวลาเดินทาง μ = 30, σ = 5 สำหรับความมั่นใจ 95% (Z = 1.645)', 'success');
+            }
+
+            setModelMode(currentMode);
+        }
+
+        // =====================================================================
+        // INPUT HANDLERS
+        // =====================================================================
+        function onMuInput(val) {
+            mu = Math.max(-100, Math.min(500, parseFloat(val) || 0));
+            renderAll();
+        }
+
+        function onSigmaInput(val) {
+            sigma = Math.max(0.5, Math.min(100, parseFloat(val) || 1));
+            renderAll();
+        }
+
+        function onXSliderChange(val) {
+            const xParsed = parseFloat(val);
+            if (!isNaN(xParsed)) {
+                zVal = Math.max(-3.2, Math.min(3.2, (xParsed - mu) / sigma));
+                renderAll();
+            }
+        }
+
+        function onZSliderChange(val) {
+            const zParsed = parseFloat(val);
+            if (!isNaN(zParsed)) {
+                zVal = Math.max(-3.2, Math.min(3.2, zParsed));
+                renderAll();
+            }
+        }
+
+        function onIntervalTypeChange(type) {
+            intervalType = type;
+            renderAll();
+        }
+
+        function onZ1Change(val) {
+            let parsed = Math.max(-3.2, Math.min(3.2, parseFloat(val) || 0));
+            if (parsed > z2Val) z2Val = parsed;
+            z1Val = parsed;
+            renderAll();
+        }
+
+        function onZ2Change(val) {
+            let parsed = Math.max(-3.2, Math.min(3.2, parseFloat(val) || 0));
+            if (parsed < z1Val) z1Val = parsed;
+            z2Val = parsed;
+            renderAll();
+        }
+
+        function onInverseTailChange(tail) {
+            inverseTail = tail;
+            const leftP = tail === 'left' ? targetProb : (1 - targetProb);
+            zVal = inverseStandardNormalCDF(leftP);
+            renderAll();
+        }
+
+        function onTargetProbChange(val) {
+            let p = parseFloat(val);
+            if (isNaN(p)) return;
+            p = Math.max(0.001, Math.min(0.999, p));
+            targetProb = p;
+            const leftP = inverseTail === 'left' ? targetProb : (1 - targetProb);
+            zVal = inverseStandardNormalCDF(leftP);
+            renderAll();
+        }
+
+        // =====================================================================
+        // RENDER MODE CONTROLS PANEL
+        // =====================================================================
+        function renderModeControls() {
+            const panel = document.getElementById('mode-controls-panel');
+
+            if (currentMode === 1) {
+                const xVal = mu + zVal * sigma;
+                const xMin = mu - 3.2 * sigma;
+                const xMax = mu + 3.2 * sigma;
+                const stepX = Math.max(0.1, Math.round((sigma / 10) * 10) / 10);
+
+                panel.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+                        <div class="bg-indigo-50/70 rounded-2xl p-3.5 border border-indigo-100 space-y-2">
+                            <div class="flex items-center justify-between text-xs sm:text-sm">
+                                <span class="font-bold text-indigo-950">ตำแหน่งบนแกน $X$:</span>
+                                <input type="number" step="${stepX}" value="${xVal.toFixed(2)}"
+                                    class="w-24 text-center rounded-xl border border-indigo-300 bg-white py-1 px-2 font-bold text-indigo-700"
+                                    onchange="onXSliderChange(this.value)">
+                            </div>
+                            <input type="range" min="${xMin}" max="${xMax}" step="${stepX}" value="${xVal}" class="w-full" oninput="onXSliderChange(this.value)">
+                        </div>
+
+                        <div class="bg-amber-50/70 rounded-2xl p-3.5 border border-amber-200/80 space-y-2">
+                            <div class="flex items-center justify-between text-xs sm:text-sm">
+                                <span class="font-bold text-amber-950">ค่ามาตรฐานที่ตรงกัน ($Z$):</span>
+                                <input type="number" min="-3.2" max="3.2" step="0.01" value="${zVal.toFixed(2)}"
+                                    class="w-24 text-center rounded-xl border border-amber-300 bg-white py-1 px-2 font-bold text-amber-800"
+                                    onchange="onZSliderChange(this.value)">
+                            </div>
+                            <input type="range" min="-3.2" max="3.2" step="0.01" value="${zVal}" class="w-full slider-amber" oninput="onZSliderChange(this.value)">
+                        </div>
+                    </div>
+                `;
+            } else if (currentMode === 2) {
+                panel.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs sm:text-sm font-bold text-slate-700">เลือกรูปแบบพื้นที่ที่ต้องการหา:</span>
+                            <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+                                <button onclick="onIntervalTypeChange('left')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${intervalType === 'left' ? 'bg-indigo-600 text-white shadow-2xs' : 'text-slate-600'}">
+                                    ด้านซ้าย $P(Z < z)$
+                                </button>
+                                <button onclick="onIntervalTypeChange('right')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${intervalType === 'right' ? 'bg-indigo-600 text-white shadow-2xs' : 'text-slate-600'}">
+                                    ด้านขวา $P(Z > z)$
+                                </button>
+                                <button onclick="onIntervalTypeChange('between')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${intervalType === 'between' ? 'bg-indigo-600 text-white shadow-2xs' : 'text-slate-600'}">
+                                    ระหว่างช่วง $P(z_1 < Z < z_2)$
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 ${intervalType === 'between' ? 'md:grid-cols-2' : 'md:grid-cols-1'} gap-4">
+                            ${intervalType === 'between' ? `
+                                <div class="bg-amber-50/70 rounded-2xl p-3.5 border border-amber-200/80 space-y-1.5">
+                                    <div class="flex items-center justify-between text-xs font-bold text-amber-950">
+                                        <span>ขอบเขตซ้าย $z_1$ ($x_1 = ${(mu + z1Val * sigma).toFixed(2)}$):</span>
+                                        <input type="number" min="-3.2" max="3.2" step="0.05" value="${z1Val.toFixed(2)}"
+                                            class="w-20 text-center rounded-lg border border-amber-300 bg-white py-0.5 px-2 font-bold text-amber-800"
+                                            onchange="onZ1Change(this.value)">
+                                    </div>
+                                    <input type="range" min="-3.2" max="3.2" step="0.05" value="${z1Val}" class="w-full slider-amber" oninput="onZ1Change(this.value)">
+                                </div>
+                            ` : ''}
+
+                            <div class="bg-teal-50/70 rounded-2xl p-3.5 border border-teal-200/80 space-y-1.5">
+                                <div class="flex items-center justify-between text-xs font-bold text-teal-950">
+                                    <span>${intervalType === 'between' ? 'ขอบเขตขวา $z_2$' : 'ค่ามาตรฐาน $z$'} ($x = ${(mu + z2Val * sigma).toFixed(2)}$):</span>
+                                    <input type="number" min="-3.2" max="3.2" step="0.05" value="${z2Val.toFixed(2)}"
+                                        class="w-20 text-center rounded-lg border border-teal-300 bg-white py-0.5 px-2 font-bold text-teal-800"
+                                        onchange="onZ2Change(this.value)">
+                                </div>
+                                <input type="range" min="-3.2" max="3.2" step="0.05" value="${z2Val}" class="w-full slider-teal" oninput="onZ2Change(this.value)">
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (currentMode === 3) {
+                const xResult = mu + zVal * sigma;
+                panel.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                        <div class="md:col-span-4 space-y-1.5">
+                            <span class="text-xs font-bold text-slate-700 block">ทิศทางของพื้นที่เป้าหมาย:</span>
+                            <div class="inline-flex w-full rounded-xl bg-slate-100 p-1 border border-slate-200">
+                                <button onclick="onInverseTailChange('left')" class="flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition ${inverseTail === 'left' ? 'bg-indigo-600 text-white shadow-2xs' : 'text-slate-600'}">
+                                    น้อยกว่า $P(Z < z)$
+                                </button>
+                                <button onclick="onInverseTailChange('right')" class="flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition ${inverseTail === 'right' ? 'bg-teal-600 text-white shadow-2xs' : 'text-slate-600'}">
+                                    มากกว่า $P(Z > z)$
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="md:col-span-4 bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80 space-y-1.5">
+                            <div class="flex items-center justify-between text-xs font-bold text-slate-700">
+                                <span>ความน่าจะเป็นเป้าหมาย:</span>
+                                <input type="number" min="0.001" max="0.999" step="0.01" value="${targetProb.toFixed(4)}"
+                                    class="w-24 text-center rounded-lg border border-slate-300 bg-white py-0.5 px-2 font-bold text-indigo-700"
+                                    onchange="onTargetProbChange(this.value)">
+                            </div>
+                            <input type="range" min="0.01" max="0.99" step="0.01" value="${targetProb}" class="w-full" oninput="onTargetProbChange(this.value)">
+                        </div>
+
+                        <div class="md:col-span-4 bg-gradient-to-r from-amber-50 to-emerald-50 rounded-2xl p-3.5 border border-amber-200 text-center">
+                            <div class="text-[11px] font-semibold text-slate-600">ผลลัพธ์ย้อนกลับ ($X = \\mu + Z\\sigma$):</div>
+                            <div class="text-sm sm:text-base font-bold text-slate-900 mt-0.5">
+                                $Z = ${zVal >= 0 ? '+' : ''}${zVal.toFixed(3)} \\implies X = \\mathbf{${xResult.toFixed(2)}}$
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderMath(panel);
+        }
+
+        // =====================================================================
+        // RENDER DUAL-LAYERED SVG GRAPH (X-AXIS TOP + Z-AXIS BOTTOM)
+        // =====================================================================
+        function drawDualGraph() {
+            const svg = document.getElementById('dual-normal-svg');
+            if (!svg) return;
+            svg.innerHTML = '';
+
+            const W = 640;
+            const padL = 36;
+            const padR = 36;
+            const plotW = W - padL - padR;
+
+            const zMin = -3.4;
+            const zMax = 3.4;
+            const toX = (z) => padL + ((z - zMin) / (zMax - zMin)) * plotW;
+
+            // Layer 1 (Top): X-axis Normal Curve
+            const topBaseY = 148;
+            const topPeakH = 105;
+
+            // Layer 2 (Bottom): Standard Normal Z-axis Curve
+            const botBaseY = 325;
+            const botPeakH = 105;
+
+            const createEl = (tag, attrs) => {
+                const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+                for (const [k, v] of Object.entries(attrs)) {
+                    el.setAttribute(k, v);
+                }
+                return el;
+            };
+
+            // Add SVG Gradient Definitions
+            const defs = createEl('defs', {});
+            defs.innerHTML = `
+                <linearGradient id="shadeGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#0d9488" stop-opacity="0.45"/>
+                    <stop offset="100%" stop-color="#4f46e5" stop-opacity="0.15"/>
+                </linearGradient>
+            `;
+            svg.appendChild(defs);
+
+            // Determine shaded interval [shadeZ1, shadeZ2]
+            let shadeZ1 = zMin;
+            let shadeZ2 = zVal;
+            if (currentMode === 1) {
+                shadeZ1 = zMin;
+                shadeZ2 = zVal;
+            } else if (currentMode === 2) {
+                if (intervalType === 'left') {
+                    shadeZ1 = zMin;
+                    shadeZ2 = z2Val;
+                } else if (intervalType === 'right') {
+                    shadeZ1 = z2Val;
+                    shadeZ2 = zMax;
+                } else {
+                    shadeZ1 = z1Val;
+                    shadeZ2 = z2Val;
+                }
+            } else if (currentMode === 3) {
+                if (inverseTail === 'left') {
+                    shadeZ1 = zMin;
+                    shadeZ2 = zVal;
+                } else {
+                    shadeZ1 = zVal;
+                    shadeZ2 = zMax;
+                }
+            }
+
+            // Helper to draw a complete bell curve layer
+            const drawLayer = (baseY, peakH, layerTitle, isTop) => {
+                // Title Badge
+                const titleTxt = createEl('text', {
+                    x: padL,
+                    y: baseY - peakH - 16,
+                    fill: isTop ? '#312e81' : '#0f766e',
+                    'font-size': '12',
+                    'font-weight': 'bold'
+                });
+                titleTxt.textContent = layerTitle;
+                svg.appendChild(titleTxt);
+
+                // Shaded Area Path
+                if (shadeZ2 > shadeZ1 + 0.005) {
+                    let dShade = `M ${toX(shadeZ1)} ${baseY}`;
+                    const steps = 120;
+                    for (let i = 0; i <= steps; i++) {
+                        const z = shadeZ1 + (i / steps) * (shadeZ2 - shadeZ1);
+                        const y = baseY - (standardNormalPDF(z) / 0.39894) * peakH;
+                        dShade += ` L ${toX(z)} ${y}`;
+                    }
+                    dShade += ` L ${toX(shadeZ2)} ${baseY} Z`;
+                    svg.appendChild(createEl('path', { d: dShade, fill: 'url(#shadeGrad)' }));
+                }
+
+                // Bell Curve Stroke
+                let dCurve = '';
+                const totalSteps = 180;
+                for (let i = 0; i <= totalSteps; i++) {
+                    const z = zMin + (i / totalSteps) * (zMax - zMin);
+                    const y = baseY - (standardNormalPDF(z) / 0.39894) * peakH;
+                    dCurve += (i === 0 ? `M ${toX(z)} ${y}` : ` L ${toX(z)} ${y}`);
+                }
+                svg.appendChild(createEl('path', {
+                    d: dCurve,
+                    fill: 'none',
+                    stroke: isTop ? '#4f46e5' : '#0d9488',
+                    'stroke-width': '2.8'
+                }));
+
+                // Horizontal Axis Line
+                svg.appendChild(createEl('line', {
+                    x1: padL, y1: baseY, x2: W - padR, y2: baseY,
+                    stroke: '#94a3b8', 'stroke-width': '1.5'
+                }));
+
+                // Center Mean Dashed Line
+                svg.appendChild(createEl('line', {
+                    x1: toX(0), y1: baseY - peakH, x2: toX(0), y2: baseY,
+                    stroke: '#cbd5e1', 'stroke-width': '1.2', 'stroke-dasharray': '4,3'
+                }));
+
+                // Axis Ticks (-3 to +3 SD)
+                for (let k = -3; k <= 3; k++) {
+                    const tx = toX(k);
+                    svg.appendChild(createEl('line', {
+                        x1: tx, y1: baseY - 3, x2: tx, y2: baseY + 4,
+                        stroke: '#64748b', 'stroke-width': '1.2'
+                    }));
+
+                    const lbl = createEl('text', {
+                        x: tx,
+                        y: baseY + 18,
+                        fill: k === 0 ? '#1e293b' : '#475569',
+                        'font-size': '11',
+                        'font-weight': k === 0 ? 'bold' : 'normal',
+                        'text-anchor': 'middle'
+                    });
+                    if (isTop) {
+                        const xTickVal = mu + k * sigma;
+                        lbl.textContent = Number.isInteger(xTickVal) ? xTickVal : xTickVal.toFixed(1);
+                    } else {
+                        lbl.textContent = k > 0 ? `+${k}` : `${k}`;
+                    }
+                    svg.appendChild(lbl);
+                }
+            };
+
+            drawLayer(topBaseY, topPeakH, `ชั้นบน: ตัวแปรสุ่มปกติ X ~ N(${mu}, ${sigma}²)`, true);
+            drawLayer(botBaseY, botPeakH, `ชั้นล่าง: ตัวแปรสุ่มปกติมาตรฐาน Z ~ N(0, 1)`, false);
+
+            // Draw Vertical Alignment Connector(s) & Draggable Handles
+            const drawConnectorAndHandles = (zPoint, handleId, labelPrefix) => {
+                const px = toX(zPoint);
+                const topCurveY = topBaseY - (standardNormalPDF(zPoint) / 0.39894) * topPeakH;
+                const botCurveY = botBaseY - (standardNormalPDF(zPoint) / 0.39894) * botPeakH;
+                const xPoint = mu + zPoint * sigma;
+
+                // Vertical dashed alignment bridge connecting Top X to Bottom Z
+                svg.appendChild(createEl('line', {
+                    x1: px, y1: topCurveY, x2: px, y2: botBaseY,
+                    stroke: '#d97706', 'stroke-width': '2', 'stroke-dasharray': '5,4'
+                }));
+
+                // Top X Handle Circle
+                const topHandle = createEl('circle', {
+                    cx: px, cy: topBaseY, r: '7',
+                    fill: '#4f46e5', stroke: '#ffffff', 'stroke-width': '2',
+                    'data-handle': handleId
+                });
+                svg.appendChild(topHandle);
+
+                // Top X Pill Tag
+                const topTag = createEl('text', {
+                    x: px, y: topBaseY - 12,
+                    fill: '#312e81', 'font-size': '11', 'font-weight': 'bold', 'text-anchor': 'middle'
+                });
+                topTag.textContent = `${labelPrefix ? 'x₁' : 'X'}=${xPoint.toFixed(1)}`;
+                svg.appendChild(topTag);
+
+                // Bottom Z Handle Circle
+                const botHandle = createEl('circle', {
+                    cx: px, cy: botBaseY, r: '7.5',
+                    fill: '#d97706', stroke: '#ffffff', 'stroke-width': '2',
+                    'data-handle': handleId
+                });
+                svg.appendChild(botHandle);
+
+                // Bottom Z Pill Tag
+                const botTag = createEl('text', {
+                    x: px, y: botBaseY - 12,
+                    fill: '#b45309', 'font-size': '11', 'font-weight': 'bold', 'text-anchor': 'middle'
+                });
+                botTag.textContent = `Z=${zPoint >= 0 ? '+' : ''}${zPoint.toFixed(2)}`;
+                svg.appendChild(botTag);
+            };
+
+            if (currentMode === 1 || currentMode === 3) {
+                drawConnectorAndHandles(zVal, 'main', false);
+            } else if (currentMode === 2) {
+                if (intervalType === 'between') {
+                    drawConnectorAndHandles(z1Val, 'z1', true);
+                    drawConnectorAndHandles(z2Val, 'z2', false);
+                } else {
+                    drawConnectorAndHandles(z2Val, 'z2', false);
+                }
+            }
+        }
+
+        // =====================================================================
+        // UPDATE CALCULATION STEPS BOX & TABLE SYNC
+        // =====================================================================
+        function renderCalculationSteps() {
+            const box = document.getElementById('calculation-steps-box');
+
+            if (currentMode === 1) {
+                const xVal = mu + zVal * sigma;
+                const probLeft = standardNormalCDF(zVal);
+                const zSign = zVal >= 0 ? '+' : '';
+                box.innerHTML = `
+                    <div class="font-bold text-indigo-900">ขั้นตอนที่ 1: แปลงค่า $X$ เป็นค่ามาตรฐาน $Z$</div>
+                    <div>$$Z = \\frac{X - \\mu}{\\sigma} = \\frac{${xVal.toFixed(2)} - ${mu}}{${sigma}} = \\mathbf{${zSign}${zVal.toFixed(2)}}$$</div>
+                    <div class="font-bold text-teal-900 pt-1 border-t border-indigo-100">ขั้นตอนที่ 2: เปิดตารางหาพื้นที่สะสมด้านซ้าย $P(Z < z)$</div>
+                    <div>$$P(X < ${xVal.toFixed(2)}) = P(Z < ${zSign}${zVal.toFixed(2)}) = \\mathbf{${probLeft.toFixed(4)}} \\quad (${(probLeft * 100).toFixed(2)}\\%)$$</div>
+                `;
+                highlightZTable(zVal);
+            } else if (currentMode === 2) {
+                if (intervalType === 'left') {
+                    const x2 = mu + z2Val * sigma;
+                    const pLeft = standardNormalCDF(z2Val);
+                    box.innerHTML = `
+                        <div class="font-bold text-indigo-900">พื้นที่สะสมด้านซ้ายของ $Z = ${z2Val.toFixed(2)}$ ($X = ${x2.toFixed(2)}$):</div>
+                        <div>$$P(X < ${x2.toFixed(2)}) = P(Z < ${z2Val.toFixed(2)}) = \\mathbf{${pLeft.toFixed(4)}} \\quad (${(pLeft * 100).toFixed(2)}\\%)$$</div>
+                    `;
+                    highlightZTable(z2Val);
+                } else if (intervalType === 'right') {
+                    const x2 = mu + z2Val * sigma;
+                    const pLeft = standardNormalCDF(z2Val);
+                    const pRight = 1 - pLeft;
+                    box.innerHTML = `
+                        <div class="font-bold text-indigo-900">พื้นที่ด้านขวาของ $Z = ${z2Val.toFixed(2)}$ ($X = ${x2.toFixed(2)}$):</div>
+                        <div>$$P(Z > ${z2Val.toFixed(2)}) = 1 - P(Z < ${z2Val.toFixed(2)}) = 1 - ${pLeft.toFixed(4)} = \\mathbf{${pRight.toFixed(4)}} \\quad (${(pRight * 100).toFixed(2)}\\%)$$</div>
+                    `;
+                    highlightZTable(z2Val);
+                } else {
+                    const x1 = mu + z1Val * sigma;
+                    const x2 = mu + z2Val * sigma;
+                    const p1 = standardNormalCDF(z1Val);
+                    const p2 = standardNormalCDF(z2Val);
+                    const pBetween = Math.max(0, p2 - p1);
+                    box.innerHTML = `
+                        <div class="font-bold text-indigo-900">พื้นที่ระหว่าง $Z_1 = ${z1Val.toFixed(2)}$ ถึง $Z_2 = ${z2Val.toFixed(2)}$ ($X \\in [${x1.toFixed(2)}, ${x2.toFixed(2)}]$):</div>
+                        <div>$$P(${z1Val.toFixed(2)} < Z < ${z2Val.toFixed(2)}) = P(Z < ${z2Val.toFixed(2)}) - P(Z < ${z1Val.toFixed(2)}) = ${p2.toFixed(4)} - ${p1.toFixed(4)} = \\mathbf{${pBetween.toFixed(4)}}$$</div>
+                    `;
+                    highlightZTable(z2Val);
+                }
+            } else if (currentMode === 3) {
+                const xResult = mu + zVal * sigma;
+                const leftCum = inverseTail === 'left' ? targetProb : (1 - targetProb);
+                const zSign = zVal >= 0 ? '+' : '';
+                box.innerHTML = `
+                    <div class="font-bold text-indigo-900">ขั้นตอนที่ 1: เปิดตารางย้อนกลับจากพื้นที่สะสมซ้าย $P(Z < z) = ${leftCum.toFixed(4)}$</div>
+                    <div>จะได้ค่ามาตรฐานที่ใกล้เคียงที่สุดคือ $Z \\approx \\mathbf{${zSign}${zVal.toFixed(3)}}$</div>
+                    <div class="font-bold text-teal-900 pt-1 border-t border-indigo-100">ขั้นตอนที่ 2: แปลงกลับเป็นค่าตัวแปรสุ่ม $X$</div>
+                    <div>$$X = \\mu + Z\\sigma = ${mu} + (${zSign}${zVal.toFixed(3)})(${sigma}) = \\mathbf{${xResult.toFixed(2)}}$$</div>
+                `;
+                highlightZTable(zVal);
+            }
+
+            renderMath(box);
+        }
+
+        // =====================================================================
+        // MASTER RENDER FUNCTION
+        // =====================================================================
+        function renderAll() {
+            document.getElementById('slider-mu').value = Math.max(0, Math.min(150, mu));
+            document.getElementById('input-mu').value = mu;
+            document.getElementById('slider-sigma').value = Math.max(1, Math.min(30, sigma));
+            document.getElementById('input-sigma').value = sigma;
+
+            const distLabel = document.getElementById('dist-summary-label');
+            distLabel.innerHTML = `$X \\sim N(${mu}, ${sigma}^2)$ &nbsp;$\\longrightarrow$&nbsp; $Z \\sim N(0, 1)$`;
+            renderMath(distLabel);
+
+            renderModeControls();
+            drawDualGraph();
+            renderCalculationSteps();
+        }
+
+        // =====================================================================
+        // SVG POINTER DRAGGING FOR INTERACTIVE HANDLES
+        // =====================================================================
+        function setupSVGDrag() {
+            const svg = document.getElementById('dual-normal-svg');
+            const padL = 36;
+            const padR = 36;
+            const plotW = 640 - padL - padR;
+            const zMin = -3.4;
+            const zMax = 3.4;
+
+            const clientToZ = (clientX) => {
+                const rect = svg.getBoundingClientRect();
+                const svgX = ((clientX - rect.left) / rect.width) * 640;
+                const rawZ = zMin + ((svgX - padL) / plotW) * (zMax - zMin);
+                return Math.max(-3.1, Math.min(3.1, Math.round(rawZ * 100) / 100));
+            };
+
+            const onPointerDown = (clientX) => {
+                const clickedZ = clientToZ(clientX);
+                if (currentMode === 1 || currentMode === 3) {
+                    draggingHandle = 'main';
+                    onPointerMove(clientX);
+                } else if (currentMode === 2) {
+                    if (intervalType === 'between') {
+                        draggingHandle = Math.abs(clickedZ - z1Val) <= Math.abs(clickedZ - z2Val) ? 'z1' : 'z2';
+                    } else {
+                        draggingHandle = 'z2';
+                    }
+                    onPointerMove(clientX);
+                }
+            };
+
+            const onPointerMove = (clientX) => {
+                if (!draggingHandle) return;
+                const newZ = clientToZ(clientX);
+
+                if (draggingHandle === 'main') {
+                    zVal = newZ;
+                    if (currentMode === 3) {
+                        const lp = standardNormalCDF(zVal);
+                        targetProb = inverseTail === 'left' ? Math.round(lp * 10000) / 10000 : Math.round((1 - lp) * 10000) / 10000;
+                    }
+                } else if (draggingHandle === 'z1') {
+                    if (newZ > z2Val) {
+                        z1Val = z2Val;
+                        z2Val = newZ;
+                        draggingHandle = 'z2';
+                    } else {
+                        z1Val = newZ;
+                    }
+                } else if (draggingHandle === 'z2') {
+                    if (intervalType === 'between' && newZ < z1Val) {
+                        z2Val = z1Val;
+                        z1Val = newZ;
+                        draggingHandle = 'z1';
+                    } else {
+                        z2Val = newZ;
+                    }
+                }
+
+                renderAll();
+            };
+
+            const onPointerUp = () => {
+                draggingHandle = null;
+            };
+
+            svg.addEventListener('mousedown', (e) => onPointerDown(e.clientX));
+            window.addEventListener('mousemove', (e) => onPointerMove(e.clientX));
+            window.addEventListener('mouseup', onPointerUp);
+
+            svg.addEventListener('touchstart', (e) => {
+                if (e.touches.length > 0) onPointerDown(e.touches[0].clientX);
+            }, { passive: true });
+            window.addEventListener('touchmove', (e) => {
+                if (draggingHandle && e.touches.length > 0) onPointerMove(e.touches[0].clientX);
+            }, { passive: true });
+            window.addEventListener('touchend', onPointerUp);
+        }
+
+        // Toggle Single Answer Accordion
+        function toggleAnswer(id, btn) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const hidden = el.classList.contains('hidden');
+            if (hidden) {
+                el.classList.remove('hidden');
+                el.classList.add('animate-pop');
+                btn.innerHTML = `<i class="fa-solid fa-eye-slash"></i><span>ซ่อนเฉลย</span>`;
+                renderMath(el);
+            } else {
+                el.classList.add('hidden');
+                btn.innerHTML = `<i class="fa-solid fa-eye"></i><span>ดูแนวคำตอบ / เฉลย</span>`;
+            }
+        }
+
+        // Reveal All Answers in a Section
+        function revealAllInSection(containerId) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            const boxes = container.querySelectorAll('.answer-box');
+            boxes.forEach(box => {
+                box.classList.remove('hidden');
+                box.classList.add('animate-pop');
+            });
+            const buttons = container.querySelectorAll('button[onclick^="toggleAnswer"]');
+            buttons.forEach(btn => {
+                btn.innerHTML = `<i class="fa-solid fa-eye-slash"></i><span>ซ่อนเฉลย</span>`;
+            });
+            renderMath(container);
+            showToast('แสดงแนวคำตอบเฉลยทั้งหมดในส่วนนี้แล้ว', 'success');
+        }
+
+        // Initialize on Page Load
+        window.addEventListener('DOMContentLoaded', () => {
+            buildZTable();
+            setupSVGDrag();
+            renderAll();
+            setTimeout(() => renderMath(), 200);
+        });
+    </script>
+</body>
+</html>

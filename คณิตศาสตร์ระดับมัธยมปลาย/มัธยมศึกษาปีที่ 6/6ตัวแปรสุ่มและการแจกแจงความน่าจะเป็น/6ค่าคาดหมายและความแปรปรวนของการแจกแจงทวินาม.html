@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แผนที่ 6: ค่าคาดหมายและความแปรปรวนของการแจกแจงทวินาม</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Prompt & Sarabun -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX for crisp mathematical typesetting -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Sarabun', 'sans-serif'],
+                        body: ['Sarabun', 'Prompt', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #1e293b;
+            font-family: 'Prompt', sans-serif;
+            overflow-x: hidden;
+        }
+        .math-font .katex {
+            font-size: 1.06em;
+        }
+        /* Custom Range Slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 8px;
+            border-radius: 999px;
+            background: #e2e8f0;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -5px;
+            background-color: #4f46e5;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 5px rgba(79, 70, 229, 0.4);
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            background-color: #4338ca;
+        }
+        input[type="range"].slider-rose::-webkit-slider-thumb {
+            background-color: #e11d48;
+            box-shadow: 0 2px 5px rgba(225, 29, 72, 0.4);
+        }
+        input[type="range"].slider-amber::-webkit-slider-thumb {
+            background-color: #d97706;
+            box-shadow: 0 2px 5px rgba(217, 119, 6, 0.4);
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.96); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.25s ease-out forwards;
+        }
+        @keyframes pulseAlert {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.35); }
+            50% { box-shadow: 0 0 0 8px rgba(225, 29, 72, 0); }
+        }
+        .pulse-danger {
+            animation: pulseAlert 1.8s infinite;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Toast Notification (Replaces alert()) -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div id="toast-content" class="flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-xl border text-sm font-medium bg-slate-800 text-white border-slate-700">
+            <i id="toast-icon" class="fa-solid fa-circle-info text-indigo-400 text-lg"></i>
+            <span id="toast-text">ข้อความแจ้งเตือน</span>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 1: HERO HEADER                                                -->
+    <!-- ===================================================================== -->
+    <header class="bg-gradient-to-br from-slate-900 via-indigo-950 to-blue-950 text-white shadow-lg relative overflow-hidden">
+        <!-- Decorative Ambient Glows -->
+        <div class="absolute top-0 right-0 -mr-20 -mt-20 w-80 h-80 rounded-full bg-indigo-500/20 blur-3xl pointer-events-none"></div>
+        <div class="absolute bottom-0 left-0 -ml-20 -mb-20 w-72 h-72 rounded-full bg-emerald-400/15 blur-3xl pointer-events-none"></div>
+
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 relative z-10">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6 py-3">
+                <div class="space-y-3 max-w-3xl">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-indigo-100 text-xs sm:text-sm font-medium">
+                        <i class="fa-solid fa-industry text-amber-300"></i>
+                        <span>แผนการเรียนรู้ที่ 6 • การแจกแจงความน่าจะเป็นแบบไม่ต่อเนื่อง</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-4xl font-bold tracking-tight leading-snug text-white">
+                        แผนที่ 6: ค่าคาดหมายและความแปรปรวนของการแจกแจงทวินาม
+                    </h1>
+                    <p class="text-indigo-100/90 text-sm sm:text-base font-body leading-relaxed">
+                        คำนวณค่าพารามิเตอร์ด้วยสูตรลัดอันทรงพลัง และประยุกต์ใช้ในการควบคุมคุณภาพทางอุตสาหกรรม
+                    </p>
+                </div>
+
+                <!-- Formula Highlight Card -->
+                <div class="shrink-0 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 sm:p-5 text-center shadow-inner space-y-1">
+                    <div class="text-xs uppercase tracking-wider text-indigo-200">พารามิเตอร์ของ $X \sim B(n, p)$</div>
+                    <div class="text-base sm:text-lg font-bold text-amber-300 math-font">
+                        $$\mu_X = np \quad , \quad \sigma_X^2 = np(1-p)$$
+                    </div>
+                    <div class="text-xs text-emerald-300 font-medium math-font">
+                        $$\sigma_X = \sqrt{np(1-p)}$$
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: LEARNING OBJECTIVES                                        -->
+    <!-- ===================================================================== -->
+    <section class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+            <div class="flex items-center gap-3 mb-5">
+                <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-lg shadow-sm">
+                    <i class="fa-solid fa-bullseye"></i>
+                </div>
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-800">จุดประสงค์การเรียนรู้</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">เป้าหมายความเข้าใจเมื่อศึกษาแผนที่การเรียนรู้นี้จบ</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+                <!-- Objective 1 -->
+                <div class="flex items-start gap-4 p-4 sm:p-5 rounded-2xl bg-emerald-50/60 border border-emerald-100">
+                    <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white font-bold flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                        1
+                    </div>
+                    <p class="text-slate-700 text-sm sm:text-base leading-relaxed font-body">
+                        คำนวณค่าคาดหมาย ความแปรปรวน และส่วนเบี่ยงเบนมาตรฐานของการแจกแจงทวินามโดยใช้สูตรเฉพาะได้
+                    </p>
+                </div>
+
+                <!-- Objective 2 -->
+                <div class="flex items-start gap-4 p-4 sm:p-5 rounded-2xl bg-indigo-50/60 border border-indigo-100">
+                    <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                        2
+                    </div>
+                    <p class="text-slate-700 text-sm sm:text-base leading-relaxed font-body">
+                        ประยุกต์ใช้ค่าพารามิเตอร์ของการแจกแจงทวินามในการแก้ปัญหาและตัดสินใจในสถานการณ์จริงได้
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3: SUMMARY OF CONTENT (สรุปเนื้อหา)                           -->
+    <!-- ===================================================================== -->
+    <section class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="flex items-center gap-3 mb-5">
+            <div class="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-lg shadow-sm">
+                <i class="fa-solid fa-book-open"></i>
+            </div>
+            <div>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-800">สรุปเนื้อหาสำคัญ</h2>
+                <p class="text-xs sm:text-sm text-slate-500">สูตรลัดสำหรับคำนวณค่าพารามิเตอร์ของการแจกแจงทวินาม $X \sim B(n, p)$</p>
+            </div>
+        </div>
+
+        <!-- Intro Callout -->
+        <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-4 sm:p-5 mb-6 flex items-start gap-3.5">
+            <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
+                <i class="fa-solid fa-bolt"></i>
+            </div>
+            <p class="text-slate-700 text-sm sm:text-base font-body leading-relaxed">
+                สำหรับตัวแปรสุ่ม <strong class="text-indigo-900">$X \sim B(n, p)$</strong> ไม่จำเป็นต้องสร้างตารางแจกแจงความน่าจะเป็นเพื่อหาค่าพารามิเตอร์ สามารถใช้สูตรลัดได้ดังนี้:
+            </p>
+        </div>
+
+        <!-- 3 Formula Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
+            <!-- Card 1: Expected Value -->
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 flex flex-col justify-between space-y-4 hover:shadow-md transition-shadow">
+                <div class="space-y-2.5">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-amber-50 text-amber-700 text-xs font-semibold">
+                        <span>สูตรที่ 1</span>
+                        <span>•</span>
+                        <span>Expected Value</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-800">ค่าคาดหมาย</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 font-body leading-relaxed">
+                        ค่าเฉลี่ยของจำนวนครั้งที่คาดว่าจะเกิดผลลัพธ์ "สำเร็จ" จากการทดลองทั้งหมด $n$ ครั้ง
+                    </p>
+                </div>
+                <div class="bg-amber-50/80 border border-amber-200/80 rounded-2xl p-4 text-center math-font">
+                    $$\mu_X = E(X) = np$$
+                </div>
+            </div>
+
+            <!-- Card 2: Variance -->
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 flex flex-col justify-between space-y-4 hover:shadow-md transition-shadow">
+                <div class="space-y-2.5">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-rose-50 text-rose-700 text-xs font-semibold">
+                        <span>สูตรที่ 2</span>
+                        <span>•</span>
+                        <span>Variance</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-800">ความแปรปรวน</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 font-body leading-relaxed">
+                        ค่าวัดการกระจายตัวของจำนวนครั้งที่สำเร็จรอบค่าคาดหมาย (เมื่อ $q = 1 - p$ คือโอกาสไม่สำเร็จ)
+                    </p>
+                </div>
+                <div class="bg-rose-50/70 border border-rose-200/80 rounded-2xl p-4 text-center math-font">
+                    $$\sigma_X^2 = V(X) = np(1 - p) = npq$$
+                </div>
+            </div>
+
+            <!-- Card 3: Standard Deviation -->
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 flex flex-col justify-between space-y-4 hover:shadow-md transition-shadow">
+                <div class="space-y-2.5">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-semibold">
+                        <span>สูตรที่ 3</span>
+                        <span>•</span>
+                        <span>Standard Deviation</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-800">ส่วนเบี่ยงเบนมาตรฐาน</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 font-body leading-relaxed">
+                        รากที่สองที่เป็นบวกของความแปรปรวน มีหน่วยเดียวกับตัวแปรสุ่ม $X$ ใช้กำหนดช่วงเกณฑ์ปกติ
+                    </p>
+                </div>
+                <div class="bg-emerald-50/70 border border-emerald-200/80 rounded-2xl p-4 text-center math-font">
+                    $$\sigma_X = \sqrt{np(1 - p)}$$
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 4: INTERACTIVE MODEL (QC Factory Analyzer)                    -->
+    <!-- ===================================================================== -->
+    <section class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-white rounded-3xl shadow-md border border-indigo-100 overflow-hidden">
+            
+            <!-- Model Header -->
+            <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-6 sm:p-8">
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs font-medium mb-2">
+                            <i class="fa-solid fa-microchip text-amber-300"></i>
+                            <span>โมเดลอินเทอร์แรกทีฟ (Interactive Simulation)</span>
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-white">
+                            เครื่องวิเคราะห์การควบคุมคุณภาพ (QC Factory Analyzer)
+                        </h2>
+                        <p class="text-slate-300 text-xs sm:text-sm mt-1">
+                            รับบทเป็นผู้จัดการโรงงาน ปรับขนาดล็อตสินค้า ($n$) และอัตราของเสีย ($p$) พร้อมจำลองการสุ่มตรวจเพื่อตัดสินใจรับหรือส่งคืนสินค้า
+                        </p>
+                    </div>
+
+                    <!-- Quick Experiment Presets -->
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                        <button onclick="applyQCPreset(200, 0.05, 10)" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition shadow-sm">
+                            มาตรฐาน ($n=200, p=0.05$)
+                        </button>
+                        <button onclick="applyQCPreset(100, 0.50, 50)" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium transition">
+                            $n=100, p=0.50$
+                        </button>
+                        <button onclick="applyQCPreset(100, 0.00, 0)" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium transition">
+                            $n=100, p=0$
+                        </button>
+                        <button onclick="applyQCPreset(800, 0.05, 40)" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium transition">
+                            ขยาย $4$ เท่า ($n=800$)
+                        </button>
+                        <button onclick="applyQCPreset(50, 0.10, 12)" class="px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/30 text-rose-200 text-xs font-medium transition">
+                            ตรวจพบ $12$ ชิ้น ($n=50, p=0.10$)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Workspace -->
+            <div class="p-6 sm:p-8 space-y-6 bg-slate-50/50">
+
+                <!-- QC Decision Alert Banner (Dynamic) -->
+                <div id="qc-decision-banner" class="rounded-2xl p-4 sm:p-5 border-2 transition-all duration-300 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-emerald-50 border-emerald-300">
+                    <div class="flex items-start gap-3.5">
+                        <div id="qc-decision-icon-box" class="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-xl shrink-0 shadow-sm">
+                            <i id="qc-decision-icon" class="fa-solid fa-circle-check"></i>
+                        </div>
+                        <div class="space-y-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span id="qc-decision-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-600 text-white">
+                                    ผ่านเกณฑ์ปกติ (Normal Operation)
+                                </span>
+                                <span id="qc-obs-summary" class="text-xs font-semibold text-slate-600">
+                                    พบของเสียจริง $x_{\text{obs}} = 10$ ชิ้น (ค่าคาดหมาย $\mu_X = 10.00$)
+                                </span>
+                            </div>
+                            <h3 id="qc-decision-title" class="font-bold text-slate-800 text-sm sm:text-base">
+                                กระบวนการผลิตทำงานเป็นปกติ — อนุมัติรับล็อตสินค้าเข้าคลังได้
+                            </h3>
+                            <p id="qc-decision-desc" class="text-xs sm:text-sm text-slate-600 font-body">
+                                จำนวนของเสียที่พบอยู่ภายในเกณฑ์มาตรฐาน $1$ ส่วนเบี่ยงเบนมาตรฐาน ($\mu_X \pm \sigma_X$)
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Quick Inspect Buttons -->
+                    <div class="flex flex-wrap sm:flex-col gap-2 shrink-0">
+                        <button onclick="simulateRandomLot()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white text-xs font-semibold shadow-xs transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-dice text-amber-300"></i>
+                            <span>สุ่มตรวจ 1 ล็อตจากเครื่องจักร</span>
+                        </button>
+                        <button onclick="triggerDefectAnomaly()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-95 text-white text-xs font-semibold shadow-xs transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                            <span>จำลองเครื่องจักรผิดปกติ</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- MAIN GRID: CONTROLS (5 cols) + CHART & PARAMETERS (7 cols) -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                    
+                    <!-- LEFT COLUMN: FACTORY PARAMETERS & INSPECTION INPUT (5 cols) -->
+                    <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col justify-between space-y-5">
+                        <div class="space-y-4">
+                            <h3 class="font-bold text-slate-800 text-base sm:text-lg border-b border-slate-100 pb-2.5">
+                                <i class="fa-solid fa-sliders text-indigo-600 mr-1.5"></i>ตั้งค่าพารามิเตอร์สายการผลิต
+                            </h3>
+
+                            <!-- Control 1: Sample Lot Size n -->
+                            <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80 space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <label for="slider-n" class="text-xs sm:text-sm font-semibold text-slate-700">
+                                        ขนาดล็อตที่สุ่มตรวจ ($n$ ชิ้น):
+                                    </label>
+                                    <input id="input-n" type="number" min="10" max="1000" step="10" value="200"
+                                        class="w-20 text-center rounded-xl border border-slate-300 bg-white py-1 px-2 text-xs sm:text-sm font-bold text-indigo-700 focus:outline-none focus:border-indigo-500"
+                                        onchange="onNumberInput('n', this.value)">
+                                </div>
+                                <input id="slider-n" type="range" min="10" max="1000" step="10" value="200" class="w-full" oninput="onSliderInput('n', this.value)">
+                                <div class="flex justify-between text-[11px] text-slate-400">
+                                    <span>10 ชิ้น</span>
+                                    <span>200 ชิ้น</span>
+                                    <span>500 ชิ้น</span>
+                                    <span>1,000 ชิ้น</span>
+                                </div>
+                            </div>
+
+                            <!-- Control 2: Machine Defect Rate p -->
+                            <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80 space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <label for="slider-p" class="text-xs sm:text-sm font-semibold text-slate-700">
+                                        อัตราการเกิดของเสีย ($p$):
+                                    </label>
+                                    <div class="flex items-center gap-1.5">
+                                        <input id="input-p" type="number" min="0" max="1" step="0.01" value="0.05"
+                                            class="w-20 text-center rounded-xl border border-slate-300 bg-white py-1 px-2 text-xs sm:text-sm font-bold text-rose-600 focus:outline-none focus:border-rose-500"
+                                            onchange="onNumberInput('p', this.value)">
+                                        <span id="p-percent-label" class="text-xs font-semibold text-slate-500">(5%)</span>
+                                    </div>
+                                </div>
+                                <input id="slider-p" type="range" min="0" max="1" step="0.01" value="0.05" class="w-full slider-rose" oninput="onSliderInput('p', this.value)">
+                                <div class="flex justify-between text-[11px] text-slate-400">
+                                    <span>0.00 (0%)</span>
+                                    <span>0.25</span>
+                                    <span>0.50 (50%)</span>
+                                    <span>0.75</span>
+                                    <span>1.00 (100%)</span>
+                                </div>
+                            </div>
+
+                            <!-- Control 3: Observed Defects in Inspected Lot -->
+                            <div class="bg-amber-50/70 rounded-2xl p-3.5 border border-amber-200/80 space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <label for="slider-obs" class="text-xs sm:text-sm font-bold text-amber-950">
+                                        <i class="fa-solid fa-magnifying-glass text-amber-600 mr-1"></i>ของเสียที่ตรวจพบจริง ($x_{\text{obs}}$):
+                                    </label>
+                                    <input id="input-obs" type="number" min="0" max="200" step="1" value="10"
+                                        class="w-20 text-center rounded-xl border border-amber-300 bg-white py-1 px-2 text-xs sm:text-sm font-bold text-amber-800 focus:outline-none focus:border-amber-500"
+                                        onchange="onNumberInput('obs', this.value)">
+                                </div>
+                                <input id="slider-obs" type="range" min="0" max="200" step="1" value="10" class="w-full slider-amber" oninput="onSliderInput('obs', this.value)">
+                                <div class="flex justify-between text-[11px] text-amber-800/80">
+                                    <span>0 ชิ้น</span>
+                                    <span>เกณฑ์เตือนภัย: &gt; <strong id="threshold-2sd-hint">16.16</strong> ชิ้น</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Control Limits Reference Table -->
+                        <div class="bg-slate-900 text-white rounded-2xl p-4 space-y-2 text-xs">
+                            <div class="font-bold text-indigo-300 uppercase tracking-wider text-[11px]">เกณฑ์การตัดสินใจของฝ่ายควบคุมคุณภาพ (QC)</div>
+                            <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
+                                <span class="text-emerald-400 font-semibold"><i class="fa-solid fa-circle text-[8px] mr-1.5"></i>ช่วงปกติ ($\mu_X \pm \sigma_X$):</span>
+                                <span id="range-1sd-text" class="font-mono font-bold">[6.92, 13.08] ชิ้น</span>
+                            </div>
+                            <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
+                                <span class="text-amber-400 font-semibold"><i class="fa-solid fa-circle text-[8px] mr-1.5"></i>ช่วงเฝ้าระวัง ($\mu_X \pm 2\sigma_X$):</span>
+                                <span id="range-2sd-text" class="font-mono font-bold">[3.84, 16.16] ชิ้น</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-rose-400 font-semibold"><i class="fa-solid fa-circle text-[8px] mr-1.5"></i>สัญญาณเตือนสีแดง:</span>
+                                <span id="danger-limit-text" class="font-mono font-bold text-rose-300">&gt; 16.16 ชิ้น</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT COLUMN: PARAMETER METRIC CARDS + DISTRIBUTION CHART (7 cols) -->
+                    <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col justify-between space-y-5">
+                        
+                        <!-- 4 Parameter Readout Cards -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+                            <div class="bg-amber-50/80 rounded-2xl p-3 border border-amber-200/80 text-center">
+                                <div class="text-[11px] font-semibold text-amber-800">ค่าคาดหมาย ($\mu_X = np$)</div>
+                                <div id="stat-mu" class="text-lg sm:text-xl font-bold text-amber-700 mt-0.5">10.00</div>
+                            </div>
+                            <div class="bg-rose-50/80 rounded-2xl p-3 border border-rose-200/80 text-center">
+                                <div class="text-[11px] font-semibold text-rose-800">ความแปรปรวน ($\sigma_X^2$)</div>
+                                <div id="stat-var" class="text-lg sm:text-xl font-bold text-rose-700 mt-0.5">9.50</div>
+                            </div>
+                            <div class="bg-indigo-600 text-white rounded-2xl p-3 shadow-sm text-center">
+                                <div class="text-[11px] font-medium text-indigo-100">ส่วนเบี่ยงเบน ($\sigma_X$)</div>
+                                <div id="stat-sd" class="text-lg sm:text-xl font-bold mt-0.5">3.08</div>
+                            </div>
+                            <div class="bg-slate-100 rounded-2xl p-3 border border-slate-200 text-center">
+                                <div class="text-[11px] font-semibold text-slate-600">ค่า $Z$-score ของล็อต</div>
+                                <div id="stat-z" class="text-lg sm:text-xl font-bold text-slate-800 mt-0.5">0.00</div>
+                            </div>
+                        </div>
+
+                        <!-- Responsive Canvas Chart Container -->
+                        <div class="space-y-2 flex-1 flex flex-col">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span id="chart-dist-label" class="text-xs sm:text-sm font-bold text-slate-700">
+                                    กราฟการแจกแจงจำนวนของเสีย $X \sim B(200, 0.05)$
+                                </span>
+                                <span id="hover-info-badge" class="text-xs text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">
+                                    ชี้ที่แท่งกราฟเพื่อดูค่า $P(X = x)$
+                                </span>
+                            </div>
+
+                            <div class="relative w-full h-64 sm:h-72 bg-slate-50 rounded-2xl border border-slate-200 p-2">
+                                <canvas id="qc-chart-canvas" class="w-full h-full block"></canvas>
+                            </div>
+
+                            <!-- Chart Legend -->
+                            <div class="flex flex-wrap items-center justify-center gap-4 text-[11px] text-slate-600 pt-1">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="w-3.5 h-3.5 rounded-xs bg-emerald-500/20 border border-emerald-500/40 inline-block"></span>
+                                    <span>แถบช่วงปกติ $\mu_X \pm \sigma_X$</span>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="w-5 h-0.5 border-t-2 border-dashed border-indigo-600 inline-block"></span>
+                                    <span>ตำแหน่งค่าคาดหมาย $\mu_X = np$</span>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="w-3.5 h-3.5 rounded-xs bg-rose-500/15 border border-rose-400/50 inline-block"></span>
+                                    <span>เขตเตือนภัย $x &gt; \mu_X + 2\sigma_X$</span>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span>
+                                    <span>ค่าที่ตรวจพบจริง ($x_{\text{obs}}$)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Live Formula Breakdown Footer -->
+                        <div id="live-formula-footer" class="bg-indigo-50/70 rounded-2xl p-3.5 border border-indigo-100 text-xs sm:text-sm text-slate-800 math-font overflow-x-auto">
+                            <!-- Updated dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 5: POST-EXPERIMENT QUESTIONS (5 ข้อ)                          -->
+    <!-- ===================================================================== -->
+    <section class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-lg shadow-sm">
+                        <i class="fa-solid fa-magnifying-glass-chart"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-800">คำถามหลังการทดลอง (5 ข้อ)</h2>
+                        <p class="text-xs sm:text-sm text-slate-500">ทดลองปรับค่าในเครื่องวิเคราะห์การควบคุมคุณภาพข้างต้น แล้วตอบคำถามต่อไปนี้</p>
+                    </div>
+                </div>
+                <button onclick="revealAllInSection('post-exp-container')" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-list-check"></i>
+                    <span>แสดงเฉลยทั้งหมดในส่วนนี้</span>
+                </button>
+            </div>
+
+            <div class="space-y-4" id="post-exp-container">
+                <!-- Post Q1 -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/40 p-5 space-y-3 transition hover:border-indigo-200">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">1</span>
+                            <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                                เมื่อเครื่องจักรมีอัตราของเสีย $p = 0.05$ และสุ่มตรวจสินค้า $n = 200$ ชิ้น ค่าคาดหมายของจำนวนของเสีย $\mu_X$ บนกราฟอยู่ที่ตำแหน่งใด?
+                            </p>
+                        </div>
+                        <button onclick="toggleAnswer('post-ans-1', this)" class="shrink-0 self-end sm:self-start px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-600 text-slate-600 text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูเฉลย</span>
+                        </button>
+                    </div>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-body focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 transition"></textarea>
+                    <div id="post-ans-1" class="answer-box hidden text-sm text-slate-700 bg-emerald-50/80 border border-emerald-200 p-4 rounded-xl font-body leading-relaxed">
+                        <strong class="text-emerald-800"><i class="fa-solid fa-check-circle mr-1"></i>แนวคำตอบ:</strong>
+                        อยู่ที่ตำแหน่ง <strong>$\mu_X = np = 200 \times 0.05 = 10$ ชิ้น</strong> ซึ่งเป็นตำแหน่งจุดยอดสูงสุดของกราฟแท่งการแจกแจงความน่าจะเป็นพอดี
+                    </div>
+                </div>
+
+                <!-- Post Q2 -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/40 p-5 space-y-3 transition hover:border-indigo-200">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">2</span>
+                            <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                                หากตรึงค่า $n = 100$ ไว้คงที่ แล้วลองเลื่อนค่า $p$ ตั้งแต่ $0.1$ ถึง $0.9$ ค่าความแปรปรวน $\sigma_X^2$ จะมีค่าสูงสุดเมื่อ $p$ มีค่าเท่าใด?
+                            </p>
+                        </div>
+                        <button onclick="toggleAnswer('post-ans-2', this)" class="shrink-0 self-end sm:self-start px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-600 text-slate-600 text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูเฉลย</span>
+                        </button>
+                    </div>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-body focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 transition"></textarea>
+                    <div id="post-ans-2" class="answer-box hidden text-sm text-slate-700 bg-emerald-50/80 border border-emerald-200 p-4 rounded-xl font-body leading-relaxed">
+                        <strong class="text-emerald-800"><i class="fa-solid fa-check-circle mr-1"></i>แนวคำตอบ:</strong>
+                        ค่าความแปรปรวน $\sigma_X^2$ จะมีค่าสูงสุดเมื่อ <strong>$p = 0.5$</strong> (ได้ $\sigma_X^2 = 100(0.5)(0.5) = 25$) เพราะผลคูณ $p(1-p)$ เป็นฟังก์ชันพาราโบลาคว่ำที่ให้ค่าสูงสุด $0.25$ ตรงจุดกึ่งกลาง $p = 0.5$ ซึ่งเป็นจุดที่ผลลัพธ์คาดเดาได้ยากที่สุด
+                    </div>
+                </div>
+
+                <!-- Post Q3 -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/40 p-5 space-y-3 transition hover:border-indigo-200">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">3</span>
+                            <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                                จากข้อ 2 ทำไมเมื่อ $p = 0$ หรือ $p = 1$ ค่าความแปรปรวนจึงลดลงเหลือ $0$?
+                            </p>
+                        </div>
+                        <button onclick="toggleAnswer('post-ans-3', this)" class="shrink-0 self-end sm:self-start px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-600 text-slate-600 text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูเฉลย</span>
+                        </button>
+                    </div>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-body focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 transition"></textarea>
+                    <div id="post-ans-3" class="answer-box hidden text-sm text-slate-700 bg-emerald-50/80 border border-emerald-200 p-4 rounded-xl font-body leading-relaxed">
+                        <strong class="text-emerald-800"><i class="fa-solid fa-check-circle mr-1"></i>แนวคำตอบ:</strong>
+                        เพราะเมื่อ $p = 0$ (ไม่มีของเสียเลยแน่นอน $100\%$) หรือ $p = 1$ (เสียทุกชิ้นแน่นอน $100\%$) ผลลัพธ์ที่เกิดขึ้นจะ <strong>มีความแน่นอนตายตัวเพียงค่าเดียวไม่มีความผันผวน</strong> และเมื่อแทนในสูตร $\sigma_X^2 = np(1-p)$ จะมีพจน์ใดพจน์หนึ่งเป็น $0$ ทำให้ผลคูณเท่ากับ $0$ เสมอ
+                    </div>
+                </div>
+
+                <!-- Post Q4 -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/40 p-5 space-y-3 transition hover:border-indigo-200">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">4</span>
+                            <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                                หากเพิ่มจำนวนสินค้าที่สุ่มตรวจ ($n$) เป็น $4$ เท่า โดยที่ค่า $p$ เท่าเดิม ค่าส่วนเบี่ยงเบนมาตรฐาน $\sigma_X$ จะเพิ่มขึ้นเป็นกี่เท่า?
+                            </p>
+                        </div>
+                        <button onclick="toggleAnswer('post-ans-4', this)" class="shrink-0 self-end sm:self-start px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-600 text-slate-600 text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูเฉลย</span>
+                        </button>
+                    </div>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-body focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 transition"></textarea>
+                    <div id="post-ans-4" class="answer-box hidden text-sm text-slate-700 bg-emerald-50/80 border border-emerald-200 p-4 rounded-xl font-body leading-relaxed">
+                        <strong class="text-emerald-800"><i class="fa-solid fa-check-circle mr-1"></i>แนวคำตอบ:</strong>
+                        จะเพิ่มขึ้นเป็น <strong>$2$ เท่า</strong> ครับ เพราะ $\sigma_{\text{ใหม่}} = \sqrt{(4n)p(1-p)} = \sqrt{4} \cdot \sqrt{np(1-p)} = \mathbf{2\sigma_X}$ (ในขณะที่ความแปรปรวนเพิ่มขึ้น $4$ เท่า)
+                    </div>
+                </div>
+
+                <!-- Post Q5 -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/40 p-5 space-y-3 transition hover:border-indigo-200">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">5</span>
+                            <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                                ในโมเดล หากตรวจพบของเสียจริงเกินกว่า $\mu_X + 2\sigma_X$ ระบบจะขึ้นสัญญาณเตือนสีแดง สิ่งนี้สะท้อนความผิดปกติของเครื่องจักรอย่างไร?
+                            </p>
+                        </div>
+                        <button onclick="toggleAnswer('post-ans-5', this)" class="shrink-0 self-end sm:self-start px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-600 text-slate-600 text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูเฉลย</span>
+                        </button>
+                    </div>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-body focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 transition"></textarea>
+                    <div id="post-ans-5" class="answer-box hidden text-sm text-slate-700 bg-emerald-50/80 border border-emerald-200 p-4 rounded-xl font-body leading-relaxed">
+                        <strong class="text-emerald-800"><i class="fa-solid fa-check-circle mr-1"></i>แนวคำตอบ:</strong>
+                        สะท้อนว่า <strong>อัตราการเกิดของเสียจริงของเครื่องจักรน่าจะสูงกว่าค่ามาตรฐาน $p$ ที่ตั้งไว้</strong> เพราะตามหลักสถิติ หากเครื่องจักรทำงานปกติ โอกาสที่จะสุ่มพบของเสียเกินกว่า $\mu_X + 2\sigma_X$ มีน้อยมาก (ประมาณ $2.5\%$ เท่านั้น) การเกิดเหตุการณ์นี้จึงเป็นสัญญาณบ่งชี้ว่าเครื่องจักรอาจชำรุดหรือเสื่อมสภาพ ต้องหยุดตรวจสอบทันที
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 6: SUMMARY QUESTIONS (5 ข้อ)                                  -->
+    <!-- ===================================================================== -->
+    <section class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-lg shadow-sm">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-800">คำถามสรุปความเข้าใจ (5 ข้อ)</h2>
+                        <p class="text-xs sm:text-sm text-slate-500">ฝึกคำนวณและประยุกต์ใช้สูตรค่าคาดหมายและความแปรปรวนของการแจกแจงทวินาม</p>
+                    </div>
+                </div>
+                <button onclick="revealAllInSection('summary-exp-container')" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-list-check"></i>
+                    <span>แสดงเฉลยทั้งหมดในส่วนนี้</span>
+                </button>
+            </div>
+
+            <div class="space-y-5" id="summary-exp-container">
+                <!-- Summary Q1 -->
+                <div class="rounded-2xl border border-slate-200 p-5 space-y-3 bg-white hover:border-indigo-200 transition">
+                    <div class="flex items-start gap-3.5">
+                        <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">1</span>
+                        <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                            สูตร $\mu_X = np$ สอดคล้องกับสัญชาตญาณในชีวิตจริงอย่างไร จงอธิบายด้วยตัวอย่างข้อสอบปรนัย $4$ ตัวเลือก จำนวน $20$ ข้อ
+                        </p>
+                    </div>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-sm font-body focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition"></textarea>
+                    <div class="flex justify-end">
+                        <button onclick="toggleAnswer('sum-ans-1', this)" class="px-3.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูเฉลย</span>
+                        </button>
+                    </div>
+                    <div id="sum-ans-1" class="answer-box hidden text-sm text-slate-700 bg-indigo-50/60 border border-indigo-100 p-4 rounded-xl font-body leading-relaxed">
+                        <strong class="text-indigo-900"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i>แนวคำตอบ:</strong>
+                        ข้อสอบปรนัย $4$ ตัวเลือก หากเดาสุ่มจะมีโอกาสตอบถูกแต่ละข้อเท่ากับ $p = \frac{1}{4} = 0.25$ (หรือ $25\%$) เมื่อทำข้อสอบทั้งหมด $n = 20$ ข้อ โดยสัญชาตญาณเราคาดว่าจะเดาถูกประมาณ $25\%$ ของ $20$ ข้อ ซึ่งตรงกับสูตร $\mu_X = np = 20 \times 0.25 = \mathbf{5\text{ ข้อ}}$ พอดี
+                    </div>
+                </div>
+
+                <!-- Summary Q2 -->
+                <div class="rounded-2xl border border-slate-200 p-5 space-y-3 bg-white hover:border-indigo-200 transition">
+                    <div class="flex items-start gap-3.5">
+                        <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">2</span>
+                        <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                            กำหนดให้ $X \sim B(60, 0.25)$ จงหาค่าคาดหมาย ความแปรปรวน และส่วนเบี่ยงเบนมาตรฐานของ $X$
+                        </p>
+                    </div>
+                    <textarea rows="2" placeholder="พิมพ์วิธีทำและคำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-sm font-body focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition"></textarea>
+                    <div class="flex justify-end">
+                        <button onclick="toggleAnswer('sum-ans-2', this)" class="px-3.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูเฉลย</span>
+                        </button>
+                    </div>
+                    <div id="sum-ans-2" class="answer-box hidden text-sm text-slate-700 bg-indigo-50/60 border border-indigo-100 p-4 rounded-xl font-body leading-relaxed space-y-1">
+                        <strong class="text-indigo-900"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i>วิธีทำและคำตอบ:</strong><br>
+                        จาก $X \sim B(n=60, p=0.25)$ จะได้ $1 - p = 0.75$<br>
+                        1. <strong>ค่าคาดหมาย:</strong> $\mu_X = np = 60 \times 0.25 = \mathbf{15}$<br>
+                        2. <strong>ความแปรปรวน:</strong> $\sigma_X^2 = np(1-p) = 60 \times 0.25 \times 0.75 = 15 \times 0.75 = \mathbf{11.25}$<br>
+                        3. <strong>ส่วนเบี่ยงเบนมาตรฐาน:</strong> $\sigma_X = \sqrt{11.25} \approx \mathbf{3.35}$
+                    </div>
+                </div>
+
+                <!-- Summary Q3 -->
+                <div class="rounded-2xl border border-slate-200 p-5 space-y-3 bg-white hover:border-indigo-200 transition">
+                    <div class="flex items-start gap-3.5">
+                        <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">3</span>
+                        <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                            ตัวแปรสุ่มทวินามตัวหนึ่งมีค่าคาดหมายเท่ากับ $12$ และความแปรปรวนเท่ากับ $9$ จงหาค่า $n$ และ $p$
+                        </p>
+                    </div>
+                    <textarea rows="3" placeholder="พิมพ์วิธีทำและคำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-sm font-body focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition"></textarea>
+                    <div class="flex justify-end">
+                        <button onclick="toggleAnswer('sum-ans-3', this)" class="px-3.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูเฉลย</span>
+                        </button>
+                    </div>
+                    <div id="sum-ans-3" class="answer-box hidden text-sm text-slate-700 bg-indigo-50/60 border border-indigo-100 p-4 rounded-xl font-body leading-relaxed space-y-1.5">
+                        <strong class="text-indigo-900"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i>วิธีทำและคำตอบ:</strong><br>
+                        • จากโจทย์จะได้สมการที่ (1): $np = 12$ และสมการที่ (2): $np(1-p) = 9$<br>
+                        • แทนค่า $np = 12$ ลงในสมการที่ (2): $12(1 - p) = 9 \implies 1 - p = \frac{9}{12} = 0.75 \implies \mathbf{p = 0.25}$<br>
+                        • แทนค่า $p = 0.25$ กลับในสมการที่ (1): $n(0.25) = 12 \implies n = \frac{12}{0.25} = \mathbf{48}$
+                    </div>
+                </div>
+
+                <!-- Summary Q4 -->
+                <div class="rounded-2xl border border-slate-200 p-5 space-y-3 bg-white hover:border-indigo-200 transition">
+                    <div class="flex items-start gap-3.5">
+                        <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">4</span>
+                        <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                            ในการสุ่มตรวจสินค้า $50$ ชิ้นจากสายการผลิตที่มีอัตราของเสีย $10\%$ หากสุ่มพบของเสีย $12$ ชิ้น ถือว่าเป็นเรื่องปกติหรือผิดปกติ (พิจารณาจากช่วง $\mu \pm 2\sigma$)?
+                        </p>
+                    </div>
+                    <textarea rows="3" placeholder="พิมพ์วิธีทำและคำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-sm font-body focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition"></textarea>
+                    <div class="flex justify-end">
+                        <button onclick="toggleAnswer('sum-ans-4', this)" class="px-3.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูเฉลย</span>
+                        </button>
+                    </div>
+                    <div id="sum-ans-4" class="answer-box hidden text-sm text-slate-700 bg-indigo-50/60 border border-indigo-100 p-4 rounded-xl font-body leading-relaxed space-y-1.5">
+                        <strong class="text-indigo-900"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i>วิธีทำและคำตอบ:</strong><br>
+                        • กำหนด $n = 50, p = 0.10$ คำนวณค่าพารามิเตอร์:<br>
+                        &nbsp;&nbsp;$\mu = np = 50(0.10) = 5$ ชิ้น และ $\sigma = \sqrt{50(0.10)(0.90)} = \sqrt{4.5} \approx 2.12$ ชิ้น<br>
+                        • ช่วงเกณฑ์ปกติ $\mu \pm 2\sigma = 5 \pm 2(2.12) = 5 \pm 4.24 = [0.76, 9.24]$ ชิ้น<br>
+                        • เนื่องจากตรวจพบของเสีย <strong>$12$ ชิ้น ซึ่งเกินกว่า $9.24$ ชิ้น ($\mu + 2\sigma$)</strong> จึงถือว่า <strong>ผิดปกติ</strong>
+                    </div>
+                </div>
+
+                <!-- Summary Q5 -->
+                <div class="rounded-2xl border border-slate-200 p-5 space-y-3 bg-white hover:border-indigo-200 transition">
+                    <div class="flex items-start gap-3.5">
+                        <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">5</span>
+                        <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                            การใช้สูตร $\mu_X = np$ ช่วยประหยัดขั้นตอนจากการใช้สูตรพื้นฐาน $\sum x_i P(X = x_i)$ อย่างไรเมื่อ $n = 1,000$?
+                        </p>
+                    </div>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-sm font-body focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition"></textarea>
+                    <div class="flex justify-end">
+                        <button onclick="toggleAnswer('sum-ans-5', this)" class="px-3.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูเฉลย</span>
+                        </button>
+                    </div>
+                    <div id="sum-ans-5" class="answer-box hidden text-sm text-slate-700 bg-indigo-50/60 border border-indigo-100 p-4 rounded-xl font-body leading-relaxed">
+                        <strong class="text-indigo-900"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i>แนวคำตอบ:</strong>
+                        หากใช้สูตรพื้นฐาน $\sum_{x=0}^{1000} x \binom{1000}{x} p^x (1-p)^{1000-x}$ จะต้องคำนวณค่าจัดหมู่ $\binom{1000}{x}$ และเลขยกกำลังถึง <strong>$1,001$ พจน์</strong> แล้วนำมาบวกรวมกันทั้งหมด ซึ่งซับซ้อนและเสียเวลามาก แต่สูตร $\mu_X = np$ ช่วยให้ <strong>นำ $n$ คูณกับ $p$ เพียงขั้นตอนเดียว</strong> ก็ได้คำตอบที่แม่นยำทันที
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- FOOTER                                                                -->
+    <!-- ===================================================================== -->
+    <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 text-center text-xs sm:text-sm text-slate-500">
+        <div class="border-t border-slate-200 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <div>สื่อการเรียนรู้คณิตศาสตร์เชิงโต้ตอบ • แผนที่ 6: ค่าคาดหมายและความแปรปรวนของการแจกแจงทวินาม</div>
+            <div class="text-slate-400">ออกแบบเพื่อการเรียนรู้ที่เห็นภาพชัดเจนและประยุกต์ใช้ได้จริง</div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT LOGIC (QC FACTORY ANALYZER)                                -->
+    <!-- ===================================================================== -->
+    <script>
+        // Render KaTeX safely
+        function renderMath(element = document.body) {
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(element, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        // Toast Helper (No alert())
+        let toastTimer;
+        function showToast(msg, type = 'info') {
+            const box = document.getElementById('toast-box');
+            const content = document.getElementById('toast-content');
+            const icon = document.getElementById('toast-icon');
+            const text = document.getElementById('toast-text');
+
+            text.textContent = msg;
+            if (type === 'error') {
+                content.className = 'flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-xl border text-sm font-medium bg-rose-600 text-white border-rose-500';
+                icon.className = 'fa-solid fa-triangle-exclamation text-white text-lg';
+            } else if (type === 'success') {
+                content.className = 'flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-xl border text-sm font-medium bg-emerald-600 text-white border-emerald-500';
+                icon.className = 'fa-solid fa-circle-check text-white text-lg';
+            } else {
+                content.className = 'flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-xl border text-sm font-medium bg-slate-800 text-white border-slate-700';
+                icon.className = 'fa-solid fa-circle-info text-indigo-400 text-lg';
+            }
+
+            box.classList.remove('translate-y-24', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.add('translate-y-24', 'opacity-0');
+            }, 3000);
+        }
+
+        // =====================================================================
+        // QC FACTORY ANALYZER STATE & STABLE BINOMIAL PMF COMPUTATION
+        // =====================================================================
+        let lotN = 200;
+        let defectP = 0.05;
+        let observedX = 10;
+        let displayedBars = []; // Stores { x, prob, pxX, pxY, pxW, pxH } for tooltip hit-testing
+        let hoveredBar = null;
+
+        // Numerically stable Binomial PMF calculation for large n up to 1,000
+        function computeBinomialDistribution(n, p) {
+            if (p <= 0) {
+                return [{ x: 0, prob: 1 }];
+            }
+            if (p >= 1) {
+                return [{ x: n, prob: 1 }];
+            }
+
+            const mu = n * p;
+            const sd = Math.sqrt(n * p * (1 - p));
+            const mode = Math.floor((n + 1) * p);
+
+            // Compute unnormalized probabilities outward from the mode to prevent underflow/overflow
+            const rawProbs = new Array(n + 1).fill(0);
+            rawProbs[mode] = 1.0;
+
+            const q = 1 - p;
+            // Upward recurrence: P(X = k+1) = P(X = k) * ((n - k) / (k + 1)) * (p / q)
+            for (let k = mode; k < n; k++) {
+                rawProbs[k + 1] = rawProbs[k] * ((n - k) / (k + 1)) * (p / q);
+                if (rawProbs[k + 1] < 1e-15) break;
+            }
+            // Downward recurrence: P(X = k-1) = P(X = k) * (k / (n - k + 1)) * (q / p)
+            for (let k = mode; k > 0; k--) {
+                rawProbs[k - 1] = rawProbs[k] * (k / (n - k + 1)) * (q / p);
+                if (rawProbs[k - 1] < 1e-15) break;
+            }
+
+            const totalSum = rawProbs.reduce((acc, v) => acc + v, 0);
+
+            // Determine visible window around [mu - 4.2*sd, mu + 4.2*sd] so bars remain readable even at n=1000
+            let minX = Math.max(0, Math.floor(mu - Math.max(6, 4.2 * sd)));
+            let maxX = Math.min(n, Math.ceil(mu + Math.max(6, 4.2 * sd)));
+
+            // Include observedX in window if within reasonable reach
+            if (observedX >= minX - 8 && observedX < minX) minX = Math.max(0, observedX - 1);
+            if (observedX <= maxX + 8 && observedX > maxX) maxX = Math.min(n, observedX + 1);
+
+            if (n <= 45) {
+                minX = 0;
+                maxX = n;
+            }
+
+            const result = [];
+            for (let x = minX; x <= maxX; x++) {
+                result.push({
+                    x,
+                    prob: rawProbs[x] / totalSum
+                });
+            }
+            return result;
+        }
+
+        // Apply Preset Scenarios
+        function applyQCPreset(nVal, pVal, obsVal) {
+            lotN = nVal;
+            defectP = pVal;
+            observedX = Math.min(nVal, Math.max(0, obsVal));
+
+            syncAllInputs();
+            updateAnalyzer();
+            showToast(`ตั้งค่า n = ${lotN}, p = ${defectP.toFixed(2)}, ตรวจพบ ${observedX} ชิ้น`, 'success');
+        }
+
+        function onSliderInput(field, val) {
+            if (field === 'n') {
+                lotN = Math.max(10, Math.min(1000, parseInt(val, 10) || 200));
+                if (observedX > lotN) observedX = lotN;
+                // Keep observedX near expected value when changing n unless user explicitly adjusts obs
+                observedX = Math.round(lotN * defectP);
+            } else if (field === 'p') {
+                defectP = Math.max(0, Math.min(1, Math.round((parseFloat(val) || 0) * 100) / 100));
+                observedX = Math.round(lotN * defectP);
+            } else if (field === 'obs') {
+                observedX = Math.max(0, Math.min(lotN, parseInt(val, 10) || 0));
+            }
+            syncAllInputs();
+            updateAnalyzer();
+        }
+
+        function onNumberInput(field, val) {
+            onSliderInput(field, val);
+        }
+
+        function syncAllInputs() {
+            document.getElementById('slider-n').value = lotN;
+            document.getElementById('input-n').value = lotN;
+
+            document.getElementById('slider-p').value = defectP.toFixed(2);
+            document.getElementById('input-p').value = defectP.toFixed(2);
+            document.getElementById('p-percent-label').textContent = `(${Math.round(defectP * 100)}%)`;
+
+            const obsSlider = document.getElementById('slider-obs');
+            const obsInput = document.getElementById('input-obs');
+            obsSlider.max = lotN;
+            obsInput.max = lotN;
+            obsSlider.value = observedX;
+            obsInput.value = observedX;
+        }
+
+        // Simulate Drawing 1 Random Binomial Lot from B(n, p)
+        function simulateRandomLot() {
+            let defects = 0;
+            for (let i = 0; i < lotN; i++) {
+                if (Math.random() < defectP) defects++;
+            }
+            observedX = defects;
+            syncAllInputs();
+            updateAnalyzer();
+            showToast(`สุ่มตรวจล็อตสินค้า ${lotN} ชิ้น พบของเสียจริง ${observedX} ชิ้น`, 'info');
+        }
+
+        // Simulate Machine Fault (x_obs > mu + 2*sd)
+        function triggerDefectAnomaly() {
+            const mu = lotN * defectP;
+            const sd = Math.sqrt(lotN * defectP * (1 - defectP));
+            const anomalyVal = Math.min(lotN, Math.floor(mu + 2 * sd) + Math.max(2, Math.ceil(sd * 0.8)));
+            observedX = anomalyVal;
+            syncAllInputs();
+            updateAnalyzer();
+            showToast(`สัญญาณเตือน! ตรวจพบของเสียสูงถึง ${observedX} ชิ้น (เกินเกณฑ์ +2SD)`, 'error');
+        }
+
+        // Update All Metrics, Decision Banner, and Chart
+        function updateAnalyzer() {
+            const mu = lotN * defectP;
+            const variance = lotN * defectP * (1 - defectP);
+            const sd = Math.sqrt(variance);
+
+            const low1SD = Math.max(0, mu - sd);
+            const high1SD = Math.min(lotN, mu + sd);
+            const low2SD = Math.max(0, mu - 2 * sd);
+            const high2SD = Math.min(lotN, mu + 2 * sd);
+
+            const zScore = sd > 0 ? (observedX - mu) / sd : (observedX === mu ? 0 : Infinity);
+
+            // Update Parameter Readout Cards
+            document.getElementById('stat-mu').textContent = mu.toFixed(2);
+            document.getElementById('stat-var').textContent = variance.toFixed(2);
+            document.getElementById('stat-sd').textContent = sd.toFixed(2);
+            document.getElementById('stat-z').textContent = isFinite(zScore) ? zScore.toFixed(2) : (observedX > mu ? '+∞' : '-∞');
+
+            // Update Control Limits Table
+            document.getElementById('range-1sd-text').textContent = `[${low1SD.toFixed(2)}, ${high1SD.toFixed(2)}] ชิ้น`;
+            document.getElementById('range-2sd-text').textContent = `[${low2SD.toFixed(2)}, ${high2SD.toFixed(2)}] ชิ้น`;
+            document.getElementById('danger-limit-text').textContent = `> ${high2SD.toFixed(2)} ชิ้น`;
+            document.getElementById('threshold-2sd-hint').textContent = high2SD.toFixed(2);
+
+            document.getElementById('chart-dist-label').innerHTML = `กราฟการแจกแจงจำนวนของเสีย $X \\sim B(${lotN}, ${defectP.toFixed(2)})$`;
+
+            // Update QC Decision Banner
+            const banner = document.getElementById('qc-decision-banner');
+            const iconBox = document.getElementById('qc-decision-icon-box');
+            const icon = document.getElementById('qc-decision-icon');
+            const badge = document.getElementById('qc-decision-badge');
+            const obsSummary = document.getElementById('qc-obs-summary');
+            const title = document.getElementById('qc-decision-title');
+            const desc = document.getElementById('qc-decision-desc');
+
+            obsSummary.innerHTML = `พบของเสียจริง $x_{\\text{obs}} = ${observedX}$ ชิ้น (ค่าคาดหมาย $\\mu_X = ${mu.toFixed(2)}$)`;
+
+            // Check if exceeds mu + 2*sd (with tiny epsilon for floating point safety)
+            const isCritical = observedX > mu + 2 * sd + 1e-9;
+            const isWarning = !isCritical && (observedX > mu + sd + 1e-9 || observedX < mu - sd - 1e-9);
+
+            if (isCritical) {
+                banner.className = 'rounded-2xl p-4 sm:p-5 border-2 transition-all duration-300 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-rose-50 border-rose-400 pulse-danger';
+                iconBox.className = 'w-11 h-11 rounded-2xl bg-rose-600 text-white flex items-center justify-center text-xl shrink-0 shadow-sm';
+                icon.className = 'fa-solid fa-bell';
+                badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-600 text-white';
+                badge.textContent = 'สัญญาณเตือนสีแดง! (Critical Alert)';
+                title.className = 'font-bold text-rose-900 text-sm sm:text-base';
+                title.innerHTML = `พบของเสียเกินเกณฑ์ $\\mu_X + 2\\sigma_X$ ($${observedX} > ${high2SD.toFixed(2)}$) — เครื่องจักรอาจผิดปกติ!`;
+                desc.className = 'text-xs sm:text-sm text-rose-800 font-body';
+                desc.textContent = 'โอกาสเกิดเหตุการณ์นี้โดยบังเอิญต่ำมาก ควรหยุดสายการผลิตเพื่อตรวจสอบเครื่องจักรและส่งคืนล็อตสินค้านี้ทันที';
+            } else if (isWarning) {
+                banner.className = 'rounded-2xl p-4 sm:p-5 border-2 transition-all duration-300 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-amber-50 border-amber-300';
+                iconBox.className = 'w-11 h-11 rounded-2xl bg-amber-500 text-white flex items-center justify-center text-xl shrink-0 shadow-sm';
+                icon.className = 'fa-solid fa-eye';
+                badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500 text-white';
+                badge.textContent = 'เฝ้าระวังการผลิต (Warning Zone)';
+                title.className = 'font-bold text-amber-950 text-sm sm:text-base';
+                title.textContent = 'จำนวนของเสียอยู่นอกช่วง 1 SD แต่ยังไม่เกินเกณฑ์ 2 SD';
+                desc.className = 'text-xs sm:text-sm text-amber-800 font-body';
+                desc.textContent = 'สามารถรับล็อตสินค้าได้ แต่ควรบันทึกข้อมูลและสุ่มตรวจถี่ขึ้นในรอบการผลิตถัดไป';
+            } else {
+                banner.className = 'rounded-2xl p-4 sm:p-5 border-2 transition-all duration-300 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-emerald-50 border-emerald-300';
+                iconBox.className = 'w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-xl shrink-0 shadow-sm';
+                icon.className = 'fa-solid fa-circle-check';
+                badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-600 text-white';
+                badge.textContent = 'ผ่านเกณฑ์ปกติ (Normal Operation)';
+                title.className = 'font-bold text-slate-800 text-sm sm:text-base';
+                title.textContent = 'กระบวนการผลิตทำงานเป็นปกติ — อนุมัติรับล็อตสินค้าเข้าคลังได้';
+                desc.className = 'text-xs sm:text-sm text-slate-600 font-body';
+                desc.innerHTML = 'จำนวนของเสียที่พบอยู่ภายในเกณฑ์มาตรฐาน $1$ ส่วนเบี่ยงเบนมาตรฐาน ($\\mu_X \\pm \\sigma_X$)';
+            }
+
+            // Update Live Formula Footer
+            const footerEl = document.getElementById('live-formula-footer');
+            const qVal = Math.round((1 - defectP) * 100) / 100;
+            footerEl.innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span><strong>การคำนวณสูตรลัด:</strong> $\\mu_X = (${lotN})(${defectP.toFixed(2)}) = \\mathbf{${mu.toFixed(2)}}$</span>
+                    <span>•</span>
+                    <span>$\\sigma_X^2 = (${lotN})(${defectP.toFixed(2)})(${qVal.toFixed(2)}) = \\mathbf{${variance.toFixed(2)}}$</span>
+                    <span>•</span>
+                    <span>$\\sigma_X = \\sqrt{${variance.toFixed(2)}} = \\mathbf{${sd.toFixed(2)}}$</span>
+                </div>
+            `;
+
+            renderMath(banner);
+            renderMath(document.getElementById('chart-dist-label'));
+            renderMath(footerEl);
+
+            drawQCChart(mu, sd);
+        }
+
+        // =====================================================================
+        // DRAW RESPONSIVE BINOMIAL QC CHART ON CANVAS
+        // =====================================================================
+        function drawQCChart(mu, sd) {
+            const canvas = document.getElementById('qc-chart-canvas');
+            if (!canvas) return;
+            const parent = canvas.parentElement;
+            const rect = parent.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+
+            canvas.width = Math.round(rect.width * dpr);
+            canvas.height = Math.round(rect.height * dpr);
+
+            const ctx = canvas.getContext('2d');
+            ctx.save();
+            ctx.scale(dpr, dpr);
+
+            const w = rect.width;
+            const h = rect.height;
+            ctx.clearRect(0, 0, w, h);
+
+            const padLeft = 46;
+            const padRight = 20;
+            const padTop = 26;
+            const padBottom = 30;
+            const plotW = w - padLeft - padRight;
+            const plotH = h - padTop - padBottom;
+
+            if (plotW <= 0 || plotH <= 0) {
+                ctx.restore();
+                return;
+            }
+
+            const data = computeBinomialDistribution(lotN, defectP);
+            const minX = data[0].x;
+            const maxX = data[data.length - 1].x;
+            const countBins = data.length;
+            const maxProb = Math.max(...data.map(d => d.prob), 0.01);
+
+            const stepW = plotW / countBins;
+            const getCenterX = (xVal) => padLeft + (xVal - minX + 0.5) * stepW;
+
+            // 1. Shaded Normal Band: [mu - sd, mu + sd]
+            if (sd > 0) {
+                const bandStart = Math.max(padLeft, getCenterX(mu - sd));
+                const bandEnd = Math.min(w - padRight, getCenterX(mu + sd));
+                if (bandEnd > bandStart) {
+                    ctx.fillStyle = 'rgba(16, 185, 129, 0.12)';
+                    ctx.fillRect(bandStart, padTop, bandEnd - bandStart, plotH);
+                }
+
+                // Shaded Danger Zone: x > mu + 2*sd
+                const dangerStart = Math.max(padLeft, getCenterX(mu + 2 * sd));
+                const dangerEnd = w - padRight;
+                if (dangerEnd > dangerStart) {
+                    ctx.fillStyle = 'rgba(225, 29, 72, 0.10)';
+                    ctx.fillRect(dangerStart, padTop, dangerEnd - dangerStart, plotH);
+                }
+            }
+
+            // 2. Y-Axis Gridlines
+            ctx.font = '10px Prompt, sans-serif';
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            const yTicks = 4;
+            for (let i = 0; i <= yTicks; i++) {
+                const frac = i / yTicks;
+                const py = padTop + plotH - frac * plotH;
+                const val = frac * maxProb;
+
+                ctx.strokeStyle = '#e2e8f0';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(padLeft, py);
+                ctx.lineTo(w - padRight, py);
+                ctx.stroke();
+
+                ctx.fillStyle = '#64748b';
+                ctx.fillText(val.toFixed(2), padLeft - 6, py);
+            }
+
+            // 3. Draw PMF Bars
+            displayedBars = [];
+            const barW = Math.max(4, Math.min(34, stepW * 0.72));
+
+            data.forEach(item => {
+                const cx = getCenterX(item.x);
+                const bh = (item.prob / maxProb) * (plotH - 6);
+                const bx = cx - barW / 2;
+                const by = padTop + plotH - bh;
+
+                const isObs = item.x === observedX;
+                const isDanger = item.x > mu + 2 * sd + 1e-9;
+                const isHovered = hoveredBar && hoveredBar.x === item.x;
+
+                if (isObs) {
+                    ctx.fillStyle = isDanger ? '#e11d48' : '#f59e0b';
+                } else if (isHovered) {
+                    ctx.fillStyle = '#312e81';
+                } else if (isDanger) {
+                    ctx.fillStyle = '#fb7185';
+                } else {
+                    ctx.fillStyle = '#6366f1';
+                }
+
+                ctx.beginPath();
+                ctx.roundRect(bx, by, barW, Math.max(2, bh), [4, 4, 0, 0]);
+                ctx.fill();
+
+                displayedBars.push({
+                    x: item.x,
+                    prob: item.prob,
+                    pxX: bx,
+                    pxY: by,
+                    pxW: barW,
+                    pxH: Math.max(4, bh)
+                });
+            });
+
+            // 4. Vertical Dashed Line for Mean (\mu_X = np)
+            const muX = getCenterX(mu);
+            if (muX >= padLeft && muX <= w - padRight) {
+                ctx.save();
+                ctx.strokeStyle = '#4338ca';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([5, 4]);
+                ctx.beginPath();
+                ctx.moveTo(muX, padTop);
+                ctx.lineTo(muX, padTop + plotH);
+                ctx.stroke();
+                ctx.restore();
+
+                ctx.fillStyle = '#3730a3';
+                ctx.font = 'bold 11px Prompt, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(`μ=${mu.toFixed(1)}`, muX, padTop - 10);
+            }
+
+            // 5. Vertical Line for Danger Threshold (\mu_X + 2\sigma_X)
+            if (sd > 0) {
+                const limitX = getCenterX(mu + 2 * sd);
+                if (limitX >= padLeft && limitX <= w - padRight) {
+                    ctx.save();
+                    ctx.strokeStyle = '#e11d48';
+                    ctx.lineWidth = 1.6;
+                    ctx.setLineDash([3, 3]);
+                    ctx.beginPath();
+                    ctx.moveTo(limitX, padTop + 4);
+                    ctx.lineTo(limitX, padTop + plotH);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    ctx.fillStyle = '#be123c';
+                    ctx.font = 'bold 10px Prompt, sans-serif';
+                    ctx.textAlign = 'left';
+                    ctx.fillText(`+2σ`, limitX + 3, padTop + 12);
+                }
+            }
+
+            // 6. Marker Pin for Observed Defects (x_obs)
+            const obsPx = getCenterX(observedX);
+            if (obsPx >= padLeft && obsPx <= w - padRight) {
+                const isDanger = observedX > mu + 2 * sd + 1e-9;
+                ctx.fillStyle = isDanger ? '#e11d48' : '#d97706';
+                ctx.beginPath();
+                ctx.arc(obsPx, padTop + plotH, 5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+            }
+
+            // 7. X-Axis Ticks
+            ctx.fillStyle = '#475569';
+            ctx.font = '11px Prompt, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            const labelStep = Math.max(1, Math.ceil(countBins / 14));
+            data.forEach((item, idx) => {
+                if (idx % labelStep === 0 || item.x === observedX) {
+                    const cx = getCenterX(item.x);
+                    ctx.fillStyle = item.x === observedX ? '#b45309' : '#475569';
+                    ctx.font = item.x === observedX ? 'bold 11px Prompt, sans-serif' : '11px Prompt, sans-serif';
+                    ctx.fillText(item.x.toString(), cx, padTop + plotH + 6);
+                }
+            });
+
+            ctx.restore();
+        }
+
+        // Hover Tooltip Interaction on Canvas
+        function setupCanvasHover() {
+            const canvas = document.getElementById('qc-chart-canvas');
+            const badge = document.getElementById('hover-info-badge');
+
+            canvas.addEventListener('mousemove', (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const mx = e.clientX - rect.left;
+
+                let found = null;
+                for (const bar of displayedBars) {
+                    if (mx >= bar.pxX - 2 && mx <= bar.pxX + bar.pxW + 2) {
+                        found = bar;
+                        break;
+                    }
+                }
+
+                if (found !== hoveredBar) {
+                    hoveredBar = found;
+                    if (found) {
+                        badge.innerHTML = `$P(X = ${found.x}) = \\mathbf{${found.prob.toFixed(4)}}$ (${(found.prob * 100).toFixed(2)}%)`;
+                        renderMath(badge);
+                    } else {
+                        badge.innerHTML = 'ชี้ที่แท่งกราฟเพื่อดูค่า $P(X = x)$';
+                        renderMath(badge);
+                    }
+                    const mu = lotN * defectP;
+                    const sd = Math.sqrt(lotN * defectP * (1 - defectP));
+                    drawQCChart(mu, sd);
+                }
+            });
+
+            canvas.addEventListener('mouseleave', () => {
+                hoveredBar = null;
+                badge.innerHTML = 'ชี้ที่แท่งกราฟเพื่อดูค่า $P(X = x)$';
+                renderMath(badge);
+                const mu = lotN * defectP;
+                const sd = Math.sqrt(lotN * defectP * (1 - defectP));
+                drawQCChart(mu, sd);
+            });
+        }
+
+        // Toggle Single Answer Accordion
+        function toggleAnswer(id, btn) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const hidden = el.classList.contains('hidden');
+            if (hidden) {
+                el.classList.remove('hidden');
+                el.classList.add('animate-pop');
+                btn.innerHTML = `<i class="fa-solid fa-eye-slash"></i><span>ซ่อนเฉลย</span>`;
+                renderMath(el);
+            } else {
+                el.classList.add('hidden');
+                btn.innerHTML = `<i class="fa-solid fa-eye"></i><span>ดูเฉลย</span>`;
+            }
+        }
+
+        // Reveal All Answers in a Section
+        function revealAllInSection(containerId) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            const boxes = container.querySelectorAll('.answer-box');
+            boxes.forEach(box => {
+                box.classList.remove('hidden');
+                box.classList.add('animate-pop');
+            });
+            const buttons = container.querySelectorAll('button[onclick^="toggleAnswer"]');
+            buttons.forEach(btn => {
+                btn.innerHTML = `<i class="fa-solid fa-eye-slash"></i><span>ซ่อนเฉลย</span>`;
+            });
+            renderMath(container);
+            showToast('แสดงแนวคำตอบเฉลยทั้งหมดในส่วนนี้แล้ว', 'success');
+        }
+
+        // Initialize on Load
+        window.addEventListener('DOMContentLoaded', () => {
+            syncAllInputs();
+            setupCanvasHover();
+            updateAnalyzer();
+            setTimeout(() => renderMath(), 200);
+        });
+
+        window.addEventListener('resize', () => {
+            const mu = lotN * defectP;
+            const sd = Math.sqrt(lotN * defectP * (1 - defectP));
+            drawQCChart(mu, sd);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แผนที่ 2: การแจกแจงความน่าจะเป็นและค่าคาดหมาย (E(X))</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Prompt & Sarabun -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX for crisp mathematical typesetting -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Sarabun', 'sans-serif'],
+                        body: ['Sarabun', 'Prompt', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #1e293b;
+            font-family: 'Prompt', sans-serif;
+            overflow-x: hidden;
+        }
+        .math-font .katex {
+            font-size: 1.05em;
+        }
+        /* Custom Range Slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 8px;
+            border-radius: 999px;
+            background: #e2e8f0;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -5px;
+            background-color: #4f46e5;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 5px rgba(79, 70, 229, 0.4);
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            background-color: #4338ca;
+        }
+        /* Seesaw Beam Smooth Physics Transition */
+        #seesaw-beam-group {
+            transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-origin: 50% 100%;
+        }
+        #fulcrum-pointer {
+            transition: left 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .prob-bar {
+            transition: height 0.25s ease-out, background-color 0.25s ease;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.95); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Toast Notification (No alert()) -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div id="toast-content" class="flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-xl border text-sm font-medium bg-slate-800 text-white border-slate-700">
+            <i id="toast-icon" class="fa-solid fa-circle-info text-indigo-400 text-lg"></i>
+            <span id="toast-text">ข้อความแจ้งเตือน</span>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 1: HERO HEADER                                                -->
+    <!-- ===================================================================== -->
+    <header class="bg-gradient-to-br from-indigo-950 via-indigo-900 to-violet-900 text-white shadow-lg relative overflow-hidden">
+        <!-- Decorative Ambient Glows -->
+        <div class="absolute top-0 right-0 -mr-20 -mt-20 w-80 h-80 rounded-full bg-violet-500/20 blur-3xl pointer-events-none"></div>
+        <div class="absolute bottom-0 left-0 -ml-20 -mb-20 w-72 h-72 rounded-full bg-emerald-400/15 blur-3xl pointer-events-none"></div>
+
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 relative z-10">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6 py-3">
+                <div class="space-y-3 max-w-3xl">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-indigo-100 text-xs sm:text-sm font-medium">
+                        <i class="fa-solid fa-scale-balanced text-amber-300"></i>
+                        <span>รายวิชาคณิตศาสตร์เพิ่มเติม • บทที่ 4 การแจกแจงความน่าจะเป็นเบื้องต้น</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-4xl font-bold tracking-tight leading-snug text-white">
+                        แผนที่ 2: การแจกแจงความน่าจะเป็นและค่าคาดหมาย ($E(X)$)
+                    </h1>
+                    <p class="text-indigo-100/90 text-sm sm:text-base font-body leading-relaxed">
+                        เรียนรู้การสร้างตารางและกราฟแจกแจงความน่าจะเป็นของตัวแปรสุ่มไม่ต่อเนื่อง พร้อมสำรวจความหมายของค่าคาดหมายในฐานะ "จุดศูนย์ถ่วงของความน่าจะเป็น" และ "ค่าเฉลี่ยในระยะยาว"
+                    </p>
+                </div>
+
+                <!-- Formula Highlight Card -->
+                <div class="shrink-0 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 sm:p-5 text-center shadow-inner">
+                    <div class="text-xs uppercase tracking-wider text-indigo-200 mb-1">สูตรค่าคาดหมาย</div>
+                    <div class="text-lg sm:text-xl font-bold text-amber-300 math-font">
+                        $$E(X) = \sum_{i=1}^{n} x_i P(X = x_i)$$
+                    </div>
+                    <div class="text-xs text-indigo-100 mt-1">ค่าเฉลี่ยถ่วงน้ำหนักด้วยความน่าจะเป็น</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: LEARNING OBJECTIVES                                        -->
+    <!-- ===================================================================== -->
+    <section class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+            <div class="flex items-center gap-3 mb-5">
+                <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-lg shadow-sm">
+                    <i class="fa-solid fa-bullseye"></i>
+                </div>
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-800">จุดประสงค์การเรียนรู้</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">เป้าหมายความเข้าใจเมื่อศึกษาแผนที่การเรียนรู้นี้จบ</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+                <!-- Objective 1 -->
+                <div class="flex items-start gap-4 p-4 sm:p-5 rounded-2xl bg-emerald-50/60 border border-emerald-100">
+                    <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white font-bold flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                        1
+                    </div>
+                    <p class="text-slate-700 text-sm sm:text-base leading-relaxed font-body">
+                        สร้างตารางและเขียนกราฟแสดงการแจกแจงความน่าจะเป็นของตัวแปรสุ่มไม่ต่อเนื่องได้
+                    </p>
+                </div>
+
+                <!-- Objective 2 -->
+                <div class="flex items-start gap-4 p-4 sm:p-5 rounded-2xl bg-violet-50/60 border border-violet-100">
+                    <div class="w-8 h-8 rounded-xl bg-violet-600 text-white font-bold flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                        2
+                    </div>
+                    <p class="text-slate-700 text-sm sm:text-base leading-relaxed font-body">
+                        คำนวณและแปลความหมายของค่าคาดหมาย ($E(X)$ หรือ $\mu_X$) ในบริบทของสถานการณ์จริงได้
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3: SUMMARY OF CONTENT (สรุปเนื้อหา)                           -->
+    <!-- ===================================================================== -->
+    <section class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="flex items-center gap-3 mb-6">
+            <div class="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-lg shadow-sm">
+                <i class="fa-solid fa-book-open"></i>
+            </div>
+            <div>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-800">สรุปเนื้อหาสำคัญ</h2>
+                <p class="text-xs sm:text-sm text-slate-500">นิยาม สมบัติของการแจกแจงความน่าจะเป็น และความหมายของค่าคาดหมาย</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Concept 1: Probability Distribution -->
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 sm:p-7 flex flex-col justify-between space-y-5 hover:shadow-md transition-shadow">
+                <div class="space-y-3">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-semibold">
+                        <span>หัวข้อที่ 1</span>
+                        <span>•</span>
+                        <span>Probability Distribution</span>
+                    </div>
+                    <h3 class="text-lg sm:text-xl font-bold text-slate-800">
+                        การแจกแจงความน่าจะเป็น
+                    </h3>
+                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed font-body">
+                        คือ การจับคู่ระหว่างค่าที่เป็นไปได้ทั้งหมดของ $X$ ($x_i$) กับความน่าจะเป็น $P(X = x_i)$ โดยต้องมีสมบัติสำคัญ 2 ประการ ดังนี้:
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                        <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-3.5 text-center">
+                            <div class="text-xs text-indigo-600 font-semibold mb-1">สมบัติข้อที่ 1</div>
+                            <div class="text-sm sm:text-base font-bold text-slate-800 math-font">
+                                $0 \le P(X = x_i) \le 1$
+                            </div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">สำหรับทุกค่า $i = 1, 2, \dots, n$</div>
+                        </div>
+                        <div class="bg-emerald-50/70 border border-emerald-100 rounded-2xl p-3.5 text-center">
+                            <div class="text-xs text-emerald-600 font-semibold mb-1">สมบัติข้อที่ 2</div>
+                            <div class="text-sm sm:text-base font-bold text-slate-800 math-font">
+                                $\sum_{i=1}^{n} P(X = x_i) = 1$
+                            </div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">ผลรวมความน่าจะเป็นต้องเท่ากับ 1</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mini Example Table -->
+                <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80">
+                    <div class="text-xs font-semibold text-slate-600 mb-2 flex items-center justify-between">
+                        <span><i class="fa-solid fa-table text-indigo-500 mr-1.5"></i>ตัวอย่างตารางแจกแจง (โยนเหรียญ 2 เหรียญ, $X=$ จำนวนหัว)</span>
+                        <span class="text-emerald-600 font-bold">รวม = 1.00</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-center text-xs sm:text-sm border-collapse bg-white rounded-xl overflow-hidden shadow-2xs">
+                            <thead>
+                                <tr class="bg-indigo-600 text-white">
+                                    <th class="py-2 px-3 border-r border-indigo-500 font-medium">$x_i$</th>
+                                    <th class="py-2 px-3 border-r border-indigo-500 font-semibold">0</th>
+                                    <th class="py-2 px-3 border-r border-indigo-500 font-semibold">1</th>
+                                    <th class="py-2 px-3 font-semibold">2</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="text-slate-700 font-medium">
+                                    <td class="py-2 px-3 bg-slate-100 border-r border-slate-200 font-semibold">$P(X = x_i)$</td>
+                                    <td class="py-2 px-3 border-r border-slate-200">0.25</td>
+                                    <td class="py-2 px-3 border-r border-slate-200">0.50</td>
+                                    <td class="py-2 px-3">0.25</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Concept 2: Expected Value -->
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 sm:p-7 flex flex-col justify-between space-y-5 hover:shadow-md transition-shadow">
+                <div class="space-y-3">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-violet-50 text-violet-700 text-xs font-semibold">
+                        <span>หัวข้อที่ 2</span>
+                        <span>•</span>
+                        <span>Expected Value</span>
+                    </div>
+                    <h3 class="text-lg sm:text-xl font-bold text-slate-800">
+                        ค่าคาดหมาย (Expected Value)
+                    </h3>
+                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed font-body">
+                        คือ <span class="font-semibold text-violet-700 bg-violet-50 px-1.5 py-0.5 rounded">ค่าเฉลี่ยถ่วงน้ำหนักด้วยความน่าจะเป็นของตัวแปรสุ่ม</span> เขียนแทนด้วย $E(X)$ หรือ $\mu_X$ คำนวณได้จากสูตร:
+                    </p>
+                    <div class="bg-gradient-to-r from-violet-50 to-indigo-50 border border-violet-200/80 rounded-2xl p-4 text-center math-font">
+                        $$E(X) = \mu_X = \sum_{i=1}^{n} x_i P(X = x_i) = x_1 P(X=x_1) + x_2 P(X=x_2) + \dots + x_n P(X=x_n)$$
+                    </div>
+                </div>
+
+                <div class="bg-amber-50/70 rounded-2xl p-4 border border-amber-200/80 space-y-2">
+                    <div class="text-xs sm:text-sm font-bold text-amber-900 flex items-center gap-1.5">
+                        <i class="fa-solid fa-lightbulb text-amber-500"></i>
+                        <span>ความหมายเชิงกายภาพและสถิติ:</span>
+                    </div>
+                    <ul class="text-xs sm:text-sm text-slate-700 space-y-1.5 font-body list-disc list-inside leading-relaxed">
+                        <li><strong>จุดศูนย์ถ่วง (Center of Mass):</strong> ตำแหน่งจุดหมุนที่ทำให้คานแท่งความน่าจะเป็นสมดุลพอดี</li>
+                        <li><strong>แนวโน้มระยะยาว (Long-Run Average):</strong> หากทำการทดลองซ้ำจำนวนมากครั้ง ค่าเฉลี่ยของผลลัพธ์จะลู่เข้าใกล้ $E(X)$ เสมอ</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 4: INTERACTIVE MODEL (Probability Seesaw & Simulator)         -->
+    <!-- ===================================================================== -->
+    <section class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-white rounded-3xl shadow-md border border-indigo-100 overflow-hidden">
+            
+            <!-- Model Header -->
+            <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-violet-950 text-white p-6 sm:p-8">
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs font-medium mb-2">
+                            <i class="fa-solid fa-sliders text-amber-300"></i>
+                            <span>โมเดลอินเทอร์แรกทีฟ (Interactive Simulation)</span>
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-white">
+                            คานงัดความน่าจะเป็นและเครื่องจำลองระยะยาว
+                        </h2>
+                        <p class="text-slate-300 text-xs sm:text-sm mt-1">
+                            Probability Seesaw & Long-Run Simulator — ปรับความน่าจะเป็นแต่ละค่า สังเกตจุดสมดุล $E(X)$ และจำลองการสุ่มซ้ำในระยะยาว
+                        </p>
+                    </div>
+
+                    <!-- Preset Buttons -->
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                        <button onclick="applyPreset('symmetric')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium transition">
+                            <i class="fa-solid fa-arrows-left-right mr-1 text-cyan-300"></i>สมมาตร
+                        </button>
+                        <button onclick="applyPreset('rightSkew')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium transition">
+                            <i class="fa-solid fa-arrow-trend-up mr-1 text-amber-300"></i>หนักขวา
+                        </button>
+                        <button onclick="applyPreset('leftSkew')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium transition">
+                            <i class="fa-solid fa-arrow-trend-down mr-1 text-rose-300"></i>หนักซ้าย
+                        </button>
+                        <button onclick="applyPreset('uniform')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium transition">
+                            <i class="fa-solid fa-equals mr-1 text-emerald-300"></i>เท่ากันทุกค่า
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Body -->
+            <div class="p-6 sm:p-8 space-y-8 bg-slate-50/50">
+
+                <!-- Validation Warning Banner (Shown when sum != 1) -->
+                <div id="prob-warning-banner" class="hidden rounded-2xl bg-rose-50 border-2 border-rose-300 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-pop">
+                    <div class="flex items-start gap-3.5">
+                        <div class="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center text-lg shrink-0 mt-0.5 shadow-sm">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                        <div class="space-y-1">
+                            <h4 class="font-bold text-rose-900 text-sm sm:text-base">
+                                แจ้งเตือน: ผลรวมของความน่าจะเป็นทั้งหมดไม่เท่ากับ 1 ($\sum P(X = x_i) = <span id="warn-sum-val">0.00</span> \ne 1$)
+                            </h4>
+                            <p class="text-xs sm:text-sm text-rose-700 font-body">
+                                ตามสมบัติของการแจกแจงความน่าจะเป็น ผลรวมของความน่าจะเป็นทุกกรณีต้องเท่ากับ <strong>1.00</strong> พอดี (กรุณาปรับค่าให้รวมได้ 1 หรือกดปุ่มปรับอัตโนมัติ)
+                            </p>
+                        </div>
+                    </div>
+                    <button onclick="normalizeProbabilities()" class="shrink-0 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>ปรับสัดส่วนให้รวมได้ 1.00</span>
+                    </button>
+                </div>
+
+                <!-- PART A: PROBABILITY SEESAW VISUALIZATION + CONTROLS -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                    
+                    <!-- Left: Seesaw Stage (7 cols) -->
+                    <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col justify-between">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <div>
+                                <span class="px-2.5 py-0.5 rounded-lg bg-indigo-100 text-indigo-700 text-xs font-bold">ส่วนที่ 1</span>
+                                <h3 class="inline-block ml-1.5 font-bold text-slate-800 text-base sm:text-lg">คานงัดความน่าจะเป็น (Probability Seesaw)</h3>
+                            </div>
+                            <div id="sum-status-pill" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                $\sum P(X = x_i) = 1.00$ ✓
+                            </div>
+                        </div>
+
+                        <!-- Visual Seesaw Canvas Container -->
+                        <div class="relative w-full bg-gradient-to-b from-slate-50 to-indigo-50/40 rounded-2xl border border-slate-200/80 pt-8 pb-6 px-4 sm:px-8 overflow-hidden select-none">
+                            <!-- Grid reference lines -->
+                            <div class="absolute inset-x-6 top-8 h-36 flex flex-col justify-between pointer-events-none opacity-40">
+                                <div class="border-b border-dashed border-slate-300 text-[10px] text-slate-400">1.0</div>
+                                <div class="border-b border-dashed border-slate-300 text-[10px] text-slate-400">0.5</div>
+                                <div class="border-b border-slate-300 text-[10px] text-slate-400">0.0</div>
+                            </div>
+
+                            <!-- Seesaw Beam & Bars -->
+                            <div class="relative z-10 max-w-md mx-auto">
+                                <div id="seesaw-beam-group" class="relative">
+                                    <!-- Probability Bars Row -->
+                                    <div class="grid grid-cols-5 gap-2 sm:gap-4 items-end h-36 px-2">
+                                        <!-- Bar 1 to 5 -->
+                                        <div class="flex flex-col items-center h-full justify-end">
+                                            <span id="bar-label-1" class="text-[11px] font-bold text-indigo-700 mb-1">0.10</span>
+                                            <div id="bar-1" class="prob-bar w-full max-w-[44px] bg-gradient-to-t from-indigo-600 to-violet-500 rounded-t-xl shadow-sm" style="height: 10%;"></div>
+                                        </div>
+                                        <div class="flex flex-col items-center h-full justify-end">
+                                            <span id="bar-label-2" class="text-[11px] font-bold text-indigo-700 mb-1">0.20</span>
+                                            <div id="bar-2" class="prob-bar w-full max-w-[44px] bg-gradient-to-t from-indigo-600 to-violet-500 rounded-t-xl shadow-sm" style="height: 20%;"></div>
+                                        </div>
+                                        <div class="flex flex-col items-center h-full justify-end">
+                                            <span id="bar-label-3" class="text-[11px] font-bold text-indigo-700 mb-1">0.40</span>
+                                            <div id="bar-3" class="prob-bar w-full max-w-[44px] bg-gradient-to-t from-indigo-600 to-violet-500 rounded-t-xl shadow-sm" style="height: 40%;"></div>
+                                        </div>
+                                        <div class="flex flex-col items-center h-full justify-end">
+                                            <span id="bar-label-4" class="text-[11px] font-bold text-indigo-700 mb-1">0.20</span>
+                                            <div id="bar-4" class="prob-bar w-full max-w-[44px] bg-gradient-to-t from-indigo-600 to-violet-500 rounded-t-xl shadow-sm" style="height: 20%;"></div>
+                                        </div>
+                                        <div class="flex flex-col items-center h-full justify-end">
+                                            <span id="bar-label-5" class="text-[11px] font-bold text-indigo-700 mb-1">0.10</span>
+                                            <div id="bar-5" class="prob-bar w-full max-w-[44px] bg-gradient-to-t from-indigo-600 to-violet-500 rounded-t-xl shadow-sm" style="height: 10%;"></div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Wooden/Metallic Plank (Beam) -->
+                                    <div class="h-3.5 w-full bg-gradient-to-r from-slate-700 via-slate-800 to-slate-700 rounded-full shadow-md border border-slate-600"></div>
+
+                                    <!-- X-Axis Ticks (1, 2, 3, 4, 5) -->
+                                    <div class="grid grid-cols-5 gap-2 sm:gap-4 px-2 mt-1.5 text-center">
+                                        <div class="text-xs sm:text-sm font-bold text-slate-700">$x=1$</div>
+                                        <div class="text-xs sm:text-sm font-bold text-slate-700">$x=2$</div>
+                                        <div class="text-xs sm:text-sm font-bold text-slate-700">$x=3$</div>
+                                        <div class="text-xs sm:text-sm font-bold text-slate-700">$x=4$</div>
+                                        <div class="text-xs sm:text-sm font-bold text-slate-700">$x=5$</div>
+                                    </div>
+                                </div>
+
+                                <!-- Fulcrum Track (Moves horizontally to E(X)) -->
+                                <div class="relative h-14 mt-1 px-2">
+                                    <!-- Track line -->
+                                    <div class="absolute inset-x-6 top-7 h-1 bg-slate-200 rounded-full"></div>
+                                    
+                                    <!-- Movable Fulcrum Triangle -->
+                                    <div id="fulcrum-pointer" class="absolute top-0 -translate-x-1/2 flex flex-col items-center" style="left: 50%;">
+                                        <div class="w-0 h-0 border-l-[14px] border-l-transparent border-r-[14px] border-r-transparent border-b-[22px] border-b-amber-500 drop-shadow"></div>
+                                        <div class="mt-1 px-2.5 py-0.5 rounded-lg bg-amber-500 text-white text-xs font-bold shadow-sm whitespace-nowrap">
+                                            $E(X) = <span id="fulcrum-val">3.00</span>$
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Live Calculation Breakdown -->
+                        <div class="mt-4 bg-indigo-50/70 rounded-2xl p-4 border border-indigo-100">
+                            <div class="text-xs font-semibold text-indigo-700 mb-1">การคำนวณค่าคาดหมายแบบเรียลไทม์:</div>
+                            <div id="live-formula-breakdown" class="text-xs sm:text-sm text-slate-800 font-medium overflow-x-auto py-1 math-font">
+                                <!-- Injected by JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Probability Sliders & Inputs (5 cols) -->
+                    <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="font-bold text-slate-800 text-base sm:text-lg">
+                                    <i class="fa-solid fa-sliders text-indigo-600 mr-1.5"></i>ปรับค่าความน่าจะเป็น
+                                </h3>
+                                <span class="text-xs text-slate-500">ปรับค่า $0.00 - 1.00$</span>
+                            </div>
+
+                            <div class="space-y-3.5" id="sliders-container">
+                                <!-- Sliders generated by JS for x = 1..5 -->
+                            </div>
+                        </div>
+
+                        <!-- Summary Footer inside Control Card -->
+                        <div class="mt-6 pt-4 border-t border-slate-100 space-y-3">
+                            <div class="flex items-center justify-between text-sm">
+                                <span class="font-semibold text-slate-600">ผลรวมความน่าจะเป็น ($\sum P_i$):</span>
+                                <span id="control-sum-display" class="text-base font-bold text-emerald-600">1.00</span>
+                            </div>
+                            <div class="flex items-center justify-between text-sm">
+                                <span class="font-semibold text-slate-600">ค่าคาดหมาย ($E(X)$):</span>
+                                <span id="control-ex-display" class="text-lg font-bold text-indigo-700">3.00</span>
+                            </div>
+                            <button onclick="normalizeProbabilities()" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-200 text-xs font-semibold transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-scale-balanced"></i>
+                                <span>ปรับสัดส่วนอัตโนมัติให้ผลรวมเท่ากับ 1.00</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PART B: LONG-RUN SIMULATOR (Law of Large Numbers) -->
+                <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-5">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                        <div>
+                            <span class="px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-700 text-xs font-bold">ส่วนที่ 2</span>
+                            <h3 class="inline-block ml-1.5 font-bold text-slate-800 text-base sm:text-lg">
+                                เครื่องจำลองระยะยาว (Long-Run Simulator)
+                            </h3>
+                            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                                ทดลองสุ่มค่า $X$ ตามความน่าจะเป็นที่ตั้งไว้ เพื่อสังเกตค่าเฉลี่ยสะสม ($\bar{x}_n$) ที่ลู่เข้าหาจุดสมดุล $E(X)$
+                            </p>
+                        </div>
+
+                        <!-- Simulation Buttons -->
+                        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                            <button onclick="runSimulation(10)" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-2">
+                                <i class="fa-solid fa-play"></i>
+                                <span>จำลองการสุ่ม 10 ครั้ง</span>
+                            </button>
+                            <button onclick="runSimulation(1000)" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-2">
+                                <i class="fa-solid fa-forward-fast"></i>
+                                <span>จำลองการสุ่ม 1,000 ครั้ง</span>
+                            </button>
+                            <button onclick="resetSimulation()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-rotate-left"></i>
+                                <span>ล้างกราฟ</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Simulation Stats Cards -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                        <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/70">
+                            <div class="text-xs text-slate-500">จำนวนครั้งที่สุ่มสะสม ($n$)</div>
+                            <div id="sim-trials" class="text-lg sm:text-xl font-bold text-slate-800 mt-0.5">0 ครั้ง</div>
+                        </div>
+                        <div class="bg-amber-50/70 rounded-2xl p-3.5 border border-amber-200/70">
+                            <div class="text-xs text-amber-800">ค่าคาดหมายทางทฤษฎี $E(X)$</div>
+                            <div id="sim-theoretical-ex" class="text-lg sm:text-xl font-bold text-amber-600 mt-0.5">3.00</div>
+                        </div>
+                        <div class="bg-indigo-50/70 rounded-2xl p-3.5 border border-indigo-200/70">
+                            <div class="text-xs text-indigo-800">ค่าเฉลี่ยจากการสุ่มจริง ($\bar{x}_n$)</div>
+                            <div id="sim-sample-mean" class="text-lg sm:text-xl font-bold text-indigo-700 mt-0.5">-</div>
+                        </div>
+                        <div class="bg-emerald-50/70 rounded-2xl p-3.5 border border-emerald-200/70">
+                            <div class="text-xs text-emerald-800">ผลต่าง $|\bar{x}_n - E(X)|$</div>
+                            <div id="sim-diff" class="text-lg sm:text-xl font-bold text-emerald-700 mt-0.5">-</div>
+                        </div>
+                    </div>
+
+                    <!-- Responsive Canvas Container -->
+                    <div class="relative w-full h-64 sm:h-72 bg-slate-50 rounded-2xl border border-slate-200 p-3">
+                        <canvas id="convergence-canvas" class="w-full h-full block"></canvas>
+                        <div id="canvas-empty-hint" class="absolute inset-0 flex flex-col items-center justify-center text-slate-400 pointer-events-none">
+                            <i class="fa-solid fa-chart-line text-3xl mb-2 text-slate-300"></i>
+                            <span class="text-xs sm:text-sm">กดปุ่ม "จำลองการสุ่ม 10 ครั้ง" หรือ "1,000 ครั้ง" เพื่อดูเส้นกราฟลู่เข้าหา $E(X)$</span>
+                        </div>
+                    </div>
+
+                    <!-- Legend -->
+                    <div class="flex flex-wrap items-center justify-center gap-6 text-xs text-slate-600">
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 h-0.5 border-t-2 border-dashed border-amber-500 inline-block"></span>
+                            <span>เส้นค่าคาดหมายทางทฤษฎี $E(X)$</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 h-1 bg-indigo-600 rounded-full inline-block"></span>
+                            <span>เส้นค่าเฉลี่ยสะสมจากการสุ่มจริง ($\bar{x}_n$)</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 5: POST-EXPERIMENT QUESTIONS (5 ข้อ)                          -->
+    <!-- ===================================================================== -->
+    <section class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-lg shadow-sm">
+                    <i class="fa-solid fa-magnifying-glass-chart"></i>
+                </div>
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-800">คำถามหลังการทดลอง (5 ข้อ)</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">สังเกตพฤติกรรมของคานงัดและกราฟจำลอง แล้วตรวจสอบคำตอบของคุณ</p>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <!-- Post Q1 -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/40 p-5 transition hover:border-indigo-200">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">1</span>
+                            <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                                เมื่อปรับแท่งความน่าจะเป็นในโมเดลให้สมมาตรซ้าย-ขวา จุดสมดุล $E(X)$ จะอยู่ตรงตำแหน่งใดของข้อมูล?
+                            </p>
+                        </div>
+                        <button onclick="toggleAnswer('post-ans-1', this)" class="shrink-0 self-end sm:self-start px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-600 text-slate-600 text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูเฉลย</span>
+                        </button>
+                    </div>
+                    <div id="post-ans-1" class="hidden mt-4 pt-4 border-t border-slate-200/80 text-sm text-slate-700 bg-emerald-50/70 p-4 rounded-xl font-body leading-relaxed">
+                        <strong class="text-emerald-800"><i class="fa-solid fa-check-circle mr-1"></i>แนวคำตอบ:</strong>
+                        จุดสมดุล $E(X)$ จะอยู่ตรง <strong>จุดกึ่งกลางของข้อมูล</strong> พอดี (ในโมเดลที่มีค่า $1, 2, 3, 4, 5$ จุดสมดุลจะอยู่ที่ $E(X) = 3.00$) เนื่องจากน้ำหนักความน่าจะเป็นทางด้านซ้ายและด้านขวาหักล้างกันสมดุลพอดี
+                    </div>
+                </div>
+
+                <!-- Post Q2 -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/40 p-5 transition hover:border-indigo-200">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">2</span>
+                            <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                                หากเพิ่มน้ำหนักความน่าจะเป็นให้ค่า $x$ ที่อยู่ทางขวาสุดให้สูงขึ้น จุดสมดุล $E(X)$ จะเคลื่อนที่ไปทางใด?
+                            </p>
+                        </div>
+                        <button onclick="toggleAnswer('post-ans-2', this)" class="shrink-0 self-end sm:self-start px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-600 text-slate-600 text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูเฉลย</span>
+                        </button>
+                    </div>
+                    <div id="post-ans-2" class="hidden mt-4 pt-4 border-t border-slate-200/80 text-sm text-slate-700 bg-emerald-50/70 p-4 rounded-xl font-body leading-relaxed">
+                        <strong class="text-emerald-800"><i class="fa-solid fa-check-circle mr-1"></i>แนวคำตอบ:</strong>
+                        จุดสมดุล $E(X)$ จะ <strong>เคลื่อนที่ไปทางขวา (ค่ามากขึ้น)</strong> เพื่อรักษาสมดุลของคานงัด เปรียบเสมือนการเลื่อนจุดหมุนเข้าหาวัตถุที่มีมวลมากกว่า
+                    </div>
+                </div>
+
+                <!-- Post Q3 -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/40 p-5 transition hover:border-indigo-200">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">3</span>
+                            <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                                เมื่อกดปุ่มจำลองการสุ่ม 10 ครั้ง กับ 1,000 ครั้ง ค่าเฉลี่ยที่ได้จากการสุ่มจริงในกรณีใดใกล้เคียงกับค่า $E(X)$ มากกว่ากัน?
+                            </p>
+                        </div>
+                        <button onclick="toggleAnswer('post-ans-3', this)" class="shrink-0 self-end sm:self-start px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-600 text-slate-600 text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูเฉลย</span>
+                        </button>
+                    </div>
+                    <div id="post-ans-3" class="hidden mt-4 pt-4 border-t border-slate-200/80 text-sm text-slate-700 bg-emerald-50/70 p-4 rounded-xl font-body leading-relaxed">
+                        <strong class="text-emerald-800"><i class="fa-solid fa-check-circle mr-1"></i>แนวคำตอบ:</strong>
+                        กรณี <strong>จำลองการสุ่ม 1,000 ครั้ง</strong> จะให้ค่าเฉลี่ยสะสม ($\bar{x}_n$) ใกล้เคียงกับค่าคาดหมาย $E(X)$ มากกว่าอย่างชัดเจน ซึ่งเป็นไปตาม <strong>กฎของจำนวนมาก (Law of Large Numbers)</strong> ที่ระบุว่ายิ่งทดลองซ้ำมากขึ้น ความผันผวนแบบสุ่มจะลดลงและค่าเฉลี่ยจะลู่เข้าหาค่าคาดหมายทางทฤษฎี
+                    </div>
+                </div>
+
+                <!-- Post Q4 -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/40 p-5 transition hover:border-indigo-200">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">4</span>
+                            <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                                สังเกตค่า $E(X)$ ที่ได้จากคานงัด ค่านี้จำเป็นต้องตรงกับค่า $x_i$ ตัวใดตัวหนึ่งที่อยู่บนคานเสมอไปหรือไม่?
+                            </p>
+                        </div>
+                        <button onclick="toggleAnswer('post-ans-4', this)" class="shrink-0 self-end sm:self-start px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-600 text-slate-600 text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูเฉลย</span>
+                        </button>
+                    </div>
+                    <div id="post-ans-4" class="hidden mt-4 pt-4 border-t border-slate-200/80 text-sm text-slate-700 bg-emerald-50/70 p-4 rounded-xl font-body leading-relaxed">
+                        <strong class="text-emerald-800"><i class="fa-solid fa-check-circle mr-1"></i>แนวคำตอบ:</strong>
+                        <strong>ไม่จำเป็นครับ</strong> ค่าคาดหมาย $E(X)$ สามารถเป็น <strong>จำนวนทศนิยม</strong> ที่ไม่ได้อยู่ในเซตของค่าที่เป็นไปได้ของ $X$ เลยก็ได้ เช่น บนคานมีเฉพาะจำนวนเต็ม $\{1, 2, 3, 4, 5\}$ แต่จุดสมดุล $E(X)$ อาจเท่ากับ $3.45$ เป็นต้น
+                    </div>
+                </div>
+
+                <!-- Post Q5 -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/40 p-5 transition hover:border-indigo-200">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">5</span>
+                            <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                                ในโมเดล หากตั้งค่าผลรวมของความน่าจะเป็นทั้งหมดไม่เท่ากับ $1$ ระบบแจ้งเตือนว่าอย่างไร และเพราะเหตุใดจึงเกิดข้อผิดพลาดนั้น?
+                            </p>
+                        </div>
+                        <button onclick="toggleAnswer('post-ans-5', this)" class="shrink-0 self-end sm:self-start px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-600 text-slate-600 text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูเฉลย</span>
+                        </button>
+                    </div>
+                    <div id="post-ans-5" class="hidden mt-4 pt-4 border-t border-slate-200/80 text-sm text-slate-700 bg-emerald-50/70 p-4 rounded-xl font-body leading-relaxed">
+                        <strong class="text-emerald-800"><i class="fa-solid fa-check-circle mr-1"></i>แนวคำตอบ:</strong>
+                        ระบบจะขึ้นแถบแจ้งเตือนสีแดงว่า <strong>"ผลรวมของความน่าจะเป็นทั้งหมดไม่เท่ากับ 1 ($\sum P(X = x_i) \ne 1$)"</strong> สาเหตุเพราะผลรวมความน่าจะเป็นของเหตุการณ์ที่เป็นไปได้ทั้งหมดในปริภูมิตัวอย่าง ($S$) ต้องเท่ากับ $1$ (หรือ $100\%$) เสมอ หากน้อยกว่าหรือมากกว่า $1$ จะไม่ถือเป็นการแจกแจงความน่าจะเป็นที่ถูกต้องตามนิยามทางคณิตศาสตร์
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 6: SUMMARY QUESTIONS (5 ข้อ)                                  -->
+    <!-- ===================================================================== -->
+    <section class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-10 h-10 rounded-2xl bg-violet-100 text-violet-600 flex items-center justify-center text-lg shadow-sm">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                </div>
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-800">คำถามสรุปความเข้าใจ (5 ข้อ)</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">ทดลองพิมพ์คำตอบและแสดงวิธีคิดของคุณ แล้วกดตรวจสอบเฉลย</p>
+                </div>
+            </div>
+
+            <div class="space-y-5">
+                <!-- Summary Q1 -->
+                <div class="rounded-2xl border border-slate-200 p-5 space-y-3 bg-white hover:border-indigo-200 transition">
+                    <div class="flex items-start gap-3.5">
+                        <span class="w-7 h-7 rounded-lg bg-violet-600 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">1</span>
+                        <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                            เงื่อนไขสำคัญ 2 ประการที่ทำให้ฟังก์ชันหนึ่งเป็นการแจกแจงความน่าจะเป็นของตัวแปรสุ่มไม่ต่อเนื่องคืออะไร?
+                        </p>
+                    </div>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-sm font-body focus:outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-500 transition"></textarea>
+                    <div class="flex justify-end">
+                        <button onclick="toggleAnswer('sum-ans-1', this)" class="px-3.5 py-1.5 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-700 text-xs font-semibold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูเฉลย</span>
+                        </button>
+                    </div>
+                    <div id="sum-ans-1" class="hidden text-sm text-slate-700 bg-violet-50/60 border border-violet-100 p-4 rounded-xl font-body leading-relaxed">
+                        <strong class="text-violet-900"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i>แนวคำตอบ:</strong><br>
+                        1. ความน่าจะเป็นของทุกค่าที่เป็นไปได้ต้องอยู่ระหว่าง $0$ ถึง $1$ เสมอ นั่นคือ $0 \le P(X = x_i) \le 1$ สำหรับทุกค่า $i$<br>
+                        2. ผลรวมของความน่าจะเป็นของทุกค่าที่เป็นไปได้ทั้งหมดต้องเท่ากับ $1$ นั่นคือ $\sum_{i=1}^{n} P(X = x_i) = 1$
+                    </div>
+                </div>
+
+                <!-- Summary Q2 -->
+                <div class="rounded-2xl border border-slate-200 p-5 space-y-3 bg-white hover:border-indigo-200 transition">
+                    <div class="flex items-start gap-3.5">
+                        <span class="w-7 h-7 rounded-lg bg-violet-600 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">2</span>
+                        <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                            ถ้าค่าคาดหมายของจำนวนลูกเต๋าที่ทอยได้แต้ม 6 ในเกมหนึ่งเท่ากับ $1.5$ หมายความว่าการเล่น 1 ครั้งจะได้แต้ม 6 จำนวน $1.5$ ลูกใช่หรือไม่? จงอธิบาย
+                        </p>
+                    </div>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-sm font-body focus:outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-500 transition"></textarea>
+                    <div class="flex justify-end">
+                        <button onclick="toggleAnswer('sum-ans-2', this)" class="px-3.5 py-1.5 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-700 text-xs font-semibold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูเฉลย</span>
+                        </button>
+                    </div>
+                    <div id="sum-ans-2" class="hidden text-sm text-slate-700 bg-violet-50/60 border border-violet-100 p-4 rounded-xl font-body leading-relaxed">
+                        <strong class="text-violet-900"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i>แนวคำตอบ:</strong>
+                        <strong>ไม่ใช่ครับ</strong> การเล่นเพียง 1 ครั้งย่อมได้จำนวนลูกเต๋าที่ออกแต้ม 6 เป็นจำนวนเต็มเท่านั้น (เช่น $0, 1, 2, \dots$ ลูก) แต่ค่าคาดหมาย $1.5$ หมายถึง <strong>"ค่าเฉลี่ยในระยะยาว"</strong> กล่าวคือ หากเล่นเกมนี้ซ้ำๆ เป็นจำนวนมากครั้ง โดยเฉลี่ยแล้วจะได้ลูกเต๋าที่ออกแต้ม 6 ประมาณ $1.5$ ลูกต่อการเล่น 1 ครั้ง
+                    </div>
+                </div>
+
+                <!-- Summary Q3 -->
+                <div class="rounded-2xl border border-slate-200 p-5 space-y-3 bg-white hover:border-indigo-200 transition">
+                    <div class="flex items-start gap-3.5">
+                        <span class="w-7 h-7 rounded-lg bg-violet-600 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">3</span>
+                        <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                            ในเกมเสี่ยงโชคที่มีค่าคาดหมายของเงินรางวัลเป็น $-5$ บาท ผู้เล่นควรตัดสินใจเล่นเกมนี้ในระยะยาวหรือไม่ เพราะเหตุใด?
+                        </p>
+                    </div>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-sm font-body focus:outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-500 transition"></textarea>
+                    <div class="flex justify-end">
+                        <button onclick="toggleAnswer('sum-ans-3', this)" class="px-3.5 py-1.5 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-700 text-xs font-semibold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูเฉลย</span>
+                        </button>
+                    </div>
+                    <div id="sum-ans-3" class="hidden text-sm text-slate-700 bg-violet-50/60 border border-violet-100 p-4 rounded-xl font-body leading-relaxed">
+                        <strong class="text-violet-900"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i>แนวคำตอบ:</strong>
+                        <strong>ไม่ควรเล่นในระยะยาวครับ</strong> เพราะค่าคาดหมายเท่ากับ $-5$ บาท หมายความว่าในระยะยาวหากเล่นเกมนี้ซ้ำหลายๆ ครั้ง ผู้เล่นจะ <strong>ขาดทุนเฉลี่ยครั้งละ $5$ บาท</strong> (ยิ่งเล่นมากครั้งยิ่งมีแนวโน้มเสียเงินสะสมมากขึ้น)
+                    </div>
+                </div>
+
+                <!-- Summary Q4 -->
+                <div class="rounded-2xl border border-slate-200 p-5 space-y-3 bg-white hover:border-indigo-200 transition">
+                    <div class="flex items-start gap-3.5">
+                        <span class="w-7 h-7 rounded-lg bg-violet-600 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">4</span>
+                        <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                            กำหนด $P(X=1) = 0.2$ และ $P(X=2) = 0.5$ จงหาค่า $P(X=3)$ และค่าคาดหมาย $E(X)$ (สมมติ $X$ มีค่าที่เป็นไปได้เพียง 3 ค่า)
+                        </p>
+                    </div>
+                    <textarea rows="2" placeholder="พิมพ์วิธีทำและคำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-sm font-body focus:outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-500 transition"></textarea>
+                    <div class="flex justify-end">
+                        <button onclick="toggleAnswer('sum-ans-4', this)" class="px-3.5 py-1.5 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-700 text-xs font-semibold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูเฉลย</span>
+                        </button>
+                    </div>
+                    <div id="sum-ans-4" class="hidden text-sm text-slate-700 bg-violet-50/60 border border-violet-100 p-4 rounded-xl font-body leading-relaxed space-y-1.5">
+                        <strong class="text-violet-900"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i>วิธีทำและคำตอบ:</strong><br>
+                        1. <strong>หาค่า $P(X=3)$:</strong> จากสมบัติ $\sum P(X = x_i) = 1$ จะได้:<br>
+                        $$P(X=3) = 1 - (0.2 + 0.5) = 1 - 0.7 = 0.3$$
+                        2. <strong>หาค่าคาดหมาย $E(X)$:</strong><br>
+                        $$E(X) = 1(0.2) + 2(0.5) + 3(0.3) = 0.2 + 1.0 + 0.9 = 2.1$$
+                        ดังนั้น $P(X=3) = \mathbf{0.3}$ และ $E(X) = \mathbf{2.1}$
+                    </div>
+                </div>
+
+                <!-- Summary Q5 -->
+                <div class="rounded-2xl border border-slate-200 p-5 space-y-3 bg-white hover:border-indigo-200 transition">
+                    <div class="flex items-start gap-3.5">
+                        <span class="w-7 h-7 rounded-lg bg-violet-600 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">5</span>
+                        <p class="text-slate-800 text-sm sm:text-base font-medium leading-relaxed font-body">
+                            ค่าคาดหมาย $E(X)$ มีความเกี่ยวข้องกับค่าเฉลี่ยเลขคณิต ($\bar{x}$) ที่เรียนในสถิติพื้นฐานอย่างไร?
+                        </p>
+                    </div>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-sm font-body focus:outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-500 transition"></textarea>
+                    <div class="flex justify-end">
+                        <button onclick="toggleAnswer('sum-ans-5', this)" class="px-3.5 py-1.5 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-700 text-xs font-semibold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>ดูเฉลย</span>
+                        </button>
+                    </div>
+                    <div id="sum-ans-5" class="hidden text-sm text-slate-700 bg-violet-50/60 border border-violet-100 p-4 rounded-xl font-body leading-relaxed">
+                        <strong class="text-violet-900"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i>แนวคำตอบ:</strong>
+                        ค่าคาดหมาย $E(X)$ เปรียบเสมือน <strong>"ค่าเฉลี่ยของประชากร (Population Mean, $\mu$)"</strong> ในเชิงทฤษฎีซึ่งถ่วงน้ำหนักด้วยความน่าจะเป็น ส่วนค่าเฉลี่ยเลขคณิต ($\bar{x}$) คือ <strong>"ค่าเฉลี่ยของกลุ่มตัวอย่าง (Sample Mean)"</strong> ที่คำนวณจากข้อมูลที่สุ่มเก็บได้จริง ซึ่งเมื่อขนาดตัวอย่าง ($n$) มีจำนวนมากพอ ค่า $\bar{x}$ จะลู่เข้าใกล้ค่า $E(X)$ เสมอ
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- FOOTER                                                                -->
+    <!-- ===================================================================== -->
+    <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 text-center text-xs sm:text-sm text-slate-500">
+        <div class="border-t border-slate-200 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <div>สื่อการเรียนรู้คณิตศาสตร์เชิงโต้ตอบ • แผนที่ 2: การแจกแจงความน่าจะเป็นและค่าคาดหมาย ($E(X)$)</div>
+            <div class="text-slate-400">ออกแบบเพื่อการเรียนรู้ที่เห็นภาพชัดเจนและแม่นยำ</div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT LOGIC                                                      -->
+    <!-- ===================================================================== -->
+    <script>
+        // Render KaTeX safely
+        function renderMath(element = document.body) {
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(element, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        // Toast Helper (No alert())
+        let toastTimer;
+        function showToast(msg, type = 'info') {
+            const box = document.getElementById('toast-box');
+            const content = document.getElementById('toast-content');
+            const icon = document.getElementById('toast-icon');
+            const text = document.getElementById('toast-text');
+
+            text.textContent = msg;
+            if (type === 'error') {
+                content.className = 'flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-xl border text-sm font-medium bg-rose-600 text-white border-rose-500';
+                icon.className = 'fa-solid fa-circle-exclamation text-white text-lg';
+            } else if (type === 'success') {
+                content.className = 'flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-xl border text-sm font-medium bg-emerald-600 text-white border-emerald-500';
+                icon.className = 'fa-solid fa-circle-check text-white text-lg';
+            } else {
+                content.className = 'flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-xl border text-sm font-medium bg-slate-800 text-white border-slate-700';
+                icon.className = 'fa-solid fa-circle-info text-indigo-400 text-lg';
+            }
+
+            box.classList.remove('translate-y-24', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.add('translate-y-24', 'opacity-0');
+            }, 3000);
+        }
+
+        // =====================================================================
+        // SEESAW & PROBABILITY STATE
+        // =====================================================================
+        const xValues = [1, 2, 3, 4, 5];
+        let probs = [0.10, 0.20, 0.40, 0.20, 0.10];
+
+        // Build Sliders UI
+        function buildSliders() {
+            const container = document.getElementById('sliders-container');
+            container.innerHTML = '';
+
+            xValues.forEach((x, idx) => {
+                const row = document.createElement('div');
+                row.className = 'bg-slate-50/80 rounded-2xl p-3 border border-slate-200/80 flex items-center gap-3';
+                row.innerHTML = `
+                    <div class="w-16 shrink-0 text-xs sm:text-sm font-bold text-indigo-900">
+                        $P(X=${x})$
+                    </div>
+                    <input id="slider-${idx}" type="range" min="0" max="1" step="0.01" value="${probs[idx].toFixed(2)}"
+                        class="flex-1" oninput="onSliderChange(${idx}, this.value)">
+                    <input id="num-${idx}" type="number" min="0" max="1" step="0.01" value="${probs[idx].toFixed(2)}"
+                        class="w-18 text-center rounded-xl border border-slate-300 bg-white py-1 px-2 text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:border-indigo-500"
+                        onchange="onNumberChange(${idx}, this.value)">
+                `;
+                container.appendChild(row);
+            });
+            renderMath(container);
+        }
+
+        function onSliderChange(idx, val) {
+            const parsed = Math.max(0, Math.min(1, parseFloat(val) || 0));
+            probs[idx] = Math.round(parsed * 100) / 100;
+            document.getElementById(`num-${idx}`).value = probs[idx].toFixed(2);
+            updateSeesaw();
+        }
+
+        function onNumberChange(idx, val) {
+            const parsed = Math.max(0, Math.min(1, parseFloat(val) || 0));
+            probs[idx] = Math.round(parsed * 100) / 100;
+            document.getElementById(`slider-${idx}`).value = probs[idx].toFixed(2);
+            document.getElementById(`num-${idx}`).value = probs[idx].toFixed(2);
+            updateSeesaw();
+        }
+
+        // Apply Preset Distributions
+        function applyPreset(type) {
+            if (type === 'symmetric') {
+                probs = [0.10, 0.20, 0.40, 0.20, 0.10];
+            } else if (type === 'rightSkew') {
+                probs = [0.05, 0.05, 0.15, 0.25, 0.50];
+            } else if (type === 'leftSkew') {
+                probs = [0.50, 0.25, 0.15, 0.05, 0.05];
+            } else if (type === 'uniform') {
+                probs = [0.20, 0.20, 0.20, 0.20, 0.20];
+            }
+            syncInputs();
+            updateSeesaw();
+            resetSimulation();
+        }
+
+        function syncInputs() {
+            probs.forEach((p, idx) => {
+                document.getElementById(`slider-${idx}`).value = p.toFixed(2);
+                document.getElementById(`num-${idx}`).value = p.toFixed(2);
+            });
+        }
+
+        // Normalize probabilities so sum === 1.00
+        function normalizeProbabilities() {
+            const sum = probs.reduce((acc, v) => acc + v, 0);
+            if (sum <= 0) {
+                probs = [0.20, 0.20, 0.20, 0.20, 0.20];
+            } else {
+                let scaled = probs.map(p => Math.round((p / sum) * 100) / 100);
+                // Fix rounding drift on the largest element
+                const newSum = scaled.reduce((a, b) => a + b, 0);
+                const diff = Math.round((1 - newSum) * 100) / 100;
+                let maxIdx = 0;
+                scaled.forEach((v, i) => { if (v > scaled[maxIdx]) maxIdx = i; });
+                scaled[maxIdx] = Math.max(0, Math.round((scaled[maxIdx] + diff) * 100) / 100);
+                probs = scaled;
+            }
+            syncInputs();
+            updateSeesaw();
+            resetSimulation();
+            showToast('ปรับสัดส่วนความน่าจะเป็นให้รวมเท่ากับ 1.00 เรียบร้อยแล้ว!', 'success');
+        }
+
+        // Core Calculation & Visual Update for Seesaw
+        function getSumProb() {
+            return Math.round(probs.reduce((a, b) => a + b, 0) * 100) / 100;
+        }
+
+        function getExpectedValue() {
+            const sum = getSumProb();
+            if (sum <= 0) return 3.0;
+            const weighted = xValues.reduce((acc, x, i) => acc + x * probs[i], 0);
+            return weighted / sum;
+        }
+
+        function updateSeesaw() {
+            const sum = getSumProb();
+            const isValid = Math.abs(sum - 1.0) < 0.005;
+            const ex = getExpectedValue();
+
+            // Update Bars
+            xValues.forEach((x, idx) => {
+                const p = probs[idx];
+                const bar = document.getElementById(`bar-${x}`);
+                const label = document.getElementById(`bar-label-${x}`);
+                if (bar && label) {
+                    bar.style.height = `${Math.min(100, p * 100)}%`;
+                    label.textContent = p.toFixed(2);
+                    if (isValid) {
+                        bar.className = 'prob-bar w-full max-w-[44px] bg-gradient-to-t from-indigo-600 to-violet-500 rounded-t-xl shadow-sm';
+                    } else {
+                        bar.className = 'prob-bar w-full max-w-[44px] bg-gradient-to-t from-rose-500 to-amber-500 rounded-t-xl shadow-sm';
+                    }
+                }
+            });
+
+            // Fulcrum Position (Maps x in [1, 5] to percentage along the 5-column grid [10%, 90%])
+            const pct = 10 + ((ex - 1) / 4) * 80;
+            const fulcrum = document.getElementById('fulcrum-pointer');
+            fulcrum.style.left = `${pct}%`;
+            document.getElementById('fulcrum-val').textContent = ex.toFixed(2);
+
+            // Beam Tilt Effect: Level (0 deg) when valid, slight warning tilt when sum != 1
+            const beam = document.getElementById('seesaw-beam-group');
+            if (isValid) {
+                beam.style.transform = 'rotate(0deg)';
+            } else {
+                const tilt = sum < 1 ? -4.5 : 4.5;
+                beam.style.transform = `rotate(${tilt}deg)`;
+            }
+
+            // Status Badges & Warning Banner
+            const warnBanner = document.getElementById('prob-warning-banner');
+            const statusPill = document.getElementById('sum-status-pill');
+            const ctrlSum = document.getElementById('control-sum-display');
+            const ctrlEx = document.getElementById('control-ex-display');
+
+            ctrlSum.textContent = sum.toFixed(2);
+            ctrlEx.textContent = isValid ? ex.toFixed(2) : `${ex.toFixed(2)} (ยังไม่สมบูรณ์)`;
+
+            if (isValid) {
+                warnBanner.classList.add('hidden');
+                statusPill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200';
+                statusPill.innerHTML = `$\\sum P(X = x_i) = 1.00$ ✓`;
+                ctrlSum.className = 'text-base font-bold text-emerald-600';
+            } else {
+                warnBanner.classList.remove('hidden');
+                document.getElementById('warn-sum-val').textContent = sum.toFixed(2);
+                statusPill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-200';
+                statusPill.innerHTML = `$\\sum P(X = x_i) = ${sum.toFixed(2)} \\ne 1$`;
+                ctrlSum.className = 'text-base font-bold text-rose-600';
+            }
+
+            // Live Formula Breakdown
+            const terms = xValues.map((x, i) => `${x}(${probs[i].toFixed(2)})`).join(' + ');
+            const formulaEl = document.getElementById('live-formula-breakdown');
+            if (isValid) {
+                formulaEl.innerHTML = `$E(X) = ${terms} = \\mathbf{${ex.toFixed(2)}}$`;
+            } else {
+                formulaEl.innerHTML = `<span class="text-rose-600">กรุณาปรับผลรวมความน่าจะเป็นให้เท่ากับ 1.00 เพื่อคำนวณค่าคาดหมาย $E(X)$ ที่ถูกต้อง</span>`;
+            }
+
+            // Update theoretical E(X) in Simulator card
+            document.getElementById('sim-theoretical-ex').textContent = isValid ? ex.toFixed(2) : 'ไม่สมบูรณ์';
+
+            renderMath(statusPill);
+            renderMath(formulaEl);
+            drawConvergenceChart();
+        }
+
+        // =====================================================================
+        // LONG-RUN SIMULATOR (Law of Large Numbers)
+        // =====================================================================
+        let simHistory = []; // Array of cumulative averages
+        let totalTrials = 0;
+        let cumulativeSum = 0;
+
+        function sampleOneOutcome() {
+            const r = Math.random();
+            let acc = 0;
+            for (let i = 0; i < xValues.length; i++) {
+                acc += probs[i];
+                if (r <= acc) return xValues[i];
+            }
+            return xValues[xValues.length - 1];
+        }
+
+        function runSimulation(count) {
+            const sum = getSumProb();
+            if (Math.abs(sum - 1.0) >= 0.005) {
+                showToast('ไม่สามารถจำลองได้ เนื่องจากผลรวมความน่าจะเป็นยังไม่เท่ากับ 1.00', 'error');
+                return;
+            }
+
+            for (let i = 0; i < count; i++) {
+                const outcome = sampleOneOutcome();
+                totalTrials++;
+                cumulativeSum += outcome;
+                const mean = cumulativeSum / totalTrials;
+                // Store sampled points for smooth performance up to thousands of trials
+                if (totalTrials <= 200 || totalTrials % Math.ceil(totalTrials / 250) === 0 || i === count - 1) {
+                    simHistory.push({ n: totalTrials, mean });
+                }
+            }
+
+            updateSimulationStats();
+            drawConvergenceChart();
+        }
+
+        function resetSimulation() {
+            simHistory = [];
+            totalTrials = 0;
+            cumulativeSum = 0;
+            updateSimulationStats();
+            drawConvergenceChart();
+        }
+
+        function updateSimulationStats() {
+            const trialsEl = document.getElementById('sim-trials');
+            const meanEl = document.getElementById('sim-sample-mean');
+            const diffEl = document.getElementById('sim-diff');
+            const hintEl = document.getElementById('canvas-empty-hint');
+
+            trialsEl.textContent = `${totalTrials.toLocaleString()} ครั้ง`;
+
+            if (totalTrials === 0) {
+                meanEl.textContent = '-';
+                diffEl.textContent = '-';
+                hintEl.classList.remove('hidden');
+            } else {
+                hintEl.classList.add('hidden');
+                const currentMean = cumulativeSum / totalTrials;
+                const ex = getExpectedValue();
+                const diff = Math.abs(currentMean - ex);
+                meanEl.textContent = currentMean.toFixed(4);
+                diffEl.textContent = diff.toFixed(4);
+            }
+        }
+
+        // Draw Responsive Canvas Chart
+        function drawConvergenceChart() {
+            const canvas = document.getElementById('convergence-canvas');
+            if (!canvas) return;
+            const parent = canvas.parentElement;
+            const dpr = window.devicePixelRatio || 1;
+            const rect = parent.getBoundingClientRect();
+
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+
+            const w = rect.width;
+            const h = rect.height;
+            ctx.clearRect(0, 0, w, h);
+
+            const padLeft = 42;
+            const padRight = 20;
+            const padTop = 18;
+            const padBottom = 26;
+            const plotW = w - padLeft - padRight;
+            const plotH = h - padTop - padBottom;
+
+            if (plotW <= 0 || plotH <= 0) return;
+
+            // Y-axis range: [1, 5]
+            const yMin = 1;
+            const yMax = 5;
+            const getY = (val) => padTop + plotH - ((val - yMin) / (yMax - yMin)) * plotH;
+
+            // Draw Horizontal Gridlines (1 to 5)
+            ctx.font = '11px Prompt, sans-serif';
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+
+            for (let y = 1; y <= 5; y++) {
+                const py = getY(y);
+                ctx.strokeStyle = '#e2e8f0';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(padLeft, py);
+                ctx.lineTo(w - padRight, py);
+                ctx.stroke();
+
+                ctx.fillStyle = '#64748b';
+                ctx.fillText(y.toString(), padLeft - 8, py);
+            }
+
+            // Draw Theoretical E(X) Dashed Line
+            const isValid = Math.abs(getSumProb() - 1.0) < 0.005;
+            if (isValid) {
+                const ex = getExpectedValue();
+                const exY = getY(ex);
+                ctx.save();
+                ctx.strokeStyle = '#f59e0b';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([6, 4]);
+                ctx.beginPath();
+                ctx.moveTo(padLeft, exY);
+                ctx.lineTo(w - padRight, exY);
+                ctx.stroke();
+                ctx.restore();
+
+                // Label E(X) on right
+                ctx.fillStyle = '#d97706';
+                ctx.font = 'bold 11px Prompt, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`E(X)=${ex.toFixed(2)}`, padLeft + 6, exY - 10);
+            }
+
+            // Draw Cumulative Sample Mean Line
+            if (simHistory.length > 0) {
+                const maxN = simHistory[simHistory.length - 1].n;
+                const getX = (n) => {
+                    if (maxN <= 1) return padLeft + plotW / 2;
+                    return padLeft + ((n - 1) / (maxN - 1)) * plotW;
+                };
+
+                ctx.strokeStyle = '#4f46e5';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                simHistory.forEach((pt, idx) => {
+                    const px = getX(pt.n);
+                    const py = getY(pt.mean);
+                    if (idx === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                });
+                ctx.stroke();
+
+                // Draw endpoint dot
+                const lastPt = simHistory[simHistory.length - 1];
+                const lastX = getX(lastPt.n);
+                const lastY = getY(lastPt.mean);
+                ctx.fillStyle = '#4f46e5';
+                ctx.beginPath();
+                ctx.arc(lastX, lastY, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+            }
+        }
+
+        // Toggle Answer Accordion
+        function toggleAnswer(id, btn) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const hidden = el.classList.contains('hidden');
+            if (hidden) {
+                el.classList.remove('hidden');
+                el.classList.add('animate-pop');
+                btn.innerHTML = `<i class="fa-solid fa-eye-slash"></i><span>ซ่อนเฉลย</span>`;
+                renderMath(el);
+            } else {
+                el.classList.add('hidden');
+                btn.innerHTML = `<i class="fa-solid fa-eye"></i><span>ดูเฉลย</span>`;
+            }
+        }
+
+        // Initialize on Load
+        window.addEventListener('DOMContentLoaded', () => {
+            buildSliders();
+            updateSeesaw();
+            setTimeout(() => renderMath(), 200);
+        });
+
+        window.addEventListener('resize', () => {
+            drawConvergenceChart();
+        });
+    </script>
+</body>
+</html>
