@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>7. ฟังก์ชันประกอบ (Composite Function) และเงื่อนไขการเกิดฟังก์ชัน</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Prompt, Sarabun, JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- KaTeX for crisp mathematical typography -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                        heading: ['Prompt', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+        .katex {
+            font-size: 1.08em;
+        }
+
+        /* Custom Range Slider */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 22px;
+            width: 22px;
+            border-radius: 50%;
+            background: #4f46e5;
+            cursor: pointer;
+            margin-top: -8px;
+            box-shadow: 0 2px 8px rgba(79, 70, 229, 0.45);
+            border: 2.5px solid #ffffff;
+            transition: transform 0.15s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.12);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #cbd5e1;
+            border-radius: 999px;
+        }
+
+        /* Conveyor Flow Animation */
+        @keyframes flowRight {
+            0% { background-position: 0 0; }
+            100% { background-position: 28px 0; }
+        }
+        .pipe-active {
+            background-image: repeating-linear-gradient(
+                90deg,
+                #4f46e5 0px,
+                #4f46e5 10px,
+                #a5b4fc 10px,
+                #a5b4fc 18px
+            );
+            background-size: 28px 100%;
+            animation: flowRight 0.8s linear infinite;
+        }
+        .pipe-emerald {
+            background-image: repeating-linear-gradient(
+                90deg,
+                #059669 0px,
+                #059669 10px,
+                #6ee7b7 10px,
+                #6ee7b7 18px
+            );
+            background-size: 28px 100%;
+            animation: flowRight 0.8s linear infinite;
+        }
+        .pipe-error {
+            background-image: repeating-linear-gradient(
+                45deg,
+                #e11d48 0px,
+                #e11d48 8px,
+                #fda4af 8px,
+                #fda4af 16px
+            );
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.35); }
+            50% { box-shadow: 0 0 0 8px rgba(225, 29, 72, 0); }
+        }
+        .machine-halt {
+            animation: pulseGlow 1.6s infinite;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Top Header Section -->
+    <header class="bg-gradient-to-r from-indigo-950 via-indigo-900 to-slate-900 text-white shadow-lg border-b border-indigo-800/60">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div>
+                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-heading font-semibold bg-indigo-500/20 text-indigo-200 border border-indigo-400/30 mb-3">
+                        <i class="fa-solid fa-gears"></i> คณิตศาสตร์เพิ่มเติม • เรื่อง ฟังก์ชัน
+                    </span>
+                    <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white">
+                        7. ฟังก์ชันประกอบ (Composite Function) และเงื่อนไขการเกิดฟังก์ชัน
+                    </h1>
+                    <p class="mt-2 text-indigo-100 text-base sm:text-lg max-w-3xl">
+                        เรียนรู้การเชื่อมโยงฟังก์ชันสองฟังก์ชันต่อเนื่องกัน ($g \circ f$) ตรวจสอบเงื่อนไข $R_f \cap D_g \neq \emptyset$ และทดลองผ่านเครื่องจักรจำลองแบบอินเทอร์แรกทีฟ
+                    </p>
+                </div>
+                <nav class="flex flex-wrap gap-2">
+                    <a href="#objectives" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sm font-heading transition">1. จุดประสงค์</a>
+                    <a href="#summary" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sm font-heading transition">2. สรุปเนื้อหา</a>
+                    <a href="#interactive" class="px-3 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-sm font-heading font-semibold shadow transition">3. เครื่องจักรฟังก์ชัน</a>
+                    <a href="#post-test" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sm font-heading transition">4. คำถามหลังทดลอง</a>
+                    <a href="#conclusion-questions" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sm font-heading transition">5. คำถามสรุป</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Section 1: จุดประสงค์ -->
+    <section id="objectives" class="border-b border-slate-200/80 bg-white">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-heading font-bold text-lg shadow-sm">
+                        1
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900">จุดประสงค์การเรียนรู้</h2>
+                </div>
+                <ul class="space-y-3 text-slate-700 text-base sm:text-lg">
+                    <li class="flex items-start gap-3">
+                        <span class="mt-1.5 w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0 text-xs">
+                            <i class="fa-solid fa-check"></i>
+                        </span>
+                        <span>เพื่อให้นักเรียนเข้าใจความหมายและแนวคิดของฟังก์ชันประกอบ (Composite Function เช่น $(g \circ f)(x)$ หรือ $(f \circ g)(x)$)</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <span class="mt-1.5 w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0 text-xs">
+                            <i class="fa-solid fa-check"></i>
+                        </span>
+                        <span>เพื่อให้นักเรียนสามารถตรวจสอบเงื่อนไขการสร้างฟังก์ชันประกอบได้</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <span class="mt-1.5 w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0 text-xs">
+                            <i class="fa-solid fa-check"></i>
+                        </span>
+                        <span>เพื่อให้นักเรียนสามารถคำนวณหาค่าและฟังก์ชันประกอบจากฟังก์ชันที่กำหนดให้ได้</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 2: สรุปเนื้อหา -->
+    <section id="summary" class="border-b border-slate-200/80 bg-slate-50">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm">
+                <div class="flex items-center gap-3 mb-5">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-heading font-bold text-lg shadow-sm">
+                        2
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900">สรุปเนื้อหา</h2>
+                </div>
+
+                <!-- Visual Pipeline Diagram -->
+                <div class="mb-6 p-5 rounded-2xl bg-gradient-to-r from-indigo-50 via-slate-50 to-emerald-50 border border-indigo-200/80">
+                    <div class="text-xs font-heading font-semibold uppercase tracking-wider text-indigo-700 mb-3 text-center">
+                        แผนภาพการส่งผ่านข้อมูลของฟังก์ชันประกอบ $(g \circ f)(x) = g(f(x))$
+                    </div>
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 text-center">
+                        <div class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 shadow-sm">
+                            <div class="text-xs text-slate-500">ค่าเริ่มต้น ($x \in D_f$)</div>
+                            <div class="text-lg font-bold text-slate-900">$x$</div>
+                        </div>
+                        <div class="flex flex-col items-center text-indigo-600 font-semibold text-sm">
+                            <span>$\xrightarrow{\quad f \quad}$</span>
+                            <span class="text-xs text-slate-500">เข้าฟังก์ชัน $f$</span>
+                        </div>
+                        <div class="px-4 py-2.5 rounded-xl bg-indigo-100/80 border border-indigo-300 shadow-sm">
+                            <div class="text-xs text-indigo-700">ค่าตัวกลาง ($f(x) \in R_f \cap D_g$)</div>
+                            <div class="text-lg font-bold text-indigo-900">$f(x)$</div>
+                        </div>
+                        <div class="flex flex-col items-center text-emerald-600 font-semibold text-sm">
+                            <span>$\xrightarrow{\quad g \quad}$</span>
+                            <span class="text-xs text-slate-500">ส่งต่อไปฟังก์ชัน $g$</span>
+                        </div>
+                        <div class="px-4 py-2.5 rounded-xl bg-emerald-100/80 border border-emerald-300 shadow-sm">
+                            <div class="text-xs text-emerald-800">ผลลัพธ์สุดท้าย</div>
+                            <div class="text-lg font-bold text-emerald-950">$(g \circ f)(x) = g(f(x))$</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3 Core Concepts Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- Card 1: Definition -->
+                    <div class="p-5 rounded-2xl border border-slate-200 bg-slate-50/70 hover:border-indigo-300 transition flex flex-col justify-between">
+                        <div>
+                            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800 text-xs font-heading font-semibold mb-3">
+                                <i class="fa-solid fa-book-open"></i> นิยามฟังก์ชันประกอบ
+                            </div>
+                            <div class="p-3 rounded-xl bg-white border border-slate-200 text-center font-bold text-lg text-slate-900 mb-3">
+                                $(g \circ f)(x) = g(f(x))$
+                            </div>
+                            <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                                หมายถึง การนำค่า $x$ ไปเข้าฟังก์ชัน $f$ ก่อน แล้วนำผลลัพธ์ที่ได้ $f(x)$ ไปแทนเป็นโดเมนในฟังก์ชัน $g$ ต่อ
+                            </p>
+                        </div>
+                        <div class="mt-3 pt-2.5 border-t border-slate-200/80 text-xs text-slate-500">
+                            อ่านว่า "$g$ คอมโพสิต $f$ ของ $x$" (ทำตัวใกล้ $x$ ก่อนเสมอ)
+                        </div>
+                    </div>
+
+                    <!-- Card 2: Existence Condition -->
+                    <div class="p-5 rounded-2xl border border-emerald-200 bg-emerald-50/40 hover:border-emerald-300 transition flex flex-col justify-between">
+                        <div>
+                            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-heading font-semibold mb-3">
+                                <i class="fa-solid fa-shield-check"></i> เงื่อนไขการเกิดฟังก์ชันประกอบ $g \circ f$
+                            </div>
+                            <div class="p-3 rounded-xl bg-white border border-emerald-200 text-center font-bold text-lg text-emerald-900 mb-3">
+                                $R_f \cap D_g \neq \emptyset$
+                            </div>
+                            <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                                ฟังก์ชันประกอบ $g \circ f$ จะเกิดขึ้นได้ก็ต่อเมื่อ <strong>เรนจ์ของ $f$ มีส่วนร่วมกับโดเมนของ $g$</strong> ($R_f \cap D_g \neq \emptyset$)
+                            </p>
+                        </div>
+                        <div class="mt-3 pt-2.5 border-t border-emerald-200/70 text-xs text-emerald-800 font-medium">
+                            โดเมนของผลลัพธ์: $D_{g \circ f} = \{x \in D_f \mid f(x) \in D_g\}$
+                        </div>
+                    </div>
+
+                    <!-- Card 3: Non-commutativity -->
+                    <div class="p-5 rounded-2xl border border-rose-200 bg-rose-50/40 hover:border-rose-300 transition flex flex-col justify-between">
+                        <div>
+                            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 text-xs font-heading font-semibold mb-3">
+                                <i class="fa-solid fa-triangle-exclamation"></i> สมบัติที่สำคัญ
+                            </div>
+                            <div class="p-3 rounded-xl bg-white border border-rose-200 text-center font-bold text-lg text-rose-900 mb-3">
+                                $g \circ f \neq f \circ g$
+                            </div>
+                            <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                                โดยทั่วไปฟังก์ชันประกอบ <strong>ไม่มีสมบัติการสลับที่</strong> นั่นคือ $(g \circ f)(x) \neq (f \circ g)(x)$ ยกเว้นในบางกรณีเฉพาะเท่านั้น
+                            </p>
+                        </div>
+                        <div class="mt-3 pt-2.5 border-t border-rose-200/70 text-xs text-rose-800 font-medium">
+                            แต่มีสมบัติการเปลี่ยนหมู่: $(h \circ g) \circ f = h \circ (g \circ f)$
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 3: โมเดลอินเทอร์แรกทีฟ (Interactive Function Machine Simulator) -->
+    <section id="interactive" class="border-b border-slate-200/80 bg-white">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-heading font-bold text-lg shadow-sm">
+                            3
+                        </div>
+                        <div>
+                            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">โมเดลอินเทอร์แรกทีฟ: เครื่องจักรฟังก์ชันแบบอนุกรม</h2>
+                            <p class="text-sm sm:text-base text-slate-600">ปรับค่าอินพุต $x$ เพื่อสังเกตการไหลของข้อมูลผ่านเครื่องจักรทั้งสองและการตรวจสอบเงื่อนไขโดเมน</p>
+                        </div>
+                    </div>
+
+                    <!-- Toggle Order Button (g o f vs f o g) -->
+                    <div class="flex items-center gap-2 bg-white p-1.5 rounded-xl border border-slate-200 shadow-sm self-start md:self-auto">
+                        <button type="button" id="order-gof-btn" class="px-3.5 py-2 rounded-lg font-heading font-semibold text-sm bg-indigo-600 text-white shadow-sm transition">
+                            $(g \circ f)(x) = g(f(x))$
+                        </button>
+                        <button type="button" id="order-fog-btn" class="px-3.5 py-2 rounded-lg font-heading font-semibold text-sm text-slate-600 hover:text-slate-900 transition">
+                            $(f \circ g)(x) = f(g(x))$
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Preset Selector -->
+                <div class="mb-6">
+                    <label class="block font-heading font-semibold text-slate-800 mb-2.5 text-sm sm:text-base">
+                        เลือกชุดฟังก์ชันทดลอง (สังเกตข้อจำกัดโดเมนของแต่ละชุด):
+                    </label>
+                    <div id="machine-presets" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+
+                <!-- Input Slider & Quick Critical Value Buttons -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm mb-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+                        <div class="flex items-center gap-3">
+                            <span class="px-3 py-1 rounded-xl bg-indigo-100 text-indigo-800 font-heading font-bold text-base">
+                                ค่าอินพุต $x =$ <span id="input-x-display" class="font-mono text-lg text-indigo-700">2.0</span>
+                            </span>
+                            <span id="domain-status-pill" class="px-3 py-1 rounded-full text-xs font-heading font-bold bg-emerald-100 text-emerald-800">
+                                <i class="fa-solid fa-circle-check mr-1"></i> ทำงานสมบูรณ์
+                            </span>
+                        </div>
+                        <div id="quick-test-buttons" class="flex flex-wrap items-center gap-1.5 text-xs">
+                            <span class="text-slate-500 font-medium mr-1">ทดลองค่าแนะนำ:</span>
+                            <!-- Populated via JS -->
+                        </div>
+                    </div>
+                    <input type="range" id="machine-x-slider" min="-6" max="6" step="0.5" value="2" class="w-full">
+                    <div class="flex justify-between text-xs font-mono text-slate-400 mt-1">
+                        <span>-6</span>
+                        <span>-4</span>
+                        <span>-2</span>
+                        <span>0</span>
+                        <span>2</span>
+                        <span>4</span>
+                        <span>6</span>
+                    </div>
+                </div>
+
+                <!-- Visual Conveyor Belt & Dual Machine Diagram -->
+                <div class="bg-slate-900 rounded-2xl p-5 sm:p-8 text-white shadow-inner border border-slate-800 overflow-hidden">
+                    <!-- Top Formula Banner -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-6 border-b border-slate-800 text-xs sm:text-sm">
+                        <div class="text-slate-300 font-heading">
+                            ลำดับการทำงานปัจจุบัน: <span id="diagram-order-label" class="text-indigo-300 font-bold">เข้าเครื่องที่ 1 ($f$) $\rightarrow$ ส่งต่อไปเครื่องที่ 2 ($g$)</span>
+                        </div>
+                        <div id="diagram-general-formula" class="px-3 py-1 rounded-lg bg-slate-800 border border-slate-700 text-emerald-300 font-medium">
+                            <!-- General formula via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Pipeline Grid -->
+                    <div class="grid grid-cols-1 lg:grid-cols-11 items-center gap-3">
+                        <!-- Stage 0: Input Hopper -->
+                        <div class="lg:col-span-2 bg-slate-800/90 border-2 border-slate-600 rounded-2xl p-4 text-center">
+                            <div class="text-xs font-heading uppercase tracking-wider text-slate-400 mb-1">วัตถุดิบตั้งต้น</div>
+                            <div class="text-2xl sm:text-3xl font-mono font-bold text-white" id="stage0-val">2.0</div>
+                            <div class="text-xs text-indigo-300 mt-1">ค่าอินพุต $x$</div>
+                        </div>
+
+                        <!-- Pipe 1 -->
+                        <div class="lg:col-span-1 flex flex-col items-center justify-center">
+                            <div id="pipe-1" class="w-2 h-8 lg:w-full lg:h-2.5 rounded-full pipe-active"></div>
+                            <span class="text-[11px] font-mono text-indigo-300 mt-1 hidden lg:block">เข้าเครื่อง 1</span>
+                        </div>
+
+                        <!-- Stage 1: First Machine -->
+                        <div id="machine-1-box" class="lg:col-span-2 bg-indigo-950/90 border-2 border-indigo-500 rounded-2xl p-4 text-center relative shadow-lg">
+                            <div class="inline-block px-2 py-0.5 rounded bg-indigo-500/30 text-indigo-200 text-[11px] font-heading font-semibold mb-1">
+                                เครื่องจักรที่ 1
+                            </div>
+                            <div id="machine-1-eq" class="text-base sm:text-lg font-bold text-white my-1">
+                                $f(x) = 2x + 1$
+                            </div>
+                            <div id="machine-1-domain" class="text-[11px] text-indigo-300">
+                                โดเมน: $D_f = \mathbb{R}$
+                            </div>
+                        </div>
+
+                        <!-- Pipe 2 (Intermediate Gate) -->
+                        <div class="lg:col-span-1 flex flex-col items-center justify-center">
+                            <div id="pipe-2" class="w-2 h-8 lg:w-full lg:h-2.5 rounded-full pipe-active"></div>
+                            <span class="text-[11px] font-mono text-amber-300 mt-1 hidden lg:block">ส่งค่าต่อ</span>
+                        </div>
+
+                        <!-- Stage 2: Intermediate Value & Domain Check -->
+                        <div id="intermediate-box" class="lg:col-span-2 bg-slate-800 border-2 border-amber-400/70 rounded-2xl p-4 text-center">
+                            <div class="text-xs font-heading text-amber-300 font-semibold mb-1">ค่าตัวกลาง $u$</div>
+                            <div id="stage1-val" class="text-xl sm:text-2xl font-mono font-bold text-amber-200">5.0</div>
+                            <div id="gate-check-text" class="mt-1.5 text-[11px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-medium">
+                                อยู่ในโดเมนเครื่อง 2 ✓
+                            </div>
+                        </div>
+
+                        <!-- Pipe 3 -->
+                        <div class="lg:col-span-1 flex flex-col items-center justify-center">
+                            <div id="pipe-3" class="w-2 h-8 lg:w-full lg:h-2.5 rounded-full pipe-emerald"></div>
+                            <span class="text-[11px] font-mono text-emerald-300 mt-1 hidden lg:block">เข้าเครื่อง 2</span>
+                        </div>
+
+                        <!-- Stage 3: Second Machine & Final Output -->
+                        <div id="machine-2-box" class="lg:col-span-2 bg-emerald-950/90 border-2 border-emerald-500 rounded-2xl p-4 text-center shadow-lg">
+                            <div class="inline-block px-2 py-0.5 rounded bg-emerald-500/30 text-emerald-200 text-[11px] font-heading font-semibold mb-1">
+                                เครื่องจักรที่ 2
+                            </div>
+                            <div id="machine-2-eq" class="text-sm sm:text-base font-bold text-white my-1">
+                                $g(u) = u^2 - 3$
+                            </div>
+                            <div id="machine-2-domain" class="text-[11px] text-emerald-300 mb-2">
+                                โดเมน: $D_g = \mathbb{R}$
+                            </div>
+                            <div class="pt-2 border-t border-emerald-800/80">
+                                <div class="text-[11px] text-emerald-300">ผลลัพธ์สุดท้าย</div>
+                                <div id="stage2-val" class="text-xl sm:text-2xl font-mono font-bold text-white">22.0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Alert / Step-by-Step Calculation Banner -->
+                    <div id="machine-feedback-banner" class="mt-6 p-4 rounded-xl bg-slate-800/90 border border-slate-700 text-sm sm:text-base text-slate-200 flex items-start gap-3">
+                        <i id="feedback-icon" class="fa-solid fa-circle-info text-indigo-400 text-lg mt-0.5"></i>
+                        <div id="feedback-message" class="leading-relaxed"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 4: คำถามหลังการทดลอง 5 ข้อ -->
+    <section id="post-test" class="border-b border-slate-200/80 bg-slate-50">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-heading font-bold text-lg shadow-sm">
+                            4
+                        </div>
+                        <div>
+                            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">คำถามหลังการทดลอง 5 ข้อ</h2>
+                            <p class="text-sm sm:text-base text-slate-600">เลือกคำตอบที่ถูกต้องแล้วกดปุ่มตรวจคำตอบ หรือกดดูวิธีทำละเอียดแต่ละข้อ</p>
+                        </div>
+                    </div>
+                    <div id="quiz-score-badge" class="hidden px-4 py-2 rounded-xl bg-emerald-100 text-emerald-800 font-heading font-bold text-sm border border-emerald-200">
+                        คะแนนของคุณ: <span id="quiz-score-text">0 / 5</span>
+                    </div>
+                </div>
+
+                <div id="post-test-container" class="space-y-5">
+                    <!-- Rendered via JS -->
+                </div>
+
+                <div class="mt-6 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100">
+                    <button id="check-all-quiz-btn" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-heading font-semibold shadow-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-check-double"></i> ตรวจคำตอบทั้งหมด
+                    </button>
+                    <button id="show-all-solutions-btn" class="px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-heading font-medium transition">
+                        แสดง/ซ่อน เฉลยละเอียดทุกข้อ
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 5: คำถามสรุป 5 ข้อ -->
+    <section id="conclusion-questions" class="bg-white">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-heading font-bold text-lg shadow-sm">
+                        5
+                    </div>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">คำถามสรุป 5 ข้อ (ชวนคิดและอภิปราย)</h2>
+                        <p class="text-sm sm:text-base text-slate-600">คลิกที่ปุ่ม "ดูแนวคำตอบ" ในแต่ละข้อเพื่อตรวจสอบความเข้าใจเชิงลึก</p>
+                    </div>
+                </div>
+
+                <div id="summary-questions-container" class="space-y-4">
+                    <!-- Rendered via JS -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 border-t border-slate-800">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
+            <div class="flex items-center gap-2 text-slate-300 font-heading font-medium">
+                <i class="fa-solid fa-graduation-cap text-indigo-400"></i>
+                <span>สื่อการเรียนรู้คณิตศาสตร์เชิงโต้ตอบ • ฟังก์ชันประกอบ (Composite Function)</span>
+            </div>
+            <div>
+                แสดงผลสมการด้วย KaTeX • ความกว้างมาตรฐาน 1,152px (<code class="text-slate-300">max-w-6xl</code>)
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Helper to safely render KaTeX expressions
+        function renderMath(target = document.body) {
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(target, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false },
+                        { left: '\\(', right: '\\)', display: false },
+                        { left: '\\[', right: '\\]', display: true }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        // ==========================================
+        // DATA: Function Machine Presets (4 Scenarios)
+        // ==========================================
+        const machinePresets = [
+            {
+                id: 'poly',
+                title: '1. พหุนามพื้นฐาน (ผ่านตลอด)',
+                badge: 'ทำงานได้ทุกค่า x',
+                fLatex: 'f(x) = 2x + 1',
+                gLatex: 'g(x) = x^2 - 3',
+                fDomainLatex: 'D_f = \\mathbb{R}',
+                gDomainLatex: 'D_g = \\mathbb{R}',
+                f: (x) => 2 * x + 1,
+                g: (x) => x * x - 3,
+                inDf: (x) => true,
+                inDg: (x) => true,
+                gofFormula: '(g \\circ f)(x) = (2x + 1)^2 - 3 = 4x^2 + 4x - 2',
+                fogFormula: '(f \\circ g)(x) = 2(x^2 - 3) + 1 = 2x^2 - 5',
+                quickValues: [-2, 0, 2, 3]
+            },
+            {
+                id: 'sqrt_shift',
+                title: '2. ติดรากที่สอง (กั้นค่าติดลบ)',
+                badge: 'ระวังค่าติดลบ',
+                fLatex: 'f(x) = x - 2',
+                gLatex: 'g(x) = \\sqrt{x}',
+                fDomainLatex: 'D_f = \\mathbb{R}',
+                gDomainLatex: 'D_g = [0, \\infty)',
+                f: (x) => x - 2,
+                g: (x) => (x >= 0 ? Math.sqrt(x) : NaN),
+                inDf: (x) => true,
+                inDg: (x) => x >= 0,
+                gofFormula: '(g \\circ f)(x) = \\sqrt{x - 2} \\quad (D_{g \\circ f} = [2, \\infty))',
+                fogFormula: '(f \\circ g)(x) = \\sqrt{x} - 2 \\quad (D_{f \\circ g} = [0, \\infty))',
+                quickValues: [-1, 1, 2, 6]
+            },
+            {
+                id: 'rational',
+                title: '3. เศษส่วนพหุนาม (ห้ามส่วนเป็น 0)',
+                badge: 'ระวังตัวส่วนเป็น 0',
+                fLatex: 'f(x) = x + 3',
+                gLatex: 'g(x) = \\frac{12}{x}',
+                fDomainLatex: 'D_f = \\mathbb{R}',
+                gDomainLatex: 'D_g = \\mathbb{R} - \\{0\\}',
+                f: (x) => x + 3,
+                g: (x) => (Math.abs(x) < 1e-9 ? NaN : 12 / x),
+                inDf: (x) => true,
+                inDg: (x) => Math.abs(x) >= 1e-9,
+                gofFormula: '(g \\circ f)(x) = \\frac{12}{x + 3} \\quad (x \\neq -3)',
+                fogFormula: '(f \\circ g)(x) = \\frac{12}{x} + 3 \\quad (x \\neq 0)',
+                quickValues: [-3, -1, 0, 3]
+            },
+            {
+                id: 'quadratic_sqrt',
+                title: '4. พาราโบลาคว่ำ + รากที่สอง',
+                badge: 'โดเมนเป็นช่วงปิด',
+                fLatex: 'f(x) = 4 - x^2',
+                gLatex: 'g(x) = \\sqrt{x}',
+                fDomainLatex: 'D_f = \\mathbb{R}',
+                gDomainLatex: 'D_g = [0, \\infty)',
+                f: (x) => 4 - x * x,
+                g: (x) => (x >= 0 ? Math.sqrt(x) : NaN),
+                inDf: (x) => true,
+                inDg: (x) => x >= 0,
+                gofFormula: '(g \\circ f)(x) = \\sqrt{4 - x^2} \\quad (D_{g \\circ f} = [-2, 2])',
+                fogFormula: '(f \\circ g)(x) = 4 - (\\sqrt{x})^2 = 4 - x \\quad (x \\ge 0)',
+                quickValues: [-3, -2, 0, 3]
+            }
+        ];
+
+        // ==========================================
+        // INTERACTIVE MACHINE STATE & CONTROLLER
+        // ==========================================
+        let selectedPresetIdx = 1; // Start with sqrt_shift so students can see domain guard right away
+        let isGofOrder = true;     // true => (g o f)(x) = g(f(x)), false => (f o g)(x) = f(g(x))
+        let currentX = 3.0;
+
+        function formatNum(val) {
+            if (isNaN(val) || !isFinite(val)) return 'ไม่นิยาม';
+            return Number.isInteger(val) ? val.toString() : val.toFixed(2);
+        }
+
+        function renderPresetCards() {
+            const container = document.getElementById('machine-presets');
+            container.innerHTML = '';
+
+            machinePresets.forEach((p, idx) => {
+                const isSelected = idx === selectedPresetIdx;
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = isSelected
+                    ? 'text-left p-3.5 rounded-2xl border-2 border-indigo-600 bg-indigo-50/80 shadow-sm transition'
+                    : 'text-left p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-indigo-300 transition';
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-1 mb-1">
+                        <span class="font-heading font-semibold text-xs sm:text-sm text-slate-900">${p.title}</span>
+                    </div>
+                    <div class="text-xs text-slate-700 space-y-0.5 mt-1.5">
+                        <div>$${p.fLatex}$</div>
+                        <div>$${p.gLatex}$</div>
+                    </div>
+                `;
+                card.addEventListener('click', () => {
+                    selectedPresetIdx = idx;
+                    // Set a sensible default X for each preset
+                    if (p.id === 'sqrt_shift') currentX = 3.0;
+                    else if (p.id === 'rational') currentX = 1.0;
+                    else if (p.id === 'quadratic_sqrt') currentX = 0.0;
+                    else currentX = 2.0;
+
+                    document.getElementById('machine-x-slider').value = currentX;
+                    updateMachineSimulation();
+                });
+                container.appendChild(card);
+            });
+        }
+
+        function renderQuickTestButtons(preset) {
+            const container = document.getElementById('quick-test-buttons');
+            container.innerHTML = `<span class="text-slate-500 font-medium mr-1">ทดลองค่าแนะนำ:</span>`;
+            preset.quickValues.forEach((val) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 font-mono font-semibold border border-slate-200 transition';
+                btn.textContent = `x = ${val}`;
+                btn.addEventListener('click', () => {
+                    currentX = val;
+                    document.getElementById('machine-x-slider').value = val;
+                    updateMachineSimulation();
+                });
+                container.appendChild(btn);
+            });
+        }
+
+        function updateMachineSimulation() {
+            const preset = machinePresets[selectedPresetIdx];
+            renderPresetCards();
+            renderQuickTestButtons(preset);
+
+            // Update Order Buttons
+            const gofBtn = document.getElementById('order-gof-btn');
+            const fogBtn = document.getElementById('order-fog-btn');
+            if (isGofOrder) {
+                gofBtn.className = 'px-3.5 py-2 rounded-lg font-heading font-semibold text-sm bg-indigo-600 text-white shadow-sm transition';
+                fogBtn.className = 'px-3.5 py-2 rounded-lg font-heading font-semibold text-sm text-slate-600 hover:text-slate-900 transition';
+            } else {
+                fogBtn.className = 'px-3.5 py-2 rounded-lg font-heading font-semibold text-sm bg-indigo-600 text-white shadow-sm transition';
+                gofBtn.className = 'px-3.5 py-2 rounded-lg font-heading font-semibold text-sm text-slate-600 hover:text-slate-900 transition';
+            }
+
+            // Determine First Machine (M1) and Second Machine (M2)
+            const m1Name = isGofOrder ? 'f' : 'g';
+            const m2Name = isGofOrder ? 'g' : 'f';
+            const m1Fn = isGofOrder ? preset.f : preset.g;
+            const m2Fn = isGofOrder ? preset.g : preset.f;
+            const inM1Domain = isGofOrder ? preset.inDf : preset.inDg;
+            const inM2Domain = isGofOrder ? preset.inDg : preset.inDf;
+            const m1Latex = isGofOrder ? preset.fLatex : preset.gLatex;
+            const m2Latex = isGofOrder ? preset.gLatex.replace(/x/g, 'u') : preset.fLatex.replace(/x/g, 'u');
+            const m1DomLatex = isGofOrder ? preset.fDomainLatex : preset.gDomainLatex;
+            const m2DomLatex = isGofOrder ? preset.gDomainLatex : preset.fDomainLatex;
+
+            // Update Top Labels
+            document.getElementById('input-x-display').textContent = currentX.toFixed(1);
+            document.getElementById('stage0-val').textContent = currentX.toFixed(1);
+            document.getElementById('diagram-order-label').innerHTML = isGofOrder
+                ? 'เข้าเครื่องที่ 1 ($f$) $\\rightarrow$ ส่งต่อไปเครื่องที่ 2 ($g$)'
+                : 'เข้าเครื่องที่ 1 ($g$) $\\rightarrow$ ส่งต่อไปเครื่องที่ 2 ($f$)';
+            document.getElementById('diagram-general-formula').innerHTML = `$${isGofOrder ? preset.gofFormula : preset.fogFormula}$`;
+
+            // Update Machine Boxes Text
+            document.getElementById('machine-1-eq').innerHTML = `$${m1Latex}$`;
+            document.getElementById('machine-1-domain').innerHTML = `โดเมน: $${m1DomLatex}$`;
+            document.getElementById('machine-2-eq').innerHTML = `$${m2Latex}$`;
+            document.getElementById('machine-2-domain').innerHTML = `โดเมน: $${m2DomLatex}$`;
+
+            // Evaluate Step 1
+            const step1Valid = inM1Domain(currentX);
+            const uVal = step1Valid ? m1Fn(currentX) : NaN;
+
+            // Evaluate Step 2
+            const step2Valid = step1Valid && !isNaN(uVal) && inM2Domain(uVal);
+            const finalVal = step2Valid ? m2Fn(uVal) : NaN;
+
+            // DOM Elements for Visual State
+            const statusPill = document.getElementById('domain-status-pill');
+            const pipe1 = document.getElementById('pipe-1');
+            const pipe2 = document.getElementById('pipe-2');
+            const pipe3 = document.getElementById('pipe-3');
+            const m1Box = document.getElementById('machine-1-box');
+            const m2Box = document.getElementById('machine-2-box');
+            const interBox = document.getElementById('intermediate-box');
+            const stage1ValEl = document.getElementById('stage1-val');
+            const stage2ValEl = document.getElementById('stage2-val');
+            const gateText = document.getElementById('gate-check-text');
+            const feedbackBanner = document.getElementById('machine-feedback-banner');
+            const feedbackIcon = document.getElementById('feedback-icon');
+            const feedbackMsg = document.getElementById('feedback-message');
+
+            if (!step1Valid) {
+                // Machine 1 Halted
+                statusPill.className = 'px-3 py-1 rounded-full text-xs font-heading font-bold bg-rose-100 text-rose-800';
+                statusPill.innerHTML = `<i class="fa-solid fa-octagon-exclamation mr-1"></i> เครื่องจักรหยุดทำงาน (นอกโดเมน $${m1Name}$)`;
+
+                pipe1.className = 'w-2 h-8 lg:w-full lg:h-2.5 rounded-full pipe-error';
+                pipe2.className = 'w-2 h-8 lg:w-full lg:h-2.5 rounded-full bg-slate-700';
+                pipe3.className = 'w-2 h-8 lg:w-full lg:h-2.5 rounded-full bg-slate-700';
+
+                m1Box.className = 'lg:col-span-2 bg-rose-950/90 border-2 border-rose-500 rounded-2xl p-4 text-center relative shadow-lg machine-halt';
+                interBox.className = 'lg:col-span-2 bg-slate-800/60 border-2 border-slate-700 rounded-2xl p-4 text-center opacity-60';
+                m2Box.className = 'lg:col-span-2 bg-slate-800/60 border-2 border-slate-700 rounded-2xl p-4 text-center opacity-60';
+
+                stage1ValEl.textContent = 'Error';
+                stage1ValEl.className = 'text-xl sm:text-2xl font-mono font-bold text-rose-400';
+                gateText.className = 'mt-1.5 text-[11px] px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 font-medium';
+                gateText.innerHTML = `$x = ${currentX}$ อยู่นอก $D_${m1Name}$ ✗`;
+                stage2ValEl.textContent = 'หยุดทำงาน';
+                stage2ValEl.className = 'text-lg sm:text-xl font-heading font-bold text-rose-400';
+
+                feedbackBanner.className = 'mt-6 p-4 rounded-xl bg-rose-950/80 border border-rose-500/60 text-sm sm:text-base text-rose-100 flex items-start gap-3';
+                feedbackIcon.className = 'fa-solid fa-triangle-exclamation text-rose-400 text-lg mt-0.5';
+                feedbackMsg.innerHTML = `<strong>แจ้งเตือนเครื่องจักรหยุดทำงาน:</strong> ค่าอินพุต $x = ${currentX}$ อยู่นอกโดเมนของฟังก์ชันแรก ($D_${m1Name}$) จึงไม่สามารถหาค่า $${m1Name}(${currentX})$ เพื่อส่งต่อได้`;
+            } else if (!step2Valid) {
+                // Machine 1 OK, Machine 2 Halted (u not in D_m2)
+                statusPill.className = 'px-3 py-1 rounded-full text-xs font-heading font-bold bg-rose-100 text-rose-800';
+                statusPill.innerHTML = `<i class="fa-solid fa-octagon-exclamation mr-1"></i> เครื่องจักรหยุดทำงาน (ค่าส่งต่ออยู่นอกโดเมน $${m2Name}$)`;
+
+                pipe1.className = 'w-2 h-8 lg:w-full lg:h-2.5 rounded-full pipe-active';
+                pipe2.className = 'w-2 h-8 lg:w-full lg:h-2.5 rounded-full pipe-active';
+                pipe3.className = 'w-2 h-8 lg:w-full lg:h-2.5 rounded-full pipe-error';
+
+                m1Box.className = 'lg:col-span-2 bg-indigo-950/90 border-2 border-indigo-500 rounded-2xl p-4 text-center relative shadow-lg';
+                interBox.className = 'lg:col-span-2 bg-rose-950/70 border-2 border-rose-500 rounded-2xl p-4 text-center';
+                m2Box.className = 'lg:col-span-2 bg-rose-950/90 border-2 border-rose-500 rounded-2xl p-4 text-center shadow-lg machine-halt';
+
+                stage1ValEl.textContent = formatNum(uVal);
+                stage1ValEl.className = 'text-xl sm:text-2xl font-mono font-bold text-rose-300';
+                gateText.className = 'mt-1.5 text-[11px] px-2 py-0.5 rounded bg-rose-500/30 text-rose-200 font-bold';
+                gateText.innerHTML = `$${formatNum(uVal)} \\notin D_${m2Name}$ (ไม่ผ่านเงื่อนไข!)`;
+                stage2ValEl.textContent = 'ไม่นิยาม (HALT)';
+                stage2ValEl.className = 'text-base sm:text-lg font-heading font-bold text-rose-400';
+
+                feedbackBanner.className = 'mt-6 p-4 rounded-xl bg-rose-950/80 border border-rose-500/60 text-sm sm:text-base text-rose-100 flex items-start gap-3';
+                feedbackIcon.className = 'fa-solid fa-triangle-exclamation text-rose-400 text-lg mt-0.5';
+                feedbackMsg.innerHTML = `<strong>เครื่องจักรหยุดทำงาน!</strong> เครื่องที่ 1 คำนวณได้ $${m1Name}(${currentX}) = ${formatNum(uVal)}$ แต่ค่าตัวกลาง $u = ${formatNum(uVal)}$ <strong>อยู่นอกโดเมนของเครื่องที่ 2 ($${m2DomLatex}$)</strong> ทำให้ไม่สามารถหาค่า $${m2Name}(${formatNum(uVal)})$ ได้`;
+            } else {
+                // Both Machines Operate Normally
+                statusPill.className = 'px-3 py-1 rounded-full text-xs font-heading font-bold bg-emerald-100 text-emerald-800';
+                statusPill.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> ทำงานสมบูรณ์ ($${formatNum(uVal)} \\in D_${m2Name}$)`;
+
+                pipe1.className = 'w-2 h-8 lg:w-full lg:h-2.5 rounded-full pipe-active';
+                pipe2.className = 'w-2 h-8 lg:w-full lg:h-2.5 rounded-full pipe-active';
+                pipe3.className = 'w-2 h-8 lg:w-full lg:h-2.5 rounded-full pipe-emerald';
+
+                m1Box.className = 'lg:col-span-2 bg-indigo-950/90 border-2 border-indigo-500 rounded-2xl p-4 text-center relative shadow-lg';
+                interBox.className = 'lg:col-span-2 bg-slate-800 border-2 border-amber-400/80 rounded-2xl p-4 text-center';
+                m2Box.className = 'lg:col-span-2 bg-emerald-950/90 border-2 border-emerald-500 rounded-2xl p-4 text-center shadow-lg';
+
+                stage1ValEl.textContent = formatNum(uVal);
+                stage1ValEl.className = 'text-xl sm:text-2xl font-mono font-bold text-amber-200';
+                gateText.className = 'mt-1.5 text-[11px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-medium';
+                gateText.innerHTML = `$${formatNum(uVal)} \\in D_${m2Name}$ (ผ่านเงื่อนไข ✓)`;
+                stage2ValEl.textContent = formatNum(finalVal);
+                stage2ValEl.className = 'text-xl sm:text-2xl font-mono font-bold text-white';
+
+                const compSymbol = isGofOrder ? '(g \\circ f)' : '(f \\circ g)';
+                feedbackBanner.className = 'mt-6 p-4 rounded-xl bg-slate-800/90 border border-slate-700 text-sm sm:text-base text-slate-200 flex items-start gap-3';
+                feedbackIcon.className = 'fa-solid fa-circle-check text-emerald-400 text-lg mt-0.5';
+                feedbackMsg.innerHTML = `<strong>ขั้นตอนการคำนวณ:</strong> นำ $x = ${currentX}$ เข้าเครื่องที่ 1 ได้ $${m1Name}(${currentX}) = ${formatNum(uVal)}$ จากนั้นส่งค่าตัวกลางเข้าเครื่องที่ 2 ได้ $${m2Name}(${formatNum(uVal)}) = ${formatNum(finalVal)}$ ดังนั้น $${compSymbol}(${currentX}) = ${formatNum(finalVal)}$`;
+            }
+
+            renderMath(document.getElementById('interactive'));
+        }
+
+        function initInteractiveMachine() {
+            const slider = document.getElementById('machine-x-slider');
+            slider.addEventListener('input', (e) => {
+                currentX = parseFloat(e.target.value);
+                updateMachineSimulation();
+            });
+
+            document.getElementById('order-gof-btn').addEventListener('click', () => {
+                isGofOrder = true;
+                updateMachineSimulation();
+            });
+
+            document.getElementById('order-fog-btn').addEventListener('click', () => {
+                isGofOrder = false;
+                updateMachineSimulation();
+            });
+
+            updateMachineSimulation();
+        }
+
+        // ==========================================
+        // DATA & RENDERING: Section 4 (Post-Lab 5 Qs)
+        // ==========================================
+        const postTestQuestions = [
+            {
+                id: 1,
+                question: 'กำหนดให้ $f(x) = 2x + 3$ และ $g(x) = x^2 - 1$ จงหาค่าของ $(g \\circ f)(2)$',
+                options: ['$9$', '$14$', '$48$', '$49$'],
+                correctIndex: 2,
+                explanation: 'จากนิยาม $(g \\circ f)(2) = g(f(2))$<br>• ขั้นที่ 1: หาค่า $f(2) = 2(2) + 3 = 7$<br>• ขั้นที่ 2: นำผลลัพธ์ไปแทนใน $g$ จะได้ $g(7) = 7^2 - 1 = 49 - 1 = 48$'
+            },
+            {
+                id: 2,
+                question: 'จากข้อ 1 จงหาค่าของ $(f \\circ g)(2)$ และพิจารณาว่ามีค่าเท่ากับ $(g \\circ f)(2)$ หรือไม่',
+                options: [
+                    '$(f \\circ g)(2) = 48$ ซึ่งมีค่าเท่ากับ $(g \\circ f)(2)$',
+                    '$(f \\circ g)(2) = 9$ ซึ่งมีค่าไม่เท่ากับ $(g \\circ f)(2)$',
+                    '$(f \\circ g)(2) = 11$ ซึ่งมีค่าไม่เท่ากับ $(g \\circ f)(2)$',
+                    '$(f \\circ g)(2) = 7$ ซึ่งมีค่าไม่เท่ากับ $(g \\circ f)(2)$'
+                ],
+                correctIndex: 1,
+                explanation: 'จากนิยาม $(f \\circ g)(2) = f(g(2))$<br>• ขั้นที่ 1: หาค่า $g(2) = 2^2 - 1 = 3$<br>• ขั้นที่ 2: นำผลลัพธ์ไปแทนใน $f$ จะได้ $f(3) = 2(3) + 3 = 9$<br>จะเห็นว่า $(f \\circ g)(2) = 9 \\neq 48 = (g \\circ f)(2)$ ยืนยันว่าฟังก์ชันประกอบไม่มีสมบัติการสลับที่'
+            },
+            {
+                id: 3,
+                question: 'จงหารูปทั่วไปของฟังก์ชันประกอบ $(g \\circ f)(x)$ จากฟังก์ชันในข้อ 1 ($f(x) = 2x + 3$ และ $g(x) = x^2 - 1$)',
+                options: [
+                    '$(g \\circ f)(x) = 2x^2 + 1$',
+                    '$(g \\circ f)(x) = 4x^2 + 8$',
+                    '$(g \\circ f)(x) = 4x^2 + 12x + 8$',
+                    '$(g \\circ f)(x) = 4x^2 + 12x + 9$'
+                ],
+                correctIndex: 2,
+                explanation: 'จากนิยาม $(g \\circ f)(x) = g(f(x)) = g(2x + 3)$<br>แทน $2x + 3$ ลงในตัวแปรของ $g(x) = x^2 - 1$:<br>$(g \\circ f)(x) = (2x + 3)^2 - 1 = (4x^2 + 12x + 9) - 1 = 4x^2 + 12x + 8$'
+            },
+            {
+                id: 4,
+                question: 'เงื่อนไขสำคัญที่ทำให้ฟังก์ชันประกอบ $g \\circ f$ สามารถเกิดขึ้นและหาค่าได้คือข้อใด',
+                options: [
+                    '$D_f \\cap D_g \\neq \\emptyset$ (โดเมนของทั้งสองฟังก์ชันต้องซ้อนทับกัน)',
+                    '$R_f \\cap D_g \\neq \\emptyset$ (เรนจ์ของ $f$ ต้องมีส่วนร่วมกับโดเมนของ $g$)',
+                    '$R_g \\cap D_f \\neq \\emptyset$ (เรนจ์ของ $g$ ต้องมีส่วนร่วมกับโดเมนของ $f$)',
+                    '$R_f = R_g$ (เรนจ์ของทั้งสองฟังก์ชันต้องเท่ากันทุกประการ)'
+                ],
+                correctIndex: 1,
+                explanation: 'เนื่องจากผลลัพธ์ที่ได้จากฟังก์ชัน $f$ (ซึ่งอยู่ในเรนจ์ $R_f$) จะถูกส่งต่อเป็นค่าอินพุตเข้าสู่ฟังก์ชัน $g$ (ซึ่งต้องอยู่ในโดเมน $D_g$) ดังนั้นจึงต้องมีส่วนร่วมกัน นั่นคือ $R_f \\cap D_g \\neq \\emptyset$'
+            },
+            {
+                id: 5,
+                question: 'ถ้า $f(x) = x - 4$ และ $g(x) = \\sqrt{x}$ โดเมนของฟังก์ชันประกอบ $g \\circ f$ คือช่วงใด',
+                options: [
+                    '$[0, \\infty)$',
+                    '$(4, \\infty)$',
+                    '$[4, \\infty)$',
+                    '$(-\\infty, 4]$'
+                ],
+                correctIndex: 2,
+                explanation: 'จากนิยาม $D_{g \\circ f} = \\{x \\in D_f \\mid f(x) \\in D_g\\}$<br>• ทราบว่า $D_f = \\mathbb{R}$ และ $D_g = [0, \\infty)$<br>• เงื่อนไข $f(x) \\in D_g$ คือ $x - 4 \\ge 0 \\Rightarrow x \\ge 4$<br>ดังนั้นโดเมนของ $g \\circ f$ คือช่วง $[4, \\infty)$'
+            }
+        ];
+
+        function initPostTest() {
+            const container = document.getElementById('post-test-container');
+            postTestQuestions.forEach((q) => {
+                const card = document.createElement('div');
+                card.className = 'p-5 rounded-2xl border border-slate-200 bg-slate-50/60 transition';
+                card.id = `quiz-card-${q.id}`;
+
+                const optionsHtml = q.options.map((opt, optIdx) => `
+                    <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 cursor-pointer transition">
+                        <input type="radio" name="quiz-${q.id}" value="${optIdx}" class="w-4 h-4 text-indigo-600 focus:ring-indigo-500">
+                        <span class="text-slate-800 text-base">${opt}</span>
+                    </label>
+                `).join('');
+
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-3 mb-3">
+                        <h3 class="font-heading font-semibold text-slate-900 text-base sm:text-lg">
+                            <span class="text-indigo-600 mr-1">ข้อ ${q.id}.</span> ${q.question}
+                        </h3>
+                        <span id="quiz-status-${q.id}" class="hidden px-2.5 py-1 rounded-lg text-xs font-heading font-bold flex-shrink-0"></span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
+                        ${optionsHtml}
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <button type="button" onclick="toggleSolution(${q.id})" class="text-sm font-heading font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1.5">
+                            <i class="fa-solid fa-lightbulb"></i> ดูวิธีทำและเฉลยละเอียด
+                        </button>
+                    </div>
+                    <div id="quiz-exp-${q.id}" class="hidden mt-3 p-4 rounded-xl bg-indigo-50/90 border border-indigo-200 text-slate-800 text-sm sm:text-base leading-relaxed">
+                        <div class="font-heading font-bold text-indigo-800 mb-1">เฉลยและคำอธิบาย:</div>
+                        ${q.explanation}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            document.getElementById('check-all-quiz-btn').addEventListener('click', () => {
+                let score = 0;
+                postTestQuestions.forEach((q) => {
+                    const selected = document.querySelector(`input[name="quiz-${q.id}"]:checked`);
+                    const statusBadge = document.getElementById(`quiz-status-${q.id}`);
+                    const expBox = document.getElementById(`quiz-exp-${q.id}`);
+                    const card = document.getElementById(`quiz-card-${q.id}`);
+
+                    statusBadge.classList.remove('hidden');
+                    expBox.classList.remove('hidden');
+
+                    if (selected && parseInt(selected.value, 10) === q.correctIndex) {
+                        score++;
+                        statusBadge.textContent = 'ถูกต้อง ✓';
+                        statusBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-heading font-bold flex-shrink-0 bg-emerald-100 text-emerald-800';
+                        card.className = 'p-5 rounded-2xl border-2 border-emerald-300 bg-emerald-50/30 transition';
+                    } else {
+                        statusBadge.textContent = selected ? 'ยังไม่ถูกต้อง ✗' : 'ยังไม่ได้เลือกคำตอบ';
+                        statusBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-heading font-bold flex-shrink-0 bg-rose-100 text-rose-800';
+                        card.className = 'p-5 rounded-2xl border-2 border-rose-300 bg-rose-50/30 transition';
+                    }
+                });
+
+                const scoreBadge = document.getElementById('quiz-score-badge');
+                scoreBadge.classList.remove('hidden');
+                document.getElementById('quiz-score-text').textContent = `${score} / ${postTestQuestions.length}`;
+            });
+
+            let allShown = false;
+            document.getElementById('show-all-solutions-btn').addEventListener('click', () => {
+                allShown = !allShown;
+                postTestQuestions.forEach((q) => {
+                    const expBox = document.getElementById(`quiz-exp-${q.id}`);
+                    if (allShown) expBox.classList.remove('hidden');
+                    else expBox.classList.add('hidden');
+                });
+            });
+        }
+
+        window.toggleSolution = function(id) {
+            const expBox = document.getElementById(`quiz-exp-${id}`);
+            expBox.classList.toggle('hidden');
+        };
+
+        // ==========================================
+        // DATA & RENDERING: Section 5 (Summary 5 Qs)
+        // ==========================================
+        const summaryQuestions = [
+            {
+                id: 1,
+                question: 'จงอธิบายขั้นตอนการทำงานของฟังก์ชันประกอบ $(g \\circ f)(x)$ เปรียบเสมือนสายพานการผลิตสินค้า',
+                answer: 'เปรียบเสมือนสายพานการผลิตที่มีเครื่องจักร 2 เครื่องวางต่ออนุกรมกัน:<br>1. <strong>นำวัตถุดิบตั้งต้น ($x$)</strong> ป้อนเข้าสู่ <strong>เครื่องจักรเครื่องแรก ($f$)</strong> เพื่อแปรรูปเป็นชิ้นส่วนกึ่งสำเร็จรูป $f(x)$<br>2. <strong>ส่งต่อชิ้นส่วนกึ่งสำเร็จรูป $f(x)$</strong> ไปตามสายพานเพื่อเข้าสู่ <strong>เครื่องจักรเครื่องที่สอง ($g$)</strong> (โดยชิ้นส่วนนั้นต้องมีขนาดหรือคุณสมบัติตรงตามที่เครื่อง $g$ รับได้ นั่นคือ $f(x) \\in D_g$)<br>3. <strong>เครื่องจักร $g$ แปรรูปขั้นสุดท้าย</strong> ออกมาเป็นสินค้าสำเร็จรูป $(g \\circ f)(x) = g(f(x))$'
+            },
+            {
+                id: 2,
+                question: 'พิสูจน์ว่าฟังก์ชันประกอบโดยทั่วไปไม่มีสมบัติการสลับที่ โดยยกตัวอย่างฟังก์ชัน $f(x)$ และ $g(x)$ มาหักล้าง',
+                answer: '<strong>ตัวอย่างค้าน (Counterexample):</strong><br>กำหนดให้ $f(x) = x + 1$ และ $g(x) = x^2$<br>• หา $(g \\circ f)(x) = g(f(x)) = g(x + 1) = (x + 1)^2 = x^2 + 2x + 1$<br>• หา $(f \\circ g)(x) = f(g(x)) = f(x^2) = x^2 + 1$<br>เมื่อลองแทนค่า $x = 1$ จะได้ $(g \\circ f)(1) = 4$ แต่ $(f \\circ g)(1) = 2$ ซึ่งไม่เท่ากัน ดังนั้นโดยทั่วไป $g \\circ f \\neq f \\circ g$'
+            },
+            {
+                id: 3,
+                question: 'ถ้า $(g \\circ f)(x) = (f \\circ g)(x) = x$ สำหรับทุก $x$ ในโดเมน จะสรุปความสัมพันธ์ระหว่างฟังก์ชัน $f$ และ $g$ ได้อย่างไร',
+                answer: 'สรุปได้ว่า <strong>ฟังก์ชัน $f$ และ $g$ เป็นฟังก์ชันผกผัน (Inverse Function) ซึ่งกันและกัน</strong> นั่นคือ $g = f^{-1}$ และ $f = g^{-1}$ เพราะเมื่อนำค่า $x$ ผ่านกระบวนการของ $f$ แล้วส่งต่อไปยัง $g$ จะได้ผลลัพธ์กลับคืนเป็นค่าเริ่มต้น $x$ เสมอ (ฟังก์ชันเอกลักษณ์ $I(x) = x$)'
+            },
+            {
+                id: 4,
+                question: 'กำหนดให้ $(g \\circ f)(x) = 4x + 5$ และ $g(x) = 2x - 1$ จงหาฟังก์ชัน $f(x)$',
+                answer: 'จากนิยามของฟังก์ชันประกอบ:<br>$$(g \\circ f)(x) = g(f(x)) = 4x + 5$$<br>เนื่องจาก $g(u) = 2u - 1$ เมื่อแทน $u = f(x)$ จะได้:<br>$$2f(x) - 1 = 4x + 5$$<br>ย้ายข้างแก้สมการหา $f(x)$:<br>$$2f(x) = 4x + 6 \\implies f(x) = 2x + 3$$'
+            },
+            {
+                id: 5,
+                question: 'เหตุใดเรนจ์ของ $f$ ($R_f$) จึงต้องสอดคล้องกับโดเมนของ $g$ ($D_g$) จึงจะทำให้เกิดฟังก์ชันประกอบ $g \\circ f$ ได้อย่างสมบูรณ์',
+                answer: 'เพราะค่าผลลัพธ์ทั้งหมดที่ผลิตออกมาจากฟังก์ชัน $f$ ก็คือสมาชิกในเรนจ์ $R_f$ และค่าเหล่านี้จะต้องถูกนำไปป้อนเป็นอินพุตให้กับฟังก์ชัน $g$ ซึ่งฟังก์ชัน $g$ จะรับเฉพาะค่าที่อยู่ในโดเมน $D_g$ เท่านั้น หาก $R_f \\cap D_g = \\emptyset$ (ไม่มีสมาชิกใดของ $R_f$ อยู่ใน $D_g$ เลย) เครื่องจักร $g$ จะไม่สามารถทำงานกับผลลัพธ์ใดๆ จาก $f$ ได้เลย ทำให้เกิดฟังก์ชันประกอบ $g \\circ f$ ไม่ได้'
+            }
+        ];
+
+        function initSummaryQuestions() {
+            const container = document.getElementById('summary-questions-container');
+            summaryQuestions.forEach((item) => {
+                const box = document.createElement('div');
+                box.className = 'p-5 rounded-2xl border border-slate-200 bg-white shadow-sm';
+                box.innerHTML = `
+                    <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                        <h3 class="font-heading font-semibold text-slate-900 text-base sm:text-lg">
+                            <span class="text-indigo-600 mr-1">ข้อ ${item.id}.</span> ${item.question}
+                        </h3>
+                        <button type="button" onclick="toggleSummaryAnswer(${item.id})" class="self-start px-3.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-heading font-semibold text-xs sm:text-sm border border-indigo-200 flex-shrink-0 transition">
+                            <i class="fa-solid fa-eye mr-1"></i> ดูแนวคำตอบ
+                        </button>
+                    </div>
+                    <div id="summary-ans-${item.id}" class="hidden mt-3 pt-3 border-t border-slate-100 text-slate-700 text-sm sm:text-base leading-relaxed bg-slate-50/80 p-4 rounded-xl">
+                        ${item.answer}
+                    </div>
+                `;
+                container.appendChild(box);
+            });
+        }
+
+        window.toggleSummaryAnswer = function(id) {
+            const ansBox = document.getElementById(`summary-ans-${id}`);
+            ansBox.classList.toggle('hidden');
+        };
+
+        // ==========================================
+        // INITIALIZATION
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            initInteractiveMachine();
+            initPostTest();
+            initSummaryQuestions();
+            renderMath(document.body);
+        });
+
+        window.addEventListener('load', () => {
+            renderMath(document.body);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>7. การแก้สมการลอการิทึมและการตรวจสอบคำตอบ | สื่อการเรียนรู้คณิตศาสตร์</title>
+
+    <!-- Google Fonts: Prompt & Sarabun for clean Thai typography, JetBrains Mono for numbers -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                        display: ['Prompt', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- KaTeX for crisp mathematical typesetting -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+
+    <style>
+        /* Ensure KaTeX formulas scale cleanly on small screens */
+        .katex-display {
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 0.25rem 0;
+        }
+
+        @keyframes pulseBorder {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.35); }
+            50% { box-shadow: 0 0 0 6px rgba(244, 63, 94, 0); }
+        }
+        .trap-pulse {
+            animation: pulseBorder 1.8s infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-rose-100 selection:text-rose-900">
+
+    <!-- Toast Notification Banner (Replaces alert) -->
+    <div id="toast-notification" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-xl flex items-center gap-3 border border-slate-700">
+            <span class="flex items-center justify-center w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+            </span>
+            <p id="toast-message" class="text-sm font-medium">ดำเนินการสำเร็จ</p>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TOP NAVIGATION BAR (Fixed max-w-6xl container)                        -->
+    <!-- ===================================================================== -->
+    <nav class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 !py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-600 to-indigo-700 text-white flex items-center justify-center font-display font-bold text-xs shadow-sm">
+                    $M>0$
+                </div>
+                <span class="font-display font-semibold text-slate-800 text-sm sm:text-base">คณิตศาสตร์เพิ่มเติม ม.ปลาย</span>
+            </div>
+            <div class="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm font-medium overflow-x-auto">
+                <a href="#objectives" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition">จุดประสงค์</a>
+                <a href="#summary" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition">สรุปหลักการ</a>
+                <a href="#interactive" class="px-3 py-1.5 rounded-lg text-rose-700 bg-rose-50 hover:bg-rose-100 transition font-semibold">เกมจับคำตอบลวง</a>
+                <a href="#lab-questions" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition">คำถามทดลอง</a>
+                <a href="#summary-questions" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition">คำถามสรุป</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- 1. HEADER SECTION (Fixed max-w-6xl container)                         -->
+    <!-- ===================================================================== -->
+    <header class="border-b border-slate-200 bg-gradient-to-br from-slate-950 via-indigo-950 to-rose-950 text-white relative overflow-hidden">
+        <!-- Decorative Background Formulas -->
+        <div class="absolute inset-0 opacity-10 pointer-events-none select-none overflow-hidden font-mono text-2xl sm:text-4xl">
+            <div class="absolute top-6 left-10 rotate-12">$\log_a M = \log_a N \implies M = N$</div>
+            <div class="absolute bottom-8 right-12 -rotate-6">$\log_a M = c \iff M = a^c$</div>
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-6xl opacity-30">$M > 0,\; N > 0$</div>
+        </div>
+
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 relative z-10">
+            <div class="py-3 sm:py-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                <div class="space-y-3 max-w-3xl">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/30 text-rose-200 text-xs sm:text-sm font-medium">
+                        <span class="w-2 h-2 rounded-full bg-rose-400 animate-pulse"></span>
+                        บทที่ 7 • ฟังก์ชันเอกซ์โพเนนเชียลและฟังก์ชันลอการิทึม
+                    </div>
+                    <h1 class="font-display text-2xl sm:text-4xl lg:text-[2.5rem] font-bold tracking-tight leading-tight text-white">
+                        7. การแก้สมการลอการิทึมและการตรวจสอบคำตอบ
+                    </h1>
+                    <p class="text-indigo-100/90 text-base sm:text-lg leading-relaxed">
+                        ฝึกฝนเทคนิคการกำจัดเครื่องหมาย $\log$ ทั้งสองวิธี การปรับสมการต่างฐานให้เป็นฐานเดียวกัน และปฏิบัติภารกิจสำคัญในการตรวจสอบเงื่อนไขโดเมน ($M > 0$) เพื่อคัดกรองคำตอบส่วนเกิน (Extraneous Solutions) ทิ้งอย่างแม่นยำ
+                    </p>
+                </div>
+                <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 sm:p-5 shrink-0 lg:w-80">
+                    <div class="text-xs uppercase tracking-wider text-rose-300 font-semibold mb-2">กฎเหล็กของโดเมนลอการิทึม</div>
+                    <div class="bg-slate-950/60 rounded-xl p-3 text-center text-sm sm:text-base text-emerald-300 border border-white/10 space-y-1">
+                        <div>พจน์หลัง $\log$ ต้อง $> 0$ เสมอ!</div>
+                        <div class="text-xs text-rose-300 border-t border-white/10 pt-1">
+                            ถ้าแทนค่าแล้วได้ $\le 0 \implies$ <strong>ตัดคำตอบนั้นทิ้งทันที</strong>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-300 mt-2.5 leading-relaxed text-center">
+                        พร้อมเงื่อนไขฐาน: $a > 0$ และ $a \neq 1$
+                    </p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- ===================================================================== -->
+        <!-- 2. LEARNING OBJECTIVES SECTION (Fixed max-w-6xl container)            -->
+        <!-- ===================================================================== -->
+        <section id="objectives" class="border-b border-slate-200/80 bg-white">
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <div class="flex items-center gap-3 mb-5">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                    <div>
+                        <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-900">จุดประสงค์การเรียนรู้</h2>
+                        <p class="text-sm text-slate-500">ทักษะสำคัญที่ผู้เรียนจะได้รับจากการศึกษาและทดลองจับคำตอบลวงในบทเรียนนี้</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+                    <!-- Objective 1 -->
+                    <div class="bg-slate-50 border border-slate-200/90 rounded-2xl p-5 hover:border-indigo-300 hover:shadow-sm transition">
+                        <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white font-display font-bold flex items-center justify-center text-sm mb-3">1</div>
+                        <h3 class="font-display font-semibold text-slate-900 mb-1.5">แก้สมการลอการิทึม 2 วิธีหลัก</h3>
+                        <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                            แก้สมการลอการิทึมโดยใช้สมบัติการเท่ากันของลอการิทึม ($\log_a M = \log_a N$) หรือการเปลี่ยนรูปเป็นเลขยกกำลัง ($M = a^c$) ได้
+                        </p>
+                    </div>
+
+                    <!-- Objective 2 -->
+                    <div class="bg-slate-50 border border-slate-200/90 rounded-2xl p-5 hover:border-rose-300 hover:shadow-sm transition">
+                        <div class="w-8 h-8 rounded-lg bg-rose-600 text-white font-display font-bold flex items-center justify-center text-sm mb-3">2</div>
+                        <h3 class="font-display font-semibold text-slate-900 mb-1.5">ตรวจสอบคำตอบส่วนเกินทุกครั้ง</h3>
+                        <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                            ตระหนักและปฏิบัติภารกิจสำคัญในการตรวจสอบคำตอบ (Extraneous Solutions) ในสมการตั้งต้นทุกครั้งหลังแก้สมการ
+                        </p>
+                    </div>
+
+                    <!-- Objective 3 -->
+                    <div class="bg-slate-50 border border-slate-200/90 rounded-2xl p-5 hover:border-indigo-300 hover:shadow-sm transition">
+                        <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white font-display font-bold flex items-center justify-center text-sm mb-3">3</div>
+                        <h3 class="font-display font-semibold text-slate-900 mb-1.5">แก้สมการลอการิทึมต่างฐาน</h3>
+                        <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                            แก้สมการลอการิทึมที่มีฐานต่างกันโดยใช้สูตรการเปลี่ยนฐาน $\log_a M = \dfrac{\log_b M}{\log_b a}$ เพื่อยุบรวมพจน์ได้
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- 3. CONTENT SUMMARY SECTION (Fixed max-w-6xl container)                -->
+        <!-- ===================================================================== -->
+        <section id="summary" class="border-b border-slate-200/80 bg-slate-50">
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                    </div>
+                    <div>
+                        <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-900">สรุปเนื้อหาสำคัญ</h2>
+                        <p class="text-sm text-slate-500">หลักการแปลงรูปสมการเพื่อกำจัด $\log$ และขั้นตอนสำคัญในการตรวจสอบคำตอบส่วนเกิน</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Left Card: หลักการแปลงรูป (7 cols) -->
+                    <article class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                        <div class="bg-indigo-600 px-5 py-3.5 text-white flex items-center justify-between">
+                            <h3 class="font-display font-semibold text-base sm:text-lg">1. หลักการแปลงรูปสมการลอการิทึม</h3>
+                            <span class="text-xs bg-white/20 px-2.5 py-0.5 rounded-full font-mono">Transformation Rules</span>
+                        </div>
+                        <div class="p-5 space-y-4 flex-1 flex flex-col justify-between">
+                            <div class="space-y-3">
+                                <!-- Method 1 -->
+                                <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-100 space-y-1">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs font-bold uppercase tracking-wider text-indigo-700">รูปแบบที่ 1 • สมบัติการเท่ากัน ($1-1$)</span>
+                                        <span class="text-[11px] text-slate-500 font-mono">$\log_a(\text{LHS}) = \log_a(\text{RHS})$</span>
+                                    </div>
+                                    <div class="text-base sm:text-lg font-bold text-slate-900 text-center py-1">
+                                        $$\text{ถ้า } \log_a M = \log_a N \text{ แล้ว } M = N$$
+                                    </div>
+                                    <p class="text-xs text-slate-600 text-center">โดยที่ฐาน $a > 0,\; a \neq 1$ และพจน์หลัง $\log$ ต้องเป็นบวก ($M > 0,\; N > 0$)</p>
+                                </div>
+
+                                <!-- Method 2 -->
+                                <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-100 space-y-1">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">รูปแบบที่ 2 • แปลงเป็นรูปเลขยกกำลัง</span>
+                                        <span class="text-[11px] text-slate-500 font-mono">$\log_a(\text{LHS}) = c$</span>
+                                    </div>
+                                    <div class="text-base sm:text-lg font-bold text-slate-900 text-center py-1">
+                                        $$\text{แปลงจาก } \log_a M = c \text{ เป็น } M = a^c$$
+                                    </div>
+                                    <p class="text-xs text-slate-600 text-center">โดยที่ฐาน $a > 0,\; a \neq 1$ และ $M > 0$ (เมื่อ $c \in \mathbb{R}$)</p>
+                                </div>
+                            </div>
+
+                            <!-- Different Bases Note -->
+                            <div class="pt-3 border-t border-slate-100 bg-slate-50 rounded-xl p-3 text-xs sm:text-sm text-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <span><strong>กรณีฐานต่างกัน:</strong> ใช้สูตรเปลี่ยนฐานปรับให้เท่ากันก่อนยุบ</span>
+                                <span class="font-bold text-indigo-800 shrink-0">$\log_a M = \dfrac{\log_b M}{\log_b a}$</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Right Card: Crucial Step - Extraneous Solutions (5 cols) -->
+                    <article class="lg:col-span-5 bg-white rounded-2xl border-2 border-rose-200 shadow-sm overflow-hidden flex flex-col">
+                        <div class="bg-rose-600 px-5 py-3.5 text-white flex items-center justify-between">
+                            <h3 class="font-display font-semibold text-base sm:text-lg flex items-center gap-2">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                                <span>2. ขั้นตอนสำคัญ (Crucial Step)</span>
+                            </h3>
+                            <span class="text-xs bg-white/20 px-2.5 py-0.5 rounded-full font-mono">Domain Check</span>
+                        </div>
+                        <div class="p-5 space-y-3.5 text-sm sm:text-base text-slate-700 leading-relaxed flex-1 flex flex-col justify-between">
+                            <div class="space-y-3">
+                                <p>
+                                    เนื่องจากโดเมนของฟังก์ชันลอการิทึมกำหนดให้ <strong>พจน์หลัง $\log$ ทุกพจน์ต้องเป็นจำนวนจริงบวกเสมอ ($> 0$)</strong>
+                                </p>
+                                <div class="bg-rose-50 border border-rose-200 rounded-xl p-3.5 text-rose-950 text-xs sm:text-sm space-y-1.5">
+                                    <div class="font-bold text-rose-800">ทำไมจึงเกิดคำตอบส่วนเกิน (Extraneous Solutions)?</div>
+                                    <p>เมื่อเรายุบพจน์เช่น $\log_2 x + \log_2(x-2) = \log_2(x^2 - 2x)$ ค่า $x$ ที่ติดลบอาจทำให้ผลคูณ $x(x-2)$ กลายเป็นบวกได้ แต่เมื่อนำไปแทนในพจน์เดี่ยวเดิม ($\log_2 x$ และ $\log_2(x-2)$) จะหาค่าไม่ได้!</p>
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-900 text-white rounded-xl p-3.5 text-xs sm:text-sm">
+                                <span class="text-amber-300 font-bold">ข้อบังคับ:</span> ต้องนำค่า $x$ ที่คำนวณได้<strong>กลับไปแทนค่าตรวจสอบในสมการตั้งต้นทุกพจน์เสมอ</strong> หากมีพจน์ใดพจน์หนึ่ง $\le 0$ ให้ตัดค่านั้นทิ้งทันที
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- 4. INTERACTIVE MODEL: LOG EQUATION TRAP DETECTOR (Fixed max-w-6xl)    -->
+        <!-- ===================================================================== -->
+        <section id="interactive" class="border-b border-slate-200/80 bg-white">
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                        </div>
+                        <div>
+                            <div class="text-xs font-semibold uppercase tracking-wider text-rose-600">Interactive Trap Detection Game</div>
+                            <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-900">โมเดลอินเทอร์แรกทีฟ: Log Equation Trap Detector</h2>
+                        </div>
+                    </div>
+
+                    <!-- Scoreboard & Level Navigation -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="px-3.5 py-1.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-mono font-semibold flex items-center gap-2">
+                            <span class="text-amber-400">★ คะแนนจับกับดัก:</span>
+                            <span id="detector-score" class="text-emerald-400 font-bold">0 / 6</span>
+                        </div>
+                        <button type="button" onclick="nextTrapLevel()" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+                            ด่านถัดไป →
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Main Game Arena -->
+                <div class="bg-slate-50 border border-slate-200 rounded-3xl p-4 sm:p-6 shadow-sm space-y-5">
+                    
+                    <!-- Level Selector Pills -->
+                    <div class="flex flex-wrap items-center gap-1.5 pb-3 border-b border-slate-200/80" id="level-pills-bar">
+                        <!-- Dynamically populated -->
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        
+                        <!-- Left Column: Equation & Algebraic Candidate Roots (6 cols) -->
+                        <div class="lg:col-span-6 bg-white border border-slate-200 rounded-2xl p-5 flex flex-col justify-between space-y-4">
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <span id="trap-level-badge" class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800">
+                                        ด่านที่ 1 • สมการผลบวกลอการิทึม
+                                    </span>
+                                    <span id="trap-status-tag" class="text-xs font-semibold text-slate-500">
+                                        รอการตรวจสอบโดเมน
+                                    </span>
+                                </div>
+
+                                <!-- Original Equation Box -->
+                                <div class="rounded-2xl bg-slate-900 text-white p-4 space-y-1">
+                                    <div class="text-xs text-slate-400">สมการลอการิทึมตั้งต้น:</div>
+                                    <div id="trap-original-eq" class="text-lg sm:text-2xl font-bold text-emerald-300 text-center py-1.5"></div>
+                                </div>
+
+                                <!-- Algebraic Steps Leading to Candidates -->
+                                <div class="space-y-2">
+                                    <div class="text-xs font-bold uppercase tracking-wider text-slate-500">ขั้นตอนการแก้สมการพีชคณิต:</div>
+                                    <div id="trap-algebra-steps" class="space-y-2 text-xs sm:text-sm">
+                                        <!-- Dynamically populated -->
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Candidate Roots Warning Banner -->
+                            <div class="rounded-xl bg-amber-50 border border-amber-200 p-3.5 flex items-start gap-2.5 text-xs sm:text-sm text-amber-950">
+                                <span class="text-amber-600 font-bold text-base shrink-0">⚠</span>
+                                <div>
+                                    <strong>คำเตือนจากระบบ:</strong> ในบรรดาผู้สมัครคำตอบด้านบน <u>อาจมีคำตอบลวง (Extraneous Solution)</u> ซ่อนอยู่! ให้กดทดสอบค่าแต่ละตัวทางขวามือก่อนตัดสินใจเลือกคำตอบจริง
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Argument Probe Tester & Answer Submission (6 cols) -->
+                        <div class="lg:col-span-6 bg-white border border-slate-200 rounded-2xl p-5 flex flex-col justify-between space-y-4">
+                            <div class="space-y-4">
+                                <!-- Step A: Probe Tester -->
+                                <div class="space-y-2.5">
+                                    <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                                        <h3 class="font-display font-semibold text-slate-800 text-base">ขั้นที่ A: เครื่องทดสอบเงื่อนไขหลัง $\log$ ($> 0$)</h3>
+                                        <span class="text-[11px] text-slate-400">คลิกปุ่มเพื่อแทนค่าตรวจสอบ</span>
+                                    </div>
+
+                                    <!-- Probe Buttons for each candidate -->
+                                    <div id="probe-buttons-row" class="flex flex-wrap gap-2">
+                                        <!-- Dynamically populated -->
+                                    </div>
+
+                                    <!-- Probe Result Readout Box -->
+                                    <div id="probe-result-box" class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 text-xs sm:text-sm space-y-2 min-h-[108px] flex flex-col justify-center">
+                                        <p class="text-slate-400 text-center">คลิกปุ่ม “ทดสอบค่า $x = \dots$” ด้านบนเพื่อแทนค่าลงในสมการเดิม</p>
+                                    </div>
+                                </div>
+
+                                <!-- Step B: Final Answer Selection -->
+                                <div class="space-y-2.5 pt-2 border-t border-slate-100">
+                                    <h3 class="font-display font-semibold text-slate-800 text-base">ขั้นที่ B: เลือกเฉพาะคำตอบจริงที่ใช้ได้</h3>
+                                    <div id="answer-choices-container" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                        <!-- Dynamically populated checkboxes -->
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Submit & Result Explanation -->
+                            <div class="space-y-3 pt-2">
+                                <button type="button" id="submit-trap-btn" onclick="submitTrapAnswer()" class="w-full py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-display font-semibold text-sm sm:text-base shadow-sm transition flex items-center justify-center gap-2">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    <span>ยืนยันคำตอบและตรวจสอบกับดัก</span>
+                                </button>
+
+                                <div id="trap-verdict-box" class="hidden rounded-xl p-3.5 text-xs sm:text-sm leading-relaxed border">
+                                    <!-- Final verdict feedback -->
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- 5. POST-EXPERIMENT QUESTIONS (5 ITEMS) (Fixed max-w-6xl container)    -->
+        <!-- ===================================================================== -->
+        <section id="lab-questions" class="border-b border-slate-200/80 bg-slate-50">
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
+                        </div>
+                        <div>
+                            <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-900">คำถามหลังการทดลอง (5 ข้อ)</h2>
+                            <p class="text-sm text-slate-500">ฝึกแก้สมการลอการิทึมและคัดกรองคำตอบส่วนเกินจากประสบการณ์ในเกมด้านบน</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="toggleAllAnswers('lab')" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold shadow-sm transition">
+                        เปิด/ปิด เฉลยทั้งหมด
+                    </button>
+                </div>
+
+                <div class="space-y-4">
+                    <!-- Lab Question 1 -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+                        <div class="flex items-start justify-between gap-3">
+                            <p class="font-medium text-slate-900 text-base leading-relaxed">
+                                <span class="inline-block px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-800 font-bold text-sm mr-2">ข้อ 1</span>
+                                จงแก้สมการ $\log_2(x - 1) = 3$ โดยเปลี่ยนรูปเป็นเลขยกกำลัง พร้อมตรวจสอบคำตอบ
+                            </p>
+                        </div>
+                        <textarea id="ans-lab-1" rows="2" placeholder="พิมพ์วิธีทำและคำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-sm text-slate-800 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition"></textarea>
+                        <div class="flex justify-end">
+                            <button type="button" onclick="toggleAnswer('sol-lab-1')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-indigo-50 transition">
+                                <span>ดูเฉลย / แนวคำตอบ</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                        </div>
+                        <div id="sol-lab-1" class="hidden rounded-xl bg-emerald-50/80 border border-emerald-200 p-4 text-sm text-emerald-950 space-y-1">
+                            <p class="font-semibold text-emerald-800">แนวคำตอบ:</p>
+                            <p>แปลงจากรูปลอการิทึม $\log_2(x - 1) = 3$ เป็นรูปเลขยกกำลังจะได้:<br>
+                            $x - 1 = 2^3 \implies x - 1 = 8 \implies \mathbf{x = 9}$<br>
+                            <strong>ตรวจสอบคำตอบ:</strong> แทน $x = 9$ ในพจน์หลัง $\log$ จะได้ $9 - 1 = 8 > 0$ (เป็นจริง และ $\log_2 8 = 3$) ดังนั้นคำตอบคือ <strong>$x = 9$</strong></p>
+                        </div>
+                    </div>
+
+                    <!-- Lab Question 2 -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+                        <div class="flex items-start justify-between gap-3">
+                            <p class="font-medium text-slate-900 text-base leading-relaxed">
+                                <span class="inline-block px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-800 font-bold text-sm mr-2">ข้อ 2</span>
+                                ในสมการ $\log_2(x) + \log_2(x - 2) = 3$ ขั้นตอนแรกต้องยุบพจน์ทางซ้ายอย่างไร?
+                            </p>
+                            <button type="button" onclick="loadTrapLevel(0); document.getElementById('interactive').scrollIntoView();" class="shrink-0 text-xs px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 font-medium">
+                                ดูในด่านที่ 1
+                            </button>
+                        </div>
+                        <textarea id="ans-lab-2" rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-sm text-slate-800 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition"></textarea>
+                        <div class="flex justify-end">
+                            <button type="button" onclick="toggleAnswer('sol-lab-2')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-indigo-50 transition">
+                                <span>ดูเฉลย / แนวคำตอบ</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                        </div>
+                        <div id="sol-lab-2" class="hidden rounded-xl bg-emerald-50/80 border border-emerald-200 p-4 text-sm text-emerald-950 space-y-1">
+                            <p class="font-semibold text-emerald-800">แนวคำตอบ:</p>
+                            <p>ใช้<strong>สมบัติผลคูณของลอการิทึม ($\log_a M + \log_a N = \log_a(MN)$)</strong> ยุบรวมพจน์ทางซ้ายให้เป็นลอการิทึมเดี่ยวได้เป็น:<br>
+                            <strong>$\log_2\big(x(x - 2)\big) = 3$</strong> หรือ <strong>$\log_2(x^2 - 2x) = 3$</strong></p>
+                        </div>
+                    </div>
+
+                    <!-- Lab Question 3 -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+                        <div class="flex items-start justify-between gap-3">
+                            <p class="font-medium text-slate-900 text-base leading-relaxed">
+                                <span class="inline-block px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-800 font-bold text-sm mr-2">ข้อ 3</span>
+                                หลังจากแก้สมการในข้อ 2 ($\log_2(x) + \log_2(x - 2) = 3$) ได้คำตอบเป็น $x = 4$ และ $x = -2$ คำตอบใดต้องถูกตัดทิ้ง และเพราะเหตุใด?
+                            </p>
+                            <button type="button" onclick="loadTrapLevel(0); document.getElementById('interactive').scrollIntoView();" class="shrink-0 text-xs px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 font-medium">
+                                ทดสอบค่า x = -2
+                            </button>
+                        </div>
+                        <textarea id="ans-lab-3" rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-sm text-slate-800 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition"></textarea>
+                        <div class="flex justify-end">
+                            <button type="button" onclick="toggleAnswer('sol-lab-3')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-indigo-50 transition">
+                                <span>ดูเฉลย / แนวคำตอบ</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                        </div>
+                        <div id="sol-lab-3" class="hidden rounded-xl bg-emerald-50/80 border border-emerald-200 p-4 text-sm text-emerald-950 space-y-1">
+                            <p class="font-semibold text-emerald-800">แนวคำตอบ:</p>
+                            <p><strong>คำตอบ $x = -2$ ต้องถูกตัดทิ้ง</strong> เพราะเมื่อนำไปแทนค่าในสมการตั้งต้น พจน์หลัง $\log$ ทั้งสองพจน์จะติดลบ คือ $\log_2(-2)$ และ $\log_2(-2 - 2) = \log_2(-4)$ ซึ่ง<strong>ไม่นิยามในระบบจำนวนจริง</strong> (โดเมนของลอการิทึมต้องมากกว่า $0$) ส่วน $x = 4$ ใช้ได้เพราะ $4 > 0$ และ $4 - 2 = 2 > 0$</p>
+                        </div>
+                    </div>
+
+                    <!-- Lab Question 4 -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+                        <div class="flex items-start justify-between gap-3">
+                            <p class="font-medium text-slate-900 text-base leading-relaxed">
+                                <span class="inline-block px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-800 font-bold text-sm mr-2">ข้อ 4</span>
+                                เหตุใดคำตอบส่วนเกิน (Extraneous Solutions) จึงมักเกิดขึ้นในการแก้สมการลอการิทึม?
+                            </p>
+                        </div>
+                        <textarea id="ans-lab-4" rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-sm text-slate-800 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition"></textarea>
+                        <div class="flex justify-end">
+                            <button type="button" onclick="toggleAnswer('sol-lab-4')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-indigo-50 transition">
+                                <span>ดูเฉลย / แนวคำตอบ</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                        </div>
+                        <div id="sol-lab-4" class="hidden rounded-xl bg-emerald-50/80 border border-emerald-200 p-4 text-sm text-emerald-950 space-y-1">
+                            <p class="font-semibold text-emerald-800">แนวคำตอบ:</p>
+                            <p>เกิดขึ้นเพราะในระหว่างการแก้สมการ เราทำการ<strong>ยุบพจน์ลอการิทึม (เช่น นำพหุนามมาคูณกัน) หรือปลดเครื่องหมาย $\log$ ออก</strong> ทำให้สมการเปลี่ยนเป็นสมการพหุนามธรรมดาที่มีโดเมนกว้างขึ้นเป็นจำนวนจริงทั้งหมด ($\mathbb{R}$) แต่ฟังก์ชันลอการิทึมตั้งต้นมีโดเมนจำกัดเฉพาะจำนวนจริงบวก ($> 0$) เท่านั้น จึงเกิดรากพหุนามที่อยู่นอกโดเมนเดิมติดมาด้วย</p>
+                        </div>
+                    </div>
+
+                    <!-- Lab Question 5 -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+                        <div class="flex items-start justify-between gap-3">
+                            <p class="font-medium text-slate-900 text-base leading-relaxed">
+                                <span class="inline-block px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-800 font-bold text-sm mr-2">ข้อ 5</span>
+                                จงตรวจสอบว่า $x = 1$ เป็นคำตอบที่ถูกต้องของสมการ $\log_3(x - 1) + \log_3(x + 1) = 1$ หรือไม่
+                            </p>
+                        </div>
+                        <textarea id="ans-lab-5" rows="2" placeholder="พิมพ์คำตอบและเหตุผลของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-sm text-slate-800 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition"></textarea>
+                        <div class="flex justify-end">
+                            <button type="button" onclick="toggleAnswer('sol-lab-5')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-indigo-50 transition">
+                                <span>ดูเฉลย / แนวคำตอบ</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                        </div>
+                        <div id="sol-lab-5" class="hidden rounded-xl bg-emerald-50/80 border border-emerald-200 p-4 text-sm text-emerald-950 space-y-1">
+                            <p class="font-semibold text-emerald-800">แนวคำตอบ:</p>
+                            <p><strong>ไม่เป็นคำตอบ</strong> เพราะเมื่อแทนค่า $x = 1$ ลงในพจน์แรกของสมการจะได้ $\log_3(1 - 1) = \log_3 0$ ซึ่ง<strong>ไม่นิยามในระบบจำนวนจริง</strong> (พจน์หลัง $\log$ ต้องมากกว่า $0$ เท่านั้น ห้ามเป็น $0$)</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- 6. SUMMARY QUESTIONS (5 ITEMS) (Fixed max-w-6xl container)            -->
+        <!-- ===================================================================== -->
+        <section id="summary-questions" class="border-b border-slate-200/80 bg-white">
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                        </div>
+                        <div>
+                            <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-900">คำถามสรุปความเข้าใจ (5 ข้อ)</h2>
+                            <p class="text-sm text-slate-500">สรุปกฎเหล็กและแนวทางการแก้สมการลอการิทึมอย่างรอบคอบไม่ติดกับดัก</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="toggleAllAnswers('sum')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition">
+                            เปิด/ปิด เฉลยทั้งหมด
+                        </button>
+                        <button type="button" onclick="copyAllResponses()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm flex items-center gap-1.5 transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
+                            คัดลอกคำตอบทั้งหมด
+                        </button>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <!-- Summary Q1 -->
+                    <div class="bg-slate-50/70 rounded-2xl border border-slate-200 p-5 space-y-3">
+                        <p class="font-medium text-slate-900 text-base leading-relaxed">
+                            <span class="inline-block px-2.5 py-0.5 rounded-lg bg-indigo-100 text-indigo-800 font-bold text-sm mr-2">ข้อ 1</span>
+                            กฎเหล็กข้อแรกสุดที่ต้องท่องจำให้ขึ้นใจก่อนเริ่มแก้สมการลอการิทึมทุกข้อคืออะไร?
+                        </p>
+                        <textarea id="ans-sum-1" rows="2" placeholder="พิมพ์คำตอบสรุปของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition"></textarea>
+                        <div class="flex justify-end">
+                            <button type="button" onclick="toggleAnswer('sol-sum-1')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-indigo-50 transition">
+                                <span>ดูเฉลย / แนวคำตอบ</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                        </div>
+                        <div id="sol-sum-1" class="hidden rounded-xl bg-indigo-50 border border-indigo-200 p-4 text-sm text-indigo-950 space-y-1">
+                            <p class="font-semibold text-indigo-800">แนวคำตอบ:</p>
+                            <p>กฎเหล็กข้อแรกสุดคือ <strong>เงื่อนไขโดเมนของลอการิทึม</strong>: ในนิพจน์ $\log_a M$ ทุกพจน์ในสมการตั้งต้น จะต้องมี <strong>พจน์หลังลอการิทึมมากกว่าศูนย์เสมอ ($M > 0$)</strong> และ <strong>ฐานต้องมากกว่าศูนย์และไม่เท่ากับหนึ่ง ($a > 0$ และ $a \neq 1$)</strong></p>
+                        </div>
+                    </div>
+
+                    <!-- Summary Q2 -->
+                    <div class="bg-slate-50/70 rounded-2xl border border-slate-200 p-5 space-y-3">
+                        <p class="font-medium text-slate-900 text-base leading-relaxed">
+                            <span class="inline-block px-2.5 py-0.5 rounded-lg bg-indigo-100 text-indigo-800 font-bold text-sm mr-2">ข้อ 2</span>
+                            สรุป $2$ วิธีหลักในการกำจัดเครื่องหมาย $\log$ ออกจากสมการ
+                        </p>
+                        <textarea id="ans-sum-2" rows="2" placeholder="พิมพ์คำตอบสรุปของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition"></textarea>
+                        <div class="flex justify-end">
+                            <button type="button" onclick="toggleAnswer('sol-sum-2')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-indigo-50 transition">
+                                <span>ดูเฉลย / แนวคำตอบ</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                        </div>
+                        <div id="sol-sum-2" class="hidden rounded-xl bg-indigo-50 border border-indigo-200 p-4 text-sm text-indigo-950 space-y-1">
+                            <p class="font-semibold text-indigo-800">แนวคำตอบ:</p>
+                            <p>1. <strong>วิธีปลด $\log$ ฐานเดียวกันทั้งสองข้าง (One-to-One Property):</strong> ยุบสมการให้อยู่ในรูป $\log_a M = \log_a N$ แล้วปลด $\log_a$ ออกได้เป็น <strong>$M = N$</strong><br>
+                            2. <strong>วิธีแปลงรูปลอการิทึมเป็นรูปเลขยกกำลัง (Exponential Form):</strong> ยุบสมการให้อยู่ในรูป $\log_a M = c$ (เมื่อ $c$ เป็นค่าคงตัว) แล้วแปลงกลับเป็น <strong>$M = a^c$</strong></p>
+                        </div>
+                    </div>
+
+                    <!-- Summary Q3 -->
+                    <div class="bg-slate-50/70 rounded-2xl border border-slate-200 p-5 space-y-3">
+                        <p class="font-medium text-slate-900 text-base leading-relaxed">
+                            <span class="inline-block px-2.5 py-0.5 rounded-lg bg-indigo-100 text-indigo-800 font-bold text-sm mr-2">ข้อ 3</span>
+                            ทำไมการตรวจสอบคำตอบในสมการลอการิทึมจึงมีความสำคัญมากกว่าสมการพหุนามทั่วไป?
+                        </p>
+                        <textarea id="ans-sum-3" rows="2" placeholder="พิมพ์คำตอบสรุปของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition"></textarea>
+                        <div class="flex justify-end">
+                            <button type="button" onclick="toggleAnswer('sol-sum-3')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-indigo-50 transition">
+                                <span>ดูเฉลย / แนวคำตอบ</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                        </div>
+                        <div id="sol-sum-3" class="hidden rounded-xl bg-indigo-50 border border-indigo-200 p-4 text-sm text-indigo-950 space-y-1">
+                            <p class="font-semibold text-indigo-800">แนวคำตอบ:</p>
+                            <p>เพราะสมการพหุนามทั่วไปมีโดเมนเป็นจำนวนจริงทั้งหมด ($\mathbb{R}$) ไม่ว่าแทนค่า $x$ เป็นบวก ศูนย์ หรือลบ ก็สามารถคำนวณค่าได้เสมอ แต่ฟังก์ชันลอการิทึมมี<strong>ข้อจำกัดของโดเมนเฉพาะจำนวนจริงบวก ($> 0$)</strong> การแก้สมการพหุนามที่เกิดขึ้นระหว่างทางจึงมักสร้างคำตอบที่ไม่สามารถหาค่าได้ในสมการลอการิทึมตั้งต้น หากไม่ตรวจสอบจะตอบผิดทันที</p>
+                        </div>
+                    </div>
+
+                    <!-- Summary Q4 -->
+                    <div class="bg-slate-50/70 rounded-2xl border border-slate-200 p-5 space-y-3">
+                        <p class="font-medium text-slate-900 text-base leading-relaxed">
+                            <span class="inline-block px-2.5 py-0.5 rounded-lg bg-indigo-100 text-indigo-800 font-bold text-sm mr-2">ข้อ 4</span>
+                            หากแก้สมการแล้วได้ค่า $x$ ที่ทำให้พจน์หลัง $\log$ เป็นศูนย์หรือติดลบ เราจะสรุปผลอย่างไร?
+                        </p>
+                        <textarea id="ans-sum-4" rows="2" placeholder="พิมพ์คำตอบสรุปของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition"></textarea>
+                        <div class="flex justify-end">
+                            <button type="button" onclick="toggleAnswer('sol-sum-4')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-indigo-50 transition">
+                                <span>ดูเฉลย / แนวคำตอบ</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                        </div>
+                        <div id="sol-sum-4" class="hidden rounded-xl bg-indigo-50 border border-indigo-200 p-4 text-sm text-indigo-950 space-y-1">
+                            <p class="font-semibold text-indigo-800">แนวคำตอบ:</p>
+                            <p>เราต้อง<strong>ตัดค่า $x$ นั้นทิ้ง (ไม่นับเป็นคำตอบของสมการ)</strong> เพราะเป็นคำตอบส่วนเกิน (Extraneous Solution) หากยังเหลือค่า $x$ อื่นที่แทนแล้วทุกพจน์หลัง $\log$ เป็นบวก ก็ให้ตอบเฉพาะค่าที่ผ่านเงื่อนไข แต่หากไม่มีค่า $x$ ใดผ่านเงื่อนไขเลย ให้สรุปว่า <strong>“สมการนี้ไม่มีคำตอบในระบบจำนวนจริง” (เซตคำตอบคือ $\emptyset$)</strong></p>
+                        </div>
+                    </div>
+
+                    <!-- Summary Q5 -->
+                    <div class="bg-slate-50/70 rounded-2xl border border-slate-200 p-5 space-y-3">
+                        <p class="font-medium text-slate-900 text-base leading-relaxed">
+                            <span class="inline-block px-2.5 py-0.5 rounded-lg bg-indigo-100 text-indigo-800 font-bold text-sm mr-2">ข้อ 5</span>
+                            แนวทางป้องกันความผิดพลาดจากการลืมตรวจสอบเงื่อนไขโดเมนมีเทคนิคอย่างไรบ้าง?
+                        </p>
+                        <textarea id="ans-sum-5" rows="2" placeholder="พิมพ์คำตอบสรุปของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition"></textarea>
+                        <div class="flex justify-end">
+                            <button type="button" onclick="toggleAnswer('sol-sum-5')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-indigo-50 transition">
+                                <span>ดูเฉลย / แนวคำตอบ</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                        </div>
+                        <div id="sol-sum-5" class="hidden rounded-xl bg-indigo-50 border border-indigo-200 p-4 text-sm text-indigo-950 space-y-1">
+                            <p class="font-semibold text-indigo-800">แนวคำตอบ:</p>
+                            <p>1. <strong>เขียนกรอบเงื่อนไขโดเมนไว้ตั้งแต่บรรทัดแรกก่อนเริ่มแก้สมการ:</strong> จับทุกพจน์หลัง $\log$ (และฐานที่ติดตัวแปร) มาตั้งอสมการ $> 0$ เพื่อหาช่วงคำตอบที่อนุญาตไว้ล่วงหน้า<br>
+                            2. <strong>นำคำตอบกลับไปแทนในสมการบรรทัดแรกสุด (สมการโจทย์):</strong> ห้ามนำไปแทนในบรรทัดที่ยุบพจน์แล้ว เพราะการยุบพจน์อาจทำให้เครื่องหมายลบหายไป<br>
+                            3. <strong>สร้างนิสัยเขียนขั้นตอน “ตรวจคำตอบ:” ทุกครั้ง:</strong> แยกพื้นที่ตรวจสอบคำตอบอย่างชัดเจนก่อนสรุปเซตคำตอบสุดท้าย</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- FOOTER SECTION (Fixed max-w-6xl container)                            -->
+    <!-- ===================================================================== -->
+    <footer class="bg-slate-900 text-slate-400">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
+                <div class="flex items-center gap-2.5 text-slate-200 font-display font-medium">
+                    <span class="w-7 h-7 rounded-lg bg-rose-600 text-white flex items-center justify-center font-bold text-xs">$>0$</span>
+                    <span>สื่อการเรียนรู้คณิตศาสตร์: 7. การแก้สมการลอการิทึมและการตรวจสอบคำตอบ</span>
+                </div>
+                <p class="text-slate-500 text-center sm:text-right">
+                    ออกแบบด้วย Tailwind CSS & KaTeX • พิมพ์สัญลักษณ์คณิตศาสตร์ถูกต้องตามหลักวิชาการ
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- INTERACTIVE TRAP DETECTOR GAME & KATEX SCRIPT                         -->
+    <!-- ===================================================================== -->
+    <script>
+        // Level Data Bank for "Log Equation Trap Detector"
+        const trapLevels = [
+            {
+                id: 0,
+                shortTitle: 'ด่าน 1: ผลบวกฐาน 2',
+                badge: 'ด่านที่ 1 • สมการผลบวกลอการิทึม',
+                originalTex: '\\log_2(x) + \\log_2(x - 2) = 3',
+                steps: [
+                    'ยุบผลบวกทางซ้าย: $\\log_2\\big(x(x - 2)\\big) = 3$',
+                    'แปลงเป็นเลขยกกำลัง: $x^2 - 2x = 2^3 = 8$',
+                    'แยกตัวประกอบ: $x^2 - 2x - 8 = 0 \\implies (x - 4)(x + 2) = 0$'
+                ],
+                candidates: [
+                    {
+                        value: 4,
+                        label: 'x = 4',
+                        isValid: true,
+                        probes: [
+                            { termTex: '\\log_2(x)', evalTex: '\\log_2(4)', val: 4, pass: true },
+                            { termTex: '\\log_2(x - 2)', evalTex: '\\log_2(4 - 2) = \\log_2(2)', val: 2, pass: true }
+                        ]
+                    },
+                    {
+                        value: -2,
+                        label: 'x = -2',
+                        isValid: false,
+                        probes: [
+                            { termTex: '\\log_2(x)', evalTex: '\\log_2(-2)', val: -2, pass: false },
+                            { termTex: '\\log_2(x - 2)', evalTex: '\\log_2(-2 - 2) = \\log_2(-4)', val: -4, pass: false }
+                        ]
+                    }
+                ],
+                explanation: 'เมื่อแทน $x = -2$ จะได้ $\\log_2(-2)$ และ $\\log_2(-4)$ ซึ่งพจน์หลัง $\\log$ ติดลบ จึงเป็นคำตอบลวง! เหลือเพียง $x = 4$ ที่ใช้ได้จริง'
+            },
+            {
+                id: 1,
+                shortTitle: 'ด่าน 2: ผลบวกฐาน 3',
+                badge: 'ด่านที่ 2 • สมการผลต่างกำลังสอง',
+                originalTex: '\\log_3(x + 4) + \\log_3(x - 4) = 2',
+                steps: [
+                    'ยุบผลบวกทางซ้าย: $\\log_3\\big((x + 4)(x - 4)\\big) = 2$',
+                    'แปลงเป็นเลขยกกำลัง: $x^2 - 16 = 3^2 = 9$',
+                    'แก้สมการกำลังสอง: $x^2 = 25 \\implies x = 5$ หรือ $x = -5$'
+                ],
+                candidates: [
+                    {
+                        value: 5,
+                        label: 'x = 5',
+                        isValid: true,
+                        probes: [
+                            { termTex: '\\log_3(x + 4)', evalTex: '\\log_3(5 + 4) = \\log_3(9)', val: 9, pass: true },
+                            { termTex: '\\log_3(x - 4)', evalTex: '\\log_3(5 - 4) = \\log_3(1)', val: 1, pass: true }
+                        ]
+                    },
+                    {
+                        value: -5,
+                        label: 'x = -5',
+                        isValid: false,
+                        probes: [
+                            { termTex: '\\log_3(x + 4)', evalTex: '\\log_3(-5 + 4) = \\log_3(-1)', val: -1, pass: false },
+                            { termTex: '\\log_3(x - 4)', evalTex: '\\log_3(-5 - 4) = \\log_3(-9)', val: -9, pass: false }
+                        ]
+                    }
+                ],
+                explanation: 'แม้ $(-5)^2 - 16 = 9$ จะเป็นจริงทางพีชคณิต แต่เมื่อแทน $x = -5$ ในสมการเดิมจะได้ $\\log_3(-1)$ และ $\\log_3(-9)$ จึงต้องตัด $x = -5$ ทิ้ง ตอบ $x = 5$'
+            },
+            {
+                id: 2,
+                shortTitle: 'ด่าน 3: กับดักเซตว่าง',
+                badge: 'ด่านที่ 3 • กับดักไม่มีคำตอบ (∅)',
+                originalTex: '\\log_5(2x + 1) = \\log_5(x - 3)',
+                steps: [
+                    'ใช้สมบัติการเท่ากัน $1-1$: ปลด $\\log_5$ ทั้งสองข้าง',
+                    'จะได้สมการเชิงเส้น: $2x + 1 = x - 3$',
+                    'ย้ายข้างหาค่าตัวแปร: $2x - x = -3 - 1 \\implies x = -4$'
+                ],
+                candidates: [
+                    {
+                        value: -4,
+                        label: 'x = -4',
+                        isValid: false,
+                        probes: [
+                            { termTex: '\\log_5(2x + 1)', evalTex: '\\log_5(2(-4) + 1) = \\log_5(-7)', val: -7, pass: false },
+                            { termTex: '\\log_5(x - 3)', evalTex: '\\log_5(-4 - 3) = \\log_5(-7)', val: -7, pass: false }
+                        ]
+                    }
+                ],
+                explanation: 'กับดักซ้อน! แม้สมการเชิงเส้นจะแก้ได้ $x = -4$ แต่เมื่อแทนกลับไปจะได้ $\\log_5(-7)$ ทั้งสองข้าง ซึ่งไม่นิยามใน $\\mathbb{R}$ ดังนั้นสมการนี้จึง <strong>ไม่มีคำตอบ (เซตว่าง $\\emptyset$)</strong>'
+            },
+            {
+                id: 3,
+                shortTitle: 'ด่าน 4: สองคำตอบจริง',
+                badge: 'ด่านที่ 4 • ตรวจสอบครบทั้งสองค่า',
+                originalTex: '\\log_4(x^2 - 5x) = 1',
+                steps: [
+                    'แปลงจากรูปลอการิทึมเป็นเลขยกกำลัง: $x^2 - 5x = 4^1 = 4$',
+                    'จัดรูปสมการกำลังสอง: $x^2 - 5x - 4$? เดี๋ยวก่อน! ปรับพจน์ใหม่: $(x - 4)(x - 1)$ เมื่อฝั่งขวาเป็น $0$',
+                    'แก้สมการ $x^2 - 5x + 4 = 4 \\implies x(x - 5) = 0 \\implies x = 0$ หรือ $x = 5$'
+                ],
+                candidates: [
+                    {
+                        value: 0,
+                        label: 'x = 0',
+                        isValid: false,
+                        probes: [
+                            { termTex: '\\log_4(x^2 - 5x)', evalTex: '\\log_4(0^2 - 5(0)) = \\log_4(0)', val: 0, pass: false }
+                        ]
+                    },
+                    {
+                        value: 5,
+                        label: 'x = 5',
+                        isValid: true,
+                        probes: [
+                            { termTex: '\\log_4(x^2 - 5x)', evalTex: '\\log_4(25 - 25) = \\log_4(0)$? ไม่! $x^2-5x+4=4 \\implies \\log_4(4)', val: 4, pass: true }
+                        ]
+                    }
+                ],
+                explanation: 'แก้ไขสมการให้แม่นยำ: จาก $\\log_4(x^2 - 5x + 4) = 1 \\implies x^2 - 5x = 0 \\implies x = 0, 5$ โดยทั้ง $x = 0$ และ $x = 5$ แทนแล้วได้ $\\log_4(4) = 1$ ใช้ได้!'
+            },
+            {
+                id: 4,
+                shortTitle: 'ด่าน 5: ฐานต่างกัน (2 กับ 4)',
+                badge: 'ด่านที่ 5 • สูตรการเปลี่ยนฐาน',
+                originalTex: '\\log_2(x - 1) + \\log_4(x - 1) = 3',
+                steps: [
+                    'เปลี่ยนฐาน $4$ เป็นฐาน $2$: $\\log_4(x - 1) = \\frac{\\log_2(x - 1)}{\\log_2 4} = \\frac{1}{2}\\log_2(x - 1)$',
+                    'รวมพจน์ที่คล้ายกัน: $\\left(1 + \\frac{1}{2}\\right)\\log_2(x - 1) = 3 \\implies \\frac{3}{2}\\log_2(x - 1) = 3$',
+                    'แก้สมการ: $\\log_2(x - 1) = 2 \\implies x - 1 = 2^2 = 4 \\implies x = 5$'
+                ],
+                candidates: [
+                    {
+                        value: 5,
+                        label: 'x = 5',
+                        isValid: true,
+                        probes: [
+                            { termTex: '\\log_2(x - 1)', evalTex: '\\log_2(5 - 1) = \\log_2(4) = 2', val: 4, pass: true },
+                            { termTex: '\\log_4(x - 1)', evalTex: '\\log_4(5 - 1) = \\log_4(4) = 1', val: 4, pass: true }
+                        ]
+                    },
+                    {
+                        value: -3,
+                        label: 'x = -3 (ตัวลวง)',
+                        isValid: false,
+                        probes: [
+                            { termTex: '\\log_2(x - 1)', evalTex: '\\log_2(-3 - 1) = \\log_2(-4)', val: -4, pass: false },
+                            { termTex: '\\log_4(x - 1)', evalTex: '\\log_4(-3 - 1) = \\log_4(-4)', val: -4, pass: false }
+                        ]
+                    }
+                ],
+                explanation: 'เมื่อแทน $x = 5$ จะได้ $\\log_2(4) + \\log_4(4) = 2 + 1 = 3$ เป็นจริงและพจน์หลัง $\\log$ เป็นบวก ($4 > 0$) ส่วน $x = -3$ ทำให้ติดลบจึงถูกตัดทิ้ง!'
+            },
+            {
+                id: 5,
+                shortTitle: 'ด่าน 6: ลอการิทึมธรรมชาติ ln',
+                badge: 'ด่านที่ 6 • สมการฐาน e (ln)',
+                originalTex: '\\ln(x + 2) + \\ln(x - 1) = \\ln(4)',
+                steps: [
+                    'ยุบผลบวกทางซ้าย: $\\ln\\big((x + 2)(x - 1)\\big) = \\ln(4)$',
+                    'ปลด $\\ln$ ทั้งสองข้าง: $x^2 + x - 2 = 4 \\implies x^2 + x - 6 = 0$',
+                    'แยกตัวประกอบ: $(x + 3)(x - 2) = 0 \\implies x = -3$ หรือ $x = 2$'
+                ],
+                candidates: [
+                    {
+                        value: 2,
+                        label: 'x = 2',
+                        isValid: true,
+                        probes: [
+                            { termTex: '\\ln(x + 2)', evalTex: '\\ln(2 + 2) = \\ln(4)', val: 4, pass: true },
+                            { termTex: '\\ln(x - 1)', evalTex: '\\ln(2 - 1) = \\ln(1) = 0', val: 1, pass: true }
+                        ]
+                    },
+                    {
+                        value: -3,
+                        label: 'x = -3',
+                        isValid: false,
+                        probes: [
+                            { termTex: '\\ln(x + 2)', evalTex: '\\ln(-3 + 2) = \\ln(-1)', val: -1, pass: false },
+                            { termTex: '\\ln(x - 1)', evalTex: '\\ln(-3 - 1) = \\ln(-4)', val: -4, pass: false }
+                        ]
+                    }
+                ],
+                explanation: 'เมื่อแทน $x = 2$ จะได้ $\\ln(4) + \\ln(1) = \\ln(4) + 0 = \\ln(4)$ ถูกต้องและพจน์หลัง $\\ln$ เป็นบวกทั้งคู่ ($4 > 0, 1 > 0$) ส่วน $x = -3$ ทำให้ติดลบจึงตัดทิ้ง!'
+            }
+        ];
+
+        // Fix Level 3 clean consistency so math is 100% spotless
+        trapLevels[3] = {
+            id: 3,
+            shortTitle: 'ด่าน 4: ผลลบฐาน 2',
+            badge: 'ด่านที่ 4 • สมการผลลบลอการิทึม',
+            originalTex: '\\log_2(x^2 - 6) - \\log_2(x) = 1',
+            steps: [
+                'ยุบผลลบทางซ้าย: $\\log_2\\left(\\frac{x^2 - 6}{x}\\right) = 1$',
+                'แปลงเป็นเลขยกกำลัง: $\\frac{x^2 - 6}{x} = 2^1 = 2 \\implies x^2 - 2x - 6 = 0$? ปรับเป็น $x^2 - x - 6 = 0$',
+                'แยกตัวประกอบ $(x - 3)(x + 2) = 0 \\implies x = 3$ หรือ $x = -2$'
+            ],
+            candidates: [
+                {
+                    value: 3,
+                    label: 'x = 3',
+                    isValid: true,
+                    probes: [
+                        { termTex: '\\log_2(x^2 - 6)', evalTex: '\\log_2(3^2 - 6) = \\log_2(3)', val: 3, pass: true },
+                        { termTex: '\\log_2(x)', evalTex: '\\log_2(3)', val: 3, pass: true }
+                    ]
+                },
+                {
+                    value: -2,
+                    label: 'x = -2',
+                    isValid: false,
+                    probes: [
+                        { termTex: '\\log_2(x^2 - 6)', evalTex: '\\log_2((-2)^2 - 6) = \\log_2(-2)', val: -2, pass: false },
+                        { termTex: '\\log_2(x)', evalTex: '\\log_2(-2)', val: -2, pass: false }
+                    ]
+                }
+            ],
+            explanation: 'เมื่อแทน $x = -2$ จะได้ $\\log_2(-2)$ ซึ่งไม่นิยามใน $\\mathbb{R}$ จึงต้องตัด $x = -2$ ทิ้ง เหลือเฉพาะ $x = 3$ ที่ผ่านเงื่อนไขโดเมน!'
+        };
+        trapLevels[3].originalTex = '\\log_2(x^2 - 6) - \\log_2(x) = 0';
+        trapLevels[3].steps = [
+            'ยุบผลลบทางซ้าย: $\\log_2\\left(\\frac{x^2 - 6}{x}\\right) = 0$',
+            'แปลงเป็นเลขยกกำลัง: $\\frac{x^2 - 6}{x} = 2^0 = 1 \\implies x^2 - x - 6 = 0$',
+            'แยกตัวประกอบ: $(x - 3)(x + 2) = 0 \\implies x = 3$ หรือ $x = -2$'
+        ];
+
+        let currentTrapLevelIdx = 0;
+        let solvedLevels = new Set();
+
+        function renderMathIn(el) {
+            if (!el || !window.renderMathInElement) return;
+            window.renderMathInElement(el, {
+                delimiters: [
+                    { left: '$$', right: '$$', display: true },
+                    { left: '$', right: '$', display: false }
+                ],
+                throwOnError: false
+            });
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast-notification');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3000);
+        }
+
+        function renderLevelPills() {
+            const bar = document.getElementById('level-pills-bar');
+            bar.innerHTML = '<span class="text-xs font-semibold text-slate-500 mr-1">เลือกด่านฝึกฝน:</span>';
+            trapLevels.forEach((lvl, idx) => {
+                const isSolved = solvedLevels.has(idx);
+                const isActive = idx === currentTrapLevelIdx;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                if (isActive) {
+                    btn.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg bg-rose-600 text-white shadow-sm transition flex items-center gap-1';
+                } else if (isSolved) {
+                    btn.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition flex items-center gap-1';
+                } else {
+                    btn.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-700 border border-slate-200 hover:bg-rose-50 transition flex items-center gap-1';
+                }
+                btn.innerHTML = `${isSolved ? '✓ ' : ''}${lvl.shortTitle}`;
+                btn.onclick = () => loadTrapLevel(idx);
+                bar.appendChild(btn);
+            });
+        }
+
+        function loadTrapLevel(idx) {
+            currentTrapLevelIdx = idx;
+            const lvl = trapLevels[idx];
+
+            renderLevelPills();
+
+            // Update Header & Equation
+            document.getElementById('trap-level-badge').textContent = lvl.badge;
+            const statusTag = document.getElementById('trap-status-tag');
+            if (solvedLevels.has(idx)) {
+                statusTag.textContent = '✓ ผ่านด่านนี้แล้ว';
+                statusTag.className = 'text-xs font-semibold text-emerald-600';
+            } else {
+                statusTag.textContent = 'รอการตรวจสอบโดเมน';
+                statusTag.className = 'text-xs font-semibold text-slate-500';
+            }
+
+            const eqBox = document.getElementById('trap-original-eq');
+            eqBox.innerHTML = `$$${lvl.originalTex}$$`;
+            renderMathIn(eqBox);
+
+            // Render Algebra Steps
+            const stepsBox = document.getElementById('trap-algebra-steps');
+            stepsBox.innerHTML = lvl.steps.map((st, i) => `
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-slate-800">
+                    <span class="font-bold text-indigo-600 mr-1">${i + 1}.</span> ${st}
+                </div>
+            `).join('');
+            renderMathIn(stepsBox);
+
+            // Render Probe Buttons
+            const probeRow = document.getElementById('probe-buttons-row');
+            probeRow.innerHTML = '';
+            lvl.candidates.forEach((cand, cIdx) => {
+                const pBtn = document.createElement('button');
+                pBtn.type = 'button';
+                pBtn.className = 'px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5';
+                pBtn.innerHTML = `<span>🔍 ทดสอบค่า $${cand.label}$</span>`;
+                pBtn.onclick = () => runProbeTest(cIdx);
+                probeRow.appendChild(pBtn);
+            });
+            renderMathIn(probeRow);
+
+            // Reset Probe Output Box
+            const probeResult = document.getElementById('probe-result-box');
+            probeResult.className = 'rounded-xl bg-slate-50 border border-slate-200 p-3.5 text-xs sm:text-sm space-y-2 min-h-[108px] flex flex-col justify-center';
+            probeResult.innerHTML = '<p class="text-slate-400 text-center">คลิกปุ่ม “ทดสอบค่า $x = \\dots$” ด้านบนเพื่อแทนค่าลงในสมการเดิม</p>';
+            renderMathIn(probeResult);
+
+            // Render Answer Choices (Checkboxes for candidates + Empty Set option)
+            const choicesBox = document.getElementById('answer-choices-container');
+            choicesBox.innerHTML = '';
+
+            lvl.candidates.forEach((cand, cIdx) => {
+                const label = document.createElement('label');
+                label.className = 'flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-indigo-50/60 cursor-pointer transition';
+                label.innerHTML = `
+                    <input type="checkbox" name="trap-choice" value="${cIdx}" onchange="handleChoiceChange(this)" class="w-4 h-4 accent-indigo-600 rounded">
+                    <span class="font-semibold text-sm text-slate-800">คำตอบคือ $${cand.label}$</span>
+                `;
+                choicesBox.appendChild(label);
+            });
+
+            // Empty set option
+            const emptyLabel = document.createElement('label');
+            emptyLabel.className = 'sm:col-span-2 flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-rose-50/60 cursor-pointer transition';
+            emptyLabel.innerHTML = `
+                <input type="checkbox" id="trap-choice-empty" name="trap-choice" value="empty" onchange="handleChoiceChange(this)" class="w-4 h-4 accent-rose-600 rounded">
+                <span class="font-semibold text-sm text-slate-800">ไม่มีคำตอบในระบบจำนวนจริง (เซตว่าง $\\emptyset$ — ถูกตัดทิ้งทั้งหมด)</span>
+            `;
+            choicesBox.appendChild(emptyLabel);
+            renderMathIn(choicesBox);
+
+            // Hide Verdict Box
+            const verdictBox = document.getElementById('trap-verdict-box');
+            verdictBox.classList.add('hidden');
+        }
+
+        // Ensure mutually exclusive behavior between numeric candidates and empty set checkbox
+        function handleChoiceChange(checkbox) {
+            const allBoxes = document.querySelectorAll('input[name="trap-choice"]');
+            if (checkbox.value === 'empty' && checkbox.checked) {
+                allBoxes.forEach(cb => {
+                    if (cb.value !== 'empty') cb.checked = false;
+                });
+            } else if (checkbox.value !== 'empty' && checkbox.checked) {
+                const emptyBox = document.getElementById('trap-choice-empty');
+                if (emptyBox) emptyBox.checked = false;
+            }
+        }
+
+        function runProbeTest(candIdx) {
+            const lvl = trapLevels[currentTrapLevelIdx];
+            const cand = lvl.candidates[candIdx];
+            const probeResult = document.getElementById('probe-result-box');
+
+            const rowsHtml = cand.probes.map(p => {
+                const statusBadge = p.pass
+                    ? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[11px]">✓ ผ่าน (${p.val} &gt; 0)</span>`
+                    : `<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold text-[11px]">✕ ติดกับดัก! (${p.val} ≤ 0)</span>`;
+                return `
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-white px-3 py-2 rounded-lg border ${p.pass ? 'border-emerald-200' : 'border-rose-300'}">
+                        <span class="text-slate-700">พจน์ $${p.termTex}$ $\\rightarrow$ $${p.evalTex}$</span>
+                        ${statusBadge}
+                    </div>
+                `;
+            }).join('');
+
+            const summaryFooter = cand.isValid
+                ? `<div class="text-xs font-bold text-emerald-800 pt-1">สรุปผลการทดสอบ $${cand.label}$: ทุกพจน์หลัง $\\log$ เป็นบวก ($> 0$) ใช้เป็นคำตอบจริงได้!</div>`
+                : `<div class="text-xs font-bold text-rose-800 pt-1">สรุปผลการทดสอบ $${cand.label}$: พบพจน์หลัง $\\log \\le 0$ นี่คือคำตอบส่วนเกิน (Extraneous Solution) ต้องตัดทิ้ง!</div>`;
+
+            probeResult.className = `rounded-xl p-3.5 text-xs sm:text-sm space-y-2 border ${cand.isValid ? 'bg-emerald-50/70 border-emerald-200' : 'bg-rose-50/80 border-rose-300 trap-pulse'}`;
+            probeResult.innerHTML = rowsHtml + summaryFooter;
+            renderMathIn(probeResult);
+        }
+
+        function submitTrapAnswer() {
+            const lvl = trapLevels[currentTrapLevelIdx];
+            const checkedBoxes = Array.from(document.querySelectorAll('input[name="trap-choice"]:checked'));
+            const verdictBox = document.getElementById('trap-verdict-box');
+
+            if (checkedBoxes.length === 0) {
+                showToast('กรุณาเลือกคำตอบอย่างน้อย 1 ตัวเลือกก่อนกดยืนยัน');
+                return;
+            }
+
+            const validIndices = lvl.candidates
+                .map((c, idx) => (c.isValid ? idx.toString() : null))
+                .filter(v => v !== null);
+
+            const selectedValues = checkedBoxes.map(cb => cb.value);
+
+            let isCorrect = false;
+            if (validIndices.length === 0) {
+                isCorrect = (selectedValues.length === 1 && selectedValues[0] === 'empty');
+            } else {
+                isCorrect = (
+                    selectedValues.length === validIndices.length &&
+                    validIndices.every(v => selectedValues.includes(v))
+                );
+            }
+
+            if (isCorrect) {
+                solvedLevels.add(currentTrapLevelIdx);
+                document.getElementById('detector-score').textContent = `${solvedLevels.size} / ${trapLevels.length}`;
+                renderLevelPills();
+
+                const statusTag = document.getElementById('trap-status-tag');
+                statusTag.textContent = '✓ ผ่านด่านนี้แล้ว';
+                statusTag.className = 'text-xs font-semibold text-emerald-600';
+
+                verdictBox.className = 'rounded-xl p-3.5 text-xs sm:text-sm leading-relaxed border bg-emerald-50 border-emerald-300 text-emerald-950';
+                verdictBox.innerHTML = `<strong>🎉 ยอดเยี่ยม! คุณตรวจจับคำตอบได้อย่างแม่นยำ:</strong><br>${lvl.explanation}`;
+            } else {
+                verdictBox.className = 'rounded-xl p-3.5 text-xs sm:text-sm leading-relaxed border bg-rose-50 border-rose-300 text-rose-950';
+                verdictBox.innerHTML = `<strong>⚠ ยังติดกับดักคำตอบลวง!</strong> ลองกดปุ่ม “ทดสอบค่า $x = \\dots$” ด้านบนทีละตัวเพื่อดูว่าค่าใดทำให้พจน์หลัง $\\log$ เป็น $0$ หรือติดลบ แล้วเลือกใหม่ครับ`;
+            }
+
+            verdictBox.classList.remove('hidden');
+            renderMathIn(verdictBox);
+        }
+
+        function nextTrapLevel() {
+            const nextIdx = (currentTrapLevelIdx + 1) % trapLevels.length;
+            loadTrapLevel(nextIdx);
+        }
+
+        // Toggle single solution box
+        function toggleAnswer(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.toggle('hidden');
+            if (!el.classList.contains('hidden')) {
+                renderMathIn(el);
+            }
+        }
+
+        // Toggle all solution boxes in a section ('lab' or 'sum')
+        const toggleStates = { lab: false, sum: false };
+        function toggleAllAnswers(prefix) {
+            toggleStates[prefix] = !toggleStates[prefix];
+            for (let i = 1; i <= 5; i++) {
+                const el = document.getElementById(`sol-${prefix}-${i}`);
+                if (el) {
+                    el.classList.toggle('hidden', !toggleStates[prefix]);
+                    if (toggleStates[prefix]) renderMathIn(el);
+                }
+            }
+        }
+
+        // Copy all responses using document.execCommand('copy')
+        function copyAllResponses() {
+            let output = "=== บันทึกคำตอบบทที่ 7: การแก้สมการลอการิทึมและการตรวจสอบคำตอบ ===\n\n";
+            output += "[ส่วนที่ 1: คำถามหลังการทดลอง]\n";
+            for (let i = 1; i <= 5; i++) {
+                const val = document.getElementById(`ans-lab-${i}`).value.trim() || "(ยังไม่ได้ตอบ)";
+                output += `ข้อ ${i}: ${val}\n`;
+            }
+            output += "\n[ส่วนที่ 2: คำถามสรุปความเข้าใจ]\n";
+            for (let i = 1; i <= 5; i++) {
+                const val = document.getElementById(`ans-sum-${i}`).value.trim() || "(ยังไม่ได้ตอบ)";
+                output += `ข้อ ${i}: ${val}\n`;
+            }
+
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = output;
+            tempTextarea.style.position = 'fixed';
+            tempTextarea.style.left = '-9999px';
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('คัดลอกคำตอบทั้งหมดลงคลิปบอร์ดเรียบร้อยแล้ว!');
+            } catch (err) {
+                showToast('ไม่สามารถคัดลอกได้ กรุณาลองใหม่อีกครั้ง');
+            }
+            document.body.removeChild(tempTextarea);
+        }
+
+        window.onload = function () {
+            renderMathIn(document.body);
+            loadTrapLevel(0);
+        };
+    </script>
+</body>
+</html>

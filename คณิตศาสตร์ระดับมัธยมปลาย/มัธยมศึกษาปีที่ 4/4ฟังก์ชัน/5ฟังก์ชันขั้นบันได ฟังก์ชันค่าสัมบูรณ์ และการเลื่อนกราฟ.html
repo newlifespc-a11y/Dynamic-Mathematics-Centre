@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>5. ฟังก์ชันขั้นบันได ฟังก์ชันค่าสัมบูรณ์ และการเลื่อนกราฟ</title>
+    
+    <!-- Google Fonts: Sarabun & Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                        display: ['Prompt', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- KaTeX CSS & JS สำหรับแสดงสมการคณิตศาสตร์อย่างแม่นยำ -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        h1, h2, h3, h4, .font-display {
+            font-family: 'Prompt', sans-serif;
+        }
+        /* ปรับแต่ง Slider ให้สวยงามและสัมผัสได้ง่ายบนทุกอุปกรณ์ */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 8px;
+            border-radius: 9999px;
+            background: #e2e8f0;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #4f46e5;
+            cursor: pointer;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(79, 70, 229, 0.4);
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.12);
+            background: #4338ca;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #4f46e5;
+            cursor: pointer;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(79, 70, 229, 0.4);
+            transition: transform 0.15s ease;
+        }
+        .katex {
+            font-size: 1.06em;
+        }
+        .katex-display {
+            margin: 0.6rem 0;
+            overflow-x: auto;
+            overflow-y: hidden;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Top Navigation / Header Bar -->
+    <header class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white shadow-md border-b border-indigo-800/50">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs sm:text-sm font-medium mb-3">
+                        <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/>
+                        </svg>
+                        <span>ฟังก์ชันพิเศษและการแปลงทางเรขาคณิตของกราฟ</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white leading-snug">
+                        5. ฟังก์ชันขั้นบันได ฟังก์ชันค่าสัมบูรณ์ <span class="text-sky-300 block sm:inline">และการเลื่อนกราฟ</span>
+                    </h1>
+                </div>
+                <div class="flex flex-wrap gap-2 text-xs sm:text-sm shrink-0">
+                    <a href="#sec-1" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 transition text-slate-100">1. จุดประสงค์</a>
+                    <a href="#sec-2" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 transition text-slate-100">2. สรุปเนื้อหา</a>
+                    <a href="#sec-3" class="px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 transition text-white font-medium shadow">3. โมเดลกราฟ</a>
+                    <a href="#sec-4" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 transition text-slate-100">4. หลังการทดลอง</a>
+                    <a href="#sec-5" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 transition text-slate-100">5. คำถามสรุป</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container (Strictly max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8) -->
+    <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+        <!-- =========================================================
+             ส่วนที่ 1: จุดประสงค์
+        ========================================================== -->
+        <section id="sec-1" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+            <div class="bg-indigo-50/70 border-b border-indigo-100 px-6 py-4 flex items-center gap-3">
+                <span class="flex items-center justify-center w-9 h-9 rounded-xl bg-indigo-600 text-white font-display font-bold text-lg shadow-sm">1</span>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-800">จุดประสงค์การเรียนรู้</h2>
+            </div>
+            <div class="p-6">
+                <ul class="space-y-3.5 text-base sm:text-lg text-slate-700">
+                    <li class="flex items-start gap-3">
+                        <span class="mt-1 flex-shrink-0 w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm">✓</span>
+                        <span>เพื่อให้นักเรียนเข้าใจลักษณะและการใช้งานของ<strong>ฟังก์ชันขั้นบันได (Step Function)</strong> และ<strong>ฟังก์ชันค่าสัมบูรณ์ (Absolute Value Function)</strong></span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <span class="mt-1 flex-shrink-0 w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm">✓</span>
+                        <span>เพื่อให้นักเรียนสามารถวาดกราฟและหา<strong>โดเมน ($D_f$) / เรนจ์ ($R_f$)</strong> ของฟังก์ชันพิเศษเหล่านี้ได้</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <span class="mt-1 flex-shrink-0 w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm">✓</span>
+                        <span>เพื่อให้นักเรียนเข้าใจ<strong>หลักการเลื่อนกราฟ (Graph Translation)</strong> ทั้งในแนวตั้งและแนวนอนได้อย่างถูกต้อง</span>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             ส่วนที่ 2: สรุปเนื้อหา
+        ========================================================== -->
+        <section id="sec-2" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+            <div class="bg-indigo-50/70 border-b border-indigo-100 px-6 py-4 flex items-center gap-3">
+                <span class="flex items-center justify-center w-9 h-9 rounded-xl bg-indigo-600 text-white font-display font-bold text-lg shadow-sm">2</span>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-800">สรุปเนื้อหาสำคัญ</h2>
+            </div>
+            <div class="p-6 space-y-6">
+                
+                <!-- การ์ดเปรียบเทียบ ฟังก์ชันค่าสัมบูรณ์ vs ฟังก์ชันขั้นบันได -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    
+                    <!-- ฟังก์ชันค่าสัมบูรณ์ -->
+                    <div class="rounded-xl bg-indigo-50/40 border border-indigo-200/80 p-5 flex flex-col justify-between">
+                        <div>
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-indigo-100 text-indigo-800 text-sm font-semibold mb-3">
+                                <span>กราฟรูปตัว V (Absolute Value Function)</span>
+                            </div>
+                            <h3 class="text-lg sm:text-xl font-bold text-slate-800 mb-2">ฟังก์ชันค่าสัมบูรณ์</h3>
+                            <p class="text-slate-700 leading-relaxed mb-3">
+                                ฟังก์ชันค่าสัมบูรณ์มาตรฐานนิยามโดย $f(x) = |x|$ กราฟที่ได้เป็นเส้นตรงสองเส้นบรรจบกันเป็น<strong>รูปตัว V</strong> มีจุดหักมุมหรือ<strong>จุดยอด (Vertex) อยู่ที่ $(0, 0)$</strong>
+                            </p>
+                            <div class="bg-white rounded-lg p-3.5 border border-indigo-200 my-3 shadow-2xs text-sm sm:text-base">
+                                $$f(x) = |x| = \begin{cases} x & \text{เมื่อ } x \ge 0 \\ -x & \text{เมื่อ } x < 0 \end{cases}$$
+                            </div>
+                        </div>
+                        <div class="space-y-2 text-slate-700 text-sm sm:text-base mt-2 pt-3 border-t border-indigo-100">
+                            <p>• <strong>โดเมนและเรนจ์มาตรฐาน:</strong> $D_f = \mathbb{R}$ และ $R_f = [0, \infty)$</p>
+                            <p>• <strong>รูปทั่วไปหลังเลื่อนกราฟ:</strong> $y = a|x - h| + k$ จะมีจุดยอดอยู่ที่พิกัด <strong>$(h, k)$</strong></p>
+                        </div>
+                    </div>
+
+                    <!-- ฟังก์ชันขั้นบันได -->
+                    <div class="rounded-xl bg-sky-50/50 border border-sky-200/80 p-5 flex flex-col justify-between">
+                        <div>
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-sky-100 text-sky-800 text-sm font-semibold mb-3">
+                                <span>ฟังก์ชันแบ่งช่วงค่าคงที่ (Step Function)</span>
+                            </div>
+                            <h3 class="text-lg sm:text-xl font-bold text-slate-800 mb-2">ฟังก์ชันขั้นบันได</h3>
+                            <p class="text-slate-700 leading-relaxed mb-3">
+                                คือฟังก์ชันที่แบ่งโดเมนออกเป็นช่วงย่อยๆ โดยในแต่ละช่วงจะมีค่าคงที่ กราฟมีลักษณะเป็นส่วนของเส้นตรงแนวนอนคล้ายขั้นบันได ตัวอย่างที่พบบ่อยคือ <strong>ฟังก์ชันค่าพื้น (Floor Function)</strong> หรือสัญลักษณ์ $f(x) = \lfloor x \rfloor$ (อ่านว่า พื้นของ $x$)
+                            </p>
+                            <div class="bg-white rounded-lg p-3 border border-sky-200 my-2 text-center shadow-2xs">
+                                <span class="text-sm sm:text-base font-medium text-slate-800">
+                                    $f(x) = \lfloor x \rfloor =$ จำนวนเต็มที่มากที่สุดที่น้อยกว่าหรือเท่ากับ $x$
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- แผนภาพ SVG ตัวอย่างกราฟฟังก์ชันขั้นบันได (จุดทึบ • และจุดโปร่ง ○) -->
+                        <div class="mt-3 bg-white rounded-xl p-3 border border-sky-200/80 flex flex-col sm:flex-row items-center gap-4">
+                            <svg viewBox="0 0 220 130" class="w-48 h-28 shrink-0 bg-slate-900 rounded-lg p-1" aria-label="ตัวอย่างกราฟฟังก์ชันค่าพื้น">
+                                <!-- เส้นกริด -->
+                                <g stroke="#334155" stroke-width="0.7">
+                                    <line x1="30" y1="0" x2="30" y2="130"/><line x1="70" y1="0" x2="70" y2="130"/>
+                                    <line x1="110" y1="0" x2="110" y2="130"/><line x1="150" y1="0" x2="150" y2="130"/>
+                                    <line x1="190" y1="0" x2="190" y2="130"/>
+                                    <line x1="0" y1="25" x2="220" y2="25"/><line x1="0" y1="45" x2="220" y2="45"/>
+                                    <line x1="0" y1="65" x2="220" y2="65"/><line x1="0" y1="85" x2="220" y2="85"/>
+                                    <line x1="0" y1="105" x2="220" y2="105"/>
+                                </g>
+                                <!-- แกน X, Y -->
+                                <line x1="0" y1="65" x2="220" y2="65" stroke="#94a3b8" stroke-width="1.3"/>
+                                <line x1="110" y1="0" x2="110" y2="130" stroke="#94a3b8" stroke-width="1.3"/>
+                                <!-- ขั้นที่ y = -2 (-2 <= x < -1) -->
+                                <line x1="30" y1="105" x2="70" y2="105" stroke="#38bdf8" stroke-width="2.5"/>
+                                <circle cx="30" cy="105" r="3.5" fill="#38bdf8"/>
+                                <circle cx="70" cy="105" r="3.5" fill="#0f172a" stroke="#38bdf8" stroke-width="1.8"/>
+                                <!-- ขั้นที่ y = -1 (-1 <= x < 0) -->
+                                <line x1="70" y1="85" x2="110" y2="85" stroke="#38bdf8" stroke-width="2.5"/>
+                                <circle cx="70" cy="85" r="3.5" fill="#38bdf8"/>
+                                <circle cx="110" cy="85" r="3.5" fill="#0f172a" stroke="#38bdf8" stroke-width="1.8"/>
+                                <!-- ขั้นที่ y = 0 (0 <= x < 1) -->
+                                <line x1="110" y1="65" x2="150" y2="65" stroke="#fbbf24" stroke-width="2.8"/>
+                                <circle cx="110" cy="65" r="3.5" fill="#fbbf24"/>
+                                <circle cx="150" cy="65" r="3.5" fill="#0f172a" stroke="#fbbf24" stroke-width="1.8"/>
+                                <!-- ขั้นที่ y = 1 (1 <= x < 2) -->
+                                <line x1="150" y1="45" x2="190" y2="45" stroke="#38bdf8" stroke-width="2.5"/>
+                                <circle cx="150" cy="45" r="3.5" fill="#38bdf8"/>
+                                <circle cx="190" cy="45" r="3.5" fill="#0f172a" stroke="#38bdf8" stroke-width="1.8"/>
+                                <!-- ขั้นที่ y = 2 (2 <= x < 3) -->
+                                <line x1="190" y1="25" x2="220" y2="25" stroke="#38bdf8" stroke-width="2.5"/>
+                                <circle cx="190" cy="25" r="3.5" fill="#38bdf8"/>
+                            </svg>
+                            <div class="text-xs sm:text-sm text-slate-700 space-y-1">
+                                <p class="font-semibold text-sky-900">จุดสังเกตรอยต่อของแต่ละขั้น:</p>
+                                <p>• <strong>จุดทึบ ($\bullet$)</strong> ทางซ้าย หมายถึง <em>รวมค่าปลายช่วงนั้น</em></p>
+                                <p>• <strong>จุดโปร่ง ($\circ$)</strong> ทางขวา หมายถึง <em>ไม่รวมค่าปลายช่วงนั้น</em></p>
+                                <p class="text-xs text-slate-500">เช่น เมื่อ $0 \le x < 1$ จะได้ $\lfloor x \rfloor = 0$</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- หลักการเลื่อนกราฟของฟังก์ชัน y = f(x) -->
+                <div class="rounded-xl bg-amber-50/60 border border-amber-200 p-5 sm:p-6">
+                    <h3 class="text-lg sm:text-xl font-bold text-slate-900 mb-3 flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-lg bg-amber-500 text-white flex items-center justify-center text-sm font-bold">⇄</span>
+                        <span>หลักการเลื่อนกราฟและการแปลงของฟังก์ชัน $y = f(x)$</span>
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-slate-800">
+                        <!-- เลื่อนแนวตั้ง -->
+                        <div class="bg-white rounded-xl p-4 border border-amber-200/80 shadow-2xs">
+                            <div class="font-bold text-indigo-900 mb-1.5 text-base">1. การเลื่อนในแนวตั้ง (Vertical Shift)</div>
+                            <div class="bg-slate-50 rounded-lg py-1.5 px-3 text-center font-semibold border border-slate-200 mb-2">
+                                $y = f(x) + k$
+                            </div>
+                            <ul class="text-sm space-y-1 text-slate-700">
+                                <li>• ถ้า <strong>$k > 0$</strong> : เลื่อนกราฟ<strong>ขึ้น</strong>ด้านบน $k$ หน่วย</li>
+                                <li>• ถ้า <strong>$k < 0$</strong> : เลื่อนกราฟ<strong>ลง</strong>ด้านล่าง $|k|$ หน่วย</li>
+                            </ul>
+                        </div>
+
+                        <!-- เลื่อนแนวนอน -->
+                        <div class="bg-white rounded-xl p-4 border border-amber-200/80 shadow-2xs">
+                            <div class="font-bold text-emerald-900 mb-1.5 text-base">2. การเลื่อนในแนวนอน (Horizontal Shift)</div>
+                            <div class="bg-slate-50 rounded-lg py-1.5 px-3 text-center font-semibold border border-slate-200 mb-2">
+                                $y = f(x - h)$
+                            </div>
+                            <ul class="text-sm space-y-1 text-slate-700">
+                                <li>• ถ้า <strong>$h > 0$</strong> : เลื่อนกราฟไปทาง<strong>ขวา</strong> $h$ หน่วย (เช่น $f(x - 3)$)</li>
+                                <li>• ถ้า <strong>$h < 0$</strong> : เลื่อนกราฟไปทาง<strong>ซ้าย</strong> $|h|$ หน่วย (เช่น $f(x + 2)$)</li>
+                            </ul>
+                        </div>
+
+                        <!-- การสะท้อนและการยืด-หด -->
+                        <div class="bg-white rounded-xl p-4 border border-amber-200/80 shadow-2xs">
+                            <div class="font-bold text-rose-900 mb-1.5 text-base">3. การสะท้อนและยืด-หดแนวตั้ง</div>
+                            <div class="bg-slate-50 rounded-lg py-1.5 px-3 text-center font-semibold border border-slate-200 mb-2">
+                                $y = a \cdot f(x)$
+                            </div>
+                            <ul class="text-sm space-y-1 text-slate-700">
+                                <li>• ถ้า <strong>$a < 0$</strong> : สะท้อนข้ามแกน $X$ (กราฟกลับหัว)</li>
+                                <li>• ถ้า <strong>$|a| > 1$</strong> : กราฟชันขึ้น / หุบแคบลง</li>
+                                <li>• ถ้า <strong>$0 < |a| < 1$</strong> : กราฟแบนลง / อ้ากว้างขึ้น</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             ส่วนที่ 3: โมเดลอินเทอร์แรกทีฟ
+        ========================================================== -->
+        <section id="sec-3" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+            <div class="bg-gradient-to-r from-indigo-600 to-indigo-700 px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-white">
+                <div class="flex items-center gap-3">
+                    <span class="flex items-center justify-center w-9 h-9 rounded-xl bg-white text-indigo-700 font-display font-bold text-lg shadow-sm">3</span>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold">โมเดลอินเทอร์แรกทีฟ: ห้องทดลองการเลื่อนกราฟ</h2>
+                        <p class="text-indigo-100 text-xs sm:text-sm">ปรับค่า $a, h, k$ เพื่อสังเกตการเลื่อนกราฟค่าสัมบูรณ์เทียบกับกราฟต้นแบบ $y = |x|$ หรือสลับดูฟังก์ชันค่าพื้น</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 self-start sm:self-auto">
+                    <button id="btn-reset-graph" type="button" class="px-3.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-sm font-medium transition border border-white/20 cursor-pointer">
+                        รีเซ็ตค่าเริ่มต้น
+                    </button>
+                </div>
+            </div>
+
+            <div class="p-6">
+                <!-- แถบสลับโหมดกราฟ และปุ่มตัวอย่างสำเร็จรูป (Presets) -->
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-100">
+                    <!-- สวิตช์สลับโหมด Absolute Value vs Floor Function -->
+                    <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 self-start">
+                        <button type="button" id="mode-abs-btn" onclick="switchGraphMode('abs')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-2xs transition cursor-pointer">
+                            กราฟค่าสัมบูรณ์ $y = a|x - h| + k$
+                        </button>
+                        <button type="button" id="mode-floor-btn" onclick="switchGraphMode('floor')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                            ฟังก์ชันค่าพื้น $f(x) = \lfloor x \rfloor$
+                        </button>
+                    </div>
+
+                    <!-- ปุ่ม Presets สำหรับกราฟค่าสัมบูรณ์ -->
+                    <div id="presets-container" class="flex flex-wrap gap-2">
+                        <button type="button" onclick="applyPreset(1, 0, 0)" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 border border-slate-200 transition cursor-pointer">
+                            ต้นแบบ: $y = |x|$
+                        </button>
+                        <button type="button" onclick="applyPreset(1, 3, -4)" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition cursor-pointer">
+                            ข้อ 1: $y = |x - 3| - 4$
+                        </button>
+                        <button type="button" onclick="applyPreset(-1, 0, 0)" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition cursor-pointer">
+                            ข้อ 5: $y = -|x|$
+                        </button>
+                        <button type="button" onclick="applyPreset(0.5, -2, 3)" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition cursor-pointer">
+                            อ้ากว้าง 2 เท่า: $y = 0.5|x + 2| + 3$
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Grid แบ่งฝั่งซ้าย (ตัวควบคุม & ข้อมูลวิเคราะห์) และฝั่งขวา (Canvas กราฟ) -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    
+                    <!-- คอลัมน์ควบคุมและค่าวิเคราะห์ (5 คอลัมน์) -->
+                    <div class="lg:col-span-5 space-y-5">
+                        
+                        <!-- แผงควบคุมโหมดค่าสัมบูรณ์ -->
+                        <div id="controls-abs-panel" class="space-y-5">
+                            <div class="bg-slate-50 rounded-xl p-5 border border-slate-200 space-y-5">
+                                <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+                                    <span class="font-bold text-slate-800">ปรับพารามิเตอร์ $y = a|x - h| + k$</span>
+                                </div>
+
+                                <!-- Slider a -->
+                                <div>
+                                    <div class="flex justify-between items-center mb-1.5">
+                                        <label for="slider-a" class="font-semibold text-slate-700 text-sm sm:text-base">
+                                            ค่า $a$ <span class="text-xs font-normal text-slate-500">(หงาย-คว่ำ / บาน-แคบ)</span>
+                                        </label>
+                                        <span id="val-a" class="px-2.5 py-0.5 rounded-md bg-indigo-600 text-white font-mono font-bold text-sm">1.0</span>
+                                    </div>
+                                    <input type="range" id="slider-a" min="-3" max="3" step="0.5" value="1" class="w-full">
+                                    <div class="flex justify-between text-xs text-slate-400 mt-1 font-mono">
+                                        <span>-3.0</span>
+                                        <span>0</span>
+                                        <span>+3.0</span>
+                                    </div>
+                                </div>
+
+                                <!-- Slider h -->
+                                <div>
+                                    <div class="flex justify-between items-center mb-1.5">
+                                        <label for="slider-h" class="font-semibold text-slate-700 text-sm sm:text-base">
+                                            ค่า $h$ <span class="text-xs font-normal text-slate-500">(เลื่อนแนวนอน: ซ้าย / ขวา)</span>
+                                        </label>
+                                        <span id="val-h" class="px-2.5 py-0.5 rounded-md bg-emerald-600 text-white font-mono font-bold text-sm">0</span>
+                                    </div>
+                                    <input type="range" id="slider-h" min="-6" max="6" step="1" value="0" class="w-full">
+                                    <div class="flex justify-between text-xs text-slate-400 mt-1 font-mono">
+                                        <span>-6 (ซ้าย)</span>
+                                        <span>0</span>
+                                        <span>+6 (ขวา)</span>
+                                    </div>
+                                </div>
+
+                                <!-- Slider k -->
+                                <div>
+                                    <div class="flex justify-between items-center mb-1.5">
+                                        <label for="slider-k" class="font-semibold text-slate-700 text-sm sm:text-base">
+                                            ค่า $k$ <span class="text-xs font-normal text-slate-500">(เลื่อนแนวตั้ง: ลง / ขึ้น)</span>
+                                        </label>
+                                        <span id="val-k" class="px-2.5 py-0.5 rounded-md bg-sky-600 text-white font-mono font-bold text-sm">0</span>
+                                    </div>
+                                    <input type="range" id="slider-k" min="-6" max="6" step="1" value="0" class="w-full">
+                                    <div class="flex justify-between text-xs text-slate-400 mt-1 font-mono">
+                                        <span>-6 (ลง)</span>
+                                        <span>0</span>
+                                        <span>+6 (ขึ้น)</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- แผงวิเคราะห์สมการแบบเรียลไทม์ -->
+                            <div class="bg-indigo-50/60 rounded-xl p-5 border border-indigo-200 space-y-3.5">
+                                <h3 class="font-bold text-indigo-950 text-base sm:text-lg flex items-center gap-2">
+                                    <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                                    </svg>
+                                    <span>ผลการวิเคราะห์กราฟแบบเรียลไทม์</span>
+                                </h3>
+
+                                <!-- สมการปัจจุบัน -->
+                                <div class="bg-white rounded-lg p-3.5 border border-indigo-100">
+                                    <span class="text-xs font-semibold text-slate-500 block">สมการฟังก์ชันปัจจุบัน:</span>
+                                    <div id="display-abs-eq" class="text-lg sm:text-xl font-bold text-indigo-700 mt-0.5"></div>
+                                </div>
+
+                                <!-- สรุปการเลื่อนกราฟ -->
+                                <div class="bg-white rounded-lg p-3 border border-indigo-100 text-sm text-slate-700">
+                                    <span class="text-xs font-semibold text-slate-500 block mb-0.5">การแปลงเทียบกับกราฟต้นแบบ $y = |x|$:</span>
+                                    <p id="stat-translation-desc" class="font-medium text-slate-800">อยู่ที่ตำแหน่งมาตรฐาน จุดยอด (0, 0)</p>
+                                </div>
+
+                                <!-- รายละเอียดจุดยอด ลักษณะกราฟ โดเมน เรนจ์ -->
+                                <div class="grid grid-cols-2 gap-2.5 text-sm">
+                                    <div class="bg-white p-3 rounded-lg border border-indigo-100">
+                                        <span class="text-xs text-slate-500 block">จุดยอด $(h, k)$</span>
+                                        <span id="stat-vertex" class="font-bold text-rose-600 text-base font-mono">(0, 0)</span>
+                                    </div>
+                                    <div class="bg-white p-3 rounded-lg border border-indigo-100">
+                                        <span class="text-xs text-slate-500 block">ลักษณะกราฟตัว V</span>
+                                        <span id="stat-shape" class="font-bold text-emerald-700">หงายขึ้น (ปกติ)</span>
+                                    </div>
+                                    <div class="bg-white p-3 rounded-lg border border-indigo-100">
+                                        <span class="text-xs text-slate-500 block">โดเมน ($D_f$)</span>
+                                        <span id="stat-domain" class="font-bold text-slate-800 text-base font-mono">(-∞, ∞)</span>
+                                    </div>
+                                    <div class="bg-white p-3 rounded-lg border border-indigo-100">
+                                        <span class="text-xs text-slate-500 block">เรนจ์ ($R_f$)</span>
+                                        <span id="stat-range" class="font-bold text-indigo-700 text-base font-mono">[0, ∞)</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- แผงควบคุมและสำรวจโหมดฟังก์ชันค่าพื้น (Floor Function) -->
+                        <div id="controls-floor-panel" class="hidden space-y-5">
+                            <div class="bg-sky-50/70 rounded-xl p-5 border border-sky-200 space-y-4">
+                                <div class="border-b border-sky-200 pb-2.5">
+                                    <span class="font-bold text-sky-950 text-base sm:text-lg">สำรวจฟังก์ชันค่าพื้น $f(x) = \lfloor x \rfloor$</span>
+                                    <p class="text-xs sm:text-sm text-sky-800 mt-1">เลื่อนค่า $x$ เพื่อดูผลลัพธ์ของจำนวนเต็มที่มากที่สุดซึ่งน้อยกว่าหรือเท่ากับ $x$</p>
+                                </div>
+
+                                <div>
+                                    <div class="flex justify-between items-center mb-1.5">
+                                        <label for="slider-floor-x" class="font-semibold text-slate-700 text-sm sm:text-base">
+                                            เลือกค่าอินพุต $x$ บนกราฟ:
+                                        </label>
+                                        <span id="val-floor-x" class="px-2.5 py-0.5 rounded-md bg-sky-600 text-white font-mono font-bold text-sm">2.4</span>
+                                    </div>
+                                    <input type="range" id="slider-floor-x" min="-5" max="5" step="0.1" value="2.4" class="w-full">
+                                    <div class="flex justify-between text-xs text-slate-400 mt-1 font-mono">
+                                        <span>-5.0</span>
+                                        <span>0.0</span>
+                                        <span>+5.0</span>
+                                    </div>
+                                </div>
+
+                                <div class="bg-white rounded-xl p-4 border border-sky-200 space-y-2">
+                                    <div class="text-sm text-slate-500">ผลลัพธ์จากฟังก์ชันขั้นบันได:</div>
+                                    <div id="floor-calc-result" class="text-lg sm:text-xl font-bold text-sky-800 font-mono">
+                                        ⌊2.4⌋ = 2
+                                    </div>
+                                    <p id="floor-calc-explain" class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                        จำนวนเต็มที่มากที่สุดที่น้อยกว่าหรือเท่ากับ 2.4 คือ 2 (อยู่ในช่วง $2 \le x < 3$)
+                                    </p>
+                                </div>
+
+                                <div class="bg-white rounded-xl p-4 border border-sky-200 text-sm space-y-1.5 text-slate-700">
+                                    <p><strong>โดเมน ($D_f$):</strong> $\mathbb{R}$ (จำนวนจริงทุกจำนวน)</p>
+                                    <p><strong>เรนจ์ ($R_f$):</strong> $\mathbb{Z}$ (เซตของจำนวนเต็ม $\{\dots, -2, -1, 0, 1, 2, \dots\}$)</p>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- คอลัมน์กราฟ Canvas (7 คอลัมน์) -->
+                    <div class="lg:col-span-7 flex flex-col">
+                        <div id="canvas-wrapper" class="relative w-full h-[400px] sm:h-[480px] bg-slate-900 rounded-2xl overflow-hidden shadow-inner border border-slate-700">
+                            <canvas id="translationCanvas" class="w-full h-full block"></canvas>
+                            
+                            <!-- Legend สำหรับโหมดค่าสัมบูรณ์ -->
+                            <div id="legend-abs" class="absolute top-3 right-3 bg-slate-900/85 backdrop-blur-xs border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 space-y-1.5 pointer-events-none">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-4 h-0 border-t-2 border-dashed border-slate-400 inline-block"></span>
+                                    <span>กราฟต้นแบบ $y = |x|$</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="w-4 h-1 rounded-full bg-amber-400 inline-block"></span>
+                                    <span>กราฟหลังแปลง $y = a|x - h| + k$</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-white inline-block"></span>
+                                    <span>จุดยอด $(h, k)$</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="w-4 h-0 border-t-2 border-dotted border-emerald-400 inline-block"></span>
+                                    <span>เวกเตอร์การเลื่อน $(h, k)$</span>
+                                </div>
+                            </div>
+
+                            <!-- Legend สำหรับโหมดฟังก์ชันค่าพื้น -->
+                            <div id="legend-floor" class="hidden absolute top-3 right-3 bg-slate-900/85 backdrop-blur-xs border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 space-y-1.5 pointer-events-none">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-4 h-1 rounded-full bg-sky-400 inline-block"></span>
+                                    <span>กราฟขั้นบันได $f(x) = \lfloor x \rfloor$</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block"></span>
+                                    <span>จุดทึบ ($\bullet$) = รวมค่านั้น</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-slate-900 border-2 border-sky-400 inline-block"></span>
+                                    <span>จุดโปร่ง ($\circ$) = ไม่รวมค่านั้น</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400 ring-2 ring-white inline-block"></span>
+                                    <span>ตำแหน่งจุด $(x, \lfloor x \rfloor)$ ที่เลือก</span>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-2.5 text-center">
+                            * พื้นที่กราฟแสดงแกนพิกัดฉากในช่วง $[-8, 8]$ พร้อมเส้นประเปรียบเทียบการเลื่อนตำแหน่งจากจุดกำเนิด $(0, 0)$
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             ส่วนที่ 4: คำถามหลังการทดลอง 5 ข้อ
+        ========================================================== -->
+        <section id="sec-4" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+            <div class="bg-indigo-50/70 border-b border-indigo-100 px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div class="flex items-center gap-3">
+                    <span class="flex items-center justify-center w-9 h-9 rounded-xl bg-indigo-600 text-white font-display font-bold text-lg shadow-sm">4</span>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-800">คำถามหลังการทดลอง (5 ข้อ)</h2>
+                </div>
+                <span class="text-xs sm:text-sm text-indigo-700 font-medium bg-indigo-100/80 px-3 py-1 rounded-full self-start sm:self-auto">
+                    คลิกเลือกคำตอบเพื่อตรวจผลทันที และเปิดดูเฉลยละเอียดได้
+                </span>
+            </div>
+
+            <div class="p-6 space-y-6">
+                <!-- กล่องกำหนดสมการอ้างอิงสำหรับข้อ 1-3 -->
+                <div class="bg-slate-800 text-white rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xs">
+                    <div>
+                        <span class="text-xs uppercase tracking-wider text-indigo-300 font-semibold">สมการฟังก์ชันอ้างอิงสำหรับคำถามข้อที่ 1 – 3</span>
+                        <div class="text-lg sm:text-xl font-bold mt-1">
+                            พิจารณาฟังก์ชันค่าสัมบูรณ์: <span class="text-amber-300 ml-1">$y = |x - 3| - 4$</span>
+                        </div>
+                    </div>
+                    <button type="button" onclick="applyPresetAndScroll(1, 3, -4)" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium transition shrink-0 cursor-pointer">
+                        ทดลองสมการนี้ในโมเดล ↑
+                    </button>
+                </div>
+
+                <!-- รายการคำถามข้อ 1 - 5 -->
+                <div class="space-y-5">
+                    
+                    <!-- ข้อ 1 -->
+                    <div class="rounded-xl border border-slate-200 p-5 bg-slate-50/50">
+                        <p class="font-semibold text-slate-900 text-base sm:text-lg mb-3">
+                            1. กราฟของฟังก์ชัน $y = |x - 3| - 4$ มีจุดยอด $(h, k)$ อยู่ที่พิกัดใด
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
+                            <button type="button" onclick="checkMCQ(1, false, this)" class="mcq-btn-1 text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 transition text-sm sm:text-base cursor-pointer">
+                                ก. $(-3, -4)$
+                            </button>
+                            <button type="button" onclick="checkMCQ(1, true, this)" class="mcq-btn-1 text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 transition text-sm sm:text-base cursor-pointer">
+                                ข. $(3, -4)$
+                            </button>
+                            <button type="button" onclick="checkMCQ(1, false, this)" class="mcq-btn-1 text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 transition text-sm sm:text-base cursor-pointer">
+                                ค. $(3, 4)$
+                            </button>
+                            <button type="button" onclick="checkMCQ(1, false, this)" class="mcq-btn-1 text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 transition text-sm sm:text-base cursor-pointer">
+                                ง. $(-3, 4)$
+                            </button>
+                        </div>
+                        <div id="mcq-feedback-1" class="hidden text-sm font-medium mb-3"></div>
+                        <button type="button" onclick="toggleSolution('sol-4-1')" class="text-sm font-semibold text-indigo-600 hover:text-indigo-800 inline-flex items-center gap-1 cursor-pointer">
+                            <span>แสดงวิธีทำและเฉลยละเอียด</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                        </button>
+                        <div id="sol-4-1" class="hidden mt-3 p-4 rounded-lg bg-emerald-50/80 border border-emerald-200 text-slate-800 text-sm sm:text-base leading-relaxed">
+                            <strong>เฉลย:</strong> เมื่อเทียบสมการ $y = |x - 3| - 4$ กับรูปมาตรฐาน $y = a|x - h| + k$ จะได้ว่า $a = 1$, $h = 3$ และ $k = -4$ ดังนั้นพิกัดจุดยอด $(h, k)$ ของกราฟนี้คือ <strong>$(3, -4)$</strong>
+                        </div>
+                    </div>
+
+                    <!-- ข้อ 2 -->
+                    <div class="rounded-xl border border-slate-200 p-5 bg-slate-50/50">
+                        <p class="font-semibold text-slate-900 text-base sm:text-lg mb-3">
+                            2. จากข้อ 1 ($y = |x - 3| - 4$) กราฟมีการเลื่อนไปทางซ้าย/ขวา และขึ้น/ลงอย่างไรเทียบกับกราฟแม่แบบ $y = |x|$
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
+                            <button type="button" onclick="checkMCQ(2, false, this)" class="mcq-btn-2 text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 transition text-sm sm:text-base cursor-pointer">
+                                ก. เลื่อนไปทางซ้าย 3 หน่วย และเลื่อนลง 4 หน่วย
+                            </button>
+                            <button type="button" onclick="checkMCQ(2, false, this)" class="mcq-btn-2 text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 transition text-sm sm:text-base cursor-pointer">
+                                ข. เลื่อนไปทางขวา 3 หน่วย และเลื่อนขึ้น 4 หน่วย
+                            </button>
+                            <button type="button" onclick="checkMCQ(2, true, this)" class="mcq-btn-2 text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 transition text-sm sm:text-base cursor-pointer">
+                                ค. เลื่อนไปทางขวา 3 หน่วย และเลื่อนลง 4 หน่วย
+                            </button>
+                            <button type="button" onclick="checkMCQ(2, false, this)" class="mcq-btn-2 text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 transition text-sm sm:text-base cursor-pointer">
+                                ง. เลื่อนไปทางซ้าย 4 หน่วย และเลื่อนขึ้น 3 หน่วย
+                            </button>
+                        </div>
+                        <div id="mcq-feedback-2" class="hidden text-sm font-medium mb-3"></div>
+                        <button type="button" onclick="toggleSolution('sol-4-2')" class="text-sm font-semibold text-indigo-600 hover:text-indigo-800 inline-flex items-center gap-1 cursor-pointer">
+                            <span>แสดงวิธีทำและเฉลยละเอียด</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                        </button>
+                        <div id="sol-4-2" class="hidden mt-3 p-4 rounded-lg bg-emerald-50/80 border border-emerald-200 text-slate-800 text-sm sm:text-base leading-relaxed space-y-1">
+                            <p><strong>เฉลย:</strong> กราฟแม่แบบ $y = |x|$ มีจุดยอดเริ่มต้นที่ $(0, 0)$</p>
+                            <p>• พจน์ $|x - 3|$ มีค่า $h = +3$ ($h > 0$) ทำให้กราฟ<strong>เลื่อนไปทางขวา 3 หน่วย</strong></p>
+                            <p>• พจน์ $- 4$ ด้านนอกมีค่า $k = -4$ ($k < 0$) ทำให้กราฟ<strong>เลื่อนลงด้านล่าง 4 หน่วย</strong></p>
+                        </div>
+                    </div>
+
+                    <!-- ข้อ 3 -->
+                    <div class="rounded-xl border border-slate-200 p-5 bg-slate-50/50">
+                        <p class="font-semibold text-slate-900 text-base sm:text-lg mb-3">
+                            3. เรนจ์ ($R_f$) ของฟังก์ชัน $y = |x - 3| - 4$ คือช่วงใด
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
+                            <button type="button" onclick="checkMCQ(3, false, this)" class="mcq-btn-3 text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 transition text-sm sm:text-base cursor-pointer">
+                                ก. $[3, \infty)$
+                            </button>
+                            <button type="button" onclick="checkMCQ(3, true, this)" class="mcq-btn-3 text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 transition text-sm sm:text-base cursor-pointer">
+                                ข. $[-4, \infty)$
+                            </button>
+                            <button type="button" onclick="checkMCQ(3, false, this)" class="mcq-btn-3 text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 transition text-sm sm:text-base cursor-pointer">
+                                ค. $(-\infty, -4]$
+                            </button>
+                            <button type="button" onclick="checkMCQ(3, false, this)" class="mcq-btn-3 text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 transition text-sm sm:text-base cursor-pointer">
+                                ง. $[0, \infty)$
+                            </button>
+                        </div>
+                        <div id="mcq-feedback-3" class="hidden text-sm font-medium mb-3"></div>
+                        <button type="button" onclick="toggleSolution('sol-4-3')" class="text-sm font-semibold text-indigo-600 hover:text-indigo-800 inline-flex items-center gap-1 cursor-pointer">
+                            <span>แสดงวิธีทำและเฉลยละเอียด</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                        </button>
+                        <div id="sol-4-3" class="hidden mt-3 p-4 rounded-lg bg-emerald-50/80 border border-emerald-200 text-slate-800 text-sm sm:text-base leading-relaxed space-y-1">
+                            <p><strong>วิธีทำ:</strong> จากสมบัติของค่าสัมบูรณ์ $|x - 3| \ge 0$ สำหรับทุกจำนวนจริง $x$</p>
+                            <p>เมื่อลบด้วย $4$ ทั้งสองข้างของอสมการ จะได้ $|x - 3| - 4 \ge -4$ หรือ $y \ge -4$</p>
+                            <p><strong>คำตอบ:</strong> เรนจ์ของฟังก์ชันคือช่วง <strong>$[-4, \infty)$</strong></p>
+                        </div>
+                    </div>
+
+                    <!-- ข้อ 4 -->
+                    <div class="rounded-xl border border-slate-200 p-5 bg-slate-50/50">
+                        <p class="font-semibold text-slate-900 text-base sm:text-lg mb-3">
+                            4. ค่าของ $\lfloor 3.7 \rfloor$ และ $\lfloor -2.3 \rfloor$ ตามฟังก์ชันขั้นบันได (ฟังก์ชันค่าพื้น) มีค่าเท่าใด
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
+                            <button type="button" onclick="checkMCQ(4, false, this)" class="mcq-btn-4 text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 transition text-sm sm:text-base cursor-pointer">
+                                ก. $\lfloor 3.7 \rfloor = 3$ และ $\lfloor -2.3 \rfloor = -2$
+                            </button>
+                            <button type="button" onclick="checkMCQ(4, true, this)" class="mcq-btn-4 text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 transition text-sm sm:text-base cursor-pointer">
+                                ข. $\lfloor 3.7 \rfloor = 3$ และ $\lfloor -2.3 \rfloor = -3$
+                            </button>
+                            <button type="button" onclick="checkMCQ(4, false, this)" class="mcq-btn-4 text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 transition text-sm sm:text-base cursor-pointer">
+                                ค. $\lfloor 3.7 \rfloor = 4$ และ $\lfloor -2.3 \rfloor = -3$
+                            </button>
+                            <button type="button" onclick="checkMCQ(4, false, this)" class="mcq-btn-4 text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 transition text-sm sm:text-base cursor-pointer">
+                                ง. $\lfloor 3.7 \rfloor = 4$ และ $\lfloor -2.3 \rfloor = -2$
+                            </button>
+                        </div>
+                        <div id="mcq-feedback-4" class="hidden text-sm font-medium mb-3"></div>
+                        <button type="button" onclick="toggleSolution('sol-4-4')" class="text-sm font-semibold text-indigo-600 hover:text-indigo-800 inline-flex items-center gap-1 cursor-pointer">
+                            <span>แสดงวิธีทำและเฉลยละเอียด</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                        </button>
+                        <div id="sol-4-4" class="hidden mt-3 p-4 rounded-lg bg-emerald-50/80 border border-emerald-200 text-slate-800 text-sm sm:text-base leading-relaxed space-y-1">
+                            <p><strong>เฉลย:</strong> นิยามของฟังก์ชันค่าพื้น $\lfloor x \rfloor$ คือ <em>"จำนวนเต็มที่มากที่สุดที่น้อยกว่าหรือเท่ากับ $x$"</em> (หรือปัดลงไปทางซ้ายบนเส้นจำนวนเสมอ):</p>
+                            <p>• สำหรับ $3.7$: จำนวนเต็มที่อยู่ทางซ้ายใกล้ที่สุดคือ <strong>$3$</strong> ดังนั้น $\lfloor 3.7 \rfloor = 3$</p>
+                            <p>• สำหรับ $-2.3$: บนเส้นจำนวน $-2.3$ อยู่ระหว่าง $-3$ กับ $-2$ โดย $-3 < -2.3 < -2$ ดังนั้นจำนวนเต็มที่น้อยกว่าหรือเท่ากับ $-2.3$ ที่มากที่สุดคือ <strong>$-3$</strong> (ไม่ใช่ $-2$)</p>
+                        </div>
+                    </div>
+
+                    <!-- ข้อ 5 -->
+                    <div class="rounded-xl border border-slate-200 p-5 bg-slate-50/50">
+                        <p class="font-semibold text-slate-900 text-base sm:text-lg mb-3">
+                            5. หากเปลี่ยนสมการจาก $y = |x|$ เป็น $y = -|x|$ กราฟจะสะท้อนในลักษณะใด
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
+                            <button type="button" onclick="checkMCQ(5, false, this)" class="mcq-btn-5 text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 transition text-sm sm:text-base cursor-pointer">
+                                ก. สะท้อนข้ามแกน $Y$ ทำให้กราฟทับเส้นเดิม
+                            </button>
+                            <button type="button" onclick="checkMCQ(5, true, this)" class="mcq-btn-5 text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 transition text-sm sm:text-base cursor-pointer">
+                                ข. สะท้อนข้ามแกน $X$ ทำให้กราฟรูปตัว V คว่ำลงด้านล่าง
+                            </button>
+                            <button type="button" onclick="checkMCQ(5, false, this)" class="mcq-btn-5 text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 transition text-sm sm:text-base cursor-pointer">
+                                ค. เลื่อนลงด้านล่างตามแนวแกน $Y$ เป็นระยะ 1 หน่วย
+                            </button>
+                            <button type="button" onclick="checkMCQ(5, false, this)" class="mcq-btn-5 text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 transition text-sm sm:text-base cursor-pointer">
+                                ง. เลื่อนไปทางซ้ายตามแนวแกน $X$ เป็นระยะ 1 หน่วย
+                            </button>
+                        </div>
+                        <div id="mcq-feedback-5" class="hidden text-sm font-medium mb-3"></div>
+                        <button type="button" onclick="toggleSolution('sol-4-5')" class="text-sm font-semibold text-indigo-600 hover:text-indigo-800 inline-flex items-center gap-1 cursor-pointer">
+                            <span>แสดงวิธีทำและเฉลยละเอียด</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                        </button>
+                        <div id="sol-4-5" class="hidden mt-3 p-4 rounded-lg bg-emerald-50/80 border border-emerald-200 text-slate-800 text-sm sm:text-base leading-relaxed">
+                            <strong>เฉลย:</strong> การคูณด้วยเครื่องหมายลบหน้าฟังก์ชัน ($y = -f(x)$ หรือ $a = -1$) จะเปลี่ยนค่า $y$ จากบวกเป็นลบทั้งหมด ทำให้กราฟ<strong>สะท้อนข้ามแกน $X$</strong> ส่งผลให้กราฟรูปตัว V กลับหัวคว่ำลงด้านล่าง โดยมีจุดยอดคงอยู่ที่ $(0, 0)$ และเรนจ์เปลี่ยนเป็น $(-\infty, 0]$
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             ส่วนที่ 5: คำถามสรุป 5 ข้อ
+        ========================================================== -->
+        <section id="sec-5" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+            <div class="bg-indigo-50/70 border-b border-indigo-100 px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div class="flex items-center gap-3">
+                    <span class="flex items-center justify-center w-9 h-9 rounded-xl bg-indigo-600 text-white font-display font-bold text-lg shadow-sm">5</span>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-800">คำถามสรุปความเข้าใจ (5 ข้อ)</h2>
+                </div>
+                <span class="text-xs sm:text-sm text-slate-600">พิมพ์บันทึกแนวคิดของคุณ แล้วกดเปิดดูแนวคำตอบเปรียบเทียบ</span>
+            </div>
+
+            <div class="p-6 space-y-5">
+                
+                <!-- คำถามสรุปข้อ 1 -->
+                <div class="rounded-xl border border-slate-200 p-5 bg-white shadow-2xs">
+                    <p class="font-semibold text-slate-900 text-base sm:text-lg mb-2.5">
+                        1. จงอธิบายลักษณะทางกายภาพของกราฟฟังก์ชันขั้นบันไดและเหตุผลที่เรียกว่าฟังก์ชันขั้นบันได
+                    </p>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบหรือสรุปความคิดของคุณที่นี่..." class="w-full rounded-lg border border-slate-300 p-3 text-sm sm:text-base focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none mb-3"></textarea>
+                    <button type="button" onclick="toggleSolution('sum-5-1')" class="px-4 py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-sm transition inline-flex items-center gap-1.5 cursor-pointer">
+                        <span>ดูแนวคำตอบและคำอธิบาย</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    </button>
+                    <div id="sum-5-1" class="hidden mt-3 p-4 rounded-lg bg-slate-50 border border-slate-200 text-slate-800 text-sm sm:text-base leading-relaxed">
+                        <strong>แนวคำตอบ:</strong> กราฟของฟังก์ชันขั้นบันไดประกอบด้วย<strong>ส่วนของเส้นตรงแนวนอน (ขนานกับแกน $X$) เป็นช่วงๆ ไม่ต่อเนื่องกัน</strong> โดยแต่ละช่วงมีค่า $y$ คงที่ และเมื่อค่า $x$ ข้ามไปยังช่วงถัดไป ค่า $y$ จะกระโดดเปลี่ยนระดับขึ้นหรือลงทันที (แสดงรอยต่อด้วยจุดทึบ $\bullet$ และจุดโปร่ง $\circ$) ลักษณะที่เรียงลดหลั่นกันเป็นชั้นๆ นี้เองจึงดูคล้ายกับ<strong>ขั้นบันได</strong>
+                    </div>
+                </div>
+
+                <!-- คำถามสรุปข้อ 2 -->
+                <div class="rounded-xl border border-slate-200 p-5 bg-white shadow-2xs">
+                    <p class="font-semibold text-slate-900 text-base sm:text-lg mb-2.5">
+                        2. การเลื่อนกราฟในแนวนอน $y = f(x - h)$ ทำไมเมื่อ $h$ เป็นบวกจึงเลื่อนไปทางขวา (ไม่ใช่ซ้าย) จงอธิบายเชิงเหตุผล
+                    </p>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบหรือสรุปความคิดของคุณที่นี่..." class="w-full rounded-lg border border-slate-300 p-3 text-sm sm:text-base focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none mb-3"></textarea>
+                    <button type="button" onclick="toggleSolution('sum-5-2')" class="px-4 py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-sm transition inline-flex items-center gap-1.5 cursor-pointer">
+                        <span>ดูแนวคำตอบและคำอธิบาย</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    </button>
+                    <div id="sum-5-2" class="hidden mt-3 p-4 rounded-lg bg-slate-50 border border-slate-200 text-slate-800 text-sm sm:text-base leading-relaxed">
+                        <strong>แนวคำตอบ:</strong> เพื่อให้ฟังก์ชันใหม่ $y = f(x - h)$ ให้ค่าผลลัพธ์ $y$ เท่าเดิมกับฟังก์ชันต้นแบบ $f(0)$ ค่าภายในวงเล็บ $(x - h)$ จะต้องมีค่าเท่ากับ $0$ ซึ่งเกิดขึ้นเมื่อ $x - h = 0$ หรือ <strong>$x = h$</strong> ดังนั้นหาก $h > 0$ (เช่น $y = |x - 3|$) จุดยอดที่เคยอยู่ที่ $x = 0$ จะต้องย้ายไปอยู่ที่ตำแหน่ง $x = 3$ ซึ่งอยู่<strong>ทางขวา</strong>ของแกน $Y$ เพื่อชดเชยการถูกลบออกด้วย $h$
+                    </div>
+                </div>
+
+                <!-- คำถามสรุปข้อ 3 -->
+                <div class="rounded-xl border border-slate-200 p-5 bg-white shadow-2xs">
+                    <p class="font-semibold text-slate-900 text-base sm:text-lg mb-2.5">
+                        3. จงหาโดเมน ($D_f$) และเรนจ์ ($R_f$) ของฟังก์ชัน $f(x) = -2|x + 1| + 5$
+                    </p>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบหรือสรุปความคิดของคุณที่นี่..." class="w-full rounded-lg border border-slate-300 p-3 text-sm sm:text-base focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none mb-3"></textarea>
+                    <button type="button" onclick="toggleSolution('sum-5-3')" class="px-4 py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-sm transition inline-flex items-center gap-1.5 cursor-pointer">
+                        <span>ดูแนวคำตอบและคำอธิบาย</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    </button>
+                    <div id="sum-5-3" class="hidden mt-3 p-4 rounded-lg bg-slate-50 border border-slate-200 text-slate-800 text-sm sm:text-base leading-relaxed space-y-1.5">
+                        <p><strong>แนวคำตอบ:</strong></p>
+                        <p>• <strong>การหาโดเมน ($D_f$):</strong> เนื่องจากสามารถแทนค่า $x$ เป็นจำนวนจริงใดๆ ลงใน $|x + 1|$ ได้เสมอ ดังนั้น <strong>$D_f = \mathbb{R}$</strong> หรือ $(-\infty, \infty)$</p>
+                        <p>• <strong>การหาเรนจ์ ($R_f$):</strong> จาก $|x + 1| \ge 0$ เมื่อคูณด้วย $-2$ ตลอดอสมการ (กลับเครื่องหมายอสมการ) จะได้ $-2|x + 1| \le 0$ จากนั้นบวกด้วย $5$ ทั้งสองข้างจะได้ $-2|x + 1| + 5 \le 5$ หรือ $f(x) \le 5$ (กราฟคว่ำ มีจุดยอดสูงสุดที่ $(-1, 5)$) ดังนั้น <strong>$R_f = (-\infty, 5]$</strong></p>
+                    </div>
+                </div>
+
+                <!-- คำถามสรุปข้อ 4 -->
+                <div class="rounded-xl border border-slate-200 p-5 bg-white shadow-2xs">
+                    <p class="font-semibold text-slate-900 text-base sm:text-lg mb-2.5">
+                        4. ในชีวิตประจำวัน มีบริการหรืออัตราค่าธรรมเนียมใดบ้างที่มักถูกอธิบายด้วยรูปแบบฟังก์ชันขั้นบันได
+                    </p>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบหรือสรุปความคิดของคุณที่นี่..." class="w-full rounded-lg border border-slate-300 p-3 text-sm sm:text-base focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none mb-3"></textarea>
+                    <button type="button" onclick="toggleSolution('sum-5-4')" class="px-4 py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-sm transition inline-flex items-center gap-1.5 cursor-pointer">
+                        <span>ดูแนวคำตอบและคำอธิบาย</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    </button>
+                    <div id="sum-5-4" class="hidden mt-3 p-4 rounded-lg bg-slate-50 border border-slate-200 text-slate-800 text-sm sm:text-base leading-relaxed">
+                        <strong>แนวคำตอบ:</strong> ตัวอย่างในชีวิตประจำวันที่ใช้หลักการคิดค่าบริการแบบช่วงคงที่ (ฟังก์ชันขั้นบันได) ได้แก่:
+                        <ul class="list-disc list-inside mt-1.5 space-y-1">
+                            <li><strong>ค่าบริการจอดรถ:</strong> เช่น ชั่วโมงแรกฟรี ชั่วโมงที่ 2–3 เหมาจ่าย 20 บาท เศษของชั่วโมงคิดเป็น 1 ชั่วโมง</li>
+                            <li><strong>ค่าส่งพัสดุไปรษณีย์ตามช่วงน้ำหนัก:</strong> เช่น น้ำหนักไม่เกิน 20 กรัม ราคา 5 บาท, เกิน 20 ถึง 100 กรัม ราคา 10 บาท</li>
+                            <li><strong>ค่าโดยสารรถไฟฟ้า / รถประจำทางตามระยะทางหรือจำนวนสถานี</strong> และ<strong>อัตราภาษีเงินได้บุคคลธรรมดาแบบขั้นบันได</strong></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- คำถามสรุปข้อ 5 -->
+                <div class="rounded-xl border border-slate-200 p-5 bg-white shadow-2xs">
+                    <p class="font-semibold text-slate-900 text-base sm:text-lg mb-2.5">
+                        5. จงเขียนสมการฟังก์ชันค่าสัมบูรณ์ที่มีจุดยอดอยู่ที่ $(-2, 3)$ และอ้ากว้างเป็น 2 เท่าของกราฟมาตรฐาน $y = |x|$
+                    </p>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบหรือสรุปความคิดของคุณที่นี่..." class="w-full rounded-lg border border-slate-300 p-3 text-sm sm:text-base focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none mb-3"></textarea>
+                    <button type="button" onclick="toggleSolution('sum-5-5')" class="px-4 py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-sm transition inline-flex items-center gap-1.5 cursor-pointer">
+                        <span>ดูแนวคำตอบและคำอธิบาย</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    </button>
+                    <div id="sum-5-5" class="hidden mt-3 p-4 rounded-lg bg-slate-50 border border-slate-200 text-slate-800 text-sm sm:text-base leading-relaxed space-y-1.5">
+                        <p><strong>แนวคำตอบ:</strong> จากรูปมาตรฐาน $y = a|x - h| + k$</p>
+                        <p>• จุดยอดอยู่ที่ $(-2, 3)$ แทนค่า $h = -2$ และ $k = 3$ จะได้ $x - h = x - (-2) = x + 2$</p>
+                        <p>• กราฟอ้ากว้างเป็น 2 เท่าของกราฟมาตรฐาน หมายความว่าความชันของแขนกราฟลดลงเหลือครึ่งหนึ่ง ($|a| = \frac{1}{2}$ หรือ $0.5$) ซึ่งสามารถเปิดหงาย ($a = \frac{1}{2}$) หรือเปิดคว่ำ ($a = -\frac{1}{2}$) ก็ได้</p>
+                        <p><strong>สมการคำตอบ:</strong> <strong>$y = \frac{1}{2}|x + 2| + 3$</strong> (หรือกรณีกราฟคว่ำคือ $y = -\frac{1}{2}|x + 2| + 3$)</p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer (ใช้ max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 เท่ากันทุกประการ) -->
+    <footer class="border-t border-slate-200 bg-white mt-8">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500">
+            <p>สื่อการเรียนรู้คณิตศาสตร์เชิงโต้ตอบ: <strong>ฟังก์ชันขั้นบันได ฟังก์ชันค่าสัมบูรณ์ และการเลื่อนกราฟ</strong></p>
+            <button type="button" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="text-indigo-600 hover:text-indigo-800 font-medium inline-flex items-center gap-1 cursor-pointer">
+                <span>กลับขึ้นด้านบน</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/></svg>
+            </button>
+        </div>
+    </footer>
+
+    <!-- =========================================================
+         JavaScript Logic สำหรับ KaTeX, Interactive Graph Lab และแบบฝึกหัด
+    ========================================================== -->
+    <script>
+        // 1. เรนเดอร์สมการคณิตศาสตร์ทั้งหมดด้วย KaTeX
+        function renderMathInPage(targetElement = document.body) {
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(targetElement, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        // 2. ตัวแปรอ้างอิงสำหรับโมเดลอินเทอร์แรกทีฟ
+        let currentMode = 'abs'; // 'abs' หรือ 'floor'
+
+        const sliderA = document.getElementById('slider-a');
+        const sliderH = document.getElementById('slider-h');
+        const sliderK = document.getElementById('slider-k');
+        const valA = document.getElementById('val-a');
+        const valH = document.getElementById('val-h');
+        const valK = document.getElementById('val-k');
+
+        const displayAbsEq = document.getElementById('display-abs-eq');
+        const statTranslationDesc = document.getElementById('stat-translation-desc');
+        const statVertex = document.getElementById('stat-vertex');
+        const statShape = document.getElementById('stat-shape');
+        const statDomain = document.getElementById('stat-domain');
+        const statRange = document.getElementById('stat-range');
+
+        const sliderFloorX = document.getElementById('slider-floor-x');
+        const valFloorX = document.getElementById('val-floor-x');
+        const floorCalcResult = document.getElementById('floor-calc-result');
+        const floorCalcExplain = document.getElementById('floor-calc-explain');
+
+        const canvas = document.getElementById('translationCanvas');
+        const ctx = canvas.getContext('2d');
+        const canvasWrapper = document.getElementById('canvas-wrapper');
+
+        function fmtNum(num) {
+            if (Math.abs(num) < 1e-9) return '0';
+            const rounded = Math.round(num * 100) / 100;
+            return Number.isInteger(rounded) ? rounded.toString() : rounded.toFixed(1);
+        }
+
+        // สร้างสตริง LaTeX สำหรับ y = a|x - h| + k
+        function buildAbsLatex(a, h, k) {
+            if (Math.abs(a) < 1e-9) {
+                return `y = ${fmtNum(k)} \\quad (\\text{เส้นตรงคงตัวเมื่อ } a = 0)`;
+            }
+            let aStr = '';
+            if (a === 1) aStr = '';
+            else if (a === -1) aStr = '-';
+            else aStr = fmtNum(a);
+
+            let absPart = '';
+            if (h === 0) absPart = '|x|';
+            else if (h > 0) absPart = `|x - ${fmtNum(h)}|`;
+            else absPart = `|x + ${fmtNum(Math.abs(h))}|`;
+
+            let kPart = '';
+            if (k !== 0) {
+                kPart = k > 0 ? ` + ${fmtNum(k)}` : ` - ${fmtNum(Math.abs(k))}`;
+            }
+            return `y = ${aStr}${absPart}${kPart}`;
+        }
+
+        // อัปเดตผลวิเคราะห์โหมดค่าสัมบูรณ์
+        function updateAbsLab() {
+            const a = parseFloat(sliderA.value);
+            const h = parseInt(sliderH.value, 10);
+            const k = parseInt(sliderK.value, 10);
+
+            valA.textContent = a.toFixed(1);
+            valH.textContent = h > 0 ? `+${h}` : `${h}`;
+            valK.textContent = k > 0 ? `+${k}` : `${k}`;
+
+            const latexStr = buildAbsLatex(a, h, k);
+            if (typeof katex !== 'undefined') {
+                katex.render(latexStr, displayAbsEq, { throwOnError: false });
+            } else {
+                displayAbsEq.textContent = latexStr;
+            }
+
+            // คำอธิบายการเลื่อนกราฟ
+            let moves = [];
+            if (h > 0) moves.push(`เลื่อนขวา ${h} หน่วย`);
+            else if (h < 0) moves.push(`เลื่อนซ้าย ${Math.abs(h)} หน่วย`);
+
+            if (k > 0) moves.push(`เลื่อนขึ้น ${k} หน่วย`);
+            else if (k < 0) moves.push(`เลื่อนลง ${Math.abs(k)} หน่วย`);
+
+            if (a < 0) moves.push('สะท้อนกลับหัวข้ามแกน X');
+
+            statTranslationDesc.textContent = moves.length > 0
+                ? moves.join(' • ')
+                : 'อยู่ที่ตำแหน่งกราฟต้นแบบมาตรฐาน จุดยอด (0, 0)';
+
+            statVertex.textContent = `(${h}, ${k})`;
+            statDomain.textContent = '(-∞, ∞)';
+
+            if (Math.abs(a) < 1e-9) {
+                statShape.textContent = 'เส้นตรงแนวนอน (a = 0)';
+                statShape.className = 'font-bold text-amber-700';
+                statRange.textContent = `{${k}}`;
+            } else {
+                const absA = Math.abs(a);
+                let widthText = 'ปกติ';
+                if (absA > 1) widthText = 'หุบแคบลง';
+                else if (absA < 1) widthText = 'อ้ากว้างขึ้น';
+
+                if (a > 0) {
+                    statShape.textContent = `หงายขึ้น (${widthText})`;
+                    statShape.className = 'font-bold text-emerald-700';
+                    statRange.textContent = `[${k}, ∞)`;
+                } else {
+                    statShape.textContent = `คว่ำลง (${widthText})`;
+                    statShape.className = 'font-bold text-rose-700';
+                    statRange.textContent = `(-∞, ${k}]`;
+                }
+            }
+
+            if (currentMode === 'abs') {
+                drawCanvas();
+            }
+        }
+
+        // อัปเดตผลวิเคราะห์โหมดฟังก์ชันค่าพื้น
+        function updateFloorLab() {
+            const x = parseFloat(sliderFloorX.value);
+            const floorVal = Math.floor(x + 1e-9);
+            valFloorX.textContent = x.toFixed(1);
+            floorCalcResult.textContent = `⌊${x.toFixed(1)}⌋ = ${floorVal}`;
+            floorCalcExplain.textContent = `จำนวนเต็มที่มากที่สุดที่น้อยกว่าหรือเท่ากับ ${x.toFixed(1)} คือ ${floorVal} (อยู่ในช่วง ${floorVal} ≤ x < ${floorVal + 1})`;
+
+            if (currentMode === 'floor') {
+                drawCanvas();
+            }
+        }
+
+        // สลับโหมดกราฟ
+        function switchGraphMode(mode) {
+            currentMode = mode;
+            const modeAbsBtn = document.getElementById('mode-abs-btn');
+            const modeFloorBtn = document.getElementById('mode-floor-btn');
+            const controlsAbsPanel = document.getElementById('controls-abs-panel');
+            const controlsFloorPanel = document.getElementById('controls-floor-panel');
+            const presetsContainer = document.getElementById('presets-container');
+            const legendAbs = document.getElementById('legend-abs');
+            const legendFloor = document.getElementById('legend-floor');
+
+            if (mode === 'abs') {
+                modeAbsBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-2xs transition cursor-pointer';
+                modeFloorBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+                controlsAbsPanel.classList.remove('hidden');
+                controlsFloorPanel.classList.add('hidden');
+                presetsContainer.classList.remove('hidden');
+                legendAbs.classList.remove('hidden');
+                legendFloor.classList.add('hidden');
+                updateAbsLab();
+            } else {
+                modeFloorBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-sky-600 text-white shadow-2xs transition cursor-pointer';
+                modeAbsBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+                controlsFloorPanel.classList.remove('hidden');
+                controlsAbsPanel.classList.add('hidden');
+                presetsContainer.classList.add('hidden');
+                legendFloor.classList.remove('hidden');
+                legendAbs.classList.add('hidden');
+                updateFloorLab();
+            }
+        }
+
+        // วาดกราฟบน HTML5 Canvas
+        function drawCanvas() {
+            const rect = canvasWrapper.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const W = rect.width;
+            const H = rect.height;
+
+            // พื้นหลังสีเข้มอ่านง่าย
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(0, 0, W, H);
+
+            // สเกลช่วง [-8, 8]
+            const range = 8;
+            const scale = Math.min(W, H) / (range * 2.15);
+            const originX = W / 2;
+            const originY = H / 2;
+
+            const toCanvasX = (x) => originX + x * scale;
+            const toCanvasY = (y) => originY - y * scale;
+
+            const minX = -originX / scale;
+            const maxX = (W - originX) / scale;
+            const minY = -(H - originY) / scale;
+            const maxY = originY / scale;
+
+            // วาดเส้นกริดทุก 1 หน่วย
+            ctx.lineWidth = 1;
+            for (let gx = Math.floor(minX); gx <= Math.ceil(maxX); gx++) {
+                const cx = toCanvasX(gx);
+                ctx.strokeStyle = gx % 4 === 0 ? 'rgba(148, 163, 184, 0.24)' : 'rgba(148, 163, 184, 0.09)';
+                ctx.beginPath();
+                ctx.moveTo(cx, 0);
+                ctx.lineTo(cx, H);
+                ctx.stroke();
+            }
+
+            for (let gy = Math.floor(minY); gy <= Math.ceil(maxY); gy++) {
+                const cy = toCanvasY(gy);
+                ctx.strokeStyle = gy % 4 === 0 ? 'rgba(148, 163, 184, 0.24)' : 'rgba(148, 163, 184, 0.09)';
+                ctx.beginPath();
+                ctx.moveTo(0, cy);
+                ctx.lineTo(W, cy);
+                ctx.stroke();
+            }
+
+            // วาดแกน X และแกน Y
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1.75;
+            ctx.beginPath();
+            ctx.moveTo(0, originY);
+            ctx.lineTo(W, originY);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(originX, 0);
+            ctx.lineTo(originX, H);
+            ctx.stroke();
+
+            // ตัวเลขกำกับสเกลบนแกน
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '11px Sarabun, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            for (let gx = Math.floor(minX); gx <= Math.ceil(maxX); gx++) {
+                if (gx === 0) continue;
+                ctx.fillText(gx.toString(), toCanvasX(gx), originY + 5);
+            }
+
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            for (let gy = Math.floor(minY); gy <= Math.ceil(maxY); gy++) {
+                if (gy === 0) continue;
+                ctx.fillText(gy.toString(), originX - 6, toCanvasY(gy));
+            }
+
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = 'bold 13px Prompt, sans-serif';
+            ctx.fillText('X', W - 12, originY - 14);
+            ctx.fillText('Y', originX + 16, 14);
+            ctx.font = '11px Sarabun, sans-serif';
+            ctx.fillText('0', originX - 6, originY + 11);
+
+            if (currentMode === 'abs') {
+                const a = parseFloat(sliderA.value);
+                const h = parseInt(sliderH.value, 10);
+                const k = parseInt(sliderK.value, 10);
+
+                // 1. วาดกราฟต้นแบบ y = |x| เป็นเส้นประเปรียบเทียบเสมอ
+                ctx.save();
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.65)';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([6, 6]);
+                ctx.beginPath();
+                const leftX = minX;
+                const rightX = maxX;
+                ctx.moveTo(toCanvasX(leftX), toCanvasY(Math.abs(leftX)));
+                ctx.lineTo(originX, originY);
+                ctx.lineTo(toCanvasX(rightX), toCanvasY(Math.abs(rightX)));
+                ctx.stroke();
+                ctx.restore();
+
+                // 2. วาดเส้นประแสดงระยะการเลื่อนในแนวนอน (h) และแนวตั้ง (k) จาก (0,0) -> (h,k)
+                if (h !== 0 || k !== 0) {
+                    ctx.save();
+                    ctx.strokeStyle = '#34d399';
+                    ctx.lineWidth = 1.8;
+                    ctx.setLineDash([3, 4]);
+                    ctx.beginPath();
+                    ctx.moveTo(originX, originY);
+                    ctx.lineTo(toCanvasX(h), originY);
+                    ctx.lineTo(toCanvasX(h), toCanvasY(k));
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                // 3. วาดกราฟปัจจุบัน y = a|x - h| + k
+                ctx.save();
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 3.2;
+                ctx.lineJoin = 'round';
+                ctx.beginPath();
+                const yLeft = a * Math.abs(leftX - h) + k;
+                const yRight = a * Math.abs(rightX - h) + k;
+                ctx.moveTo(toCanvasX(leftX), toCanvasY(yLeft));
+                ctx.lineTo(toCanvasX(h), toCanvasY(k));
+                ctx.lineTo(toCanvasX(rightX), toCanvasY(yRight));
+                ctx.stroke();
+                ctx.restore();
+
+                // 4. วาดจุดยอด (h, k) พร้อมป้ายพิกัด
+                const vx = toCanvasX(h);
+                const vy = toCanvasY(k);
+
+                ctx.fillStyle = '#f43f5e';
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(vx, vy, 6.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                const labelText = `จุดยอด (${h}, ${k})`;
+                ctx.font = 'bold 12px Prompt, sans-serif';
+                const textW = ctx.measureText(labelText).width;
+                const boxW = textW + 16;
+                const boxH = 26;
+
+                let boxX = vx - boxW / 2;
+                let boxY = a >= 0 ? vy + 14 : vy - boxH - 14;
+                boxX = Math.max(8, Math.min(W - boxW - 8, boxX));
+                boxY = Math.max(8, Math.min(H - boxH - 8, boxY));
+
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+                ctx.strokeStyle = '#f43f5e';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(boxX, boxY, boxW, boxH, 6);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(labelText, boxX + boxW / 2, boxY + boxH / 2);
+
+            } else {
+                // โหมดฟังก์ชันค่าพื้น f(x) = floor(x)
+                const startN = Math.floor(minX);
+                const endN = Math.ceil(maxX);
+
+                for (let n = startN; n <= endN; n++) {
+                    const x1 = toCanvasX(n);
+                    const x2 = toCanvasX(n + 1);
+                    const y = toCanvasY(n);
+
+                    // เส้นแนวนอนแต่ละขั้น
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(x1, y);
+                    ctx.lineTo(x2, y);
+                    ctx.stroke();
+
+                    // จุดทึบทางซ้าย (x = n)
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.beginPath();
+                    ctx.arc(x1, y, 4.5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // จุดโปร่งทางขวา (x = n + 1)
+                    ctx.fillStyle = '#0f172a';
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(x2, y, 4.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                }
+
+                // ไฮไลต์จุด (x, floor(x)) ที่ผู้เรียนเลื่อนเลือก
+                const selX = parseFloat(sliderFloorX.value);
+                const selY = Math.floor(selX + 1e-9);
+                const px = toCanvasX(selX);
+                const py = toCanvasY(selY);
+
+                // เส้นประอ้างอิงจากแกน X และ Y
+                ctx.save();
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+                ctx.lineWidth = 1.5;
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(px, originY);
+                ctx.lineTo(px, py);
+                ctx.lineTo(originX, py);
+                ctx.stroke();
+                ctx.restore();
+
+                // จุดสีเหลืองอำพันที่เลือก
+                ctx.fillStyle = '#fbbf24';
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.arc(px, py, 6.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                const labelText = `(${selX.toFixed(1)}, ${selY})`;
+                ctx.font = 'bold 12px Prompt, sans-serif';
+                const boxW = ctx.measureText(labelText).width + 16;
+                const boxH = 26;
+                let boxX = Math.max(8, Math.min(W - boxW - 8, px - boxW / 2));
+                let boxY = Math.max(8, Math.min(H - boxH - 8, py - boxH - 14));
+
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(boxX, boxY, boxW, boxH, 6);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(labelText, boxX + boxW / 2, boxY + boxH / 2);
+            }
+        }
+
+        // ฟังก์ชันเลือก Preset ค่าพารามิเตอร์
+        function applyPreset(a, h, k) {
+            if (currentMode !== 'abs') {
+                switchGraphMode('abs');
+            }
+            sliderA.value = a;
+            sliderH.value = h;
+            sliderK.value = k;
+            updateAbsLab();
+        }
+
+        function applyPresetAndScroll(a, h, k) {
+            applyPreset(a, h, k);
+            document.getElementById('sec-3').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        // 3. ฟังก์ชันจัดการแบบฝึกหัดปรนัย (ส่วนที่ 4)
+        function checkMCQ(qNum, isCorrect, btnEl) {
+            const buttons = document.querySelectorAll(`.mcq-btn-${qNum}`);
+            buttons.forEach(btn => {
+                btn.classList.remove('bg-emerald-100', 'border-emerald-500', 'text-emerald-900', 'font-semibold', 'bg-rose-100', 'border-rose-500', 'text-rose-900');
+                btn.classList.add('bg-white', 'border-slate-300');
+            });
+
+            const feedbackEl = document.getElementById(`mcq-feedback-${qNum}`);
+            feedbackEl.classList.remove('hidden', 'text-emerald-700', 'text-rose-700');
+
+            if (isCorrect) {
+                btnEl.classList.remove('bg-white', 'border-slate-300');
+                btnEl.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900', 'font-semibold');
+                feedbackEl.textContent = '✓ ถูกต้อง! ยอดเยี่ยมมาก';
+                feedbackEl.classList.add('text-emerald-700');
+            } else {
+                btnEl.classList.remove('bg-white', 'border-slate-300');
+                btnEl.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900', 'font-semibold');
+                feedbackEl.textContent = '✗ ยังไม่ถูกต้อง ลองทบทวนหรือคลิกดูวิธีทำด้านล่างได้';
+                feedbackEl.classList.add('text-rose-700');
+            }
+        }
+
+        // ฟังก์ชันเปิด/ปิดเฉลยละเอียด
+        function toggleSolution(id) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.classList.toggle('hidden');
+                if (!el.classList.contains('hidden')) {
+                    renderMathInPage(el);
+                }
+            }
+        }
+
+        // Event Listeners
+        sliderA.addEventListener('input', updateAbsLab);
+        sliderH.addEventListener('input', updateAbsLab);
+        sliderK.addEventListener('input', updateAbsLab);
+        sliderFloorX.addEventListener('input', updateFloorLab);
+
+        document.getElementById('btn-reset-graph').addEventListener('click', () => {
+            if (currentMode === 'abs') {
+                applyPreset(1, 0, 0);
+            } else {
+                sliderFloorX.value = 2.4;
+                updateFloorLab();
+            }
+        });
+
+        window.addEventListener('resize', drawCanvas);
+
+        // เริ่มต้นทำงานเมื่อโหลดหน้าเว็บเสร็จสมบูรณ์
+        window.addEventListener('DOMContentLoaded', () => {
+            renderMathInPage(document.body);
+            updateAbsLab();
+        });
+
+        window.addEventListener('load', () => {
+            renderMathInPage(document.body);
+            updateAbsLab();
+        });
+    </script>
+</body>
+</html>

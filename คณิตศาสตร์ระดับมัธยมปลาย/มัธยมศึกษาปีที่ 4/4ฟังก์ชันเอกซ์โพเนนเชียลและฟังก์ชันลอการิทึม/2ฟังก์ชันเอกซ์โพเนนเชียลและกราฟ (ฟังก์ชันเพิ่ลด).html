@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2. ฟังก์ชันเอกซ์โพเนนเชียลและกราฟ (ฟังก์ชันเพิ่ม/ลด) | สื่อการเรียนรู้คณิตศาสตร์</title>
+
+    <!-- Google Fonts: Prompt & Sarabun for clean Thai typography, JetBrains Mono for math/numbers -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                        display: ['Prompt', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- KaTeX for crisp mathematical typesetting -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+
+    <style>
+        /* Custom Range Slider Styling */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 0.5rem;
+            border-radius: 9999px;
+            background: #e2e8f0;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -6px;
+            background-color: #4f46e5;
+            height: 1.25rem;
+            width: 1.25rem;
+            border-radius: 9999px;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(79, 70, 229, 0.4);
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            background-color: #4338ca;
+        }
+        input[type="range"].slider-amber::-webkit-slider-thumb {
+            background-color: #d97706;
+            box-shadow: 0 2px 6px rgba(217, 119, 6, 0.4);
+        }
+        input[type="range"].slider-emerald::-webkit-slider-thumb {
+            background-color: #059669;
+            box-shadow: 0 2px 6px rgba(5, 150, 105, 0.4);
+        }
+
+        /* Ensure KaTeX formulas scale cleanly on small screens */
+        .katex-display {
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 0.25rem 0;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Toast Notification Banner (Replaces alert) -->
+    <div id="toast-notification" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-xl flex items-center gap-3 border border-slate-700">
+            <span class="flex items-center justify-center w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+            </span>
+            <p id="toast-message" class="text-sm font-medium">ดำเนินการสำเร็จ</p>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TOP NAVIGATION BAR                                                    -->
+    <!-- ===================================================================== -->
+    <nav class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 !py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center font-display font-bold text-base shadow-sm">
+                    $a^x$
+                </div>
+                <span class="font-display font-semibold text-slate-800 text-sm sm:text-base">คณิตศาสตร์เพิ่มเติม ม.ปลาย</span>
+            </div>
+            <div class="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm font-medium overflow-x-auto">
+                <a href="#objectives" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 transition">จุดประสงค์</a>
+                <a href="#summary" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 transition">สรุปเนื้อหา</a>
+                <a href="#interactive" class="px-3 py-1.5 rounded-lg text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition font-semibold">โมเดลกราฟ</a>
+                <a href="#lab-questions" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 transition">คำถามทดลอง</a>
+                <a href="#summary-questions" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 transition">คำถามสรุป</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- 1. HEADER SECTION                                                     -->
+    <!-- ===================================================================== -->
+    <header class="border-b border-slate-200 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white relative overflow-hidden">
+        <!-- Decorative Background Formulas -->
+        <div class="absolute inset-0 opacity-10 pointer-events-none select-none overflow-hidden font-mono text-2xl sm:text-4xl">
+            <div class="absolute top-6 left-10 rotate-12">$f(x) = a^x$</div>
+            <div class="absolute bottom-8 right-12 -rotate-6">$a > 0,\; a \neq 1$</div>
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-6xl opacity-30">$(0, 1)$</div>
+        </div>
+
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 relative z-10">
+            <div class="py-3 sm:py-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                <div class="space-y-3 max-w-3xl">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs sm:text-sm font-medium">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        บทที่ 2 • ฟังก์ชันเอกซ์โพเนนเชียลและฟังก์ชันลอการิทึม
+                    </div>
+                    <h1 class="font-display text-2xl sm:text-4xl lg:text-[2.5rem] font-bold tracking-tight leading-tight text-white">
+                        2. ฟังก์ชันเอกซ์โพเนนเชียลและกราฟ (ฟังก์ชันเพิ่ม/ลด)
+                    </h1>
+                    <p class="text-indigo-100/90 text-base sm:text-lg leading-relaxed">
+                        สำรวจพฤติกรรมของฟังก์ชัน $f(x) = a^x$ วิเคราะห์การเปลี่ยนแปลงระหว่างฟังก์ชันเพิ่ม (Growth) และฟังก์ชันลด (Decay) จุดตัดแกน $(0, 1)$ เส้นกำกับแนวนอน และเส้นสัมผัสกราฟแบบเรียลไทม์
+                    </p>
+                </div>
+                <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 sm:p-5 shrink-0 lg:w-76">
+                    <div class="text-xs uppercase tracking-wider text-indigo-200 font-semibold mb-2">รูปแบบมาตรฐาน</div>
+                    <div class="bg-slate-950/60 rounded-xl p-3 text-center text-lg sm:text-xl text-emerald-300 border border-white/10">
+                        $$f(x) = a^x, \quad a > 0,\; a \neq 1$$
+                    </div>
+                    <div class="mt-2.5 flex items-center justify-between text-xs text-indigo-200 font-mono">
+                        <span>$D_f = \mathbb{R}$</span>
+                        <span>•</span>
+                        <span>$R_f = (0, \infty)$</span>
+                        <span>•</span>
+                        <span>ผ่าน $(0, 1)$</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- ===================================================================== -->
+        <!-- 2. LEARNING OBJECTIVES SECTION                                        -->
+        <!-- ===================================================================== -->
+        <section id="objectives" class="border-b border-slate-200/80 bg-white">
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <div class="flex items-center gap-3 mb-5">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                    <div>
+                        <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-900">จุดประสงค์การเรียนรู้</h2>
+                        <p class="text-sm text-slate-500">เป้าหมายสำคัญที่ผู้เรียนจะได้รับหลังจากศึกษาและทดลองกราฟในบทเรียนนี้</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+                    <!-- Objective 1 -->
+                    <div class="bg-slate-50 border border-slate-200/90 rounded-2xl p-5 hover:border-indigo-300 hover:shadow-sm transition">
+                        <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white font-display font-bold flex items-center justify-center text-sm mb-3">1</div>
+                        <h3 class="font-display font-semibold text-slate-900 mb-1.5">เข้าใจบทนิยามและลักษณะทั่วไป</h3>
+                        <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                            อธิบายบทนิยาม เงื่อนไขของฐาน $a$ ($a > 0, a \neq 1$) และลักษณะทั่วไปของฟังก์ชันเอกซ์โพเนนเชียลได้
+                        </p>
+                    </div>
+
+                    <!-- Objective 2 -->
+                    <div class="bg-slate-50 border border-slate-200/90 rounded-2xl p-5 hover:border-indigo-300 hover:shadow-sm transition">
+                        <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white font-display font-bold flex items-center justify-center text-sm mb-3">2</div>
+                        <h3 class="font-display font-semibold text-slate-900 mb-1.5">เขียนกราฟพร้อมระบุโดเมนและเรนจ์</h3>
+                        <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                            เขียนกราฟของฟังก์ชันเอกซ์โพเนนเชียลพร้อมระบุโดเมน ($D_f$) เรนจ์ ($R_f$) จุดตัดแกน และเส้นกำกับแนวนอนได้
+                        </p>
+                    </div>
+
+                    <!-- Objective 3 -->
+                    <div class="bg-slate-50 border border-slate-200/90 rounded-2xl p-5 hover:border-indigo-300 hover:shadow-sm transition">
+                        <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white font-display font-bold flex items-center justify-center text-sm mb-3">3</div>
+                        <h3 class="font-display font-semibold text-slate-900 mb-1.5">จำแนกฟังก์ชันเพิ่มและฟังก์ชันลด</h3>
+                        <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                            จำแนกและวิเคราะห์ความแตกต่างระหว่างฟังก์ชันเพิ่มและฟังก์ชันลดจากค่าฐาน $a$ ของฟังก์ชันได้อย่างแม่นยำ
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- 3. CONTENT SUMMARY SECTION                                            -->
+        <!-- ===================================================================== -->
+        <section id="summary" class="border-b border-slate-200/80 bg-slate-50">
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                    </div>
+                    <div>
+                        <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-900">สรุปเนื้อหาสำคัญ</h2>
+                        <p class="text-sm text-slate-500">บทนิยาม ลักษณะทางเรขาคณิตของกราฟ และการเปรียบเทียบฟังก์ชันเพิ่มกับฟังก์ชันลด</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Card 1: นิยาม -->
+                    <article class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                        <div class="bg-indigo-600 px-5 py-3.5 text-white flex items-center justify-between">
+                            <h3 class="font-display font-semibold text-base sm:text-lg">1. นิยามฟังก์ชันเอกซ์โพเนนเชียล</h3>
+                            <span class="text-xs bg-white/20 px-2.5 py-0.5 rounded-full font-mono">Definition</span>
+                        </div>
+                        <div class="p-5 space-y-3 text-sm sm:text-base text-slate-700 leading-relaxed flex-1">
+                            <p>
+                                <strong>ฟังก์ชันเอกซ์โพเนนเชียล</strong> คือ ฟังก์ชันที่อยู่ในรูปสมการ:
+                            </p>
+                            <div class="bg-indigo-50/70 border border-indigo-100 rounded-xl p-3.5 text-center text-slate-900">
+                                $$f(x) = a^x \quad (\text{หรือ } y = a^x)$$
+                            </div>
+                            <p>
+                                โดยที่ฐาน $a$ เป็นจำนวนจริงบวกที่ไม่เท่ากับ $1$ กล่าวคือ <strong>$a > 0$ และ $a \neq 1$</strong>
+                            </p>
+                            <div class="pt-2 border-t border-slate-100 flex flex-wrap gap-2 text-xs sm:text-sm">
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium">โดเมน: $D_f = \mathbb{R}$</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium">เรนจ์: $R_f = (0, \infty)$</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium">เป็นฟังก์ชัน $1-1$</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Card 2: ลักษณะกราฟ -->
+                    <article class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                        <div class="bg-slate-800 px-5 py-3.5 text-white flex items-center justify-between">
+                            <h3 class="font-display font-semibold text-base sm:text-lg">2. ลักษณะสำคัญของกราฟมาตรฐาน</h3>
+                            <span class="text-xs bg-white/20 px-2.5 py-0.5 rounded-full font-mono">Graph Properties</span>
+                        </div>
+                        <div class="p-5 space-y-3 text-sm sm:text-base text-slate-700 leading-relaxed flex-1">
+                            <ul class="space-y-2.5">
+                                <li class="flex items-start gap-2.5">
+                                    <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">✓</span>
+                                    <span><strong>ผ่านจุด $(0, 1)$ เสมอ:</strong> เพราะเมื่อแทน $x = 0$ จะได้ $f(0) = a^0 = 1$ ไม่ว่าฐาน $a$ จะเป็นค่าใดก็ตาม (ภายใต้เงื่อนไข $a > 0, a \neq 1$)</span>
+                                </li>
+                                <li class="flex items-start gap-2.5">
+                                    <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">✓</span>
+                                    <span><strong>มีแกน $X$ (เส้นตรง $y = 0$) เป็นเส้นกำกับแนวนอน (Horizontal Asymptote):</strong> กราฟจะอยู่เหนือแกน $X$ ตลอด ($y > 0$) ลู่เข้าใกล้แกน $X$ แต่ไม่มีวันตัดแกน $X$</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </article>
+
+                    <!-- Card 3: ฟังก์ชันเพิ่ม (Growth) -->
+                    <article class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                        <div class="bg-emerald-600 px-5 py-3.5 text-white flex items-center justify-between">
+                            <h3 class="font-display font-semibold text-base sm:text-lg">3. ฟังก์ชันเพิ่ม (Exponential Growth)</h3>
+                            <span class="text-xs bg-white/20 px-2.5 py-0.5 rounded-full font-mono">$a > 1$</span>
+                        </div>
+                        <div class="p-5 space-y-3 text-sm sm:text-base text-slate-700 leading-relaxed flex-1">
+                            <div class="inline-block px-3 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 font-semibold text-sm">
+                                เงื่อนไข: เมื่อ $a > 1$ (เช่น $y = 2^x,\; y = e^x,\; y = 10^x$)
+                            </div>
+                            <p>
+                                ค่าของ $y$ (หรือ $f(x)$) จะ<strong>เพิ่มขึ้นอย่างรวดเร็ว</strong>เมื่อค่า $x$ เพิ่มขึ้น กราฟจะพุ่งสูงขึ้นจากซ้ายไปขวา:
+                            </p>
+                            <ul class="text-xs sm:text-sm text-slate-600 space-y-1 bg-slate-50 p-3 rounded-xl border border-slate-100">
+                                <li>• ถ้า $x_1 < x_2$ แล้ว $a^{x_1} < a^{x_2}$</li>
+                                <li>• ยิ่งค่าฐาน $a$ มากเท่าไร กราฟจะยิ่งพุ่งชันขึ้นเร็วเท่านั้น</li>
+                            </ul>
+                        </div>
+                    </article>
+
+                    <!-- Card 4: ฟังก์ชันลด (Decay) -->
+                    <article class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                        <div class="bg-amber-600 px-5 py-3.5 text-white flex items-center justify-between">
+                            <h3 class="font-display font-semibold text-base sm:text-lg">4. ฟังก์ชันลด (Exponential Decay)</h3>
+                            <span class="text-xs bg-white/20 px-2.5 py-0.5 rounded-full font-mono">$0 < a < 1$</span>
+                        </div>
+                        <div class="p-5 space-y-3 text-sm sm:text-base text-slate-700 leading-relaxed flex-1">
+                            <div class="inline-block px-3 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 font-semibold text-sm">
+                                เงื่อนไข: เมื่อ $0 < a < 1$ (เช่น $y = \left(\frac{1}{2}\right)^x,\; y = (0.3)^x$)
+                            </div>
+                            <p>
+                                ค่าของ $y$ (หรือ $f(x)$) จะ<strong>ลดลงเข้าใกล้ศูนย์ ($0$)</strong> เมื่อค่า $x$ เพิ่มขึ้น กราฟจะลาดต่ำลงจากซ้ายไปขวา:
+                            </p>
+                            <ul class="text-xs sm:text-sm text-slate-600 space-y-1 bg-slate-50 p-3 rounded-xl border border-slate-100">
+                                <li>• ถ้า $x_1 < x_2$ แล้ว $a^{x_1} > a^{x_2}$</li>
+                                <li>• ยิ่งค่าฐาน $a$ เข้าใกล้ $0$ มากเท่าไร กราฟจะยิ่งดิ่งลงเร็วเท่านั้น</li>
+                            </ul>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- 4. INTERACTIVE MODEL: EXPONENTIAL CURVE EXPLORER                      -->
+        <!-- ===================================================================== -->
+        <section id="interactive" class="border-b border-slate-200/80 bg-white">
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-violet-100 text-violet-700 flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"></path></svg>
+                        </div>
+                        <div>
+                            <div class="text-xs font-semibold uppercase tracking-wider text-violet-600">Interactive Graph Lab</div>
+                            <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-900">โมเดลอินเทอร์แรกทีฟ: Exponential Curve Explorer</h2>
+                        </div>
+                    </div>
+
+                    <!-- Quick Presets -->
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-xs font-medium text-slate-500 mr-1">เลือกค่าฐาน $a$:</span>
+                        <button type="button" onclick="setExplorerValues(0.25, 0, 1)" class="px-2.5 py-1.5 text-xs font-mono font-medium rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition">a = 0.25 (1/4)</button>
+                        <button type="button" onclick="setExplorerValues(0.5, 0, 1)" class="px-2.5 py-1.5 text-xs font-mono font-medium rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition">a = 0.50 (1/2)</button>
+                        <button type="button" onclick="setExplorerValues(1.0, 0, 1)" class="px-2.5 py-1.5 text-xs font-mono font-medium rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition">a = 1 (จุดเปลี่ยน)</button>
+                        <button type="button" onclick="setExplorerValues(2.0, 0, 1)" class="px-2.5 py-1.5 text-xs font-mono font-medium rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition">a = 2.00</button>
+                        <button type="button" onclick="setExplorerValues(2.72, 0, 1)" class="px-2.5 py-1.5 text-xs font-mono font-medium rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition">a ≈ e (2.72)</button>
+                        <button type="button" onclick="setExplorerValues(4.0, 0, 1)" class="px-2.5 py-1.5 text-xs font-mono font-medium rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition">a = 4.00</button>
+                    </div>
+                </div>
+
+                <!-- Main Explorer Container -->
+                <div class="bg-slate-50 border border-slate-200 rounded-3xl p-4 sm:p-6 shadow-sm">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        
+                        <!-- Left Column: Interactive Canvas Graph (7 cols) -->
+                        <div class="lg:col-span-7 flex flex-col space-y-3">
+                            <!-- Status Header Bar -->
+                            <div class="bg-white border border-slate-200 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+                                <div id="live-equation-display" class="text-base sm:text-lg font-bold text-slate-900">
+                                    $f(x) = 2^x$
+                                </div>
+                                <span id="function-type-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                    ฟังก์ชันเพิ่ม (Growth: $a > 1$)
+                                </span>
+                            </div>
+
+                            <!-- Canvas Container -->
+                            <div id="graph-canvas-wrapper" class="relative w-full h-[340px] sm:h-[420px] bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-inner">
+                                <canvas id="exp-graph-canvas" class="w-full h-full block cursor-crosshair"></canvas>
+                                <!-- Floating Legend on Canvas -->
+                                <div class="absolute top-3 left-3 bg-white/90 backdrop-blur-sm border border-slate-200/80 rounded-xl px-3 py-2 text-[11px] sm:text-xs space-y-1 shadow-sm pointer-events-none">
+                                    <div class="flex items-center gap-2 font-medium text-slate-800">
+                                        <span class="w-3 h-1 rounded-full bg-indigo-600 inline-block"></span>
+                                        <span>กราฟหลัก $f(x) = a^x + k$</span>
+                                    </div>
+                                    <div id="legend-asymptote" class="flex items-center gap-2 font-medium text-rose-600">
+                                        <span class="w-3 border-t-2 border-dashed border-rose-500 inline-block"></span>
+                                        <span>เส้นกำกับแนวนอน (Asymptote)</span>
+                                    </div>
+                                    <div id="legend-tangent" class="flex items-center gap-2 font-medium text-emerald-700">
+                                        <span class="w-3 h-0.5 bg-emerald-600 inline-block"></span>
+                                        <span>เส้นสัมผัส ณ จุด $(x_0, y_0)$</span>
+                                    </div>
+                                    <div id="legend-mirror" class="hidden flex items-center gap-2 font-medium text-slate-500">
+                                        <span class="w-3 border-t-2 border-dotted border-slate-400 inline-block"></span>
+                                        <span>กราฟสะท้อน $g(x) = (1/a)^x$</span>
+                                    </div>
+                                </div>
+                                <div class="absolute bottom-2.5 right-3 text-[11px] text-slate-400 bg-white/80 px-2 py-0.5 rounded pointer-events-none">
+                                    คลิกหรือลากบนกราฟเพื่อเลื่อนจุดสัมผัส $x_0$
+                                </div>
+                            </div>
+
+                            <!-- Live Mathematical Properties Strip -->
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                                <div class="bg-white border border-slate-200 rounded-xl p-3 text-center">
+                                    <div class="text-[11px] text-slate-400 font-medium">โดเมน ($D_f$)</div>
+                                    <div id="prop-domain" class="font-mono font-bold text-sm text-slate-800 mt-0.5">ℝ (-∞, ∞)</div>
+                                </div>
+                                <div class="bg-white border border-slate-200 rounded-xl p-3 text-center">
+                                    <div class="text-[11px] text-slate-400 font-medium">เรนจ์ ($R_f$)</div>
+                                    <div id="prop-range" class="font-mono font-bold text-sm text-indigo-700 mt-0.5">(0, ∞)</div>
+                                </div>
+                                <div class="bg-white border border-slate-200 rounded-xl p-3 text-center">
+                                    <div class="text-[11px] text-slate-400 font-medium">จุดตัดแกน $Y$</div>
+                                    <div id="prop-yintercept" class="font-mono font-bold text-sm text-slate-800 mt-0.5">(0, 1)</div>
+                                </div>
+                                <div class="bg-white border border-slate-200 rounded-xl p-3 text-center">
+                                    <div class="text-[11px] text-slate-400 font-medium">เส้นกำกับแนวนอน</div>
+                                    <div id="prop-asymptote" class="font-mono font-bold text-sm text-rose-600 mt-0.5">y = 0</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Controls & Toggles (5 cols) -->
+                        <div class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-5 flex flex-col justify-between space-y-5">
+                            <div class="space-y-5">
+                                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                                    <h3 class="font-display font-semibold text-slate-800 text-base">แผงควบคุมพารามิเตอร์</h3>
+                                    <button type="button" onclick="setExplorerValues(2.0, 0, 1)" class="text-xs text-indigo-600 hover:text-indigo-800 font-medium underline underline-offset-2">รีเซ็ตกราฟ</button>
+                                </div>
+
+                                <!-- Slider 1: Base a (0.10 to 5.00) -->
+                                <div class="space-y-2">
+                                    <div class="flex items-center justify-between">
+                                        <label for="slider-base-a" class="text-sm font-semibold text-slate-700">
+                                            ฐานของฟังก์ชัน ($a$) <span class="text-xs font-normal text-slate-400">[0.10 – 5.00]</span>
+                                        </label>
+                                        <input type="number" id="input-base-a" value="2.00" min="0.10" max="5.00" step="0.05" class="w-20 text-center font-mono font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg py-1 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    </div>
+                                    <input type="range" id="slider-base-a" min="0.10" max="5.00" step="0.01" value="2.00" class="w-full">
+                                    <div class="flex justify-between text-[11px] font-mono text-slate-400">
+                                        <span>0.10 (ลดเร็ว)</span>
+                                        <span class="text-rose-500 font-semibold">1.00</span>
+                                        <span>3.00</span>
+                                        <span>5.00 (เพิ่มเร็ว)</span>
+                                    </div>
+                                </div>
+
+                                <!-- Slider 2: Tangent Inspection Point x0 (-3.0 to 3.0) -->
+                                <div class="space-y-2">
+                                    <div class="flex items-center justify-between">
+                                        <label for="slider-x0" class="text-sm font-semibold text-slate-700">
+                                            ตำแหน่งจุดสัมผัส ($x_0$) <span class="text-xs font-normal text-slate-400">[-3.0 – 3.0]</span>
+                                        </label>
+                                        <input type="number" id="input-x0" value="1.0" min="-3.0" max="3.0" step="0.1" class="w-20 text-center font-mono font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg py-1 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                    </div>
+                                    <input type="range" id="slider-x0" min="-3.0" max="3.0" step="0.1" value="1.0" class="w-full slider-emerald">
+                                    <div class="bg-emerald-50/70 border border-emerald-100 rounded-xl p-2.5 flex items-center justify-between text-xs">
+                                        <span class="text-slate-600">พิกัดจุด: <strong id="readout-point" class="font-mono text-slate-900">(1.0, 2.00)</strong></span>
+                                        <span class="text-slate-600">ความชันเส้นสัมผัส: <strong id="readout-slope" class="font-mono text-emerald-700">+1.39</strong></span>
+                                    </div>
+                                </div>
+
+                                <!-- Slider 3: Vertical Shift k (-3 to 3) for Question 5 exploration -->
+                                <div class="space-y-2 pt-2 border-t border-slate-100">
+                                    <div class="flex items-center justify-between">
+                                        <label for="slider-k" class="text-sm font-semibold text-slate-700">
+                                            เลื่อนกราฟแนวดิ่ง ($+k$) <span class="text-xs font-normal text-slate-400">[สำหรับทดลองข้อ 5]</span>
+                                        </label>
+                                        <input type="number" id="input-k" value="0" min="-3" max="3" step="0.5" class="w-20 text-center font-mono font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg py-1 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                                    </div>
+                                    <input type="range" id="slider-k" min="-3" max="3" step="0.5" value="0" class="w-full slider-amber">
+                                </div>
+
+                                <!-- Toggle Switches -->
+                                <div class="space-y-2.5 pt-2 border-t border-slate-100">
+                                    <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">เปิด/ปิด เส้นช่วยวิเคราะห์</div>
+                                    
+                                    <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 cursor-pointer transition">
+                                        <span class="text-sm font-medium text-slate-700 flex items-center gap-2">
+                                            <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                                            แสดงเส้นกำกับแนวนอน (Asymptote)
+                                        </span>
+                                        <input type="checkbox" id="toggle-asymptote" checked class="w-4 h-4 accent-indigo-600 rounded">
+                                    </label>
+
+                                    <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 cursor-pointer transition">
+                                        <span class="text-sm font-medium text-slate-700 flex items-center gap-2">
+                                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+                                            แสดงเส้นสัมผัสกราฟ (Tangent Line)
+                                        </span>
+                                        <input type="checkbox" id="toggle-tangent" checked class="w-4 h-4 accent-indigo-600 rounded">
+                                    </label>
+
+                                    <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 cursor-pointer transition">
+                                        <span class="text-sm font-medium text-slate-700 flex items-center gap-2">
+                                            <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+                                            เปรียบเทียบกราฟสะท้อน $g(x) = (1/a)^x$
+                                        </span>
+                                        <input type="checkbox" id="toggle-mirror" class="w-4 h-4 accent-indigo-600 rounded">
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- 5. POST-EXPERIMENT QUESTIONS (5 ITEMS)                                -->
+        <!-- ===================================================================== -->
+        <section id="lab-questions" class="border-b border-slate-200/80 bg-slate-50">
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
+                        </div>
+                        <div>
+                            <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-900">คำถามหลังการทดลอง (5 ข้อ)</h2>
+                            <p class="text-sm text-slate-500">ปรับค่าพารามิเตอร์บนกราฟด้านบนเพื่อสังเกตผลลัพธ์และบันทึกคำตอบของคุณ</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="toggleAllAnswers('lab')" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold shadow-sm transition">
+                        เปิด/ปิด เฉลยทั้งหมด
+                    </button>
+                </div>
+
+                <div class="space-y-4">
+                    <!-- Lab Question 1 -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+                        <div class="flex items-start justify-between gap-3">
+                            <p class="font-medium text-slate-900 text-base leading-relaxed">
+                                <span class="inline-block px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-800 font-bold text-sm mr-2">ข้อ 1</span>
+                                เมื่อค่าฐาน $a$ มีค่ามากกว่า $1$ ($a > 1$) กราฟจะมีลักษณะพุ่งขึ้นหรือดิ่งลง และเรียกว่าฟังก์ชันประเภทใด?
+                            </p>
+                            <button type="button" onclick="setExplorerValues(3.0, 0, 1); document.getElementById('interactive').scrollIntoView();" class="shrink-0 text-xs px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 font-medium">
+                                ทดลอง a = 3
+                            </button>
+                        </div>
+                        <textarea id="ans-lab-1" rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-sm text-slate-800 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition"></textarea>
+                        <div class="flex justify-end">
+                            <button type="button" onclick="toggleAnswer('sol-lab-1')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-indigo-50 transition">
+                                <span>ดูเฉลย / แนวคำตอบ</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                        </div>
+                        <div id="sol-lab-1" class="hidden rounded-xl bg-emerald-50/80 border border-emerald-200 p-4 text-sm text-emerald-950 space-y-1">
+                            <p class="font-semibold text-emerald-800">แนวคำตอบ:</p>
+                            <p>กราฟจะมีลักษณะ<strong>พุ่งขึ้น</strong>จากซ้ายไปขวา (ค่า $y$ เพิ่มขึ้นอย่างรวดเร็วเมื่อค่า $x$ เพิ่มขึ้น) และเรียกว่า <strong>ฟังก์ชันเพิ่ม (Increasing Function หรือ Exponential Growth)</strong></p>
+                        </div>
+                    </div>
+
+                    <!-- Lab Question 2 -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+                        <div class="flex items-start justify-between gap-3">
+                            <p class="font-medium text-slate-900 text-base leading-relaxed">
+                                <span class="inline-block px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-800 font-bold text-sm mr-2">ข้อ 2</span>
+                                จุดตัดแกน $Y$ ของกราฟฟังก์ชันเอกซ์โพเนนเชียลในรูปมาตรฐาน $f(x) = a^x$ คือจุดใดเสมอ?
+                            </p>
+                            <button type="button" onclick="setExplorerValues(2.5, 0, 0); document.getElementById('interactive').scrollIntoView();" class="shrink-0 text-xs px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 font-medium">
+                                ดูจุด (0, 1)
+                            </button>
+                        </div>
+                        <textarea id="ans-lab-2" rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-sm text-slate-800 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition"></textarea>
+                        <div class="flex justify-end">
+                            <button type="button" onclick="toggleAnswer('sol-lab-2')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-indigo-50 transition">
+                                <span>ดูเฉลย / แนวคำตอบ</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                        </div>
+                        <div id="sol-lab-2" class="hidden rounded-xl bg-emerald-50/80 border border-emerald-200 p-4 text-sm text-emerald-950 space-y-1">
+                            <p class="font-semibold text-emerald-800">แนวคำตอบ:</p>
+                            <p>จุดตัดแกน $Y$ คือ <strong>จุด $(0, 1)$ เสมอ</strong> เนื่องจากเมื่อแทนค่า $x = 0$ ลงในสมการจะได้ $f(0) = a^0 = 1$ สำหรับทุกค่าฐาน $a$ ที่นิยาม ($a > 0, a \neq 1$)</p>
+                        </div>
+                    </div>
+
+                    <!-- Lab Question 3 -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+                        <div class="flex items-start justify-between gap-3">
+                            <p class="font-medium text-slate-900 text-base leading-relaxed">
+                                <span class="inline-block px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-800 font-bold text-sm mr-2">ข้อ 3</span>
+                                เส้นตรงใดทำหน้าที่เป็นเส้นกำกับแนวนอน (Horizontal Asymptote) ของกราฟ $f(x) = 2^x$ และ $g(x) = \left(\frac{1}{2}\right)^x$?
+                            </p>
+                            <button type="button" onclick="document.getElementById('toggle-mirror').checked = true; setExplorerValues(2.0, 0, 1); document.getElementById('interactive').scrollIntoView();" class="shrink-0 text-xs px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 font-medium">
+                                เทียบ 2^x กับ (1/2)^x
+                            </button>
+                        </div>
+                        <textarea id="ans-lab-3" rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-sm text-slate-800 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition"></textarea>
+                        <div class="flex justify-end">
+                            <button type="button" onclick="toggleAnswer('sol-lab-3')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-indigo-50 transition">
+                                <span>ดูเฉลย / แนวคำตอบ</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                        </div>
+                        <div id="sol-lab-3" class="hidden rounded-xl bg-emerald-50/80 border border-emerald-200 p-4 text-sm text-emerald-950 space-y-1">
+                            <p class="font-semibold text-emerald-800">แนวคำตอบ:</p>
+                            <p><strong>แกน $X$</strong> หรือเส้นตรงที่มีสมการ <strong>$y = 0$</strong> ทำหน้าที่เป็นเส้นกำกับแนวนอนของทั้งสองฟังก์ชัน เพราะค่าของฟังก์ชันเข้าใกล้ $0$ แต่มากกว่า $0$ เสมอ ($y > 0$)</p>
+                        </div>
+                    </div>
+
+                    <!-- Lab Question 4 -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+                        <div class="flex items-start justify-between gap-3">
+                            <p class="font-medium text-slate-900 text-base leading-relaxed">
+                                <span class="inline-block px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-800 font-bold text-sm mr-2">ข้อ 4</span>
+                                เมื่อค่า $x$ มีค่าติดลบมากๆ ($x \to -\infty$) ในฟังก์ชัน $f(x) = 2^x$ ค่าของ $y$ จะมีพฤติกรรมอย่างไร?
+                            </p>
+                            <button type="button" onclick="setExplorerValues(2.0, 0, -3.0); document.getElementById('interactive').scrollIntoView();" class="shrink-0 text-xs px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 font-medium">
+                                ทดลอง x₀ = -3
+                            </button>
+                        </div>
+                        <textarea id="ans-lab-4" rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-sm text-slate-800 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition"></textarea>
+                        <div class="flex justify-end">
+                            <button type="button" onclick="toggleAnswer('sol-lab-4')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-indigo-50 transition">
+                                <span>ดูเฉลย / แนวคำตอบ</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                        </div>
+                        <div id="sol-lab-4" class="hidden rounded-xl bg-emerald-50/80 border border-emerald-200 p-4 text-sm text-emerald-950 space-y-1">
+                            <p class="font-semibold text-emerald-800">แนวคำตอบ:</p>
+                            <p>ค่าของ $y$ จะมีค่าเป็นบวกที่ลดลง<strong>เข้าใกล้ศูนย์ ($0$) มากขึ้นเรื่อยๆ</strong> ($y \to 0^+$) แต่จะไม่มีวันเป็นศูนย์หรือติดลบ เช่น เมื่อ $x = -10$ จะได้ $y = 2^{-10} = \frac{1}{1024} \approx 0.00098$</p>
+                        </div>
+                    </div>
+
+                    <!-- Lab Question 5 -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+                        <div class="flex items-start justify-between gap-3">
+                            <p class="font-medium text-slate-900 text-base leading-relaxed">
+                                <span class="inline-block px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-800 font-bold text-sm mr-2">ข้อ 5</span>
+                                หากเปลี่ยนฟังก์ชันเป็น $f(x) = a^x + k$ (เช่น $f(x) = 2^x + 2$ หรือ $f(x) = 2^x - 2$) ลักษณะของกราฟและเส้นกำกับจะเคลื่อนที่อย่างไรจากกราฟเดิม?
+                            </p>
+                            <button type="button" onclick="setExplorerValues(2.0, 2, 1); document.getElementById('interactive').scrollIntoView();" class="shrink-0 text-xs px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 font-medium">
+                                ทดลอง k = +2
+                            </button>
+                        </div>
+                        <textarea id="ans-lab-5" rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-sm text-slate-800 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition"></textarea>
+                        <div class="flex justify-end">
+                            <button type="button" onclick="toggleAnswer('sol-lab-5')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-indigo-50 transition">
+                                <span>ดูเฉลย / แนวคำตอบ</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                        </div>
+                        <div id="sol-lab-5" class="hidden rounded-xl bg-emerald-50/80 border border-emerald-200 p-4 text-sm text-emerald-950 space-y-1">
+                            <p class="font-semibold text-emerald-800">แนวคำตอบ:</p>
+                            <p>กราฟทั้งเส้นจะ<strong>เลื่อนขนานในแนวดิ่งขึ้นหรือลงตามค่า $k$ เป็นระยะ $|k|$ หน่วย</strong> (ถ้า $k > 0$ เลื่อนขึ้น, ถ้า $k < 0$ เลื่อนลง) ทำให้จุดตัดแกน $Y$ เปลี่ยนเป็น $(0, 1 + k)$ เรนจ์เปลี่ยนเป็น $(k, \infty)$ และเส้นกำกับแนวนอนจะเลื่อนจาก $y = 0$ ไปเป็นเส้นตรง <strong>$y = k$</strong></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- 6. SUMMARY QUESTIONS (5 ITEMS)                                        -->
+        <!-- ===================================================================== -->
+        <section id="summary-questions" class="border-b border-slate-200/80 bg-white">
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                        </div>
+                        <div>
+                            <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-900">คำถามสรุปความเข้าใจ (5 ข้อ)</h2>
+                            <p class="text-sm text-slate-500">สรุปหลักการสำคัญของฟังก์ชันเอกซ์โพเนนเชียลและการประยุกต์ใช้จริง</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="toggleAllAnswers('sum')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition">
+                            เปิด/ปิด เฉลยทั้งหมด
+                        </button>
+                        <button type="button" onclick="copyAllResponses()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm flex items-center gap-1.5 transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
+                            คัดลอกคำตอบทั้งหมด
+                        </button>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <!-- Summary Q1 -->
+                    <div class="bg-slate-50/70 rounded-2xl border border-slate-200 p-5 space-y-3">
+                        <p class="font-medium text-slate-900 text-base leading-relaxed">
+                            <span class="inline-block px-2.5 py-0.5 rounded-lg bg-indigo-100 text-indigo-800 font-bold text-sm mr-2">ข้อ 1</span>
+                            อะไรคือเงื่อนไขบังคับของฐาน $a$ ในฟังก์ชันเอกซ์โพเนนเชียล และเพราะเหตุใดจึงห้าม $a \le 0$ หรือ $a = 1$?
+                        </p>
+                        <textarea id="ans-sum-1" rows="2" placeholder="พิมพ์คำตอบสรุปของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition"></textarea>
+                        <div class="flex justify-end">
+                            <button type="button" onclick="toggleAnswer('sol-sum-1')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-indigo-50 transition">
+                                <span>ดูเฉลย / แนวคำตอบ</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                        </div>
+                        <div id="sol-sum-1" class="hidden rounded-xl bg-indigo-50 border border-indigo-200 p-4 text-sm text-indigo-950 space-y-1">
+                            <p class="font-semibold text-indigo-800">แนวคำตอบ:</p>
+                            <p>เงื่อนไขบังคับคือ <strong>$a > 0$ และ $a \neq 1$</strong> โดยมีเหตุผลดังนี้:<br>
+                            • <strong>ห้าม $a = 1$:</strong> เพราะ $1^x = 1$ สำหรับทุก $x \in \mathbb{R}$ ทำให้ได้ฟังก์ชันคงตัว (เส้นตรงแนวนอน $y = 1$) ไม่เป็นฟังก์ชัน $1-1$<br>
+                            • <strong>ห้าม $a = 0$:</strong> เพราะเมื่อ $x \le 0$ เช่น $0^0$ หรือ $0^{-1} = \frac{1}{0}$ จะไม่นิยามในระบบจำนวนจริง<br>
+                            • <strong>ห้าม $a < 0$:</strong> เพราะเมื่อแทน $x$ เป็นเศษส่วนที่มีตัวส่วนเป็นเลขคู่ เช่น $(-4)^{\frac{1}{2}} = \sqrt{-4}$ จะไม่เป็นจำนวนจริง ทำให้กราฟไม่ต่อเนื่องบน $\mathbb{R}$</p>
+                        </div>
+                    </div>
+
+                    <!-- Summary Q2 -->
+                    <div class="bg-slate-50/70 rounded-2xl border border-slate-200 p-5 space-y-3">
+                        <p class="font-medium text-slate-900 text-base leading-relaxed">
+                            <span class="inline-block px-2.5 py-0.5 rounded-lg bg-indigo-100 text-indigo-800 font-bold text-sm mr-2">ข้อ 2</span>
+                            เปรียบเทียบความแตกต่างระหว่างฟังก์ชันเพิ่มและฟังก์ชันลดในแง่ของอัตราการเปลี่ยนแปลง
+                        </p>
+                        <textarea id="ans-sum-2" rows="2" placeholder="พิมพ์คำตอบสรุปของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition"></textarea>
+                        <div class="flex justify-end">
+                            <button type="button" onclick="toggleAnswer('sol-sum-2')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-indigo-50 transition">
+                                <span>ดูเฉลย / แนวคำตอบ</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                        </div>
+                        <div id="sol-sum-2" class="hidden rounded-xl bg-indigo-50 border border-indigo-200 p-4 text-sm text-indigo-950 space-y-1">
+                            <p class="font-semibold text-indigo-800">แนวคำตอบ:</p>
+                            <p>• <strong>ฟังก์ชันเพิ่ม ($a > 1$):</strong> อัตราการเปลี่ยนแปลงเป็นบวกเสมอ ($f'(x) = a^x \ln a > 0$) เมื่อ $x$ เพิ่มขึ้น ค่า $y$ จะเพิ่มขึ้นด้วยอัตราที่<strong>ทวีคูณเร็วขึ้นเรื่อยๆ</strong> (ยิ่ง $x$ มาก ความชันยิ่งมาก)<br>
+                            • <strong>ฟังก์ชันลด ($0 < a < 1$):</strong> อัตราการเปลี่ยนแปลงเป็นลบเสมอ ($f'(x) = a^x \ln a < 0$) เมื่อ $x$ เพิ่มขึ้น ค่า $y$ จะลดลงอย่างรวดเร็วในช่วงแรก แล้ว<strong>ค่อยๆ ชะลอการลดลง</strong>จนเข้าใกล้ $0$ ทางขวา</p>
+                        </div>
+                    </div>
+
+                    <!-- Summary Q3 -->
+                    <div class="bg-slate-50/70 rounded-2xl border border-slate-200 p-5 space-y-3">
+                        <p class="font-medium text-slate-900 text-base leading-relaxed">
+                            <span class="inline-block px-2.5 py-0.5 rounded-lg bg-indigo-100 text-indigo-800 font-bold text-sm mr-2">ข้อ 3</span>
+                            โดเมน (Domain) และเรนจ์ (Range) ของฟังก์ชันเอกซ์โพเนนเชียลมาตรฐาน $f(x) = a^x$ คืออะไร?
+                        </p>
+                        <textarea id="ans-sum-3" rows="2" placeholder="พิมพ์คำตอบสรุปของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition"></textarea>
+                        <div class="flex justify-end">
+                            <button type="button" onclick="toggleAnswer('sol-sum-3')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-indigo-50 transition">
+                                <span>ดูเฉลย / แนวคำตอบ</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                        </div>
+                        <div id="sol-sum-3" class="hidden rounded-xl bg-indigo-50 border border-indigo-200 p-4 text-sm text-indigo-950 space-y-1">
+                            <p class="font-semibold text-indigo-800">แนวคำตอบ:</p>
+                            <p>• <strong>โดเมน ($D_f$):</strong> เซตของจำนวนจริง <strong>$\mathbb{R}$</strong> หรือช่วงเปิด <strong>$(-\infty, \infty)$</strong> (เพราะสามารถแทนเลขชี้กำลัง $x$ ด้วยจำนวนจริงใดๆ ก็ได้)<br>
+                            • <strong>เรนจ์ ($R_f$):</strong> เซตของจำนวนจริงบวก <strong>$\mathbb{R}^+$</strong> หรือช่วงเปิด <strong>$(0, \infty)$</strong> (เพราะผลลัพธ์ของ $a^x$ มีค่ามากกว่า $0$ เสมอ)</p>
+                        </div>
+                    </div>
+
+                    <!-- Summary Q4 -->
+                    <div class="bg-slate-50/70 rounded-2xl border border-slate-200 p-5 space-y-3">
+                        <p class="font-medium text-slate-900 text-base leading-relaxed">
+                            <span class="inline-block px-2.5 py-0.5 rounded-lg bg-indigo-100 text-indigo-800 font-bold text-sm mr-2">ข้อ 4</span>
+                            ปรากฏการณ์ในธรรมชาติหรือทางเศรษฐศาสตร์ใดบ้างที่จำลองด้วยฟังก์ชันเอกซ์โพเนนเชียลแบบเพิ่มและแบบลด?
+                        </p>
+                        <textarea id="ans-sum-4" rows="2" placeholder="พิมพ์คำตอบสรุปของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition"></textarea>
+                        <div class="flex justify-end">
+                            <button type="button" onclick="toggleAnswer('sol-sum-4')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-indigo-50 transition">
+                                <span>ดูเฉลย / แนวคำตอบ</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                        </div>
+                        <div id="sol-sum-4" class="hidden rounded-xl bg-indigo-50 border border-indigo-200 p-4 text-sm text-indigo-950 space-y-1">
+                            <p class="font-semibold text-indigo-800">แนวคำตอบ:</p>
+                            <p>• <strong>แบบเพิ่ม (Exponential Growth, $a > 1$):</strong> การแบ่งตัวของแบคทีเรียและเซลล์, การแพร่ระบาดของโรคติดต่อในระยะเริ่มต้น, การเติบโตของประชากร, การคิดดอกเบี้ยทบต้น (Compound Interest) และการเติบโตของเงินลงทุน<br>
+                            • <strong>แบบลด (Exponential Decay, $0 < a < 1$):</strong> การสลายตัวของธาตุกัมมันตรังสี (การหาครึ่งชีวิต / Half-life), การลดลงของปริมาณยาในกระแสเลือด, การเย็นตัวของวัตถุตามกฎของนิวตัน และการคิดค่าเสื่อมราคาของสินทรัพย์</p>
+                        </div>
+                    </div>
+
+                    <!-- Summary Q5 -->
+                    <div class="bg-slate-50/70 rounded-2xl border border-slate-200 p-5 space-y-3">
+                        <p class="font-medium text-slate-900 text-base leading-relaxed">
+                            <span class="inline-block px-2.5 py-0.5 rounded-lg bg-indigo-100 text-indigo-800 font-bold text-sm mr-2">ข้อ 5</span>
+                            สรุปวิธีสังเกตความชันของกราฟเอกซ์โพเนนเชียลอย่างรวดเร็วจากสมการที่กำหนดให้
+                        </p>
+                        <textarea id="ans-sum-5" rows="2" placeholder="พิมพ์คำตอบสรุปของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition"></textarea>
+                        <div class="flex justify-end">
+                            <button type="button" onclick="toggleAnswer('sol-sum-5')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-indigo-50 transition">
+                                <span>ดูเฉลย / แนวคำตอบ</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                        </div>
+                        <div id="sol-sum-5" class="hidden rounded-xl bg-indigo-50 border border-indigo-200 p-4 text-sm text-indigo-950 space-y-1">
+                            <p class="font-semibold text-indigo-800">แนวคำตอบ:</p>
+                            <p>ให้จัดสมการให้อยู่ในรูปมาตรฐาน $y = a^x$ (ให้เลขชี้กำลังเป็น $+x$ ก่อน เช่น $y = 2^{-x} = \left(\frac{1}{2}\right)^x$) แล้วพิจารณาค่าฐาน $a$ ดังนี้:<br>
+                            1. <strong>ดูทิศทาง:</strong> ถ้า $a > 1$ กราฟพุ่งขึ้น (ความชันเป็นบวก); ถ้า $0 < a < 1$ กราฟดิ่งลง (ความชันเป็นลบ)<br>
+                            2. <strong>ดูระดับความชัน:</strong> ยิ่งค่า $a$ อยู่ห่างจาก $1$ มากเท่าไร กราฟยิ่งชันมากเท่านั้น กล่าวคือ สำหรับ $a > 1$ ยิ่ง $a$ มากยิ่งพุ่งชัน (เช่น $5^x$ ชันกว่า $2^x$) และสำหรับ $0 < a < 1$ ยิ่ง $a$ เข้าใกล้ $0$ ยิ่งดิ่งชัน (เช่น $(0.2)^x$ ดิ่งเร็วกว่า $(0.8)^x$)</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- FOOTER SECTION                                                        -->
+    <!-- ===================================================================== -->
+    <footer class="bg-slate-900 text-slate-400">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
+                <div class="flex items-center gap-2.5 text-slate-200 font-display font-medium">
+                    <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-xs">$a^x$</span>
+                    <span>สื่อการเรียนรู้คณิตศาสตร์: 2. ฟังก์ชันเอกซ์โพเนนเชียลและกราฟ (ฟังก์ชันเพิ่ม/ลด)</span>
+                </div>
+                <p class="text-slate-500 text-center sm:text-right">
+                    ออกแบบด้วย Tailwind CSS & KaTeX • พิมพ์สัญลักษณ์คณิตศาสตร์ถูกต้องตามหลักวิชาการ
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- INTERACTIVE GRAPH EXPLORER & KATEX SCRIPT                             -->
+    <!-- ===================================================================== -->
+    <script>
+        // Explorer State
+        const explorerState = {
+            a: 2.00,
+            k: 0,
+            x0: 1.0,
+            showAsymptote: true,
+            showTangent: true,
+            showMirror: false,
+            isDragging: false
+        };
+
+        // Coordinate System Bounds for Canvas
+        const viewBounds = {
+            xMin: -4.5,
+            xMax: 4.5,
+            yMin: -3.5,
+            yMax: 8.5
+        };
+
+        function formatNum(val, decimals = 2) {
+            const fixed = Number(val.toFixed(decimals));
+            return fixed === 0 ? '0' : fixed.toString();
+        }
+
+        function setKatexHtml(id, tex) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            if (window.katex) {
+                try {
+                    window.katex.render(tex, el, { throwOnError: false, displayMode: false });
+                } catch (e) {
+                    el.textContent = tex;
+                }
+            } else {
+                el.textContent = tex;
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast-notification');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3000);
+        }
+
+        function setExplorerValues(a, k, x0) {
+            explorerState.a = Math.max(0.10, Math.min(5.00, a));
+            explorerState.k = Math.max(-3, Math.min(3, k));
+            explorerState.x0 = Math.max(-3.0, Math.min(3.0, x0));
+
+            document.getElementById('slider-base-a').value = explorerState.a.toFixed(2);
+            document.getElementById('input-base-a').value = explorerState.a.toFixed(2);
+            document.getElementById('slider-k').value = explorerState.k;
+            document.getElementById('input-k').value = explorerState.k;
+            document.getElementById('slider-x0').value = explorerState.x0.toFixed(1);
+            document.getElementById('input-x0').value = explorerState.x0.toFixed(1);
+
+            explorerState.showAsymptote = document.getElementById('toggle-asymptote').checked;
+            explorerState.showTangent = document.getElementById('toggle-tangent').checked;
+            explorerState.showMirror = document.getElementById('toggle-mirror').checked;
+
+            updateExplorer();
+        }
+
+        function updateExplorer() {
+            const { a, k, x0, showAsymptote, showTangent, showMirror } = explorerState;
+            const isDegenerate = Math.abs(a - 1.0) < 0.005;
+            const isGrowth = a > 1.005;
+
+            // 1. Update Equation Display with KaTeX
+            let baseDisplay = Math.abs(a - 2.72) < 0.005 ? 'e' : a.toFixed(2);
+            let kDisplay = '';
+            if (k > 0) kDisplay = ` + ${formatNum(k, 1)}`;
+            else if (k < 0) kDisplay = ` - ${formatNum(Math.abs(k), 1)}`;
+            setKatexHtml('live-equation-display', `f(x) = (${baseDisplay})^x${kDisplay}`);
+
+            // 2. Update Function Type Badge
+            const badge = document.getElementById('function-type-badge');
+            if (isDegenerate) {
+                badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-800 border border-rose-200';
+                badge.textContent = '⚠ กรณีพิเศษ a = 1 (ฟังก์ชันคงตัว y = ' + formatNum(1 + k, 1) + ')';
+            } else if (isGrowth) {
+                badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200';
+                badge.textContent = '↗ ฟังก์ชันเพิ่ม (Growth: a > 1)';
+            } else {
+                badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200';
+                badge.textContent = '↘ ฟังก์ชันลด (Decay: 0 < a < 1)';
+            }
+
+            // 3. Update Properties Strip
+            document.getElementById('prop-domain').textContent = 'ℝ (-∞, ∞)';
+            if (isDegenerate) {
+                document.getElementById('prop-range').textContent = `{${formatNum(1 + k, 1)}}`;
+                document.getElementById('prop-asymptote').textContent = 'ไม่มี (กราฟเส้นตรง)';
+            } else {
+                document.getElementById('prop-range').textContent = `(${formatNum(k, 1)}, ∞)`;
+                document.getElementById('prop-asymptote').textContent = `y = ${formatNum(k, 1)}`;
+            }
+            document.getElementById('prop-yintercept').textContent = `(0, ${formatNum(1 + k, 1)})`;
+
+            // 4. Update Tangent Readout
+            const y0 = Math.pow(a, x0) + k;
+            const slope = Math.pow(a, x0) * Math.log(a);
+            document.getElementById('readout-point').textContent = `(${x0.toFixed(1)}, ${formatNum(y0, 2)})`;
+            const slopeSign = slope > 0.0001 ? '+' : '';
+            document.getElementById('readout-slope').textContent = `${slopeSign}${formatNum(slope, 2)}`;
+
+            // 5. Update Legend Visibility
+            document.getElementById('legend-asymptote').classList.toggle('hidden', !showAsymptote);
+            document.getElementById('legend-tangent').classList.toggle('hidden', !showTangent);
+            document.getElementById('legend-mirror').classList.toggle('hidden', !showMirror);
+
+            // 6. Render Canvas
+            drawGraphCanvas();
+        }
+
+        function drawGraphCanvas() {
+            const wrapper = document.getElementById('graph-canvas-wrapper');
+            const canvas = document.getElementById('exp-graph-canvas');
+            if (!wrapper || !canvas) return;
+
+            const dpr = window.devicePixelRatio || 1;
+            const rect = wrapper.getBoundingClientRect();
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+
+            const w = rect.width;
+            const h = rect.height;
+            const { xMin, xMax, yMin, yMax } = viewBounds;
+            const { a, k, x0, showAsymptote, showTangent, showMirror } = explorerState;
+
+            function toCanvasX(x) {
+                return ((x - xMin) / (xMax - xMin)) * w;
+            }
+            function toCanvasY(y) {
+                return h - ((y - yMin) / (yMax - yMin)) * h;
+            }
+
+            // Clear Canvas
+            ctx.clearRect(0, 0, w, h);
+
+            // Draw Minor & Major Grid Lines
+            for (let gx = Math.ceil(xMin); gx <= Math.floor(xMax); gx++) {
+                const cx = toCanvasX(gx);
+                ctx.strokeStyle = gx === 0 ? '#64748b' : '#f1f5f9';
+                ctx.lineWidth = gx === 0 ? 2 : 1;
+                ctx.beginPath();
+                ctx.moveTo(cx, 0);
+                ctx.lineTo(cx, h);
+                ctx.stroke();
+
+                if (gx !== 0) {
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '11px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(gx.toString(), cx, toCanvasY(0) + 15);
+                }
+            }
+
+            for (let gy = Math.ceil(yMin); gy <= Math.floor(yMax); gy++) {
+                const cy = toCanvasY(gy);
+                ctx.strokeStyle = gy === 0 ? '#64748b' : '#f1f5f9';
+                ctx.lineWidth = gy === 0 ? 2 : 1;
+                ctx.beginPath();
+                ctx.moveTo(0, cy);
+                ctx.lineTo(w, cy);
+                ctx.stroke();
+
+                if (gy !== 0) {
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '11px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'right';
+                    ctx.fillText(gy.toString(), toCanvasX(0) - 8, cy + 4);
+                }
+            }
+
+            // Origin Label (0)
+            ctx.fillStyle = '#475569';
+            ctx.font = 'bold 11px "JetBrains Mono", monospace';
+            ctx.textAlign = 'right';
+            ctx.fillText('0', toCanvasX(0) - 8, toCanvasY(0) + 15);
+
+            // Axis Titles (X and Y)
+            ctx.fillStyle = '#334155';
+            ctx.font = 'bold 12px "Prompt", sans-serif';
+            ctx.textAlign = 'right';
+            ctx.fillText('X', w - 10, toCanvasY(0) - 8);
+            ctx.textAlign = 'left';
+            ctx.fillText('Y', toCanvasX(0) + 8, 16);
+
+            // 1. Horizontal Asymptote (y = k)
+            if (showAsymptote && Math.abs(a - 1.0) >= 0.005) {
+                const ay = toCanvasY(k);
+                ctx.save();
+                ctx.setLineDash([6, 5]);
+                ctx.strokeStyle = '#e11d48';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(0, ay);
+                ctx.lineTo(w, ay);
+                ctx.stroke();
+                ctx.restore();
+
+                ctx.fillStyle = '#e11d48';
+                ctx.font = 'bold 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Asymptote: y = ${formatNum(k, 1)}`, 12, ay - 6);
+            }
+
+            // 2. Mirror Comparison Curve g(x) = (1/a)^x + k
+            if (showMirror && Math.abs(a - 1.0) >= 0.005) {
+                ctx.save();
+                ctx.setLineDash([4, 4]);
+                ctx.strokeStyle = '#94a3b8';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                let started = false;
+                for (let px = 0; px <= w; px += 2) {
+                    const xVal = xMin + (px / w) * (xMax - xMin);
+                    const yVal = Math.pow(1 / a, xVal) + k;
+                    if (yVal >= yMin - 2 && yVal <= yMax + 2) {
+                        const py = toCanvasY(yVal);
+                        if (!started) {
+                            ctx.moveTo(px, py);
+                            started = true;
+                        } else {
+                            ctx.lineTo(px, py);
+                        }
+                    }
+                }
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // 3. Main Exponential Curve f(x) = a^x + k
+            ctx.strokeStyle = Math.abs(a - 1.0) < 0.005 ? '#e11d48' : '#4f46e5';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            let curveStarted = false;
+            for (let px = 0; px <= w; px += 1.5) {
+                const xVal = xMin + (px / w) * (xMax - xMin);
+                const yVal = Math.pow(a, xVal) + k;
+                if (yVal >= yMin - 3 && yVal <= yMax + 3) {
+                    const py = toCanvasY(yVal);
+                    if (!curveStarted) {
+                        ctx.moveTo(px, py);
+                        curveStarted = true;
+                    } else {
+                        ctx.lineTo(px, py);
+                    }
+                }
+            }
+            ctx.stroke();
+
+            // 4. Tangent Line at x0
+            if (showTangent) {
+                const y0 = Math.pow(a, x0) + k;
+                const slope = Math.pow(a, x0) * Math.log(a);
+                const xLeft = x0 - 1.8;
+                const yLeft = y0 + slope * (xLeft - x0);
+                const xRight = x0 + 1.8;
+                const yRight = y0 + slope * (xRight - x0);
+
+                ctx.strokeStyle = '#059669';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(toCanvasX(xLeft), toCanvasY(yLeft));
+                ctx.lineTo(toCanvasX(xRight), toCanvasY(yRight));
+                ctx.stroke();
+
+                // Tangent Contact Dot (x0, y0)
+                const tx = toCanvasX(x0);
+                const ty = toCanvasY(y0);
+                if (ty >= -10 && ty <= h + 10) {
+                    ctx.fillStyle = '#059669';
+                    ctx.beginPath();
+                    ctx.arc(tx, ty, 5.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+
+                    // Label for (x0, y0)
+                    ctx.fillStyle = '#065f46';
+                    ctx.font = 'bold 11px "JetBrains Mono", monospace';
+                    ctx.textAlign = x0 > 1.5 ? 'right' : 'left';
+                    const labelOffsetX = x0 > 1.5 ? -10 : 10;
+                    ctx.fillText(`(${x0.toFixed(1)}, ${formatNum(y0, 2)})`, tx + labelOffsetX, ty - 8);
+                }
+            }
+
+            // 5. Highlight Fixed Pivot Point (0, 1 + k)
+            const yIntX = toCanvasX(0);
+            const yIntY = toCanvasY(1 + k);
+            ctx.fillStyle = '#4f46e5';
+            ctx.beginPath();
+            ctx.arc(yIntX, yIntY, 6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Pill badge for (0, 1+k)
+            const pivotText = `(0, ${formatNum(1 + k, 1)})`;
+            ctx.font = 'bold 11px "JetBrains Mono", monospace';
+            const pWidth = ctx.measureText(pivotText).width + 12;
+            ctx.fillStyle = '#312e81';
+            ctx.beginPath();
+            ctx.roundRect(yIntX + 10, yIntY - 10, pWidth, 20, 6);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.textAlign = 'left';
+            ctx.fillText(pivotText, yIntX + 16, yIntY + 4);
+        }
+
+        // Toggle single solution box
+        function toggleAnswer(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.toggle('hidden');
+        }
+
+        // Toggle all solution boxes in a section ('lab' or 'sum')
+        const toggleStates = { lab: false, sum: false };
+        function toggleAllAnswers(prefix) {
+            toggleStates[prefix] = !toggleStates[prefix];
+            for (let i = 1; i <= 5; i++) {
+                const el = document.getElementById(`sol-${prefix}-${i}`);
+                if (el) {
+                    el.classList.toggle('hidden', !toggleStates[prefix]);
+                }
+            }
+        }
+
+        // Copy all responses using document.execCommand('copy')
+        function copyAllResponses() {
+            let output = "=== บันทึกคำตอบบทที่ 2: ฟังก์ชันเอกซ์โพเนนเชียลและกราฟ (ฟังก์ชันเพิ่ม/ลด) ===\n\n";
+            output += "[ส่วนที่ 1: คำถามหลังการทดลอง]\n";
+            for (let i = 1; i <= 5; i++) {
+                const val = document.getElementById(`ans-lab-${i}`).value.trim() || "(ยังไม่ได้ตอบ)";
+                output += `ข้อ ${i}: ${val}\n`;
+            }
+            output += "\n[ส่วนที่ 2: คำถามสรุปความเข้าใจ]\n";
+            for (let i = 1; i <= 5; i++) {
+                const val = document.getElementById(`ans-sum-${i}`).value.trim() || "(ยังไม่ได้ตอบ)";
+                output += `ข้อ ${i}: ${val}\n`;
+            }
+
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = output;
+            tempTextarea.style.position = 'fixed';
+            tempTextarea.style.left = '-9999px';
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('คัดลอกคำตอบทั้งหมดลงคลิปบอร์ดเรียบร้อยแล้ว!');
+            } catch (err) {
+                showToast('ไม่สามารถคัดลอกได้ กรุณาลองใหม่อีกครั้ง');
+            }
+            document.body.removeChild(tempTextarea);
+        }
+
+        // Bind All Controls & Canvas Touch/Mouse Interactions
+        function initControls() {
+            const sliderA = document.getElementById('slider-base-a');
+            const inputA = document.getElementById('input-base-a');
+            const sliderX0 = document.getElementById('slider-x0');
+            const inputX0 = document.getElementById('input-x0');
+            const sliderK = document.getElementById('slider-k');
+            const inputK = document.getElementById('input-k');
+
+            sliderA.addEventListener('input', (e) => {
+                explorerState.a = parseFloat(e.target.value);
+                inputA.value = explorerState.a.toFixed(2);
+                updateExplorer();
+            });
+            inputA.addEventListener('change', (e) => {
+                let val = parseFloat(e.target.value);
+                if (isNaN(val)) val = 2.0;
+                val = Math.max(0.10, Math.min(5.00, val));
+                explorerState.a = val;
+                inputA.value = val.toFixed(2);
+                sliderA.value = val.toFixed(2);
+                updateExplorer();
+            });
+
+            sliderX0.addEventListener('input', (e) => {
+                explorerState.x0 = parseFloat(e.target.value);
+                inputX0.value = explorerState.x0.toFixed(1);
+                updateExplorer();
+            });
+            inputX0.addEventListener('change', (e) => {
+                let val = parseFloat(e.target.value);
+                if (isNaN(val)) val = 1.0;
+                val = Math.max(-3.0, Math.min(3.0, val));
+                explorerState.x0 = val;
+                inputX0.value = val.toFixed(1);
+                sliderX0.value = val.toFixed(1);
+                updateExplorer();
+            });
+
+            sliderK.addEventListener('input', (e) => {
+                explorerState.k = parseFloat(e.target.value);
+                inputK.value = explorerState.k;
+                updateExplorer();
+            });
+            inputK.addEventListener('change', (e) => {
+                let val = parseFloat(e.target.value);
+                if (isNaN(val)) val = 0;
+                val = Math.max(-3, Math.min(3, val));
+                explorerState.k = val;
+                inputK.value = val;
+                sliderK.value = val;
+                updateExplorer();
+            });
+
+            document.getElementById('toggle-asymptote').addEventListener('change', (e) => {
+                explorerState.showAsymptote = e.target.checked;
+                updateExplorer();
+            });
+            document.getElementById('toggle-tangent').addEventListener('change', (e) => {
+                explorerState.showTangent = e.target.checked;
+                updateExplorer();
+            });
+            document.getElementById('toggle-mirror').addEventListener('change', (e) => {
+                explorerState.showMirror = e.target.checked;
+                updateExplorer();
+            });
+
+            // Interactive Canvas Pointer Dragging to move x0 directly on the graph
+            const canvas = document.getElementById('exp-graph-canvas');
+            function updateX0FromClientX(clientX) {
+                const rect = canvas.getBoundingClientRect();
+                const relX = (clientX - rect.left) / rect.width;
+                const rawX = viewBounds.xMin + relX * (viewBounds.xMax - viewBounds.xMin);
+                const clampedX = Math.max(-3.0, Math.min(3.0, Math.round(rawX * 10) / 10));
+                explorerState.x0 = clampedX;
+                sliderX0.value = clampedX.toFixed(1);
+                inputX0.value = clampedX.toFixed(1);
+                updateExplorer();
+            }
+
+            canvas.addEventListener('mousedown', (e) => {
+                explorerState.isDragging = true;
+                updateX0FromClientX(e.clientX);
+            });
+            window.addEventListener('mousemove', (e) => {
+                if (explorerState.isDragging) {
+                    updateX0FromClientX(e.clientX);
+                }
+            });
+            window.addEventListener('mouseup', () => {
+                explorerState.isDragging = false;
+            });
+
+            canvas.addEventListener('touchstart', (e) => {
+                if (e.touches.length > 0) {
+                    explorerState.isDragging = true;
+                    updateX0FromClientX(e.touches[0].clientX);
+                }
+            }, { passive: true });
+            canvas.addEventListener('touchmove', (e) => {
+                if (explorerState.isDragging && e.touches.length > 0) {
+                    updateX0FromClientX(e.touches[0].clientX);
+                }
+            }, { passive: true });
+            canvas.addEventListener('touchend', () => {
+                explorerState.isDragging = false;
+            });
+
+            window.addEventListener('resize', drawGraphCanvas);
+        }
+
+        window.onload = function () {
+            if (window.renderMathInElement) {
+                window.renderMathInElement(document.body, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+            initControls();
+            updateExplorer();
+        };
+    </script>
+</body>
+</html>

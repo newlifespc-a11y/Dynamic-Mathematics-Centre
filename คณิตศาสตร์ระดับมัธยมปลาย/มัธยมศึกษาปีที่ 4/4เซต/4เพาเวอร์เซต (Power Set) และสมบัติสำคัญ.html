@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แผนการจัดการเรียนรู้ที่ 4: เพาเวอร์เซต (Power Set) และสมบัติสำคัญ</title>
+
+    <!-- Google Fonts: Prompt (หัวข้อ) และ Sarabun (เนื้อหา) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                        heading: ['Prompt', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- MathJax 3 Configuration (tex-mml-chtml) -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']],
+                processEscapes: true
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre']
+            },
+            startup: {
+                pageReady: () => {
+                    return MathJax.startup.defaultPageReady();
+                }
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            line-height: 1.7;
+        }
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+        /* Packaging Brace Animation */
+        @keyframes braceSnap {
+            0% { transform: scale(1.04); opacity: 0.4; }
+            60% { transform: scale(0.98); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-brace-snap {
+            animation: braceSnap 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        /* X-Ray Scan Beam */
+        @keyframes scanPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.35); }
+            50% { box-shadow: 0 0 0 10px rgba(139, 92, 246, 0); }
+        }
+        .xray-pulse {
+            animation: scanPulse 2s infinite;
+        }
+        .drag-over-zone {
+            border-color: #7c3aed !important;
+            background-color: #f5f3ff !important;
+            transform: scale(1.02);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-violet-100 selection:text-violet-900">
+
+    <!-- Toast Notification Banner (แทนการใช้ alert()) -->
+    <div id="toast-notification" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl border border-slate-700 flex items-center gap-3 text-sm font-heading">
+            <span id="toast-icon" class="text-amber-400 text-lg">ℹ️</span>
+            <span id="toast-message">ข้อความแจ้งเตือน</span>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- HEADER SECTION (max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8) -->
+    <!-- ===================================================================== -->
+    <header class="bg-gradient-to-br from-violet-950 via-purple-900 to-indigo-900 text-white shadow-lg border-b border-purple-700/50">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/30 border border-violet-400/30 text-violet-100 text-xs sm:text-sm font-heading font-medium mb-3">
+                        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                        คณิตศาสตร์พื้นฐาน มัธยมศึกษาตอนปลาย • หน่วยการเรียนรู้ที่ 1 เรื่อง เซต
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight leading-snug">
+                        แผนการจัดการเรียนรู้ที่ 4: <br class="sm:hidden">
+                        <span class="text-amber-300">เพาเวอร์เซต (Power Set)</span> และสมบัติสำคัญ
+                    </h1>
+                    <p class="mt-2 text-violet-100/90 text-sm sm:text-base max-w-3xl">
+                        เจาะลึกแนวคิด "เซตของสับเซตทั้งหมด" พร้อมห้องปฏิบัติการห่อหุ้มชั้นปีกกาและเครื่องสแกนสัญลักษณ์ $\in$ ปะทะ $\subset$ แบบอินเทอร์แอกทีฟ
+                    </p>
+                </div>
+
+                <!-- Quick Navigation -->
+                <nav aria-label="สารบัญบทเรียน" class="flex flex-wrap gap-2 md:justify-end shrink-0">
+                    <a href="#sec-1" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-heading transition">1. จุดประสงค์</a>
+                    <a href="#sec-2" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-heading transition">2. สรุปเนื้อหา</a>
+                    <a href="#sec-3" class="px-3 py-1.5 rounded-xl bg-amber-400 text-violet-950 font-semibold hover:bg-amber-300 text-xs sm:text-sm font-heading shadow transition">3. โมเดลทดลอง</a>
+                    <a href="#sec-4" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-heading transition">4. คำถามทดลอง</a>
+                    <a href="#sec-5" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-heading transition">5. แบบฝึกหัด</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- MAIN CONTAINER (max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8) -->
+    <!-- ===================================================================== -->
+    <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8 sm:space-y-10">
+
+        <!-- ================================================================= -->
+        <!-- ส่วนที่ 1: จุดประสงค์การเรียนรู้ (Learning Objectives)                -->
+        <!-- ================================================================= -->
+        <section id="sec-1" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+            <div class="bg-slate-50/80 px-5 sm:px-7 py-4 border-b border-slate-200/80 flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-violet-600 text-white flex items-center justify-center font-heading font-bold text-lg shadow-sm shrink-0">
+                    1
+                </div>
+                <div>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-800">จุดประสงค์การเรียนรู้ (Learning Objectives)</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">เป้าหมายการเรียนรู้ที่นักเรียนสามารถทำได้หลังจบกิจกรรมการเรียนรู้นี้</p>
+                </div>
+            </div>
+
+            <div class="p-5 sm:p-7">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- Objective 1 -->
+                    <div class="p-4 sm:p-5 rounded-2xl bg-violet-50/60 border border-violet-100 flex flex-col gap-2">
+                        <div class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-violet-600 text-white font-heading font-bold text-sm">
+                            1.1
+                        </div>
+                        <p class="text-slate-800 text-base leading-relaxed">
+                            อธิบายความหมายของเพาเวอร์เซต ($P(A)$) และเขียนแจกแจงสมาชิกของ $P(A)$ จากเซตจำกัดที่กำหนดให้ได้
+                        </p>
+                    </div>
+
+                    <!-- Objective 2 -->
+                    <div class="p-4 sm:p-5 rounded-2xl bg-indigo-50/60 border border-indigo-100 flex flex-col gap-2">
+                        <div class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-600 text-white font-heading font-bold text-sm">
+                            1.2
+                        </div>
+                        <p class="text-slate-800 text-base leading-relaxed">
+                            คำนวณจำนวนสมาชิกของเพาเวอร์เซต $n(P(A))$ และ $n(P(P(A)))$ ได้อย่างถูกต้อง
+                        </p>
+                    </div>
+
+                    <!-- Objective 3 -->
+                    <div class="p-4 sm:p-5 rounded-2xl bg-amber-50/60 border border-amber-200/70 flex flex-col gap-2">
+                        <div class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-amber-500 text-white font-heading font-bold text-sm">
+                            1.3
+                        </div>
+                        <p class="text-slate-800 text-base leading-relaxed">
+                            แยกแยะการใช้สัญลักษณ์ $\in$ (เป็นสมาชิก) และ $\subset$ (เป็นสับเซต) ที่เกี่ยวข้องกับเพาเวอร์เซตได้อย่างแม่นยำ
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- ส่วนที่ 2: สรุปเนื้อหาสาระสำคัญ (Core Content)                     -->
+        <!-- ================================================================= -->
+        <section id="sec-2" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+            <div class="bg-slate-50/80 px-5 sm:px-7 py-4 border-b border-slate-200/80 flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-purple-600 text-white flex items-center justify-center font-heading font-bold text-lg shadow-sm shrink-0">
+                    2
+                </div>
+                <div>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-800">สรุปเนื้อหาสาระสำคัญ (Core Content)</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">บทนิยามเพาเวอร์เซต กฎการแปลงสัญลักษณ์ และสมบัติสำคัญ 4 ประการ</p>
+                </div>
+            </div>
+
+            <div class="p-5 sm:p-7 space-y-6">
+                <!-- Definition + Golden Rule Highlight -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+                    <!-- Definition (7 cols) -->
+                    <div class="lg:col-span-7 rounded-2xl border-l-4 border-violet-600 bg-slate-50 p-5 flex flex-col justify-between">
+                        <div>
+                            <h3 class="font-heading font-bold text-violet-950 text-base sm:text-lg mb-2 flex items-center gap-2">
+                                <span>📦</span> บทนิยามเพาเวอร์เซต (Power Set)
+                            </h3>
+                            <p class="text-slate-700 text-base">
+                                เพาเวอร์เซตของเซต $A$ เขียนแทนด้วย <strong>$P(A)$</strong> คือ <strong>เซตของสับเซตทั้งหมดของเซต $A$</strong> นั่นคือ
+                            </p>
+                            <div class="my-3 p-3.5 rounded-xl bg-white border border-violet-200 text-center text-lg font-bold text-violet-950 shadow-2xs">
+                                $$P(A) = \{ X \mid X \subset A \}$$
+                            </div>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-600">
+                            <span class="font-semibold text-violet-700">วิธีสร้าง $P(A)$:</span> หาสับเซตทั้งหมดของ $A$ ให้ครบก่อน แล้วนำวงเล็บปีกกาใหญ่ $\{\ \}$ มาครอบทับอีก 1 ชั้น
+                        </p>
+                    </div>
+
+                    <!-- Golden Conversion Rule (5 cols) -->
+                    <div class="lg:col-span-5 rounded-2xl bg-gradient-to-br from-amber-500 via-orange-500 to-rose-600 text-white p-5 sm:p-6 shadow-md flex flex-col justify-between">
+                        <div>
+                            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/20 text-xs font-heading font-semibold mb-2">
+                                <span>🔑</span> หัวใจสำคัญในการแปลงสัญลักษณ์
+                            </div>
+                            <h3 class="font-heading font-bold text-lg sm:text-xl leading-snug">
+                                กฎทองการถอดชั้นปีกกาเพาเวอร์เซต
+                            </h3>
+                            <p class="text-amber-50 text-xs sm:text-sm mt-1">
+                                ใช้แปลงคำถามเรื่องสมาชิกของ $P(A)$ ให้กลายเป็นเรื่องสับเซตของ $A$ ที่คุ้นเคยได้ทันที:
+                            </p>
+                        </div>
+
+                        <div class="my-3 p-4 rounded-xl bg-slate-950/35 border border-white/25 backdrop-blur-xs text-center">
+                            <div class="text-xl sm:text-2xl font-bold tracking-wide text-amber-200">
+                                $$X \in P(A) \iff X \subset A$$
+                            </div>
+                            <p class="text-xs text-white/90 mt-1.5">
+                                "$X$ เป็นสมาชิกของ $P(A)$ ก็ต่อเมื่อ $X$ เป็นสับเซตของ $A$"
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4 Core Properties -->
+                <div class="rounded-2xl border border-slate-200 p-5 sm:p-6 bg-white">
+                    <h3 class="font-heading font-bold text-slate-800 text-base sm:text-lg mb-4 flex items-center gap-2">
+                        <span>🛡️</span> สมบัติสำคัญของเพาเวอร์เซต 4 ประการ
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Property 1 -->
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-violet-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">1</span>
+                            <div>
+                                <div class="font-semibold text-slate-900 text-base">
+                                    $\emptyset \in P(A)$ และ $\emptyset \subset P(A)$ เสมอ
+                                </div>
+                                <p class="text-xs sm:text-sm text-slate-600 mt-1">
+                                    สำหรับทุกเซต $A$ เนื่องจาก $\emptyset \subset A$ จึงได้ $\emptyset \in P(A)$ และเซตว่างเป็นสับเซตของทุกเซต จึงได้ $\emptyset \subset P(A)$ ด้วย
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Property 2 -->
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-violet-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">2</span>
+                            <div>
+                                <div class="font-semibold text-slate-900 text-base">
+                                    $A \in P(A)$ เสมอ (และ $P(A) \neq \emptyset$ เสมอ)
+                                </div>
+                                <p class="text-xs sm:text-sm text-slate-600 mt-1">
+                                    เพราะ $A \subset A$ ตัวเซต $A$ เองจึงเป็นสมาชิกตัวหนึ่งใน $P(A)$ เสมอ ทำให้เพาเวอร์เซตไม่มีทางเป็นเซตว่าง
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Property 3 -->
+                        <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-200/80 flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">3</span>
+                            <div>
+                                <div class="font-semibold text-indigo-950 text-base">
+                                    ถ้า $n(A) = n$ แล้ว $n(P(A)) = 2^n$
+                                </div>
+                                <p class="text-xs sm:text-sm text-slate-700 mt-1">
+                                    และถ้าซ้อนเพาเวอร์เซตอีกครั้งจะได้ $n(P(P(A))) = 2^{n(P(A))} = 2^{2^n}$
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Property 4 -->
+                        <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-200/80 flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">4</span>
+                            <div>
+                                <div class="font-semibold text-indigo-950 text-base">
+                                    ถ้า $A \subset B$ แล้ว $P(A) \subset P(B)$
+                                </div>
+                                <p class="text-xs sm:text-sm text-slate-700 mt-1">
+                                    นอกจากนี้ยังได้สมบัติการอินเตอร์เซกชันคือ $P(A) \cap P(B) = P(A \cap B)$ เสมอ
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- ส่วนที่ 3: โมเดลทดลองสำหรับนักเรียนแบบอินเทอร์แอกทีฟ               -->
+        <!-- ชื่อโมเดล: "เครื่องห่อหุ้มเพาเวอร์เซต (Power Set Packager)"        -->
+        <!-- ================================================================= -->
+        <section id="sec-3" class="bg-white rounded-2xl shadow-md border-2 border-violet-200 overflow-hidden">
+            <div class="bg-gradient-to-r from-violet-700 via-purple-700 to-indigo-700 px-5 sm:px-7 py-4 text-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-400 text-violet-950 flex items-center justify-center font-heading font-bold text-xl shadow shrink-0">
+                        3
+                    </div>
+                    <div>
+                        <div class="text-xs uppercase tracking-wider text-violet-200 font-heading font-medium">Interactive Simulation Lab</div>
+                        <h2 class="text-lg sm:text-xl font-bold">โมเดลทดลอง: "เครื่องห่อหุ้มเพาเวอร์เซต (Power Set Packager)"</h2>
+                    </div>
+                </div>
+
+                <!-- Mode Switcher Tabs -->
+                <div class="inline-flex p-1 rounded-xl bg-black/25 backdrop-blur-xs self-start sm:self-center">
+                    <button type="button" id="tab-btn-mode1" onclick="switchLabMode(1)" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-heading font-semibold bg-white text-violet-900 shadow transition">
+                        📦 โหมด 1: ห่อหุ้ม &amp; ซ้อน $P(P(A))$
+                    </button>
+                    <button type="button" id="tab-btn-mode2" onclick="switchLabMode(2)" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-heading font-semibold text-white/85 hover:text-white transition">
+                        🔍 โหมด 2: ตรวจจับ $\in$ vs $\subset$
+                    </button>
+                </div>
+            </div>
+
+            <div class="p-5 sm:p-7">
+                <!-- ========================================================= -->
+                <!-- MODE 1: PACKAGER & NESTED POWER SET                       -->
+                <!-- ========================================================= -->
+                <div id="lab-mode-1" class="space-y-6">
+                    <!-- Top Config Bar -->
+                    <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+                        <div class="lg:col-span-7 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="font-heading font-bold text-slate-800 text-base">
+                                    เลือกหรือกำหนดเซตตั้งต้น $A$ (รองรับ $0$ ถึง $3$ ตัว):
+                                </span>
+                                <span id="m1-count-badge" class="px-2.5 py-0.5 rounded-full bg-violet-100 text-violet-800 text-xs font-heading font-semibold">
+                                    $n(A) = 2$
+                                </span>
+                            </div>
+
+                            <!-- Presets -->
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" onclick="setM1Elements([])" class="px-3 py-1.5 rounded-xl text-xs font-heading font-medium bg-white border border-slate-300 hover:border-violet-500 transition">
+                                    $A = \emptyset$ ($0$ ตัว)
+                                </button>
+                                <button type="button" onclick="setM1Elements(['1', '2'])" class="px-3 py-1.5 rounded-xl text-xs font-heading font-medium bg-violet-600 text-white border border-violet-600 transition shadow-2xs">
+                                    $A = \{1, 2\}$ ($2$ ตัว)
+                                </button>
+                                <button type="button" onclick="setM1Elements(['1', '\\{2\\}'])" class="px-3 py-1.5 rounded-xl text-xs font-heading font-medium bg-white border border-slate-300 hover:border-violet-500 transition">
+                                    $A = \{1, \{2\}\}$ ($2$ ตัว)
+                                </button>
+                                <button type="button" onclick="setM1Elements(['a', 'b', 'c'])" class="px-3 py-1.5 rounded-xl text-xs font-heading font-medium bg-white border border-slate-300 hover:border-violet-500 transition">
+                                    $A = \{a, b, c\}$ ($3$ ตัว)
+                                </button>
+                            </div>
+
+                            <!-- Custom Add Form -->
+                            <form id="m1-add-form" class="flex gap-2 max-w-md">
+                                <input type="text" id="m1-element-input" maxlength="8" placeholder="เพิ่มสมาชิกเอง เช่น x, 5, {1}..." 
+                                    class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-violet-500">
+                                <button type="submit" id="m1-add-btn" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-heading font-medium text-sm transition shrink-0">
+                                    + เพิ่ม
+                                </button>
+                            </form>
+
+                            <!-- Active Chips -->
+                            <div id="m1-chips-list" class="flex flex-wrap items-center gap-2 pt-1"></div>
+                        </div>
+
+                        <!-- Set A Display Card -->
+                        <div class="lg:col-span-5 bg-white rounded-2xl p-4 sm:p-5 border-2 border-violet-200 text-center space-y-2 shadow-2xs">
+                            <div class="text-xs font-heading font-semibold text-violet-700 uppercase tracking-wider">เซตตั้งต้นปัจจุบัน</div>
+                            <div id="m1-set-a-display" class="text-xl sm:text-2xl font-bold text-slate-900 py-1">
+                                $$A = \{1, 2\}$$
+                            </div>
+                            <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 text-center">
+                                <div class="p-2 rounded-xl bg-slate-50">
+                                    <div class="text-[11px] text-slate-500 font-heading">$n(A)$</div>
+                                    <div id="m1-stat-na" class="font-heading font-bold text-base text-slate-800">2</div>
+                                </div>
+                                <div class="p-2 rounded-xl bg-violet-50">
+                                    <div class="text-[11px] text-violet-700 font-heading">$n(P(A)) = 2^n$</div>
+                                    <div id="m1-stat-npa" class="font-heading font-bold text-base text-violet-700">4</div>
+                                </div>
+                                <div class="p-2 rounded-xl bg-amber-50">
+                                    <div class="text-[11px] text-amber-800 font-heading">$n(P(P(A))) = 2^{2^n}$</div>
+                                    <div id="m1-stat-nppa" class="font-heading font-bold text-base text-amber-700">16</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Stage 1: Subsets Cards -> Pack into P(A) -->
+                    <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-5 space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                            <div>
+                                <h3 class="font-heading font-bold text-slate-800 text-base flex items-center gap-2">
+                                    <span>🧩</span> ขั้นตอนที่ 1: สับเซตทั้งหมดของ $A$ $\rightarrow$ รวบใส่กล่องปีกกาใหญ่ $P(A)$
+                                </h3>
+                                <p class="text-xs text-slate-500">
+                                    สังเกตว่าสมาชิกทุกตัวที่อยู่ข้างใน $P(A)$ ล้วนมีสถานะเป็น <strong>"เซต"</strong> (มีปีกกาของตัวเอง หรือเป็น $\emptyset$)
+                                </p>
+                            </div>
+
+                            <div class="flex flex-wrap gap-2 shrink-0">
+                                <button type="button" id="btn-unpack-pa" onclick="togglePackPA(false)" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-heading text-xs font-semibold transition">
+                                    กระจายเป็นสับเซตย่อย
+                                </button>
+                                <button type="button" id="btn-pack-pa" onclick="togglePackPA(true)" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-heading text-xs sm:text-sm font-semibold shadow transition flex items-center gap-1.5">
+                                    <span>🎁</span> รวบใส่กล่องปีกกาใหญ่ $\rightarrow$ สร้าง $P(A)$
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Interactive Packaging Visual Stage -->
+                        <div id="pa-visual-stage" class="p-4 sm:p-6 rounded-2xl bg-white border-2 border-dashed border-slate-300 transition-all min-h-[120px] flex flex-col items-center justify-center">
+                            <!-- Rendered dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Stage 2: Nested Power Set P(P(A)) -->
+                    <div class="rounded-2xl border border-amber-200 bg-amber-50/40 p-5 space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                            <div>
+                                <h3 class="font-heading font-bold text-amber-950 text-base flex items-center gap-2">
+                                    <span>🚀</span> ขั้นตอนที่ 2: ทดลองสร้างเพาเวอร์เซตซ้อนเพาเวอร์เซต $P(P(A))$
+                                </h3>
+                                <p class="text-xs text-amber-900/80">
+                                    นำเซต $P(A)$ ที่ได้มาหาสับเซตทั้งหมดอีกรอบ แล้วห่อหุ้มด้วยปีกกาใหญ่ชั้นที่ 2
+                                </p>
+                            </div>
+
+                            <button type="button" id="btn-generate-ppa" onclick="toggleNestedPPA()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-heading text-xs sm:text-sm font-semibold shadow transition shrink-0">
+                                ✨ สร้างเพาเวอร์เซตซ้อนเพาเวอร์เซต $P(P(A))$
+                            </button>
+                        </div>
+
+                        <div id="ppa-visual-stage" class="hidden p-4 sm:p-5 rounded-2xl bg-white border-2 border-amber-300 space-y-3 animate-brace-snap">
+                            <!-- Rendered dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- MODE 2: SYMBOL DETECTOR (∈ vs ⊂) WITH X-RAY SCANNER       -->
+                <!-- ========================================================= -->
+                <div id="lab-mode-2" class="hidden space-y-6">
+                    <!-- Set Selector for Mode 2 -->
+                    <div class="bg-violet-50/70 rounded-2xl p-4 sm:p-5 border border-violet-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                            <div class="text-xs font-heading font-bold text-violet-700 uppercase">เลือกชุดทดลองสำหรับสแกน</div>
+                            <div class="flex flex-wrap gap-2 mt-2">
+                                <button type="button" id="m2-preset-1" onclick="setM2Preset(0)" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-heading font-semibold bg-violet-600 text-white shadow-2xs transition">
+                                    ชุดที่ 1: $A = \{1, 2\}$
+                                </button>
+                                <button type="button" id="m2-preset-2" onclick="setM2Preset(1)" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-heading font-semibold bg-white border border-slate-300 text-slate-700 hover:border-violet-500 transition">
+                                    ชุดที่ 2: $A = \{1, \{2\}\}$ (ปราบเซียน)
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="bg-white px-4 py-3 rounded-xl border border-violet-200 text-sm sm:text-base">
+                            <div class="text-xs text-slate-500 font-heading mb-0.5">สมาชิกภายใน $P(A)$ ปัจจุบัน:</div>
+                            <div id="m2-pa-reference" class="font-bold text-violet-950">
+                                $$P(A) = \{ \emptyset, \{1\}, \{2\}, \{1, 2\} \}$$
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 1: Draggable / Clickable Chips -->
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <label class="font-heading font-bold text-slate-800 text-sm sm:text-base">
+                                1. ลากก้อนข้อมูล (หรือคลิกเลือก) ไปวางในช่องซ้ายของประโยคสัญลักษณ์:
+                            </label>
+                            <span class="text-xs text-slate-500 hidden sm:inline">รองรับทั้ง Drag &amp; Drop และการคลิก</span>
+                        </div>
+                        <div id="m2-chips-pool" class="flex flex-wrap gap-2.5 p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Interactive Drop Zone & Symbol Selector -->
+                    <div class="rounded-2xl border-2 border-violet-200 bg-white p-5 sm:p-6 space-y-5 shadow-2xs">
+                        <div class="text-center text-xs font-heading font-semibold text-slate-500 uppercase tracking-wider">
+                            2. ประกอบประโยคสัญลักษณ์ที่ต้องการตรวจสอบ
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+                            <!-- Drop Slot X -->
+                            <div id="m2-drop-zone" 
+                                ondragover="handleDragOver(event)" 
+                                ondragleave="handleDragLeave(event)" 
+                                ondrop="handleDrop(event)"
+                                class="min-w-[120px] h-16 px-4 rounded-2xl border-2 border-dashed border-violet-400 bg-violet-50/50 flex items-center justify-center text-lg sm:text-xl font-bold text-violet-950 transition-all">
+                                <span id="m2-selected-chip-display" class="text-slate-400 text-sm font-heading font-normal">วางก้อนข้อมูลที่นี่</span>
+                            </div>
+
+                            <!-- Symbol Selector Buttons -->
+                            <div class="flex items-center gap-1.5 bg-slate-100 p-1.5 rounded-2xl border border-slate-200">
+                                <button type="button" onclick="selectM2Symbol('in')" id="sym-btn-in" class="w-12 h-12 rounded-xl font-bold text-xl bg-violet-600 text-white shadow transition" title="เป็นสมาชิก">
+                                    $\in$
+                                </button>
+                                <button type="button" onclick="selectM2Symbol('subset')" id="sym-btn-subset" class="w-12 h-12 rounded-xl font-bold text-xl bg-white text-slate-700 hover:bg-violet-50 transition" title="เป็นสับเซต">
+                                    $\subset$
+                                </button>
+                                <button type="button" onclick="selectM2Symbol('notin')" id="sym-btn-notin" class="w-12 h-12 rounded-xl font-bold text-xl bg-white text-slate-700 hover:bg-violet-50 transition" title="ไม่เป็นสมาชิก">
+                                    $\notin$
+                                </button>
+                                <button type="button" onclick="selectM2Symbol('notsubset')" id="sym-btn-notsubset" class="w-12 h-12 rounded-xl font-bold text-xl bg-white text-slate-700 hover:bg-violet-50 transition" title="ไม่เป็นสับเซต">
+                                    $\not\subset$
+                                </button>
+                            </div>
+
+                            <!-- Right side P(A) -->
+                            <div class="h-16 px-5 rounded-2xl bg-slate-900 text-amber-300 flex items-center justify-center text-xl sm:text-2xl font-bold shadow">
+                                $P(A)$
+                            </div>
+                        </div>
+
+                        <!-- Scan Button -->
+                        <div class="flex justify-center pt-1">
+                            <button type="button" onclick="runXrayScan()" class="xray-pulse px-6 py-3 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white font-heading font-bold text-sm sm:text-base shadow-md transition flex items-center gap-2">
+                                <span>🔬</span> สแกนตรวจสอบชั้นปีกกา (X-Ray Scan)
+                            </button>
+                        </div>
+
+                        <!-- X-Ray Result Panel -->
+                        <div id="m2-xray-result" class="hidden rounded-2xl p-5 border-2 transition-all space-y-3">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- ส่วนที่ 4: คำถามสิ่งที่ได้จากการทดลอง 5 ข้อ (Guided Discovery)     -->
+        <!-- ================================================================= -->
+        <section id="sec-4" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+            <div class="bg-slate-50/80 px-5 sm:px-7 py-4 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center font-heading font-bold text-lg shadow-sm shrink-0">
+                        4
+                    </div>
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-800">คำถามสิ่งที่ได้จากการทดลอง 5 ข้อ (Guided Discovery)</h2>
+                        <p class="text-xs sm:text-sm text-slate-500">สรุปองค์ความรู้จากการทดลองห่อหุ้มเพาเวอร์เซตและเครื่องสแกนชั้นปีกกา</p>
+                    </div>
+                </div>
+                <button type="button" onclick="toggleAllDiscovery()" class="self-start sm:self-center px-3.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-heading font-medium text-xs transition">
+                    เปิด/ปิด แนวคำตอบทั้งหมด
+                </button>
+            </div>
+
+            <div class="p-5 sm:p-7 space-y-4" id="discovery-list">
+                <!-- Q4.1 -->
+                <div class="rounded-2xl border border-slate-200 p-4 sm:p-5 bg-slate-50/40">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                        <div class="flex gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">1</span>
+                            <p class="text-slate-800 font-medium text-base">
+                                เมื่อนำสับเซตทั้งหมดของ $A$ มาห่อหุ้มด้วยปีกกาเพื่อสร้าง $P(A)$ สมาชิกแต่ละตัวที่อยู่ข้างใน $P(A)$ มีลักษณะโครงสร้างเป็นอย่างไร (เป็นตัวเลขโดดๆ หรือเป็นเซต)?
+                            </p>
+                        </div>
+                        <button type="button" onclick="toggleBox('disc-ans-1')" class="shrink-0 self-end sm:self-start px-3.5 py-1.5 rounded-xl bg-white border border-slate-300 hover:border-amber-500 text-slate-700 hover:text-amber-700 font-heading text-xs font-medium transition">
+                            ดูแนวคำตอบ
+                        </button>
+                    </div>
+                    <div id="disc-ans-1" class="hidden mt-3 pt-3 border-t border-slate-200/80 pl-10 text-sm sm:text-base text-slate-700 bg-amber-50/70 p-3.5 rounded-xl">
+                        <strong class="text-amber-900 font-heading">แนวคำตอบ:</strong> สมาชิกทุกตัวที่อยู่ข้างใน $P(A)$ มีลักษณะโครงสร้างเป็น <strong>"เซต"</strong> เสมอ (เพราะเกิดจากการนำสับเซตของ $A$ มาเป็นสมาชิก) เช่น $\emptyset, \{1\}, \{2\}, \{1, 2\}$ จะไม่มีตัวเลขโดดๆ ที่ไม่มีปีกกาครอบเป็นสมาชิกของ $P(A)$ เด็ดขาด
+                    </div>
+                </div>
+
+                <!-- Q4.2 -->
+                <div class="rounded-2xl border border-slate-200 p-4 sm:p-5 bg-slate-50/40">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                        <div class="flex gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">2</span>
+                            <p class="text-slate-800 font-medium text-base">
+                                เมื่อนักเรียนลาก $\emptyset$ ไปทดสอบกับ $P(A)$ ในเครื่องตรวจจับสัญลักษณ์ ระบบยอมรับทั้ง $\emptyset \in P(A)$ และ $\emptyset \subset P(A)$ หรือไม่ เพราะเหตุใด?
+                            </p>
+                        </div>
+                        <button type="button" onclick="toggleBox('disc-ans-2')" class="shrink-0 self-end sm:self-start px-3.5 py-1.5 rounded-xl bg-white border border-slate-300 hover:border-amber-500 text-slate-700 hover:text-amber-700 font-heading text-xs font-medium transition">
+                            ดูแนวคำตอบ
+                        </button>
+                    </div>
+                    <div id="disc-ans-2" class="hidden mt-3 pt-3 border-t border-slate-200/80 pl-10 text-sm sm:text-base text-slate-700 bg-amber-50/70 p-3.5 rounded-xl">
+                        <strong class="text-amber-900 font-heading">แนวคำตอบ:</strong> <strong>ยอมรับทั้งสองแบบ (ถูกต้องทั้งคู่)</strong> เพราะ:<br>
+                        1) <strong>$\emptyset \in P(A)$ เป็นจริง</strong> เนื่องจาก $\emptyset$ เป็นสับเซตตัวแรกสุดของ $A$ ($\emptyset \subset A$) จึงถูกบรรจุเป็นสมาชิกอยู่ข้างใน $P(A)$ เสมอ<br>
+                        2) <strong>$\emptyset \subset P(A)$ เป็นจริง</strong> ตามสมบัติพื้นฐานของเซตที่ว่า "เซตว่างเป็นสับเซตของทุกเซต" และ $P(A)$ ก็เป็นเซตหนึ่ง
+                    </div>
+                </div>
+
+                <!-- Q4.3 -->
+                <div class="rounded-2xl border border-slate-200 p-4 sm:p-5 bg-slate-50/40">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                        <div class="flex gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">3</span>
+                            <p class="text-slate-800 font-medium text-base">
+                                เมื่อนักเรียนลากตัวเซต $A$ เองไปวางหน้า $P(A)$ ต้องใช้สัญลักษณ์ $\in$ หรือ $\subset$ จึงจะขึ้นสถานะ "ถูกต้อง"?
+                            </p>
+                        </div>
+                        <button type="button" onclick="toggleBox('disc-ans-3')" class="shrink-0 self-end sm:self-start px-3.5 py-1.5 rounded-xl bg-white border border-slate-300 hover:border-amber-500 text-slate-700 hover:text-amber-700 font-heading text-xs font-medium transition">
+                            ดูแนวคำตอบ
+                        </button>
+                    </div>
+                    <div id="disc-ans-3" class="hidden mt-3 pt-3 border-t border-slate-200/80 pl-10 text-sm sm:text-base text-slate-700 bg-amber-50/70 p-3.5 rounded-xl">
+                        <strong class="text-amber-900 font-heading">แนวคำตอบ:</strong> ต้องใช้สัญลักษณ์ <strong>$\in$</strong> (นั่นคือ <strong>$A \in P(A)$</strong>) จึงจะถูกต้อง เพราะตัวเซต $A$ ทั้งก้อนเป็นสับเซตของตัวมันเอง ($A \subset A$) จึงถูกนับเป็น <strong>สมาชิกตัวหนึ่ง</strong> ภายใน $P(A)$ (หากต้องการใช้ $\subset$ จะต้องใส่ปีกกาครอบเพิ่มเป็น $\{A\} \subset P(A)$)
+                    </div>
+                </div>
+
+                <!-- Q4.4 -->
+                <div class="rounded-2xl border border-slate-200 p-4 sm:p-5 bg-slate-50/40">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                        <div class="flex gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">4</span>
+                            <p class="text-slate-800 font-medium text-base">
+                                หากกดปุ่ม "สร้างเพาเวอร์เซตซ้อนเพาเวอร์เซต" $P(P(A))$ จากเซตตั้งต้น $A = \{1, 2\}$ จำนวนสมาชิกของ $P(A)$ และ $P(P(A))$ เพิ่มขึ้นเป็นเท่าใด?
+                            </p>
+                        </div>
+                        <button type="button" onclick="toggleBox('disc-ans-4')" class="shrink-0 self-end sm:self-start px-3.5 py-1.5 rounded-xl bg-white border border-slate-300 hover:border-amber-500 text-slate-700 hover:text-amber-700 font-heading text-xs font-medium transition">
+                            ดูแนวคำตอบ
+                        </button>
+                    </div>
+                    <div id="disc-ans-4" class="hidden mt-3 pt-3 border-t border-slate-200/80 pl-10 text-sm sm:text-base text-slate-700 bg-amber-50/70 p-3.5 rounded-xl">
+                        <strong class="text-amber-900 font-heading">แนวคำตอบ:</strong> จากเซตตั้งต้น $A = \{1, 2\}$ ซึ่งมี $n(A) = 2$:<br>
+                        • จำนวนสมาชิกของ $P(A)$ คือ <strong>$n(P(A)) = 2^2 = 4$ ตัว</strong><br>
+                        • จำนวนสมาชิกของ $P(P(A))$ คือ <strong>$n(P(P(A))) = 2^{n(P(A))} = 2^4 = 16$ ตัว</strong>
+                    </div>
+                </div>
+
+                <!-- Q4.5 -->
+                <div class="rounded-2xl border border-slate-200 p-4 sm:p-5 bg-slate-50/40">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                        <div class="flex gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">5</span>
+                            <p class="text-slate-800 font-medium text-base">
+                                นักเรียนค้นพบกฎลัดอย่างไรในการตรวจสอบว่า $X \in P(A)$ โดยไม่ต้องเขียนแจกแจงสมาชิกของ $P(A)$ ออกมาทั้งหมด?
+                            </p>
+                        </div>
+                        <button type="button" onclick="toggleBox('disc-ans-5')" class="shrink-0 self-end sm:self-start px-3.5 py-1.5 rounded-xl bg-white border border-slate-300 hover:border-amber-500 text-slate-700 hover:text-amber-700 font-heading text-xs font-medium transition">
+                            ดูแนวคำตอบ
+                        </button>
+                    </div>
+                    <div id="disc-ans-5" class="hidden mt-3 pt-3 border-t border-slate-200/80 pl-10 text-sm sm:text-base text-slate-700 bg-amber-50/70 p-3.5 rounded-xl">
+                        <strong class="text-amber-900 font-heading">แนวคำตอบ:</strong> ใช้กฎทองการถอดชั้นปีกกา <strong>"$X \in P(A) \iff X \subset A$"</strong> นั่นคือ เปลี่ยนตัว $P$ และสัญลักษณ์ $\in$ ให้กลายเป็นสัญลักษณ์ $\subset$ แล้วตรวจสอบเพียงว่า <strong>"สมาชิกทุกตัวของ $X$ อยู่ในเซต $A$ หรือไม่"</strong> หากอยู่ครบทุกตัว แสดงว่า $X \in P(A)$ เป็นจริงทันทีโดยไม่ต้องเสียเวลาแจกแจง $P(A)$ ทั้งเซต
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- ส่วนที่ 5: คำถามสรุปเนื้อหาในแผน 5 ข้อ (Interactive Assessment)      -->
+        <!-- ================================================================= -->
+        <section id="sec-5" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+            <div class="bg-slate-50/80 px-5 sm:px-7 py-4 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-heading font-bold text-lg shadow-sm shrink-0">
+                        5
+                    </div>
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-800">คำถามสรุปเนื้อหาในแผน 5 ข้อ (Interactive Assessment)</h2>
+                        <p class="text-xs sm:text-sm text-slate-500">คลิกตัวเลือกวงกลมเพื่อตรวจคำตอบอัตโนมัติ พร้อมเปิดดูเฉลยละเอียดรายข้อ</p>
+                    </div>
+                </div>
+
+                <!-- Score Counter & Reset -->
+                <div class="flex items-center gap-2 self-start sm:self-center">
+                    <div class="px-4 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-heading font-semibold text-sm">
+                        คะแนนรวม: <span id="quiz-score-display" class="text-emerald-600 font-bold text-base">0</span> / 5
+                    </div>
+                    <button type="button" onclick="resetQuiz()" class="px-3 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-heading text-xs font-medium transition">
+                        รีเซ็ตคำตอบ
+                    </button>
+                </div>
+            </div>
+
+            <div class="p-5 sm:p-7 space-y-6" id="quiz-list-container">
+                <!-- Quiz rendered via JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- FOOTER SECTION (max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8) -->
+    <!-- ===================================================================== -->
+    <footer class="bg-slate-900 text-slate-400 border-t border-slate-800 mt-12">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
+            <div class="text-center sm:text-left">
+                <p class="font-heading font-semibold text-slate-200">
+                    แผนการจัดการเรียนรู้ที่ 4: เพาเวอร์เซต (Power Set) และสมบัติสำคัญ
+                </p>
+                <p class="mt-0.5 text-slate-400">
+                    สื่อการเรียนรู้คณิตศาสตร์ระดับมัธยมศึกษาตอนปลาย • แสดงผลสมการคณิตศาสตร์ด้วย MathJax 3
+                </p>
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="#sec-3" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-heading transition">
+                    ↑ กลับไปที่โมเดลทดลอง
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT LOGIC                                                      -->
+    <!-- ===================================================================== -->
+    <script>
+        // ==========================================
+        // HELPER: TOAST NOTIFICATION (ไม่ใช้ alert)
+        // ==========================================
+        let toastTimer = null;
+        function showToast(msg, icon = 'ℹ️') {
+            const toast = document.getElementById('toast-notification');
+            document.getElementById('toast-message').textContent = msg;
+            document.getElementById('toast-icon').textContent = icon;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3200);
+        }
+
+        function typesetMath(targetEl = null) {
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                if (targetEl) {
+                    MathJax.typesetPromise([targetEl]);
+                } else {
+                    MathJax.typesetPromise();
+                }
+            }
+        }
+
+        // ==========================================
+        // LAB MODE SWITCHER
+        // ==========================================
+        function switchLabMode(mode) {
+            const m1 = document.getElementById('lab-mode-1');
+            const m2 = document.getElementById('lab-mode-2');
+            const btn1 = document.getElementById('tab-btn-mode1');
+            const btn2 = document.getElementById('tab-btn-mode2');
+
+            if (mode === 1) {
+                m1.classList.remove('hidden');
+                m2.classList.add('hidden');
+                btn1.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-heading font-semibold bg-white text-violet-900 shadow transition';
+                btn2.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-heading font-semibold text-white/85 hover:text-white transition';
+            } else {
+                m1.classList.add('hidden');
+                m2.classList.remove('hidden');
+                btn2.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-heading font-semibold bg-white text-violet-900 shadow transition';
+                btn1.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-heading font-semibold text-white/85 hover:text-white transition';
+                renderM2Chips();
+            }
+            typesetMath(document.getElementById('sec-3'));
+        }
+
+        // ==========================================
+        // MODE 1: POWER SET PACKAGER & NESTED P(P(A))
+        // ==========================================
+        let m1Elements = ['1', '2'];
+        let isPackedPA = false;
+        let isShownPPA = false;
+
+        function formatLatexSet(arr) {
+            if (!arr || arr.length === 0) return '\\emptyset';
+            return '\\{' + arr.join(', ') + '\\}';
+        }
+
+        function generateAllSubsets(elements) {
+            const n = elements.length;
+            const total = Math.pow(2, n);
+            const subsets = [];
+            // Group by size from 0 to n for clean mathematical order
+            for (let size = 0; size <= n; size++) {
+                for (let mask = 0; mask < total; mask++) {
+                    const sub = [];
+                    for (let i = 0; i < n; i++) {
+                        if ((mask >> i) & 1) sub.push(elements[i]);
+                    }
+                    if (sub.length === size) {
+                        subsets.push(sub);
+                    }
+                }
+            }
+            return subsets;
+        }
+
+        function setM1Elements(arr) {
+            m1Elements = [...arr];
+            isPackedPA = false;
+            isShownPPA = false;
+            document.getElementById('ppa-visual-stage').classList.add('hidden');
+            renderMode1();
+        }
+
+        document.getElementById('m1-add-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const input = document.getElementById('m1-element-input');
+            const val = input.value.trim();
+            if (!val) {
+                showToast('กรุณาพิมพ์สมาชิกที่ต้องการเพิ่มก่อน', 'ℹ️');
+                return;
+            }
+            if (m1Elements.length >= 3) {
+                showToast('ในโหมดห่อหุ้มเพาเวอร์เซต กำหนดสมาชิกตั้งต้นได้สูงสุด 3 ตัว (จะได้ P(A) 8 ตัว และ P(P(A)) 256 ตัว)', '⚠️');
+                return;
+            }
+            if (m1Elements.includes(val)) {
+                showToast(`สมาชิก "${val}" มีอยู่ในเซต A แล้ว`, '⚠️');
+                return;
+            }
+            m1Elements.push(val);
+            isPackedPA = false;
+            isShownPPA = false;
+            document.getElementById('ppa-visual-stage').classList.add('hidden');
+            input.value = '';
+            renderMode1();
+        });
+
+        function removeM1Element(idx) {
+            m1Elements.splice(idx, 1);
+            isPackedPA = false;
+            isShownPPA = false;
+            document.getElementById('ppa-visual-stage').classList.add('hidden');
+            renderMode1();
+        }
+
+        function togglePackPA(packState) {
+            isPackedPA = packState;
+            renderPAStage();
+            typesetMath(document.getElementById('pa-visual-stage'));
+        }
+
+        function toggleNestedPPA() {
+            isShownPPA = !isShownPPA;
+            const stage = document.getElementById('ppa-visual-stage');
+            if (isShownPPA) {
+                stage.classList.remove('hidden');
+                renderPPAStage();
+                typesetMath(stage);
+            } else {
+                stage.classList.add('hidden');
+            }
+        }
+
+        function renderMode1() {
+            const n = m1Elements.length;
+            const npa = Math.pow(2, n);
+            const nppa = Math.pow(2, npa);
+
+            document.getElementById('m1-count-badge').innerHTML = `$n(A) = ${n}$`;
+            document.getElementById('m1-set-a-display').innerHTML = `$$A = ${formatLatexSet(m1Elements)}$$`;
+            document.getElementById('m1-stat-na').textContent = n;
+            document.getElementById('m1-stat-npa').textContent = npa;
+            document.getElementById('m1-stat-nppa').textContent = nppa;
+
+            // Disable add button if n >= 3
+            const addBtn = document.getElementById('m1-add-btn');
+            const addInput = document.getElementById('m1-element-input');
+            if (n >= 3) {
+                addBtn.disabled = true;
+                addBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                addInput.disabled = true;
+                addInput.placeholder = 'ครบสูงสุด 3 ตัวแล้ว';
+            } else {
+                addBtn.disabled = false;
+                addBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                addInput.disabled = false;
+                addInput.placeholder = 'เพิ่มสมาชิกเอง เช่น x, 5, {1}...';
+            }
+
+            // Render Element Chips
+            const chipsEl = document.getElementById('m1-chips-list');
+            if (n === 0) {
+                chipsEl.innerHTML = `<span class="text-xs text-slate-400 italic">ไม่มีสมาชิก ($A = \\emptyset$)</span>`;
+            } else {
+                chipsEl.innerHTML = m1Elements.map((el, idx) => `
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white border border-slate-300 text-slate-800 text-sm font-medium shadow-2xs">
+                        <span>$${el}$</span>
+                        <button type="button" onclick="removeM1Element(${idx})" class="w-4 h-4 rounded-full bg-slate-200 hover:bg-rose-500 hover:text-white text-slate-600 flex items-center justify-center text-xs transition">&times;</button>
+                    </span>
+                `).join('');
+            }
+
+            renderPAStage();
+            if (isShownPPA) renderPPAStage();
+            typesetMath(document.getElementById('lab-mode-1'));
+        }
+
+        function renderPAStage() {
+            const stage = document.getElementById('pa-visual-stage');
+            const subsets = generateAllSubsets(m1Elements);
+            const btnPack = document.getElementById('btn-pack-pa');
+            const btnUnpack = document.getElementById('btn-unpack-pa');
+
+            if (!isPackedPA) {
+                btnUnpack.className = 'px-3.5 py-2 rounded-xl bg-slate-800 text-white font-heading text-xs font-semibold transition';
+                btnPack.className = 'px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-heading text-xs sm:text-sm font-semibold shadow transition flex items-center gap-1.5';
+
+                stage.className = 'p-4 sm:p-6 rounded-2xl bg-white border-2 border-dashed border-slate-300 transition-all min-h-[120px] flex flex-col items-center justify-center gap-3';
+                stage.innerHTML = `
+                    <div class="text-xs font-heading font-semibold text-slate-500">
+                        สับเซตทั้งหมดของ $A$ มี ${subsets.length} ก้อน (ยังไม่ได้รวบใส่กล่องปีกกา $P(A)$):
+                    </div>
+                    <div class="flex flex-wrap items-center justify-center gap-2.5">
+                        ${subsets.map(sub => `
+                            <div class="px-3.5 py-2 rounded-xl bg-slate-100 border border-slate-300 text-slate-800 font-semibold text-base shadow-2xs">
+                                $${formatLatexSet(sub)}$
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            } else {
+                btnPack.className = 'px-4 py-2 rounded-xl bg-emerald-600 text-white font-heading text-xs sm:text-sm font-semibold shadow transition flex items-center gap-1.5';
+                btnUnpack.className = 'px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-heading text-xs font-semibold transition';
+
+                const subsetLatexList = subsets.map(s => formatLatexSet(s));
+                stage.className = 'p-4 sm:p-6 rounded-2xl bg-violet-50/70 border-2 border-violet-500 transition-all min-h-[120px] flex flex-col items-center justify-center gap-3 animate-brace-snap';
+                stage.innerHTML = `
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-600 text-white text-xs font-heading font-semibold">
+                        <span>🎁</span> ห่อหุ้มด้วยกล่องปีกกาใหญ่เรียบร้อย! กลายเป็น $P(A)$ ที่มีสมาชิก ${subsets.length} ตัว
+                    </div>
+                    <div class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 text-lg sm:text-xl font-bold text-violet-950 bg-white px-4 py-3 rounded-2xl border border-violet-200 shadow-xs">
+                        <span class="text-violet-700">$P(A) =$</span>
+                        <span class="text-3xl sm:text-4xl font-light text-rose-600 select-none">{</span>
+                        ${subsetLatexList.map((tex, i) => `
+                            <span class="px-2.5 py-1 rounded-lg bg-violet-100/80 border border-violet-300 text-violet-950 text-base">
+                                $${tex}$
+                            </span>${i < subsetLatexList.length - 1 ? '<span class="text-slate-400 font-bold">,</span>' : ''}
+                        `).join('')}
+                        <span class="text-3xl sm:text-4xl font-light text-rose-600 select-none">}</span>
+                    </div>
+                `;
+            }
+        }
+
+        function renderPPAStage() {
+            const stage = document.getElementById('ppa-visual-stage');
+            const n = m1Elements.length;
+            const subsetsOfA = generateAllSubsets(m1Elements); // These are elements of P(A)
+            const npa = subsetsOfA.length;
+            const nppa = Math.pow(2, npa);
+
+            const paItemsLatex = subsetsOfA.map(s => formatLatexSet(s));
+
+            if (n <= 2) {
+                // Can display all elements of P(P(A)) completely (n=0 -> 2, n=1 -> 4, n=2 -> 16)
+                const subsetsOfPA = generateAllSubsets(paItemsLatex);
+                stage.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200 pb-2.5">
+                        <span class="font-heading font-bold text-amber-950 text-sm sm:text-base">
+                            ผลลัพธ์เพาเวอร์เซตซ้อนเพาเวอร์เซต $P(P(A))$ ครบทุกตัว:
+                        </span>
+                        <span class="px-3 py-1 rounded-full bg-amber-500 text-white font-heading font-bold text-xs">
+                            $n(P(P(A))) = 2^{${npa}} = ${nppa}$ เซต
+                        </span>
+                    </div>
+                    <div class="text-sm text-slate-700">
+                        เนื่องจาก $P(A)$ มีสมาชิก ${npa} ตัว เมื่อนำมาสร้างสับเซตทั้งหมดของ $P(A)$ จะได้สมาชิกใน $P(P(A))$ ทั้งหมด <strong>${nppa} ตัว</strong> ดังนี้:
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 max-h-64 overflow-y-auto p-2 bg-slate-50 rounded-xl border border-slate-200">
+                        ${subsetsOfPA.map((sub, idx) => `
+                            <div class="px-3 py-2 rounded-lg bg-white border border-amber-200/80 text-xs sm:text-sm font-medium text-slate-800 flex items-center gap-2">
+                                <span class="text-[10px] font-heading font-bold text-amber-600 shrink-0">#${idx + 1}</span>
+                                <span class="truncate">$${formatLatexSet(sub)}$</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            } else {
+                // n = 3 -> npa = 8 -> nppa = 2^8 = 256
+                stage.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200 pb-2.5">
+                        <span class="font-heading font-bold text-amber-950 text-sm sm:text-base">
+                            การคำนวณโครงสร้าง $P(P(A))$ เมื่อ $n(A) = 3$:
+                        </span>
+                        <span class="px-3 py-1 rounded-full bg-amber-500 text-white font-heading font-bold text-xs">
+                            $n(P(P(A))) = 2^{8} = 256$ เซต
+                        </span>
+                    </div>
+                    <div class="text-sm text-slate-700 space-y-2">
+                        <p>
+                            1) เซต $A$ มีสมาชิก $3$ ตัว $\implies P(A)$ มีสมาชิก $n(P(A)) = 2^3 = 8$ ตัว<br>
+                            2) เมื่อสร้าง $P(P(A))$ จะมีสมาชิกมากถึง <strong>$2^8 = 256$ เซต</strong> (ซ้อนปีกกาถึง 2 ชั้น!)
+                        </p>
+                        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-950">
+                            <strong>ตัวอย่างสมาชิกบางส่วนใน $P(P(A))$:</strong><br>
+                            $$P(P(A)) = \\Big\\{ \\emptyset,\\ \\{\\emptyset\\},\\ \\{\\{${m1Elements[0]}\\}\\},\\ \\{\\emptyset, \\{${m1Elements[0]}\\}\\},\\ \\dots,\\ P(A) \\Big\\}$$
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // ==========================================
+        // MODE 2: SYMBOL DETECTOR (∈ vs ⊂) X-RAY
+        // ==========================================
+        const m2Presets = [
+            {
+                name: 'ชุดที่ 1: A = {1, 2}',
+                setALatex: '\\{1, 2\\}',
+                paLatex: '\\{ \\emptyset, \\{1\\}, \\{2\\}, \\{1, 2\\} \\}',
+                // Elements that actually belong to A (for checking X ⊂ A)
+                elementsInA: ['1', '2'],
+                // Exact string representations of elements inside P(A) (for checking X ∈ P(A))
+                elementsInPA: ['\\emptyset', '\\{1\\}', '\\{2\\}', '\\{1, 2\\}'],
+                chips: [
+                    { id: 'c_empty', latex: '\\emptyset', isSet: true, elementsInside: [] },
+                    { id: 'c_1_set', latex: '\\{1\\}', isSet: true, elementsInside: ['1'] },
+                    { id: 'c_1_raw', latex: '1', isSet: false, elementsInside: null },
+                    { id: 'c_12_set', latex: '\\{1, 2\\}', isSet: true, elementsInside: ['1', '2'] },
+                    { id: 'c_11_set', latex: '\\{\\{1\\}\\}', isSet: true, elementsInside: ['\\{1\\}'] },
+                    { id: 'c_2_set', latex: '\\{2\\}', isSet: true, elementsInside: ['2'] }
+                ]
+            },
+            {
+                name: 'ชุดที่ 2: A = {1, {2}}',
+                setALatex: '\\{1, \\{2\\}\\}',
+                paLatex: '\\{ \\emptyset, \\{1\\}, \\{\\{2\\}\\}, \\{1, \\{2\\}\\} \\}',
+                elementsInA: ['1', '\\{2\\}'],
+                elementsInPA: ['\\emptyset', '\\{1\\}', '\\{\\{2\\}\\}', '\\{1, \\{2\\}\\}'],
+                chips: [
+                    { id: 'c2_empty', latex: '\\emptyset', isSet: true, elementsInside: [] },
+                    { id: 'c2_1_set', latex: '\\{1\\}', isSet: true, elementsInside: ['1'] },
+                    { id: 'c2_2_set', latex: '\\{2\\}', isSet: true, elementsInside: ['2'] },
+                    { id: 'c2_22_set', latex: '\\{\\{2\\}\\}', isSet: true, elementsInside: ['\\{2\\}'] },
+                    { id: 'c2_1_raw', latex: '1', isSet: false, elementsInside: null },
+                    { id: 'c2_full', latex: '\\{1, \\{2\\}\\}', isSet: true, elementsInside: ['1', '\\{2\\}'] }
+                ]
+            }
+        ];
+
+        let currentM2PresetIdx = 0;
+        let selectedM2Chip = null;
+        let selectedM2Symbol = 'in'; // 'in', 'subset', 'notin', 'notsubset'
+
+        function setM2Preset(idx) {
+            currentM2PresetIdx = idx;
+            selectedM2Chip = null;
+            document.getElementById('m2-xray-result').classList.add('hidden');
+
+            const btn0 = document.getElementById('m2-preset-1');
+            const btn1 = document.getElementById('m2-preset-2');
+            if (idx === 0) {
+                btn0.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-heading font-semibold bg-violet-600 text-white shadow-2xs transition';
+                btn1.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-heading font-semibold bg-white border border-slate-300 text-slate-700 hover:border-violet-500 transition';
+            } else {
+                btn1.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-heading font-semibold bg-violet-600 text-white shadow-2xs transition';
+                btn0.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-heading font-semibold bg-white border border-slate-300 text-slate-700 hover:border-violet-500 transition';
+            }
+
+            const preset = m2Presets[idx];
+            document.getElementById('m2-pa-reference').innerHTML = `$$P(A) = ${preset.paLatex}$$`;
+            document.getElementById('m2-selected-chip-display').innerHTML = `<span class="text-slate-400 text-sm font-heading font-normal">วางก้อนข้อมูลที่นี่</span>`;
+
+            renderM2Chips();
+            typesetMath(document.getElementById('lab-mode-2'));
+        }
+
+        function renderM2Chips() {
+            const pool = document.getElementById('m2-chips-pool');
+            const preset = m2Presets[currentM2PresetIdx];
+
+            pool.innerHTML = preset.chips.map(chip => {
+                const isSelected = (selectedM2Chip && selectedM2Chip.id === chip.id);
+                return `
+                    <div draggable="true" 
+                        ondragstart="handleDragStart(event, '${chip.id}')"
+                        onclick="selectM2ChipById('${chip.id}')"
+                        class="cursor-grab active:cursor-grabbing px-4 py-2 rounded-xl border-2 font-bold text-base sm:text-lg transition select-none shadow-2xs ${isSelected ? 'bg-violet-600 border-violet-600 text-white ring-2 ring-violet-300' : 'bg-white border-slate-300 hover:border-violet-500 text-slate-800'}">
+                        $${chip.latex}$
+                    </div>
+                `;
+            }).join('');
+            typesetMath(pool);
+        }
+
+        function handleDragStart(e, chipId) {
+            e.dataTransfer.setData('text/plain', chipId);
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            document.getElementById('m2-drop-zone').classList.add('drag-over-zone');
+        }
+
+        function handleDragLeave(e) {
+            document.getElementById('m2-drop-zone').classList.remove('drag-over-zone');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            document.getElementById('m2-drop-zone').classList.remove('drag-over-zone');
+            const chipId = e.dataTransfer.getData('text/plain');
+            selectM2ChipById(chipId);
+        }
+
+        function selectM2ChipById(chipId) {
+            const preset = m2Presets[currentM2PresetIdx];
+            const found = preset.chips.find(c => c.id === chipId);
+            if (!found) return;
+            selectedM2Chip = found;
+            document.getElementById('m2-selected-chip-display').innerHTML = `$${found.latex}$`;
+            document.getElementById('m2-xray-result').classList.add('hidden');
+            renderM2Chips();
+            typesetMath(document.getElementById('m2-drop-zone'));
+        }
+
+        function selectM2Symbol(sym) {
+            selectedM2Symbol = sym;
+            const syms = ['in', 'subset', 'notin', 'notsubset'];
+            syms.forEach(s => {
+                const btn = document.getElementById(`sym-btn-${s}`);
+                if (s === sym) {
+                    btn.className = 'w-12 h-12 rounded-xl font-bold text-xl bg-violet-600 text-white shadow transition';
+                } else {
+                    btn.className = 'w-12 h-12 rounded-xl font-bold text-xl bg-white text-slate-700 hover:bg-violet-50 transition';
+                }
+            });
+            document.getElementById('m2-xray-result').classList.add('hidden');
+        }
+
+        function runXrayScan() {
+            if (!selectedM2Chip) {
+                showToast('กรุณาลากหรือคลิกเลือกก้อนข้อมูลไปวางในช่องด้านซ้ายก่อนสแกน', '⚠️');
+                return;
+            }
+
+            const preset = m2Presets[currentM2PresetIdx];
+            const chip = selectedM2Chip;
+
+            // Mathematical evaluation:
+            // 1. Is chip ∈ P(A)?  <=>  chip ⊂ A
+            const isElementOfPA = preset.elementsInPA.includes(chip.latex);
+
+            // 2. Is chip ⊂ P(A)?  <=>  chip is a set AND every element inside chip is an element of P(A)
+            let isSubsetOfPA = false;
+            if (chip.isSet) {
+                if (chip.latex === '\\emptyset') {
+                    isSubsetOfPA = true; // Empty set is a subset of every set
+                } else if (chip.elementsInside) {
+                    isSubsetOfPA = chip.elementsInside.every(el => preset.elementsInPA.includes(el));
+                }
+            }
+
+            let userClaimIsTrue = false;
+            let symbolLatex = '';
+            if (selectedM2Symbol === 'in') {
+                userClaimIsTrue = isElementOfPA;
+                symbolLatex = '\\in';
+            } else if (selectedM2Symbol === 'subset') {
+                userClaimIsTrue = isSubsetOfPA;
+                symbolLatex = '\\subset';
+            } else if (selectedM2Symbol === 'notin') {
+                userClaimIsTrue = !isElementOfPA;
+                symbolLatex = '\\notin';
+            } else if (selectedM2Symbol === 'notsubset') {
+                userClaimIsTrue = !isSubsetOfPA;
+                symbolLatex = '\\not\\subset';
+            }
+
+            // Build detailed X-ray explanation
+            let xrayStepsHTML = '';
+            if (selectedM2Symbol === 'in' || selectedM2Symbol === 'notin') {
+                xrayStepsHTML = `
+                    <div class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1.5 text-sm">
+                        <div class="font-heading font-bold text-violet-900">🔬 ผลการสแกน X-Ray (ถอดปีกกา $P(A)$ ออก 1 ชั้น):</div>
+                        <div>• กฎทองการแปลงสัญลักษณ์: <strong>$${chip.latex} \\in P(A) \\iff ${chip.latex} \\subset A$</strong> (เมื่อ $A = ${preset.setALatex}$)</div>
+                        <div>• ตรวจสอบว่า $${chip.latex}$ เป็นสับเซตของ $A$ หรือไม่: 
+                            ${isElementOfPA 
+                                ? `<span class="text-emerald-700 font-bold">เป็นสับเซตของ $A$ จริง!</span> (จึงพบก้อน $${chip.latex}$ วางอยู่ข้างใน $P(A)$)` 
+                                : `<span class="text-rose-600 font-bold">ไม่เป็นสับเซตของ $A$</span> ${!chip.isSet ? `(เพราะ $${chip.latex}$ เป็นสมาชิกโดดๆ ไม่ใช่เซต)` : `(เพราะมีสมาชิกข้างในที่ไม่อยู่ใน $A$)`}`
+                            }
+                        </div>
+                    </div>
+                `;
+            } else {
+                xrayStepsHTML = `
+                    <div class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1.5 text-sm">
+                        <div class="font-heading font-bold text-violet-900">🔬 ผลการสแกน X-Ray (ตรวจความเป็นสับเซตของ $P(A)$):</div>
+                        <div>• การจะเป็นสับเซตของ $P(A)$ ได้ ก้อน $${chip.latex}$ ต้องเป็นเซต และ <strong>สมาชิกทุกตัวข้างใน $${chip.latex}$</strong> ต้องปรากฏอยู่ใน $P(A) = ${preset.paLatex}$</div>
+                        <div>• ผลการตรวจสอบ: 
+                            ${isSubsetOfPA 
+                                ? `<span class="text-emerald-700 font-bold">เป็นสับเซตของ $P(A)$ จริง!</span> ${chip.latex === '\\emptyset' ? '(เพราะเซตว่างเป็นสับเซตของทุกเซต)' : `(เพราะสมาชิกภายในคือ $${chip.elementsInside.join(', ')}\\ $ เป็นสมาชิกของ $P(A)$ จริง)`}` 
+                                : `<span class="text-rose-600 font-bold">ไม่เป็นสับเซตของ $P(A)$</span> ${!chip.isSet ? `(เพราะ $${chip.latex}$ ไม่ใช่เซต)` : `(เพราะสมาชิกภายในคือ $${chip.elementsInside.join(', ')}\\ $ ไม่ได้เป็นสมาชิกของ $P(A)$)`}`
+                            }
+                        </div>
+                    </div>
+                `;
+            }
+
+            const resultBox = document.getElementById('m2-xray-result');
+            resultBox.classList.remove('hidden');
+            if (userClaimIsTrue) {
+                resultBox.className = 'rounded-2xl p-5 border-2 border-emerald-500 bg-emerald-50/70 space-y-3 animate-brace-snap';
+                resultBox.innerHTML = `
+                    <div class="flex items-center gap-2 text-emerald-800 font-heading font-bold text-base sm:text-lg">
+                        <span class="text-xl">✅</span>
+                        <span>ถูกต้อง! ประโยคสัญลักษณ์ $${chip.latex} ${symbolLatex} P(A)$ เป็นจริง</span>
+                    </div>
+                    ${xrayStepsHTML}
+                `;
+            } else {
+                resultBox.className = 'rounded-2xl p-5 border-2 border-rose-500 bg-rose-50/70 space-y-3 animate-brace-snap';
+                resultBox.innerHTML = `
+                    <div class="flex items-center gap-2 text-rose-800 font-heading font-bold text-base sm:text-lg">
+                        <span class="text-xl">❌</span>
+                        <span>ยังไม่ถูกต้อง! ประโยคสัญลักษณ์ $${chip.latex} ${symbolLatex} P(A)$ เป็นเท็จ</span>
+                    </div>
+                    ${xrayStepsHTML}
+                `;
+            }
+
+            typesetMath(resultBox);
+        }
+
+        // ==========================================
+        // SECTION 4: DISCOVERY TOGGLES
+        // ==========================================
+        function toggleBox(id) {
+            const el = document.getElementById(id);
+            el.classList.toggle('hidden');
+            if (!el.classList.contains('hidden')) {
+                typesetMath(el);
+            }
+        }
+
+        let allDiscShown = false;
+        function toggleAllDiscovery() {
+            allDiscShown = !allDiscShown;
+            for (let i = 1; i <= 5; i++) {
+                const el = document.getElementById(`disc-ans-${i}`);
+                if (allDiscShown) el.classList.remove('hidden');
+                else el.classList.add('hidden');
+            }
+            if (allDiscShown) {
+                typesetMath(document.getElementById('discovery-list'));
+            }
+        }
+
+        // ==========================================
+        // SECTION 5: FORMATIVE QUIZ (5 QUESTIONS)
+        // ==========================================
+        const quizQuestions = [
+            {
+                id: 1,
+                tag: 'การแจกแจงสมาชิก P(A)',
+                difficulty: 'ระดับพื้นฐาน',
+                question: 'กำหนดให้ $A = \\{a, \\{b\\}\\}$ จงเขียนแจกแจงสมาชิกของ $P(A)$ ให้ถูกต้อง',
+                options: [
+                    '$P(A) = \\{ \\emptyset, a, \\{b\\}, \\{a, \\{b\\}\\} \\}$',
+                    '$P(A) = \\{ \\emptyset, \\{a\\}, \\{b\\}, \\{a, \\{b\\}\\} \\}$',
+                    '$P(A) = \\{ \\emptyset, \\{a\\}, \\{\\{b\\}\\}, \\{a, \\{b\\}\\} \\}$',
+                    '$P(A) = \\{ \\{a\\}, \\{\\{b\\}\\}, \\{a, \\{b\\}\\} \\}$'
+                ],
+                correctIndex: 2,
+                explanation: `
+                    <p>เซต $A = \\{a, \\{b\\}\\}$ มีสมาชิก $2$ ตัว ได้แก่ $a$ และ $\\{b\\}$ ดังนั้น $n(P(A)) = 2^2 = 4$ ตัว ดังนี้:</p>
+                    <ul class="list-disc pl-5 space-y-1 mt-1">
+                        <li>สับเซตที่มีสมาชิก $0$ ตัว: $\\emptyset$</li>
+                        <li>สับเซตที่มีสมาชิก $1$ ตัว: นำสมาชิกแต่ละตัวมาใส่ปีกกาครอบอีก $1$ ชั้น จะได้ $\\{a\\}$ และ $\\{\\{b\\}\\}$</li>
+                        <li>สับเซตที่มีสมาชิก $2$ ตัว: $\\{a, \\{b\\}\\}$</li>
+                    </ul>
+                    <p class="mt-1 font-semibold text-emerald-900">ดังนั้น $P(A) = \\{ \\emptyset, \\{a\\}, \\{\\{b\\}\\}, \\{a, \\{b\\}\\} \\}$</p>
+                `
+            },
+            {
+                id: 2,
+                tag: 'การคำนวณจำนวนสมาชิก',
+                difficulty: 'ระดับปานกลาง',
+                question: 'ถ้า $n(A) = 3$ จงหาค่าของ $n(P(A))$ และ $n(P(P(A)))$ ตามลำดับ',
+                options: [
+                    '$8$ และ $256$',
+                    '$6$ และ $36$',
+                    '$8$ และ $64$',
+                    '$9$ และ $81$'
+                ],
+                correctIndex: 0,
+                explanation: `
+                    <p>จากสูตรจำนวนสมาชิกของเพาเวอร์เซต $n(P(X)) = 2^{n(X)}$ จะได้ว่า:</p>
+                    <ul class="list-disc pl-5 space-y-1 mt-1">
+                        <li>หา $n(P(A))$: เมื่อ $n(A) = 3$ จะได้ $n(P(A)) = 2^3 = 8$</li>
+                        <li>หา $n(P(P(A)))$: มอง $P(A)$ เป็นเซตตั้งต้นที่มีสมาชิก $8$ ตัว จะได้ $n(P(P(A))) = 2^{n(P(A))} = 2^8 = 256$</li>
+                    </ul>
+                `
+            },
+            {
+                id: 3,
+                tag: 'แยกแยะ ∈ และ ⊂',
+                difficulty: 'ระดับวิเคราะห์',
+                question: 'กำหนดให้ $A = \\{1, 2\\}$ ข้อใดต่อไปนี้ <strong>ถูกต้อง</strong>?',
+                options: [
+                    'ก. $1 \\in P(A)$',
+                    'ข. $\\{1\\} \\subset P(A)$',
+                    'ค. $\\{1, 2\\} \\subset P(A)$',
+                    'ง. $\\{\\{1\\}\\} \\subset P(A)$'
+                ],
+                correctIndex: 3,
+                explanation: `
+                    <p>เขียนแจกแจง $P(A) = \\{ \\emptyset, \\{1\\}, \\{2\\}, \\{1, 2\\} \\}$ แล้วพิจารณาทีละตัวเลือก:</p>
+                    <ul class="list-disc pl-5 space-y-1 mt-1">
+                        <li><strong>ก. ผิด:</strong> $1$ เป็นตัวเลขโดดๆ ไม่ใช่เซต จึงไม่เป็นสมาชิกของ $P(A)$</li>
+                        <li><strong>ข. ผิด:</strong> สมาชิกของ $\\{1\\}$ คือ $1$ ซึ่ง $1 \\notin P(A)$ (ที่ถูกต้องคือ $\\{1\\} \\in P(A)$)</li>
+                        <li><strong>ค. ผิด:</strong> สมาชิกของ $\\{1, 2\\}$ คือ $1$ และ $2$ ซึ่งไม่ได้อยู่ใน $P(A)$ (ที่ถูกต้องคือ $\\{1, 2\\} \\in P(A)$)</li>
+                        <li><strong>ง. ถูกต้อง:</strong> สมาชิกของ $\\{\\{1\\}\\}$ คือ $\\{1\\}$ ซึ่ง $\\{1\\} \\in P(A)$ จริง ดังนั้น $\\{\\{1\\}\\} \\subset P(A)$</li>
+                    </ul>
+                `
+            },
+            {
+                id: 4,
+                tag: 'เซตแบบบอกเงื่อนไข + P(B)',
+                difficulty: 'ระดับปานกลาง',
+                question: 'กำหนดให้ $B = \\{x \\in \\mathbb{I}^+ \\mid x^2 < 20\\}$ จงหาจำนวนสมาชิกของ $P(B)$',
+                options: [
+                    '$4$',
+                    '$8$',
+                    '$16$',
+                    '$32$'
+                ],
+                correctIndex: 2,
+                explanation: `
+                    <p>หาสมาชิกของเซต $B$ โดย $x$ เป็นจำนวนเต็มบวก ($\\mathbb{I}^+ = \\{1, 2, 3, \\dots\\}$) ที่ยกกำลังสองแล้วน้อยกว่า $20$:</p>
+                    <ul class="list-disc pl-5 space-y-1 mt-1">
+                        <li>$1^2 = 1 < 20$, $2^2 = 4 < 20$, $3^2 = 9 < 20$, $4^2 = 16 < 20$ (ส่วน $5^2 = 25 \\not< 20$)</li>
+                        <li>จะได้ $B = \\{1, 2, 3, 4\\}$ นั่นคือ $n(B) = 4$</li>
+                        <li>ดังนั้น จำนวนสมาชิกของ $P(B)$ คือ $n(P(B)) = 2^4 = 16$</li>
+                    </ul>
+                `
+            },
+            {
+                id: 5,
+                tag: 'สมการเลขยกกำลังกับเพาเวอร์เซต',
+                difficulty: 'ระดับประยุกต์',
+                question: 'ถ้า $n(P(A)) = 32$ และ $n(P(B)) = 128$ จงหาค่าของ $n(A) + n(B)$',
+                options: [
+                    '$10$',
+                    '$12$',
+                    '$14$',
+                    '$160$'
+                ],
+                correctIndex: 1,
+                explanation: `
+                    <p>ใช้สูตร $n(P(X)) = 2^{n(X)}$ แก้สมการหาจำนวนสมาชิกของแต่ละเซต:</p>
+                    <ul class="list-disc pl-5 space-y-1 mt-1">
+                        <li>$n(P(A)) = 32 \\implies 2^{n(A)} = 2^5 \\implies n(A) = 5$</li>
+                        <li>$n(P(B)) = 128 \\implies 2^{n(B)} = 2^7 \\implies n(B) = 7$</li>
+                        <li>ดังนั้น $n(A) + n(B) = 5 + 7 = 12$</li>
+                    </ul>
+                `
+            }
+        ];
+
+        let quizUserSelections = new Array(quizQuestions.length).fill(null);
+
+        function renderQuizList() {
+            const container = document.getElementById('quiz-list-container');
+            container.innerHTML = quizQuestions.map((q, qIdx) => {
+                const chosen = quizUserSelections[qIdx];
+                const isAnswered = (chosen !== null);
+
+                const optionsHTML = q.options.map((opt, optIdx) => {
+                    let cardStyle = 'bg-white border-slate-200 hover:border-violet-400 text-slate-800';
+                    let radioStyle = 'border-slate-300 bg-white';
+                    let dotHTML = '';
+
+                    if (isAnswered) {
+                        if (optIdx === q.correctIndex) {
+                            cardStyle = 'bg-emerald-50 border-emerald-500 text-emerald-950 font-semibold ring-1 ring-emerald-500';
+                            radioStyle = 'border-emerald-600 bg-emerald-600';
+                            dotHTML = '<span class="w-2 h-2 rounded-full bg-white"></span>';
+                        } else if (optIdx === chosen) {
+                            cardStyle = 'bg-rose-50 border-rose-500 text-rose-950 font-semibold';
+                            radioStyle = 'border-rose-600 bg-rose-600';
+                            dotHTML = '<span class="w-2 h-2 rounded-full bg-white"></span>';
+                        } else {
+                            cardStyle = 'bg-slate-50 border-slate-200 text-slate-400 opacity-75';
+                        }
+                    }
+
+                    return `
+                        <button type="button" onclick="chooseQuizOption(${qIdx}, ${optIdx})"
+                            class="w-full p-3.5 rounded-xl border-2 text-left flex items-center gap-3 transition-all ${cardStyle}">
+                            <span class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${radioStyle}">
+                                ${dotHTML}
+                            </span>
+                            <span class="text-sm sm:text-base">${opt}</span>
+                        </button>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="rounded-2xl border border-slate-200 p-5 bg-slate-50/40 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0">
+                                    ${q.id}
+                                </span>
+                                <span class="px-2.5 py-0.5 rounded-full bg-violet-100 text-violet-800 text-xs font-heading font-medium">
+                                    ${q.tag}
+                                </span>
+                            </div>
+                            <span class="px-2.5 py-0.5 rounded-full bg-slate-200/80 text-slate-700 text-xs font-heading">
+                                ${q.difficulty}
+                            </span>
+                        </div>
+
+                        <p class="text-slate-900 font-semibold text-base pl-0 sm:pl-9">
+                            ${q.question}
+                        </p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 pl-0 sm:pl-9">
+                            ${optionsHTML}
+                        </div>
+
+                        <div class="pl-0 sm:pl-9 flex flex-wrap items-center justify-between gap-2 pt-1">
+                            <div>
+                                ${isAnswered ? (
+                                    chosen === q.correctIndex
+                                    ? `<span class="text-emerald-700 font-heading font-semibold text-sm">🎉 ถูกต้อง! ยอดเยี่ยมมาก</span>`
+                                    : `<span class="text-rose-600 font-heading font-semibold text-sm">❌ ยังไม่ถูกต้อง ลองตรวจสอบวิธีทำด้านล่าง</span>`
+                                ) : `<span class="text-xs text-slate-400 font-heading">คลิกเลือกวงกลมหน้าคำตอบที่ถูกต้อง</span>`}
+                            </div>
+                            <button type="button" onclick="toggleBox('quiz-sol-${q.id}')" class="px-3.5 py-1.5 rounded-xl bg-white border border-slate-300 hover:border-emerald-500 text-slate-700 hover:text-emerald-700 font-heading text-xs font-medium transition shadow-2xs">
+                                ดูวิธีทำละเอียด
+                            </button>
+                        </div>
+
+                        <div id="quiz-sol-${q.id}" class="${isAnswered ? '' : 'hidden'} ml-0 sm:ml-9 p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 text-sm sm:text-base text-slate-800">
+                            <div class="font-heading font-bold text-emerald-900 mb-1">💡 เฉลยและแนวคิดละเอียด:</div>
+                            ${q.explanation}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Update score
+            let score = 0;
+            quizUserSelections.forEach((ans, idx) => {
+                if (ans === quizQuestions[idx].correctIndex) score++;
+            });
+            document.getElementById('quiz-score-display').textContent = score;
+
+            typesetMath(container);
+        }
+
+        function chooseQuizOption(qIdx, optIdx) {
+            quizUserSelections[qIdx] = optIdx;
+            renderQuizList();
+        }
+
+        function resetQuiz() {
+            quizUserSelections = new Array(quizQuestions.length).fill(null);
+            renderQuizList();
+            showToast('รีเซ็ตแบบทดสอบเรียบร้อยแล้ว เริ่มทำใหม่ได้เลย!', '🔄');
+        }
+
+        // ==========================================
+        // INITIALIZE ON LOAD
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            renderMode1();
+            setM2Preset(0);
+            renderQuizList();
+        });
+    </script>
+</body>
+</html>

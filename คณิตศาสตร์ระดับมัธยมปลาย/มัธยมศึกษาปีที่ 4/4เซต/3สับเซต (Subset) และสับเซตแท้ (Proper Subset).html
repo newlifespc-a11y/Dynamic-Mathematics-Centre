@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แผนการจัดการเรียนรู้ที่ 3: สับเซต (Subset) และสับเซตแท้ (Proper Subset)</title>
+    
+    <!-- Google Fonts: Prompt และ Sarabun สำหรับภาษาไทยที่อ่านง่าย สวยงาม ทันสมัย -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                        heading: ['Prompt', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            200: '#c7d2fe',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- MathJax 3 Configuration -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre']
+            },
+            startup: {
+                pageReady: () => {
+                    return MathJax.startup.defaultPageReady();
+                }
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            line-height: 1.7;
+        }
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+        /* Custom scrollbar for SVG container on mobile */
+        .tree-scroll::-webkit-scrollbar {
+            height: 8px;
+        }
+        .tree-scroll::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 9999px;
+        }
+        .tree-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        .tree-scroll::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Smooth toggle switch */
+        .switch-checkbox:checked {
+            right: 0;
+            border-color: #4f46e5;
+        }
+        .switch-checkbox:checked + .switch-label {
+            background-color: #4f46e5;
+        }
+        /* Pulse animation for active path */
+        @keyframes dashFlow {
+            to {
+                stroke-dashoffset: -20;
+            }
+        }
+        .active-tree-edge {
+            stroke-dasharray: 6, 4;
+            animation: dashFlow 0.8s linear infinite;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Toast Notification Banner (แทนการใช้ alert) -->
+    <div id="toast-notification" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl border border-slate-700 flex items-center gap-3 text-sm font-heading">
+            <span id="toast-icon" class="text-amber-400 text-lg">⚠️</span>
+            <span id="toast-message">แจ้งเตือนระบบ</span>
+        </div>
+    </div>
+
+    <!-- HEADER SECTION -->
+    <header class="bg-gradient-to-br from-indigo-900 via-indigo-800 to-blue-900 text-white shadow-lg border-b border-indigo-700/50">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/30 border border-indigo-400/30 text-indigo-100 text-xs sm:text-sm font-heading font-medium mb-3">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        รายวิชาคณิตศาสตร์พื้นฐาน • หน่วยการเรียนรู้ที่ 1 เรื่อง เซต (Sets)
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight leading-snug">
+                        แผนการจัดการเรียนรู้ที่ 3: <br class="sm:hidden">
+                        <span class="text-amber-300">สับเซต (Subset)</span> และ <span class="text-rose-300">สับเซตแท้ (Proper Subset)</span>
+                    </h1>
+                    <p class="mt-2 text-indigo-100/90 text-sm sm:text-base max-w-3xl">
+                        สื่อการเรียนรู้เชิงรุก (Active Learning) พร้อมโมเดลจำลองแผนภาพต้นไม้แบบอินเทอร์แอกทีฟและแบบฝึกหัดตรวจสอบความเข้าใจอัตโนมัติ
+                    </p>
+                </div>
+                
+                <!-- Quick Jump Navigation -->
+                <nav aria-label="สารบัญบทเรียน" class="flex flex-wrap gap-2 md:justify-end shrink-0">
+                    <a href="#sec-1" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-heading transition">1. จุดประสงค์</a>
+                    <a href="#sec-2" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-heading transition">2. สรุปเนื้อหา</a>
+                    <a href="#sec-3" class="px-3 py-1.5 rounded-xl bg-amber-400 text-indigo-950 font-semibold hover:bg-amber-300 text-xs sm:text-sm font-heading shadow transition">3. โมเดลทดลอง</a>
+                    <a href="#sec-4" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-heading transition">4. คำถามทดลอง</a>
+                    <a href="#sec-5" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-heading transition">5. แบบฝึกหัด</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8 sm:space-y-10">
+
+        <!-- ===================================================================== -->
+        <!-- ส่วนที่ 1: จุดประสงค์การเรียนรู้ (Learning Objectives)                    -->
+        <!-- ===================================================================== -->
+        <section id="sec-1" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+            <div class="bg-slate-50/80 px-5 sm:px-7 py-4 border-b border-slate-200/80 flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-heading font-bold text-lg shadow-sm shrink-0">
+                    1
+                </div>
+                <div>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-800">จุดประสงค์การเรียนรู้ (Learning Objectives)</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">เป้าหมายสมรรถนะที่ผู้เรียนสามารถปฏิบัติได้หลังจากศึกษาแผนการเรียนรู้นี้</p>
+                </div>
+            </div>
+            
+            <div class="p-5 sm:p-7">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- Objective 1 -->
+                    <div class="p-4 sm:p-5 rounded-2xl bg-indigo-50/60 border border-indigo-100 flex flex-col gap-2">
+                        <div class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-indigo-600 text-white font-heading font-bold text-sm">
+                            1.1
+                        </div>
+                        <p class="text-slate-800 text-base leading-relaxed">
+                            บอกบทนิยามของสับเซต ($A \subset B$) และตรวจสอบได้ว่าเซตหนึ่งเป็นสับเซตของอีกเซตหนึ่งหรือไม่
+                        </p>
+                    </div>
+                    <!-- Objective 2 -->
+                    <div class="p-4 sm:p-5 rounded-2xl bg-sky-50/60 border border-sky-100 flex flex-col gap-2">
+                        <div class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-sky-600 text-white font-heading font-bold text-sm">
+                            1.2
+                        </div>
+                        <p class="text-slate-800 text-base leading-relaxed">
+                            ระบุสมบัติพื้นฐานของสับเซต เช่น $\emptyset \subset A$ และ $A \subset A$ ได้อย่างถูกต้อง
+                        </p>
+                    </div>
+                    <!-- Objective 3 -->
+                    <div class="p-4 sm:p-5 rounded-2xl bg-emerald-50/60 border border-emerald-100 flex flex-col gap-2">
+                        <div class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-emerald-600 text-white font-heading font-bold text-sm">
+                            1.3
+                        </div>
+                        <p class="text-slate-800 text-base leading-relaxed">
+                            เขียนแจกแจงสับเซตทั้งหมดและ <strong>สับเซตแท้ (Proper Subset)</strong> ของเซตจำกัด พร้อมคำนวณจำนวนสับเซตทั้งหมด ($2^n$) และจำนวนสับเซตแท้ ($2^n - 1$) ได้
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- ส่วนที่ 2: สรุปเนื้อหาสาระสำคัญ (Core Concepts)                        -->
+        <!-- ===================================================================== -->
+        <section id="sec-2" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+            <div class="bg-slate-50/80 px-5 sm:px-7 py-4 border-b border-slate-200/80 flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-heading font-bold text-lg shadow-sm shrink-0">
+                    2
+                </div>
+                <div>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-800">สรุปเนื้อหาสาระสำคัญ (Core Concepts)</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">บทนิยาม สัญลักษณ์ สมบัติพื้นฐาน และสูตรคำนวณจำนวนสับเซต</p>
+                </div>
+            </div>
+
+            <div class="p-5 sm:p-7 space-y-6">
+                <!-- Definitions Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    <!-- Subset Definition -->
+                    <div class="rounded-2xl border-l-4 border-indigo-600 bg-slate-50 p-5 shadow-xs">
+                        <h3 class="font-heading font-bold text-indigo-900 text-base sm:text-lg mb-2 flex items-center gap-2">
+                            <span>📌</span> บทนิยามสับเซต (Subset)
+                        </h3>
+                        <p class="text-slate-700 text-base">
+                            เซต $A$ เป็นสับเซตของเซต $B$ เขียนแทนด้วยสัญลักษณ์ <strong>$A \subset B$</strong> ก็ต่อเมื่อ <strong>สมาชิกทุกตัวของเซต $A$ เป็นสมาชิกของเซต $B$</strong>
+                        </p>
+                        <div class="mt-3 p-3 rounded-xl bg-white border border-slate-200 text-sm text-slate-600">
+                            <span class="font-semibold text-rose-600">ข้อสังเกต:</span> ถ้าเซต $A$ ไม่เป็นสับเซตของเซต $B$ (มีสมาชิกอย่างน้อย 1 ตัวของ $A$ ที่ไม่อยู่ใน $B$) เขียนแทนด้วย <strong>$A \not\subset B$</strong>
+                        </div>
+                    </div>
+
+                    <!-- Proper Subset Definition -->
+                    <div class="rounded-2xl border-l-4 border-rose-500 bg-rose-50/40 p-5 shadow-xs">
+                        <h3 class="font-heading font-bold text-rose-900 text-base sm:text-lg mb-2 flex items-center gap-2">
+                            <span>🎯</span> สับเซตแท้ (Proper Subset)
+                        </h3>
+                        <p class="text-slate-700 text-base">
+                            เซต $A$ เป็นสับเซตแท้ของเซต $B$ ก็ต่อเมื่อ <strong>$A \subset B$ และ $A \neq B$</strong> (นั่นคือ เป็นสับเซตของ $B$ โดยที่<strong>ตัดตัวเซต $B$ เองออกไป</strong>)
+                        </p>
+                        <div class="mt-3 p-3 rounded-xl bg-white border border-rose-200/80 text-sm text-slate-600">
+                            <span class="font-semibold text-indigo-700">ตัวอย่าง:</span> ถ้า $B = \{1, 2\}$ สับเซตทั้งหมดคือ $\emptyset, \{1\}, \{2\}, \{1, 2\}$ แต่สับเซตแท้จะมีเพียง $\emptyset, \{1\}, \{2\}$ (ไม่รวม $\{1, 2\}$)
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Properties & Formulas -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <!-- Properties (7 cols) -->
+                    <div class="lg:col-span-7 rounded-2xl border border-slate-200 p-5 bg-white">
+                        <h3 class="font-heading font-bold text-slate-800 text-base sm:text-lg mb-3 flex items-center gap-2">
+                            <span>⚖️</span> สมบัติสำคัญของสับเซต
+                        </h3>
+                        <ul class="space-y-2.5 text-slate-700 text-base">
+                            <li class="flex items-start gap-3">
+                                <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 font-heading font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+                                <span><strong>$\emptyset \subset A$</strong> สำหรับทุกเซต $A$ (เซตว่างเป็นสับเซตของทุกเซต)</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 font-heading font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+                                <span><strong>$A \subset A$</strong> สำหรับทุกเซต $A$ (เซตทุกเซตเป็นสับเซตของตัวเอง)</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 font-heading font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+                                <span>ถ้า <strong>$A \subset B$</strong> และ <strong>$B \subset C$</strong> แล้ว <strong>$A \subset C$</strong> (สมบัติการถ่ายทอด)</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 font-heading font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">4</span>
+                                <span>ถ้า <strong>$A \subset B$</strong> และ <strong>$B \subset A$</strong> ก็ต่อเมื่อ <strong>$A = B$</strong></span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Formulas Card (5 cols) -->
+                    <div class="lg:col-span-5 rounded-2xl bg-gradient-to-br from-slate-900 to-indigo-950 text-white p-5 sm:p-6 flex flex-col justify-between shadow-md">
+                        <div>
+                            <h3 class="font-heading font-bold text-amber-300 text-base sm:text-lg mb-2 flex items-center gap-2">
+                                <span>🧮</span> สูตรคำนวณจำนวนสับเซต
+                            </h3>
+                            <p class="text-slate-300 text-sm mb-4">
+                                กำหนดให้ $A$ เป็นเซตจำกัดที่มีจำนวนสมาชิก $n(A) = n$ ตัว จะได้ว่า:
+                            </p>
+                        </div>
+
+                        <div class="space-y-3">
+                            <div class="p-3.5 rounded-xl bg-white/10 border border-white/15 backdrop-blur-xs">
+                                <div class="text-xs text-indigo-200 font-heading">จำนวนสับเซตทั้งหมดของ $A$</div>
+                                <div class="text-xl sm:text-2xl font-bold text-white mt-0.5">
+                                    $$2^n \text{ เซต}$$
+                                </div>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-rose-500/20 border border-rose-400/30 backdrop-blur-xs">
+                                <div class="text-xs text-rose-200 font-heading">จำนวนสับเซตแท้ของ $A$ (ตัดตัวมันเองออก 1 เซต)</div>
+                                <div class="text-xl sm:text-2xl font-bold text-rose-200 mt-0.5">
+                                    $$2^n - 1 \text{ เซต}$$
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- ส่วนที่ 3: โมเดลทดลองสำหรับนักเรียนแบบอินเทอร์แอกทีฟ                   -->
+        <!-- ชื่อโมเดล: "เครื่องแตกหน่อสับเซต (Subset Tree Generator)"               -->
+        <!-- ===================================================================== -->
+        <section id="sec-3" class="bg-white rounded-2xl shadow-md border-2 border-indigo-200 overflow-hidden">
+            <div class="bg-gradient-to-r from-indigo-600 to-blue-600 px-5 sm:px-7 py-4 text-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-400 text-indigo-950 flex items-center justify-center font-heading font-bold text-xl shadow shrink-0">
+                        3
+                    </div>
+                    <div>
+                        <div class="text-xs uppercase tracking-wider text-indigo-100 font-heading font-medium">Interactive Simulation Lab</div>
+                        <h2 class="text-lg sm:text-xl font-bold">โมเดลทดลอง: "เครื่องแตกหน่อสับเซต (Subset Tree Generator)"</h2>
+                    </div>
+                </div>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-heading self-start sm:self-center">
+                    <span>🌱</span> รองรับสมาชิก $0$ ถึง $4$ ตัว
+                </span>
+            </div>
+
+            <div class="p-5 sm:p-7 space-y-6">
+                <!-- Step 1 & Step 2 Control Panel -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    
+                    <!-- Left Control: Set A Configuration (6 cols) -->
+                    <div class="lg:col-span-6 bg-slate-50 rounded-2xl p-5 border border-slate-200 flex flex-col justify-between space-y-4">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <label class="font-heading font-bold text-slate-800 text-base">
+                                    ขั้นที่ 1: กำหนดสมาชิกตั้งต้นในเซตแม่ $A$
+                                </label>
+                                <span id="element-count-badge" class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-xs font-heading font-semibold">
+                                    $n(A) = 3$
+                                </span>
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-600 mb-3">
+                                เลือกชุดข้อมูลตัวอย่างหรือพิมพ์เพิ่มสมาชิกเองได้สูงสุด <strong>4 ตัว</strong>
+                            </p>
+
+                            <!-- Presets -->
+                            <div class="flex flex-wrap gap-2 mb-4">
+                                <button type="button" onclick="applyPreset([])" class="preset-btn px-3 py-1.5 rounded-xl text-xs font-heading font-medium bg-white border border-slate-300 hover:border-indigo-500 hover:text-indigo-700 transition shadow-2xs">
+                                    เซตว่าง ($\emptyset$)
+                                </button>
+                                <button type="button" onclick="applyPreset(['a', 'b'])" class="preset-btn px-3 py-1.5 rounded-xl text-xs font-heading font-medium bg-white border border-slate-300 hover:border-indigo-500 hover:text-indigo-700 transition shadow-2xs">
+                                    $\{a, b\}$ (2 ตัว)
+                                </button>
+                                <button type="button" onclick="applyPreset(['1', '2', '3'])" class="preset-btn px-3 py-1.5 rounded-xl text-xs font-heading font-medium bg-indigo-600 text-white border border-indigo-600 transition shadow-2xs">
+                                    $\{1, 2, 3\}$ (3 ตัว)
+                                </button>
+                                <button type="button" onclick="applyPreset(['a', 'b', 'c', 'd'])" class="preset-btn px-3 py-1.5 rounded-xl text-xs font-heading font-medium bg-white border border-slate-300 hover:border-indigo-500 hover:text-indigo-700 transition shadow-2xs">
+                                    $\{a, b, c, d\}$ (4 ตัว)
+                                </button>
+                            </div>
+
+                            <!-- Add Custom Element Input -->
+                            <form id="add-element-form" class="flex gap-2">
+                                <input type="text" id="new-element-input" maxlength="6" placeholder="พิมพ์สมาชิก เช่น x, 5, {1}..." 
+                                    class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                                <button type="submit" id="add-element-btn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-heading font-medium text-sm transition shadow-xs shrink-0">
+                                    + เพิ่มสมาชิก
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Current Elements Tags & Set Display -->
+                        <div class="pt-3 border-t border-slate-200">
+                            <div class="text-xs text-slate-500 font-heading mb-2">สมาชิกปัจจุบันในเซต $A$ (คลิก $\times$ เพื่อลบ):</div>
+                            <div id="set-elements-chips" class="flex flex-wrap items-center gap-2 min-h-[38px]">
+                                <!-- Populated dynamically -->
+                            </div>
+                            <div id="set-a-math-display" class="mt-3 p-3 rounded-xl bg-white border border-indigo-100 text-center font-semibold text-indigo-950 text-base">
+                                $$A = \{1, 2, 3\}$$
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Control: Interactive On/Off Switches (6 cols) -->
+                    <div class="lg:col-span-6 bg-indigo-50/50 rounded-2xl p-5 border border-indigo-200/80 flex flex-col justify-between space-y-4">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <label class="font-heading font-bold text-indigo-950 text-base">
+                                    ขั้นที่ 2: กดสวิตช์ "เลือก / ไม่เลือก" สมาชิกทีละตัว
+                                </label>
+                                <div class="flex gap-1.5">
+                                    <button type="button" onclick="setAllSwitches(false)" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs font-heading text-slate-700 hover:bg-slate-100 transition">
+                                        ปิดทั้งหมด (Off)
+                                    </button>
+                                    <button type="button" onclick="setAllSwitches(true)" class="px-2.5 py-1 rounded-lg bg-rose-600 text-xs font-heading text-white hover:bg-rose-700 transition">
+                                        เปิดทั้งหมด (On)
+                                    </button>
+                                </div>
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-600 mb-3">
+                                ทดลองสับสวิตช์ On/Off เพื่อสร้างสับเซตย่อย และสังเกตเส้นทางไฮไลต์สีอำพันบนแผนภาพต้นไม้ด้านล่าง
+                            </p>
+
+                            <!-- Dynamic Toggle Switches Container -->
+                            <div id="switches-container" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <!-- Populated dynamically -->
+                            </div>
+                        </div>
+
+                        <!-- Live Resulting Subset Box -->
+                        <div id="selected-subset-card" class="p-4 rounded-xl bg-white border-2 border-amber-400 shadow-xs transition-all">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                                <span class="text-xs font-heading font-semibold text-amber-800 uppercase tracking-wide">
+                                    สับเซตที่เกิดจากการเปิดสวิตช์ตอนนี้:
+                                </span>
+                                <span id="selected-subset-badge" class="px-2.5 py-0.5 rounded-full text-xs font-heading font-semibold bg-emerald-100 text-emerald-800">
+                                    เป็นสับเซตแท้ (Proper Subset)
+                                </span>
+                            </div>
+                            <div id="selected-subset-math" class="text-lg sm:text-xl font-bold text-slate-900 text-center py-1">
+                                $$\emptyset$$
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Real-time Metrics Summary Bar -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="p-4 rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-between">
+                        <div>
+                            <div class="text-xs font-heading text-slate-500">จำนวนสมาชิกของเซต $A$</div>
+                            <div class="text-sm font-semibold text-slate-700">$n(A) = n$</div>
+                        </div>
+                        <div id="metric-n" class="text-2xl sm:text-3xl font-heading font-bold text-slate-900">3</div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 flex items-center justify-between">
+                        <div>
+                            <div class="text-xs font-heading text-indigo-700">จำนวนสับเซตทั้งหมด ($2^n$)</div>
+                            <div class="text-sm font-semibold text-indigo-900" id="metric-total-formula">$2^3 = 8$ เซต</div>
+                        </div>
+                        <div id="metric-total" class="text-2xl sm:text-3xl font-heading font-bold text-indigo-700">8</div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-between">
+                        <div>
+                            <div class="text-xs font-heading text-rose-700">จำนวนสับเซตแท้ ($2^n - 1$)</div>
+                            <div class="text-sm font-semibold text-rose-900" id="metric-proper-formula">$2^3 - 1 = 7$ เซต</div>
+                        </div>
+                        <div id="metric-proper" class="text-2xl sm:text-3xl font-heading font-bold text-rose-600">7</div>
+                    </div>
+                </div>
+
+                <!-- Step 3: Interactive Tree Diagram -->
+                <div class="border border-slate-200 rounded-2xl overflow-hidden bg-slate-50/70">
+                    <div class="bg-white px-4 sm:px-6 py-3.5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                        <div>
+                            <h3 class="font-heading font-bold text-slate-800 text-base flex items-center gap-2">
+                                <span>🌳</span> แผนภาพต้นไม้แตกหน่อสับเซต (Subset Decision Tree)
+                            </h3>
+                            <p class="text-xs text-slate-500">
+                                กิ่งซ้าย = <span class="text-slate-700 font-semibold">ไม่เลือก (Off)</span> • กิ่งขวา = <span class="text-indigo-600 font-semibold">เลือก (On)</span> • กิ่งขวาสุดสีแดง = <span class="text-rose-600 font-semibold">ตัวเซต $A$ เอง (ไม่ใช่สับเซตแท้)</span>
+                            </p>
+                        </div>
+
+                        <!-- Step-by-Step Tree Controls -->
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" id="btn-step-prev" onclick="stepTree(-1)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-heading font-medium transition disabled:opacity-40">
+                                ◀ ย้อนระดับ
+                            </button>
+                            <span id="tree-level-indicator" class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-800 text-xs font-heading font-semibold border border-indigo-100">
+                                ระดับ 3 / 3
+                            </span>
+                            <button type="button" id="btn-step-next" onclick="stepTree(1)" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-heading font-medium transition disabled:opacity-40">
+                                แตกกิ่งถัดไป ▶
+                            </button>
+                            <button type="button" onclick="showAllTreeLevels()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-heading font-medium transition">
+                                แสดงครบทุกระดับ
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Responsive Horizontal Scrollable SVG Canvas -->
+                    <div class="tree-scroll overflow-x-auto p-4 bg-white flex justify-center">
+                        <svg id="subset-tree-svg" class="max-w-full h-auto" role="img" aria-label="แผนภาพต้นไม้แสดงการเกิดสับเซตทั้งหมด"></svg>
+                    </div>
+                </div>
+
+                <!-- Step 4: Subsets Grouped by Cardinality Level (0 to n members) -->
+                <div class="space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                        <h3 class="font-heading font-bold text-slate-800 text-base flex items-center gap-2">
+                            <span>📊</span> แจกแจงสับเซตทั้งหมดแยกตามจำนวนสมาชิก (ตั้งแต่ $0$ ตัว ถึง $n$ ตัว)
+                        </h3>
+                        <span class="text-xs text-rose-600 font-heading font-medium">
+                            * กรอบสีแดงขวาสุดคือเซต $A$ เอง ซึ่งไม่นับเป็นสับเซตแท้
+                        </span>
+                    </div>
+
+                    <div id="subset-levels-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- ส่วนที่ 4: คำถามสิ่งที่ได้จากการทดลอง 5 ข้อ (Guided Discovery)         -->
+        <!-- ===================================================================== -->
+        <section id="sec-4" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+            <div class="bg-slate-50/80 px-5 sm:px-7 py-4 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center font-heading font-bold text-lg shadow-sm shrink-0">
+                        4
+                    </div>
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-800">คำถามสิ่งที่ได้จากการทดลอง 5 ข้อ (Guided Discovery)</h2>
+                        <p class="text-xs sm:text-sm text-slate-500">ชวนคิดวิเคราะห์จากโมเดลเครื่องแตกหน่อสับเซต (คลิกปุ่มเพื่อตรวจสอบแนวคำตอบ)</p>
+                    </div>
+                </div>
+                <button type="button" onclick="toggleAllDiscoveryAnswers()" class="self-start sm:self-center px-3.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-heading font-medium text-xs transition">
+                    เปิด/ปิด แนวคำตอบทั้งหมด
+                </button>
+            </div>
+
+            <div class="p-5 sm:p-7 space-y-4" id="discovery-questions-container">
+                <!-- Question 4.1 -->
+                <div class="rounded-2xl border border-slate-200 p-4 sm:p-5 bg-slate-50/40">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                        <div class="flex gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">1</span>
+                            <p class="text-slate-800 font-medium text-base">
+                                เมื่อนักเรียนเพิ่มสมาชิกในเซต $A$ จาก $2$ ตัว เป็น $3$ ตัว และ $4$ ตัว จำนวนกิ่งสับเซตทั้งหมดที่เกิดขึ้นเพิ่มขึ้นเป็นเท่าใดตามลำดับ และสัมพันธ์กับเลขยกกำลังฐาน $2$ อย่างไร?
+                            </p>
+                        </div>
+                        <button type="button" onclick="toggleAnswer('disc-ans-1')" class="shrink-0 self-end sm:self-start px-3.5 py-1.5 rounded-xl bg-white border border-slate-300 hover:border-amber-500 text-slate-700 hover:text-amber-700 font-heading text-xs font-medium transition shadow-2xs">
+                            ดูแนวคำตอบ
+                        </button>
+                    </div>
+                    <div id="disc-ans-1" class="hidden mt-3 pt-3 border-t border-slate-200/80 pl-10 text-sm sm:text-base text-slate-700 bg-amber-50/60 p-3.5 rounded-xl">
+                        <strong class="text-amber-900 font-heading">แนวคำตอบ:</strong> จำนวนกิ่งสับเซตทั้งหมดจะเพิ่มขึ้นทีละ $2$ เท่า คือจาก <strong>$4$ กิ่ง</strong> ($n=2$) เป็น <strong>$8$ กิ่ง</strong> ($n=3$) และ <strong>$16$ กิ่ง</strong> ($n=4$) ตามลำดับ ซึ่งตรงกับเลขยกกำลังฐาน $2$ ได้แก่ $2^2 = 4$, $2^3 = 8$ และ $2^4 = 16$ หรือเขียนในรูปทั่วไปได้ว่า $2^n$ เมื่อ $n$ คือจำนวนสมาชิกของเซต $A$
+                    </div>
+                </div>
+
+                <!-- Question 4.2 -->
+                <div class="rounded-2xl border border-slate-200 p-4 sm:p-5 bg-slate-50/40">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                        <div class="flex gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">2</span>
+                            <p class="text-slate-800 font-medium text-base">
+                                ในทุกรอบการทดลอง ไม่ว่าเซต $A$ จะมีสมาชิกกี่ตัว กิ่งแรกสุดทางซ้ายมือ (ที่ปิดสวิตช์เลือกสมาชิกทุกตัว) จะแสดงผลเป็นเซตใดเสมอ?
+                            </p>
+                        </div>
+                        <button type="button" onclick="toggleAnswer('disc-ans-2')" class="shrink-0 self-end sm:self-start px-3.5 py-1.5 rounded-xl bg-white border border-slate-300 hover:border-amber-500 text-slate-700 hover:text-amber-700 font-heading text-xs font-medium transition shadow-2xs">
+                            ดูแนวคำตอบ
+                        </button>
+                    </div>
+                    <div id="disc-ans-2" class="hidden mt-3 pt-3 border-t border-slate-200/80 pl-10 text-sm sm:text-base text-slate-700 bg-amber-50/60 p-3.5 rounded-xl">
+                        <strong class="text-amber-900 font-heading">แนวคำตอบ:</strong> จะแสดงผลเป็น <strong>เซตว่าง ($\emptyset$ หรือ $\{\}$)</strong> เสมอ เพราะเกิดจากการไม่เลือกสมาชิกตัวใดเลย ซึ่งสอดคล้องกับสมบัติพื้นฐานที่ว่า $\emptyset \subset A$ สำหรับทุกเซต $A$
+                    </div>
+                </div>
+
+                <!-- Question 4.3 -->
+                <div class="rounded-2xl border border-slate-200 p-4 sm:p-5 bg-slate-50/40">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                        <div class="flex gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">3</span>
+                            <p class="text-slate-800 font-medium text-base">
+                                กิ่งสุดท้ายทางขวามือสุดที่ระบบไฮไลต์สีแดงไว้คือเซตใด และเหตุใดจึงไม่ถูกนับรวมในกลุ่ม "สับเซตแท้"?
+                            </p>
+                        </div>
+                        <button type="button" onclick="toggleAnswer('disc-ans-3')" class="shrink-0 self-end sm:self-start px-3.5 py-1.5 rounded-xl bg-white border border-slate-300 hover:border-amber-500 text-slate-700 hover:text-amber-700 font-heading text-xs font-medium transition shadow-2xs">
+                            ดูแนวคำตอบ
+                        </button>
+                    </div>
+                    <div id="disc-ans-3" class="hidden mt-3 pt-3 border-t border-slate-200/80 pl-10 text-sm sm:text-base text-slate-700 bg-amber-50/60 p-3.5 rounded-xl">
+                        <strong class="text-amber-900 font-heading">แนวคำตอบ:</strong> กิ่งขวาสุดสีแดงเกิดจากการเปิดสวิตช์เลือกสมาชิกครบทุกตัว จึงได้ผลลัพธ์เป็น <strong>ตัวเซต $A$ เอง</strong> ซึ่งไม่ถูกนับรวมใน "สับเซตแท้" เพราะตามบทนิยาม สับเซตแท้ของ $A$ ต้องเป็นสับเซตของ $A$ โดยที่<strong>ไม่เท่ากับ $A$</strong> ($B \subset A$ และ $B \neq A$) จึงต้องหักกรณีนี้ทิ้งไป $1$ เซต เหลือจำนวนสับเซตแท้เท่ากับ $2^n - 1$
+                    </div>
+                </div>
+
+                <!-- Question 4.4 -->
+                <div class="rounded-2xl border border-slate-200 p-4 sm:p-5 bg-slate-50/40">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                        <div class="flex gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">4</span>
+                            <p class="text-slate-800 font-medium text-base">
+                                หากนักเรียนตั้งค่าเซต $A$ เป็นเซตว่าง ($A = \emptyset$) ระบบสร้างสับเซตทั้งหมดได้กี่กิ่ง และมีสับเซตแท้กี่กิ่ง?
+                            </p>
+                        </div>
+                        <button type="button" onclick="toggleAnswer('disc-ans-4')" class="shrink-0 self-end sm:self-start px-3.5 py-1.5 rounded-xl bg-white border border-slate-300 hover:border-amber-500 text-slate-700 hover:text-amber-700 font-heading text-xs font-medium transition shadow-2xs">
+                            ดูแนวคำตอบ
+                        </button>
+                    </div>
+                    <div id="disc-ans-4" class="hidden mt-3 pt-3 border-t border-slate-200/80 pl-10 text-sm sm:text-base text-slate-700 bg-amber-50/60 p-3.5 rounded-xl">
+                        <strong class="text-amber-900 font-heading">แนวคำตอบ:</strong> เมื่อ $A = \emptyset$ จะมีจำนวนสมาชิก $n = 0$ ระบบสร้างสับเซตทั้งหมดได้ <strong>$2^0 = 1$ กิ่ง</strong> (คือตัว $\emptyset$ เอง) และมีสับเซตแท้ <strong>$2^0 - 1 = 1 - 1 = 0$ กิ่ง</strong> (เซตว่างไม่มีสับเซตแท้)
+                    </div>
+                </div>
+
+                <!-- Question 4.5 -->
+                <div class="rounded-2xl border border-slate-200 p-4 sm:p-5 bg-slate-50/40">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                        <div class="flex gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">5</span>
+                            <p class="text-slate-800 font-medium text-base">
+                                การตัดสินใจ "เลือก" หรือ "ไม่เลือก" สมาชิกแต่ละตัวในโมเดล มีความสัมพันธ์อย่างไรกับการเกิดสูตร $2^n$?
+                            </p>
+                        </div>
+                        <button type="button" onclick="toggleAnswer('disc-ans-5')" class="shrink-0 self-end sm:self-start px-3.5 py-1.5 rounded-xl bg-white border border-slate-300 hover:border-amber-500 text-slate-700 hover:text-amber-700 font-heading text-xs font-medium transition shadow-2xs">
+                            ดูแนวคำตอบ
+                        </button>
+                    </div>
+                    <div id="disc-ans-5" class="hidden mt-3 pt-3 border-t border-slate-200/80 pl-10 text-sm sm:text-base text-slate-700 bg-amber-50/60 p-3.5 rounded-xl">
+                        <strong class="text-amber-900 font-heading">แนวคำตอบ:</strong> สมาชิกแต่ละตัวในเซต $A$ มีทางเลือกในการสร้างสับเซตได้ <strong>$2$ วิธี</strong> คือ "เลือกใส่ในสับเซต (On)" หรือ "ไม่เลือกใส่ในสับเซต (Off)" เมื่อเซต $A$ มีสมาชิก $n$ ตัว ตามหลักการคูณเบื้องต้น จำนวนวิธีในการสร้างสับเซตที่แตกต่างกันทั้งหมดจึงเท่ากับ $\underbrace{2 \times 2 \times 2 \times \dots \times 2}_{n \text{ ตัว}} = 2^n$ วิธี
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- ส่วนที่ 5: คำถามสรุปเนื้อหาในแผน 5 ข้อ (Formative Assessment)         -->
+        <!-- ===================================================================== -->
+        <section id="sec-5" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+            <div class="bg-slate-50/80 px-5 sm:px-7 py-4 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-heading font-bold text-lg shadow-sm shrink-0">
+                        5
+                    </div>
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-800">คำถามสรุปเนื้อหาในแผน 5 ข้อ (Formative Assessment)</h2>
+                        <p class="text-xs sm:text-sm text-slate-500">แบบฝึกหัดตรวจสอบความเข้าใจ คลิกเลือกคำตอบเพื่อตรวจผลทันทีพร้อมดูวิธีทำละเอียด</p>
+                    </div>
+                </div>
+
+                <!-- Score Badge -->
+                <div class="flex items-center gap-2 self-start sm:self-center">
+                    <div class="px-4 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-heading font-semibold text-sm">
+                        คะแนนของคุณ: <span id="quiz-score" class="text-emerald-600 font-bold text-base">0</span> / 5
+                    </div>
+                    <button type="button" onclick="resetQuiz()" class="px-3 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-heading text-xs font-medium transition">
+                        ทำใหม่
+                    </button>
+                </div>
+            </div>
+
+            <div class="p-5 sm:p-7 space-y-6" id="quiz-container">
+                <!-- Quiz items will be rendered dynamically by JavaScript for clean state management -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER SECTION -->
+    <footer class="bg-slate-900 text-slate-400 border-t border-slate-800 mt-12">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
+            <div class="text-center sm:text-left">
+                <p class="font-heading font-semibold text-slate-200">
+                    แผนการจัดการเรียนรู้ที่ 3: สับเซต (Subset) และสับเซตแท้ (Proper Subset)
+                </p>
+                <p class="mt-0.5 text-slate-400">
+                    สื่อการสอนคณิตศาสตร์เชิงโต้ตอบ • รองรับการแสดงผลสัญลักษณ์ทางคณิตศาสตร์ด้วย MathJax 3
+                </p>
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="#sec-3" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-heading transition">
+                    ↑ กลับไปที่โมเดลทดลอง
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT LOGIC (Interactive Tree Generator & Quiz Engine)            -->
+    <!-- ===================================================================== -->
+    <script>
+        // ==========================================
+        // 1. STATE & DATA FOR SUBSET TREE GENERATOR
+        // ==========================================
+        let setElements = ['1', '2', '3'];
+        let switchStates = [false, false, false];
+        let currentVisibleLevel = 3; // Controls step-by-step tree expansion
+
+        // Toast Helper (ไม่ใช้ alert() เด็ดขาด)
+        let toastTimeout = null;
+        function showToast(message, icon = '⚠️') {
+            const toast = document.getElementById('toast-notification');
+            document.getElementById('toast-message').textContent = message;
+            document.getElementById('toast-icon').textContent = icon;
+            
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+            
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3200);
+        }
+
+        // Format array of elements into LaTeX set string
+        function formatSetLatex(arr) {
+            if (!arr || arr.length === 0) return '\\emptyset';
+            return '\\{' + arr.join(', ') + '\\}';
+        }
+
+        // Format plain text for SVG nodes (clean and readable inside SVG)
+        function formatSetSVG(arr) {
+            if (!arr || arr.length === 0) return '∅';
+            return '{' + arr.join(', ') + '}';
+        }
+
+        // Apply Preset Sets
+        function applyPreset(presetArr) {
+            setElements = [...presetArr];
+            switchStates = new Array(setElements.length).fill(false);
+            currentVisibleLevel = setElements.length;
+            updateSimulatorUI();
+        }
+
+        // Add Custom Element
+        document.getElementById('add-element-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const input = document.getElementById('new-element-input');
+            const val = input.value.trim();
+
+            if (!val) {
+                showToast('กรุณาพิมพ์สมาชิกที่ต้องการเพิ่มก่อนกดปุ่ม', 'ℹ️');
+                return;
+            }
+            if (setElements.length >= 4) {
+                showToast('โมเดลรองรับสมาชิกในเซตแม่ A ได้สูงสุด 4 ตัว เพื่อความชัดเจนของแผนภาพต้นไม้', '⚠️');
+                return;
+            }
+            if (setElements.includes(val)) {
+                showToast(`สมาชิก "${val}" มีอยู่ในเซต A แล้ว (เซตไม่นับสมาชิกซ้ำ)`, '⚠️');
+                return;
+            }
+
+            setElements.push(val);
+            switchStates.push(false);
+            currentVisibleLevel = setElements.length;
+            input.value = '';
+            updateSimulatorUI();
+        });
+
+        // Remove Element
+        function removeElement(index) {
+            setElements.splice(index, 1);
+            switchStates.splice(index, 1);
+            currentVisibleLevel = setElements.length;
+            updateSimulatorUI();
+        }
+
+        // Toggle Individual Switch
+        function toggleElementSwitch(index) {
+            switchStates[index] = !switchStates[index];
+            // Ensure tree is visible up to full level when interacting with switches
+            if (currentVisibleLevel < setElements.length) {
+                currentVisibleLevel = setElements.length;
+            }
+            updateSimulatorUI();
+        }
+
+        // Turn All Switches On or Off
+        function setAllSwitches(state) {
+            switchStates = switchStates.map(() => state);
+            currentVisibleLevel = setElements.length;
+            updateSimulatorUI();
+        }
+
+        // Step-by-Step Tree Navigation
+        function stepTree(delta) {
+            const maxLevel = setElements.length;
+            currentVisibleLevel = Math.max(0, Math.min(maxLevel, currentVisibleLevel + delta));
+            renderTreeSVG();
+            updateStepButtons();
+        }
+
+        function showAllTreeLevels() {
+            currentVisibleLevel = setElements.length;
+            renderTreeSVG();
+            updateStepButtons();
+        }
+
+        function updateStepButtons() {
+            const maxLevel = setElements.length;
+            document.getElementById('tree-level-indicator').textContent = `ระดับ ${currentVisibleLevel} / ${maxLevel}`;
+            document.getElementById('btn-step-prev').disabled = (currentVisibleLevel <= 0);
+            document.getElementById('btn-step-next').disabled = (currentVisibleLevel >= maxLevel);
+        }
+
+        // Master UI Update for Simulator
+        function updateSimulatorUI() {
+            const n = setElements.length;
+            const totalSubsets = Math.pow(2, n);
+            const properSubsets = totalSubsets - 1;
+
+            // 1. Update Element Count Badge & Set A Math Display
+            document.getElementById('element-count-badge').innerHTML = `$n(A) = ${n}$`;
+            document.getElementById('set-a-math-display').innerHTML = `$$A = ${formatSetLatex(setElements)}$$`;
+
+            // Disable add button if n === 4
+            const addBtn = document.getElementById('add-element-btn');
+            const addInput = document.getElementById('new-element-input');
+            if (n >= 4) {
+                addBtn.disabled = true;
+                addBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                addInput.disabled = true;
+                addInput.placeholder = 'ครบสูงสุด 4 ตัวแล้ว';
+            } else {
+                addBtn.disabled = false;
+                addBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                addInput.disabled = false;
+                addInput.placeholder = 'พิมพ์สมาชิก เช่น x, 5, {1}...';
+            }
+
+            // 2. Render Element Chips
+            const chipsContainer = document.getElementById('set-elements-chips');
+            if (n === 0) {
+                chipsContainer.innerHTML = `<span class="text-xs text-slate-400 italic">ไม่มีสมาชิก (เซตว่าง $\\emptyset$)</span>`;
+            } else {
+                chipsContainer.innerHTML = setElements.map((el, idx) => `
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white border border-slate-300 text-slate-800 text-sm font-medium shadow-2xs">
+                        <span>$${el}$</span>
+                        <button type="button" onclick="removeElement(${idx})" aria-label="ลบสมาชิก ${el}" class="w-4 h-4 rounded-full bg-slate-200 hover:bg-rose-500 hover:text-white text-slate-600 flex items-center justify-center text-xs transition">
+                            &times;
+                        </button>
+                    </span>
+                `).join('');
+            }
+
+            // 3. Render On/Off Switches
+            const switchesContainer = document.getElementById('switches-container');
+            if (n === 0) {
+                switchesContainer.innerHTML = `
+                    <div class="col-span-full p-3.5 rounded-xl bg-white border border-slate-200 text-center text-sm text-slate-500">
+                        เซต $A$ เป็นเซตว่าง ไม่มีสมาชิกให้เปิดสวิตช์เลือก
+                    </div>
+                `;
+            } else {
+                switchesContainer.innerHTML = setElements.map((el, idx) => {
+                    const isOn = switchStates[idx];
+                    return `
+                        <button type="button" onclick="toggleElementSwitch(${idx})" 
+                            class="flex items-center justify-between p-3 rounded-xl border-2 transition-all text-left ${isOn ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm' : 'bg-white border-slate-200 text-slate-700 hover:border-indigo-300'}">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-7 h-7 rounded-lg flex items-center justify-center font-bold text-sm ${isOn ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-700'}">
+                                    $${el}$
+                                </span>
+                                <span class="text-xs font-heading font-medium ${isOn ? 'text-indigo-100' : 'text-slate-500'}">
+                                    ${isOn ? 'เลือกใส่ในสับเซต' : 'ไม่เลือก'}
+                                </span>
+                            </div>
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-heading font-bold uppercase ${isOn ? 'bg-amber-400 text-indigo-950' : 'bg-slate-200 text-slate-600'}">
+                                ${isOn ? 'ON' : 'OFF'}
+                            </span>
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            // 4. Update Live Selected Subset Card
+            const selectedElements = setElements.filter((_, idx) => switchStates[idx]);
+            const isFullSet = (selectedElements.length === n); // Equals set A itself
+            const subsetCard = document.getElementById('selected-subset-card');
+            const subsetBadge = document.getElementById('selected-subset-badge');
+            const subsetMath = document.getElementById('selected-subset-math');
+
+            subsetMath.innerHTML = `$$${formatSetLatex(selectedElements)}$$`;
+
+            if (isFullSet) {
+                subsetCard.classList.remove('border-amber-400');
+                subsetCard.classList.add('border-rose-500', 'bg-rose-50/40');
+                subsetBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-heading font-semibold bg-rose-100 text-rose-700';
+                subsetBadge.textContent = 'ไม่ใช่สับเซตแท้ (= A)';
+            } else {
+                subsetCard.classList.remove('border-rose-500', 'bg-rose-50/40');
+                subsetCard.classList.add('border-amber-400');
+                subsetBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-heading font-semibold bg-emerald-100 text-emerald-800';
+                subsetBadge.textContent = 'เป็นสับเซตแท้ (Proper Subset)';
+            }
+
+            // 5. Update Metrics
+            document.getElementById('metric-n').textContent = n;
+            document.getElementById('metric-total').textContent = totalSubsets;
+            document.getElementById('metric-total-formula').innerHTML = `$2^{${n}} = ${totalSubsets}$ เซต`;
+            document.getElementById('metric-proper').textContent = properSubsets;
+            document.getElementById('metric-proper-formula').innerHTML = `$2^{${n}} - 1 = ${properSubsets}$ เซต`;
+
+            // 6. Render SVG Tree & Grouped Subsets
+            updateStepButtons();
+            renderTreeSVG();
+            renderGroupedSubsets();
+
+            // 7. Re-typeset MathJax dynamically
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                MathJax.typesetPromise();
+            }
+        }
+
+        // Render SVG Decision Tree Diagram
+        function renderTreeSVG() {
+            const svg = document.getElementById('subset-tree-svg');
+            const n = setElements.length;
+            const visibleDepth = Math.min(currentVisibleLevel, n);
+
+            // Responsive dimensions based on depth n
+            const leafCount = Math.pow(2, n);
+            const minLeafSpacing = n === 4 ? 68 : (n === 3 ? 115 : 180);
+            const width = Math.max(680, leafCount * minLeafSpacing + 120);
+            const levelHeight = 82;
+            const topMargin = 45;
+            const bottomMargin = 85;
+            const height = topMargin + Math.max(1, n) * levelHeight + bottomMargin;
+
+            svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+            svg.style.minWidth = `${Math.min(width, 960)}px`;
+
+            let svgContent = '';
+
+            // Subtle horizontal level guide bands
+            for (let d = 0; d < visibleDepth; d++) {
+                const y1 = topMargin + d * levelHeight;
+                const yMid = y1 + levelHeight / 2;
+                svgContent += `
+                    <line x1="20" y1="${y1}" x2="${width - 20}" y2="${y1}" stroke="#f1f5f9" stroke-width="1" />
+                    <text x="24" y="${yMid + 4}" fill="#64748b" font-size="12" font-family="Prompt, sans-serif" font-weight="600">
+                        สมาชิก "${setElements[d]}"
+                    </text>
+                `;
+            }
+
+            // Special case: n === 0 (Empty Set A)
+            if (n === 0) {
+                const cx = width / 2;
+                const cy = topMargin + 35;
+                svgContent += `
+                    <rect x="${cx - 95}" y="${cy - 22}" width="190" height="44" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="2.5" />
+                    <text x="${cx}" y="${cy + 5}" text-anchor="middle" fill="#be123c" font-size="16" font-weight="bold" font-family="Sarabun, sans-serif">
+                        ∅ (= A)
+                    </text>
+                    <text x="${cx}" y="${cy + 42}" text-anchor="middle" fill="#e11d48" font-size="12" font-weight="600" font-family="Prompt, sans-serif">
+                        สับเซตทั้งหมด 1 เซต (ไม่ใช่สับเซตแท้)
+                    </text>
+                `;
+                svg.innerHTML = svgContent;
+                return;
+            }
+
+            // Build binary tree nodes recursively
+            // Path string: e.g., "010" where 0 = Off (left), 1 = On (right)
+            const activePathPrefix = switchStates.slice(0, visibleDepth).map(s => s ? '1' : '0').join('');
+
+            function getNodeX(path) {
+                // Map binary path of length d to horizontal position
+                let minX = 80;
+                let maxX = width - 40;
+                for (let i = 0; i < path.length; i++) {
+                    const mid = (minX + maxX) / 2;
+                    if (path[i] === '0') {
+                        maxX = mid;
+                    } else {
+                        minX = mid;
+                    }
+                }
+                return (minX + maxX) / 2;
+            }
+
+            // Draw Edges first (so nodes sit cleanly on top)
+            for (let d = 0; d < visibleDepth; d++) {
+                const nodesAtLevel = Math.pow(2, d);
+                for (let i = 0; i < nodesAtLevel; i++) {
+                    const parentPath = d === 0 ? '' : i.toString(2).padStart(d, '0');
+                    const px = getNodeX(parentPath);
+                    const py = topMargin + d * levelHeight;
+
+                    ['0', '1'].forEach(branch => {
+                        const childPath = parentPath + branch;
+                        const cx = getNodeX(childPath);
+                        const cy = topMargin + (d + 1) * levelHeight;
+
+                        const isLastRightmostBranch = (childPath === '1'.repeat(d + 1) && d + 1 === n);
+                        const isActivePath = activePathPrefix.startsWith(childPath);
+
+                        let strokeColor = branch === '0' ? '#cbd5e1' : '#93c5fd';
+                        let strokeWidth = 2;
+                        let extraClass = '';
+
+                        if (isLastRightmostBranch) {
+                            strokeColor = '#f43f5e';
+                            strokeWidth = 2.5;
+                        }
+                        if (isActivePath) {
+                            strokeColor = '#f59e0b';
+                            strokeWidth = 3.5;
+                            extraClass = 'active-tree-edge';
+                        }
+
+                        svgContent += `
+                            <line x1="${px}" y1="${py}" x2="${cx}" y2="${cy}" 
+                                stroke="${strokeColor}" stroke-width="${strokeWidth}" class="${extraClass}" />
+                        `;
+
+                        // Branch label (0 / 1 or ไม่เลือก / เลือก) for shallower depths
+                        if (n <= 3) {
+                            const lx = (px + cx) / 2 + (branch === '0' ? -14 : 14);
+                            const ly = (py + cy) / 2;
+                            svgContent += `
+                                <text x="${lx}" y="${ly}" text-anchor="middle" fill="${branch === '0' ? '#64748b' : '#2563eb'}" font-size="10" font-family="Prompt, sans-serif">
+                                    ${branch === '0' ? 'ไม่เลือก' : 'เลือก'}
+                                </text>
+                            `;
+                        }
+                    });
+                }
+            }
+
+            // Draw Root Node
+            const rootX = getNodeX('');
+            const rootY = topMargin;
+            svgContent += `
+                <circle cx="${rootX}" cy="${rootY}" r="14" fill="#4f46e5" stroke="#ffffff" stroke-width="2.5" />
+                <text x="${rootX}" y="${rootY + 4}" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="bold" font-family="Prompt, sans-serif">เริ่ม</text>
+            `;
+
+            // Draw Intermediate Nodes & Leaf Nodes
+            for (let d = 1; d <= visibleDepth; d++) {
+                const nodesAtLevel = Math.pow(2, d);
+                for (let i = 0; i < nodesAtLevel; i++) {
+                    const path = i.toString(2).padStart(d, '0');
+                    const nx = getNodeX(path);
+                    const ny = topMargin + d * levelHeight;
+                    const isActive = (path === activePathPrefix);
+
+                    if (d < n) {
+                        // Intermediate decision node
+                        svgContent += `
+                            <circle cx="${nx}" cy="${ny}" r="${isActive ? 8 : 6}" 
+                                fill="${isActive ? '#f59e0b' : '#ffffff'}" 
+                                stroke="${isActive ? '#b45309' : '#6366f1'}" stroke-width="2" />
+                        `;
+                    } else {
+                        // Leaf node (Final Subset!)
+                        const subsetArr = [];
+                        for (let bitIdx = 0; bitIdx < n; bitIdx++) {
+                            if (path[bitIdx] === '1') subsetArr.push(setElements[bitIdx]);
+                        }
+                        const labelText = formatSetSVG(subsetArr);
+                        const isFullSetA = (path === '1'.repeat(n)); // Rightmost leaf (= A)
+
+                        const boxWidth = Math.max(46, labelText.length * 9.5 + 14);
+                        const boxHeight = 32;
+
+                        let fill = '#f8fafc';
+                        let stroke = '#94a3b8';
+                        let textFill = '#1e293b';
+                        let strokeW = 1.5;
+
+                        if (isFullSetA) {
+                            fill = '#ffe4e6';
+                            stroke = '#e11d48';
+                            textFill = '#be123c';
+                            strokeW = 2.5;
+                        }
+                        if (isActive) {
+                            fill = isFullSetA ? '#fecdd3' : '#fef3c7';
+                            stroke = isFullSetA ? '#be123c' : '#d97706';
+                            strokeW = 3;
+                        }
+
+                        svgContent += `
+                            <g transform="translate(${nx}, ${ny})">
+                                <rect x="${-boxWidth / 2}" y="${-boxHeight / 2}" width="${boxWidth}" height="${boxHeight}" rx="8"
+                                    fill="${fill}" stroke="${stroke}" stroke-width="${strokeW}" />
+                                <text x="0" y="4" text-anchor="middle" fill="${textFill}" font-size="${n === 4 ? 11 : 13}" font-weight="bold" font-family="Sarabun, sans-serif">
+                                    ${labelText}
+                                </text>
+                                ${isFullSetA ? `
+                                    <rect x="-46" y="21" width="92" height="18" rx="6" fill="#e11d48" />
+                                    <text x="0" y="33" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="bold" font-family="Prompt, sans-serif">
+                                        ไม่ใช่สับเซตแท้ (=A)
+                                    </text>
+                                ` : ''}
+                                ${isActive && !isFullSetA ? `
+                                    <text x="0" y="31" text-anchor="middle" fill="#b45309" font-size="9.5" font-weight="bold" font-family="Prompt, sans-serif">
+                                        ▲ ที่เลือกอยู่
+                                    </text>
+                                ` : ''}
+                            </g>
+                        `;
+                    }
+                }
+            }
+
+            svg.innerHTML = svgContent;
+        }
+
+        // Render Subsets Grouped by Level (0 members to n members)
+        function renderGroupedSubsets() {
+            const container = document.getElementById('subset-levels-grid');
+            const n = setElements.length;
+            const total = Math.pow(2, n);
+
+            // Generate all subsets with their binary mask
+            const allSubsets = [];
+            for (let mask = 0; mask < total; mask++) {
+                const sub = [];
+                for (let bit = 0; bit < n; bit++) {
+                    // Check bit from left to right to match tree order
+                    if ((mask >> (n - 1 - bit)) & 1) {
+                        sub.push(setElements[bit]);
+                    }
+                }
+                allSubsets.push({
+                    elements: sub,
+                    size: sub.length,
+                    isFullSet: (sub.length === n)
+                });
+            }
+
+            // Current active subset for highlighting
+            const activeSubsetStr = JSON.stringify(setElements.filter((_, idx) => switchStates[idx]));
+
+            let cardsHTML = '';
+            for (let k = 0; k <= n; k++) {
+                const subsetsOfSizeK = allSubsets.filter(s => s.size === k);
+                const isLastLevel = (k === n);
+
+                const badgesHTML = subsetsOfSizeK.map(item => {
+                    const isCurrent = (JSON.stringify(item.elements) === activeSubsetStr);
+                    if (item.isFullSet) {
+                        return `
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-100 border-2 border-rose-500 text-rose-800 font-semibold text-sm shadow-2xs">
+                                $${formatSetLatex(item.elements)}$
+                                <span class="text-[10px] font-heading bg-rose-600 text-white px-1.5 py-0.2 rounded">ไม่ใช่สับเซตแท้</span>
+                            </span>
+                        `;
+                    }
+                    return `
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-sm font-medium border ${isCurrent ? 'bg-amber-100 border-amber-500 text-amber-950 font-bold ring-2 ring-amber-300' : 'bg-white border-slate-200 text-slate-800'}">
+                            $${formatSetLatex(item.elements)}$
+                        </span>
+                    `;
+                }).join('');
+
+                cardsHTML += `
+                    <div class="p-4 rounded-2xl border ${isLastLevel ? 'bg-rose-50/40 border-rose-200' : 'bg-slate-50 border-slate-200'} flex flex-col justify-between gap-3">
+                        <div class="flex items-center justify-between">
+                            <span class="font-heading font-semibold text-sm ${isLastLevel ? 'text-rose-900' : 'text-slate-800'}">
+                                สับเซตที่มีสมาชิก $${k}$ ตัว
+                            </span>
+                            <span class="px-2 py-0.5 rounded-full text-xs font-heading font-semibold ${isLastLevel ? 'bg-rose-200 text-rose-900' : 'bg-indigo-100 text-indigo-800'}">
+                                ${subsetsOfSizeK.length} เซต
+                            </span>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            ${badgesHTML}
+                        </div>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = cardsHTML;
+        }
+
+        // ==========================================
+        // 2. SECTION 4: GUIDED DISCOVERY TOGGLES
+        // ==========================================
+        function toggleAnswer(id) {
+            const el = document.getElementById(id);
+            el.classList.toggle('hidden');
+            if (!el.classList.contains('hidden') && window.MathJax) {
+                MathJax.typesetPromise([el]);
+            }
+        }
+
+        let allDiscoveryOpen = false;
+        function toggleAllDiscoveryAnswers() {
+            allDiscoveryOpen = !allDiscoveryOpen;
+            for (let i = 1; i <= 5; i++) {
+                const el = document.getElementById(`disc-ans-${i}`);
+                if (allDiscoveryOpen) {
+                    el.classList.remove('hidden');
+                } else {
+                    el.classList.add('hidden');
+                }
+            }
+            if (allDiscoveryOpen && window.MathJax) {
+                MathJax.typesetPromise([document.getElementById('discovery-questions-container')]);
+            }
+        }
+
+        // ==========================================
+        // 3. SECTION 5: FORMATIVE ASSESSMENT QUIZ
+        // ==========================================
+        const quizData = [
+            {
+                id: 1,
+                question: 'กำหนดให้ $A = \\{1, 2, \\{3\\}\\}$ จงพิจารณาว่าข้อความ $\\{3\\} \\subset A$ และ $\\{\\{3\\}\\} \\subset A$ ข้อใดถูกหรือผิด',
+                options: [
+                    '$\\{3\\} \\subset A$ ถูก และ $\\{\\{3\\}\\} \\subset A$ ถูก',
+                    '$\\{3\\} \\subset A$ ผิด และ $\\{\\{3\\}\\} \\subset A$ ถูก',
+                    '$\\{3\\} \\subset A$ ถูก และ $\\{\\{3\\}\\} \\subset A$ ผิด',
+                    '$\\{3\\} \\subset A$ ผิด และ $\\{\\{3\\}\\} \\subset A$ ผิด'
+                ],
+                correctIndex: 1,
+                explanation: `
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>สมาชิกของเซต $A$ มี $3$ ตัว ได้แก่ $1$, $2$ และ $\\{3\\}$</li>
+                        <li>พิจารณา <strong>$\\{3\\} \\subset A$</strong>: สมาชิกของ $\\{3\\}$ คือเลข $3$ ซึ่งเลข $3$ เดี่ยวๆ <strong>ไม่ได้เป็นสมาชิกของ $A$</strong> (ใน $A$ มีแต่ $\\{3\\}$) ดังนั้น $\\{3\\} \\subset A$ จึง <strong>ผิด</strong> (ที่ถูกต้องคือ $\\{3\\} \\in A$)</li>
+                        <li>พิจารณา <strong>$\\{\\{3\\}\\} \\subset A$</strong>: สมาชิกของ $\\{\\{3\\}\\}$ คือ $\\{3\\}$ ซึ่งเป็นสมาชิกของ $A$ จริง ดังนั้น $\\{\\{3\\}\\} \\subset A$ จึง <strong>ถูก</strong></li>
+                    </ul>
+                `
+            },
+            {
+                id: 2,
+                question: 'กำหนดให้ $B = \\{a, b, c\\}$ ข้อใดระบุจำนวนสับเซตทั้งหมดและจำนวนสับเซตแท้ของ $B$ ได้ถูกต้อง พร้อมแจกแจงครบถ้วน',
+                options: [
+                    'สับเซตทั้งหมด $6$ เซต และสับเซตแท้ $5$ เซต',
+                    'สับเซตทั้งหมด $8$ เซต และสับเซตแท้ $8$ เซต',
+                    'สับเซตทั้งหมด $8$ เซต และสับเซตแท้ $7$ เซต (ตัด $\\{a, b, c\\}$ ออก)',
+                    'สับเซตทั้งหมด $9$ เซต และสับเซตแท้ $8$ เซต'
+                ],
+                correctIndex: 2,
+                explanation: `
+                    <p>เซต $B = \\{a, b, c\\}$ มีสมาชิก $n(B) = 3$ ตัว:</p>
+                    <ul class="list-disc pl-5 space-y-1 mt-1">
+                        <li><strong>สับเซตทั้งหมดมี $2^3 = 8$ เซต</strong> ได้แก่ $\\emptyset, \\{a\\}, \\{b\\}, \\{c\\}, \\{a, b\\}, \\{a, c\\}, \\{b, c\\}, \\{a, b, c\\}$</li>
+                        <li><strong>สับเซตแท้มี $2^3 - 1 = 7$ เซต</strong> ได้แก่ $\\emptyset, \\{a\\}, \\{b\\}, \\{c\\}, \\{a, b\\}, \\{a, c\\}, \\{b, c\\}$ (ตัดตัวเซต $B$ คือ $\\{a, b, c\\}$ ออก)</li>
+                    </ul>
+                `
+            },
+            {
+                id: 3,
+                question: 'ถ้าเซต $C$ มีจำนวนสับเซตแท้ทั้งหมด $31$ เซต จงหาจำนวนสมาชิกของเซต $C$ ($n(C)$)',
+                options: [
+                    '$n(C) = 4$',
+                    '$n(C) = 5$',
+                    '$n(C) = 6$',
+                    '$n(C) = 32$'
+                ],
+                correctIndex: 1,
+                explanation: `
+                    <p>จากสูตรจำนวนสับเซตแท้ $= 2^n - 1$ เมื่อ $n = n(C)$ จะได้ว่า:</p>
+                    $$2^n - 1 = 31$$
+                    $$2^n = 31 + 1 = 32$$
+                    $$2^n = 2^5 \\implies n = 5$$
+                    <p>ดังนั้น เซต $C$ มีจำนวนสมาชิก $n(C) = 5$ ตัว</p>
+                `
+            },
+            {
+                id: 4,
+                question: 'กำหนดให้ $D = \\{1, 2, 3, 4\\}$ จงหาจำนวนสับเซตของ $D$ ที่มีสมาชิก<strong>อย่างน้อย $1$ ตัว</strong>',
+                options: [
+                    '$4$ เซต',
+                    '$14$ เซต',
+                    '$15$ เซต',
+                    '$16$ เซต'
+                ],
+                correctIndex: 2,
+                explanation: `
+                    <p>เซต $D$ มีสมาชิก $n(D) = 4$ ตัว จึงมีสับเซตทั้งหมด $2^4 = 16$ เซต</p>
+                    <p>สับเซตที่มีสมาชิก <strong>"อย่างน้อย $1$ ตัว"</strong> หมายถึง สับเซตทั้งหมดที่ไม่ใช่เซตว่าง ($\\emptyset$ ซึ่งมีสมาชิก $0$ ตัว และมีอยู่เพียง $1$ เซต)</p>
+                    $$\\text{จำนวนสับเซตที่ต้องการ} = 2^4 - 1 = 16 - 1 = 15 \\text{ เซต}$$
+                `
+            },
+            {
+                id: 5,
+                question: 'กำหนดให้ $E = \\{1, 2, 3, 4\\}$ จงหาจำนวนสับเซตของ $E$ ที่มีสมาชิกเป็นเลข $1$ อยู่ด้วยเสมอ',
+                options: [
+                    '$4$ เซต',
+                    '$8$ เซต',
+                    '$12$ เซต',
+                    '$15$ เซต'
+                ],
+                correctIndex: 1,
+                explanation: `
+                    <p>การสร้างสับเซตของ $E = \\{1, 2, 3, 4\\}$ โดยบังคับว่า <strong>ต้องมีเลข $1$ อยู่ด้วยเสมอ</strong>:</p>
+                    <ul class="list-disc pl-5 space-y-1 mt-1">
+                        <li>สมาชิกเลข $1$ ถูกบังคับเลือกไว้แล้ว ($1$ วิธี)</li>
+                        <li>สมาชิกที่เหลืออีก $3$ ตัว ได้แก่ $2, 3, 4$ แต่ละตัวเลือกได้ $2$ วิธี (เลือกหรือไม่เลือก)</li>
+                        <li>ดังนั้น จำนวนสับเซตที่มี $1$ อยู่ด้วยเสมอเท่ากับ $1 \\times 2^3 = 8$ เซต ได้แก่ $\\{1\\}, \\{1,2\\}, \\{1,3\\}, \\{1,4\\}, \\{1,2,3\\}, \\{1,2,4\\}, \\{1,3,4\\}, \\{1,2,3,4\\}$</li>
+                    </ul>
+                `
+            }
+        ];
+
+        let userAnswers = new Array(quizData.length).fill(null);
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = quizData.map((q, qIdx) => {
+                const selectedIdx = userAnswers[qIdx];
+                const isAnswered = (selectedIdx !== null);
+
+                const optionsHTML = q.options.map((opt, optIdx) => {
+                    let btnClass = 'bg-white border-slate-200 hover:border-indigo-400 text-slate-800';
+                    let badge = String.fromCharCode(65 + optIdx); // A, B, C, D
+
+                    if (isAnswered) {
+                        if (optIdx === q.correctIndex) {
+                            btnClass = 'bg-emerald-50 border-emerald-500 text-emerald-950 font-semibold ring-1 ring-emerald-500';
+                            badge = '✓';
+                        } else if (optIdx === selectedIdx) {
+                            btnClass = 'bg-rose-50 border-rose-500 text-rose-950 font-semibold';
+                            badge = '✕';
+                        } else {
+                            btnClass = 'bg-slate-50 border-slate-200 text-slate-400 opacity-75';
+                        }
+                    }
+
+                    return `
+                        <button type="button" onclick="selectQuizOption(${qIdx}, ${optIdx})" 
+                            class="w-full p-3.5 rounded-xl border-2 text-left flex items-center gap-3 transition-all ${btnClass}">
+                            <span class="w-7 h-7 rounded-lg flex items-center justify-center font-heading font-bold text-xs shrink-0 ${isAnswered && optIdx === q.correctIndex ? 'bg-emerald-600 text-white' : (isAnswered && optIdx === selectedIdx ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-700')}">
+                                ${badge}
+                            </span>
+                            <span class="text-sm sm:text-base">${opt}</span>
+                        </button>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="rounded-2xl border border-slate-200 p-5 bg-slate-50/40 space-y-4">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="flex gap-3">
+                                <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">
+                                    ${q.id}
+                                </span>
+                                <p class="text-slate-900 font-semibold text-base">${q.question}</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 pl-0 sm:pl-10">
+                            ${optionsHTML}
+                        </div>
+
+                        <div class="pl-0 sm:pl-10 flex flex-wrap items-center justify-between gap-2 pt-1">
+                            <div>
+                                ${isAnswered ? (
+                                    selectedIdx === q.correctIndex 
+                                    ? `<span class="text-emerald-700 font-heading font-semibold text-sm">🎉 ถูกต้อง! ยอดเยี่ยมมาก</span>` 
+                                    : `<span class="text-rose-600 font-heading font-semibold text-sm">❌ ยังไม่ถูกต้อง ลองดูวิธีทำละเอียดด้านขวา</span>`
+                                ) : `<span class="text-xs text-slate-400 font-heading">คลิกเลือกคำตอบที่ถูกต้อง</span>`}
+                            </div>
+                            <button type="button" onclick="toggleAnswer('quiz-exp-${q.id}')" class="px-3.5 py-1.5 rounded-xl bg-white border border-slate-300 hover:border-emerald-500 text-slate-700 hover:text-emerald-700 font-heading text-xs font-medium transition shadow-2xs">
+                                ดูวิธีทำละเอียด
+                            </button>
+                        </div>
+
+                        <div id="quiz-exp-${q.id}" class="${isAnswered ? '' : 'hidden'} ml-0 sm:ml-10 p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 text-sm sm:text-base text-slate-800">
+                            <div class="font-heading font-bold text-emerald-900 mb-1">💡 เฉลยและวิธีคิดละเอียด:</div>
+                            ${q.explanation}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            updateQuizScore();
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                MathJax.typesetPromise([container]);
+            }
+        }
+
+        function selectQuizOption(qIdx, optIdx) {
+            userAnswers[qIdx] = optIdx;
+            renderQuiz();
+        }
+
+        function updateQuizScore() {
+            let score = 0;
+            userAnswers.forEach((ans, idx) => {
+                if (ans === quizData[idx].correctIndex) score++;
+            });
+            document.getElementById('quiz-score').textContent = score;
+        }
+
+        function resetQuiz() {
+            userAnswers = new Array(quizData.length).fill(null);
+            renderQuiz();
+            showToast('รีเซ็ตแบบฝึกหัดเรียบร้อยแล้ว เริ่มทำใหม่ได้เลย!', '🔄');
+        }
+
+        // ==========================================
+        // 4. INITIALIZE ON WINDOW LOAD
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            updateSimulatorUI();
+            renderQuiz();
+        });
+    </script>
+</body>
+</html>

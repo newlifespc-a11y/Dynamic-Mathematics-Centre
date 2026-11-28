@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>4. ฟังก์ชันเชิงเส้นและฟังก์ชันกำลังสอง (การหาจุดยอดพาราโบลา)</title>
+    
+    <!-- Google Fonts: Sarabun & Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                        display: ['Prompt', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- KaTeX CSS & JS สำหรับแสดงสมการคณิตศาสตร์อย่างแม่นยำ -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        h1, h2, h3, h4, .font-display {
+            font-family: 'Prompt', sans-serif;
+        }
+        /* ปรับแต่ง Slider ให้สวยงามและสัมผัสได้ง่ายบนทุกอุปกรณ์ */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 8px;
+            border-radius: 9999px;
+            background: #e2e8f0;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #4f46e5;
+            cursor: pointer;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(79, 70, 229, 0.4);
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.12);
+            background: #4338ca;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #4f46e5;
+            cursor: pointer;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(79, 70, 229, 0.4);
+            transition: transform 0.15s ease;
+        }
+        .katex {
+            font-size: 1.08em;
+        }
+        .katex-display {
+            margin: 0.65rem 0;
+            overflow-x: auto;
+            overflow-y: hidden;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Top Navigation / Header Bar -->
+    <header class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white shadow-md border-b border-indigo-800/50">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs sm:text-sm font-medium mb-3">
+                        <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                        </svg>
+                        <span>คณิตศาสตร์เชิงวิเคราะห์และกราฟของฟังก์ชัน</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white leading-snug">
+                        4. ฟังก์ชันเชิงเส้นและฟังก์ชันกำลังสอง <span class="text-indigo-300 block sm:inline">(การหาจุดยอดพาราโบลา)</span>
+                    </h1>
+                </div>
+                <div class="flex flex-wrap gap-2 text-xs sm:text-sm">
+                    <a href="#sec-1" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 transition text-slate-100">1. จุดประสงค์</a>
+                    <a href="#sec-2" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 transition text-slate-100">2. สรุปเนื้อหา</a>
+                    <a href="#sec-3" class="px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 transition text-white font-medium shadow">3. โมเดลกราฟ</a>
+                    <a href="#sec-4" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 transition text-slate-100">4. หลังการทดลอง</a>
+                    <a href="#sec-5" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 transition text-slate-100">5. คำถามสรุป</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container (Strictly max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8) -->
+    <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+        <!-- =========================================================
+             ส่วนที่ 1: จุดประสงค์
+        ========================================================== -->
+        <section id="sec-1" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+            <div class="bg-indigo-50/70 border-b border-indigo-100 px-6 py-4 flex items-center gap-3">
+                <span class="flex items-center justify-center w-9 h-9 rounded-xl bg-indigo-600 text-white font-display font-bold text-lg shadow-sm">1</span>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-800">จุดประสงค์การเรียนรู้</h2>
+            </div>
+            <div class="p-6">
+                <ul class="space-y-3.5 text-base sm:text-lg text-slate-700">
+                    <li class="flex items-start gap-3">
+                        <span class="mt-1 flex-shrink-0 w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm">✓</span>
+                        <span>เพื่อให้นักเรียนเข้าใจลักษณะกราฟและสมบัติของ<strong>ฟังก์ชันเชิงเส้น</strong></span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <span class="mt-1 flex-shrink-0 w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm">✓</span>
+                        <span>เพื่อให้นักเรียนสามารถหา<strong>จุดยอด แกนสมมาตร และค่าสูงสุด/ต่ำสุด</strong>ของฟังก์ชันกำลังสองได้</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <span class="mt-1 flex-shrink-0 w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm">✓</span>
+                        <span>เพื่อให้นักเรียนสามารถวาดกราฟพาราโบลาและประยุกต์ใช้แก้ปัญหาค่าสูงสุด-ต่ำสุดได้</span>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             ส่วนที่ 2: สรุปเนื้อหา
+        ========================================================== -->
+        <section id="sec-2" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+            <div class="bg-indigo-50/70 border-b border-indigo-100 px-6 py-4 flex items-center gap-3">
+                <span class="flex items-center justify-center w-9 h-9 rounded-xl bg-indigo-600 text-white font-display font-bold text-lg shadow-sm">2</span>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-800">สรุปเนื้อหาสำคัญ</h2>
+            </div>
+            <div class="p-6 space-y-6">
+                <!-- การ์ดเปรียบเทียบฟังก์ชันเชิงเส้น vs ฟังก์ชันกำลังสอง -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- ฟังก์ชันเชิงเส้น -->
+                    <div class="rounded-xl bg-slate-50 border border-slate-200 p-5 flex flex-col justify-between">
+                        <div>
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-sky-100 text-sky-800 text-sm font-semibold mb-3">
+                                <span>เส้นตรง (Linear Function)</span>
+                            </div>
+                            <h3 class="text-lg sm:text-xl font-bold text-slate-800 mb-2">ฟังก์ชันเชิงเส้น</h3>
+                            <p class="text-slate-700 leading-relaxed mb-3">
+                                อยู่ในรูปสมการ $f(x) = mx + c$ หรือ $y = mx + c$ (บางตำราเขียนในรูป $y = ax + b$) กราฟที่ได้เป็น<strong>เส้นตรง</strong> โดยมีองค์ประกอบสำคัญดังนี้:
+                            </p>
+                            <div class="bg-white rounded-lg p-3.5 border border-slate-200 text-center my-3 shadow-xs">
+                                $$y = mx + c$$
+                            </div>
+                        </div>
+                        <ul class="space-y-2 text-slate-700 text-sm sm:text-base mt-2">
+                            <li class="flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+                                <span><strong>ความชัน (Slope)</strong> คือค่า $m$ (บอกอัตราการเปลี่ยนแปลงและความเอียงของเส้นตรง)</span>
+                            </li>
+                            <li class="flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+                                <span><strong>จุดตัดแกน $Y$</strong> คือจุดพิกัด $(0, c)$</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- ฟังก์ชันกำลังสอง -->
+                    <div class="rounded-xl bg-indigo-50/40 border border-indigo-200/80 p-5 flex flex-col justify-between">
+                        <div>
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-indigo-100 text-indigo-800 text-sm font-semibold mb-3">
+                                <span>เส้นโค้งพาราโบลา (Quadratic Function)</span>
+                            </div>
+                            <h3 class="text-lg sm:text-xl font-bold text-slate-800 mb-2">ฟังก์ชันกำลังสอง</h3>
+                            <p class="text-slate-700 leading-relaxed mb-3">
+                                อยู่ในรูปทั่วไป $f(x) = ax^2 + bx + c$ หรือ $y = ax^2 + bx + c$ (เมื่อ $a \neq 0$) กราฟที่ได้จะเป็นรูปโค้งสมมาตรเรียกว่า <strong>พาราโบลา (Parabola)</strong>
+                            </p>
+                            <div class="bg-white rounded-lg p-3.5 border border-indigo-200 text-center my-3 shadow-xs">
+                                $$y = ax^2 + bx + c \quad (a \neq 0)$$
+                            </div>
+                        </div>
+                        <ul class="space-y-2 text-slate-700 text-sm sm:text-base mt-2">
+                            <li class="flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+                                <span>สัมประสิทธิ์ $a$ กำหนด<strong>ทิศทางการเปิดโค้ง</strong> (หงาย/คว่ำ) และความกว้างของกราฟ</span>
+                            </li>
+                            <li class="flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+                                <span><strong>จุดตัดแกน $Y$</strong> ของพาราโบลาคือจุด $(0, c)$</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- กล่องสรุปการหาจุดยอดพาราโบลา -->
+                <div class="rounded-xl bg-amber-50/60 border border-amber-200 p-5 sm:p-6">
+                    <h3 class="text-lg sm:text-xl font-bold text-slate-900 mb-3 flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-lg bg-amber-500 text-white flex items-center justify-center text-sm font-bold">★</span>
+                        <span>การหาจุดยอดพาราโบลา $(h, k)$ และค่าสูงสุด-ต่ำสุด</span>
+                    </h3>
+                    <div class="space-y-4 text-slate-700">
+                        <div class="bg-white rounded-xl p-4 border border-amber-200/80 shadow-xs">
+                            <p class="font-medium text-slate-800 mb-2">1. วิธีการหาพิกัดจุดยอด $(h, k)$ สามารถทำได้ 2 วิธีหลัก:</p>
+                            <ul class="list-disc list-inside space-y-2 ml-1 text-slate-700">
+                                <li>
+                                    <strong>วิธีจัดรูปมาตรฐาน (กำลังสองสมบูรณ์):</strong> จัดรูปสมการให้อยู่ในรูป $y = a(x - h)^2 + k$ จะอ่านค่าจุดยอด $(h, k)$ ได้ทันที
+                                </li>
+                                <li>
+                                    <strong>วิธีใช้สูตรลัดจากรูปทั่วไป $y = ax^2 + bx + c$:</strong>
+                                    <div class="mt-2 py-2 px-4 bg-slate-50 rounded-lg border border-slate-200 inline-block">
+                                        $$h = -\frac{b}{2a} \quad \text{และ} \quad k = \frac{4ac - b^2}{4a} \quad (\text{หรือหาจาก } k = f(h))$$
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- กรณี a > 0 -->
+                            <div class="bg-emerald-50/80 rounded-xl p-4 border border-emerald-200">
+                                <div class="font-bold text-emerald-900 text-base sm:text-lg mb-1 flex items-center gap-2">
+                                    <span>กรณี $a > 0$ : พาราโบลาหงาย ($\cup$)</span>
+                                </div>
+                                <p class="text-emerald-800 text-sm sm:text-base leading-relaxed">
+                                    กราฟเปิดด้านบน มีจุดยอด $(h, k)$ เป็น<strong>จุดต่ำสุด</strong>ของกราฟ ดังนั้นฟังก์ชันจะมี<strong>ค่าต่ำสุดคือ $y = k$</strong> (เกิดขึ้นเมื่อ $x = h$) และแกนสมมาตรคือเส้นตรง $x = h$
+                                </p>
+                            </div>
+
+                            <!-- กรณี a < 0 -->
+                            <div class="bg-rose-50/80 rounded-xl p-4 border border-rose-200">
+                                <div class="font-bold text-rose-900 text-base sm:text-lg mb-1 flex items-center gap-2">
+                                    <span>กรณี $a < 0$ : พาราโบลาคว่ำ ($\cap$)</span>
+                                </div>
+                                <p class="text-rose-800 text-sm sm:text-base leading-relaxed">
+                                    กราฟเปิดด้านล่าง มีจุดยอด $(h, k)$ เป็น<strong>จุดสูงสุด</strong>ของกราฟ ดังนั้นฟังก์ชันจะมี<strong>ค่าสูงสุดคือ $y = k$</strong> (เกิดขึ้นเมื่อ $x = h$) และแกนสมมาตรคือเส้นตรง $x = h$
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             ส่วนที่ 3: โมเดลอินเทอร์แรกทีฟ
+        ========================================================== -->
+        <section id="sec-3" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+            <div class="bg-gradient-to-r from-indigo-600 to-indigo-700 px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-white">
+                <div class="flex items-center gap-3">
+                    <span class="flex items-center justify-center w-9 h-9 rounded-xl bg-white text-indigo-700 font-display font-bold text-lg shadow-sm">3</span>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold">โมเดลอินเทอร์แรกทีฟ: สำรวจกราฟพาราโบลาและจุดยอด</h2>
+                        <p class="text-indigo-100 text-xs sm:text-sm">ปรับค่าสัมประสิทธิ์ $a, b, c$ เพื่อสังเกตการเปลี่ยนแปลงของกราฟและจุดยอดแบบเรียลไทม์</p>
+                    </div>
+                </div>
+                <button id="btn-reset-graph" class="self-start sm:self-auto px-3.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-sm font-medium transition border border-white/20 cursor-pointer">
+                    รีเซ็ตค่าเริ่มต้น
+                </button>
+            </div>
+
+            <div class="p-6">
+                <!-- ปุ่มตัวอย่างสำเร็จรูป (Presets) -->
+                <div class="mb-6">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 block mb-2">ตัวอย่างฟังก์ชันที่น่าสนใจ (คลิกเพื่อทดลอง):</span>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="applyPreset(1, 0, 0)" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 border border-slate-200 transition cursor-pointer">
+                            พื้นฐาน: $y = x^2$
+                        </button>
+                        <button type="button" onclick="applyPreset(2, -8, 5)" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition cursor-pointer">
+                            โจทย์ข้อ 1: $y = 2x^2 - 8x + 5$
+                        </button>
+                        <button type="button" onclick="applyPreset(-1, 4, 2)" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition cursor-pointer">
+                            พาราโบลาคว่ำ: $y = -x^2 + 4x + 2$
+                        </button>
+                        <button type="button" onclick="applyPreset(0.5, 2, -3)" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition cursor-pointer">
+                            กราฟบานกว้าง: $y = 0.5x^2 + 2x - 3$
+                        </button>
+                        <button type="button" onclick="applyPreset(0, 2, -1)" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition cursor-pointer">
+                            กรณี $a = 0$ (เส้นตรง): $y = 2x - 1$
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Grid แบ่งฝั่งซ้าย (ตัวควบคุม & ข้อมูลวิเคราะห์) และฝั่งขวา (Canvas กราฟ) -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    
+                    <!-- คอลัมน์ควบคุมและค่าวิเคราะห์ (5 คอลัมน์) -->
+                    <div class="lg:col-span-5 space-y-5">
+                        <!-- กล่อง Sliders -->
+                        <div class="bg-slate-50 rounded-xl p-5 border border-slate-200 space-y-5">
+                            <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+                                <span class="font-bold text-slate-800">ปรับค่าสัมประสิทธิ์ $y = ax^2 + bx + c$</span>
+                            </div>
+
+                            <!-- Slider a -->
+                            <div>
+                                <div class="flex justify-between items-center mb-1.5">
+                                    <label for="slider-a" class="font-semibold text-slate-700 text-sm sm:text-base">
+                                        ค่าสัมประสิทธิ์ $a$ <span class="text-xs font-normal text-slate-500">(คว่ำ-หงาย / บาน-หุบ)</span>
+                                    </label>
+                                    <span id="val-a" class="px-2.5 py-0.5 rounded-md bg-indigo-600 text-white font-mono font-bold text-sm">1.0</span>
+                                </div>
+                                <input type="range" id="slider-a" min="-5" max="5" step="0.1" value="1" class="w-full">
+                                <div class="flex justify-between text-xs text-slate-400 mt-1 font-mono">
+                                    <span>-5.0</span>
+                                    <span>0</span>
+                                    <span>+5.0</span>
+                                </div>
+                            </div>
+
+                            <!-- Slider b -->
+                            <div>
+                                <div class="flex justify-between items-center mb-1.5">
+                                    <label for="slider-b" class="font-semibold text-slate-700 text-sm sm:text-base">
+                                        ค่าสัมประสิทธิ์ $b$ <span class="text-xs font-normal text-slate-500">(เลื่อนแกนสมมาตร)</span>
+                                    </label>
+                                    <span id="val-b" class="px-2.5 py-0.5 rounded-md bg-indigo-600 text-white font-mono font-bold text-sm">0.0</span>
+                                </div>
+                                <input type="range" id="slider-b" min="-10" max="10" step="0.5" value="0" class="w-full">
+                                <div class="flex justify-between text-xs text-slate-400 mt-1 font-mono">
+                                    <span>-10.0</span>
+                                    <span>0</span>
+                                    <span>+10.0</span>
+                                </div>
+                            </div>
+
+                            <!-- Slider c -->
+                            <div>
+                                <div class="flex justify-between items-center mb-1.5">
+                                    <label for="slider-c" class="font-semibold text-slate-700 text-sm sm:text-base">
+                                        ค่าคงตัว $c$ <span class="text-xs font-normal text-slate-500">(จุดตัดแกน $Y$)</span>
+                                    </label>
+                                    <span id="val-c" class="px-2.5 py-0.5 rounded-md bg-indigo-600 text-white font-mono font-bold text-sm">0.0</span>
+                                </div>
+                                <input type="range" id="slider-c" min="-10" max="10" step="0.5" value="0" class="w-full">
+                                <div class="flex justify-between text-xs text-slate-400 mt-1 font-mono">
+                                    <span>-10.0</span>
+                                    <span>0</span>
+                                    <span>+10.0</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- แผงวิเคราะห์สมการแบบเรียลไทม์ -->
+                        <div class="bg-indigo-50/60 rounded-xl p-5 border border-indigo-200 space-y-3.5">
+                            <h3 class="font-bold text-indigo-950 text-base sm:text-lg flex items-center gap-2">
+                                <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                                </svg>
+                                <span>ผลการวิเคราะห์กราฟแบบเรียลไทม์</span>
+                            </h3>
+
+                            <!-- สมการรูปทั่วไปและรูปมาตรฐาน -->
+                            <div class="bg-white rounded-lg p-3.5 border border-indigo-100 space-y-2">
+                                <div>
+                                    <span class="text-xs font-semibold text-slate-500 block">สมการรูปทั่วไป:</span>
+                                    <div id="display-general-eq" class="text-base sm:text-lg font-bold text-slate-900 mt-0.5"></div>
+                                </div>
+                                <div id="standard-eq-wrapper" class="pt-2 border-t border-slate-100">
+                                    <span class="text-xs font-semibold text-slate-500 block">สมการรูปมาตรฐาน $y = a(x - h)^2 + k$:</span>
+                                    <div id="display-standard-eq" class="text-base sm:text-lg font-bold text-indigo-700 mt-0.5"></div>
+                                </div>
+                            </div>
+
+                            <!-- รายละเอียดจุดยอด แกนสมมาตร ลักษณะกราฟ -->
+                            <div id="parabola-stats-grid" class="grid grid-cols-2 gap-2.5 text-sm">
+                                <div class="bg-white p-3 rounded-lg border border-indigo-100">
+                                    <span class="text-xs text-slate-500 block">จุดยอด $(h, k)$</span>
+                                    <span id="stat-vertex" class="font-bold text-rose-600 text-base font-mono">(0, 0)</span>
+                                </div>
+                                <div class="bg-white p-3 rounded-lg border border-indigo-100">
+                                    <span class="text-xs text-slate-500 block">แกนสมมาตร</span>
+                                    <span id="stat-axis" class="font-bold text-indigo-700 text-base font-mono">x = 0</span>
+                                </div>
+                                <div class="bg-white p-3 rounded-lg border border-indigo-100">
+                                    <span class="text-xs text-slate-500 block">ลักษณะกราฟ</span>
+                                    <span id="stat-shape" class="font-bold text-emerald-700">พาราโบลาหงาย</span>
+                                </div>
+                                <div class="bg-white p-3 rounded-lg border border-indigo-100">
+                                    <span id="stat-extrema-label" class="text-xs text-slate-500 block">ค่าต่ำสุดของฟังก์ชัน</span>
+                                    <span id="stat-extrema-val" class="font-bold text-slate-800 text-base font-mono">y = 0</span>
+                                </div>
+                            </div>
+
+                            <!-- กล่องแจ้งเตือนเมื่อ a = 0 -->
+                            <div id="linear-warning-box" class="hidden bg-amber-100 border border-amber-300 text-amber-900 rounded-lg p-3.5 text-sm leading-relaxed">
+                                <strong>ข้อสังเกตสำคัญ:</strong> เมื่อ $a = 0$ พจน์ $ax^2$ จะหายไป ทำให้สมการลดรูปกลายเป็น<strong>ฟังก์ชันเชิงเส้น</strong> กราฟที่ได้จึงเป็น<strong>เส้นตรง</strong> (ไม่มีจุดยอดพาราโบลา)
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- คอลัมน์กราฟ Canvas (7 คอลัมน์) -->
+                    <div class="lg:col-span-7 flex flex-col">
+                        <div id="canvas-wrapper" class="relative w-full h-[380px] sm:h-[460px] bg-slate-900 rounded-2xl overflow-hidden shadow-inner border border-slate-700">
+                            <canvas id="parabolaCanvas" class="w-full h-full block"></canvas>
+                            
+                            <!-- Legend มุมขวาบนของกราฟ -->
+                            <div class="absolute top-3 right-3 bg-slate-900/85 backdrop-blur-xs border border-slate-700/80 rounded-xl px-3 py-2 text-xs text-slate-200 space-y-1.5 pointer-events-none">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-3.5 h-1 rounded-full bg-amber-400 inline-block"></span>
+                                    <span>กราฟของฟังก์ชัน $f(x)$</span>
+                                </div>
+                                <div id="legend-vertex" class="flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-white inline-block"></span>
+                                    <span>จุดยอด $(h, k)$</span>
+                                </div>
+                                <div id="legend-axis" class="flex items-center gap-2">
+                                    <span class="w-3.5 h-0 border-t-2 border-dashed border-sky-400 inline-block"></span>
+                                    <span>แกนสมมาตร $x = h$</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span>
+                                    <span>จุดตัดแกน $Y$ $(0, c)$</span>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-2.5 text-center">
+                            * ระยะสเกลบนแกน $X$ และแกน $Y$ แสดงช่วง $[-10, 10]$ เพื่อสังเกตความชันและการบาน-หุบของพาราโบลาอย่างชัดเจน
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             ส่วนที่ 4: คำถามหลังการทดลอง 5 ข้อ
+        ========================================================== -->
+        <section id="sec-4" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+            <div class="bg-indigo-50/70 border-b border-indigo-100 px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div class="flex items-center gap-3">
+                    <span class="flex items-center justify-center w-9 h-9 rounded-xl bg-indigo-600 text-white font-display font-bold text-lg shadow-sm">4</span>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-800">คำถามหลังการทดลอง (5 ข้อ)</h2>
+                </div>
+                <span class="text-xs sm:text-sm text-indigo-700 font-medium bg-indigo-100/80 px-3 py-1 rounded-full self-start sm:self-auto">
+                    ลองทำโจทย์และคลิกตรวจคำตอบ / ดูเฉลยละเอียดได้
+                </span>
+            </div>
+
+            <div class="p-6 space-y-6">
+                <!-- กล่องกำหนดฟังก์ชันอ้างอิงสำหรับข้อ 1-4 -->
+                <div class="bg-slate-800 text-white rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+                    <div>
+                        <span class="text-xs uppercase tracking-wider text-indigo-300 font-semibold">ฟังก์ชันตัวอย่างสำหรับคำถามข้อที่ 1 – 4</span>
+                        <div class="text-lg sm:text-xl font-bold mt-1">
+                            กำหนดฟังก์ชันกำลังสอง: <span class="text-amber-300 ml-1">$f(x) = 2x^2 - 8x + 5$</span>
+                        </div>
+                    </div>
+                    <button type="button" onclick="applyPresetAndScroll(2, -8, 5)" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium transition shrink-0 cursor-pointer">
+                        ดูกราฟฟังก์ชันนี้ในโมเดล ↑
+                    </button>
+                </div>
+
+                <!-- รายการคำถามข้อ 1 - 5 -->
+                <div class="space-y-5" id="post-lab-questions">
+                    
+                    <!-- ข้อ 1 -->
+                    <div class="rounded-xl border border-slate-200 p-5 bg-slate-50/50">
+                        <p class="font-semibold text-slate-900 text-base sm:text-lg mb-3">
+                            1. จากฟังก์ชัน $f(x) = 2x^2 - 8x + 5$ ค่าของสัมประสิทธิ์ $a, b$ และ $c$ คือเท่าใด
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
+                            <button type="button" onclick="checkMCQ(1, false, this)" class="mcq-btn-1 text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 transition text-sm sm:text-base cursor-pointer">
+                                ก. $a = 2, \; b = 8, \; c = 5$
+                            </button>
+                            <button type="button" onclick="checkMCQ(1, true, this)" class="mcq-btn-1 text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 transition text-sm sm:text-base cursor-pointer">
+                                ข. $a = 2, \; b = -8, \; c = 5$
+                            </button>
+                            <button type="button" onclick="checkMCQ(1, false, this)" class="mcq-btn-1 text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 transition text-sm sm:text-base cursor-pointer">
+                                ค. $a = -8, \; b = 2, \; c = 5$
+                            </button>
+                            <button type="button" onclick="checkMCQ(1, false, this)" class="mcq-btn-1 text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 transition text-sm sm:text-base cursor-pointer">
+                                ง. $a = 2, \; b = -8, \; c = -5$
+                            </button>
+                        </div>
+                        <div id="mcq-feedback-1" class="hidden text-sm font-medium mb-3"></div>
+                        <button type="button" onclick="toggleSolution('sol-4-1')" class="text-sm font-semibold text-indigo-600 hover:text-indigo-800 inline-flex items-center gap-1 cursor-pointer">
+                            <span>แสดงวิธีทำและเฉลยละเอียด</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                        </button>
+                        <div id="sol-4-1" class="hidden mt-3 p-4 rounded-lg bg-emerald-50/80 border border-emerald-200 text-slate-800 text-sm sm:text-base leading-relaxed">
+                            <strong>เฉลย:</strong> เมื่อเทียบสมการ $f(x) = 2x^2 - 8x + 5$ กับรูปทั่วไป $f(x) = ax^2 + bx + c$ จะต้องนำเครื่องหมายหน้าพจน์มาด้วยเสมอ ดังนั้นจะได้ <strong>$a = 2, \; b = -8$ และ $c = 5$</strong>
+                        </div>
+                    </div>
+
+                    <!-- ข้อ 2 -->
+                    <div class="rounded-xl border border-slate-200 p-5 bg-slate-50/50">
+                        <p class="font-semibold text-slate-900 text-base sm:text-lg mb-3">
+                            2. พิกัดจุดยอด $(h, k)$ ของฟังก์ชันในข้อ 1 มีค่าเท่าใด
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
+                            <button type="button" onclick="checkMCQ(2, false, this)" class="mcq-btn-2 text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 transition text-sm sm:text-base cursor-pointer">
+                                ก. $(-2, 29)$
+                            </button>
+                            <button type="button" onclick="checkMCQ(2, false, this)" class="mcq-btn-2 text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 transition text-sm sm:text-base cursor-pointer">
+                                ข. $(2, 3)$
+                            </button>
+                            <button type="button" onclick="checkMCQ(2, true, this)" class="mcq-btn-2 text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 transition text-sm sm:text-base cursor-pointer">
+                                ค. $(2, -3)$
+                            </button>
+                            <button type="button" onclick="checkMCQ(2, false, this)" class="mcq-btn-2 text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 transition text-sm sm:text-base cursor-pointer">
+                                ง. $(4, 5)$
+                            </button>
+                        </div>
+                        <div id="mcq-feedback-2" class="hidden text-sm font-medium mb-3"></div>
+                        <button type="button" onclick="toggleSolution('sol-4-2')" class="text-sm font-semibold text-indigo-600 hover:text-indigo-800 inline-flex items-center gap-1 cursor-pointer">
+                            <span>แสดงวิธีทำและเฉลยละเอียด</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                        </button>
+                        <div id="sol-4-2" class="hidden mt-3 p-4 rounded-lg bg-emerald-50/80 border border-emerald-200 text-slate-800 text-sm sm:text-base leading-relaxed space-y-1">
+                            <p><strong>วิธีทำ:</strong> จาก $a = 2, \; b = -8, \; c = 5$</p>
+                            <p>• หาค่า $h$ จากสูตร: $h = -\frac{b}{2a} = -\frac{-8}{2(2)} = \frac{8}{4} = 2$</p>
+                            <p>• หาค่า $k$ โดยแทน $x = 2$ ลงในฟังก์ชัน: $k = f(2) = 2(2)^2 - 8(2) + 5 = 8 - 16 + 5 = -3$</p>
+                            <p><strong>คำตอบ:</strong> พิกัดจุดยอดคือ <strong>$(2, -3)$</strong></p>
+                        </div>
+                    </div>
+
+                    <!-- ข้อ 3 -->
+                    <div class="rounded-xl border border-slate-200 p-5 bg-slate-50/50">
+                        <p class="font-semibold text-slate-900 text-base sm:text-lg mb-3">
+                            3. กราฟของฟังก์ชันนี้เป็นพาราโบลาคว่ำหรือหงาย และให้ค่าสูงสุดหรือค่าต่ำสุด (มีค่าเท่าใด)
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
+                            <button type="button" onclick="checkMCQ(3, true, this)" class="mcq-btn-3 text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 transition text-sm sm:text-base cursor-pointer">
+                                ก. พาราโบลาหงาย และให้ค่าต่ำสุดเท่ากับ $-3$
+                            </button>
+                            <button type="button" onclick="checkMCQ(3, false, this)" class="mcq-btn-3 text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 transition text-sm sm:text-base cursor-pointer">
+                                ข. พาราโบลาคว่ำ และให้ค่าสูงสุดเท่ากับ $-3$
+                            </button>
+                            <button type="button" onclick="checkMCQ(3, false, this)" class="mcq-btn-3 text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 transition text-sm sm:text-base cursor-pointer">
+                                ค. พาราโบลาหงาย และให้ค่าสูงสุดเท่ากับ $2$
+                            </button>
+                            <button type="button" onclick="checkMCQ(3, false, this)" class="mcq-btn-3 text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 transition text-sm sm:text-base cursor-pointer">
+                                ง. พาราโบลาคว่ำ และให้ค่าต่ำสุดเท่ากับ $2$
+                            </button>
+                        </div>
+                        <div id="mcq-feedback-3" class="hidden text-sm font-medium mb-3"></div>
+                        <button type="button" onclick="toggleSolution('sol-4-3')" class="text-sm font-semibold text-indigo-600 hover:text-indigo-800 inline-flex items-center gap-1 cursor-pointer">
+                            <span>แสดงวิธีทำและเฉลยละเอียด</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                        </button>
+                        <div id="sol-4-3" class="hidden mt-3 p-4 rounded-lg bg-emerald-50/80 border border-emerald-200 text-slate-800 text-sm sm:text-base leading-relaxed">
+                            <strong>เฉลย:</strong> เนื่องจากค่า $a = 2$ ซึ่งมากกว่า $0$ ($a > 0$) กราฟจึงเป็น<strong>พาราโบลาหงาย</strong> ทำให้จุดยอด $(2, -3)$ อยู่ต่ำที่สุด ดังนั้นฟังก์ชันจึงมี<strong>ค่าต่ำสุดเท่ากับ $-3$</strong>
+                        </div>
+                    </div>
+
+                    <!-- ข้อ 4 -->
+                    <div class="rounded-xl border border-slate-200 p-5 bg-slate-50/50">
+                        <p class="font-semibold text-slate-900 text-base sm:text-lg mb-3">
+                            4. สมการแกนสมมาตรของพาราโบลานี้คือเส้นตรงใด
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
+                            <button type="button" onclick="checkMCQ(4, false, this)" class="mcq-btn-4 text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 transition text-sm sm:text-base cursor-pointer">
+                                ก. เส้นตรง $y = -3$
+                            </button>
+                            <button type="button" onclick="checkMCQ(4, false, this)" class="mcq-btn-4 text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 transition text-sm sm:text-base cursor-pointer">
+                                ข. เส้นตรง $x = -3$
+                            </button>
+                            <button type="button" onclick="checkMCQ(4, true, this)" class="mcq-btn-4 text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 transition text-sm sm:text-base cursor-pointer">
+                                ค. เส้นตรง $x = 2$
+                            </button>
+                            <button type="button" onclick="checkMCQ(4, false, this)" class="mcq-btn-4 text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 transition text-sm sm:text-base cursor-pointer">
+                                ง. เส้นตรง $y = 2$
+                            </button>
+                        </div>
+                        <div id="mcq-feedback-4" class="hidden text-sm font-medium mb-3"></div>
+                        <button type="button" onclick="toggleSolution('sol-4-4')" class="text-sm font-semibold text-indigo-600 hover:text-indigo-800 inline-flex items-center gap-1 cursor-pointer">
+                            <span>แสดงวิธีทำและเฉลยละเอียด</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                        </button>
+                        <div id="sol-4-4" class="hidden mt-3 p-4 rounded-lg bg-emerald-50/80 border border-emerald-200 text-slate-800 text-sm sm:text-base leading-relaxed">
+                            <strong>เฉลย:</strong> แกนสมมาตรของพาราโบลาแนวตั้งคือเส้นตรงแนวดิ่งที่ลากผ่านจุดยอด $(h, k)$ ซึ่งมีสมการเป็น $x = h$ ในที่นี้ $h = 2$ ดังนั้นสมการแกนสมมาตรคือ <strong>เส้นตรง $x = 2$</strong>
+                        </div>
+                    </div>
+
+                    <!-- ข้อ 5 -->
+                    <div class="rounded-xl border border-slate-200 p-5 bg-slate-50/50">
+                        <p class="font-semibold text-slate-900 text-base sm:text-lg mb-3">
+                            5. จงหาค่าต่ำสุดของฟังก์ชัน $g(x) = x^2 - 6x + 11$
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
+                            <button type="button" onclick="checkMCQ(5, false, this)" class="mcq-btn-5 text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 transition text-sm sm:text-base cursor-pointer">
+                                ก. ค่าต่ำสุดคือ $3$
+                            </button>
+                            <button type="button" onclick="checkMCQ(5, true, this)" class="mcq-btn-5 text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 transition text-sm sm:text-base cursor-pointer">
+                                ข. ค่าต่ำสุดคือ $2$
+                            </button>
+                            <button type="button" onclick="checkMCQ(5, false, this)" class="mcq-btn-5 text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 transition text-sm sm:text-base cursor-pointer">
+                                ค. ค่าต่ำสุดคือ $-2$
+                            </button>
+                            <button type="button" onclick="checkMCQ(5, false, this)" class="mcq-btn-5 text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 transition text-sm sm:text-base cursor-pointer">
+                                ง. ค่าต่ำสุดคือ $11$
+                            </button>
+                        </div>
+                        <div id="mcq-feedback-5" class="hidden text-sm font-medium mb-3"></div>
+                        <button type="button" onclick="toggleSolution('sol-4-5')" class="text-sm font-semibold text-indigo-600 hover:text-indigo-800 inline-flex items-center gap-1 cursor-pointer">
+                            <span>แสดงวิธีทำและเฉลยละเอียด</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                        </button>
+                        <div id="sol-4-5" class="hidden mt-3 p-4 rounded-lg bg-emerald-50/80 border border-emerald-200 text-slate-800 text-sm sm:text-base leading-relaxed space-y-1">
+                            <p><strong>วิธีทำ:</strong> จาก $g(x) = x^2 - 6x + 11$ จะได้ $a = 1, \; b = -6, \; c = 11$</p>
+                            <p>• หาค่า $h$: $h = -\frac{-6}{2(1)} = \frac{6}{2} = 3$</p>
+                            <p>• หาค่าต่ำสุด $k = g(3)$: $k = (3)^2 - 6(3) + 11 = 9 - 18 + 11 = 2$</p>
+                            <p>• หรือจัดรูปกำลังสองสมบูรณ์: $g(x) = (x^2 - 6x + 9) + 2 = (x - 3)^2 + 2$ จะเห็นจุดยอดคือ $(3, 2)$</p>
+                            <p><strong>คำตอบ:</strong> ค่าต่ำสุดของฟังก์ชันคือ <strong>$2$</strong> (เกิดขึ้นเมื่อ $x = 3$)</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             ส่วนที่ 5: คำถามสรุป 5 ข้อ
+        ========================================================== -->
+        <section id="sec-5" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+            <div class="bg-indigo-50/70 border-b border-indigo-100 px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div class="flex items-center gap-3">
+                    <span class="flex items-center justify-center w-9 h-9 rounded-xl bg-indigo-600 text-white font-display font-bold text-lg shadow-sm">5</span>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-800">คำถามสรุปความเข้าใจ (5 ข้อ)</h2>
+                </div>
+                <span class="text-xs sm:text-sm text-slate-600">ลองเขียนสรุปคำตอบด้วยตนเอง แล้วกดดูแนวคำตอบเปรียบเทียบ</span>
+            </div>
+
+            <div class="p-6 space-y-5">
+                
+                <!-- คำถามสรุปข้อ 1 -->
+                <div class="rounded-xl border border-slate-200 p-5 bg-white shadow-2xs">
+                    <p class="font-semibold text-slate-900 text-base sm:text-lg mb-2.5">
+                        1. จงอธิบายความหมายและความสำคัญของความชัน ($m$) ในฟังก์ชันเชิงเส้น $y = mx + c$
+                    </p>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบหรือสรุปความคิดของคุณที่นี่..." class="w-full rounded-lg border border-slate-300 p-3 text-sm sm:text-base focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none mb-3"></textarea>
+                    <button type="button" onclick="toggleSolution('sum-5-1')" class="px-4 py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-sm transition inline-flex items-center gap-1.5 cursor-pointer">
+                        <span>ดูแนวคำตอบและคำอธิบาย</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    </button>
+                    <div id="sum-5-1" class="hidden mt-3 p-4 rounded-lg bg-slate-50 border border-slate-200 text-slate-800 text-sm sm:text-base leading-relaxed">
+                        <strong>แนวคำตอบ:</strong> ความชัน ($m = \frac{\Delta y}{\Delta x}$) แสดงถึง<strong>อัตราการเปลี่ยนแปลงของค่า $y$ เมื่อ $x$ เพิ่มขึ้น $1$ หน่วย</strong> และบ่งบอกทิศทางความเอียงของเส้นตรง ดังนี้:
+                        <ul class="list-disc list-inside mt-1.5 space-y-1">
+                            <li>ถ้า $m > 0$ กราฟเส้นตรงจะเอียงขึ้นจากซ้ายไปขวา (ฟังก์ชันเพิ่ม)</li>
+                            <li>ถ้า $m < 0$ กราฟเส้นตรงจะเอียงลงจากซ้ายไปขวา (ฟังก์ชันลด)</li>
+                            <li>ถ้า $m = 0$ กราฟจะเป็นเส้นตรงแนวนอนขนานกับแกน $X$ (ฟังก์ชันคงตัว)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- คำถามสรุปข้อ 2 -->
+                <div class="rounded-xl border border-slate-200 p-5 bg-white shadow-2xs">
+                    <p class="font-semibold text-slate-900 text-base sm:text-lg mb-2.5">
+                        2. เมื่อค่า $|a|$ (ขนาดของสัมประสิทธิ์ $a$) ในฟังก์ชันกำลังสอง $y = ax^2 + bx + c$ มีค่ามากขึ้นเรื่อยๆ ลักษณะของกราฟพาราโบลาจะเปลี่ยนแปลงอย่างไร
+                    </p>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบหรือสรุปความคิดของคุณที่นี่..." class="w-full rounded-lg border border-slate-300 p-3 text-sm sm:text-base focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none mb-3"></textarea>
+                    <button type="button" onclick="toggleSolution('sum-5-2')" class="px-4 py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-sm transition inline-flex items-center gap-1.5 cursor-pointer">
+                        <span>ดูแนวคำตอบและคำอธิบาย</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    </button>
+                    <div id="sum-5-2" class="hidden mt-3 p-4 rounded-lg bg-slate-50 border border-slate-200 text-slate-800 text-sm sm:text-base leading-relaxed">
+                        <strong>แนวคำตอบ:</strong> เมื่อค่า $|a|$ มีค่ามากขึ้นเรื่อยๆ กราฟพาราโบลาจะ<strong>แคบลง (หุบเข้าหาแกนสมมาตรมากขึ้น)</strong> เนื่องจากค่า $y$ เปลี่ยนแปลงเพิ่มขึ้นหรือลดลงอย่างรวดเร็วเมื่อ $x$ เปลี่ยนไปเพียงเล็กน้อย ในทางกลับกัน หากค่า $|a|$ เข้าใกล้ $0$ มากขึ้น กราฟพาราโบลาจะ<strong>บานกว้างออก</strong>
+                    </div>
+                </div>
+
+                <!-- คำถามสรุปข้อ 3 -->
+                <div class="rounded-xl border border-slate-200 p-5 bg-white shadow-2xs">
+                    <p class="font-semibold text-slate-900 text-base sm:text-lg mb-2.5">
+                        3. จงอธิบายวิธีแปลงรูปทั่วไป $y = ax^2 + bx + c$ ให้เป็นรูปมาตรฐาน $y = a(x - h)^2 + k$
+                    </p>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบหรือสรุปความคิดของคุณที่นี่..." class="w-full rounded-lg border border-slate-300 p-3 text-sm sm:text-base focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none mb-3"></textarea>
+                    <button type="button" onclick="toggleSolution('sum-5-3')" class="px-4 py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-sm transition inline-flex items-center gap-1.5 cursor-pointer">
+                        <span>ดูแนวคำตอบและคำอธิบาย</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    </button>
+                    <div id="sum-5-3" class="hidden mt-3 p-4 rounded-lg bg-slate-50 border border-slate-200 text-slate-800 text-sm sm:text-base leading-relaxed space-y-1.5">
+                        <p><strong>แนวคำตอบ:</strong> ทำได้ 2 วิธีหลัก ได้แก่:</p>
+                        <p><strong>วิธีที่ 1 (การจัดรูปกำลังสองสมบูรณ์):</strong> ดึงตัวร่วม $a$ ออกจากพจน์ที่มีตัวแปร $x$ เป็น $y = a\left(x^2 + \frac{b}{a}x\right) + c$ จากนั้นบวกและลบด้วย $\left(\frac{b}{2a}\right)^2$ ภายในวงเล็บ เพื่อยุบพจน์หน้าเป็นกำลังสองสมบูรณ์ แล้วรวมพจน์ค่าคงตัวที่เหลือด้านนอก</p>
+                        <p><strong>วิธีที่ 2 (ใช้สูตรหา $(h, k)$):</strong> คำนวณค่า $h = -\frac{b}{2a}$ และ $k = f(h)$ แล้วนำค่า $a, h, k$ ไปแทนลงในรูปแบบมาตรฐาน $y = a(x - h)^2 + k$ โดยตรง</p>
+                    </div>
+                </div>
+
+                <!-- คำถามสรุปข้อ 4 -->
+                <div class="rounded-xl border border-slate-200 p-5 bg-white shadow-2xs">
+                    <p class="font-semibold text-slate-900 text-base sm:text-lg mb-2.5">
+                        4. ในการแก้ปัญหาโจทย์ประยุกต์เกี่ยวกับการหาพื้นที่สูงสุด เราสามารถใช้ความรู้เรื่องจุดยอดพาราโบลาอย่างไร จงอธิบาย
+                    </p>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบหรือสรุปความคิดของคุณที่นี่..." class="w-full rounded-lg border border-slate-300 p-3 text-sm sm:text-base focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none mb-3"></textarea>
+                    <button type="button" onclick="toggleSolution('sum-5-4')" class="px-4 py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-sm transition inline-flex items-center gap-1.5 cursor-pointer">
+                        <span>ดูแนวคำตอบและคำอธิบาย</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    </button>
+                    <div id="sum-5-4" class="hidden mt-3 p-4 rounded-lg bg-slate-50 border border-slate-200 text-slate-800 text-sm sm:text-base leading-relaxed">
+                        <strong>แนวคำตอบ:</strong> เริ่มจากการกำหนดตัวแปร $x$ แทนความยาวด้านหนึ่ง และเขียนสมการพื้นที่ในรูปฟังก์ชันกำลังสอง $A(x) = ax^2 + bx + c$ ซึ่งมักจะมีค่าสัมประสิทธิ์ $a < 0$ (กราฟเป็น<strong>พาราโบลาคว่ำ</strong>) จากนั้นหาพิกัดจุดยอด $(h, k)$ โดยค่า <strong>$h = -\frac{b}{2a}$</strong> จะบอกขนาดความยาวด้านที่ทำให้เกิดพื้นที่มากที่สุด และค่า <strong>$k = A(h)$</strong> จะเป็นค่าของ<strong>พื้นที่สูงสุด</strong>ที่เป็นไปได้
+                    </div>
+                </div>
+
+                <!-- คำถามสรุปข้อ 5 -->
+                <div class="rounded-xl border border-slate-200 p-5 bg-white shadow-2xs">
+                    <p class="font-semibold text-slate-900 text-base sm:text-lg mb-2.5">
+                        5. หากกราฟฟังก์ชันเชิงเส้นสองเส้นมีความชัน ($m$) เท่ากัน แต่จุดตัดแกน $Y$ ($c$) ต่างกัน ตำแหน่งของเส้นตรงทั้งสองจะเป็นอย่างไร
+                    </p>
+                    <textarea rows="2" placeholder="พิมพ์คำตอบหรือสรุปความคิดของคุณที่นี่..." class="w-full rounded-lg border border-slate-300 p-3 text-sm sm:text-base focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none mb-3"></textarea>
+                    <button type="button" onclick="toggleSolution('sum-5-5')" class="px-4 py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-sm transition inline-flex items-center gap-1.5 cursor-pointer">
+                        <span>ดูแนวคำตอบและคำอธิบาย</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    </button>
+                    <div id="sum-5-5" class="hidden mt-3 p-4 rounded-lg bg-slate-50 border border-slate-200 text-slate-800 text-sm sm:text-base leading-relaxed">
+                        <strong>แนวคำตอบ:</strong> เส้นตรงทั้งสองเส้นจะ<strong>ขนานกัน (Parallel Lines)</strong> และ<strong>ไม่มีจุดตัดร่วมกันเลย</strong> เนื่องจากเส้นตรงทั้งสองมีความเอียงเท่ากันทุกประการ แต่ถูกเลื่อนตำแหน่งในแนวตั้งให้ตัดแกน $Y$ คนละจุดกัน (สมการ $y = mx + c_1$ และ $y = mx + c_2$ เมื่อ $c_1 \neq c_2$)
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer (ใช้ max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 เท่ากันทุกประการ) -->
+    <footer class="border-t border-slate-200 bg-white mt-8">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500">
+            <p>สื่อการเรียนรู้คณิตศาสตร์เชิงโต้ตอบ: <strong>ฟังก์ชันเชิงเส้นและฟังก์ชันกำลังสอง (การหาจุดยอดพาราโบลา)</strong></p>
+            <button type="button" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="text-indigo-600 hover:text-indigo-800 font-medium inline-flex items-center gap-1 cursor-pointer">
+                <span>กลับขึ้นด้านบน</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/></svg>
+            </button>
+        </div>
+    </footer>
+
+    <!-- =========================================================
+         JavaScript Logic สำหรับ KaTeX, Interactive Graph และแบบฝึกหัด
+    ========================================================== -->
+    <script>
+        // 1. ตั้งค่าและเรนเดอร์สมการคณิตศาสตร์ทั้งหมดด้วย KaTeX
+        function renderMathInPage(targetElement = document.body) {
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(targetElement, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        // 2. ตัวแปรอ้างอิงสำหรับโมเดลอินเทอร์แรกทีฟ
+        const sliderA = document.getElementById('slider-a');
+        const sliderB = document.getElementById('slider-b');
+        const sliderC = document.getElementById('slider-c');
+        const valA = document.getElementById('val-a');
+        const valB = document.getElementById('val-b');
+        const valC = document.getElementById('val-c');
+
+        const displayGeneralEq = document.getElementById('display-general-eq');
+        const displayStandardEq = document.getElementById('display-standard-eq');
+        const standardEqWrapper = document.getElementById('standard-eq-wrapper');
+        const parabolaStatsGrid = document.getElementById('parabola-stats-grid');
+        const linearWarningBox = document.getElementById('linear-warning-box');
+
+        const statVertex = document.getElementById('stat-vertex');
+        const statAxis = document.getElementById('stat-axis');
+        const statShape = document.getElementById('stat-shape');
+        const statExtremaLabel = document.getElementById('stat-extrema-label');
+        const statExtremaVal = document.getElementById('stat-extrema-val');
+
+        const legendVertex = document.getElementById('legend-vertex');
+        const legendAxis = document.getElementById('legend-axis');
+
+        const canvas = document.getElementById('parabolaCanvas');
+        const ctx = canvas.getContext('2d');
+        const canvasWrapper = document.getElementById('canvas-wrapper');
+
+        // ฟังก์ชันจัดรูปแบบตัวเลขให้สวยงาม (ตัดทศนิยม .00 ที่ไม่จำเป็น)
+        function fmtNum(num) {
+            if (Math.abs(num) < 1e-9) return '0';
+            const rounded = Math.round(num * 100) / 100;
+            return Number.isInteger(rounded) ? rounded.toString() : rounded.toFixed(2).replace(/\.?0+$/, '');
+        }
+
+        // ฟังก์ชันสร้างสตริงสมการรูปทั่วไป LaTeX
+        function buildGeneralLatex(a, b, c) {
+            let terms = [];
+            if (Math.abs(a) >= 1e-9) {
+                if (a === 1) terms.push('x^2');
+                else if (a === -1) terms.push('-x^2');
+                else terms.push(`${fmtNum(a)}x^2`);
+            }
+            if (Math.abs(b) >= 1e-9) {
+                const absB = Math.abs(b);
+                const sign = b > 0 ? (terms.length > 0 ? ' + ' : '') : (terms.length > 0 ? ' - ' : '-');
+                const coeff = absB === 1 ? '' : fmtNum(absB);
+                terms.push(`${sign}${coeff}x`);
+            }
+            if (Math.abs(c) >= 1e-9 || terms.length === 0) {
+                const absC = Math.abs(c);
+                const sign = c >= 0 ? (terms.length > 0 ? ' + ' : '') : (terms.length > 0 ? ' - ' : '-');
+                terms.push(`${sign}${fmtNum(absC)}`);
+            }
+            return `f(x) = ${terms.join('')}`;
+        }
+
+        // ฟังก์ชันสร้างสตริงสมการรูปมาตรฐาน LaTeX: y = a(x - h)^2 + k
+        function buildStandardLatex(a, h, k) {
+            let aStr = '';
+            if (a === 1) aStr = '';
+            else if (a === -1) aStr = '-';
+            else aStr = fmtNum(a);
+
+            let xPart = '';
+            if (Math.abs(h) < 1e-9) {
+                xPart = 'x^2';
+            } else if (h > 0) {
+                xPart = `(x - ${fmtNum(h)})^2`;
+            } else {
+                xPart = `(x + ${fmtNum(Math.abs(h))})^2`;
+            }
+
+            let kPart = '';
+            if (Math.abs(k) >= 1e-9) {
+                kPart = k > 0 ? ` + ${fmtNum(k)}` : ` - ${fmtNum(Math.abs(k))}`;
+            }
+
+            return `f(x) = ${aStr}${xPart}${kPart}`;
+        }
+
+        // อัปเดตข้อมูลสมการและการวิเคราะห์
+        function updateAnalysisAndGraph() {
+            const a = parseFloat(sliderA.value);
+            const b = parseFloat(sliderB.value);
+            const c = parseFloat(sliderC.value);
+
+            valA.textContent = a.toFixed(1);
+            valB.textContent = b.toFixed(1);
+            valC.textContent = c.toFixed(1);
+
+            const isLinear = Math.abs(a) < 1e-9;
+            const generalLatex = buildGeneralLatex(a, b, c);
+
+            if (typeof katex !== 'undefined') {
+                katex.render(generalLatex, displayGeneralEq, { throwOnError: false });
+            } else {
+                displayGeneralEq.textContent = generalLatex;
+            }
+
+            if (isLinear) {
+                // กรณี a = 0 (ฟังก์ชันเชิงเส้น)
+                standardEqWrapper.classList.add('hidden');
+                parabolaStatsGrid.classList.add('hidden');
+                linearWarningBox.classList.remove('hidden');
+                legendVertex.classList.add('opacity-40');
+                legendAxis.classList.add('opacity-40');
+            } else {
+                // กรณีฟังก์ชันกำลังสอง
+                standardEqWrapper.classList.remove('hidden');
+                parabolaStatsGrid.classList.remove('hidden');
+                linearWarningBox.classList.add('hidden');
+                legendVertex.classList.remove('opacity-40');
+                legendAxis.classList.remove('opacity-40');
+
+                const h = -b / (2 * a);
+                const k = a * h * h + b * h + c;
+                const standardLatex = buildStandardLatex(a, h, k);
+
+                if (typeof katex !== 'undefined') {
+                    katex.render(standardLatex, displayStandardEq, { throwOnError: false });
+                } else {
+                    displayStandardEq.textContent = standardLatex;
+                }
+
+                statVertex.textContent = `(${fmtNum(h)}, ${fmtNum(k)})`;
+                statAxis.textContent = `x = ${fmtNum(h)}`;
+
+                const absA = Math.abs(a);
+                let widthDesc = '';
+                if (absA > 1.5) widthDesc = ' (หุบแคบ)';
+                else if (absA < 0.7) widthDesc = ' (บานกว้าง)';
+
+                if (a > 0) {
+                    statShape.textContent = `พาราโบลาหงาย${widthDesc}`;
+                    statShape.className = 'font-bold text-emerald-700';
+                    statExtremaLabel.textContent = 'ค่าต่ำสุดของฟังก์ชัน';
+                    statExtremaVal.textContent = `y = ${fmtNum(k)}`;
+                } else {
+                    statShape.textContent = `พาราโบลาคว่ำ${widthDesc}`;
+                    statShape.className = 'font-bold text-rose-700';
+                    statExtremaLabel.textContent = 'ค่าสูงสุดของฟังก์ชัน';
+                    statExtremaVal.textContent = `y = ${fmtNum(k)}`;
+                }
+            }
+
+            drawGraph(a, b, c);
+        }
+
+        // วาดกราฟบน HTML5 Canvas (รองรับ High-DPI / Retina)
+        function drawGraph(a, b, c) {
+            const rect = canvasWrapper.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const W = rect.width;
+            const H = rect.height;
+
+            // พื้นหลังโทนเข้มวิชาการ
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(0, 0, W, H);
+
+            // กำหนดช่วงพิกัด [-10, 10] โดยรักษาระยะต่อหน่วยให้สมดุล
+            const range = 10;
+            const scale = Math.min(W, H) / (range * 2.2);
+            const originX = W / 2;
+            const originY = H / 2;
+
+            const toCanvasX = (x) => originX + x * scale;
+            const toCanvasY = (y) => originY - y * scale;
+
+            const minX = -originX / scale;
+            const maxX = (W - originX) / scale;
+            const minY = -(H - originY) / scale;
+            const maxY = originY / scale;
+
+            // วาดเส้นกริดย่อยและกริดหลัก
+            ctx.lineWidth = 1;
+            const startGridX = Math.floor(minX);
+            const endGridX = Math.ceil(maxX);
+            const startGridY = Math.floor(minY);
+            const endGridY = Math.ceil(maxY);
+
+            for (let gx = startGridX; gx <= endGridX; gx++) {
+                const cx = toCanvasX(gx);
+                ctx.strokeStyle = gx % 5 === 0 ? 'rgba(148, 163, 184, 0.22)' : 'rgba(148, 163, 184, 0.08)';
+                ctx.beginPath();
+                ctx.moveTo(cx, 0);
+                ctx.lineTo(cx, H);
+                ctx.stroke();
+            }
+
+            for (let gy = startGridY; gy <= endGridY; gy++) {
+                const cy = toCanvasY(gy);
+                ctx.strokeStyle = gy % 5 === 0 ? 'rgba(148, 163, 184, 0.22)' : 'rgba(148, 163, 184, 0.08)';
+                ctx.beginPath();
+                ctx.moveTo(0, cy);
+                ctx.lineTo(W, cy);
+                ctx.stroke();
+            }
+
+            // วาดแกน X และแกน Y
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1.75;
+            // แกน X
+            ctx.beginPath();
+            ctx.moveTo(0, originY);
+            ctx.lineTo(W, originY);
+            ctx.stroke();
+            // แกน Y
+            ctx.beginPath();
+            ctx.moveTo(originX, 0);
+            ctx.lineTo(originX, H);
+            ctx.stroke();
+
+            // ตัวเลขสเกลบนแกน
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '11px Sarabun, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            for (let gx = startGridX; gx <= endGridX; gx++) {
+                if (gx === 0 || gx % 2 !== 0) continue;
+                const cx = toCanvasX(gx);
+                ctx.fillText(gx.toString(), cx, originY + 5);
+            }
+
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            for (let gy = startGridY; gy <= endGridY; gy++) {
+                if (gy === 0 || gy % 2 !== 0) continue;
+                const cy = toCanvasY(gy);
+                ctx.fillText(gy.toString(), originX - 6, cy);
+            }
+
+            // ชื่อแกน X, Y และจุดกำเนิด O
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = 'bold 13px Prompt, sans-serif';
+            ctx.fillText('X', W - 12, originY - 14);
+            ctx.fillText('Y', originX + 16, 14);
+            ctx.font = '11px Sarabun, sans-serif';
+            ctx.fillText('0', originX - 6, originY + 11);
+
+            const isLinear = Math.abs(a) < 1e-9;
+
+            // วาดเส้นประแกนสมมาตร x = h (เฉพาะพาราโบลา)
+            if (!isLinear) {
+                const h = -b / (2 * a);
+                const axisX = toCanvasX(h);
+                if (axisX >= -20 && axisX <= W + 20) {
+                    ctx.save();
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 1.75;
+                    ctx.setLineDash([6, 6]);
+                    ctx.beginPath();
+                    ctx.moveTo(axisX, 0);
+                    ctx.lineTo(axisX, H);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+            }
+
+            // วาดเส้นโค้งฟังก์ชัน y = ax^2 + bx + c
+            ctx.save();
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 3.2;
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            let started = false;
+            const stepPx = 1.5;
+            for (let px = 0; px <= W; px += stepPx) {
+                const mathX = (px - originX) / scale;
+                const mathY = a * mathX * mathX + b * mathX + c;
+                const py = toCanvasY(mathY);
+
+                if (py >= -H && py <= H * 2) {
+                    if (!started) {
+                        ctx.moveTo(px, py);
+                        started = true;
+                    } else {
+                        ctx.lineTo(px, py);
+                    }
+                } else {
+                    started = false;
+                }
+            }
+            ctx.stroke();
+            ctx.restore();
+
+            // วาดจุดตัดแกน Y: (0, c)
+            const yIntCy = toCanvasY(c);
+            if (yIntCy >= 0 && yIntCy <= H) {
+                ctx.fillStyle = '#34d399';
+                ctx.beginPath();
+                ctx.arc(originX, yIntCy, 5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // วาดจุดยอด (h, k) พร้อมป้ายพิกัด (เฉพาะพาราโบลา)
+            if (!isLinear) {
+                const h = -b / (2 * a);
+                const k = a * h * h + b * h + c;
+                const vx = toCanvasX(h);
+                const vy = toCanvasY(k);
+
+                if (vx >= -30 && vx <= W + 30 && vy >= -30 && vy <= H + 30) {
+                    // วงกลมจุดยอด
+                    ctx.fillStyle = '#f43f5e';
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.arc(vx, vy, 6.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // ป้ายพิกัดจุดยอด
+                    const labelText = `จุดยอด (${fmtNum(h)}, ${fmtNum(k)})`;
+                    ctx.font = 'bold 12px Prompt, sans-serif';
+                    const textMetrics = ctx.measureText(labelText);
+                    const boxW = textMetrics.width + 16;
+                    const boxH = 26;
+
+                    // จัดตำแหน่งป้ายไม่ให้ทับเส้นโค้งและไม่หลุดขอบจอ
+                    let boxX = vx - boxW / 2;
+                    let boxY = a > 0 ? vy + 14 : vy - boxH - 14;
+                    boxX = Math.max(8, Math.min(W - boxW - 8, boxX));
+                    boxY = Math.max(8, Math.min(H - boxH - 8, boxY));
+
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+                    ctx.strokeStyle = '#f43f5e';
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    ctx.roundRect(boxX, boxY, boxW, boxH, 6);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(labelText, boxX + boxW / 2, boxY + boxH / 2);
+                }
+            }
+        }
+
+        // ฟังก์ชันเลือก Preset ค่าสัมประสิทธิ์
+        function applyPreset(a, b, c) {
+            sliderA.value = a;
+            sliderB.value = b;
+            sliderC.value = c;
+            updateAnalysisAndGraph();
+        }
+
+        function applyPresetAndScroll(a, b, c) {
+            applyPreset(a, b, c);
+            document.getElementById('sec-3').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        // 3. ฟังก์ชันจัดการแบบฝึกหัดปรนัย (ส่วนที่ 4)
+        function checkMCQ(qNum, isCorrect, btnEl) {
+            const buttons = document.querySelectorAll(`.mcq-btn-${qNum}`);
+            buttons.forEach(btn => {
+                btn.classList.remove('bg-emerald-100', 'border-emerald-500', 'text-emerald-900', 'font-semibold', 'bg-rose-100', 'border-rose-500', 'text-rose-900');
+                btn.classList.add('bg-white', 'border-slate-300');
+            });
+
+            const feedbackEl = document.getElementById(`mcq-feedback-${qNum}`);
+            feedbackEl.classList.remove('hidden', 'text-emerald-700', 'text-rose-700');
+
+            if (isCorrect) {
+                btnEl.classList.remove('bg-white', 'border-slate-300');
+                btnEl.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900', 'font-semibold');
+                feedbackEl.textContent = '✓ ถูกต้อง! ยอดเยี่ยมมาก';
+                feedbackEl.classList.add('text-emerald-700');
+            } else {
+                btnEl.classList.remove('bg-white', 'border-slate-300');
+                btnEl.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900', 'font-semibold');
+                feedbackEl.textContent = '✗ ยังไม่ถูกต้อง ลองทบทวนหรือคลิกดูวิธีทำด้านล่างได้';
+                feedbackEl.classList.add('text-rose-700');
+            }
+        }
+
+        // ฟังก์ชันเปิด/ปิดเฉลยละเอียด
+        function toggleSolution(id) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.classList.toggle('hidden');
+                if (!el.classList.contains('hidden')) {
+                    renderMathInPage(el);
+                }
+            }
+        }
+
+        // Event Listeners
+        sliderA.addEventListener('input', updateAnalysisAndGraph);
+        sliderB.addEventListener('input', updateAnalysisAndGraph);
+        sliderC.addEventListener('input', updateAnalysisAndGraph);
+        document.getElementById('btn-reset-graph').addEventListener('click', () => applyPreset(1, 0, 0));
+
+        window.addEventListener('resize', () => {
+            drawGraph(parseFloat(sliderA.value), parseFloat(sliderB.value), parseFloat(sliderC.value));
+        });
+
+        // เริ่มต้นทำงานเมื่อโหลดหน้าเว็บเสร็จสมบูรณ์
+        window.addEventListener('DOMContentLoaded', () => {
+            renderMathInPage(document.body);
+            updateAnalysisAndGraph();
+        });
+
+        window.addEventListener('load', () => {
+            renderMathInPage(document.body);
+            updateAnalysisAndGraph();
+        });
+    </script>
+</body>
+</html>

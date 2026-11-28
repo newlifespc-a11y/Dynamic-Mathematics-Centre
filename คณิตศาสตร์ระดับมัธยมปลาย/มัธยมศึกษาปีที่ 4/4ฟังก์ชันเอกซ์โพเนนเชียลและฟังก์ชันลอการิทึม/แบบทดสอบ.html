@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แบบทดสอบวัดผลสัมฤทธิ์ทางการเรียน: ฟังก์ชันเอกซ์โพเนนเชียลและฟังก์ชันลอการิทึม (30 ข้อ)</title>
+
+    <!-- Google Fonts: Prompt & Sarabun for clean Thai typography, JetBrains Mono for stats -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                        display: ['Prompt', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- MathJax 3 Configuration & Loader -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']],
+                processEscapes: true
+            },
+            chtml: {
+                scale: 1.02,
+                mtextInheritFont: true
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre']
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        /* Prevent inline MathJax formulas from awkwardly line-wrapping mid-expression */
+        mjx-container[jax="CHTML"]:not([display="true"]) {
+            white-space: nowrap;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        /* Allow horizontal scrolling on very long display equations on narrow mobile screens */
+        mjx-container[jax="CHTML"][display="true"] {
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 0.25rem 0;
+            max-width: 100%;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Toast Notification Banner (Replaces alert) -->
+    <div id="toast-notification" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-xl flex items-center gap-3 border border-slate-700">
+            <span class="flex items-center justify-center w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+            </span>
+            <p id="toast-message" class="text-sm font-medium">ดำเนินการสำเร็จ</p>
+        </div>
+    </div>
+
+    <!-- Custom Confirmation Modal (Replaces confirm) -->
+    <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl border border-slate-200 max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center gap-3 text-rose-600">
+                <div class="w-10 h-10 rounded-xl bg-rose-100 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                </div>
+                <h3 class="font-display font-bold text-lg text-slate-900">ยืนยันการล้างคำตอบทั้งหมด?</h3>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed">
+                คำตอบที่คุณเลือกไว้ทั้งหมด คะแนนที่ตรวจแล้ว และสถานะการเปิดเฉลยจะถูกรีเซ็ตกลับเป็นค่าเริ่มต้น คุณต้องการดำเนินการต่อหรือไม่?
+            </p>
+            <div class="flex items-center justify-end gap-2.5 pt-2">
+                <button type="button" onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
+                    ยกเลิก
+                </button>
+                <button type="button" onclick="confirmResetExam()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-sm transition">
+                    ยืนยันเริ่มทำใหม่
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 1. HEADER SECTION (Fixed max-w-6xl container)                         -->
+    <!-- ===================================================================== -->
+    <header class="border-b border-slate-200 bg-gradient-to-br from-slate-950 via-indigo-950 to-violet-950 text-white relative overflow-hidden">
+        <div class="absolute inset-0 opacity-10 pointer-events-none select-none overflow-hidden font-mono text-2xl sm:text-4xl">
+            <div class="absolute top-6 left-10 rotate-12">$f(x) = a^x$</div>
+            <div class="absolute bottom-8 right-12 -rotate-6">$y = \log_a x$</div>
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-6xl opacity-30">$K \cdot P \cdot A$</div>
+        </div>
+
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 relative z-10">
+            <div class="py-2 sm:py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                <div class="space-y-3 max-w-3xl">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs sm:text-sm font-medium">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        แบบทดสอบวัดผลสัมฤทธิ์ทางการเรียน • คณิตศาสตร์เพิ่มเติม ม.ปลาย
+                    </div>
+                    <h1 class="font-display text-2xl sm:text-4xl font-bold tracking-tight leading-tight text-white">
+                        แบบทดสอบเรื่อง ฟังก์ชันเอกซ์โพเนนเชียลและฟังก์ชันลอการิทึม
+                    </h1>
+                    <p class="text-indigo-100/90 text-sm sm:text-base leading-relaxed">
+                        ข้อสอบปรนัย 4 ตัวเลือก จำนวน 30 ข้อ ครอบคลุมตัวชี้วัดครบทั้ง 8 หัวข้อหลัก แบ่งตามระดับความยาก (ง่าย 10, ปานกลาง 10, ยาก 10) และสมรรถนะด้านความรู้ (K) ด้านทักษะกระบวนการ (P) ด้านเจตคติและการประยุกต์ (A) ด้านละ 10 ข้อ
+                    </p>
+                </div>
+
+                <!-- Exam Blueprint Summary Card -->
+                <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 sm:p-5 shrink-0 lg:w-80 space-y-2.5 text-xs sm:text-sm">
+                    <div class="font-display font-semibold text-amber-300 uppercase tracking-wider text-xs">โครงสร้างผังข้อสอบ (Test Blueprint)</div>
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="bg-slate-950/50 rounded-xl p-2 border border-white/10">
+                            <div class="text-emerald-300 font-bold font-mono text-base">10</div>
+                            <div class="text-[11px] text-slate-300">ง่าย (1-10)</div>
+                        </div>
+                        <div class="bg-slate-950/50 rounded-xl p-2 border border-white/10">
+                            <div class="text-amber-300 font-bold font-mono text-base">10</div>
+                            <div class="text-[11px] text-slate-300">กลาง (11-20)</div>
+                        </div>
+                        <div class="bg-slate-950/50 rounded-xl p-2 border border-white/10">
+                            <div class="text-rose-300 font-bold font-mono text-base">10</div>
+                            <div class="text-[11px] text-slate-300">ยาก (21-30)</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between text-xs text-indigo-200 pt-1 border-t border-white/10 font-mono">
+                        <span>K (ความรู้): 10</span>
+                        <span>•</span>
+                        <span>P (ทักษะ): 10</span>
+                        <span>•</span>
+                        <span>A (เจตคติ): 10</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- 2. STICKY CONTROL BAR & FILTERS (Fixed max-w-6xl container)           -->
+    <!-- ===================================================================== -->
+    <div class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 !py-3.5 space-y-3">
+            <!-- Top Row: Progress & Action Buttons -->
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="bg-indigo-50 border border-indigo-200 rounded-xl px-3.5 py-1.5 flex items-center gap-2">
+                        <span class="text-xs font-semibold text-indigo-900">ตอบแล้ว:</span>
+                        <span id="answered-count" class="font-mono font-bold text-base text-indigo-700">0 / 30</span>
+                    </div>
+                    <div class="hidden sm:block w-36 bg-slate-200 h-2.5 rounded-full overflow-hidden">
+                        <div id="progress-bar-fill" class="bg-indigo-600 h-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="toggleAllSolutions()" id="btn-toggle-all-sol" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition">
+                        เปิดเฉลยทั้งหมด
+                    </button>
+                    <button type="button" onclick="openResetModal()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 text-slate-700 text-xs sm:text-sm font-semibold transition">
+                        รีเซ็ตทำใหม่
+                    </button>
+                    <button type="button" onclick="submitAndGradeExam()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-display font-semibold shadow-sm flex items-center gap-1.5 transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <span>ส่งคำตอบและสรุปคะแนน</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bottom Row: Difficulty & Domain Filters -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="font-semibold text-slate-500 mr-1">ระดับความยาก:</span>
+                    <button type="button" onclick="setDifficultyFilter('all')" id="filt-diff-all" class="px-2.5 py-1 rounded-lg font-semibold bg-indigo-600 text-white transition">ทั้งหมด (30)</button>
+                    <button type="button" onclick="setDifficultyFilter('ง่าย')" id="filt-diff-ง่าย" class="px-2.5 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 hover:bg-emerald-50 transition">ง่าย (10)</button>
+                    <button type="button" onclick="setDifficultyFilter('ปานกลาง')" id="filt-diff-ปานกลาง" class="px-2.5 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 hover:bg-amber-50 transition">ปานกลาง (10)</button>
+                    <button type="button" onclick="setDifficultyFilter('ยาก')" id="filt-diff-ยาก" class="px-2.5 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 hover:bg-rose-50 transition">ยาก (10)</button>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="font-semibold text-slate-500 mr-1">ด้านการวัด:</span>
+                    <button type="button" onclick="setDomainFilter('all')" id="filt-dom-all" class="px-2.5 py-1 rounded-lg font-semibold bg-slate-800 text-white transition">ทุกด้าน (30)</button>
+                    <button type="button" onclick="setDomainFilter('K')" id="filt-dom-K" class="px-2.5 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 hover:bg-blue-50 transition">ด้าน K (10)</button>
+                    <button type="button" onclick="setDomainFilter('P')" id="filt-dom-P" class="px-2.5 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 hover:bg-violet-50 transition">ด้าน P (10)</button>
+                    <button type="button" onclick="setDomainFilter('A')" id="filt-dom-A" class="px-2.5 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 hover:bg-teal-50 transition">ด้าน A (10)</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 3. SCORE SUMMARY DASHBOARD (Hidden until submitted)                   -->
+    <!-- ===================================================================== -->
+    <section id="score-summary-section" class="hidden border-b border-slate-200 bg-white">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-6 sm:p-8 shadow-xl space-y-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/10 pb-5">
+                    <div>
+                        <div class="text-xs font-bold uppercase tracking-wider text-emerald-400">ผลการประเมินผลสัมฤทธิ์ทางการเรียน</div>
+                        <h2 class="font-display text-2xl sm:text-3xl font-bold mt-1">สรุปคะแนนแบบทดสอบ 30 ข้อ</h2>
+                        <p id="score-feedback-text" class="text-sm text-indigo-200 mt-1">ระบบได้ตรวจคำตอบและเปิดเฉลยละเอียดทุกข้อเรียบร้อยแล้ว</p>
+                    </div>
+                    <div class="bg-white/10 border border-white/15 rounded-2xl px-6 py-4 text-center shrink-0">
+                        <div class="text-xs text-slate-300 uppercase tracking-wider">คะแนนรวมทั้งหมด</div>
+                        <div id="total-score-display" class="font-mono text-3xl sm:text-4xl font-bold text-emerald-400 mt-1">0 / 30</div>
+                        <div id="total-percent-display" class="text-xs font-mono text-indigo-200 mt-0.5">(0.00%)</div>
+                    </div>
+                </div>
+
+                <!-- Breakdown Grid: Difficulty & K/P/A -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Breakdown by Difficulty -->
+                    <div class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-3">
+                        <h3 class="font-display font-semibold text-sm text-amber-300">จำแนกตามระดับความยาก</h3>
+                        <div class="grid grid-cols-3 gap-2.5 text-center">
+                            <div class="bg-slate-950/60 rounded-xl p-3 border border-white/5">
+                                <div class="text-xs text-emerald-300">ง่าย</div>
+                                <div id="score-diff-easy" class="font-mono text-lg font-bold mt-1">0 / 10</div>
+                            </div>
+                            <div class="bg-slate-950/60 rounded-xl p-3 border border-white/5">
+                                <div class="text-xs text-amber-300">ปานกลาง</div>
+                                <div id="score-diff-med" class="font-mono text-lg font-bold mt-1">0 / 10</div>
+                            </div>
+                            <div class="bg-slate-950/60 rounded-xl p-3 border border-white/5">
+                                <div class="text-xs text-rose-300">ยาก</div>
+                                <div id="score-diff-hard" class="font-mono text-lg font-bold mt-1">0 / 10</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Breakdown by K / P / A -->
+                    <div class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-3">
+                        <h3 class="font-display font-semibold text-sm text-sky-300">จำแนกตามด้านสมรรถนะ (K / P / A)</h3>
+                        <div class="grid grid-cols-3 gap-2.5 text-center">
+                            <div class="bg-slate-950/60 rounded-xl p-3 border border-white/5">
+                                <div class="text-xs text-blue-300">ด้าน K (ความรู้)</div>
+                                <div id="score-dom-k" class="font-mono text-lg font-bold mt-1">0 / 10</div>
+                            </div>
+                            <div class="bg-slate-950/60 rounded-xl p-3 border border-white/5">
+                                <div class="text-xs text-violet-300">ด้าน P (ทักษะ)</div>
+                                <div id="score-dom-p" class="font-mono text-lg font-bold mt-1">0 / 10</div>
+                            </div>
+                            <div class="bg-slate-950/60 rounded-xl p-3 border border-white/5">
+                                <div class="text-xs text-teal-300">ด้าน A (เจตคติ)</div>
+                                <div id="score-dom-a" class="font-mono text-lg font-bold mt-1">0 / 10</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 4. MAIN QUESTIONS CONTAINER (Fixed max-w-6xl container)               -->
+    <!-- ===================================================================== -->
+    <main>
+        <section class="bg-slate-50">
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                
+                <!-- Active Filter Status Banner -->
+                <div id="filter-status-bar" class="hidden mb-5 bg-indigo-50 border border-indigo-200 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+                    <span id="filter-status-text" class="font-semibold text-indigo-900">กำลังแสดงข้อสอบที่กรอง</span>
+                    <button type="button" onclick="resetFilters()" class="text-indigo-700 hover:text-indigo-950 font-bold underline underline-offset-2">
+                        แสดงทั้งหมด 30 ข้อ
+                    </button>
+                </div>
+
+                <!-- Questions List -->
+                <div id="questions-container" class="space-y-6">
+                    <!-- Rendered dynamically by JavaScript -->
+                </div>
+
+                <!-- Bottom Submit CTA Card -->
+                <div class="mt-8 bg-white rounded-3xl border border-slate-200 p-6 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div>
+                        <h3 class="font-display font-bold text-lg text-slate-900">ทำข้อสอบครบทุกข้อแล้วหรือยัง?</h3>
+                        <p class="text-sm text-slate-500">คลิกปุ่มส่งคำตอบเพื่อตรวจคะแนนรวม แยกตามระดับความยาก และด้านสมรรถนะ K / P / A</p>
+                    </div>
+                    <button type="button" onclick="submitAndGradeExam()" class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold text-base shadow-md transition flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <span>ส่งคำตอบและตรวจคะแนน</span>
+                    </button>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- 5. FOOTER SECTION (Fixed max-w-6xl container)                         -->
+    <!-- ===================================================================== -->
+    <footer class="bg-slate-900 text-slate-400 border-t border-slate-800">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
+                <div class="flex items-center gap-2.5 text-slate-200 font-display font-medium">
+                    <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-xs">30</span>
+                    <span>แบบทดสอบวัดผลสัมฤทธิ์ทางการเรียน: ฟังก์ชันเอกซ์โพเนนเชียลและฟังก์ชันลอการิทึม</span>
+                </div>
+                <p class="text-slate-500 text-center sm:text-right">
+                    แสดงผลสมการคณิตศาสตร์ด้วย MathJax 3 • ครอบคลุม K (10) • P (10) • A (10)
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- QUESTION BANK (30 ITEMS: EASY 10, MEDIUM 10, HARD 10 | K 10, P 10, A 10) -->
+    <!-- ===================================================================== -->
+    <script>
+        /*
+         * Distribution Verification:
+         * Q1  - Q10 : Easy (10)
+         * Q11 - Q20 : Medium (10)
+         * Q21 - Q30 : Hard (10)
+         *
+         * K (Knowledge) : Q1, Q2, Q4, Q7, Q11, Q14, Q17, Q21, Q24, Q27  => 10 items
+         * P (Process)   : Q3, Q5, Q8, Q12, Q13, Q15, Q18, Q22, Q23, Q28 => 10 items
+         * A (Attitude)  : Q6, Q9, Q10, Q16, Q19, Q20, Q25, Q26, Q29, Q30 => 10 items
+         *
+         * All 8 Learning Indicators covered thoroughly across all 30 questions.
+         */
+        const questionsData = [
+            // =================================================================
+            // ระดับความยาก: ง่าย (ข้อที่ 1 - 10)
+            // =================================================================
+            {
+                id: 1,
+                difficulty: 'ง่าย',
+                domain: 'K',
+                domainFull: 'ด้าน K (ความรู้)',
+                indicator: '1. เลขยกกำลังที่มีเลขชี้กำลังเป็นจำนวนตรรกยะและรากที่ n',
+                question: 'ค่าหลักของรากที่ $3$ ของ $-27$ ซึ่งเขียนแทนด้วยสัญลักษณ์ $\\sqrt[3]{-27}$ มีค่าตรงกับข้อใด',
+                options: ['$-3$', '$3$', '$-9$', 'ไม่นิยามในระบบจำนวนจริง'],
+                correctIndex: 0,
+                explanation: [
+                    'จากบทนิยามค่าหลักของรากที่ $n$ ของจำนวนจริง: $b = \\sqrt[n]{a}$ ก็ต่อเมื่อ $b^n = a$ และ $b$ มีเครื่องหมายเดียวกับ $a$',
+                    'เนื่องจากอันดับราก $n = 3$ เป็นจำนวนคี่ และ $(-3)^3 = (-3) \\times (-3) \\times (-3) = -27$',
+                    'ดังนั้น $\\sqrt[3]{-27} = -3$ คำตอบที่ถูกต้องคือ <strong>ก. $-3$</strong>'
+                ]
+            },
+            {
+                id: 2,
+                difficulty: 'ง่าย',
+                domain: 'K',
+                domainFull: 'ด้าน K (ความรู้)',
+                indicator: '2. ฟังก์ชันเอกซ์โพเนนเชียลและกราฟ (ฟังก์ชันเพิ่ม/ลด)',
+                question: 'ข้อใดต่อไปนี้เป็นฟังก์ชันเอกซ์โพเนนเชียลที่มีลักษณะเป็น <strong>ฟังก์ชันลด</strong> (Exponential Decay)',
+                options: [
+                    '$f(x) = 3^x$',
+                    '$f(x) = \\left(\\dfrac{2}{3}\\right)^x$',
+                    '$f(x) = (1.5)^x$',
+                    '$f(x) = e^x$'
+                ],
+                correctIndex: 1,
+                explanation: [
+                    'ฟังก์ชันเอกซ์โพเนนเชียลมาตรฐาน $f(x) = a^x$ จะเป็น <strong>ฟังก์ชันลด</strong> ก็ต่อเมื่อฐาน $a$ มีค่าอยู่ระหว่าง $0$ ถึง $1$ ($0 < a < 1$)',
+                    'พิจารณาฐานของแต่ละตัวเลือก: ก. $a = 3 > 1$, ข. $a = \\dfrac{2}{3} \\approx 0.67$ ($0 < \\dfrac{2}{3} < 1$), ค. $a = 1.5 > 1$, ง. $a = e \\approx 2.718 > 1$',
+                    'ดังนั้นฟังก์ชันลดคือ <strong>ข. $f(x) = \\left(\\dfrac{2}{3}\\right)^x$</strong>'
+                ]
+            },
+            {
+                id: 3,
+                difficulty: 'ง่าย',
+                domain: 'P',
+                domainFull: 'ด้าน P (ทักษะ/กระบวนการ)',
+                indicator: '1. เลขยกกำลังที่มีเลขชี้กำลังเป็นจำนวนตรรกยะและรากที่ n',
+                question: 'ค่าของ $16^{\\frac{3}{4}}$ มีค่าเท่ากับข้อใด',
+                options: ['$4$', '$6$', '$8$', '$12$'],
+                correctIndex: 2,
+                explanation: [
+                    'จากความสัมพันธ์ระหว่างเลขยกกำลังตรรกยะและกรณฑ์: $a^{\\frac{m}{n}} = \\left(\\sqrt[n]{a}\\right)^m$',
+                    'จะได้ $16^{\\frac{3}{4}} = \\left(\\sqrt[4]{16}\\right)^3 = (2)^3 = 8$',
+                    'ดังนั้นคำตอบที่ถูกต้องคือ <strong>ค. $8$</strong>'
+                ]
+            },
+            {
+                id: 4,
+                difficulty: 'ง่าย',
+                domain: 'K',
+                domainFull: 'ด้าน K (ความรู้)',
+                indicator: '4. นิยามของฟังก์ชันลอการิทึมและกราฟลอการิทึม',
+                question: 'สมการเลขยกกำลัง $5^3 = 125$ สามารถเขียนให้อยู่ในรูปลอการิทึมได้ตรงกับข้อใด',
+                options: [
+                    '$\\log_3 125 = 5$',
+                    '$\\log_{125} 5 = 3$',
+                    '$\\log_5 3 = 125$',
+                    '$\\log_5 125 = 3$'
+                ],
+                correctIndex: 3,
+                explanation: [
+                    'จากบทนิยามฟังก์ชันลอการิทึม: $a^y = x \\iff \\log_a x = y$ โดยที่ $a > 0,\\; a \\neq 1$ และ $x > 0$',
+                    'เทียบกับสมการ $5^3 = 125$ จะได้ว่าฐาน $a = 5$, เลขชี้กำลัง $y = 3$ และผลลัพธ์ $x = 125$',
+                    'เมื่อแปลงเป็นรูปลอการิทึมจะได้ $\\log_5 125 = 3$ คำตอบที่ถูกต้องคือ <strong>ง. $\\log_5 125 = 3$</strong>'
+                ]
+            },
+            {
+                id: 5,
+                difficulty: 'ง่าย',
+                domain: 'P',
+                domainFull: 'ด้าน P (ทักษะ/กระบวนการ)',
+                indicator: '3. การแก้สมการและอสมการเอกซ์โพเนนเชียล',
+                question: 'คำตอบของสมการ $3^{2x - 1} = 27$ ตรงกับข้อใด',
+                options: ['$x = 1$', '$x = 2$', '$x = 3$', '$x = 4$'],
+                correctIndex: 1,
+                explanation: [
+                    'ขั้นที่ 1: ปรับฐานทั้งสองข้างของสมการให้เป็นฐาน $3$ เท่ากัน โดยเขียน $27 = 3^3$',
+                    'จะได้สมการ $3^{2x - 1} = 3^3$',
+                    'ขั้นที่ 2: ใช้สมบัติการเท่ากันของฐานเดียวกัน จับเลขชี้กำลังมาเท่ากัน: $2x - 1 = 3 \\implies 2x = 4 \\implies x = 2$',
+                    'ดังนั้นคำตอบที่ถูกต้องคือ <strong>ข. $x = 2$</strong>'
+                ]
+            },
+            {
+                id: 6,
+                difficulty: 'ง่าย',
+                domain: 'A',
+                domainFull: 'ด้าน A (เจตคติ/การประยุกต์)',
+                indicator: '2. ฟังก์ชันเอกซ์โพเนนเชียลและกราฟ (ฟังก์ชันเพิ่ม/ลด)',
+                question: 'นักเรียนคนหนึ่งกล่าวว่า “กราฟของ $f(x) = a^x$ ทุกฟังก์ชันที่นิยามถูกต้อง จะต้องตัดแกน $Y$ ที่จุด $(0, 1)$ เสมอ” ข้อสรุปใดถูกต้องที่สุด',
+                options: [
+                    'ถูกต้อง เพราะเมื่อแทน $x = 0$ จะได้ $f(0) = a^0 = 1$ เสมอสำหรับทุก $a > 0,\\; a \\neq 1$',
+                    'ไม่ถูกต้อง เพราะถ้า $0 < a < 1$ กราฟจะตัดแกน $Y$ ที่จุด $(0, -1)$',
+                    'ไม่ถูกต้อง เพราะกราฟจะตัดแกน $X$ ที่จุด $(1, 0)$ แทนการตัดแกน $Y$',
+                    'ถูกต้องเฉพาะกรณีที่ฐาน $a > 1$ เท่านั้น'
+                ],
+                correctIndex: 0,
+                explanation: [
+                    'การหาจุดตัดแกน $Y$ ทำได้โดยแทนค่า $x = 0$ ลงในฟังก์ชัน $f(x) = a^x$',
+                    'เนื่องจากฐาน $a > 0$ และ $a \\neq 1$ ตามสมบัติของเลขยกกำลังจะได้ $a^0 = 1$ เสมอ ไม่ว่า $a > 1$ หรือ $0 < a < 1$',
+                    'ดังนั้นกราฟของ $f(x) = a^x$ ผ่านจุด $(0, 1)$ เสมอ คำตอบที่ถูกต้องคือ <strong>ก.</strong>'
+                ]
+            },
+            {
+                id: 7,
+                difficulty: 'ง่าย',
+                domain: 'K',
+                domainFull: 'ด้าน K (ความรู้)',
+                indicator: '6. ลอการิทึมสามัญ (ฐาน 10) และลอการิทึมธรรมชาติ (ฐาน e)',
+                question: 'ค่าของ $\\log 1000 + \\ln e^2$ เท่ากับข้อใด',
+                options: ['$3$', '$4$', '$5$', '$102$'],
+                correctIndex: 2,
+                explanation: [
+                    'สัญลักษณ์ $\\log x$ คือลอการิทึมสามัญ (ฐาน $10$) ดังนั้น $\\log 1000 = \\log_{10}(10^3) = 3$',
+                    'สัญลักษณ์ $\\ln x$ คือลอการิทึมธรรมชาติ (ฐาน $e$) ดังนั้น $\\ln e^2 = \\log_e(e^2) = 2$',
+                    'นำมาบวกกันได้ $3 + 2 = 5$ คำตอบที่ถูกต้องคือ <strong>ค. $5$</strong>'
+                ]
+            },
+            {
+                id: 8,
+                difficulty: 'ง่าย',
+                domain: 'P',
+                domainFull: 'ด้าน P (ทักษะ/กระบวนการ)',
+                indicator: '5. สมบัติของลอการิทึมและการเปลี่ยนฐาน',
+                question: 'ค่าของ $\\log_6 4 + \\log_6 9$ มีค่าเท่ากับข้อใด',
+                options: ['$1$', '$2$', '$6$', '$13$'],
+                correctIndex: 1,
+                explanation: [
+                    'ใช้สมบัติผลคูณของลอการิทึม: $\\log_a M + \\log_a N = \\log_a(MN)$',
+                    'จะได้ $\\log_6 4 + \\log_6 9 = \\log_6(4 \\times 9) = \\log_6 36$',
+                    'เนื่องจาก $36 = 6^2$ จึงได้ $\\log_6(6^2) = 2\\log_6 6 = 2(1) = 2$ คำตอบที่ถูกต้องคือ <strong>ข. $2$</strong>'
+                ]
+            },
+            {
+                id: 9,
+                difficulty: 'ง่าย',
+                domain: 'A',
+                domainFull: 'ด้าน A (เจตคติ/การประยุกต์)',
+                indicator: '7. การแก้สมการลอการิทึมและการตรวจสอบคำตอบ',
+                question: 'เหตุใดเมื่อแก้อสมการหรือสมการลอการิทึมแล้วได้ค่า $x$ ที่ทำให้พจน์หลัง $\\log$ มีค่าเท่ากับ $0$ หรือติดลบ จึงต้องตัดคำตอบนั้นทิ้งทันที',
+                options: [
+                    'เพราะกราฟของลอการิทึมสมมาตรกับเส้นตรง $y = x$',
+                    'เพราะโดเมนของฟังก์ชันลอการิทึมกำหนดให้พจน์หลัง $\\log$ ต้องเป็นจำนวนจริงบวก ($> 0$) เสมอ',
+                    'เพราะฐานของลอการิทึมต้องมากกว่า $1$ เสมอ',
+                    'เพราะลอการิทึมเป็นฟังก์ชันลดในทุกกรณี'
+                ],
+                correctIndex: 1,
+                explanation: [
+                    'จากบทนิยาม $y = \\log_a x \\iff x = a^y$ โดยที่ $a > 0,\\; a \\neq 1$ เนื่องจาก $a^y > 0$ สำหรับทุก $y \\in \\mathbb{R}$',
+                    'ดังนั้นโดเมนของฟังก์ชันลอการิทึมจึงเป็น $(0, \\infty)$ นั่นคือพจน์หลัง $\\log$ ต้องมากกว่า $0$ เสมอ หากเป็น $0$ หรือติดลบจะไม่นิยามในระบบจำนวนจริง',
+                    'คำตอบที่ถูกต้องคือ <strong>ข.</strong>'
+                ]
+            },
+            {
+                id: 10,
+                difficulty: 'ง่าย',
+                domain: 'A',
+                domainFull: 'ด้าน A (เจตคติ/การประยุกต์)',
+                indicator: '8. การแก้อสมการลอการิทึมและการประยุกต์ใช้จริง',
+                question: 'ในวิชาเคมี ค่าความเป็นกรด-เบส ($\\text{pH}$) คำนวณจากสูตร $\\text{pH} = -\\log[\\text{H}_3\\text{O}^+]$ หากสารละลายชนิดหนึ่งมีความเข้มข้น $[\\text{H}_3\\text{O}^+] = 10^{-4}$ โมลต่อลิตร สารละลายนี้มีค่า $\\text{pH}$ เท่าใด',
+                options: ['$-4$', '$0.4$', '$4$', '$10$'],
+                correctIndex: 2,
+                explanation: [
+                    'แทนค่า $[\\text{H}_3\\text{O}^+] = 10^{-4}$ ลงในสูตร $\\text{pH} = -\\log[\\text{H}_3\\text{O}^+]$',
+                    'จะได้ $\\text{pH} = -\\log(10^{-4}) = -(-4)\\log 10 = 4(1) = 4$',
+                    'คำตอบที่ถูกต้องคือ <strong>ค. $4$</strong>'
+                ]
+            },
+
+            // =================================================================
+            // ระดับความยาก: ปานกลาง (ข้อที่ 11 - 20)
+            // =================================================================
+            {
+                id: 11,
+                difficulty: 'ปานกลาง',
+                domain: 'K',
+                domainFull: 'ด้าน K (ความรู้)',
+                indicator: '4. นิยามของฟังก์ชันลอการิทึมและกราฟลอการิทึม',
+                question: 'กำหนดให้กราฟของฟังก์ชันเอกซ์โพเนนเชียล $f(x) = a^x$ ผ่านจุด $(3, 8)$ กราฟของฟังก์ชันผกผัน $f^{-1}(x) = \\log_a x$ จะผ่านจุดใด และเส้นตรงใดเป็นเส้นกำกับแนวตั้ง (Vertical Asymptote)',
+                options: [
+                    'ผ่านจุด $(8, 3)$ และมีเส้นตรง $x = 0$ เป็นเส้นกำกับแนวตั้ง',
+                    'ผ่านจุด $(8, 3)$ และมีเส้นตรง $y = 0$ เป็นเส้นกำกับแนวตั้ง',
+                    'ผ่านจุด $(-3, -8)$ และมีเส้นตรง $x = 0$ เป็นเส้นกำกับแนวตั้ง',
+                    'ผ่านจุด $(3, \\frac{1}{8})$ และมีเส้นตรง $x = 1$ เป็นเส้นกำกับแนวตั้ง'
+                ],
+                correctIndex: 0,
+                explanation: [
+                    'กราฟของ $f(x) = a^x$ และ $f^{-1}(x) = \\log_a x$ สมมาตรกันเทียบกับเส้นตรง $y = x$',
+                    'เมื่อ $f(x)$ ผ่านจุด $(3, 8)$ ฟังก์ชันผกผัน $f^{-1}(x)$ จะสลับพิกัด $(x, y) \\leftrightarrow (y, x)$ จึงผ่านจุด $(8, 3)$',
+                    'และมีแกน $Y$ หรือเส้นตรง $x = 0$ เป็นเส้นกำกับแนวตั้ง คำตอบที่ถูกต้องคือ <strong>ก.</strong>'
+                ]
+            },
+            {
+                id: 12,
+                difficulty: 'ปานกลาง',
+                domain: 'P',
+                domainFull: 'ด้าน P (ทักษะ/กระบวนการ)',
+                indicator: '3. การแก้สมการและอสมการเอกซ์โพเนนเชียล',
+                question: 'เซตคำตอบของอสมการ $\\left(\\dfrac{1}{2}\\right)^{x + 1} < \\dfrac{1}{8}$ ตรงกับข้อใด',
+                options: [
+                    '$(-\\infty, 2)$',
+                    '$(2, \\infty)$',
+                    '$(-\\infty, 3)$',
+                    '$(3, \\infty)$'
+                ],
+                correctIndex: 1,
+                explanation: [
+                    'ปรับฐานทั้งสองข้างให้เท่ากันโดยเขียน $\\dfrac{1}{8} = \\left(\\dfrac{1}{2}\\right)^3$ จะได้ $\\left(\\dfrac{1}{2}\\right)^{x + 1} < \\left(\\dfrac{1}{2}\\right)^3$',
+                    'เนื่องจากฐาน $a = \\dfrac{1}{2}$ อยู่ระหว่าง $0$ ถึง $1$ ($0 < \\dfrac{1}{2} < 1$) ซึ่งเป็นฟังก์ชันลด เมื่อปลดฐานต้อง <strong>กลับเครื่องหมายอสมการ</strong>',
+                    'จะได้ $x + 1 > 3 \\implies x > 2$ หรือช่วงเปิด $(2, \\infty)$ คำตอบที่ถูกต้องคือ <strong>ข. $(2, \\infty)$</strong>'
+                ]
+            },
+            {
+                id: 13,
+                difficulty: 'ปานกลาง',
+                domain: 'P',
+                domainFull: 'ด้าน P (ทักษะ/กระบวนการ)',
+                indicator: '5. สมบัติของลอการิทึมและการเปลี่ยนฐาน',
+                question: 'เมื่อยุบนิพจน์ $2\\log_3 x + \\log_3 y - \\dfrac{1}{2}\\log_3 z$ (โดยที่ $x, y, z > 0$) ให้เป็นลอการิทึมเดี่ยว จะตรงกับข้อใด',
+                options: [
+                    '$\\log_3\\left(\\dfrac{2xy}{\\sqrt{z}}\\right)$',
+                    '$\\log_3(x^2 + y - \\sqrt{z})$',
+                    '$\\log_3\\left(\\dfrac{x^2 y}{\\sqrt{z}}\\right)$',
+                    '$\\log_3\\left(\\dfrac{x^2}{y\\sqrt{z}}\\right)$'
+                ],
+                correctIndex: 2,
+                explanation: [
+                    'ขั้นที่ 1: ใช้สมบัติเลขชี้กำลังย้ายสัมประสิทธิ์ขึ้นไปเป็นเลขชี้กำลัง: $\\log_3(x^2) + \\log_3 y - \\log_3(z^{\\frac{1}{2}})$',
+                    'ขั้นที่ 2: ใช้สมบัติผลคูณและผลหารรวมพจน์: $\\log_3\\left(\\dfrac{x^2 y}{z^{\\frac{1}{2}}}\\right) = \\log_3\\left(\\dfrac{x^2 y}{\\sqrt{z}}\\right)$',
+                    'คำตอบที่ถูกต้องคือ <strong>ค. $\\log_3\\left(\\dfrac{x^2 y}{\\sqrt{z}}\\right)$</strong>'
+                ]
+            },
+            {
+                id: 14,
+                difficulty: 'ปานกลาง',
+                domain: 'K',
+                domainFull: 'ด้าน K (ความรู้)',
+                indicator: '6. ลอการิทึมสามัญ (ฐาน 10) และลอการิทึมธรรมชาติ (ฐาน e)',
+                question: 'กำหนดให้ $\\log 2500 \\approx 3.3979$ ค่าของ <strong>แมนทิสซา (Mantissa)</strong> และ <strong>แคแรกเทอริสติก (Characteristic)</strong> ของ $\\log 2500$ ตามลำดับตรงกับข้อใด',
+                options: [
+                    '$0.3979$ และ $3$',
+                    '$3$ และ $0.3979$',
+                    '$2.5$ และ $3$',
+                    '$0.3979$ และ $2$'
+                ],
+                correctIndex: 0,
+                explanation: [
+                    'เขียน $2500$ ในรูปสัญกรณ์วิทยาศาสตร์ $M \\times 10^n$ โดยที่ $1 \\le M < 10$ จะได้ $2500 = 2.5 \\times 10^3$',
+                    'จะได้ $\\log 2500 = \\log(2.5 \\times 10^3) = \\log 2.5 + 3 \\approx 0.3979 + 3$',
+                    'ดังนั้น แมนทิสซา ($\\log M$) คือ $0.3979$ และแคแรกเทอริสติก ($n$) คือ $3$ คำตอบที่ถูกต้องคือ <strong>ก. $0.3979$ และ $3$</strong>'
+                ]
+            },
+            {
+                id: 15,
+                difficulty: 'ปานกลาง',
+                domain: 'P',
+                domainFull: 'ด้าน P (ทักษะ/กระบวนการ)',
+                indicator: '7. การแก้สมการลอการิทึมและการตรวจสอบคำตอบ',
+                question: 'ผลบวกของคำตอบทั้งหมดที่สอดคล้องกับสมการ $\\log_2(x) + \\log_2(x - 2) = 3$ เท่ากับข้อใด',
+                options: ['$2$', '$4$', '$6$', '$-2$'],
+                correctIndex: 1,
+                explanation: [
+                    'ขั้นที่ 1: ยุบพจน์ทางซ้ายด้วยสมบัติผลคูณ: $\\log_2\\big(x(x - 2)\\big) = 3$',
+                    'ขั้นที่ 2: แปลงเป็นรูปเลขยกกำลัง: $x^2 - 2x = 2^3 = 8 \\implies x^2 - 2x - 8 = 0 \\implies (x - 4)(x + 2) = 0$ ได้ $x = 4$ หรือ $x = -2$',
+                    'ขั้นที่ 3: ตรวจสอบเงื่อนไขโดเมน ($x > 0$ และ $x - 2 > 0$) พบว่า $x = -2$ ทำให้พจน์หลัง $\\log$ ติดลบ จึงต้องตัดทิ้ง เหลือคำตอบเดียวคือ $x = 4$',
+                    'ดังนั้นผลบวกของคำตอบทั้งหมดเท่ากับ <strong>ข. $4$</strong>'
+                ]
+            },
+            {
+                id: 16,
+                difficulty: 'ปานกลาง',
+                domain: 'A',
+                domainFull: 'ด้าน A (เจตคติ/การประยุกต์)',
+                indicator: '5. สมบัติของลอการิทึมและการเปลี่ยนฐาน',
+                question: 'ในการใช้เครื่องคิดเลขวิทยาศาสตร์ที่ไม่มีปุ่มคำนวณลอการิทึมฐาน $3$ นักเรียนต้องการหาค่าประมาณของ $\\log_3 20$ ข้อใดต่อไปนี้ให้คำตอบที่ถูกต้อง',
+                options: [
+                    'กดคำนวณ $\\log(20 - 3)$',
+                    'กดคำนวณ $\\dfrac{\\log 3}{\\log 20}$',
+                    'กดคำนวณ $\\dfrac{\\ln 20}{\\ln 3}$ หรือ $\\dfrac{\\log 20}{\\log 3}$',
+                    'กดคำนวณ $\\log 20 - \\log 3$'
+                ],
+                correctIndex: 2,
+                explanation: [
+                    'จากสูตรการเปลี่ยนฐานลอการิทึม: $\\log_a M = \\dfrac{\\log_b M}{\\log_b a}$ เมื่อ $b > 0,\\; b \\neq 1$',
+                    'เมื่อเปลี่ยนฐาน $3$ เป็นฐาน $10$ ($\\log$) หรือฐาน $e$ ($\\ln$) จะได้ $\\log_3 20 = \\dfrac{\\log 20}{\\log 3} = \\dfrac{\\ln 20}{\\ln 3}$',
+                    'คำตอบที่ถูกต้องคือ <strong>ค.</strong>'
+                ]
+            },
+            {
+                id: 17,
+                difficulty: 'ปานกลาง',
+                domain: 'K',
+                domainFull: 'ด้าน K (ความรู้)',
+                indicator: '1. เลขยกกำลังที่มีเลขชี้กำลังเป็นจำนวนตรรกยะและรากที่ n',
+                question: 'พิจารณาข้อความต่อไปนี้ ข้อใดกล่าว <strong>ไม่ถูกต้อง</strong> ในระบบจำนวนจริง ($\\mathbb{R}$)',
+                options: [
+                    '$(-8)^{\\frac{2}{3}} = 4$',
+                    '$(-16)^{\\frac{1}{2}}$ ไม่นิยามในระบบจำนวนจริง',
+                    '$\\sqrt{(-5)^2} = -5$',
+                    '$\\sqrt[5]{-32} = -2$'
+                ],
+                correctIndex: 2,
+                explanation: [
+                    'ตรวจสอบแต่ละตัวเลือก: ก. $(-8)^{\\frac{2}{3}} = (\\sqrt[3]{-8})^2 = (-2)^2 = 4$ (ถูกต้อง)',
+                    'ข. $(-16)^{\\frac{1}{2}} = \\sqrt{-16}$ ไม่นิยามใน $\\mathbb{R}$ (ถูกต้อง)',
+                    'ค. จากสมบัติ $\\sqrt[n]{a^n} = |a|$ เมื่อ $n$ เป็นจำนวนคู่ ดังนั้น $\\sqrt{(-5)^2} = |-5| = 5 \\neq -5$ (ไม่ถูกต้อง)',
+                    'ง. $\\sqrt[5]{-32} = -2$ (ถูกต้อง) ดังนั้นข้อที่ไม่ถูกต้องคือ <strong>ค.</strong>'
+                ]
+            },
+            {
+                id: 18,
+                difficulty: 'ปานกลาง',
+                domain: 'P',
+                domainFull: 'ด้าน P (ทักษะ/กระบวนการ)',
+                indicator: '8. การแก้อสมการลอการิทึมและการประยุกต์ใช้จริง',
+                question: 'เซตคำตอบของอสมการ $\\log_2(x - 1) < 3$ ตรงกับข้อใด',
+                options: [
+                    '$(-\\infty, 9)$',
+                    '$(1, 9)$',
+                    '$(0, 9)$',
+                    '$(1, 7)$'
+                ],
+                correctIndex: 1,
+                explanation: [
+                    'ขั้นที่ 1 (เขตปลอดภัย Domain): พจน์หลัง $\\log$ ต้อง $> 0 \\implies x - 1 > 0 \\implies x > 1$',
+                    'ขั้นที่ 2 (ปลด $\\log$): เนื่องจากฐาน $2 > 1$ เครื่องหมายอสมการคงเดิม จะได้ $x - 1 < 2^3 = 8 \\implies x < 9$',
+                    'ขั้นที่ 3 (อินเตอร์เซกชัน): นำ $(1, \\infty) \\cap (-\\infty, 9)$ จะได้ช่วงคำตอบ $(1, 9)$ คำตอบที่ถูกต้องคือ <strong>ข. $(1, 9)$</strong>'
+                ]
+            },
+            {
+                id: 19,
+                difficulty: 'ปานกลาง',
+                domain: 'A',
+                domainFull: 'ด้าน A (เจตคติ/การประยุกต์)',
+                indicator: '8. การแก้อสมการลอการิทึมและการประยุกต์ใช้จริง',
+                question: 'นักธรณีวิทยารายงานว่าแผ่นดินไหวครั้งที่ $1$ วัดขนาดได้ $5.0$ ริกเตอร์ และแผ่นดินไหวครั้งที่ $2$ วัดขนาดได้ $7.0$ ริกเตอร์ ความกว้างของคลื่นแผ่นดินไหว (Amplitude) ครั้งที่ $2$ มากกว่าครั้งที่ $1$ กี่เท่า',
+                options: ['$2$ เท่า', '$20$ เท่า', '$100$ เท่า', '$1,000$ เท่า'],
+                correctIndex: 2,
+                explanation: [
+                    'มาตราริกเตอร์นิยามด้วยลอการิทึมฐาน $10$: $M = \\log\\left(\\dfrac{I}{I_0}\\right)$',
+                    'อัตราส่วนความกว้างคลื่นระหว่างเหตุการณ์ทั้งสองคือ $\\dfrac{I_2}{I_1} = 10^{M_2 - M_1} = 10^{7.0 - 5.0} = 10^2 = 100$ เท่า',
+                    'คำตอบที่ถูกต้องคือ <strong>ค. $100$ เท่า</strong>'
+                ]
+            },
+            {
+                id: 20,
+                difficulty: 'ปานกลาง',
+                domain: 'A',
+                domainFull: 'ด้าน A (เจตคติ/การประยุกต์)',
+                indicator: '8. การแก้อสมการลอการิทึมและการประยุกต์ใช้จริง',
+                question: 'นักลงทุนฝากเงินจำนวน $P$ บาท โดยได้รับอัตราดอกเบี้ยทบต้นต่อเนื่อง $r = 5\\%$ ต่อปี ($A = Pe^{0.05t}$) หากต้องการคำนวณระยะเวลา $t$ ที่เงินฝากจะเพิ่มขึ้นเป็น $2$ เท่า ($A = 2P$) ข้อใดคือสมการที่ถูกต้อง',
+                options: [
+                    '$t = \\dfrac{\\ln 2}{0.05}$',
+                    '$t = \\dfrac{0.05}{\\ln 2}$',
+                    '$t = \\dfrac{\\log 2}{0.05}$',
+                    '$t = 2 \\ln(0.05)$'
+                ],
+                correctIndex: 0,
+                explanation: [
+                    'แทนค่า $A = 2P$ ลงในสมการ $A = Pe^{0.05t}$ จะได้ $2P = Pe^{0.05t} \\implies e^{0.05t} = 2$',
+                    'ใส่ลอการิทึมธรรมชาติ ($\\ln$) ทั้งสองข้าง: $\\ln(e^{0.05t}) = \\ln 2 \\implies 0.05t = \\ln 2 \\implies t = \\dfrac{\\ln 2}{0.05}$',
+                    'คำตอบที่ถูกต้องคือ <strong>ก. $t = \\dfrac{\\ln 2}{0.05}$</strong>'
+                ]
+            },
+
+            // =================================================================
+            // ระดับความยาก: ยาก (ข้อที่ 21 - 30)
+            // =================================================================
+            {
+                id: 21,
+                difficulty: 'ยาก',
+                domain: 'K',
+                domainFull: 'ด้าน K (ความรู้)',
+                indicator: '2. ฟังก์ชันเอกซ์โพเนนเชียลและกราฟ (ฟังก์ชันเพิ่ม/ลด)',
+                question: 'กำหนดฟังก์ชัน $f(x) = \\left(\\dfrac{1}{3}\\right)^{x - 2} - 4$ ข้อใดระบุ <strong>เรนจ์ ($R_f$)</strong> และ <strong>เส้นกำกับแนวนอน (Horizontal Asymptote)</strong> ของกราฟได้ถูกต้อง',
+                options: [
+                    '$R_f = (0, \\infty)$ และเส้นกำกับแนวนอนคือ $y = 0$',
+                    '$R_f = (-4, \\infty)$ และเส้นกำกับแนวนอนคือ $y = -4$',
+                    '$R_f = (2, \\infty)$ และเส้นกำกับแนวนอนคือ $x = 2$',
+                    '$R_f = (-\\infty, -4)$ และเส้นกำกับแนวนอนคือ $y = -4$'
+                ],
+                correctIndex: 1,
+                explanation: [
+                    'สำหรับทุก $x \\in \\mathbb{R}$ พจน์เอกซ์โพเนนเชียล $\\left(\\dfrac{1}{3}\\right)^{x - 2} > 0$ เสมอ',
+                    'เมื่อลบด้วย $4$ ทั้งสองข้างของอสมการจะได้ $\\left(\\dfrac{1}{3}\\right)^{x - 2} - 4 > -4$ หรือ $f(x) > -4$',
+                    'ดังนั้นเรนจ์คือ $R_f = (-4, \\infty)$ และกราฟเลื่อนลงมา $4$ หน่วย ทำให้เส้นกำกับแนวนอนคือ $y = -4$ คำตอบที่ถูกต้องคือ <strong>ข.</strong>'
+                ]
+            },
+            {
+                id: 22,
+                difficulty: 'ยาก',
+                domain: 'P',
+                domainFull: 'ด้าน P (ทักษะ/กระบวนการ)',
+                indicator: '3. การแก้สมการและอสมการเอกซ์โพเนนเชียล',
+                question: 'ผลบวกของคำตอบทั้งหมดในระบบจำนวนจริงของสมการ $4^x - 6(2^x) - 16 = 0$ เท่ากับข้อใด',
+                options: ['$1$', '$2$', '$3$', '$4$'],
+                correctIndex: 2,
+                explanation: [
+                    'จัดรูป $4^x = (2^2)^x = (2^x)^2$ แล้วสมมติตัวแปรเสริมให้ $u = 2^x$ โดยที่ $u > 0$',
+                    'สมการจะเปลี่ยนเป็น $u^2 - 6u - 16 = 0 \\implies (u - 8)(u + 2) = 0$ ได้ $u = 8$ หรือ $u = -2$',
+                    'เนื่องจาก $u = 2^x > 0$ จึงต้องตัด $u = -2$ ทิ้ง เหลือเพียง $2^x = 8 = 2^3 \\implies x = 3$',
+                    'ดังนั้นผลบวกของคำตอบทั้งหมดคือ <strong>ค. $3$</strong>'
+                ]
+            },
+            {
+                id: 23,
+                difficulty: 'ยาก',
+                domain: 'P',
+                domainFull: 'ด้าน P (ทักษะ/กระบวนการ)',
+                indicator: '8. การแก้อสมการลอการิทึมและการประยุกต์ใช้จริง',
+                question: 'เซตคำตอบของอสมการ $\\log_{\\frac{1}{3}}(x + 1) \\ge \\log_{\\frac{1}{3}}(5 - x)$ ตรงกับข้อใด',
+                options: [
+                    '$(-\\infty, 2]$',
+                    '$[2, 5)$',
+                    '$(-1, 2]$',
+                    '$(-1, 5)$'
+                ],
+                correctIndex: 2,
+                explanation: [
+                    'ขั้นที่ 1 (เขตปลอดภัย Domain): ต้องให้ $x + 1 > 0$ ($x > -1$) และ $5 - x > 0$ ($x < 5$) รวมได้ช่วงปลอดภัย $-1 < x < 5$',
+                    'ขั้นที่ 2 (ปลด $\\log$ ฐาน $\\frac{1}{3}$): เนื่องจากฐาน $0 < \\dfrac{1}{3} < 1$ ต้อง <strong>กลับเครื่องหมาย $\\ge$ เป็น $\\le$</strong>',
+                    'จะได้ $x + 1 \\le 5 - x \\implies 2x \\le 4 \\implies x \\le 2$',
+                    'ขั้นที่ 3 (อินเตอร์เซกชัน): นำ $(-1, 5) \\cap (-\\infty, 2]$ จะได้ช่วงคำตอบ $(-1, 2]$ คำตอบที่ถูกต้องคือ <strong>ค. $(-1, 2]$</strong>'
+                ]
+            },
+            {
+                id: 24,
+                difficulty: 'ยาก',
+                domain: 'K',
+                domainFull: 'ด้าน K (ความรู้)',
+                indicator: '4. นิยามของฟังก์ชันลอการิทึมและกราฟลอการิทึม',
+                question: 'โดเมน (Domain) ของฟังก์ชัน $f(x) = \\log_2(x^2 - 5x + 6)$ ตรงกับข้อใด',
+                options: [
+                    '$(2, 3)$',
+                    '$(-\\infty, 2) \\cup (3, \\infty)$',
+                    '$(-\\infty, 2] \\cup [3, \\infty)$',
+                    '$(0, \\infty)$'
+                ],
+                correctIndex: 1,
+                explanation: [
+                    'โดเมนของฟังก์ชันลอการิทึมกำหนดให้พจน์หลัง $\\log$ ต้องมากกว่าศูนย์: $x^2 - 5x + 6 > 0$',
+                    'แยกตัวประกอบพหุนามได้ $(x - 2)(x - 3) > 0$',
+                    'แก้อสมการพหุนามได้ช่วงคำตอบคือ $x < 2$ หรือ $x > 3$ ซึ่งเขียนเป็นช่วงเปิดได้ $(-\\infty, 2) \\cup (3, \\infty)$ คำตอบที่ถูกต้องคือ <strong>ข.</strong>'
+                ]
+            },
+            {
+                id: 25,
+                difficulty: 'ยาก',
+                domain: 'A',
+                domainFull: 'ด้าน A (เจตคติ/การประยุกต์)',
+                indicator: '8. การแก้อสมการลอการิทึมและการประยุกต์ใช้จริง',
+                question: 'ซากฟอสซิลโบราณชิ้นหนึ่งถูกตรวจพบว่ามีปริมาณคาร์บอน-14 ($^{14}\\text{C}$) เหลืออยู่เพียง $25\\%$ ของปริมาณเริ่มต้น กำหนดให้ครึ่งชีวิต (Half-life) ของ $^{14}\\text{C}$ เท่ากับ $5,730$ ปี ซากฟอสซิลนี้มีอายุประมาณกี่ปี',
+                options: [
+                    '$2,865$ ปี',
+                    '$5,730$ ปี',
+                    '$11,460$ ปี',
+                    '$17,190$ ปี'
+                ],
+                correctIndex: 2,
+                explanation: [
+                    'จากสูตรการสลายตัวกัมมันตรังสี: $N(t) = N_0 \\left(\\dfrac{1}{2}\\right)^{\\frac{t}{5730}}$',
+                    'เมื่อเหลืออยู่ $25\\% = 0.25 = \\dfrac{1}{4} = \\left(\\dfrac{1}{2}\\right)^2$ จะได้สมการ $\\left(\\dfrac{1}{2}\\right)^2 = \\left(\\dfrac{1}{2}\\right)^{\\frac{t}{5730}}$',
+                    'จับเลขชี้กำลังเท่ากัน: $\\dfrac{t}{5730} = 2 \\implies t = 2 \\times 5,730 = 11,460$ ปี คำตอบที่ถูกต้องคือ <strong>ค. $11,460$ ปี</strong>'
+                ]
+            },
+            {
+                id: 26,
+                difficulty: 'ยาก',
+                domain: 'A',
+                domainFull: 'ด้าน A (เจตคติ/การประยุกต์)',
+                indicator: '7. การแก้สมการลอการิทึมและการตรวจสอบคำตอบ',
+                question: 'นักเรียนคนหนึ่งแก้สมการ $\\log_5(2x + 1) = \\log_5(x - 3)$ โดยปลด $\\log_5$ ทั้งสองข้างได้ $2x + 1 = x - 3 \\implies x = -4$ แล้วสรุปตอบว่าเซตคำตอบคือ $\\{-4\\}$ การสรุปของนักเรียนคนนี้ผิดพลาดอย่างไร',
+                options: [
+                    'ผิดพลาด เพราะเมื่อแทน $x = -4$ กลับในสมการเดิมจะได้ $\\log_5(-7)$ ซึ่งไม่นิยามใน $\\mathbb{R}$ ดังนั้นเซตคำตอบที่ถูกต้องคือเซตว่าง ($\\emptyset$)',
+                    'ผิดพลาด เพราะต้องกลับเครื่องหมายเท่ากับเมื่อปลด $\\log_5$',
+                    'ผิดพลาด เพราะสมการลอการิทึมต้องย้ายข้างมาหารกันก่อนเสมอ',
+                    'ไม่ผิดพลาด คำตอบ $x = -4$ ถูกต้องสมบูรณ์แล้ว'
+                ],
+                correctIndex: 0,
+                explanation: [
+                    'แม้สมการเชิงเส้น $2x + 1 = x - 3$ จะให้คำตอบ $x = -4$ แต่เมื่อนำ $x = -4$ กลับไปแทนในสมการตั้งต้น',
+                    'ฝั่งซ้ายจะได้ $\\log_5(2(-4) + 1) = \\log_5(-7)$ และฝั่งขวาจะได้ $\\log_5(-4 - 3) = \\log_5(-7)$ ซึ่งพจน์หลัง $\\log$ ติดลบทั้งคู่',
+                    'จึงเป็นคำตอบส่วนเกินที่ต้องตัดทิ้ง ส่งผลให้สมการนี้ไม่มีคำตอบ (เซตว่าง $\\emptyset$) คำตอบที่ถูกต้องคือ <strong>ก.</strong>'
+                ]
+            },
+            {
+                id: 27,
+                difficulty: 'ยาก',
+                domain: 'K',
+                domainFull: 'ด้าน K (ความรู้)',
+                indicator: '5. สมบัติของลอการิทึมและการเปลี่ยนฐาน',
+                question: 'ค่าของ $(\\log_2 3)(\\log_3 4)(\\log_4 5)(\\log_5 8)$ มีค่าเท่ากับข้อใด',
+                options: ['$2$', '$3$', '$4$', '$8$'],
+                correctIndex: 1,
+                explanation: [
+                    'ใช้สูตรการเปลี่ยนฐาน $\\log_a b = \\dfrac{\\log b}{\\log a}$ กระจายทุกพจน์ให้เป็นฐาน $10$ เหมือนกัน',
+                    'จะได้ $\\dfrac{\\log 3}{\\log 2} \\cdot \\dfrac{\\log 4}{\\log 3} \\cdot \\dfrac{\\log 5}{\\log 4} \\cdot \\dfrac{\\log 8}{\\log 5}$',
+                    'ตัดทอนพจน์ที่เหมือนกันทั้งเศษและส่วนจะเหลือ $\\dfrac{\\log 8}{\\log 2} = \\log_2 8 = \\log_2(2^3) = 3$ คำตอบที่ถูกต้องคือ <strong>ข. $3$</strong>'
+                ]
+            },
+            {
+                id: 28,
+                difficulty: 'ยาก',
+                domain: 'P',
+                domainFull: 'ด้าน P (ทักษะ/กระบวนการ)',
+                indicator: '7. การแก้สมการลอการิทึมและการตรวจสอบคำตอบ',
+                question: 'คำตอบของสมการต่างฐาน $\\log_2(x - 1) + \\log_4(x - 1) = 3$ ตรงกับข้อใด',
+                options: ['$x = 3$', '$x = 4$', '$x = 5$', '$x = 9$'],
+                correctIndex: 2,
+                explanation: [
+                    'เปลี่ยนฐานพจน์ที่สองให้เป็นฐาน $2$: $\\log_4(x - 1) = \\log_{2^2}(x - 1) = \\dfrac{1}{2}\\log_2(x - 1)$',
+                    'รวมพจน์ที่คล้ายกัน: $\\log_2(x - 1) + \\dfrac{1}{2}\\log_2(x - 1) = 3 \\implies \\dfrac{3}{2}\\log_2(x - 1) = 3$',
+                    'คูณด้วย $\\dfrac{2}{3}$ ทั้งสองข้างได้ $\\log_2(x - 1) = 2 \\implies x - 1 = 2^2 = 4 \\implies x = 5$ (ตรวจสอบ: $5 - 1 = 4 > 0$ ใช้ได้)',
+                    'คำตอบที่ถูกต้องคือ <strong>ค. $x = 5$</strong>'
+                ]
+            },
+            {
+                id: 29,
+                difficulty: 'ยาก',
+                domain: 'A',
+                domainFull: 'ด้าน A (เจตคติ/การประยุกต์)',
+                indicator: '8. การแก้อสมการลอการิทึมและการประยุกต์ใช้จริง',
+                question: 'ระดับความเข้มเสียง $\\beta$ (หน่วยเดซิเบล, $\\text{dB}$) กำหนดโดย $\\beta = 10\\log\\left(\\dfrac{I}{I_0}\\right)$ หากเสียงเครื่องจักรในโรงงานเพิ่มขึ้นจาก $70\\text{ dB}$ เป็น $90\\text{ dB}$ ความเข้มเสียง ($I$) จะเพิ่มขึ้นจากเดิมกี่เท่า',
+                options: ['$20$ เท่า', '$100$ เท่า', '$200$ เท่า', '$1,000$ เท่า'],
+                correctIndex: 1,
+                explanation: [
+                    'หาผลต่างของระดับความเข้มเสียง: $\\beta_2 - \\beta_1 = 90 - 70 = 20\\text{ dB}$',
+                    'จากสมบัติลอการิทึม: $10\\log\\left(\\dfrac{I_2}{I_0}\\right) - 10\\log\\left(\\dfrac{I_1}{I_0}\\right) = 10\\log\\left(\\dfrac{I_2}{I_1}\\right) = 20$',
+                    'หารด้วย $10$ ทั้งสองข้างได้ $\\log\\left(\\dfrac{I_2}{I_1}\\right) = 2 \\implies \\dfrac{I_2}{I_1} = 10^2 = 100$ เท่า คำตอบที่ถูกต้องคือ <strong>ข. $100$ เท่า</strong>'
+                ]
+            },
+            {
+                id: 30,
+                difficulty: 'ยาก',
+                domain: 'A',
+                domainFull: 'ด้าน A (เจตคติ/การประยุกต์)',
+                indicator: '1. เลขยกกำลังตรรกยะ / 3. สมการเอกซ์โพเนนเชียล / 7. สมการลอการิทึม',
+                question: 'ถ้า $x$ เป็นจำนวนจริงบวกที่สอดคล้องกับสมการ $x^{\\log_2 x} = 16$ แล้วผลคูณของคำตอบ $x$ ที่เป็นไปได้ทั้งหมดมีค่าเท่ากับข้อใด',
+                options: ['$1$', '$2$', '$4$', '$16$'],
+                correctIndex: 0,
+                explanation: [
+                    'เนื่องจากตัวแปร $x$ อยู่ที่ทั้งฐานและเลขชี้กำลัง ให้ใส่ $\\log_2$ ทั้งสองข้างของสมการ: $\\log_2(x^{\\log_2 x}) = \\log_2 16$',
+                    'ใช้สมบัติเลขชี้กำลังดึง $\\log_2 x$ ลงมาด้านหน้า: $(\\log_2 x)(\\log_2 x) = \\log_2(2^4) \\implies (\\log_2 x)^2 = 4$',
+                    'ถอดรากที่สองจะได้ $\\log_2 x = 2$ หรือ $\\log_2 x = -2 \\implies x = 2^2 = 4$ หรือ $x = 2^{-2} = \\dfrac{1}{4}$ (เป็นบวกทั้งคู่)',
+                    'นำคำตอบทั้งสองมาคูณกัน: $4 \\times \\dfrac{1}{4} = 1$ คำตอบที่ถูกต้องคือ <strong>ก. $1$</strong>'
+                ]
+            }
+        ];
+
+        // Exam Interactive State
+        const userAnswers = new Array(questionsData.length).fill(null);
+        const openSolutions = new Set();
+        let isSubmitted = false;
+        let allSolutionsShown = false;
+        let filterDifficulty = 'all';
+        let filterDomain = 'all';
+
+        const thaiLetters = ['ก', 'ข', 'ค', 'ง'];
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast-notification');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3200);
+        }
+
+        function typesetMath(targetEl) {
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                window.MathJax.typesetPromise(targetEl ? [targetEl] : undefined).catch((err) => {
+                    console.warn('MathJax typeset warning:', err);
+                });
+            }
+        }
+
+        function getDifficultyBadgeStyle(diff) {
+            if (diff === 'ง่าย') return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+            if (diff === 'ปานกลาง') return 'bg-amber-100 text-amber-800 border-amber-200';
+            return 'bg-rose-100 text-rose-800 border-rose-200';
+        }
+
+        function getDomainBadgeStyle(dom) {
+            if (dom === 'K') return 'bg-blue-100 text-blue-800 border-blue-200';
+            if (dom === 'P') return 'bg-violet-100 text-violet-800 border-violet-200';
+            return 'bg-teal-100 text-teal-800 border-teal-200';
+        }
+
+        // Render all visible questions based on current filters
+        function renderQuestions() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+
+            const filtered = questionsData.filter(q => {
+                const matchDiff = (filterDifficulty === 'all' || q.difficulty === filterDifficulty);
+                const matchDom = (filterDomain === 'all' || q.domain === filterDomain);
+                return matchDiff && matchDom;
+            });
+
+            // Update filter banner
+            const filterBar = document.getElementById('filter-status-bar');
+            if (filterDifficulty !== 'all' || filterDomain !== 'all') {
+                filterBar.classList.remove('hidden');
+                const diffText = filterDifficulty === 'all' ? 'ทุกระดับความยาก' : `ระดับ${filterDifficulty}`;
+                const domText = filterDomain === 'all' ? 'ทุกด้าน K/P/A' : `ด้าน ${filterDomain}`;
+                document.getElementById('filter-status-text').textContent = `กำลังแสดง ${filtered.length} ข้อ (${diffText} • ${domText})`;
+            } else {
+                filterBar.classList.add('hidden');
+            }
+
+            filtered.forEach((q) => {
+                const qIdx = q.id - 1;
+                const selectedOpt = userAnswers[qIdx];
+                const isSolOpen = openSolutions.has(q.id);
+                const showGrading = isSubmitted || isSolOpen;
+
+                const card = document.createElement('article');
+                card.id = `question-card-${q.id}`;
+                card.className = 'bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm transition hover:border-slate-300 space-y-4';
+
+                // 1. Badges Row: [ข้อที่] | [ระดับความยาก] | [ด้าน K/P/A] | [ตัวชี้วัดการเรียนรู้]
+                const badgesHtml = `
+                    <div class="flex flex-wrap items-center gap-2 pb-3 border-b border-slate-100 text-xs">
+                        <span class="px-3 py-1 rounded-lg bg-slate-900 text-white font-display font-bold">
+                            ข้อที่ ${q.id}
+                        </span>
+                        <span class="px-2.5 py-1 rounded-lg border font-semibold ${getDifficultyBadgeStyle(q.difficulty)}">
+                            ระดับ: ${q.difficulty}
+                        </span>
+                        <span class="px-2.5 py-1 rounded-lg border font-semibold ${getDomainBadgeStyle(q.domain)}">
+                            ${q.domainFull}
+                        </span>
+                        <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200/80 font-medium">
+                            ตัวชี้วัด: ${q.indicator}
+                        </span>
+                    </div>
+                `;
+
+                // 2. Question Stem
+                const questionHtml = `
+                    <div class="text-base sm:text-lg font-medium text-slate-900 leading-relaxed">
+                        ${q.question}
+                    </div>
+                `;
+
+                // 3. 4 Options with clickable ก ข ค ง circles
+                const optionsHtml = q.options.map((optText, optIdx) => {
+                    const isSelected = (selectedOpt === optIdx);
+                    const isCorrect = (q.correctIndex === optIdx);
+
+                    let btnClasses = 'border-slate-200 bg-slate-50/60 hover:bg-indigo-50/60 hover:border-indigo-300 text-slate-800';
+                    let circleClasses = 'bg-white border-slate-300 text-slate-700';
+                    let statusTag = '';
+
+                    if (showGrading) {
+                        if (isCorrect) {
+                            btnClasses = 'border-emerald-500 bg-emerald-50/90 text-emerald-950 ring-1 ring-emerald-500';
+                            circleClasses = 'bg-emerald-600 border-emerald-600 text-white';
+                            statusTag = `<span class="ml-auto shrink-0 text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-200/80 text-emerald-900">✓ เฉลยที่ถูกต้อง</span>`;
+                        } else if (isSelected && !isCorrect) {
+                            btnClasses = 'border-rose-400 bg-rose-50/90 text-rose-950';
+                            circleClasses = 'bg-rose-600 border-rose-600 text-white';
+                            statusTag = `<span class="ml-auto shrink-0 text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-200/80 text-rose-900">✕ คำตอบที่เลือก</span>`;
+                        }
+                    } else if (isSelected) {
+                        btnClasses = 'border-indigo-600 bg-indigo-50/90 text-indigo-950 ring-1 ring-indigo-600';
+                        circleClasses = 'bg-indigo-600 border-indigo-600 text-white';
+                    }
+
+                    return `
+                        <button type="button" onclick="selectOption(${q.id}, ${optIdx})" class="w-full text-left p-3.5 rounded-2xl border transition flex items-center gap-3.5 ${btnClasses}">
+                            <span class="w-8 h-8 rounded-full border-2 flex items-center justify-center font-display font-bold text-sm shrink-0 transition ${circleClasses}">
+                                ${thaiLetters[optIdx]}
+                            </span>
+                            <span class="text-sm sm:text-base leading-snug">${optText}</span>
+                            ${statusTag}
+                        </button>
+                    `;
+                }).join('');
+
+                // 4. Solution Toggle Button & Detailed Step-by-Step Box
+                const stepsListHtml = q.explanation.map((step, sIdx) => `
+                    <div class="flex items-start gap-2">
+                        <span class="font-mono font-bold text-indigo-700 shrink-0">${sIdx + 1}.</span>
+                        <span>${step}</span>
+                    </div>
+                `).join('');
+
+                const solutionSectionHtml = `
+                    <div class="pt-2 flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs text-slate-400">
+                            ${selectedOpt !== null ? `คุณเลือกตัวเลือก <strong>${thaiLetters[selectedOpt]}</strong>` : 'คลิกวงกลม ก ข ค ง เพื่อเลือกคำตอบ'}
+                        </span>
+                        <button type="button" onclick="toggleSingleSolution(${q.id})" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition ${isSolOpen ? 'bg-indigo-600 text-white' : 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100'}">
+                            <svg class="w-4 h-4 transition-transform ${isSolOpen ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            <span>${isSolOpen ? 'ซ่อนเฉลยละเอียด' : 'ดูเฉลยและวิธีคิดละเอียด'}</span>
+                        </button>
+                    </div>
+                    <div id="sol-box-${q.id}" class="${isSolOpen ? '' : 'hidden'} rounded-2xl bg-indigo-50/70 border border-indigo-200 p-4 sm:p-5 text-sm text-slate-800 space-y-2">
+                        <div class="font-display font-bold text-indigo-950 flex items-center gap-2 pb-1 border-b border-indigo-200/70">
+                            <span class="w-5 h-5 rounded-full bg-emerald-600 text-white text-xs flex items-center justify-center">✓</span>
+                            <span>เฉลยละเอียด (คำตอบที่ถูกต้อง: ข้อ ${thaiLetters[q.correctIndex]})</span>
+                        </div>
+                        <div class="space-y-1.5 leading-relaxed pt-1">
+                            ${stepsListHtml}
+                        </div>
+                    </div>
+                `;
+
+                card.innerHTML = `
+                    ${badgesHtml}
+                    ${questionHtml}
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+                        ${optionsHtml}
+                    </div>
+                    ${solutionSectionHtml}
+                `;
+
+                container.appendChild(card);
+            });
+
+            typesetMath(container);
+        }
+
+        function selectOption(questionId, optionIndex) {
+            const idx = questionId - 1;
+            userAnswers[idx] = optionIndex;
+            updateProgressBar();
+            renderQuestions();
+        }
+
+        function updateProgressBar() {
+            const answered = userAnswers.filter(a => a !== null).length;
+            const total = questionsData.length;
+            const pct = (answered / total) * 100;
+            document.getElementById('answered-count').textContent = `${answered} / ${total}`;
+            document.getElementById('progress-bar-fill').style.width = `${pct}%`;
+        }
+
+        function toggleSingleSolution(questionId) {
+            if (openSolutions.has(questionId)) {
+                openSolutions.delete(questionId);
+            } else {
+                openSolutions.add(questionId);
+            }
+            renderQuestions();
+        }
+
+        function toggleAllSolutions() {
+            allSolutionsShown = !allSolutionsShown;
+            const btn = document.getElementById('btn-toggle-all-sol');
+            if (allSolutionsShown) {
+                questionsData.forEach(q => openSolutions.add(q.id));
+                btn.textContent = 'ซ่อนเฉลยทั้งหมด';
+                btn.className = 'px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-semibold transition';
+            } else {
+                openSolutions.clear();
+                btn.textContent = 'เปิดเฉลยทั้งหมด';
+                btn.className = 'px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition';
+            }
+            renderQuestions();
+        }
+
+        function setDifficultyFilter(diff) {
+            filterDifficulty = diff;
+            ['all', 'ง่าย', 'ปานกลาง', 'ยาก'].forEach(d => {
+                const btn = document.getElementById(`filt-diff-${d}`);
+                if (btn) {
+                    btn.className = (d === diff)
+                        ? 'px-2.5 py-1 rounded-lg font-semibold bg-indigo-600 text-white transition'
+                        : 'px-2.5 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 hover:bg-indigo-50 transition';
+                }
+            });
+            renderQuestions();
+        }
+
+        function setDomainFilter(dom) {
+            filterDomain = dom;
+            ['all', 'K', 'P', 'A'].forEach(d => {
+                const btn = document.getElementById(`filt-dom-${d}`);
+                if (btn) {
+                    btn.className = (d === dom)
+                        ? 'px-2.5 py-1 rounded-lg font-semibold bg-slate-800 text-white transition'
+                        : 'px-2.5 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+                }
+            });
+            renderQuestions();
+        }
+
+        function resetFilters() {
+            setDifficultyFilter('all');
+            setDomainFilter('all');
+        }
+
+        function submitAndGradeExam() {
+            isSubmitted = true;
+            // Open all solutions upon final submission so students can review every item
+            questionsData.forEach(q => openSolutions.add(q.id));
+            allSolutionsShown = true;
+            const toggleBtn = document.getElementById('btn-toggle-all-sol');
+            toggleBtn.textContent = 'ซ่อนเฉลยทั้งหมด';
+            toggleBtn.className = 'px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-semibold transition';
+
+            let totalCorrect = 0;
+            let diffScores = { 'ง่าย': 0, 'ปานกลาง': 0, 'ยาก': 0 };
+            let domScores = { 'K': 0, 'P': 0, 'A': 0 };
+
+            questionsData.forEach((q, idx) => {
+                if (userAnswers[idx] === q.correctIndex) {
+                    totalCorrect++;
+                    diffScores[q.difficulty]++;
+                    domScores[q.domain]++;
+                }
+            });
+
+            const pct = ((totalCorrect / questionsData.length) * 100).toFixed(2);
+            document.getElementById('total-score-display').textContent = `${totalCorrect} / 30`;
+            document.getElementById('total-percent-display').textContent = `(${pct}%)`;
+
+            document.getElementById('score-diff-easy').textContent = `${diffScores['ง่าย']} / 10`;
+            document.getElementById('score-diff-med').textContent = `${diffScores['ปานกลาง']} / 10`;
+            document.getElementById('score-diff-hard').textContent = `${diffScores['ยาก']} / 10`;
+
+            document.getElementById('score-dom-k').textContent = `${domScores['K']} / 10`;
+            document.getElementById('score-dom-p').textContent = `${domScores['P']} / 10`;
+            document.getElementById('score-dom-a').textContent = `${domScores['A']} / 10`;
+
+            let feedbackMsg = '';
+            if (totalCorrect >= 25) feedbackMsg = 'ระดับดีเยี่ยม! คุณมีความเข้าใจเรื่องฟังก์ชันเอกซ์โพเนนเชียลและลอการิทึมครบถ้วนทุกมิติ';
+            else if (totalCorrect >= 18) feedbackMsg = 'ระดับดี! สามารถประยุกต์ใช้สมบัติและแก้สมการ/อสมการได้คล่องแคล่ว ทบทวนข้อที่พลาดเพิ่มเติมอีกเล็กน้อย';
+            else feedbackMsg = 'แนะนำให้ทบทวนเฉลยละเอียดทีละข้อ โดยเฉพาะเงื่อนไขโดเมนของลอการิทึมและการกลับเครื่องหมายอสมการ';
+
+            document.getElementById('score-feedback-text').textContent = feedbackMsg;
+
+            const summarySection = document.getElementById('score-summary-section');
+            summarySection.classList.remove('hidden');
+
+            renderQuestions();
+            summarySection.scrollIntoView({ behavior: 'smooth' });
+            showToast(`ตรวจคะแนนเรียบร้อย! คุณได้ ${totalCorrect} จาก 30 คะแนน`);
+        }
+
+        function openResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmResetExam() {
+            userAnswers.fill(null);
+            openSolutions.clear();
+            isSubmitted = false;
+            allSolutionsShown = false;
+
+            const toggleBtn = document.getElementById('btn-toggle-all-sol');
+            toggleBtn.textContent = 'เปิดเฉลยทั้งหมด';
+            toggleBtn.className = 'px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition';
+
+            document.getElementById('score-summary-section').classList.add('hidden');
+            updateProgressBar();
+            resetFilters();
+            closeResetModal();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast('รีเซ็ตแบบทดสอบเรียบร้อยแล้ว สามารถเริ่มทำใหม่ได้ทันที');
+        }
+
+        window.onload = function () {
+            renderQuestions();
+            updateProgressBar();
+        };
+    </script>
+</body>
+</html>

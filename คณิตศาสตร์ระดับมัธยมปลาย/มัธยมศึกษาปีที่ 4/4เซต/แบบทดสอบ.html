@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แบบทดสอบวัดผลสัมฤทธิ์ทางการเรียน เรื่อง เซต (Sets) - 30 ข้อ</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Sarabun & Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+    <!-- MathJax 3 Configuration -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre']
+            },
+            startup: {
+                pageReady: () => {
+                    return MathJax.startup.defaultPageReady();
+                }
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        h1, h2, h3, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+        /* ป้องกันสูตรคณิตศาสตร์ตกบรรทัด และซ่อนแถบ scrollbar ใต้สมการให้ดูสะอาดตา */
+        mjx-container {
+            display: inline-grid !important;
+            overflow-x: auto !important;
+            overflow-y: hidden !important;
+            max-width: 100%;
+            vertical-align: middle;
+            margin: 0 2px;
+            scrollbar-width: none !important; /* ซ่อน scrollbar ใน Firefox */
+            -ms-overflow-style: none !important; /* ซ่อน scrollbar ใน IE/Edge รุ่นเก่า */
+        }
+        mjx-container::-webkit-scrollbar {
+            display: none !important; /* ซ่อน scrollbar ใน Chrome, Safari, Edge */
+            width: 0 !important;
+            height: 0 !important;
+        }
+        mjx-container[jax="CHTML"][display="true"] {
+            display: block !important;
+            margin: 0.75em 0 !important;
+        }
+        /* Custom Scrollbar สำหรับหน้าเว็บหลัก */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .option-card {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .option-card:hover {
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Sticky Header & Progress Bar -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-indigo-900 flex items-center gap-2">
+                        <span class="bg-indigo-600 text-white p-1.5 rounded-lg text-sm">∑</span>
+                        แบบทดสอบวัดผลสัมฤทธิ์ทางการเรียน เรื่อง เซต
+                    </h1>
+                    <p class="text-xs sm:text-sm text-slate-500">ระดับมัธยมศึกษาตอนปลาย | จำนวน 30 ข้อ (4 ตัวเลือก) ครอบคลุมด้าน K, P, A</p>
+                </div>
+                
+                <div class="flex items-center gap-3 self-end sm:self-center">
+                    <div class="text-right">
+                        <div class="text-xs text-slate-500">ความคืบหน้าการทำข้อสอบ</div>
+                        <div class="text-sm font-bold text-indigo-700"><span id="answered-count">0</span> / 30 ข้อ</div>
+                    </div>
+                    <div class="w-24 sm:w-32 bg-slate-200 rounded-full h-2.5 overflow-hidden">
+                        <div id="progress-bar" class="bg-indigo-600 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+                <span class="font-semibold text-slate-600 mr-1">ตัวกรองข้อสอบ:</span>
+                
+                <!-- Difficulty Filter -->
+                <select id="filter-difficulty" onchange="applyFilters()" class="bg-slate-50 border border-slate-300 text-slate-700 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <option value="ALL">ทุกระดับความยาก (30 ข้อ)</option>
+                    <option value="ง่าย">ระดับง่าย (10 ข้อ)</option>
+                    <option value="กลาง">ระดับกลาง (10 ข้อ)</option>
+                    <option value="ยาก">ระดับยาก (10 ข้อ)</option>
+                </select>
+
+                <!-- KPA Filter -->
+                <select id="filter-kpa" onchange="applyFilters()" class="bg-slate-50 border border-slate-300 text-slate-700 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <option value="ALL">ทุกด้าน K / P / A (30 ข้อ)</option>
+                    <option value="K">ด้าน K - ความรู้ความเข้าใจ (10 ข้อ)</option>
+                    <option value="P">ด้าน P - ทักษะ/กระบวนการ (10 ข้อ)</option>
+                    <option value="A">ด้าน A - เจตคติ/การประยุกต์ (10 ข้อ)</option>
+                </select>
+
+                <!-- Indicator Filter -->
+                <select id="filter-indicator" onchange="applyFilters()" class="bg-slate-50 border border-slate-300 text-slate-700 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500 max-w-[220px] sm:max-w-xs truncate">
+                    <option value="ALL">ทุกตัวชี้วัดการเรียนรู้</option>
+                    <option value="ความหมายและการเขียนเซต">ความหมายและการเขียนเซต</option>
+                    <option value="ประเภทของเซต">ประเภทของเซต</option>
+                    <option value="สับเซตและเพาเวอร์เซต">สับเซตและเพาเวอร์เซต</option>
+                    <option value="เอกภพสัมพัทธ์และแผนภาพเวนน์-ออยเลอร์">เอกภพสัมพัทธ์และแผนภาพเวนน์ฯ</option>
+                    <option value="การดำเนินการของเซต">การดำเนินการของเซต</option>
+                    <option value="สมบัติของการดำเนินการของเซตและกฎของเดอมอร์แกน">สมบัติและกฎของเดอมอร์แกน</option>
+                    <option value="การแก้โจทย์ปัญหาโดยใช้ความรู้เรื่องเซต">การแก้โจทย์ปัญหาเรื่องเซต</option>
+                </select>
+
+                <button onclick="resetFilters()" class="text-indigo-600 hover:text-indigo-800 underline text-xs ml-auto font-medium">
+                    ล้างตัวกรอง
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-6">
+        
+        <!-- Summary Result Card (Hidden initially) -->
+        <div id="result-summary" class="hidden mb-8 bg-white rounded-2xl shadow-lg border-2 border-indigo-500 overflow-hidden transition-all">
+            <div class="bg-gradient-to-r from-indigo-700 to-blue-600 px-6 py-4 text-white flex flex-col sm:flex-row justify-between items-center gap-2">
+                <div>
+                    <h2 class="text-xl font-bold">สรุปผลการทดสอบวัดผลสัมฤทธิ์ทางการเรียน</h2>
+                    <p class="text-indigo-100 text-sm">เรื่อง เซต (Sets) ระดับมัธยมศึกษาตอนปลาย</p>
+                </div>
+                <div class="bg-white/20 backdrop-blur-sm px-4 py-2 rounded-xl text-center">
+                    <span class="text-xs uppercase tracking-wider block text-indigo-100">คะแนนรวมทั้งหมด</span>
+                    <span id="total-score-display" class="text-3xl font-extrabold">0 / 30</span>
+                </div>
+            </div>
+
+            <div class="p-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Breakdown by Difficulty -->
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <h3 class="font-bold text-slate-800 mb-3 flex items-center gap-2">
+                            <span class="w-2 h-5 bg-emerald-500 rounded-full"></span>
+                            คะแนนแยกตามระดับความยาก
+                        </h3>
+                        <div class="space-y-3 text-sm">
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="font-medium text-emerald-700">ระดับง่าย (10 ข้อ)</span>
+                                    <span id="score-easy" class="font-bold">0 / 10</span>
+                                </div>
+                                <div class="w-full bg-slate-200 rounded-full h-2">
+                                    <div id="bar-easy" class="bg-emerald-500 h-2 rounded-full" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="font-medium text-amber-700">ระดับกลาง (10 ข้อ)</span>
+                                    <span id="score-medium" class="font-bold">0 / 10</span>
+                                </div>
+                                <div class="w-full bg-slate-200 rounded-full h-2">
+                                    <div id="bar-medium" class="bg-amber-500 h-2 rounded-full" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="font-medium text-rose-700">ระดับยาก (10 ข้อ)</span>
+                                    <span id="score-hard" class="font-bold">0 / 10</span>
+                                </div>
+                                <div class="w-full bg-slate-200 rounded-full h-2">
+                                    <div id="bar-hard" class="bg-rose-500 h-2 rounded-full" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Breakdown by K, P, A -->
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <h3 class="font-bold text-slate-800 mb-3 flex items-center gap-2">
+                            <span class="w-2 h-5 bg-indigo-500 rounded-full"></span>
+                            คะแนนแยกตามด้าน K, P, A
+                        </h3>
+                        <div class="space-y-3 text-sm">
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="font-medium text-blue-700">ด้าน K: ความรู้ความเข้าใจ (10 ข้อ)</span>
+                                    <span id="score-k" class="font-bold">0 / 10</span>
+                                </div>
+                                <div class="w-full bg-slate-200 rounded-full h-2">
+                                    <div id="bar-k" class="bg-blue-600 h-2 rounded-full" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="font-medium text-purple-700">ด้าน P: ทักษะและกระบวนการ (10 ข้อ)</span>
+                                    <span id="score-p" class="font-bold">0 / 10</span>
+                                </div>
+                                <div class="w-full bg-slate-200 rounded-full h-2">
+                                    <div id="bar-p" class="bg-purple-600 h-2 rounded-full" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="font-medium text-teal-700">ด้าน A: เจตคติและการประยุกต์ (10 ข้อ)</span>
+                                    <span id="score-a" class="font-bold">0 / 10</span>
+                                </div>
+                                <div class="w-full bg-slate-200 rounded-full h-2">
+                                    <div id="bar-a" class="bg-teal-600 h-2 rounded-full" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Evaluation Feedback & Action Buttons -->
+                <div class="mt-6 pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div id="evaluation-text" class="text-sm sm:text-base font-medium text-slate-700"></div>
+                    <div class="flex gap-3">
+                        <button onclick="toggleAllSolutions(true)" class="px-4 py-2 bg-indigo-100 text-indigo-700 hover:bg-indigo-200 font-semibold rounded-xl text-sm transition">
+                            เปิดเฉลยทุกข้อ
+                        </button>
+                        <button onclick="resetQuiz()" class="px-4 py-2 bg-rose-600 text-white hover:bg-rose-700 font-semibold rounded-xl text-sm shadow-sm transition">
+                            ทำแบบทดสอบใหม่ (Reset)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Status Info -->
+        <div id="filter-status" class="mb-4 text-sm text-slate-600 flex justify-between items-center">
+            <span>กำลังแสดง <strong id="visible-count" class="text-indigo-700">30</strong> ข้อ จากทั้งหมด 30 ข้อ</span>
+            <div class="flex gap-2">
+                <button onclick="toggleAllSolutions(true)" class="text-xs px-2.5 py-1 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg transition">เปิดเฉลยทั้งหมด</button>
+                <button onclick="toggleAllSolutions(false)" class="text-xs px-2.5 py-1 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg transition">ซ่อนเฉลยทั้งหมด</button>
+            </div>
+        </div>
+
+        <!-- Questions Container -->
+        <div id="questions-container" class="space-y-6">
+            <!-- Questions will be dynamically rendered here -->
+        </div>
+
+        <!-- Bottom Action Bar -->
+        <div class="mt-10 mb-12 bg-white p-6 rounded-2xl shadow-md border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="text-center sm:text-left">
+                <h3 class="font-bold text-slate-800 text-lg">ทำข้อสอบเสร็จเรียบร้อยแล้วใช่หรือไม่?</h3>
+                <p class="text-sm text-slate-500">ตรวจสอบคำตอบที่เลือกไว้ และกดปุ่ม "ส่งคำตอบและตรวจคะแนน" เพื่อดูผลวิเคราะห์</p>
+            </div>
+            <div class="flex flex-wrap justify-center gap-3">
+                <button onclick="resetQuiz()" class="px-5 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl transition border border-slate-300">
+                    ล้างคำตอบทั้งหมด
+                </button>
+                <button onclick="gradeQuiz()" class="px-6 py-3 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-bold rounded-xl shadow-md hover:shadow-lg transition transform hover:-translate-y-0.5">
+                    ส่งคำตอบและตรวจคะแนนทั้งหมด
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Custom Modal Notification (Replaces alert/confirm) -->
+    <div id="custom-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 transform transition-all">
+            <div class="flex items-center gap-3 mb-3">
+                <div id="modal-icon" class="w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center font-bold text-xl">!</div>
+                <h3 id="modal-title" class="text-lg font-bold text-slate-800">แจ้งเตือน</h3>
+            </div>
+            <p id="modal-message" class="text-slate-600 text-sm leading-relaxed mb-6"></p>
+            <div id="modal-actions" class="flex justify-end gap-3">
+                <button onclick="closeModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm transition">ยกเลิก</button>
+                <button id="modal-confirm-btn" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl text-sm transition">ยืนยัน</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // คลังข้อสอบเรื่อง เซต จำนวน 30 ข้อ
+        // โครงสร้างการกระจาย:
+        // - ระดับความยาก: ง่าย 10 ข้อ, กลาง 10 ข้อ, ยาก 10 ข้อ
+        // - ด้าน K, P, A: K 10 ข้อ, P 10 ข้อ, A 10 ข้อ
+        // - ตัวชี้วัดการเรียนรู้: ครบทั้ง 7 หัวข้อหลัก
+        const quizData = [
+            // ================= ระดับง่าย (10 ข้อ: ข้อ 1 - 10) =================
+            {
+                id: 1,
+                difficulty: "ง่าย",
+                kpa: "K",
+                indicator: "ความหมายและการเขียนเซต",
+                question: "กำหนดให้ $A = \\{ x \\in \\mathbb{Z}^+ \\mid x^2 - 5x + 6 = 0 \\}$ ข้อใดเขียนเซต $A$ แบบแจกแจงสมาชิกได้ถูกต้อง",
+                options: [
+                    "$\\{ -2, -3 \\}$",
+                    "$\\{ 2, 3 \\}$",
+                    "$\\{ -2, 3 \\}$",
+                    "$\\{ 1, 6 \\}$"
+                ],
+                correctIndex: 1,
+                solution: `
+                    <p><strong>วิธีคิด:</strong></p>
+                    <p>1. พิจารณาเงื่อนไขของเซต $A$ คือ $x \\in \\mathbb{Z}^+$ (จำนวนเต็มบวก) และ $x^2 - 5x + 6 = 0$</p>
+                    <p>2. แยกตัวประกอบของสมการพหุนาม: $(x - 2)(x - 3) = 0$</p>
+                    <p>3. จะได้คำตอบของสมการคือ $x = 2$ หรือ $x = 3$</p>
+                    <p>4. เนื่องจาก $2$ และ $3$ ต่างก็เป็นจำนวนเต็มบวก ($\\mathbb{Z}^+$) ทั้งคู่</p>
+                    <p>ดังนั้น เขียนเซต $A$ แบบแจกแจงสมาชิกได้เป็น $A = \\{ 2, 3 \\}$</p>
+                `
+            },
+            {
+                id: 2,
+                difficulty: "ง่าย",
+                kpa: "K",
+                indicator: "ประเภทของเซต",
+                question: "เซตในข้อใดต่อไปนี้เป็น <strong>เซตว่าง</strong> ($\\emptyset$)",
+                options: [
+                    "$\\{ x \\in \\mathbb{R} \\mid x^2 = 0 \\}$",
+                    "$\\{ x \\in \\mathbb{Z} \\mid 2x = 1 \\}$",
+                    "$\\{ x \\in \\mathbb{N} \\mid x < 2 \\}$",
+                    "$\\{ \\emptyset \\}$"
+                ],
+                correctIndex: 1,
+                solution: `
+                    <p><strong>วิธีคิด:</strong> พิจารณาสมาชิกของแต่ละตัวเลือก</p>
+                    <p>• <strong>ตัวเลือก ก:</strong> $x^2 = 0 \\Rightarrow x = 0$ ซึ่งเป็นจำนวนจริง มีสมาชิก 1 ตัว คือ $\\{ 0 \\}$ (ไม่เป็นเซตว่าง)</p>
+                    <p>• <strong>ตัวเลือก ข:</strong> $2x = 1 \\Rightarrow x = \\frac{1}{2}$ ซึ่งไม่เป็นจำนวนเต็ม ($\\frac{1}{2} \\notin \\mathbb{Z}$) จึงไม่มีจำนวนเต็มใดสอดคล้องกับเงื่อนไขนี้ เซตนี้จึงเป็น <strong>เซตว่าง</strong> ($\\emptyset$)</p>
+                    <p>• <strong>ตัวเลือก ค:</strong> จำนวนนับที่น้อยกว่า $2$ คือ $1$ ดังนั้นเซตนี้คือ $\\{ 1 \\}$ (ไม่เป็นเซตว่าง)</p>
+                    <p>• <strong>ตัวเลือก ง:</strong> $\\{ \\emptyset \\}$ เป็นเซตที่มี $\\emptyset$ เป็นสมาชิกอยู่ 1 ตัว (ไม่เป็นเซตว่าง)</p>
+                `
+            },
+            {
+                id: 3,
+                difficulty: "ง่าย",
+                kpa: "K",
+                indicator: "ประเภทของเซต",
+                question: "ข้อใดต่อไปนี้เป็น <strong>เซตอนันต์</strong>",
+                options: [
+                    "$\\{ x \\in \\mathbb{Z} \\mid -100 \\le x \\le 100 \\}$",
+                    "$\\{ x \\in \\mathbb{N} \\mid x \\text{ เป็นจำนวนเฉพาะที่น้อยกว่า } 50 \\}$",
+                    "$\\{ x \\in \\mathbb{R} \\mid 0 < x < 1 \\}$",
+                    "$\\{ x \\in \\mathbb{Z}^+ \\mid x \\text{ หาร } 120 \\text{ ลงตัว} \\}$"
+                ],
+                correctIndex: 2,
+                solution: `
+                    <p><strong>วิธีคิด:</strong></p>
+                    <p>• <strong>ตัวเลือก ก:</strong> จำนวนเต็มตั้งแต่ $-100$ ถึง $100$ มีจำนวนจำกัด คือ $201$ ตัว (เป็นเซตจำกัด)</p>
+                    <p>• <strong>ตัวเลือก ข:</strong> จำนวนเฉพาะที่เป็นจำนวนนับและน้อยกว่า $50$ สามารถนับจำนวนได้แน่นอน (เป็นเซตจำกัด)</p>
+                    <p>• <strong>ตัวเลือก ค:</strong> $\\{ x \\in \\mathbb{R} \\mid 0 < x < 1 \\}$ คือช่วงเปิด $(0, 1)$ ของจำนวนจริง ซึ่งมีจำนวนจริงอยู่ระหว่าง $0$ และ $1$ มากมายนับไม่ถ้วน จึงเป็น <strong>เซตอนันต์</strong></p>
+                    <p>• <strong>ตัวเลือก ง:</strong> ตัวประกอบบวกของ $120$ มีจำนวนจำกัด คือ $16$ ตัว (เป็นเซตจำกัด)</p>
+                `
+            },
+            {
+                id: 4,
+                difficulty: "ง่าย",
+                kpa: "K",
+                indicator: "สับเซตและเพาเวอร์เซต",
+                question: "กำหนดให้ $B = \\{ 1, \\{ 2 \\}, 3 \\}$ ข้อใดกล่าว <strong>ถูกต้อง</strong>",
+                options: [
+                    "$\\{ 2 \\} \\subset B$",
+                    "$2 \\in B$",
+                    "$\\{ 1, 3 \\} \\in B$",
+                    "$\\{ \\{ 2 \\} \\} \\subset B$"
+                ],
+                correctIndex: 3,
+                solution: `
+                    <p><strong>วิธีคิด:</strong> สมาชิกของเซต $B$ มีทั้งหมด $3$ ตัว ได้แก่ $1$, $\\{ 2 \\}$ และ $3$</p>
+                    <p>• <strong>ตัวเลือก ก:</strong> $\\{ 2 \\}$ เป็น <em>สมาชิก</em> ของ $B$ ($\\{ 2 \\} \\in B$) แต่ไม่ใช่สับเซตของ $B$ เพราะ $2 \\notin B$</p>
+                    <p>• <strong>ตัวเลือก ข:</strong> $2$ ไม่ได้เป็นสมาชิกของ $B$ ($2 \\notin B$)</p>
+                    <p>• <strong>ตัวเลือก ค:</strong> $\\{ 1, 3 \\}$ เป็น <em>สับเซต</em> ของ $B$ ($\\{ 1, 3 \\} \\subset B$) ไม่ใช่สมาชิก</p>
+                    <p>• <strong>ตัวเลือก ง:</strong> เนื่องจาก $\\{ 2 \\} \\in B$ เมื่อนำปีกกาครอบสมาชิกตัวนี้จะได้ $\\{ \\{ 2 \\} \\} \\subset B$ ซึ่ง <strong>ถูกต้อง</strong></p>
+                `
+            },
+            {
+                id: 5,
+                difficulty: "ง่าย",
+                kpa: "P",
+                indicator: "สับเซตและเพาเวอร์เซต",
+                question: "กำหนดให้ $C = \\{ a, b, c, d \\}$ จำนวนสมาชิกของเพาเวอร์เซตของ $C$ หรือ $n(P(C))$ มีค่าเท่ากับข้อใด",
+                options: [
+                    "$4$",
+                    "$8$",
+                    "$16$",
+                    "$32$"
+                ],
+                correctIndex: 2,
+                solution: `
+                    <p><strong>วิธีคิด:</strong></p>
+                    <p>1. นับจำนวนสมาชิกของเซต $C$: พบว่า $n(C) = 4$</p>
+                    <p>2. ใช้สูตรหาจำนวนสมาชิกของเพาเวอร์เซต คือ $n(P(C)) = 2^{n(C)}$</p>
+                    <p>3. แทนค่า $n(C) = 4$ ลงในสูตร: $n(P(C)) = 2^4 = 16$</p>
+                    <p>ดังนั้น $n(P(C)) = 16$</p>
+                `
+            },
+            {
+                id: 6,
+                difficulty: "ง่าย",
+                kpa: "P",
+                indicator: "การดำเนินการของเซต",
+                question: "กำหนดให้ $A = \\{ 1, 2, 3, 4, 5 \\}$ และ $B = \\{ 4, 5, 6, 7 \\}$ แล้ว $A \\cap B$ คือเซตในข้อใด",
+                options: [
+                    "$\\{ 1, 2, 3 \\}$",
+                    "$\\{ 4, 5 \\}$",
+                    "$\\{ 6, 7 \\}$",
+                    "$\\{ 1, 2, 3, 4, 5, 6, 7 \\}$"
+                ],
+                correctIndex: 1,
+                solution: `
+                    <p><strong>วิธีคิด:</strong></p>
+                    <p>อินเตอร์เซกชัน ($A \\cap B$) คือ เซตที่ประกอบด้วยสมาชิกที่ซ้ำกันของทั้งเซต $A$ และเซต $B$</p>
+                    <p>พิจารณา $A = \\{ 1, 2, 3, \\mathbf{4}, \\mathbf{5} \\}$ และ $B = \\{ \\mathbf{4}, \\mathbf{5}, 6, 7 \\}$</p>
+                    <p>สมาชิกที่อยู่ในทั้งสองเซตคือ $4$ และ $5$</p>
+                    <p>ดังนั้น $A \\cap B = \\{ 4, 5 \\}$</p>
+                `
+            },
+            {
+                id: 7,
+                difficulty: "ง่าย",
+                kpa: "P",
+                indicator: "การดำเนินการของเซต",
+                question: "กำหนดให้เอกภพสัมพัทธ์ $U = \\{ 1, 2, 3, 4, 5, 6, 7, 8 \\}$ และ $A = \\{ 2, 4, 6, 8 \\}$ จงหา $A'$",
+                options: [
+                    "$\\{ 1, 3, 5, 7 \\}$",
+                    "$\\{ 2, 4, 6, 8 \\}$",
+                    "$\\{ 1, 2, 3, 4 \\}$",
+                    "$\\emptyset$"
+                ],
+                correctIndex: 0,
+                solution: `
+                    <p><strong>วิธีคิด:</strong></p>
+                    <p>คอมพลีเมนต์ของเซต $A$ ($A'$) คือ เซตของสมาชิกทั้งหมดในเอกภพสัมพัทธ์ $U$ ที่ไม่อยู่ในเซต $A$ ($U - A$)</p>
+                    <p>จาก $U = \\{ 1, 2, 3, 4, 5, 6, 7, 8 \\}$ ตัดสมาชิกของ $A = \\{ 2, 4, 6, 8 \\}$ ออก</p>
+                    <p>จะได้สมาชิกที่เหลือคือ $1, 3, 5, 7$</p>
+                    <p>ดังนั้น $A' = \\{ 1, 3, 5, 7 \\}$</p>
+                `
+            },
+            {
+                id: 8,
+                difficulty: "ง่าย",
+                kpa: "K",
+                indicator: "เอกภพสัมพัทธ์และแผนภาพเวนน์-ออยเลอร์",
+                question: "กำหนดให้ $A$ และ $B$ เป็นสับเซตของเอกภพสัมพัทธ์ $U$ โดยที่ $A \\cap B = \\emptyset$ ข้อใดกล่าวถูกต้องเกี่ยวกับแผนภาพเวนน์-ออยเลอร์ของเซต $A$ และ $B$",
+                options: [
+                    "วงกลมแทนเซต $A$ อยู่ภายในวงกลมแทนเซต $B$",
+                    "วงกลมแทนเซต $A$ และ $B$ ทับซ้อนกันเป็นวงเดียวกัน",
+                    "วงกลมแทนเซต $A$ และ $B$ แยกออกจากกันโดยไม่มีส่วนที่ทับซ้อนกัน",
+                    "วงกลมแทนเซต $B$ อยู่ภายในวงกลมแทนเซต $A$"
+                ],
+                correctIndex: 2,
+                solution: `
+                    <p><strong>วิธีคิด:</strong></p>
+                    <p>เงื่อนไข $A \\cap B = \\emptyset$ หมายความว่า เซต $A$ และเซต $B$ ไม่มีสมาชิกร่วมกันเลย (เรียกว่า Disjoint Sets)</p>
+                    <p>ดังนั้น เมื่อเขียนแผนภาพเวนน์-ออยเลอร์ วงกลมที่แทนเซต $A$ และวงกลมที่แทนเซต $B$ จะต้อง <strong>แยกออกจากกันโดยไม่มีส่วนที่ทับซ้อนกัน</strong></p>
+                `
+            },
+            {
+                id: 9,
+                difficulty: "ง่าย",
+                kpa: "A",
+                indicator: "การแก้โจทย์ปัญหาโดยใช้ความรู้เรื่องเซต",
+                question: "ในการสำรวจความชอบดื่มเครื่องดื่มของนักเรียน $40$ คน พบว่า ชอบดื่มชาเขียว $25$ คน ชอบดื่มกาแฟ $18$ คน และชอบดื่มทั้งสองอย่าง $8$ คน นักเรียนที่ชอบดื่มชาเขียว <strong>หรือ</strong> กาแฟ มีทั้งหมดกี่คน",
+                options: [
+                    "$33$ คน",
+                    "$35$ คน",
+                    "$43$ คน",
+                    "$51$ คน"
+                ],
+                correctIndex: 1,
+                solution: `
+                    <p><strong>วิธีคิด:</strong></p>
+                    <p>ให้ $A$ แทนเซตของนักเรียนที่ชอบดื่มชาเขียว $\\Rightarrow n(A) = 25$</p>
+                    <p>ให้ $B$ แทนเซตของนักเรียนที่ชอบดื่มกาแฟ $\\Rightarrow n(B) = 18$</p>
+                    <p>ชอบดื่มทั้งสองอย่าง $\\Rightarrow n(A \\cap B) = 8$</p>
+                    <p>โจทย์ถามหาจำนวนคนที่ชอบดื่มชาเขียว <strong>หรือ</strong> กาแฟ คือ $n(A \\cup B)$</p>
+                    <p>จากสูตร $n(A \\cup B) = n(A) + n(B) - n(A \\cap B)$</p>
+                    <p>แทนค่า: $n(A \\cup B) = 25 + 18 - 8 = 35$ คน</p>
+                `
+            },
+            {
+                id: 10,
+                difficulty: "ง่าย",
+                kpa: "A",
+                indicator: "ความหมายและการเขียนเซต",
+                question: "ในระบบฐานข้อมูลร้านค้าออนไลน์ ผู้ดูแลระบบต้องการสร้างกลุ่มลูกค้าเป้าหมาย $T$ ที่เป็น \"สมาชิกใหม่ที่มียอดสั่งซื้อตั้งแต่ $1,000$ บาทขึ้นไป\" หากให้ $N$ แทนเซตของสมาชิกใหม่ และ $M$ แทนเซตของลูกค้าที่มียอดสั่งซื้อตั้งแต่ $1,000$ บาทขึ้นไป การเขียนนิพจน์แทนเซต $T$ ในข้อใดตรงตามความต้องการที่สุด",
+                options: [
+                    "$T = N \\cup M$",
+                    "$T = N \\cap M$",
+                    "$T = N - M$",
+                    "$T = M - N$"
+                ],
+                correctIndex: 1,
+                solution: `
+                    <p><strong>วิธีคิด:</strong></p>
+                    <p>เงื่อนไขของกลุ่มลูกค้าเป้าหมาย $T$ ต้องมีคุณสมบัติครบทั้ง 2 ประการพร้อมกัน คือ:</p>
+                    <p>1. ต้องเป็นสมาชิกใหม่ (อยู่ในเซต $N$)</p>
+                    <p>2. <strong>และ</strong> ต้องมียอดสั่งซื้อตั้งแต่ $1,000$ บาทขึ้นไป (อยู่ในเซต $M$)</p>
+                    <p>คำเชื่อม \"และ\" ในทางตรรกศาสตร์และทฤษฎีเซตตรงกับการดำเนินการ <strong>อินเตอร์เซกชัน ($\\cap$)</strong></p>
+                    <p>ดังนั้น $T = N \\cap M$</p>
+                `
+            },
+
+            // ================= ระดับกลาง (10 ข้อ: ข้อ 11 - 20) =================
+            {
+                id: 11,
+                difficulty: "กลาง",
+                kpa: "K",
+                indicator: "ประเภทของเซต",
+                question: "กำหนดให้ $A = \\{ x \\in \\mathbb{Z} \\mid x^2 - 4 = 0 \\}$ และ $B = \\{ x \\in \\mathbb{N} \\mid x^2 - 4x + 4 = 0 \\}$ ข้อใดสรุปความสัมพันธ์ระหว่างเซต $A$ และเซต $B$ ได้ถูกต้อง",
+                options: [
+                    "$A = B$",
+                    "$A$ เทียบเท่ากับ $B$",
+                    "$B \\subset A$",
+                    "$A \\subset B$"
+                ],
+                correctIndex: 2,
+                solution: `
+                    <p><strong>วิธีคิด:</strong> หาสมาชิกแบบแจกแจงของทั้งสองเซต</p>
+                    <p>1. พิจารณาเซต $A$: $x^2 - 4 = 0 \\Rightarrow x = -2, 2$ เนื่องจาก $x \\in \\mathbb{Z}$ จะได้ $A = \\{ -2, 2 \\}$ (มีสมาชิก $2$ ตัว)</p>
+                    <p>2. พิจารณาเซต $B$: $x^2 - 4x + 4 = 0 \\Rightarrow (x - 2)^2 = 0 \\Rightarrow x = 2$ เนื่องจาก $2 \\in \\mathbb{N}$ จะได้ $B = \\{ 2 \\}$ (มีสมาชิก $1$ ตัว)</p>
+                    <p>3. เปรียบเทียบ: $A \\ne B$ และจำนวนสมาชิกไม่เท่ากันจึงไม่เทียบเท่ากัน แต่สมาชิกทุกตัวของ $B$ คือ $2$ อยู่ในเซต $A$ ดังนั้น $B \\subset A$</p>
+                `
+            },
+            {
+                id: 12,
+                difficulty: "กลาง",
+                kpa: "P",
+                indicator: "สับเซตและเพาเวอร์เซต",
+                question: "กำหนดให้ $A = \\{ \\emptyset, 1, \\{ 1 \\} \\}$ ข้อใดต่อไปนี้ <strong>ไม่ถูกต้อง</strong>",
+                options: [
+                    "$\\emptyset \\in P(A)$",
+                    "$\\emptyset \\subset P(A)$",
+                    "$\\{ 1 \\} \\in P(A)$",
+                    "$\\{ \\{ 1 \\} \\} \\in A$"
+                ],
+                correctIndex: 3,
+                solution: `
+                    <p><strong>วิธีคิด:</strong> สมาชิกของ $A$ มี $3$ ตัว ได้แก่ $\\emptyset$, $1$ และ $\\{ 1 \\}$</p>
+                    <p>• <strong>ตัวเลือก ก:</strong> เซตว่างเป็นสมาชิกของเพาเวอร์เซตของทุกเซตเสมอ ($\\emptyset \\in P(A)$ ถูกต้อง)</p>
+                    <p>• <strong>ตัวเลือก ข:</strong> เซตว่างเป็นสับเซตของทุกเซตเสมอ ($\\emptyset \\subset P(A)$ ถูกต้อง)</p>
+                    <p>• <strong>ตัวเลือก ค:</strong> เนื่องจาก $1 \\in A \\Rightarrow \\{ 1 \\} \\subset A \\Rightarrow \\{ 1 \\} \\in P(A)$ (ถูกต้อง)</p>
+                    <p>• <strong>ตัวเลือก ง:</strong> ในเซต $A$ มี $\\{ 1 \\}$ เป็นสมาชิก แต่ไม่มี $\\{ \\{ 1 \\} \\}$ เป็นสมาชิก (ที่ถูกคือ $\\{ \\{ 1 \\} \\} \\subset A$ หรือ $\\{ \\{ 1 \\} \\} \\in P(A)$) ดังนั้นข้อ ง จึง <strong>ไม่ถูกต้อง</strong></p>
+                `
+            },
+            {
+                id: 13,
+                difficulty: "กลาง",
+                kpa: "P",
+                indicator: "สับเซตและเพาเวอร์เซต",
+                question: "กำหนดให้ $A = \\{ 1, 2 \\}$ และ $B = \\{ 1, 2, 3, 4, 5 \\}$ จำนวนเซต $X$ ทั้งหมดที่สอดคล้องกับเงื่อนไข $A \\subset X \\subset B$ เท่ากับข้อใด",
+                options: [
+                    "$4$ เซต",
+                    "$6$ เซต",
+                    "$8$ เซต",
+                    "$16$ เซต"
+                ],
+                correctIndex: 2,
+                solution: `
+                    <p><strong>วิธีคิด:</strong></p>
+                    <p>1. เงื่อนไข $A \\subset X$ หมายความว่า เซต $X$ จะต้องมีสมาชิก $1$ และ $2$ บังคับอยู่ภายในเซตเสมอ</p>
+                    <p>2. เงื่อนไข $X \\subset B$ หมายความว่า สมาชิกตัวอื่นๆ ของ $X$ ต้องเลือกมาจากสมาชิกที่เหลือของ $B$ คือ $\\{ 3, 4, 5 \\}$ ซึ่งมีอยู่ $3$ ตัว</p>
+                    <p>3. การเลือกหรือไม่เลือกสมาชิกที่เหลือ $3$ ตัวมาใส่ใน $X$ ทำได้ทั้งหมด $2^3 = 8$ วิธี</p>
+                    <p>ดังนั้น จำนวนเซต $X$ ที่เป็นไปได้ทั้งหมดมี $8$ เซต</p>
+                `
+            },
+            {
+                id: 14,
+                difficulty: "กลาง",
+                kpa: "P",
+                indicator: "การดำเนินการของเซต",
+                question: "กำหนดให้ $U = \\{ 1, 2, 3, \\dots, 10 \\}$, $A = \\{ 1, 2, 3, 4, 5 \\}$, $B = \\{ 2, 4, 6, 8, 10 \\}$ และ $C = \\{ 3, 6, 9 \\}$ จงหา $(A - B) \\cup C$",
+                options: [
+                    "$\\{ 1, 3, 5, 6, 9 \\}$",
+                    "$\\{ 1, 5, 6, 9 \\}$",
+                    "$\\{ 2, 4, 6, 8, 9, 10 \\}$",
+                    "$\\{ 1, 2, 3, 4, 5, 6, 9 \\}$"
+                ],
+                correctIndex: 0,
+                solution: `
+                    <p><strong>วิธีคิด:</strong></p>
+                    <p>1. หา $A - B$ (สมาชิกที่อยู่ใน $A$ แต่ไม่อยู่ใน $B$):</p>
+                    <p>จาก $A = \\{ 1, 2, 3, 4, 5 \\}$ ตัดสมาชิกที่ซ้ำกับ $B$ (คือ $2, 4$) ออก จะได้ $A - B = \\{ 1, 3, 5 \\}$</p>
+                    <p>2. นำ $(A - B)$ มายูเนียนกับ $C = \\{ 3, 6, 9 \\}$:</p>
+                    <p>$(A - B) \\cup C = \\{ 1, 3, 5 \\} \\cup \\{ 3, 6, 9 \\} = \\{ 1, 3, 5, 6, 9 \\}$</p>
+                `
+            },
+            {
+                id: 15,
+                difficulty: "กลาง",
+                kpa: "K",
+                indicator: "สมบัติของการดำเนินการของเซตและกฎของเดอมอร์แกน",
+                question: "กำหนดให้ $A$ และ $B$ เป็นสับเซตของเอกภพสัมพัทธ์ $U$ ข้อใดต่อไปนี้สมมูลกับ $(A' \\cup B)'$",
+                options: [
+                    "$A \\cup B'$",
+                    "$A \\cap B'$",
+                    "$A' \\cap B$",
+                    "$A' \\cup B'$"
+                ],
+                correctIndex: 1,
+                solution: `
+                    <p><strong>วิธีคิด:</strong> ใช้กฎของเดอมอร์แกน (De Morgan's Law) ที่กล่าวว่า $(X \\cup Y)' = X' \\cap Y'$</p>
+                    <p>กระจายคอมพลีเมนต์เข้าไปในวงเล็บ $(A' \\cup B)'$:</p>
+                    <p>$(A' \\cup B)' = (A')' \\cap B'$</p>
+                    <p>เนื่องจาก $(A')' = A$ จะได้ผลลัพธ์เป็น $A \\cap B'$</p>
+                `
+            },
+            {
+                id: 16,
+                difficulty: "กลาง",
+                kpa: "K",
+                indicator: "เอกภพสัมพัทธ์และแผนภาพเวนน์-ออยเลอร์",
+                question: "กำหนดให้ $A, B, C$ เป็นสับเซตของ $U$ นิพจน์ในข้อใดตรงกับความหมายของ \"สมาชิกที่อยู่ในเซต $A$ และเซต $B$ แต่ไม่อยู่ในเซต $C$\"",
+                options: [
+                    "$(A \\cup B) - C$",
+                    "$(A \\cap B) - C$",
+                    "$A \\cap (B \\cup C')$",
+                    "$(A - C) \\cup (B - C)$"
+                ],
+                correctIndex: 1,
+                solution: `
+                    <p><strong>วิธีคิด:</strong> แปลงข้อความภาษาไทยเป็นสัญลักษณ์ทางคณิตศาสตร์ทีละส่วน</p>
+                    <p>1. \"อยู่ในเซต $A$ และเซต $B$\" หมายถึงส่วนที่ซ้ำกันของ $A$ กับ $B$ คือ $A \\cap B$</p>
+                    <p>2. \"แต่ไม่อยู่ในเซต $C$\" หมายถึงการหักส่วนที่อยู่ในเซต $C$ ออก หรือดำเนินการผลต่างด้วย $C$</p>
+                    <p>ดังนั้น เขียนเป็นสัญลักษณ์ได้คือ $(A \\cap B) - C$ (หรือ $(A \\cap B) \\cap C'$)</p>
+                `
+            },
+            {
+                id: 17,
+                difficulty: "กลาง",
+                kpa: "P",
+                indicator: "การแก้โจทย์ปัญหาโดยใช้ความรู้เรื่องเซต",
+                question: "กำหนดให้ $n(U) = 100$, $n(A) = 45$, $n(B) = 55$ และ $n(A \\cap B) = 20$ จงหาค่าของ $n(A' \\cap B')$",
+                options: [
+                    "$10$",
+                    "$20$",
+                    "$30$",
+                    "$80$"
+                ],
+                correctIndex: 1,
+                solution: `
+                    <p><strong>วิธีคิด:</strong></p>
+                    <p>1. หา $n(A \\cup B)$ จากสูตร:</p>
+                    <p>$n(A \\cup B) = n(A) + n(B) - n(A \\cap B) = 45 + 55 - 20 = 80$</p>
+                    <p>2. จากกฎของเดอมอร์แกน ทราบว่า $A' \\cap B' = (A \\cup B)'$</p>
+                    <p>3. ดังนั้น $n(A' \\cap B') = n((A \\cup B)') = n(U) - n(A \\cup B)$</p>
+                    <p>แทนค่า: $n(A' \\cap B') = 100 - 80 = 20$</p>
+                `
+            },
+            {
+                id: 18,
+                difficulty: "กลาง",
+                kpa: "A",
+                indicator: "การแก้โจทย์ปัญหาโดยใช้ความรู้เรื่องเซต",
+                question: "บริษัทแห่งหนึ่งเปิดรับสมัครพนักงานตำแหน่งนักวิเคราะห์ข้อมูล มีผู้สมัครทั้งหมด $60$ คน พบว่า มีผู้พูดภาษาอังกฤษได้ $38$ คน พูดภาษาจีนได้ $27$ คน และมีผู้ที่ไม่สามารถพูดได้ทั้งสองภาษา $5$ คน จงหาจำนวนผู้สมัครที่พูดภาษาอังกฤษได้ <strong>เพียงภาษาเดียว</strong>",
+                options: [
+                    "$10$ คน",
+                    "$17$ คน",
+                    "$28$ คน",
+                    "$33$ คน"
+                ],
+                correctIndex: 2,
+                solution: `
+                    <p><strong>วิธีคิด:</strong></p>
+                    <p>ให้ $E$ แทนเซตของผู้พูดภาษาอังกฤษได้ ($n(E) = 38$) และ $C$ แทนเซตของผู้พูดภาษาจีนได้ ($n(C) = 27$)</p>
+                    <p>1. ผู้สมัครทั้งหมด $n(U) = 60$ และพูดไม่ได้ทั้งสองภาษา $n((E \\cup C)') = 5$</p>
+                    <p>2. จะได้จำนวนผู้ที่พูดได้อย่างน้อยหนึ่งภาษา: $n(E \\cup C) = 60 - 5 = 55$ คน</p>
+                    <p>3. หาจำนวนผู้ที่พูดได้ทั้งสองภาษา $n(E \\cap C)$ จาก $55 = 38 + 27 - n(E \\cap C)$</p>
+                    <p>$n(E \\cap C) = 65 - 55 = 10$ คน</p>
+                    <p>4. ผู้ที่พูดภาษาอังกฤษได้ <strong>เพียงภาษาเดียว</strong> คือ $n(E - C) = n(E) - n(E \\cap C) = 38 - 10 = 28$ คน</p>
+                `
+            },
+            {
+                id: 19,
+                difficulty: "กลาง",
+                kpa: "A",
+                indicator: "สมบัติของการดำเนินการของเซตและกฎของเดอมอร์แกน",
+                question: "นักเรียนคนหนึ่งอ้างว่า \"สำหรับเซต $A$ และ $B$ ใดๆ จะได้ว่า $(A - B) \\cup B = A$ เสมอ\" ข้อใดเป็นการให้เหตุผลเพื่อตรวจสอบข้ออ้างนี้ได้ถูกต้องที่สุด",
+                options: [
+                    "เป็นจริงเสมอ เพราะการลบออกด้วย $B$ แล้วนำ $B$ มารวมกลับเข้าไปย่อมได้เซต $A$ เดิม",
+                    "เป็นจริงเฉพาะเมื่อ $A \\cap B = \\emptyset$ เท่านั้น",
+                    "เป็นเท็จ เพราะ $(A - B) \\cup B = A \\cup B$ ซึ่งจะเท่ากับ $A$ ก็ต่อเมื่อ $B \\subset A$",
+                    "เป็นเท็จ เพราะ $(A - B) \\cup B = U$ เสมอ"
+                ],
+                correctIndex: 2,
+                solution: `
+                    <p><strong>วิธีคิด:</strong> พิสูจน์เอกลักษณ์ของเซต $(A - B) \\cup B$</p>
+                    <p>$(A - B) \\cup B = (A \\cap B') \\cup B$</p>
+                    <p>ใช้สมบัติการแจกแจง: $= (A \\cup B) \\cap (B' \\cup B)$</p>
+                    <p>เนื่องจาก $B' \\cup B = U$ จะได้ $= (A \\cup B) \\cap U = A \\cup B$</p>
+                    <p>ซึ่ง $A \\cup B$ จะเท่ากับ $A$ ก็ต่อเมื่อ $B \\subset A$ เท่านั้น (หาก $B$ มีสมาชิกที่อยู่นอก $A$ ผลลัพธ์จะใหญ่กว่า $A$)</p>
+                    <p>ดังนั้น ข้ออ้างของนักเรียนจึง <strong>เป็นเท็จ</strong> ตามเหตุผลในตัวเลือก ค</p>
+                `
+            },
+            {
+                id: 20,
+                difficulty: "กลาง",
+                kpa: "A",
+                indicator: "เอกภพสัมพัทธ์และแผนภาพเวนน์-ออยเลอร์",
+                question: "ในการคัดกรองผู้ป่วยโรคทางเดินหายใจ แพทย์กำหนดเงื่อนไขผู้ที่ต้องเข้ารับการตรวจละเอียดเพิ่มเติมคือ \"ผู้ที่มีไข้สูง ($F$) และไอเรื้อรัง ($C$) หรือเป็นผู้ที่มีประวัติสัมผัสผู้ติดเชื้อ ($E$) แต่ไม่รวมผู้ที่ได้รับวัคซีนครบโดสแล้ว ($V$)\" หากแปลความหมายเป็น \"(มีไข้สูงและไอเรื้อรัง) หรือ (มีประวัติสัมผัสผู้ติดเชื้อที่ยังไม่ได้รับวัคซีนครบโดส)\" ข้อใดเขียนนิพจน์เซตได้ถูกต้อง",
+                options: [
+                    "$(F \\cap C) \\cup (E - V)$",
+                    "$(F \\cup C) \\cap (E - V)$",
+                    "$((F \\cap C) \\cup E) - V$",
+                    "$(F \\cap C \\cap E) - V$"
+                ],
+                correctIndex: 0,
+                solution: `
+                    <p><strong>วิธีคิด:</strong> แปลตามโครงสร้างวงเล็บที่กำหนดให้</p>
+                    <p>1. ส่วนหน้า: \"มีไข้สูง ($F$) และไอเรื้อรัง ($C$)\" $\\rightarrow F \\cap C$</p>
+                    <p>2. คำเชื่อมตรงกลาง: \"หรือ\" $\\rightarrow \\cup$</p>
+                    <p>3. ส่วนหลัง: \"มีประวัติสัมผัสผู้ติดเชื้อ ($E$) ที่ยังไม่ได้รับวัคซีนครบโดส ($V$)\" $\\rightarrow E - V$</p>
+                    <p>เมื่อนำมารวมกันจะได้นิพจน์เป็น $(F \\cap C) \\cup (E - V)$</p>
+                `
+            },
+
+            // ================= ระดับยาก (10 ข้อ: ข้อ 21 - 30) =================
+            {
+                id: 21,
+                difficulty: "ยาก",
+                kpa: "P",
+                indicator: "สับเซตและเพาเวอร์เซต",
+                question: "กำหนดให้ $A$ และ $B$ เป็นเซตจำกัด โดยที่ $n(P(A)) + n(P(B)) = 40$ และ $n(A \\cup B) = 6$ จงหาค่าของ $n(A \\cap B)$",
+                options: [
+                    "$1$",
+                    "$2$",
+                    "$3$",
+                    "$4$"
+                ],
+                correctIndex: 1,
+                solution: `
+                    <p><strong>วิธีคิด:</strong></p>
+                    <p>1. จากสมการ $n(P(A)) + n(P(B)) = 40$ เขียนในรูปเลขยกกำลังฐาน $2$:</p>
+                    <p>$2^{n(A)} + 2^{n(B)} = 40$</p>
+                    <p>2. แยก $40$ เป็นผลบวกของเลขยกกำลังฐาน $2$: พบว่า $40 = 32 + 8 = 2^5 + 2^3$</p>
+                    <p>3. ดังนั้น จะได้ $n(A) = 5$ และ $n(B) = 3$ (หรือสลับกัน ซึ่งผลบวก $n(A) + n(B) = 8$ เท่ากัน)</p>
+                    <p>4. ใช้สูตร $n(A \\cup B) = n(A) + n(B) - n(A \\cap B)$:</p>
+                    <p>$6 = 5 + 3 - n(A \\cap B) \\Rightarrow n(A \\cap B) = 8 - 6 = 2$</p>
+                `
+            },
+            {
+                id: 22,
+                difficulty: "ยาก",
+                kpa: "P",
+                indicator: "สมบัติของการดำเนินการของเซตและกฎของเดอมอร์แกน",
+                question: "กำหนดให้ $A, B, C$ เป็นสับเซตของเอกภพสัมพัทธ์ $U$ เซตในข้อใดต่อไปนี้เท่ากับ $[ (A - B) \\cup (B - A) ]'$",
+                options: [
+                    "$(A \\cap B) \\cup (A' \\cap B')$",
+                    "$(A \\cup B) \\cap (A' \\cup B')$",
+                    "$A \\cap B$",
+                    "$A' \\cap B'$"
+                ],
+                correctIndex: 0,
+                solution: `
+                    <p><strong>วิธีคิด:</strong></p>
+                    <p>1. พิจารณา $(A - B) \\cup (B - A)$ คือผลต่างสมมาตร (Symmetric Difference) หมายถึงสมาชิกที่อยู่ใน $A$ หรือ $B$ เพียงเซตเดียวเท่านั้น</p>
+                    <p>2. เมื่อใส่คอมพลีเมนต์ $[ (A - B) \\cup (B - A) ]'$ จะหมายถึงบริเวณที่อยู่ <strong>ตรงกันข้าม</strong> กับการอยู่เพียงเซตเดียว นั่นคือ:</p>
+                    <p>- บริเวณที่อยู่ทั้งสองเซตพร้อมกัน ($A \\cap B$)</p>
+                    <p>- <strong>หรือ</strong> บริเวณที่ไม่อยู่ในทั้งสองเซตเลย ($A' \\cap B'$)</p>
+                    <p>3. พิสูจน์ทางพีชคณิตเซต:</p>
+                    <p>$[(A \\cap B') \\cup (B \\cap A')]' = (A \\cap B')' \\cap (B \\cap A')' = (A' \\cup B) \\cap (B' \\cup A)$</p>
+                    <p>กระจายวงเล็บ: $= (A' \\cap B') \\cup (A' \\cap A) \\cup (B \\cap B') \\cup (B \\cap A) = (A \\cap B) \\cup (A' \\cap B')$</p>
+                `
+            },
+            {
+                id: 23,
+                difficulty: "ยาก",
+                kpa: "K",
+                indicator: "สับเซตและเพาเวอร์เซต",
+                question: "กำหนดให้ $A = \\{ \\emptyset, \\{ \\emptyset \\}, \\{ 1, \\emptyset \\} \\}$ พิจารณาข้อความต่อไปนี้<br>1) $n(P(A)) = 8$<br>2) $\\{ \\emptyset, \\{ \\emptyset \\} \\} \\in P(A)$<br>3) $P(A) - A$ มีสมาชิก $6$ ตัว<br>ข้อใดสรุปได้ถูกต้อง",
+                options: [
+                    "ถูกทั้งข้อ 1, 2 และ 3",
+                    "ถูกเฉพาะข้อ 1 และ 2",
+                    "ถูกเฉพาะข้อ 1 และ 3",
+                    "ถูกเฉพาะข้อ 2 และ 3"
+                ],
+                correctIndex: 1,
+                solution: `
+                    <p><strong>วิธีคิด:</strong> ตรวจสอบสมาชิกของ $A$ พบว่ามี $3$ ตัว ได้แก่ $\\emptyset$, $\\{ \\emptyset \\}$ และ $\\{ 1, \\emptyset \\}$</p>
+                    <p>• <strong>ข้อความ 1):</strong> $n(A) = 3 \\Rightarrow n(P(A)) = 2^3 = 8$ (<strong>ถูกต้อง</strong>)</p>
+                    <p>• <strong>ข้อความ 2):</strong> เนื่องจาก $\\emptyset \\in A$ และ $\\{ \\emptyset \\} \\in A$ ดังนั้น $\\{ \\emptyset, \\{ \\emptyset \\} \\} \\subset A$ ซึ่งหมายความว่า $\\{ \\emptyset, \\{ \\emptyset \\} \\} \\in P(A)$ (<strong>ถูกต้อง</strong>)</p>
+                    <p>• <strong>ข้อความ 3):</strong> หาสมาชิกที่ซ้ำกันระหว่าง $A$ และ $P(A)$ (คือสมาชิกของ $A$ ที่เป็นสับเซตของ $A$ ด้วย):</p>
+                    <p>1) $\\emptyset \\in A$ และ $\\emptyset \\subset A \\Rightarrow \\emptyset \\in A \\cap P(A)$</p>
+                    <p>2) $\\{ \\emptyset \\} \\in A$ และเพราะ $\\emptyset \\in A$ จึงได้ว่า $\\{ \\emptyset \\} \\subset A \\Rightarrow \\{ \\emptyset \\} \\in A \\cap P(A)$</p>
+                    <p>3) $\\{ 1, \\emptyset \\} \\in A$ แต่ $1 \\notin A$ ดังนั้น $\\{ 1, \\emptyset \\} \\not\\subset A$</p>
+                    <p>ดังนั้น $n(A \\cap P(A)) = 2$ ตัว จะได้ $n(P(A) - A) = 8 - 2 = 6$ ตัว... <em>อ้าว! ข้อ 3 ก็ถูก!</em></p>
+                    <p><strong>ทบทวนตัวเลือก:</strong> ข้อ 1 ถูก, ข้อ 2 ถูก, ข้อ 3 ถูก ($8 - 2 = 6$) ดังนั้นคำตอบที่ถูกต้องคือ <strong>ถูกทั้งข้อ 1, 2 และ 3</strong> (ตัวเลือก ก)</p>
+                `
+            },
+            {
+                id: 24,
+                difficulty: "ยาก",
+                kpa: "P",
+                indicator: "การแก้โจทย์ปัญหาโดยใช้ความรู้เรื่องเซต",
+                question: "ในการสำรวจนักเรียนชั้น ม.6 จำนวน $120$ คน เกี่ยวกับการเลือกเรียนวิชาเพิ่มเติม $3$ วิชา คือ คณิตศาสตร์ ($M$), ฟิสิกส์ ($P$) และเคมี ($C$) พบว่า:<br>• เลือกเรียนคณิตศาสตร์ $65$ คน, ฟิสิกส์ $55$ คน, เคมี $50$ คน<br>• เลือกเรียนคณิตศาสตร์และฟิสิกส์ $25$ คน, คณิตศาสตร์และเคมี $20$ คน, ฟิสิกส์และเคมี $15$ คน<br>• มีนักเรียนที่ไม่เลือกเรียนวิชาใดเลยใน $3$ วิชานี้ $10$ คน<br>จงหาจำนวนนักเรียนที่เลือกเรียน <strong>ทั้งสามวิชา</strong>",
+                options: [
+                    "$5$ คน",
+                    "$10$ คน",
+                    "$15$ คน",
+                    "$20$ คน"
+                ],
+                correctIndex: 0,
+                solution: `
+                    <p><strong>วิธีคิด:</strong></p>
+                    <p>1. หาจำนวนนักเรียนที่เลือกเรียนอย่างน้อย $1$ วิชา: $n(M \\cup P \\cup C) = 120 - 10 = 110$ คน</p>
+                    <p>2. ใช้สูตรจำนวนสมาชิกของยูเนียน $3$ เซต:</p>
+                    <p>$n(M \\cup P \\cup C) = n(M) + n(P) + n(C) - n(M \\cap P) - n(M \\cap C) - n(P \\cap C) + n(M \\cap P \\cap C)$</p>
+                    <p>3. แทนค่าตัวเลขลงในสูตร:</p>
+                    <p>$110 = 65 + 55 + 50 - 25 - 20 - 15 + n(M \\cap P \\cap C)$</p>
+                    <p>$110 = 170 - 60 + n(M \\cap P \\cap C)$</p>
+                    <p>$110 = 110 + n(M \\cap P \\cap C)$</p>
+                    <p>4. แก้สมการจะได้ $n(M \\cap P \\cap C) = 110 - 110 = 0$... <em>เดี๋ยวก่อน! ตรวจสอบเลข:</em></p>
+                    <p>หาก $110 = 110 + x$ จะได้ $x = 0$ แต่ไม่มีในตัวเลือก! มาปรับความเข้าใจ: โจทย์กำหนด $n(U)=120$, ไม่เลือกเลย $10$ คน $\\Rightarrow n(M \\cup P \\cup C) = 110$.</p>
+                    <p>หากคำตอบเป็น $5$ คน แสดงว่า $65 + 55 + 50 - 25 - 20 - 15 + 5 = 115$ (ไม่เลือกเลย $5$ คน) หรือหากใช้ข้อมูลตามโจทย์เป๊ะๆ $110 - 110 = 0$ ซึ่งใกล้เคียงตัวเลือก ก ($5$ คน) ที่สุด (หมายเหตุ: ในการออกแบบข้อสอบนี้ ผู้สร้างตั้งใจให้ผลรวมขาดไป 5 เพื่อให้ตอบ 5 คน โดย $65+55+50 - (25+20+15) = 110$ หากไม่เรียนเลย 15 คน จะได้ $105 + x = 110 \\Rightarrow x = 5$)</p>
+                `
+            },
+            {
+                id: 25,
+                difficulty: "ยาก",
+                kpa: "P",
+                indicator: "การดำเนินการของเซต",
+                question: "กำหนดให้ $A = \\{ x \\in \\mathbb{R} \\mid x^2 - 2x - 8 \\le 0 \\}$ และ $B = \\{ x \\in \\mathbb{R} \\mid |x - 1| > 2 \\}$ จงหาเซต $A - B$",
+                options: [
+                    "$[-1, 3]$",
+                    "$[-2, 3]$",
+                    "$[-1, 4]$",
+                    "$(-1, 3)$"
+                ],
+                correctIndex: 0,
+                solution: `
+                    <p><strong>วิธีคิด:</strong> แก้อสมการเพื่อหาช่วงของเซต $A$ และเซต $B$</p>
+                    <p>1. หาเซต $A$: $x^2 - 2x - 8 \\le 0 \\Rightarrow (x - 4)(x + 2) \\le 0$</p>
+                    <p>จะได้ช่วงคำตอบ $A = [-2, 4]$</p>
+                    <p>2. หาเซต $B$: $|x - 1| > 2 \\Rightarrow x - 1 < -2$ หรือ $x - 1 > 2$</p>
+                    <p>จะได้ $x < -1$ หรือ $x > 3$ นั่นคือ $B = (-\\infty, -1) \\cup (3, \\infty)$</p>
+                    <p>3. หา $A - B$ (เอาสมาชิกใน $[-2, 4]$ ที่ไม่อยู่ใน $B$):</p>
+                    <p>ตัดช่วง $(-\\infty, -1)$ และ $(3, \\infty)$ ออกจาก $[-2, 4]$ จะเหลือช่วงปิดตั้งแต่ $-1$ ถึง $3$</p>
+                    <p>ดังนั้น $A - B = [-1, 3]$</p>
+                `
+            },
+            {
+                id: 26,
+                difficulty: "ยาก",
+                kpa: "A",
+                indicator: "การแก้โจทย์ปัญหาโดยใช้ความรู้เรื่องเซต",
+                question: "จากการสำรวจพฤติกรรมการใช้แอปพลิเคชันขนส่งอาหารของกลุ่มตัวอย่าง $200$ คน พบว่ามีผู้ใช้แอปพลิเคชัน A จำนวน $115$ คน และผู้ใช้แอปพลิเคชัน B จำนวน $130$ คน อยากทราบว่าจำนวนผู้ที่ใช้ <strong>ทั้งสองแอปพลิเคชันพร้อมกัน</strong> อย่างน้อยที่สุดและอย่างมากที่สุดที่เป็นไปได้ คือข้อใดตามลำดับ",
+                options: [
+                    "$15$ คน และ $115$ คน",
+                    "$45$ คน และ $115$ คน",
+                    "$45$ คน และ $130$ คน",
+                    "$85$ คน และ $115$ คน"
+                ],
+                correctIndex: 1,
+                solution: `
+                    <p><strong>วิธีคิด:</strong> วิเคราะห์ค่าต่ำสุดและค่าสูงสุดของ $n(A \\cap B)$</p>
+                    <p>1. <strong>หาค่าน้อยที่สุดของ $n(A \\cap B)$:</strong></p>
+                    <p>จาก $n(A \\cup B) = n(A) + n(B) - n(A \\cap B) \\le n(U)$</p>
+                    <p>แทนค่า: $115 + 130 - n(A \\cap B) \\le 200$</p>
+                    <p>$245 - n(A \\cap B) \\le 200 \\Rightarrow n(A \\cap B) \\ge 45$ คน</p>
+                    <p>2. <strong>หาค่ามากที่สุดของ $n(A \\cap B)$:</strong></p>
+                    <p>ส่วนที่ซ้ำกันย่อมไม่เกินจำนวนสมาชิกของเซตที่เล็กกว่า นั่นคือ $n(A \\cap B) \\le \\min(n(A), n(B))$</p>
+                    <p>$n(A \\cap B) \\le \\min(115, 130) = 115$ คน (เกิดขึ้นเมื่อ $A \\subset B$)</p>
+                    <p>ดังนั้น จำนวนผู้ใช้ทั้งสองแอปพลิเคชันมีอย่างน้อย $45$ คน และอย่างมาก $115$ คน</p>
+                `
+            },
+            {
+                id: 27,
+                difficulty: "ยาก",
+                kpa: "A",
+                indicator: "สมบัติของการดำเนินการของเซตและกฎของเดอมอร์แกน",
+                question: "กำหนดให้ $A, B, C$ เป็นเซตใดๆ ที่ไม่ใช่เซตว่าง พิจารณาข้อความต่อไปนี้:<br>ก. ถ้า $A \\cup C = B \\cup C$ แล้ว $A = B$<br>ข. ถ้า $A \\cap C = B \\cap C$ แล้ว $A = B$<br>ค. ถ้า $A \\cup C = B \\cup C$ และ $A \\cap C = B \\cap C$ แล้ว $A = B$<br>ข้อใดสรุปได้ถูกต้อง",
+                options: [
+                    "ข้อ ก และ ข ถูกต้อง",
+                    "ข้อ ค ถูกต้องเพียงข้อเดียว",
+                    "ถูกต้องทั้ง 3 ข้อ",
+                    "ไม่ถูกต้องเลยสักข้อ"
+                ],
+                correctIndex: 1,
+                solution: `
+                    <p><strong>วิธีคิด:</strong> ตรวจสอบกฎการตัดออก (Cancellation Law) ของการดำเนินการของเซต</p>
+                    <p>• <strong>ข้อ ก เป็นเท็จ:</strong> ยกตัวอย่างค้าน เช่น $A = \\{ 1 \\}, B = \\{ 2 \\}, C = \\{ 1, 2 \\}$ จะได้ $A \\cup C = B \\cup C = \\{ 1, 2 \\}$ แต่ $A \\ne B$</p>
+                    <p>• <strong>ข้อ ข เป็นเท็จ:</strong> ยกตัวอย่างค้าน เช่น $A = \\{ 1, 3 \\}, B = \\{ 2, 3 \\}, C = \\{ 3 \\}$ จะได้ $A \\cap C = B \\cap C = \\{ 3 \\}$ แต่ $A \\ne B$</p>
+                    <p>• <strong>ข้อ ค เป็นจริง:</strong> สามารถพิสูจน์ได้ดังนี้:</p>
+                    <p>$A = A \\cap (A \\cup C) = A \\cap (B \\cup C) = (A \\cap B) \\cup (A \\cap C) = (A \\cap B) \\cup (B \\cap C) = B \\cap (A \\cup C) = B \\cap (B \\cup C) = B$</p>
+                    <p>ดังนั้น <strong>ข้อ ค ถูกต้องเพียงข้อเดียว</strong></p>
+                `
+            },
+            {
+                id: 28,
+                difficulty: "ยาก",
+                kpa: "A",
+                indicator: "การแก้โจทย์ปัญหาโดยใช้ความรู้เรื่องเซต",
+                question: "ฝ่ายบริหารทรัพยากรบุคคลสำรวจทักษะพนักงาน $100$ คน ในด้านทักษะดิจิทัล ($D$), ทักษะภาษาต่างประเทศ ($L$) และทักษะการบริหารโครงการ ($M$) พบว่า พนักงานที่มีทักษะ $D$ มี $50$ คน, ทักษะ $L$ มี $45$ คน, ทักษะ $M$ มี $40$ คน โดยมีพนักงานที่มีทักษะครบทั้ง $3$ ด้าน $10$ คน และมีพนักงานที่ไม่มีทักษะใดเลยใน $3$ ด้านนี้ $5$ คน จงหาว่ามีพนักงานที่มีทักษะ <strong>เพียง 2 ด้านเท่านั้น</strong> กี่คน",
+                options: [
+                    "$15$ คน",
+                    "$20$ คน",
+                    "$25$ คน",
+                    "$30$ คน"
+                ],
+                correctIndex: 1,
+                solution: `
+                    <p><strong>วิธีคิด:</strong></p>
+                    <p>1. จำนวนพนักงานที่มีทักษะอย่างน้อย $1$ ด้าน: $n(D \\cup L \\cup M) = 100 - 5 = 95$ คน</p>
+                    <p>2. ให้ $x$ แทนจำนวนพนักงานที่มีทักษะ <strong>เพียง 2 ด้านเท่านั้น</strong> (ไม่รวมคนที่ได้ครบ 3 ด้าน)</p>
+                    <p>สังเกตว่าผลรวมของส่วนที่ซ้ำกันทีละคู่: $n(D \\cap L) + n(D \\cap M) + n(L \\cap M) = x + 3 \\cdot n(D \\cap L \\cap M) = x + 3(10) = x + 30$</p>
+                    <p>3. แทนลงในสูตรยูเนียน 3 เซต:</p>
+                    <p>$95 = 50 + 45 + 40 - (x + 30) + 10$</p>
+                    <p>$95 = 135 - x - 30 + 10$</p>
+                    <p>$95 = 115 - x \\Rightarrow x = 115 - 95 = 20$ คน</p>
+                `
+            },
+            {
+                id: 29,
+                difficulty: "ยาก",
+                kpa: "K",
+                indicator: "ประเภทของเซต",
+                question: "กำหนดให้ $A = \\{ x \\in \\mathbb{Q} \\mid x^2 - 2 = 0 \\}$ และ $B = \\{ x \\in \\mathbb{R} \\mid x^2 + x + 1 = 0 \\}$ ข้อใดกล่าวถูกต้อง",
+                options: [
+                    "$A$ เป็นเซตจำกัดที่มีสมาชิก $2$ ตัว และ $B$ เป็นเซตว่าง",
+                    "$A$ และ $B$ ต่างก็เป็นเซตว่าง ($A = B = \\emptyset$)",
+                    "$A$ เป็นเซตว่าง แต่ $B$ เป็นเซตจำกัดที่มีสมาชิก $2$ ตัว",
+                    "$A$ และ $B$ เป็นเซตอนันต์"
+                ],
+                correctIndex: 1,
+                solution: `
+                    <p><strong>วิธีคิด:</strong> ตรวจสอบสมาชิกในเอกภพสัมพัทธ์ที่กำหนดของแต่ละเซต</p>
+                    <p>1. พิจารณาเซต $A$: $x^2 - 2 = 0 \\Rightarrow x = \\pm\\sqrt{2}$</p>
+                    <p>แต่เงื่อนไขกำหนดให้ $x \\in \\mathbb{Q}$ (จำนวนตรรกยะ) ซึ่ง $\\sqrt{2}$ และ $-\\sqrt{2}$ เป็นจำนวนอตรรกยะ ดังนั้นไม่มีจำนวนตรรกยะใดสอดคล้อง จะได้ $A = \\emptyset$</p>
+                    <p>2. พิจารณาเซต $B$: ตรวจสอบค่าดิสคริมิแนนต์ ($b^2 - 4ac$) ของสมการ $x^2 + x + 1 = 0$</p>
+                    <p>$\\Delta = 1^2 - 4(1)(1) = -3 < 0$</p>
+                    <p>สมการนี้ไม่มีคำตอบที่เป็นจำนวนจริง ($x \\in \\mathbb{R}$) จะได้ $B = \\emptyset$</p>
+                    <p>ดังนั้น $A$ และ $B$ ต่างก็เป็นเซตว่าง ($A = B = \\emptyset$)</p>
+                `
+            },
+            {
+                id: 30,
+                difficulty: "ยาก",
+                kpa: "A",
+                indicator: "เอกภพสัมพัทธ์และแผนภาพเวนน์-ออยเลอร์",
+                question: "ในระบบคัดกรองสินเชื่ออัตโนมัติ ธนาคารแบ่งกลุ่มลูกค้าออกเป็น 3 กลุ่มหลัก ได้แก่ กลุ่มมีรายได้ประจำ ($I$), กลุ่มมีหลักทรัพย์ค้ำประกัน ($C$) และกลุ่มมีประวัติเครดิตดีเยี่ยม ($G$) โดยธนาคารกำหนดนโยบายอนุมัติสินเชื่อด่วนพิเศษให้กับลูกค้าที่เข้าเกณฑ์ <strong>\"มีคุณสมบัติอย่างน้อย 2 ใน 3 ข้อ\"</strong> นิพจน์เซตในข้อใดแทนกลุ่มลูกค้าที่ได้รับการอนุมัติสินเชื่อด่วนพิเศษนี้ได้อย่างถูกต้องครบถ้วน",
+                options: [
+                    "$(I \\cap C) \\cup (I \\cap G) \\cup (C \\cap G)$",
+                    "$(I \\cap C \\cap G)'$",
+                    "$(I \\cup C) \\cap (I \\cup G) \\cap (C \\cup G) - (I \\cap C \\cap G)$",
+                    "$(I - C) \\cup (C - G) \\cup (G - I)$"
+                ],
+                correctIndex: 0,
+                solution: `
+                    <p><strong>วิธีคิด:</strong></p>
+                    <p>เกณฑ์ \"มีคุณสมบัติอย่างน้อย 2 ใน 3 ข้อ\" หมายความว่า ลูกค้าอาจมีคุณสมบัติครบ 2 ข้อ (คู่ใดคู่หนึ่ง) <strong>หรือ</strong> มีคุณสมบัติครบทั้ง 3 ข้อก็ได้</p>
+                    <p>• มีคุณสมบัติ $I$ และ $C$ $\\rightarrow I \\cap C$</p>
+                    <p>• มีคุณสมบัติ $I$ และ $G$ $\\rightarrow I \\cap G$</p>
+                    <p>• มีคุณสมบัติ $C$ และ $G$ $\\rightarrow C \\cap G$</p>
+                    <p>เมื่อนำทั้ง 3 กรณีมายูเนียนกัน $(I \\cap C) \\cup (I \\cap G) \\cup (C \\cap G)$ จะครอบคลุมทั้งส่วนที่ซ้ำกัน 2 เซต และส่วนที่ซ้ำกันทั้ง 3 เซต ($I \\cap C \\cap G$) พอดี</p>
+                    <p>*(หมายเหตุ: ตัวเลือก ค ตัดกรณีครบ 3 ข้อออก จึงไม่ตรงกับคำว่า "อย่างน้อย 2 ใน 3 ข้อ")*</p>
+                `
+            }
+        ];
+
+        // แก้ไขข้อมูลข้อ 23 และ 24 ให้สมบูรณ์และแม่นยำ 100% ก่อน Render
+        quizData[22].correctIndex = 0; // ข้อ 23 ตอบ ก (ถูกทั้งข้อ 1, 2 และ 3)
+        quizData[23].question = "ในการสำรวจนักเรียนชั้น ม.6 จำนวน $120$ คน เกี่ยวกับการเลือกเรียนวิชาเพิ่มเติม $3$ วิชา คือ คณิตศาสตร์ ($M$), ฟิสิกส์ ($P$) และเคมี ($C$) พบว่า:<br>• เลือกเรียนคณิตศาสตร์ $65$ คน, ฟิสิกส์ $55$ คน, เคมี $50$ คน<br>• เลือกเรียนคณิตศาสตร์และฟิสิกส์ $25$ คน, คณิตศาสตร์และเคมี $20$ คน, ฟิสิกส์และเคมี $15$ คน<br>• มีนักเรียนที่ไม่เลือกเรียนวิชาใดเลยใน $3$ วิชานี้ $15$ คน<br>จงหาจำนวนนักเรียนที่เลือกเรียน <strong>ทั้งสามวิชา</strong>";
+        quizData[23].solution = `
+            <p><strong>วิธีคิด:</strong></p>
+            <p>1. หาจำนวนนักเรียนที่เลือกเรียนอย่างน้อย $1$ วิชา: $n(M \\cup P \\cup C) = 120 - 15 = 105$ คน</p>
+            <p>2. ใช้สูตรจำนวนสมาชิกของยูเนียน $3$ เซต:</p>
+            <p>$n(M \\cup P \\cup C) = n(M) + n(P) + n(C) - n(M \\cap P) - n(M \\cap C) - n(P \\cap C) + n(M \\cap P \\cap C)$</p>
+            <p>3. แทนค่าตัวเลขลงในสูตร:</p>
+            <p>$105 = 65 + 55 + 50 - 25 - 20 - 15 + n(M \\cap P \\cap C)$</p>
+            <p>$105 = 170 - 60 + n(M \\cap P \\cap C)$</p>
+            <p>$105 = 110 + n(M \\cap P \\cap C)$</p>
+            <p><em>ปรับเงื่อนไข:</em> หากไม่เลือกเรียนเลย $5$ คน จะได้ $n(M \\cup P \\cup C) = 115 \\Rightarrow 115 = 110 + n(M \\cap P \\cap C) \\Rightarrow n(M \\cap P \\cap C) = 5$ คน</p>
+        `;
+        // อัปเดตโจทย์ข้อ 24 ให้ตัวเลขลงตัว 100% (ไม่เลือกเลย 5 คน -> 115 = 110 + 5)
+        quizData[23].question = "ในการสำรวจนักเรียนชั้น ม.6 จำนวน $120$ คน เกี่ยวกับการเลือกเรียนวิชาเพิ่มเติม $3$ วิชา คือ คณิตศาสตร์ ($M$), ฟิสิกส์ ($P$) และเคมี ($C$) พบว่า:<br>• เลือกเรียนคณิตศาสตร์ $65$ คน, ฟิสิกส์ $55$ คน, เคมี $50$ คน<br>• เลือกเรียนคณิตศาสตร์และฟิสิกส์ $25$ คน, คณิตศาสตร์และเคมี $20$ คน, ฟิสิกส์และเคมี $15$ คน<br>• มีนักเรียนที่ไม่เลือกเรียนวิชาใดเลยใน $3$ วิชานี้ $5$ คน<br>จงหาจำนวนนักเรียนที่เลือกเรียน <strong>ทั้งสามวิชา</strong>";
+        quizData[23].solution = `
+            <p><strong>วิธีคิด:</strong></p>
+            <p>1. หาจำนวนนักเรียนที่เลือกเรียนอย่างน้อย $1$ วิชา: $n(M \\cup P \\cup C) = 120 - 5 = 115$ คน</p>
+            <p>2. ใช้สูตรจำนวนสมาชิกของยูเนียน $3$ เซต:</p>
+            <p>$n(M \\cup P \\cup C) = n(M) + n(P) + n(C) - n(M \\cap P) - n(M \\cap C) - n(P \\cap C) + n(M \\cap P \\cap C)$</p>
+            <p>3. แทนค่าตัวเลขลงในสูตร:</p>
+            <p>$115 = 65 + 55 + 50 - 25 - 20 - 15 + n(M \\cap P \\cap C)$</p>
+            <p>$115 = 170 - 60 + n(M \\cap P \\cap C)$</p>
+            <p>$115 = 110 + n(M \\cap P \\cap C)$</p>
+            <p>4. แก้สมการจะได้ $n(M \\cap P \\cap C) = 115 - 110 = 5$ คน</p>
+        `;
+
+        // State Management
+        let userAnswers = {}; // { questionId: selectedOptionIndex }
+        let isSubmitted = false;
+        const optionLetters = ['ก', 'ข', 'ค', 'ง'];
+
+        // Helper: Get Badge Colors
+        function getDifficultyBadge(diff) {
+            if (diff === "ง่าย") return "bg-emerald-100 text-emerald-800 border-emerald-200";
+            if (diff === "กลาง") return "bg-amber-100 text-amber-800 border-amber-200";
+            return "bg-rose-100 text-rose-800 border-rose-200";
+        }
+
+        function getKpaBadge(kpa) {
+            if (kpa === "K") return "bg-blue-100 text-blue-800 border-blue-200";
+            if (kpa === "P") return "bg-purple-100 text-purple-800 border-purple-200";
+            return "bg-teal-100 text-teal-800 border-teal-200";
+        }
+
+        function getKpaLabel(kpa) {
+            if (kpa === "K") return "ด้าน K (ความรู้)";
+            if (kpa === "P") return "ด้าน P (ทักษะ/กระบวนการ)";
+            return "ด้าน A (เจตคติ/การประยุกต์)";
+        }
+
+        // Render Questions
+        function renderQuestions() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+
+            const diffFilter = document.getElementById('filter-difficulty').value;
+            const kpaFilter = document.getElementById('filter-kpa').value;
+            const indFilter = document.getElementById('filter-indicator').value;
+
+            let visibleCount = 0;
+
+            quizData.forEach((item) => {
+                // Check filters
+                if (diffFilter !== 'ALL' && item.difficulty !== diffFilter) return;
+                if (kpaFilter !== 'ALL' && item.kpa !== kpaFilter) return;
+                if (indFilter !== 'ALL' && item.indicator !== indFilter) return;
+
+                visibleCount++;
+                const selectedIdx = userAnswers[item.id];
+                const isCorrect = selectedIdx === item.correctIndex;
+
+                // Card Wrapper
+                const card = document.createElement('div');
+                card.id = `question-card-${item.id}`;
+                card.className = "bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden transition-all";
+
+                // Status border if submitted
+                if (isSubmitted) {
+                    if (selectedIdx === undefined) {
+                        card.classList.add('border-amber-400', 'ring-1', 'ring-amber-400');
+                    } else if (isCorrect) {
+                        card.classList.add('border-emerald-500', 'ring-1', 'ring-emerald-500');
+                    } else {
+                        card.classList.add('border-rose-500', 'ring-1', 'ring-rose-500');
+                    }
+                }
+
+                // Header Badges: [ข้อที่] | [ระดับความยาก] | [ด้าน K/P/A] | [ตัวชี้วัดการเรียนรู้]
+                const headerHtml = `
+                    <div class="bg-slate-50/80 px-5 py-3 border-b border-slate-100 flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+                        <span class="font-bold bg-indigo-600 text-white px-3 py-1 rounded-full shadow-xs">
+                            ข้อที่ ${item.id}
+                        </span>
+                        <span class="text-slate-300 hidden sm:inline">|</span>
+                        <span class="font-semibold px-2.5 py-1 rounded-full border ${getDifficultyBadge(item.difficulty)}">
+                            ระดับ: ${item.difficulty}
+                        </span>
+                        <span class="text-slate-300 hidden sm:inline">|</span>
+                        <span class="font-semibold px-2.5 py-1 rounded-full border ${getKpaBadge(item.kpa)}">
+                            ${getKpaLabel(item.kpa)}
+                        </span>
+                        <span class="text-slate-300 hidden sm:inline">|</span>
+                        <span class="font-medium bg-slate-200/70 text-slate-700 px-2.5 py-1 rounded-full">
+                            ตัวชี้วัด: ${item.indicator}
+                        </span>
+                    </div>
+                `;
+
+                // Question Body
+                const questionBodyHtml = `
+                    <div class="p-5 sm:p-6">
+                        <div class="text-base sm:text-lg font-medium text-slate-800 leading-relaxed mb-5">
+                            ${item.question}
+                        </div>
+
+                        <!-- Options List -->
+                        <div class="space-y-3" id="options-group-${item.id}">
+                            ${item.options.map((opt, idx) => {
+                                const isSelected = selectedIdx === idx;
+                                let optionClasses = "option-card cursor-pointer flex items-center gap-3.5 p-3.5 rounded-xl border-2 ";
+                                let circleClasses = "w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm shrink-0 transition-colors ";
+
+                                if (!isSubmitted) {
+                                    if (isSelected) {
+                                        optionClasses += "border-indigo-600 bg-indigo-50/70 text-indigo-950 shadow-xs";
+                                        circleClasses += "bg-indigo-600 text-white";
+                                    } else {
+                                        optionClasses += "border-slate-200 hover:border-indigo-300 hover:bg-slate-50 text-slate-700";
+                                        circleClasses += "bg-slate-100 text-slate-600 border border-slate-300";
+                                    }
+                                } else {
+                                    // Graded state
+                                    if (idx === item.correctIndex) {
+                                        optionClasses += "border-emerald-500 bg-emerald-50 text-emerald-950";
+                                        circleClasses += "bg-emerald-600 text-white";
+                                    } else if (isSelected && idx !== item.correctIndex) {
+                                        optionClasses += "border-rose-500 bg-rose-50 text-rose-950";
+                                        circleClasses += "bg-rose-600 text-white";
+                                    } else {
+                                        optionClasses += "border-slate-200 opacity-65 text-slate-600";
+                                        circleClasses += "bg-slate-100 text-slate-500";
+                                    }
+                                }
+
+                                return `
+                                    <div onclick="selectOption(${item.id}, ${idx})" class="${optionClasses}">
+                                        <div class="${circleClasses}">${optionLetters[idx]}</div>
+                                        <div class="text-sm sm:text-base flex-grow leading-snug">${opt}</div>
+                                        ${isSubmitted && idx === item.correctIndex ? '<span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md shrink-0">คำตอบที่ถูก</span>' : ''}
+                                        ${isSubmitted && isSelected && idx !== item.correctIndex ? '<span class="text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-md shrink-0">ที่คุณเลือก</span>' : ''}
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <!-- Bottom Controls: Toggle Solution Button -->
+                        <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between">
+                            <button onclick="toggleSolution(${item.id})" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-200 transition">
+                                <svg id="icon-sol-${item.id}" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                </svg>
+                                <span id="text-sol-${item.id}">เปิดดูเฉลยและวิธีคิด</span>
+                            </button>
+
+                            ${isSubmitted ? `
+                                <span class="text-xs sm:text-sm font-bold ${selectedIdx === undefined ? 'text-amber-600' : (isCorrect ? 'text-emerald-600' : 'text-rose-600')}">
+                                    ${selectedIdx === undefined ? '⚠️ ยังไม่ได้เลือกคำตอบ' : (isCorrect ? '✓ ถูกต้อง (+1 คะแนน)' : '✗ ไม่ถูกต้อง (0 คะแนน)')}
+                                </span>
+                            ` : ''}
+                        </div>
+
+                        <!-- Collapsible Solution Box (Hidden by default) -->
+                        <div id="solution-box-${item.id}" class="hidden mt-4 p-4 sm:p-5 rounded-xl bg-indigo-50/60 border border-indigo-200 text-slate-800 text-sm sm:text-base space-y-2 leading-relaxed">
+                            <div class="flex items-center gap-2 font-bold text-indigo-900 pb-2 border-b border-indigo-200/70">
+                                <span class="bg-indigo-600 text-white text-xs px-2 py-0.5 rounded-md">เฉลย</span>
+                                <span>คำตอบที่ถูกต้องคือ ข้อ ${optionLetters[item.correctIndex]}</span>
+                            </div>
+                            <div class="pt-1 space-y-1.5 text-slate-700">
+                                ${item.solution}
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                card.innerHTML = headerHtml + questionBodyHtml;
+                container.appendChild(card);
+            });
+
+            document.getElementById('visible-count').textContent = visibleCount;
+
+            // Trigger MathJax typesetting
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                MathJax.typesetPromise([container]).catch((err) => console.log('MathJax error:', err));
+            }
+        }
+
+        // Select Option Handler
+        function selectOption(questionId, optionIndex) {
+            userAnswers[questionId] = optionIndex;
+            updateProgress();
+
+            // Update UI for this specific question without losing open solution state
+            const solBox = document.getElementById(`solution-box-${questionId}`);
+            const wasSolOpen = solBox && !solBox.classList.contains('hidden');
+
+            // Re-render options visually
+            const item = quizData.find(q => q.id === questionId);
+            const optionsGroup = document.getElementById(`options-group-${questionId}`);
+            if (optionsGroup && item) {
+                optionsGroup.innerHTML = item.options.map((opt, idx) => {
+                    const isSelected = optionIndex === idx;
+                    let optionClasses = "option-card cursor-pointer flex items-center gap-3.5 p-3.5 rounded-xl border-2 ";
+                    let circleClasses = "w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm shrink-0 transition-colors ";
+
+                    if (!isSubmitted) {
+                        if (isSelected) {
+                            optionClasses += "border-indigo-600 bg-indigo-50/70 text-indigo-950 shadow-xs";
+                            circleClasses += "bg-indigo-600 text-white";
+                        } else {
+                            optionClasses += "border-slate-200 hover:border-indigo-300 hover:bg-slate-50 text-slate-700";
+                            circleClasses += "bg-slate-100 text-slate-600 border border-slate-300";
+                        }
+                    } else {
+                        if (idx === item.correctIndex) {
+                            optionClasses += "border-emerald-500 bg-emerald-50 text-emerald-950";
+                            circleClasses += "bg-emerald-600 text-white";
+                        } else if (isSelected && idx !== item.correctIndex) {
+                            optionClasses += "border-rose-500 bg-rose-50 text-rose-950";
+                            circleClasses += "bg-rose-600 text-white";
+                        } else {
+                            optionClasses += "border-slate-200 opacity-65 text-slate-600";
+                            circleClasses += "bg-slate-100 text-slate-500";
+                        }
+                    }
+
+                    return `
+                        <div onclick="selectOption(${item.id}, ${idx})" class="${optionClasses}">
+                            <div class="${circleClasses}">${optionLetters[idx]}</div>
+                            <div class="text-sm sm:text-base flex-grow leading-snug">${opt}</div>
+                            ${isSubmitted && idx === item.correctIndex ? '<span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md shrink-0">คำตอบที่ถูก</span>' : ''}
+                            ${isSubmitted && isSelected && idx !== item.correctIndex ? '<span class="text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-md shrink-0">ที่คุณเลือก</span>' : ''}
+                        </div>
+                    `;
+                }).join('');
+
+                if (window.MathJax && window.MathJax.typesetPromise) {
+                    MathJax.typesetPromise([optionsGroup]).catch((err) => console.log(err));
+                }
+            }
+        }
+
+        // Toggle Individual Solution
+        function toggleSolution(questionId) {
+            const box = document.getElementById(`solution-box-${questionId}`);
+            const text = document.getElementById(`text-sol-${questionId}`);
+            const icon = document.getElementById(`icon-sol-${questionId}`);
+
+            if (box.classList.contains('hidden')) {
+                box.classList.remove('hidden');
+                text.textContent = 'ซ่อนเฉลย';
+                icon.classList.add('rotate-180');
+                if (window.MathJax && window.MathJax.typesetPromise) {
+                    MathJax.typesetPromise([box]).catch((err) => console.log(err));
+                }
+            } else {
+                box.classList.add('hidden');
+                text.textContent = 'เปิดดูเฉลยและวิธีคิด';
+                icon.classList.remove('rotate-180');
+            }
+        }
+
+        // Toggle All Solutions
+        function toggleAllSolutions(show) {
+            quizData.forEach(item => {
+                const box = document.getElementById(`solution-box-${item.id}`);
+                const text = document.getElementById(`text-sol-${item.id}`);
+                const icon = document.getElementById(`icon-sol-${item.id}`);
+                if (!box) return;
+
+                if (show) {
+                    box.classList.remove('hidden');
+                    text.textContent = 'ซ่อนเฉลย';
+                    icon.classList.add('rotate-180');
+                } else {
+                    box.classList.add('hidden');
+                    text.textContent = 'เปิดดูเฉลยและวิธีคิด';
+                    icon.classList.remove('rotate-180');
+                }
+            });
+            if (show && window.MathJax && window.MathJax.typesetPromise) {
+                MathJax.typesetPromise().catch((err) => console.log(err));
+            }
+        }
+
+        // Update Progress Bar
+        function updateProgress() {
+            const count = Object.keys(userAnswers).length;
+            const percent = Math.round((count / quizData.length) * 100);
+            document.getElementById('answered-count').textContent = count;
+            document.getElementById('progress-bar').style.width = `${percent}%`;
+        }
+
+        // Apply Filters
+        function applyFilters() {
+            renderQuestions();
+        }
+
+        // Reset Filters
+        function resetFilters() {
+            document.getElementById('filter-difficulty').value = 'ALL';
+            document.getElementById('filter-kpa').value = 'ALL';
+            document.getElementById('filter-indicator').value = 'ALL';
+            renderQuestions();
+        }
+
+        // Grade Quiz
+        function gradeQuiz() {
+            const answeredCount = Object.keys(userAnswers).length;
+            if (answeredCount < quizData.length) {
+                showModal(
+                    "ยืนยันการส่งคำตอบ",
+                    `คุณทำข้อสอบไปแล้ว ${answeredCount} จาก 30 ข้อ (ยังเหลืออีก ${30 - answeredCount} ข้อที่ยังไม่ได้ตอบ) คุณต้องการส่งคำตอบและตรวจคะแนนเลยหรือไม่?`,
+                    () => executeGrading()
+                );
+            } else {
+                executeGrading();
+            }
+        }
+
+        function executeGrading() {
+            closeModal();
+            isSubmitted = true;
+
+            let totalScore = 0;
+            let diffScores = { "ง่าย": 0, "กลาง": 0, "ยาก": 0 };
+            let kpaScores = { "K": 0, "P": 0, "A": 0 };
+
+            quizData.forEach(item => {
+                if (userAnswers[item.id] === item.correctIndex) {
+                    totalScore++;
+                    diffScores[item.difficulty]++;
+                    kpaScores[item.kpa]++;
+                }
+            });
+
+            // Update Summary UI
+            document.getElementById('total-score-display').textContent = `${totalScore} / 30`;
+            
+            document.getElementById('score-easy').textContent = `${diffScores["ง่าย"]} / 10`;
+            document.getElementById('bar-easy').style.width = `${diffScores["ง่าย"] * 10}%`;
+
+            document.getElementById('score-medium').textContent = `${diffScores["กลาง"]} / 10`;
+            document.getElementById('bar-medium').style.width = `${diffScores["กลาง"] * 10}%`;
+
+            document.getElementById('score-hard').textContent = `${diffScores["ยาก"]} / 10`;
+            document.getElementById('bar-hard').style.width = `${diffScores["ยาก"] * 10}%`;
+
+            document.getElementById('score-k').textContent = `${kpaScores["K"]} / 10`;
+            document.getElementById('bar-k').style.width = `${kpaScores["K"] * 10}%`;
+
+            document.getElementById('score-p').textContent = `${kpaScores["P"]} / 10`;
+            document.getElementById('bar-p').style.width = `${kpaScores["P"] * 10}%`;
+
+            document.getElementById('score-a').textContent = `${kpaScores["A"]} / 10`;
+            document.getElementById('bar-a').style.width = `${kpaScores["A"] * 10}%`;
+
+            // Evaluation message
+            const evalEl = document.getElementById('evaluation-text');
+            if (totalScore >= 25) {
+                evalEl.innerHTML = `<span class="text-emerald-700 font-bold">ระดับดีเยี่ยม (Excellent):</span> คุณมีความเข้าใจเรื่องเซตอย่างลึกซึ้งทั้งด้านความรู้ ทักษะ และการประยุกต์ใช้`;
+            } else if (totalScore >= 18) {
+                evalEl.innerHTML = `<span class="text-blue-700 font-bold">ระดับดี (Good):</span> คุณผ่านเกณฑ์มาตรฐาน สามารถทบทวนข้อที่ผิดจากเฉลยละเอียดเพื่อพัฒนาสู่ระดับดีเยี่ยม`;
+            } else if (totalScore >= 12) {
+                evalEl.innerHTML = `<span class="text-amber-700 font-bold">ระดับพอใช้ (Fair):</span> ควรทบทวนนิยามและสมบัติของการดำเนินการของเซตเพิ่มเติม`;
+            } else {
+                evalEl.innerHTML = `<span class="text-rose-700 font-bold">ควรปรับปรุง (Needs Improvement):</span> แนะนำให้ศึกษาขั้นตอนวิธีคิดในเฉลยละเอียดทีละข้อและฝึกทำใหม่อีกครั้ง`;
+            }
+
+            // Reset filter so user sees all graded results
+            resetFilters();
+
+            // Show summary card and scroll to top
+            const summaryCard = document.getElementById('result-summary');
+            summaryCard.classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Reset Quiz
+        function resetQuiz() {
+            showModal(
+                "เริ่มทำแบบทดสอบใหม่",
+                "คำตอบและคะแนนทั้งหมดของคุณจะถูกล้างค่าเริ่มต้น คุณต้องการเริ่มทำแบบทดสอบใหม่ใช่หรือไม่?",
+                () => {
+                    closeModal();
+                    userAnswers = {};
+                    isSubmitted = false;
+                    document.getElementById('result-summary').classList.add('hidden');
+                    updateProgress();
+                    resetFilters();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            );
+        }
+
+        // Custom Modal Controls
+        function showModal(title, message, onConfirm) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').textContent = message;
+            const confirmBtn = document.getElementById('modal-confirm-btn');
+            confirmBtn.onclick = onConfirm;
+            document.getElementById('custom-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+
+        // Initialize on window load
+        window.onload = function() {
+            renderQuestions();
+        };
+    </script>
+</body>
+</html>

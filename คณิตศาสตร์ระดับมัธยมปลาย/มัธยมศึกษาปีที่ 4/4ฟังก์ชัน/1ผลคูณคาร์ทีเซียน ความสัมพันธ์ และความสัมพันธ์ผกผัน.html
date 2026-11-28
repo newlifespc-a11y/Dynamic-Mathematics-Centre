@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ผลคูณคาร์ทีเซียน ความสัมพันธ์ และความสัมพันธ์ผกผัน</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Prompt (Thai UI) & JetBrains Mono (Math/Set notation) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,600;1,400&family=Prompt:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  
+  <!-- KaTeX for crisp, accurate mathematical typography -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Prompt', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      scroll-behavior: smooth;
+    }
+    .katex {
+      font-size: 1.05em;
+    }
+    /* Custom scrollbar for set display boxes */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    canvas {
+      touch-action: manipulation;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Sticky Navigation Bar -->
+  <nav class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center font-bold shadow-sm">
+          \(A \times B\)
+        </div>
+        <span class="font-semibold text-slate-800 text-sm sm:text-base">คณิตศาสตร์: ความสัมพันธ์และฟังก์ชัน</span>
+      </div>
+      <div class="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm overflow-x-auto py-1">
+        <a href="#objectives" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 transition font-medium whitespace-nowrap">1. จุดประสงค์</a>
+        <a href="#summary" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 transition font-medium whitespace-nowrap">2. สรุปเนื้อหา</a>
+        <a href="#interactive-model" class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition font-semibold whitespace-nowrap">3. โมเดลอินเทอร์แรกทีฟ</a>
+        <a href="#post-lab-questions" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 transition font-medium whitespace-nowrap">4. คำถามหลังทดลอง</a>
+        <a href="#summary-questions" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 transition font-medium whitespace-nowrap">5. คำถามสรุป</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Header Section -->
+  <header class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white border-b border-indigo-900/50">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div class="py-4 sm:py-6 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+        <div class="space-y-3 max-w-3xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs font-medium">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            บทเรียนเชิงโต้ตอบ (Interactive Mathematics)
+          </div>
+          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight leading-tight text-white">
+            ผลคูณคาร์ทีเซียน ความสัมพันธ์ และความสัมพันธ์ผกผัน
+          </h1>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            เรียนรู้แนวคิดพื้นฐานของคู่อันดับ การสร้างผลคูณคาร์ทีเซียน \(A \times B\) การกำหนดเงื่อนไขของความสัมพันธ์ \(r\) และการสะท้อนจุดบนระนาบพิกัดฉากเพื่อค้นหาความสัมพันธ์ผกผัน \(r^{-1}\)
+          </p>
+        </div>
+        <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-4 sm:p-5 shrink-0 flex flex-col gap-2 text-sm">
+          <div class="text-indigo-200 font-medium text-xs uppercase tracking-wider">สัญลักษณ์สำคัญในบทเรียน</div>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-slate-900/60 rounded-xl p-2.5 border border-white/10">
+              <div class="text-indigo-300 font-semibold text-base">\(A \times B\)</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">ผลคูณคาร์ทีเซียน</div>
+            </div>
+            <div class="bg-slate-900/60 rounded-xl p-2.5 border border-white/10">
+              <div class="text-sky-300 font-semibold text-base">\(r\)</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">ความสัมพันธ์</div>
+            </div>
+            <div class="bg-slate-900/60 rounded-xl p-2.5 border border-white/10">
+              <div class="text-rose-300 font-semibold text-base">\(r^{-1}\)</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">ความสัมพันธ์ผกผัน</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="divide-y divide-slate-200/80">
+    
+    <!-- Section 1: จุดประสงค์ -->
+    <section id="objectives" class="scroll-mt-16">
+      <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+          <div class="flex items-center gap-3 mb-5">
+            <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center text-sm shadow-sm">1</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-800">จุดประสงค์การเรียนรู้</h2>
+          </div>
+          
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="p-4 sm:p-5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start gap-3.5 hover:border-indigo-300 transition">
+              <div class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0 font-bold text-sm mt-0.5">
+                01
+              </div>
+              <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                เพื่อให้นักเรียนเข้าใจความหมายและการหา<strong class="text-indigo-700 font-semibold">ผลคูณคาร์ทีเซียน (\(A \times B\))</strong> ของเซตสองเซตได้
+              </p>
+            </div>
+
+            <div class="p-4 sm:p-5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start gap-3.5 hover:border-sky-300 transition">
+              <div class="w-8 h-8 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center shrink-0 font-bold text-sm mt-0.5">
+                02
+              </div>
+              <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                เพื่อให้นักเรียนสามารถระบุและเขียนแจกแจงสมาชิกของ<strong class="text-sky-700 font-semibold">ความสัมพันธ์ (\(r\))</strong> ได้
+              </p>
+            </div>
+
+            <div class="p-4 sm:p-5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start gap-3.5 hover:border-rose-300 transition">
+              <div class="w-8 h-8 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center shrink-0 font-bold text-sm mt-0.5">
+                03
+              </div>
+              <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                เพื่อให้นักเรียนสามารถหา<strong class="text-rose-700 font-semibold">ความสัมพันธ์ผกผัน (\(r^{-1}\))</strong> จากความสัมพันธ์ที่กำหนดให้ได้
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: สรุปเนื้อหา -->
+    <section id="summary" class="scroll-mt-16 bg-slate-50/60">
+      <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+          <div class="flex items-center gap-3 mb-6">
+            <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center text-sm shadow-sm">2</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-800">สรุปเนื้อหาและบทนิยาม</h2>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <!-- Card 2.1: Cartesian Product -->
+            <div class="rounded-2xl border border-indigo-100 bg-gradient-to-b from-indigo-50/70 to-white p-5 flex flex-col justify-between">
+              <div>
+                <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800 text-xs font-semibold mb-3">
+                  บทนิยามที่ 1
+                </div>
+                <h3 class="text-lg font-bold text-slate-900 mb-2">
+                  ผลคูณคาร์ทีเซียน (\(A \times B\))
+                </h3>
+                <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                  คือเซตของคู่อันดับ \((a, b)\) ทั้งหมด โดยที่สมาชิกตัวหน้า \(a \in A\) และสมาชิกตัวหลัง \(b \in B\)
+                </p>
+              </div>
+              <div class="bg-white border border-indigo-200/80 rounded-xl p-3.5 text-center shadow-xs overflow-x-auto">
+                <div class="text-xs text-slate-400 mb-1">สัญลักษณ์ทางคณิตศาสตร์</div>
+                <div class="text-indigo-900 font-medium text-sm sm:text-base">
+                  \(A \times B = \{ (a, b) \mid a \in A \text{ และ } b \in B \}\)
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 2.2: Relation -->
+            <div class="rounded-2xl border border-sky-100 bg-gradient-to-b from-sky-50/70 to-white p-5 flex flex-col justify-between">
+              <div>
+                <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-sky-100 text-sky-800 text-xs font-semibold mb-3">
+                  บทนิยามที่ 2
+                </div>
+                <h3 class="text-lg font-bold text-slate-900 mb-2">
+                  ความสัมพันธ์ (\(r\))
+                </h3>
+                <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                  เป็น<strong class="text-slate-800">สับเซต</strong>ของผลคูณคาร์ทีเซียน \(A \times B\) โดยเลือกเฉพาะคู่อันดับที่สอดคล้องกับเงื่อนไขที่กำหนด
+                </p>
+              </div>
+              <div class="bg-white border border-sky-200/80 rounded-xl p-3.5 text-center shadow-xs overflow-x-auto">
+                <div class="text-xs text-slate-400 mb-1">สัญลักษณ์ทางคณิตศาสตร์</div>
+                <div class="text-sky-900 font-medium text-sm sm:text-base">
+                  \(r \subseteq A \times B\)
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 2.3: Inverse Relation -->
+            <div class="rounded-2xl border border-rose-100 bg-gradient-to-b from-rose-50/70 to-white p-5 flex flex-col justify-between">
+              <div>
+                <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 text-xs font-semibold mb-3">
+                  บทนิยามที่ 3
+                </div>
+                <h3 class="text-lg font-bold text-slate-900 mb-2">
+                  ความสัมพันธ์ผกผัน (\(r^{-1}\))
+                </h3>
+                <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                  เกิดจากการ<strong class="text-slate-800">สลับที่สมาชิก</strong>ในแต่ละคู่อันดับของความสัมพันธ์ \(r\) จาก \((x, y)\) เป็น \((y, x)\)
+                </p>
+              </div>
+              <div class="bg-white border border-rose-200/80 rounded-xl p-3.5 text-center shadow-xs overflow-x-auto">
+                <div class="text-xs text-slate-400 mb-1">สัญลักษณ์ทางคณิตศาสตร์</div>
+                <div class="text-rose-900 font-medium text-sm sm:text-base">
+                  \(r^{-1} = \{ (y, x) \mid (x, y) \in r \}\)
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: โมเดลอินเทอร์แรกทีฟ -->
+    <section id="interactive-model" class="scroll-mt-16">
+      <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-md overflow-hidden">
+          <!-- Header -->
+          <div class="bg-slate-900 text-white px-6 py-5 sm:px-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div class="flex items-start sm:items-center gap-3">
+              <span class="w-8 h-8 rounded-xl bg-indigo-500 text-white font-bold flex items-center justify-center text-sm shrink-0 mt-0.5 sm:mt-0">3</span>
+              <div>
+                <h2 class="text-xl sm:text-2xl font-bold">โมเดลอินเทอร์แรกทีฟ: กราฟผลคูณคาร์ทีเซียนและความสัมพันธ์ผกผัน</h2>
+                <p class="text-slate-300 text-xs sm:text-sm mt-1">
+                  ปรับเปลี่ยนสมาชิกในเซต \(A\) และ \(B\) เลือกเงื่อนไขความสัมพันธ์ \(r\) และสังเกตการสะท้อนข้ามเส้นตรง \(y = x\) เพื่อเกิดเป็น \(r^{-1}\)
+                </p>
+              </div>
+            </div>
+            <button id="btn-reset-model" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition flex items-center gap-1.5 cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+              รีเซ็ตค่าเริ่มต้น
+            </button>
+          </div>
+
+          <!-- Controls & Visualization Grid -->
+          <div class="p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+            
+            <!-- Left Panel: Set Builders & Condition Controls (5 cols) -->
+            <div class="lg:col-span-5 space-y-5">
+              
+              <!-- Set A Builder -->
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="flex items-center justify-between mb-2.5">
+                  <label class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+                    สมาชิกของเซต \(A\) (แกน \(X\))
+                  </label>
+                  <span id="count-set-a" class="text-xs font-semibold px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800">\(n(A) = 4\)</span>
+                </div>
+                <div id="chips-set-a" class="flex flex-wrap gap-1.5 mb-3 min-h-[34px]"></div>
+                <div class="flex items-center gap-2">
+                  <select id="select-add-a" aria-label="เลือกตัวเลขเพิ่มในเซต A" class="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <option value="-2">-2</option>
+                    <option value="-1">-1</option>
+                    <option value="0">0</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5" selected>5</option>
+                    <option value="6">6</option>
+                  </select>
+                  <button id="btn-add-a" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-medium transition cursor-pointer">
+                    + เพิ่มใน \(A\)
+                  </button>
+                </div>
+              </div>
+
+              <!-- Set B Builder -->
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="flex items-center justify-between mb-2.5">
+                  <label class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-violet-600"></span>
+                    สมาชิกของเซต \(B\) (แกน \(Y\))
+                  </label>
+                  <span id="count-set-b" class="text-xs font-semibold px-2 py-0.5 rounded-md bg-violet-100 text-violet-800">\(n(B) = 5\)</span>
+                </div>
+                <div id="chips-set-b" class="flex flex-wrap gap-1.5 mb-3 min-h-[34px]"></div>
+                <div class="flex items-center gap-2">
+                  <select id="select-add-b" aria-label="เลือกตัวเลขเพิ่มในเซต B" class="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-violet-500">
+                    <option value="-2">-2</option>
+                    <option value="-1">-1</option>
+                    <option value="0">0</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                    <option value="6" selected>6</option>
+                  </select>
+                  <button id="btn-add-b" class="px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-xs sm:text-sm font-medium transition cursor-pointer">
+                    + เพิ่มใน \(B\)
+                  </button>
+                </div>
+              </div>
+
+              <!-- Relation Condition Selector -->
+              <div class="p-4 rounded-xl bg-sky-50/70 border border-sky-200">
+                <label for="relation-condition" class="block font-bold text-slate-800 text-sm mb-2">
+                  เงื่อนไขของความสัมพันธ์ \(r \subseteq A \times B\)
+                </label>
+                <select id="relation-condition" class="w-full bg-white border border-sky-300 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                  <option value="y_eq_x_plus_1" selected>r = { (x, y) ∈ A × B | y = x + 1 }</option>
+                  <option value="y_eq_2x">r = { (x, y) ∈ A × B | y = 2x }</option>
+                  <option value="y_gt_x">r = { (x, y) ∈ A × B | y > x }</option>
+                  <option value="x_plus_y_eq_5">r = { (x, y) ∈ A × B | x + y = 5 }</option>
+                  <option value="y_eq_x">r = { (x, y) ∈ A × B | y = x }</option>
+                  <option value="all">r = A × B (ทุกคู่อันดับในผลคูณคาร์ทีเซียน)</option>
+                </select>
+                <p id="condition-desc" class="text-xs text-sky-800 mt-2">
+                  เลือกคู่อันดับ \((x, y) \in A \times B\) ที่ค่าตัวหลัง \(y\) มากกว่าตัวหน้า \(x\) อยู่ 1
+                </p>
+              </div>
+
+              <!-- Inverse Relation Toggle & Visual Aids -->
+              <div class="p-4 rounded-xl bg-rose-50/70 border border-rose-200 space-y-3">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <div class="font-bold text-rose-950 text-sm">แสดงความสัมพันธ์ผกผัน \(r^{-1}\)</div>
+                    <div class="text-xs text-rose-700">สลับสมาชิก \((x, y) \leftrightarrow (y, x)\) บนกราฟ</div>
+                  </div>
+                  <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" id="toggle-inverse" class="sr-only peer" checked>
+                    <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-rose-400 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-rose-600"></div>
+                  </label>
+                </div>
+
+                <div class="flex items-center justify-between pt-2 border-t border-rose-200/60">
+                  <span class="text-xs text-rose-900 font-medium">แสดงเส้นสะท้อน \(y = x\) และเส้นเชื่อมคู่สะท้อน</span>
+                  <input type="checkbox" id="toggle-reflection" class="w-4 h-4 accent-rose-600 rounded cursor-pointer" checked>
+                </div>
+              </div>
+
+              <!-- Feedback message box (replaces alert) -->
+              <div id="model-toast" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-medium"></div>
+            </div>
+
+            <!-- Right Panel: Interactive Coordinate Plane + Live Roster Sets (7 cols) -->
+            <div class="lg:col-span-7 flex flex-col gap-5">
+              
+              <!-- Coordinate Plane Canvas Card -->
+              <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3 sm:p-4 flex flex-col">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3 px-1">
+                  <span class="text-xs sm:text-sm font-bold text-slate-700">ระนาบพิกัดฉาก (Coordinate Plane)</span>
+                  <div class="flex flex-wrap items-center gap-3 text-xs">
+                    <span class="inline-flex items-center gap-1.5 text-slate-600">
+                      <span class="w-2.5 h-2.5 rounded-full bg-slate-300 border border-slate-400"></span>
+                      \(A \times B\)
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 text-sky-700 font-medium">
+                      <span class="w-3 h-3 rounded-full bg-sky-600"></span>
+                      \(r\)
+                    </span>
+                    <span id="legend-inverse" class="inline-flex items-center gap-1.5 text-rose-700 font-medium">
+                      <span class="w-3 h-3 rounded-sm rotate-45 bg-rose-500"></span>
+                      \(r^{-1}\)
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Responsive Canvas Wrapper -->
+                <div id="canvas-wrapper" class="relative w-full aspect-square max-h-[420px] mx-auto bg-white rounded-xl border border-slate-200 shadow-inner overflow-hidden">
+                  <canvas id="cartesian-canvas"></canvas>
+                  <!-- Hover Tooltip -->
+                  <div id="canvas-tooltip" class="pointer-events-none hidden absolute z-10 px-2.5 py-1.5 rounded-lg bg-slate-900/95 text-white text-xs font-mono shadow-lg whitespace-nowrap"></div>
+                </div>
+                <div class="text-[11px] text-slate-500 mt-2 text-center">
+                  💡 แตะหรือเลื่อนเมาส์เหนือจุดบนกราฟเพื่อดูพิกัด \((x, y)\) และคู่สะท้อน \((y, x)\)
+                </div>
+              </div>
+
+              <!-- Real-time Set Roster Display -->
+              <div class="grid grid-cols-1 gap-3">
+                <!-- A x B Roster -->
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="text-xs font-bold text-indigo-900">1) ผลคูณคาร์ทีเซียน \(A \times B\)</span>
+                    <span id="badge-axb-count" class="text-xs font-semibold text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded-md">\(n(A \times B) = 20\)</span>
+                  </div>
+                  <div id="roster-axb" class="font-mono text-xs sm:text-sm text-slate-700 max-h-20 overflow-y-auto custom-scroll leading-relaxed"></div>
+                </div>
+
+                <!-- Relation r and Inverse r^-1 Roster side by side on sm+ -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div class="p-3.5 rounded-xl bg-sky-50/70 border border-sky-200">
+                    <div class="flex items-center justify-between mb-1">
+                      <span class="text-xs font-bold text-sky-900">2) ความสัมพันธ์ \(r\)</span>
+                      <span id="badge-r-count" class="text-xs font-semibold text-sky-700 bg-sky-100 px-2 py-0.5 rounded-md">\(n(r) = 4\)</span>
+                    </div>
+                    <div id="roster-r" class="font-mono text-xs sm:text-sm text-sky-950 max-h-24 overflow-y-auto custom-scroll leading-relaxed"></div>
+                  </div>
+
+                  <div class="p-3.5 rounded-xl bg-rose-50/70 border border-rose-200">
+                    <div class="flex items-center justify-between mb-1">
+                      <span class="text-xs font-bold text-rose-900">3) ความสัมพันธ์ผกผัน \(r^{-1}\)</span>
+                      <span id="badge-rinv-count" class="text-xs font-semibold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-md">\(n(r^{-1}) = 4\)</span>
+                    </div>
+                    <div id="roster-rinv" class="font-mono text-xs sm:text-sm text-rose-950 max-h-24 overflow-y-auto custom-scroll leading-relaxed"></div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: คำถามหลังการทดลอง 5 ข้อ -->
+    <section id="post-lab-questions" class="scroll-mt-16 bg-slate-50/70">
+      <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center text-sm shadow-sm">4</span>
+              <div>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-800">คำถามหลังการทดลอง (5 ข้อ)</h2>
+                <p class="text-xs sm:text-sm text-slate-500">ทดลองตอบคำถามจากโมเดลด้านบน แล้วคลิกปุ่มเพื่อตรวจสอบเฉลยที่ถูกต้อง</p>
+              </div>
+            </div>
+            <button onclick="toggleAllAnswers('post-lab')" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition cursor-pointer">
+              แสดง / ซ่อนเฉลยทั้งหมด
+            </button>
+          </div>
+
+          <div class="space-y-4">
+            <!-- Q1 -->
+            <div class="p-4 sm:p-5 rounded-xl border border-slate-200 bg-slate-50/50">
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                <div class="space-y-1">
+                  <span class="inline-block text-xs font-bold text-indigo-600 uppercase tracking-wider">ข้อที่ 1</span>
+                  <p class="text-slate-800 font-medium text-sm sm:text-base">
+                    ถ้าเซต \(A\) มีสมาชิก \(m\) ตัว (เช่น \(n(A) = 3\)) และเซต \(B\) มีสมาชิก \(n\) ตัว (เช่น \(n(B) = 4\)) จำนวนสมาชิกของ \(A \times B\) มีค่าเท่าใด
+                  </p>
+                </div>
+                <button onclick="toggleAnswer('ans-post-1')" class="shrink-0 px-3.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-indigo-500 hover:text-indigo-600 text-slate-700 text-xs font-semibold transition cursor-pointer">
+                  ดูเฉลย
+                </button>
+              </div>
+              <div id="ans-post-1" class="post-lab-answer hidden mt-3 pt-3 border-t border-slate-200 text-sm text-emerald-900 bg-emerald-50/80 p-3.5 rounded-lg">
+                <strong>แนวคำตอบ:</strong> จำนวนสมาชิกของผลคูณคาร์ทีเซียน \(A \times B\) เท่ากับผลคูณของจำนวนสมาชิกของเซตทั้งสอง นั่นคือ 
+                \(n(A \times B) = n(A) \times n(B) = m \cdot n\) 
+                <br class="my-1">
+                (ตัวอย่าง: หาก \(n(A) = 3\) และ \(n(B) = 4\) จะได้ \(n(A \times B) = 3 \times 4 = 12\) คู่อันดับ)
+              </div>
+            </div>
+
+            <!-- Q2 -->
+            <div class="p-4 sm:p-5 rounded-xl border border-slate-200 bg-slate-50/50">
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                <div class="space-y-1">
+                  <span class="inline-block text-xs font-bold text-indigo-600 uppercase tracking-wider">ข้อที่ 2</span>
+                  <p class="text-slate-800 font-medium text-sm sm:text-base">
+                    จากแบบจำลอง หากกำหนดให้ \(r = \{ (1, 2), (2, 4), (3, 6) \}\) สมาชิกของความสัมพันธ์ผกผัน \(r^{-1}\) คืออะไร
+                  </p>
+                </div>
+                <button onclick="toggleAnswer('ans-post-2')" class="shrink-0 px-3.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-indigo-500 hover:text-indigo-600 text-slate-700 text-xs font-semibold transition cursor-pointer">
+                  ดูเฉลย
+                </button>
+              </div>
+              <div id="ans-post-2" class="post-lab-answer hidden mt-3 pt-3 border-t border-slate-200 text-sm text-emerald-900 bg-emerald-50/80 p-3.5 rounded-lg">
+                <strong>แนวคำตอบ:</strong> สลับที่สมาชิกตัวหน้าและตัวหลังในแต่ละคู่อันดับของ \(r\) จะได้
+                \(r^{-1} = \{ (2, 1), (4, 2), (6, 3) \}\)
+              </div>
+            </div>
+
+            <!-- Q3 -->
+            <div class="p-4 sm:p-5 rounded-xl border border-slate-200 bg-slate-50/50">
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                <div class="space-y-1">
+                  <span class="inline-block text-xs font-bold text-indigo-600 uppercase tracking-wider">ข้อที่ 3</span>
+                  <p class="text-slate-800 font-medium text-sm sm:text-base">
+                    กราฟของผลคูณคาร์ทีเซียนของเซตจำกัดในระนาบจะปรากฏในลักษณะใด (เส้นตรง จุด หรือพื้นที่)
+                  </p>
+                </div>
+                <button onclick="toggleAnswer('ans-post-3')" class="shrink-0 px-3.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-indigo-500 hover:text-indigo-600 text-slate-700 text-xs font-semibold transition cursor-pointer">
+                  ดูเฉลย
+                </button>
+              </div>
+              <div id="ans-post-3" class="post-lab-answer hidden mt-3 pt-3 border-t border-slate-200 text-sm text-emerald-900 bg-emerald-50/80 p-3.5 rounded-lg">
+                <strong>แนวคำตอบ:</strong> จะปรากฏในลักษณะเป็น <strong>จุด (Discrete Points)</strong> เรียงกันเป็นตารางตามพิกัด \((x, y)\) ของสมาชิกในเซตจำกัดทั้งสอง ไม่ต่อเนื่องเป็นเส้นตรงหรือพื้นที่ทึบ
+              </div>
+            </div>
+
+            <!-- Q4 -->
+            <div class="p-4 sm:p-5 rounded-xl border border-slate-200 bg-slate-50/50">
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                <div class="space-y-1">
+                  <span class="inline-block text-xs font-bold text-indigo-600 uppercase tracking-wider">ข้อที่ 4</span>
+                  <p class="text-slate-800 font-medium text-sm sm:text-base">
+                    โดเมนของความสัมพันธ์ผกผัน (\(D_{r^{-1}}\)) จะมีความสัมพันธ์อย่างไรกับเรนจ์ของความสัมพันธ์ (\(R_r\))
+                  </p>
+                </div>
+                <button onclick="toggleAnswer('ans-post-4')" class="shrink-0 px-3.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-indigo-500 hover:text-indigo-600 text-slate-700 text-xs font-semibold transition cursor-pointer">
+                  ดูเฉลย
+                </button>
+              </div>
+              <div id="ans-post-4" class="post-lab-answer hidden mt-3 pt-3 border-t border-slate-200 text-sm text-emerald-900 bg-emerald-50/80 p-3.5 rounded-lg">
+                <strong>แนวคำตอบ:</strong> <strong>เท่ากันเสมอ</strong> นั่นคือ \(D_{r^{-1}} = R_r\) (และในทำนองเดียวกัน เรนจ์ของความสัมพันธ์ผกผันจะเท่ากับโดเมนของความสัมพันธ์เดิม หรือ \(R_{r^{-1}} = D_r\)) เนื่องจากการสลับที่สมาชิกตัวหน้าและตัวหลังในคู่อันดับ
+              </div>
+            </div>
+
+            <!-- Q5 -->
+            <div class="p-4 sm:p-5 rounded-xl border border-slate-200 bg-slate-50/50">
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                <div class="space-y-1">
+                  <span class="inline-block text-xs font-bold text-indigo-600 uppercase tracking-wider">ข้อที่ 5</span>
+                  <p class="text-slate-800 font-medium text-sm sm:text-base">
+                    หากความสัมพันธ์ \(r\) คือเซตว่าง (\(\emptyset\)) ความสัมพันธ์ผกผัน \(r^{-1}\) จะเป็นเซตใด
+                  </p>
+                </div>
+                <button onclick="toggleAnswer('ans-post-5')" class="shrink-0 px-3.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-indigo-500 hover:text-indigo-600 text-slate-700 text-xs font-semibold transition cursor-pointer">
+                  ดูเฉลย
+                </button>
+              </div>
+              <div id="ans-post-5" class="post-lab-answer hidden mt-3 pt-3 border-t border-slate-200 text-sm text-emerald-900 bg-emerald-50/80 p-3.5 rounded-lg">
+                <strong>แนวคำตอบ:</strong> ความสัมพันธ์ผกผัน \(r^{-1}\) จะเป็น <strong>เซตว่าง (\(\emptyset\))</strong> เช่นกัน เนื่องจากไม่มีคู่อันดับใดใน \(r\) ให้สลับสมาชิก
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: คำถามสรุป 5 ข้อ -->
+    <section id="summary-questions" class="scroll-mt-16">
+      <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-xl bg-violet-600 text-white font-bold flex items-center justify-center text-sm shadow-sm">5</span>
+              <div>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-800">คำถามสรุปความเข้าใจ (5 ข้อ)</h2>
+                <p class="text-xs sm:text-sm text-slate-500">ทบทวนมโนทัศน์หลักและฝึกเขียนแสดงวิธีทำทางคณิตศาสตร์</p>
+              </div>
+            </div>
+            <button onclick="toggleAllAnswers('summary-q')" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-700 text-xs font-semibold transition cursor-pointer">
+              แสดง / ซ่อนเฉลยทั้งหมด
+            </button>
+          </div>
+
+          <div class="space-y-4">
+            <!-- S1 -->
+            <div class="p-4 sm:p-5 rounded-xl border border-slate-200 bg-slate-50/50">
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                <div class="space-y-1">
+                  <span class="inline-block text-xs font-bold text-violet-600 uppercase tracking-wider">ข้อที่ 1</span>
+                  <p class="text-slate-800 font-medium text-sm sm:text-base">
+                    จงอธิบายความแตกต่างระหว่างเซตของผลคูณคาร์ทีเซียนกับความสัมพันธ์
+                  </p>
+                </div>
+                <button onclick="toggleAnswer('ans-sum-1')" class="shrink-0 px-3.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-violet-500 hover:text-violet-600 text-slate-700 text-xs font-semibold transition cursor-pointer">
+                  ดูแนวคำตอบ
+                </button>
+              </div>
+              <div id="ans-sum-1" class="summary-q-answer hidden mt-3 pt-3 border-t border-slate-200 text-sm text-indigo-950 bg-indigo-50/80 p-3.5 rounded-lg leading-relaxed">
+                <strong>แนวคำตอบ:</strong> <strong>ผลคูณคาร์ทีเซียน (\(A \times B\))</strong> คือเซตที่รวบรวมคู่อันดับ \((a, b)\) ที่เป็นไปได้<em>ทั้งหมด</em>จากการจับคู่สมาชิกทุกตัวของ \(A\) กับสมาชิกทุกตัวของ \(B\) โดยไม่มีเงื่อนไขเพิ่มเติม ส่วน <strong>ความสัมพันธ์ (\(r\))</strong> คือการคัดเลือกเฉพาะคู่อันดับบางส่วน (หรือทั้งหมด) จาก \(A \times B\) ที่เป็นไปตามเงื่อนไขที่กำหนด ดังนั้น \(r\) จึงเป็นสับเซตของ \(A \times B\) (\(r \subseteq A \times B\))
+              </div>
+            </div>
+
+            <!-- S2 -->
+            <div class="p-4 sm:p-5 rounded-xl border border-slate-200 bg-slate-50/50">
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                <div class="space-y-1">
+                  <span class="inline-block text-xs font-bold text-violet-600 uppercase tracking-wider">ข้อที่ 2</span>
+                  <p class="text-slate-800 font-medium text-sm sm:text-base">
+                    กำหนดให้ \(A = \{ 1, 2 \}\) และ \(B = \{ 3, 4, 5 \}\) จงหา \(A \times B\) พร้อมเขียนแจกแจงสมาชิกทั้งหมด
+                  </p>
+                </div>
+                <button onclick="toggleAnswer('ans-sum-2')" class="shrink-0 px-3.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-violet-500 hover:text-violet-600 text-slate-700 text-xs font-semibold transition cursor-pointer">
+                  ดูแนวคำตอบ
+                </button>
+              </div>
+              <div id="ans-sum-2" class="summary-q-answer hidden mt-3 pt-3 border-t border-slate-200 text-sm text-indigo-950 bg-indigo-50/80 p-3.5 rounded-lg leading-relaxed">
+                <strong>แนวคำตอบ:</strong> จับคู่สมาชิกแต่ละตัวใน \(A\) เป็นตัวหน้า และสมาชิกแต่ละตัวใน \(B\) เป็นตัวหลัง จะได้สมาชิกทั้งหมด \(2 \times 3 = 6\) คู่อันดับ ดังนี้:
+                <div class="mt-1.5 font-medium">
+                  \(A \times B = \{ (1, 3), (1, 4), (1, 5), (2, 3), (2, 4), (2, 5) \}\)
+                </div>
+              </div>
+            </div>
+
+            <!-- S3 -->
+            <div class="p-4 sm:p-5 rounded-xl border border-slate-200 bg-slate-50/50">
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                <div class="space-y-1">
+                  <span class="inline-block text-xs font-bold text-violet-600 uppercase tracking-wider">ข้อที่ 3</span>
+                  <p class="text-slate-800 font-medium text-sm sm:text-base">
+                    ถ้าความสัมพันธ์ \(r = \{ (x, y) \in \mathbb{R} \times \mathbb{R} \mid y = 2x + 3 \}\) จงหาความสัมพันธ์ผกผัน \(r^{-1}\) ในรูปสมการ
+                  </p>
+                </div>
+                <button onclick="toggleAnswer('ans-sum-3')" class="shrink-0 px-3.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-violet-500 hover:text-violet-600 text-slate-700 text-xs font-semibold transition cursor-pointer">
+                  ดูแนวคำตอบ
+                </button>
+              </div>
+              <div id="ans-sum-3" class="summary-q-answer hidden mt-3 pt-3 border-t border-slate-200 text-sm text-indigo-950 bg-indigo-50/80 p-3.5 rounded-lg leading-relaxed">
+                <strong>แนวคำตอบ:</strong> เปลี่ยนตัวแปร \(x\) เป็น \(y\) และเปลี่ยน \(y\) เป็น \(x\) ในเงื่อนไขสมการ:
+                <div class="mt-1.5 space-y-1">
+                  <div>จาก \(y = 2x + 3\) สลับตัวแปรจะได้ \(x = 2y + 3\)</div>
+                  <div>จัดรูปให้ \(y\) อยู่ในเทอมของ \(x\) จะได้ \(y = \dfrac{x - 3}{2}\)</div>
+                  <div>ดังนั้น \(r^{-1} = \left\{ (x, y) \in \mathbb{R} \times \mathbb{R} \;\middle|\; y = \dfrac{x - 3}{2} \right\}\)</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- S4 -->
+            <div class="p-4 sm:p-5 rounded-xl border border-slate-200 bg-slate-50/50">
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                <div class="space-y-1">
+                  <span class="inline-block text-xs font-bold text-violet-600 uppercase tracking-wider">ข้อที่ 4</span>
+                  <p class="text-slate-800 font-medium text-sm sm:text-base">
+                    เหตุใดความสัมพันธ์จึงต้องเป็นสับเซตของผลคูณคาร์ทีเซียนเสมอ
+                  </p>
+                </div>
+                <button onclick="toggleAnswer('ans-sum-4')" class="shrink-0 px-3.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-violet-500 hover:text-violet-600 text-slate-700 text-xs font-semibold transition cursor-pointer">
+                  ดูแนวคำตอบ
+                </button>
+              </div>
+              <div id="ans-sum-4" class="summary-q-answer hidden mt-3 pt-3 border-t border-slate-200 text-sm text-indigo-950 bg-indigo-50/80 p-3.5 rounded-lg leading-relaxed">
+                <strong>แนวคำตอบ:</strong> เพราะความสัมพันธ์จากเซต \(A\) ไปเซต \(B\) เป็นการจับคู่ระหว่างสมาชิกตัวหน้าจากเซต \(A\) กับสมาชิกตัวหลังจากเซต \(B\) เท่านั้น ซึ่งผลคูณคาร์ทีเซียน \(A \times B\) ได้รวบรวมคู่อันดับทุกคู่ที่เป็นไปได้ระหว่างเซตทั้งสองไว้ทั้งหมดแล้ว ดังนั้นสมาชิกทุกตัวของความสัมพันธ์ \(r\) จึงต้องเป็นสมาชิกของ \(A \times B\) ด้วยเสมอ (\(r \subseteq A \times B\))
+              </div>
+            </div>
+
+            <!-- S5 -->
+            <div class="p-4 sm:p-5 rounded-xl border border-slate-200 bg-slate-50/50">
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                <div class="space-y-1">
+                  <span class="inline-block text-xs font-bold text-violet-600 uppercase tracking-wider">ข้อที่ 5</span>
+                  <p class="text-slate-800 font-medium text-sm sm:text-base">
+                    หากสลับที่เซต \(A\) และ \(B\) ในผลคูณคาร์ทีเซียน \(A \times B\) เป็น \(B \times A\) สมาชิกคู่อันดับจะเปลี่ยนแปลงอย่างไร จงยกตัวอย่างประกอบ
+                  </p>
+                </div>
+                <button onclick="toggleAnswer('ans-sum-5')" class="shrink-0 px-3.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-violet-500 hover:text-violet-600 text-slate-700 text-xs font-semibold transition cursor-pointer">
+                  ดูแนวคำตอบ
+                </button>
+              </div>
+              <div id="ans-sum-5" class="summary-q-answer hidden mt-3 pt-3 border-t border-slate-200 text-sm text-indigo-950 bg-indigo-50/80 p-3.5 rounded-lg leading-relaxed">
+                <strong>แนวคำตอบ:</strong> สมาชิกตัวหน้าและตัวหลังในแต่ละคู่อันดับจะสลับตำแหน่งกันจาก \((a, b)\) เป็น \((b, a)\) ซึ่งโดยทั่วไป \(A \times B \neq B \times A\) (ยกเว้นกรณี \(A = B\) หรือเซตใดเซตหนึ่งเป็นเซตว่าง)
+                <div class="mt-1.5">
+                  <strong>ตัวอย่าง:</strong> กำหนด \(A = \{ 1 \}\) และ \(B = \{ 2, 3 \}\) จะได้
+                  \(A \times B = \{ (1, 2), (1, 3) \}\) ในขณะที่ \(B \times A = \{ (2, 1), (3, 1) \}\)
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900 text-slate-400 border-t border-slate-800 mt-8">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
+      <div>
+        สื่อการเรียนรู้คณิตศาสตร์เชิงโต้ตอบ: <span class="text-slate-200 font-medium">ผลคูณคาร์ทีเซียน ความสัมพันธ์ และความสัมพันธ์ผกผัน</span>
+      </div>
+      <div class="text-slate-500">
+        ออกแบบเพื่อความถูกต้องทางสัญลักษณ์คณิตศาสตร์และการเรียนรู้เชิงภาพ
+      </div>
+    </div>
+  </footer>
+
+  <!-- Interactive Model & Math Rendering Script -->
+  <script>
+    // ==========================================
+    // 1. State Management for Interactive Model
+    // ==========================================
+    const DEFAULT_SET_A = [1, 2, 3, 4];
+    const DEFAULT_SET_B = [1, 2, 3, 4, 5];
+
+    const state = {
+      setA: [...DEFAULT_SET_A],
+      setB: [...DEFAULT_SET_B],
+      condition: 'y_eq_x_plus_1',
+      showInverse: true,
+      showReflection: true,
+      hoveredPoint: null,
+      renderedPoints: [] // Stores screen coordinates for hit-testing
+    };
+
+    const CONDITION_DESCRIPTIONS = {
+      y_eq_x_plus_1: 'เลือกคู่อันดับ (x, y) ∈ A × B ที่ค่าตัวหลัง y มากกว่าตัวหน้า x อยู่ 1',
+      y_eq_2x: 'เลือกคู่อันดับ (x, y) ∈ A × B ที่ค่าตัวหลัง y เป็นสองเท่าของตัวหน้า x',
+      y_gt_x: 'เลือกคู่อันดับ (x, y) ∈ A × B ที่ค่าตัวหลัง y มากกว่าตัวหน้า x',
+      x_plus_y_eq_5: 'เลือกคู่อันดับ (x, y) ∈ A × B ที่ผลบวกของสมาชิกตัวหน้าและตัวหลังเท่ากับ 5',
+      y_eq_x: 'เลือกคู่อันดับ (x, y) ∈ A × B ที่สมาชิกตัวหน้าและตัวหลังเท่ากัน (สะท้อนแล้วได้จุดเดิม)',
+      all: 'เลือกทุกคู่อันดับที่เป็นสมาชิกของผลคูณคาร์ทีเซียน A × B'
+    };
+
+    // ==========================================
+    // 2. DOM Elements
+    // ==========================================
+    const chipsSetA = document.getElementById('chips-set-a');
+    const chipsSetB = document.getElementById('chips-set-b');
+    const countSetA = document.getElementById('count-set-a');
+    const countSetB = document.getElementById('count-set-b');
+    const selectAddA = document.getElementById('select-add-a');
+    const selectAddB = document.getElementById('select-add-b');
+    const btnAddA = document.getElementById('btn-add-a');
+    const btnAddB = document.getElementById('btn-add-b');
+    const btnReset = document.getElementById('btn-reset-model');
+    const conditionSelect = document.getElementById('relation-condition');
+    const conditionDesc = document.getElementById('condition-desc');
+    const toggleInverse = document.getElementById('toggle-inverse');
+    const toggleReflection = document.getElementById('toggle-reflection');
+    const legendInverse = document.getElementById('legend-inverse');
+    const modelToast = document.getElementById('model-toast');
+
+    const rosterAxB = document.getElementById('roster-axb');
+    const rosterR = document.getElementById('roster-r');
+    const rosterRInv = document.getElementById('roster-rinv');
+    const badgeAxBCount = document.getElementById('badge-axb-count');
+    const badgeRCount = document.getElementById('badge-r-count');
+    const badgeRInvCount = document.getElementById('badge-rinv-count');
+
+    const canvas = document.getElementById('cartesian-canvas');
+    const canvasWrapper = document.getElementById('canvas-wrapper');
+    const tooltip = document.getElementById('canvas-tooltip');
+    const ctx = canvas.getContext('2d');
+
+    // ==========================================
+    // 3. Helper Functions & Math Evaluation
+    // ==========================================
+    function showToast(msg) {
+      modelToast.textContent = msg;
+      modelToast.classList.remove('hidden');
+      clearTimeout(modelToast._timer);
+      modelToast._timer = setTimeout(() => {
+        modelToast.classList.add('hidden');
+      }, 3000);
+    }
+
+    function renderKaTeXInElement(el) {
+      if (window.renderMathInElement) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '\\(', right: '\\)', display: false },
+            { left: '\\[', right: '\\]', display: true }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    function checkCondition(x, y, cond) {
+      switch (cond) {
+        case 'y_eq_x_plus_1': return y === x + 1;
+        case 'y_eq_2x': return y === 2 * x;
+        case 'y_gt_x': return y > x;
+        case 'x_plus_y_eq_5': return x + y === 5;
+        case 'y_eq_x': return y === x;
+        case 'all': return true;
+        default: return false;
+      }
+    }
+
+    function computeSets() {
+      const sortedA = [...state.setA].sort((a, b) => a - b);
+      const sortedB = [...state.setB].sort((a, b) => a - b);
+
+      const axb = [];
+      const r = [];
+      const rInv = [];
+
+      for (const a of sortedA) {
+        for (const b of sortedB) {
+          axb.push([a, b]);
+          if (checkCondition(a, b, state.condition)) {
+            r.push([a, b]);
+            rInv.push([b, a]);
+          }
+        }
+      }
+
+      return { sortedA, sortedB, axb, r, rInv };
+    }
+
+    function formatSetPairs(pairs) {
+      if (pairs.length === 0) return '∅ (เซตว่าง)';
+      return '{ ' + pairs.map(([x, y]) => `(${x}, ${y})`).join(', ') + ' }';
+    }
+
+    // ==========================================
+    // 4. UI Rendering (Chips & Rosters)
+    // ==========================================
+    function renderSetChips() {
+      // Set A Chips
+      chipsSetA.innerHTML = '';
+      if (state.setA.length === 0) {
+        chipsSetA.innerHTML = '<span class="text-xs text-slate-400 italic py-1">เซตว่าง (∅) — กรุณาเพิ่มสมาชิก</span>';
+      } else {
+        [...state.setA].sort((a, b) => a - b).forEach(val => {
+          const chip = document.createElement('span');
+          chip.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-indigo-200 text-indigo-900 font-mono text-xs font-semibold shadow-2xs';
+          chip.innerHTML = `${val} <button type="button" aria-label="ลบ ${val} ออกจากเซต A" class="text-slate-400 hover:text-rose-600 font-bold cursor-pointer">&times;</button>`;
+          chip.querySelector('button').addEventListener('click', () => {
+            state.setA = state.setA.filter(item => item !== val);
+            updateAll();
+          });
+          chipsSetA.appendChild(chip);
+        });
+      }
+
+      // Set B Chips
+      chipsSetB.innerHTML = '';
+      if (state.setB.length === 0) {
+        chipsSetB.innerHTML = '<span class="text-xs text-slate-400 italic py-1">เซตว่าง (∅) — กรุณาเพิ่มสมาชิก</span>';
+      } else {
+        [...state.setB].sort((a, b) => a - b).forEach(val => {
+          const chip = document.createElement('span');
+          chip.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-violet-200 text-violet-900 font-mono text-xs font-semibold shadow-2xs';
+          chip.innerHTML = `${val} <button type="button" aria-label="ลบ ${val} ออกจากเซต B" class="text-slate-400 hover:text-rose-600 font-bold cursor-pointer">&times;</button>`;
+          chip.querySelector('button').addEventListener('click', () => {
+            state.setB = state.setB.filter(item => item !== val);
+            updateAll();
+          });
+          chipsSetB.appendChild(chip);
+        });
+      }
+
+      countSetA.innerHTML = `\\(n(A) = ${state.setA.length}\\)`;
+      countSetB.innerHTML = `\\(n(B) = ${state.setB.length}\\)`;
+      renderKaTeXInElement(countSetA);
+      renderKaTeXInElement(countSetB);
+    }
+
+    function updateRosters(axb, r, rInv) {
+      rosterAxB.textContent = formatSetPairs(axb);
+      rosterR.textContent = formatSetPairs(r);
+      rosterRInv.textContent = state.showInverse
+        ? formatSetPairs(rInv)
+        : 'ปิดการแสดงผล (เปิดสวิตช์ด้านซ้ายเพื่อดู r⁻¹)';
+
+      badgeAxBCount.innerHTML = `\\(n(A \\times B) = ${axb.length}\\)`;
+      badgeRCount.innerHTML = `\\(n(r) = ${r.length}\\)`;
+      badgeRInvCount.innerHTML = `\\(n(r^{-1}) = ${rInv.length}\\)`;
+
+      renderKaTeXInElement(badgeAxBCount);
+      renderKaTeXInElement(badgeRCount);
+      renderKaTeXInElement(badgeRInvCount);
+    }
+
+    // ==========================================
+    // 5. Coordinate Plane Drawing (HTML5 Canvas)
+    // ==========================================
+    function drawGraph(axb, r, rInv) {
+      const rect = canvasWrapper.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const size = Math.max(260, Math.floor(rect.width));
+
+      canvas.width = size * dpr;
+      canvas.height = size * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Clear canvas
+      ctx.clearRect(0, 0, size, size);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, size, size);
+
+      // Determine coordinate bounds dynamically (-3 to 7 minimum so axes and reflections fit nicely)
+      const allValues = [...state.setA, ...state.setB, -2, 6];
+      const minVal = Math.min(...allValues) - 1;
+      const maxVal = Math.max(...allValues) + 1;
+      const range = maxVal - minVal;
+
+      const padding = 36;
+      const plotSize = size - padding * 2;
+      const step = plotSize / range;
+
+      const toScreenX = (x) => padding + (x - minVal) * step;
+      const toScreenY = (y) => size - padding - (y - minVal) * step;
+
+      // 1. Draw Grid Lines & Axis Labels
+      ctx.lineWidth = 1;
+      ctx.font = '500 11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      for (let v = minVal; v <= maxVal; v++) {
+        const sx = toScreenX(v);
+        const sy = toScreenY(v);
+
+        // Vertical grid
+        ctx.strokeStyle = v === 0 ? '#64748b' : '#f1f5f9';
+        ctx.lineWidth = v === 0 ? 1.8 : 1;
+        ctx.beginPath();
+        ctx.moveTo(sx, padding);
+        ctx.lineTo(sx, size - padding);
+        ctx.stroke();
+
+        // Horizontal grid
+        ctx.strokeStyle = v === 0 ? '#64748b' : '#f1f5f9';
+        ctx.lineWidth = v === 0 ? 1.8 : 1;
+        ctx.beginPath();
+        ctx.moveTo(padding, sy);
+        ctx.lineTo(size - padding, sy);
+        ctx.stroke();
+
+        // Tick numbers along bottom and left edges
+        if (v !== 0) {
+          ctx.fillStyle = '#64748b';
+          ctx.fillText(v.toString(), sx, size - padding + 16);
+          ctx.fillText(v.toString(), padding - 16, sy);
+        }
+      }
+
+      // Origin label (0)
+      const originX = toScreenX(0);
+      const originY = toScreenY(0);
+      if (originX >= padding && originX <= size - padding && originY >= padding && originY <= size - padding) {
+        ctx.fillStyle = '#475569';
+        ctx.fillText('0', originX - 10, originY + 12);
+      }
+
+      // Axis Titles (X and Y)
+      ctx.fillStyle = '#1e293b';
+      ctx.font = 'bold 12px "Prompt", sans-serif';
+      ctx.fillText('X (A)', size - padding + 4, originY - 12);
+      ctx.fillText('Y (B)', originX + 20, padding - 12);
+
+      // 2. Draw Line of Reflection y = x
+      if (state.showReflection) {
+        ctx.save();
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([6, 5]);
+        ctx.beginPath();
+        ctx.moveTo(toScreenX(minVal), toScreenY(minVal));
+        ctx.lineTo(toScreenX(maxVal), toScreenY(maxVal));
+        ctx.stroke();
+
+        // Label y = x
+        ctx.fillStyle = '#64748b';
+        ctx.font = 'italic 11px "JetBrains Mono", monospace';
+        ctx.fillText('y = x', toScreenX(maxVal) - 24, toScreenY(maxVal) + 14);
+        ctx.restore();
+      }
+
+      // 3. Draw Reflection Connectors between (x, y) in r and (y, x) in r^-1
+      if (state.showInverse && state.showReflection) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(244, 63, 94, 0.35)';
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([3, 3]);
+        r.forEach(([x, y]) => {
+          if (x !== y) {
+            ctx.beginPath();
+            ctx.moveTo(toScreenX(x), toScreenY(y));
+            ctx.lineTo(toScreenX(y), toScreenY(x));
+            ctx.stroke();
+          }
+        });
+        ctx.restore();
+      }
+
+      // Prepare rendered points list for interactive tooltips
+      state.renderedPoints = [];
+
+      // Helper sets for fast lookup
+      const rKeySet = new Set(r.map(([x, y]) => `${x},${y}`));
+      const rInvKeySet = new Set(rInv.map(([x, y]) => `${x},${y}`));
+
+      // 4. Draw A x B points (base layer)
+      axb.forEach(([x, y]) => {
+        const key = `${x},${y}`;
+        const sx = toScreenX(x);
+        const sy = toScreenY(y);
+
+        if (!rKeySet.has(key) && !(state.showInverse && rInvKeySet.has(key))) {
+          ctx.beginPath();
+          ctx.arc(sx, sy, 4, 0, Math.PI * 2);
+          ctx.fillStyle = '#cbd5e1';
+          ctx.fill();
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          state.renderedPoints.push({ x, y, sx, sy, type: 'A × B' });
+        }
+      });
+
+      // 5. Draw Inverse Relation r^-1 points (Rose Diamond)
+      if (state.showInverse) {
+        rInv.forEach(([x, y]) => {
+          const sx = toScreenX(x);
+          const sy = toScreenY(y);
+          const isAlsoInR = rKeySet.has(`${x},${y}`);
+
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.rotate(Math.PI / 4);
+          const dSize = isAlsoInR ? 13 : 11;
+          ctx.fillStyle = 'rgba(244, 63, 94, 0.25)';
+          ctx.strokeStyle = '#e11d48';
+          ctx.lineWidth = 2;
+          ctx.fillRect(-dSize / 2, -dSize / 2, dSize, dSize);
+          ctx.strokeRect(-dSize / 2, -dSize / 2, dSize, dSize);
+          ctx.restore();
+
+          state.renderedPoints.push({
+            x,
+            y,
+            sx,
+            sy,
+            type: isAlsoInR ? 'r และ r⁻¹' : 'r⁻¹ (ผกผัน)'
+          });
+        });
+      }
+
+      // 6. Draw Relation r points (Sky Blue Circle)
+      r.forEach(([x, y]) => {
+        const sx = toScreenX(x);
+        const sy = toScreenY(y);
+
+        ctx.beginPath();
+        ctx.arc(sx, sy, 6, 0, Math.PI * 2);
+        ctx.fillStyle = '#0284c7';
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Outer ring
+        ctx.beginPath();
+        ctx.arc(sx, sy, 7.5, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(2, 132, 199, 0.35)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        const isAlsoInInv = state.showInverse && rInvKeySet.has(`${x},${y}`);
+        state.renderedPoints.push({
+          x,
+          y,
+          sx,
+          sy,
+          type: isAlsoInInv ? 'r และ r⁻¹' : 'r (ความสัมพันธ์)'
+        });
+      });
+    }
+
+    // ==========================================
+    // 6. Master Update Function
+    // ==========================================
+    function updateAll() {
+      renderSetChips();
+      const { axb, r, rInv } = computeSets();
+      updateRosters(axb, r, rInv);
+      drawGraph(axb, r, rInv);
+    }
+
+    // ==========================================
+    // 7. Event Listeners
+    // ==========================================
+    btnAddA.addEventListener('click', () => {
+      const val = parseInt(selectAddA.value, 10);
+      if (state.setA.includes(val)) {
+        showToast(`สมาชิก ${val} มีอยู่ในเซต A แล้ว`);
+        return;
+      }
+      if (state.setA.length >= 7) {
+        showToast('จำกัดสมาชิกในเซต A สูงสุด 7 ตัวเพื่อความชัดเจนของกราฟ');
+        return;
+      }
+      state.setA.push(val);
+      updateAll();
+    });
+
+    btnAddB.addEventListener('click', () => {
+      const val = parseInt(selectAddB.value, 10);
+      if (state.setB.includes(val)) {
+        showToast(`สมาชิก ${val} มีอยู่ในเซต B แล้ว`);
+        return;
+      }
+      if (state.setB.length >= 7) {
+        showToast('จำกัดสมาชิกในเซต B สูงสุด 7 ตัวเพื่อความชัดเจนของกราฟ');
+        return;
+      }
+      state.setB.push(val);
+      updateAll();
+    });
+
+    conditionSelect.addEventListener('change', (e) => {
+      state.condition = e.target.value;
+      conditionDesc.textContent = CONDITION_DESCRIPTIONS[state.condition] || '';
+      updateAll();
+    });
+
+    toggleInverse.addEventListener('change', (e) => {
+      state.showInverse = e.target.checked;
+      legendInverse.classList.toggle('opacity-40', !state.showInverse);
+      updateAll();
+    });
+
+    toggleReflection.addEventListener('change', (e) => {
+      state.showReflection = e.target.checked;
+      updateAll();
+    });
+
+    btnReset.addEventListener('click', () => {
+      state.setA = [...DEFAULT_SET_A];
+      state.setB = [...DEFAULT_SET_B];
+      state.condition = 'y_eq_x_plus_1';
+      state.showInverse = true;
+      state.showReflection = true;
+
+      conditionSelect.value = state.condition;
+      conditionDesc.textContent = CONDITION_DESCRIPTIONS[state.condition];
+      toggleInverse.checked = true;
+      toggleReflection.checked = true;
+      legendInverse.classList.remove('opacity-40');
+
+      updateAll();
+    });
+
+    // Canvas Hover & Touch Tooltip Interaction
+    function handlePointerMove(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const px = clientX - rect.left;
+      const py = clientY - rect.top;
+
+      let closest = null;
+      let minDist = 18; // Hit radius in px
+
+      for (let i = state.renderedPoints.length - 1; i >= 0; i--) {
+        const pt = state.renderedPoints[i];
+        const dist = Math.hypot(pt.sx - px, pt.sy - py);
+        if (dist < minDist) {
+          minDist = dist;
+          closest = pt;
+        }
+      }
+
+      if (closest) {
+        tooltip.classList.remove('hidden');
+        tooltip.innerHTML = `(${closest.x}, ${closest.y}) • <span class="text-sky-300">${closest.type}</span>`;
+        
+        // Keep tooltip inside wrapper bounds
+        const tipX = Math.min(Math.max(8, closest.sx - 45), rect.width - 155);
+        const tipY = closest.sy < 45 ? closest.sy + 14 : closest.sy - 36;
+        tooltip.style.left = `${tipX}px`;
+        tooltip.style.top = `${tipY}px`;
+      } else {
+        tooltip.classList.add('hidden');
+      }
+    }
+
+    canvas.addEventListener('mousemove', (e) => handlePointerMove(e.clientX, e.clientY));
+    canvas.addEventListener('mouseleave', () => tooltip.classList.add('hidden'));
+    canvas.addEventListener('touchstart', (e) => {
+      if (e.touches.length > 0) {
+        handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
+
+    // Window Resize Handler
+    window.addEventListener('resize', () => {
+      const { axb, r, rInv } = computeSets();
+      drawGraph(axb, r, rInv);
+    });
+
+    // ==========================================
+    // 8. Question Answer Toggles (Sections 4 & 5)
+    // ==========================================
+    window.toggleAnswer = function (id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.toggle('hidden');
+        renderKaTeXInElement(el);
+      }
+    };
+
+    window.toggleAllAnswers = function (groupPrefix) {
+      const items = document.querySelectorAll(`.${groupPrefix}-answer`);
+      const anyHidden = Array.from(items).some(el => el.classList.contains('hidden'));
+      items.forEach(el => {
+        if (anyHidden) {
+          el.classList.remove('hidden');
+          renderKaTeXInElement(el);
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+    };
+
+    // ==========================================
+    // 9. Initialize App on Window Load
+    // ==========================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderKaTeXInElement(document.body);
+      updateAll();
+    });
+  </script>
+</body>
+</html>

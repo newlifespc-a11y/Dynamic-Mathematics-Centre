@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2. ตัวเชื่อมประพจน์แบบมีเงื่อนไข (→, ↔) และการหาค่าความจริง</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Prompt, Sarabun & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,500;0,700;1,500;1,700&family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                        heading: ['Prompt', 'sans-serif'],
+                        math: ['"Times New Roman"', 'Georgia', 'serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* สไตล์สัญลักษณ์ทางคณิตศาสตร์และตรรกศาสตร์ให้คมชัดและไม่ซ้ำซ้อน */
+        .math-var {
+            font-family: 'Times New Roman', Georgia, serif;
+            font-style: italic;
+            font-weight: 700;
+            padding: 0 2px;
+        }
+        .math-op {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            padding: 0 3px;
+        }
+        .math-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- ===================================================================== -->
+    <!-- NAVBAR: max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8                 -->
+    <!-- ===================================================================== -->
+    <nav class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-indigo-600 text-white font-math font-bold text-base shadow-sm">
+                    p→q
+                </span>
+                <div>
+                    <span class="font-heading font-bold text-slate-900 text-sm sm:text-base block leading-tight">ตรรกศาสตร์เบื้องต้น</span>
+                    <span class="text-xs text-slate-500 hidden sm:block">บทที่ 2: ตัวเชื่อมแบบมีเงื่อนไข</span>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-heading">
+                <a href="#objectives" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition">จุดประสงค์</a>
+                <a href="#summary" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition">สรุปเนื้อหา</a>
+                <a href="#simulator" class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 font-semibold hover:bg-indigo-100 transition">โมเดลทดลอง</a>
+                <a href="#post-lab-quiz" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition">คำถามหลังทดลอง</a>
+                <a href="#summary-questions" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition">คำถามสรุป</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- HEADER SECTION: max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 -->
+    <!-- ===================================================================== -->
+    <header class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-900 via-indigo-800 to-slate-900 text-white p-6 sm:p-10 shadow-xl border border-indigo-700/40">
+            <!-- กราฟิกตกแต่งพื้นหลัง -->
+            <div class="absolute -right-14 -top-14 w-72 h-72 rounded-full bg-emerald-500/15 blur-3xl pointer-events-none"></div>
+            <div class="absolute right-8 bottom-4 text-indigo-300/15 font-mono text-6xl sm:text-8xl font-bold select-none pointer-events-none">
+                → ↔
+            </div>
+
+            <div class="relative z-10 max-w-3xl">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-500/25 border border-indigo-400/30 text-indigo-200 text-xs sm:text-sm font-heading mb-4">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>บทเรียนคณิตศาสตร์เชิงโต้ตอบ • หน่วยการเรียนรู้ตรรกศาสตร์</span>
+                </div>
+                <h1 class="font-heading text-2xl sm:text-4xl font-bold tracking-tight leading-snug mb-3">
+                    2. ตัวเชื่อมประพจน์แบบมีเงื่อนไข (<span class="font-mono text-amber-300">→</span>, <span class="font-mono text-emerald-300">↔</span>) และการหาค่าความจริง
+                </h1>
+                <p class="text-indigo-100/90 text-base sm:text-lg leading-relaxed">
+                    เจาะลึกหลักการใช้เหตุและผลผ่านตัวเชื่อม <strong>ถ้า...แล้ว... (→)</strong> และ <strong>ก็ต่อเมื่อ (↔)</strong> ความเข้าใจเรื่องเงื่อนไขที่จำเป็นและเพียงพอ พร้อมจำลองสถานการณ์จริงเพื่อตรวจสอบการรักษาสัญญาหรือการละเมิดเงื่อนไข
+                </p>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 1: จุดประสงค์การเรียนรู้ (Learning Objectives)                   -->
+    <!-- ===================================================================== -->
+    <section id="objectives" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="font-heading text-xl sm:text-2xl font-bold text-slate-900">จุดประสงค์การเรียนรู้</h2>
+                    <p class="text-sm text-slate-500">ทักษะและความเข้าใจที่ผู้เรียนจะได้รับจากบทเรียนนี้</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+                <!-- ข้อ 1 -->
+                <div class="flex items-start gap-4 p-5 rounded-2xl bg-slate-50 border border-slate-200/70 hover:border-indigo-300 transition">
+                    <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-heading font-bold flex items-center justify-center shrink-0 text-sm shadow-sm">1</span>
+                    <p class="text-slate-700 text-base leading-relaxed">
+                        เข้าใจความหมายและค่าความจริงของตัวเชื่อม <strong>ถ้า...แล้ว... (<span class="math-op">→</span>)</strong> และ <strong>ก็ต่อเมื่อ (<span class="math-op">↔</span>)</strong>
+                    </p>
+                </div>
+
+                <!-- ข้อ 2 -->
+                <div class="flex items-start gap-4 p-5 rounded-2xl bg-slate-50 border border-slate-200/70 hover:border-indigo-300 transition">
+                    <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-heading font-bold flex items-center justify-center shrink-0 text-sm shadow-sm">2</span>
+                    <p class="text-slate-700 text-base leading-relaxed">
+                        สามารถวิเคราะห์<strong>ประพจน์เงื่อนไขในชีวิตประจำวัน</strong>ทางคณิตศาสตร์ได้
+                    </p>
+                </div>
+
+                <!-- ข้อ 3 -->
+                <div class="flex items-start gap-4 p-5 rounded-2xl bg-slate-50 border border-slate-200/70 hover:border-indigo-300 transition">
+                    <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-heading font-bold flex items-center justify-center shrink-0 text-sm shadow-sm">3</span>
+                    <p class="text-slate-700 text-base leading-relaxed">
+                        คำนวณหาค่าความจริงของ<strong>ประพจน์เชิงประกอบ</strong>ที่มีตัวเชื่อมเงื่อนไขผสมผสาน
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: สรุปเนื้อหา (Concept Summary)                                -->
+    <!-- ===================================================================== -->
+    <section id="summary" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/>
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="font-heading text-xl sm:text-2xl font-bold text-slate-900">สรุปเนื้อหาสำคัญ</h2>
+                    <p class="text-sm text-slate-500">นิยามของตัวเชื่อมแบบมีเงื่อนไขและเงื่อนไขที่จำเป็นและเพียงพอ</p>
+                </div>
+            </div>
+
+            <!-- การ์ดความรู้ 3 ใบ -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-8">
+                <!-- การ์ด 1: ถ้า...แล้ว... (Conditional, →) -->
+                <div class="rounded-2xl p-5 sm:p-6 bg-indigo-50/70 border border-indigo-200/80 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <h3 class="font-heading font-bold text-lg text-indigo-950">1. ถ้า...แล้ว... (Conditional)</h3>
+                            <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-mono font-bold">p → q</span>
+                        </div>
+                        <p class="text-slate-700 leading-relaxed mb-4">
+                            ประพจน์ <span class="math-var">p</span> <span class="math-op">→</span> <span class="math-var">q</span> (อ่านว่า "ถ้า <span class="math-var">p</span> แล้ว <span class="math-var">q</span>") <strong>จะเป็นเท็จ (<span class="text-rose-700 font-bold">F</span>) กรณีเดียวคือ เหตุเป็นจริงแต่ผลเป็นเท็จ (<span class="font-mono">T → F = F</span>)</strong> นอกนั้นเป็นจริง (<span class="text-emerald-700 font-bold">T</span>) ทั้งหมด
+                        </p>
+                    </div>
+                    <div class="bg-white/95 rounded-xl p-3.5 text-sm border border-indigo-100 space-y-1">
+                        <div class="flex items-center justify-between">
+                            <span class="text-slate-600">กรณีละเมิดเงื่อนไข:</span>
+                            <span class="font-mono font-bold text-rose-700 bg-rose-100 px-2.5 py-0.5 rounded-md">T → F ≡ F</span>
+                        </div>
+                        <p class="text-xs text-slate-500 pt-1">หากเหตุเป็นเท็จ (<span class="font-mono">F → T</span> หรือ <span class="font-mono">F → F</span>) ถือว่าไม่ผิดเงื่อนไข จึงเป็นจริงเสมอ</p>
+                    </div>
+                </div>
+
+                <!-- การ์ด 2: ก็ต่อเมื่อ (Biconditional, ↔) -->
+                <div class="rounded-2xl p-5 sm:p-6 bg-emerald-50/70 border border-emerald-200/80 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <h3 class="font-heading font-bold text-lg text-emerald-950">2. ก็ต่อเมื่อ (Biconditional)</h3>
+                            <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-mono font-bold">p ↔ q</span>
+                        </div>
+                        <p class="text-slate-700 leading-relaxed mb-4">
+                            ประพจน์ <span class="math-var">p</span> <span class="math-op">↔</span> <span class="math-var">q</span> (อ่านว่า "<span class="math-var">p</span> ก็ต่อเมื่อ <span class="math-var">q</span>") <strong>จะเป็นจริง (<span class="text-emerald-700 font-bold">T</span>) เมื่อค่าความจริงเหมือนกันทั้งคู่</strong> (ทั้งคู่เป็น T หรือทั้งคู่เป็น F) และเป็นเท็จเมื่อค่าความจริงต่างกัน
+                        </p>
+                    </div>
+                    <div class="bg-white/95 rounded-xl p-3.5 text-sm border border-emerald-100 space-y-1">
+                        <div class="flex items-center justify-between">
+                            <span class="text-slate-600">กรณีที่เป็นจริง:</span>
+                            <span class="font-mono font-bold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-md">T ↔ T ≡ T, F ↔ F ≡ T</span>
+                        </div>
+                        <p class="text-xs text-slate-500 pt-1">เปรียบเสมือนข้อตกลงสองทางที่ต้องเกิดขึ้นหรือเป็นจริงพร้อมกัน</p>
+                    </div>
+                </div>
+
+                <!-- การ์ด 3: เงื่อนไขที่จำเป็นและเพียงพอ -->
+                <div class="rounded-2xl p-5 sm:p-6 bg-amber-50/70 border border-amber-200/80 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <h3 class="font-heading font-bold text-lg text-amber-950">3. เงื่อนไขที่จำเป็นและเพียงพอ</h3>
+                            <span class="px-2.5 py-1 rounded-lg bg-amber-600 text-white text-xs font-mono font-bold">เหตุ & ผล</span>
+                        </div>
+                        <p class="text-slate-700 leading-relaxed mb-3 text-sm sm:text-base">
+                            ความเชื่อมโยงระหว่างประพจน์เหตุ (<span class="math-var">p</span>) และประพจน์ผล (<span class="math-var">q</span>):
+                        </p>
+                        <ul class="text-sm text-slate-700 space-y-2 mb-4">
+                            <li class="flex items-start gap-2">
+                                <span class="text-amber-600 font-bold">•</span>
+                                <span>ใน <span class="math-var">p</span> <span class="math-op">→</span> <span class="math-var">q</span>: <span class="math-var">p</span> เป็น<strong>เงื่อนไขที่เพียงพอ</strong>สำหรับ <span class="math-var">q</span> และ <span class="math-var">q</span> เป็น<strong>เงื่อนไขที่จำเป็น</strong>สำหรับ <span class="math-var">p</span></span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-amber-600 font-bold">•</span>
+                                <span>ใน <span class="math-var">p</span> <span class="math-op">↔</span> <span class="math-var">q</span>: <span class="math-var">p</span> เป็นทั้ง<strong>เงื่อนไขที่จำเป็นและเพียงพอ</strong>สำหรับ <span class="math-var">q</span></span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="bg-white/95 rounded-xl p-3 text-xs text-slate-600 border border-amber-100">
+                        ตัวอย่าง: "เป็นรูปสี่เหลี่ยมจัตุรัส (<span class="math-var">p</span>)" เพียงพอที่จะสรุปว่า "เป็นรูปสี่เหลี่ยมมุมฉาก (<span class="math-var">q</span>)"
+                    </div>
+                </div>
+            </div>
+
+            <!-- ตารางค่าความจริงสรุป -->
+            <div class="rounded-2xl border border-slate-200 overflow-hidden">
+                <div class="bg-slate-100 px-5 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="font-heading font-semibold text-slate-800 text-sm sm:text-base">ตารางค่าความจริงของตัวเชื่อมแบบมีเงื่อนไข (<span class="math-op">→</span> และ <span class="math-op">↔</span>)</h3>
+                    <span class="text-xs text-slate-500">T = จริง (True), F = เท็จ (False)</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-center border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-700 border-b border-slate-200 text-base">
+                                <th class="py-3 px-4 font-bold border-r border-slate-200"><span class="math-var">p</span> (เหตุ)</th>
+                                <th class="py-3 px-4 font-bold border-r border-slate-200"><span class="math-var">q</span> (ผล)</th>
+                                <th class="py-3 px-4 font-bold border-r border-slate-200 bg-indigo-50/70"><span class="math-var">p</span> <span class="math-op">→</span> <span class="math-var">q</span> (ถ้า...แล้ว...)</th>
+                                <th class="py-3 px-4 font-bold bg-emerald-50/70"><span class="math-var">p</span> <span class="math-op">↔</span> <span class="math-var">q</span> (ก็ต่อเมื่อ)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 font-mono text-sm sm:text-base">
+                            <tr class="hover:bg-slate-50/80">
+                                <td class="py-3 px-4 border-r border-slate-200 font-bold text-emerald-600">T</td>
+                                <td class="py-3 px-4 border-r border-slate-200 font-bold text-emerald-600">T</td>
+                                <td class="py-3 px-4 border-r border-slate-200 font-bold text-emerald-700 bg-indigo-50/30">T</td>
+                                <td class="py-3 px-4 font-bold text-emerald-700 bg-emerald-100/60">T</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50/80">
+                                <td class="py-3 px-4 border-r border-slate-200 font-bold text-emerald-600">T</td>
+                                <td class="py-3 px-4 border-r border-slate-200 font-bold text-rose-600">F</td>
+                                <td class="py-3 px-4 border-r border-slate-200 font-bold text-rose-700 bg-rose-100/70">F (ละเมิดเงื่อนไข)</td>
+                                <td class="py-3 px-4 font-bold text-rose-600 bg-emerald-50/30">F</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50/80">
+                                <td class="py-3 px-4 border-r border-slate-200 font-bold text-rose-600">F</td>
+                                <td class="py-3 px-4 border-r border-slate-200 font-bold text-emerald-600">T</td>
+                                <td class="py-3 px-4 border-r border-slate-200 font-bold text-emerald-700 bg-indigo-50/30">T</td>
+                                <td class="py-3 px-4 font-bold text-rose-600 bg-emerald-50/30">F</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50/80">
+                                <td class="py-3 px-4 border-r border-slate-200 font-bold text-rose-600">F</td>
+                                <td class="py-3 px-4 border-r border-slate-200 font-bold text-rose-600">F</td>
+                                <td class="py-3 px-4 border-r border-slate-200 font-bold text-emerald-700 bg-indigo-50/30">T</td>
+                                <td class="py-3 px-4 font-bold text-emerald-700 bg-emerald-100/60">T</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3: โมเดลอินเทอร์แรกทีฟ (Interactive Model)                      -->
+    <!-- Conditional Truth Value Calculator                                    -->
+    <!-- ===================================================================== -->
+    <section id="simulator" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-800">
+            <!-- หัวข้อโมเดล -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-800">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-2xl bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 flex items-center justify-center shrink-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="text-xs font-mono uppercase tracking-wider text-emerald-400">Interactive Model</span>
+                        <h2 class="font-heading text-xl sm:text-2xl font-bold text-white">Conditional Truth Value Calculator</h2>
+                    </div>
+                </div>
+                <p class="text-sm text-slate-300 max-w-md">
+                    เลือกสถานการณ์จำลองในชีวิตจริง แล้วปรับสถานะของเหตุ (<span class="math-var text-amber-300">p</span>) และผล (<span class="math-var text-sky-300">q</span>) เพื่อตรวจสอบว่าสัญญาเป็นจริงหรือถูกละเมิด
+                </p>
+            </div>
+
+            <!-- ขั้นตอนที่ 1: เลือกสถานการณ์จำลอง -->
+            <div class="pt-6 pb-2">
+                <label class="block font-heading font-semibold text-slate-200 text-sm sm:text-base mb-3">
+                    ขั้นที่ 1: เลือกสถานการณ์เงื่อนไขที่ต้องการทดลอง
+                </label>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3" id="scenario-selector">
+                    <!-- ปุ่มเลือกสถานการณ์จะถูกสร้างโดย JavaScript -->
+                </div>
+            </div>
+
+            <!-- ขั้นตอนที่ 2 และ 3: ปรับสถานะเหตุ-ผล และดูผลลัพธ์ -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 pt-6">
+                
+                <!-- ฝั่งซ้าย (5 คอลัมน์): สวิตช์เหตุ-ผล + ตารางค่าความจริงแบบ Live -->
+                <div class="lg:col-span-5 flex flex-col gap-6">
+                    <div class="bg-slate-800/80 rounded-2xl p-5 border border-slate-700/80">
+                        <h3 class="font-heading font-semibold text-slate-200 text-base mb-4 flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                            ขั้นที่ 2: ปรับสถานะเหตุ (<span class="math-var">p</span>) และผล (<span class="math-var">q</span>)
+                        </h3>
+
+                        <div class="space-y-4">
+                            <!-- การ์ดปรับสถานะ p -->
+                            <div class="bg-slate-900/90 rounded-2xl p-4 border border-slate-700">
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <span class="text-xs font-mono text-indigo-300">ประพจน์เหตุ (<span class="math-var text-sm">p</span>)</span>
+                                    <span id="p-status-pill" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">เกิดเหตุการณ์ (T)</span>
+                                </div>
+                                <p id="p-statement-text" class="text-white font-medium text-base mb-3">สอบผ่าน</p>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <button type="button" id="btn-p-true" onclick="setCondition('p', true)"
+                                        class="py-2.5 px-3 rounded-xl font-heading font-semibold text-sm transition cursor-pointer bg-emerald-500 text-slate-950 shadow-md">
+                                        เป็นจริง (T)
+                                    </button>
+                                    <button type="button" id="btn-p-false" onclick="setCondition('p', false)"
+                                        class="py-2.5 px-3 rounded-xl font-heading font-semibold text-sm transition cursor-pointer bg-slate-800 text-slate-300 hover:bg-slate-700">
+                                        เป็นเท็จ (F)
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- การ์ดปรับสถานะ q -->
+                            <div class="bg-slate-900/90 rounded-2xl p-4 border border-slate-700">
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <span class="text-xs font-mono text-sky-300">ประพจน์ผล (<span class="math-var text-sm">q</span>)</span>
+                                    <span id="q-status-pill" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">เกิดผลลัพธ์ (T)</span>
+                                </div>
+                                <p id="q-statement-text" class="text-white font-medium text-base mb-3">ได้รางวัล</p>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <button type="button" id="btn-q-true" onclick="setCondition('q', true)"
+                                        class="py-2.5 px-3 rounded-xl font-heading font-semibold text-sm transition cursor-pointer bg-emerald-500 text-slate-950 shadow-md">
+                                        เป็นจริง (T)
+                                    </button>
+                                    <button type="button" id="btn-q-false" onclick="setCondition('q', false)"
+                                        class="py-2.5 px-3 rounded-xl font-heading font-semibold text-sm transition cursor-pointer bg-slate-800 text-slate-300 hover:bg-slate-700">
+                                        เป็นเท็จ (F)
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ตารางค่าความจริง Live Highlight -->
+                    <div class="bg-slate-800/80 rounded-2xl p-5 border border-slate-700/80">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="font-heading font-semibold text-slate-200 text-sm sm:text-base">ตารางค่าความจริง (Live Highlight)</h3>
+                            <span id="live-pair-badge" class="text-xs font-mono px-2.5 py-1 rounded-lg bg-indigo-500/30 text-indigo-200 border border-indigo-400/30">
+                                (p=T, q=T)
+                            </span>
+                        </div>
+                        <div class="overflow-x-auto rounded-xl border border-slate-700">
+                            <table class="w-full text-center border-collapse text-sm">
+                                <thead>
+                                    <tr class="bg-slate-900 text-slate-300 border-b border-slate-700">
+                                        <th class="py-2.5 px-2"><span class="math-var">p</span></th>
+                                        <th class="py-2.5 px-2"><span class="math-var">q</span></th>
+                                        <th class="py-2.5 px-2"><span class="math-var">p</span><span class="math-op">→</span><span class="math-var">q</span></th>
+                                        <th class="py-2.5 px-2"><span class="math-var">p</span><span class="math-op">↔</span><span class="math-var">q</span></th>
+                                        <th class="py-2.5 px-2"><span class="math-op">~</span><span class="math-var">p</span><span class="math-op">∨</span><span class="math-var">q</span></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="live-truth-tbody" class="divide-y divide-slate-700/80 font-mono">
+                                    <!-- สร้างผ่าน JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ฝั่งขวา (7 คอลัมน์): ผลการตัดสินสัญญา (Contract Verdict & Logical Analysis) -->
+                <div class="lg:col-span-7 flex flex-col gap-5">
+                    <!-- กล่องแสดงประโยคเงื่อนไขเต็ม -->
+                    <div class="bg-indigo-950/70 rounded-2xl p-5 border border-indigo-500/40">
+                        <span class="text-xs font-mono uppercase tracking-wider text-indigo-300 block mb-1">ข้อความเงื่อนไขที่กำลังพิจารณา</span>
+                        <p id="full-sentence-display" class="font-heading text-lg sm:text-xl font-bold text-white leading-snug">
+                            "ถ้าสอบผ่าน แล้วจะได้รางวัล"
+                        </p>
+                    </div>
+
+                    <!-- ผลลัพธ์ที่ 1: ตัวเชื่อม ถ้า...แล้ว... (p → q) -->
+                    <div id="verdict-card-imp" class="rounded-2xl p-5 sm:p-6 border-2 transition-all duration-300 bg-emerald-950/40 border-emerald-500/60">
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                            <div class="flex items-center gap-3">
+                                <div id="verdict-icon-imp" class="w-11 h-11 rounded-2xl bg-emerald-500 text-slate-950 flex items-center justify-center font-bold text-xl shrink-0">
+                                    ✓
+                                </div>
+                                <div>
+                                    <span class="text-xs font-mono text-slate-300">ตัวเชื่อมเงื่อนไขทางเดียว (<span class="math-var text-sm">p</span> <span class="math-op">→</span> <span class="math-var text-sm">q</span>)</span>
+                                    <h4 id="verdict-title-imp" class="font-heading text-lg sm:text-xl font-bold text-emerald-300">
+                                        สัญญาเป็นจริง (True)
+                                    </h4>
+                                </div>
+                            </div>
+                            <span id="verdict-formula-imp" class="px-3.5 py-1.5 rounded-xl font-mono font-bold text-base bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+                                T → T ≡ T
+                            </span>
+                        </div>
+                        <p id="verdict-desc-imp" class="text-sm sm:text-base text-slate-200 leading-relaxed bg-slate-950/50 p-4 rounded-xl border border-slate-800">
+                            คำอธิบายเหตุผล...
+                        </p>
+                    </div>
+
+                    <!-- ผลลัพธ์ที่ 2: ตัวเชื่อม ก็ต่อเมื่อ (p ↔ q) -->
+                    <div id="verdict-card-bic" class="rounded-2xl p-5 sm:p-6 border-2 transition-all duration-300 bg-emerald-950/40 border-emerald-500/60">
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                            <div class="flex items-center gap-3">
+                                <div id="verdict-icon-bic" class="w-11 h-11 rounded-2xl bg-emerald-500 text-slate-950 flex items-center justify-center font-bold text-xl shrink-0">
+                                    ✓
+                                </div>
+                                <div>
+                                    <span class="text-xs font-mono text-slate-300">ตัวเชื่อมเงื่อนไขสองทาง (<span class="math-var text-sm">p</span> <span class="math-op">↔</span> <span class="math-var text-sm">q</span>)</span>
+                                    <h4 id="verdict-title-bic" class="font-heading text-lg sm:text-xl font-bold text-emerald-300">
+                                        เงื่อนไขสองทางเป็นจริง (True)
+                                    </h4>
+                                </div>
+                            </div>
+                            <span id="verdict-formula-bic" class="px-3.5 py-1.5 rounded-xl font-mono font-bold text-base bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+                                T ↔ T ≡ T
+                            </span>
+                        </div>
+                        <p id="verdict-desc-bic" class="text-sm sm:text-base text-slate-200 leading-relaxed bg-slate-950/50 p-4 rounded-xl border border-slate-800">
+                            คำอธิบายเหตุผล...
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 4: คำถามหลังการทดลอง 5 ข้อ (Interactive Post-Lab Quiz)          -->
+    <!-- ===================================================================== -->
+    <section id="post-lab-quiz" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="font-heading text-xl sm:text-2xl font-bold text-slate-900">คำถามหลังการทดลอง 5 ข้อ</h2>
+                        <p class="text-sm text-slate-500">เลือกคำตอบที่ถูกต้องเพื่อตรวจคำตอบและดูคำอธิบายทันที</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span id="quiz-score-badge" class="px-4 py-2 rounded-xl bg-indigo-50 text-indigo-800 border border-indigo-200 font-heading font-semibold text-sm">
+                        คะแนน: 0 / 5
+                    </span>
+                    <button type="button" onclick="resetQuiz()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-sm font-medium transition cursor-pointer">
+                        ล้างคำตอบ
+                    </button>
+                </div>
+            </div>
+
+            <div id="post-lab-questions-container" class="space-y-5">
+                <!-- ข้อสอบทั้ง 5 ข้อถูกสร้างผ่าน JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 5: คำถามสรุป 5 ข้อ (Summary Questions Accordion)                -->
+    <!-- ===================================================================== -->
+    <section id="summary-questions" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="font-heading text-xl sm:text-2xl font-bold text-slate-900">คำถามสรุป 5 ข้อ</h2>
+                        <p class="text-sm text-slate-500">ฝึกคิดวิเคราะห์และคลิกเปิดดูแนวคำตอบและคำอธิบายเชิงลึกทีละข้อหรือทั้งหมด</p>
+                    </div>
+                </div>
+                <button type="button" id="btn-toggle-all-solutions" onclick="toggleAllSolutions()"
+                    class="self-start sm:self-auto px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-heading font-medium text-sm transition cursor-pointer">
+                    เปิดดูแนวคำตอบทั้งหมด
+                </button>
+            </div>
+
+            <div class="space-y-4" id="summary-accordion-list">
+                <!-- ข้อที่ 1 -->
+                <div class="rounded-2xl border border-slate-200 overflow-hidden bg-slate-50/40">
+                    <button type="button" onclick="toggleAccordion('acc-1', this)"
+                        class="w-full text-left p-5 flex items-start justify-between gap-4 hover:bg-slate-100/60 transition cursor-pointer">
+                        <div class="flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">1</span>
+                            <span class="font-heading font-semibold text-slate-900 text-base sm:text-lg">
+                                เหตุใดในทางตรรกศาสตร์ ประโยค "ถ้า <span class="math-num">2 + 2 = 5</span> แล้วกรุงเทพฯ เป็นเมืองหลวงของไทย" จึงมีค่าความจริงเป็นจริง?
+                            </span>
+                        </div>
+                        <span class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-heading font-semibold">
+                            <span>ดูแนวคำตอบ</span>
+                            <svg class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                        </span>
+                    </button>
+                    <div id="acc-1" class="hidden px-5 pb-5 pt-1 border-t border-slate-200/70 bg-white">
+                        <div class="p-4 rounded-xl bg-indigo-50/80 border border-indigo-100 text-slate-800 text-sm sm:text-base leading-relaxed">
+                            <p class="font-bold text-indigo-950 mb-1">แนวคำตอบและคำอธิบายเชิงลึก:</p>
+                            <p>เนื่องจากประพจน์เหตุ "<span class="math-num">2 + 2 = 5</span>" มีค่าความจริงเป็น<strong>เท็จ (F)</strong> และประพจน์ผล "กรุงเทพฯ เป็นเมืองหลวงของไทย" มีค่าความจริงเป็น<strong>จริง (T)</strong> เมื่อเชื่อมด้วย "ถ้า...แล้ว..." จะได้รูปแบบ <span class="font-mono font-bold text-indigo-700">F → T</span> ซึ่งตามนิยามทางตรรกศาสตร์ ประพจน์เงื่อนไขที่มีเหตุเป็นเท็จจะไม่ถือว่าละเมิดเงื่อนไข จึงมีค่าความจริงเป็น<strong>จริง (T)</strong> เสมอ</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ข้อที่ 2 -->
+                <div class="rounded-2xl border border-slate-200 overflow-hidden bg-slate-50/40">
+                    <button type="button" onclick="toggleAccordion('acc-2', this)"
+                        class="w-full text-left p-5 flex items-start justify-between gap-4 hover:bg-slate-100/60 transition cursor-pointer">
+                        <div class="flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">2</span>
+                            <span class="font-heading font-semibold text-slate-900 text-base sm:text-lg">
+                                จงเขียนประโยค "ผลไม้สุกงอมก็ต่อเมื่อมีรสหวาน" ในรูปสัญลักษณ์ทางตรรกศาสตร์
+                            </span>
+                        </div>
+                        <span class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-heading font-semibold">
+                            <span>ดูแนวคำตอบ</span>
+                            <svg class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                        </span>
+                    </button>
+                    <div id="acc-2" class="hidden px-5 pb-5 pt-1 border-t border-slate-200/70 bg-white">
+                        <div class="p-4 rounded-xl bg-indigo-50/80 border border-indigo-100 text-slate-800 text-sm sm:text-base leading-relaxed space-y-1.5">
+                            <p class="font-bold text-indigo-950">แนวคำตอบและคำอธิบายเชิงลึก:</p>
+                            <p>กำหนดให้ประพจน์ย่อยคือ:</p>
+                            <ul class="list-disc list-inside pl-2 space-y-1">
+                                <li><span class="math-var">p</span> แทนข้อความ "ผลไม้สุกงอม"</li>
+                                <li><span class="math-var">q</span> แทนข้อความ "ผลไม้มีรสหวาน"</li>
+                            </ul>
+                            <p>เชื่อมด้วยคำว่า "ก็ต่อเมื่อ" (<span class="math-op">↔</span>) จึงเขียนในรูปสัญลักษณ์ทางตรรกศาสตร์ได้เป็น <span class="px-2.5 py-0.5 rounded-lg bg-white border border-indigo-200 font-bold text-indigo-900"><span class="math-var">p</span> <span class="math-op">↔</span> <span class="math-var">q</span></span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ข้อที่ 3 -->
+                <div class="rounded-2xl border border-slate-200 overflow-hidden bg-slate-50/40">
+                    <button type="button" onclick="toggleAccordion('acc-3', this)"
+                        class="w-full text-left p-5 flex items-start justify-between gap-4 hover:bg-slate-100/60 transition cursor-pointer">
+                        <div class="flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">3</span>
+                            <span class="font-heading font-semibold text-slate-900 text-base sm:text-lg">
+                                หาก <span class="math-var">p</span> <span class="math-op">→</span> <span class="math-var">q</span> มีค่าความจริงเป็นเท็จ เราจะทราบค่าความจริงของ <span class="math-var">p</span> และ <span class="math-var">q</span> ทันทีหรือไม่ อย่างไร?
+                            </span>
+                        </div>
+                        <span class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-heading font-semibold">
+                            <span>ดูแนวคำตอบ</span>
+                            <svg class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                        </span>
+                    </button>
+                    <div id="acc-3" class="hidden px-5 pb-5 pt-1 border-t border-slate-200/70 bg-white">
+                        <div class="p-4 rounded-xl bg-indigo-50/80 border border-indigo-100 text-slate-800 text-sm sm:text-base leading-relaxed">
+                            <p class="font-bold text-indigo-950 mb-1">แนวคำตอบและคำอธิบายเชิงลึก:</p>
+                            <p><strong>ทราบได้ทันทีอย่างแน่นอน</strong> เพราะประพจน์ <span class="math-var">p</span> <span class="math-op">→</span> <span class="math-var">q</span> มีค่าความจริงเป็นเท็จ (F) เพียงกรณีเดียวเท่านั้นจากทั้งหมด 4 กรณี คือเมื่อเหตุเป็นจริงและผลเป็นเท็จ ดังนั้นจึงสรุปได้ทันทีว่า <span class="math-var">p</span> มีค่าความจริงเป็น<strong>จริง (T)</strong> และ <span class="math-var">q</span> มีค่าความจริงเป็น<strong>เท็จ (F)</strong></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ข้อที่ 4 -->
+                <div class="rounded-2xl border border-slate-200 overflow-hidden bg-slate-50/40">
+                    <button type="button" onclick="toggleAccordion('acc-4', this)"
+                        class="w-full text-left p-5 flex items-start justify-between gap-4 hover:bg-slate-100/60 transition cursor-pointer">
+                        <div class="flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">4</span>
+                            <span class="font-heading font-semibold text-slate-900 text-base sm:text-lg">
+                                ประพจน์ <span class="math-var">p</span> <span class="math-op">↔</span> <span class="math-var">q</span> สมมูลกับประพจน์เชิงซ้อนใดที่ใช้ตัวเชื่อม <span class="math-op">∧</span> และ <span class="math-op">→</span> ?
+                            </span>
+                        </div>
+                        <span class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-heading font-semibold">
+                            <span>ดูแนวคำตอบ</span>
+                            <svg class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                        </span>
+                    </button>
+                    <div id="acc-4" class="hidden px-5 pb-5 pt-1 border-t border-slate-200/70 bg-white">
+                        <div class="p-4 rounded-xl bg-indigo-50/80 border border-indigo-100 text-slate-800 text-sm sm:text-base leading-relaxed">
+                            <p class="font-bold text-indigo-950 mb-1">แนวคำตอบและคำอธิบายเชิงลึก:</p>
+                            <p>ประพจน์ <span class="math-var">p</span> <span class="math-op">↔</span> <span class="math-var">q</span> สมมูลกับ <span class="px-2.5 py-0.5 rounded-lg bg-white border border-indigo-200 font-bold text-indigo-900">(<span class="math-var">p</span> <span class="math-op">→</span> <span class="math-var">q</span>) <span class="math-op">∧</span> (<span class="math-var">q</span> <span class="math-op">→</span> <span class="math-var">p</span>)</span> ซึ่งหมายความว่า "ถ้า <span class="math-var">p</span> แล้ว <span class="math-var">q</span> และ ถ้า <span class="math-var">q</span> แล้ว <span class="math-var">p</span>" (เงื่อนไขเป็นจริงทั้งขาไปและขากลับ)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ข้อที่ 5 -->
+                <div class="rounded-2xl border border-slate-200 overflow-hidden bg-slate-50/40">
+                    <button type="button" onclick="toggleAccordion('acc-5', this)"
+                        class="w-full text-left p-5 flex items-start justify-between gap-4 hover:bg-slate-100/60 transition cursor-pointer">
+                        <div class="flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">5</span>
+                            <span class="font-heading font-semibold text-slate-900 text-base sm:text-lg">
+                                จงยกตัวอย่างข้อความในชีวิตประจำวันที่มีโครงสร้าง "ถ้า...แล้ว..." มา 1 ข้อความ พร้อมระบุค่าความจริง
+                            </span>
+                        </div>
+                        <span class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-heading font-semibold">
+                            <span>ดูแนวคำตอบ</span>
+                            <svg class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                        </span>
+                    </button>
+                    <div id="acc-5" class="hidden px-5 pb-5 pt-1 border-t border-slate-200/70 bg-white">
+                        <div class="p-4 rounded-xl bg-indigo-50/80 border border-indigo-100 text-slate-800 text-sm sm:text-base leading-relaxed space-y-2">
+                            <p class="font-bold text-indigo-950">แนวคำตอบและตัวอย่าง:</p>
+                            <p><strong>ตัวอย่างที่ 1 (เป็นจริง):</strong> "ถ้าจำนวนเต็มใดหารด้วย 4 ลงตัว แล้วจำนวนนั้นจะหารด้วย 2 ลงตัว" — มีค่าความจริงเป็น<strong>จริง (T)</strong> เสมอ เพราะทุกจำนวนที่เป็นพหุคูณของ 4 ย่อมเป็นจำนวนคู่</p>
+                            <p><strong>ตัวอย่างที่ 2 (เป็นเท็จ):</strong> "ถ้าวันนี้เป็นวันจันทร์ แล้วพรุ่งนี้จะเป็นวันศุกร์" (สมมติให้วันนี้เป็นวันจันทร์จริง) — เหตุเป็นจริง (T) แต่ผลเป็นเท็จ (F) จึงมีค่าความจริงเป็น<strong>เท็จ (F)</strong></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- FOOTER SECTION: max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 -->
+    <!-- ===================================================================== -->
+    <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 text-center text-sm text-slate-500">
+        <div class="border-t border-slate-200 pt-6">
+            <p>สื่อการเรียนรู้คณิตศาสตร์เชิงโต้ตอบ • บทที่ 2: ตัวเชื่อมประพจน์แบบมีเงื่อนไข (<span class="math-op">→</span>, <span class="math-op">↔</span>) และการหาค่าความจริง</p>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT LOGIC: Conditional Calculator, Truth Table & Quiz          -->
+    <!-- ===================================================================== -->
+    <script>
+        // 1. ข้อมูลสถานการณ์จำลองสำหรับ Conditional Truth Value Calculator
+        const scenarios = [
+            {
+                id: 'exam',
+                badge: 'สถานการณ์ที่ 1',
+                title: 'สัญญาการสอบและรางวัล',
+                fullSentence: 'ถ้าสอบผ่าน แล้วจะได้รางวัล',
+                pText: 'สอบผ่าน',
+                qText: 'ได้รางวัล',
+                pTrueLabel: 'สอบผ่าน (T)',
+                pFalseLabel: 'สอบไม่ผ่าน (F)',
+                qTrueLabel: 'ได้รางวัล (T)',
+                qFalseLabel: 'ไม่ได้รางวัล (F)'
+            },
+            {
+                id: 'rain',
+                badge: 'สถานการณ์ที่ 2',
+                title: 'ปรากฏการณ์ธรรมชาติ',
+                fullSentence: 'ถ้าฝนตก แล้วถนนจะเปียก',
+                pText: 'ฝนตก',
+                qText: 'ถนนเปียก',
+                pTrueLabel: 'ฝนตก (T)',
+                pFalseLabel: 'ฝนไม่ตก (F)',
+                qTrueLabel: 'ถนนเปียก (T)',
+                qFalseLabel: 'ถนนแห้ง/ไม่เปียก (F)'
+            },
+            {
+                id: 'triangle',
+                badge: 'สถานการณ์ที่ 3',
+                title: 'นิยามเรขาคณิต (ก็ต่อเมื่อ)',
+                fullSentence: 'รูปสามเหลี่ยมเป็นสามเหลี่ยมด้านเท่า ก็ต่อเมื่อ มีมุมภายในเท่ากันทั้งสามมุม',
+                pText: 'เป็นรูปสามเหลี่ยมด้านเท่า',
+                qText: 'มีมุมภายในเท่ากันทั้งสามมุม',
+                pTrueLabel: 'ด้านเท่ากันทั้ง 3 ด้าน (T)',
+                pFalseLabel: 'ด้านไม่เท่ากัน (F)',
+                qTrueLabel: 'มุมเท่ากันทั้ง 3 มุม (T)',
+                qFalseLabel: 'มุมไม่เท่ากัน (F)'
+            }
+        ];
+
+        const calcState = {
+            scenarioIndex: 0,
+            p: true,
+            q: true
+        };
+
+        const tf = (val) => val ? 'T' : 'F';
+
+        function selectScenario(index) {
+            calcState.scenarioIndex = index;
+            renderCalculator();
+        }
+
+        function setCondition(variable, value) {
+            calcState[variable] = value;
+            renderCalculator();
+        }
+
+        function renderCalculator() {
+            const current = scenarios[calcState.scenarioIndex];
+            const { p, q } = calcState;
+
+            // 1. เรนเดอร์ปุ่มเลือกสถานการณ์
+            const selectorContainer = document.getElementById('scenario-selector');
+            selectorContainer.innerHTML = scenarios.map((sc, idx) => {
+                const isSelected = idx === calcState.scenarioIndex;
+                return `
+                    <button type="button" onclick="selectScenario(${idx})"
+                        class="text-left p-4 rounded-2xl border transition-all cursor-pointer ${
+                            isSelected
+                            ? 'bg-indigo-600/25 border-indigo-400 ring-1 ring-indigo-400 text-white'
+                            : 'bg-slate-800/70 border-slate-700 text-slate-300 hover:bg-slate-800 hover:border-slate-600'
+                        }">
+                        <span class="text-[11px] font-mono uppercase tracking-wider ${isSelected ? 'text-indigo-300' : 'text-slate-400'} block mb-1">${sc.badge}</span>
+                        <span class="font-heading font-semibold text-sm sm:text-base block">${sc.title}</span>
+                    </button>
+                `;
+            }).join('');
+
+            // 2. อัปเดตข้อความสถานะของ p และ q
+            document.getElementById('p-statement-text').textContent = current.pText;
+            document.getElementById('q-statement-text').textContent = current.qText;
+            document.getElementById('full-sentence-display').textContent = `"${current.fullSentence}"`;
+
+            const pPill = document.getElementById('p-status-pill');
+            pPill.textContent = p ? current.pTrueLabel : current.pFalseLabel;
+            pPill.className = p
+                ? 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                : 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30';
+
+            const qPill = document.getElementById('q-status-pill');
+            qPill.textContent = q ? current.qTrueLabel : current.qFalseLabel;
+            qPill.className = q
+                ? 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                : 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30';
+
+            // ปรับสีปุ่ม T / F ของ p และ q
+            document.getElementById('btn-p-true').className = p
+                ? 'py-2.5 px-3 rounded-xl font-heading font-semibold text-sm transition cursor-pointer bg-emerald-500 text-slate-950 shadow-md'
+                : 'py-2.5 px-3 rounded-xl font-heading font-semibold text-sm transition cursor-pointer bg-slate-800 text-slate-300 hover:bg-slate-700';
+            document.getElementById('btn-p-false').className = !p
+                ? 'py-2.5 px-3 rounded-xl font-heading font-semibold text-sm transition cursor-pointer bg-rose-500 text-white shadow-md'
+                : 'py-2.5 px-3 rounded-xl font-heading font-semibold text-sm transition cursor-pointer bg-slate-800 text-slate-300 hover:bg-slate-700';
+
+            document.getElementById('btn-q-true').className = q
+                ? 'py-2.5 px-3 rounded-xl font-heading font-semibold text-sm transition cursor-pointer bg-emerald-500 text-slate-950 shadow-md'
+                : 'py-2.5 px-3 rounded-xl font-heading font-semibold text-sm transition cursor-pointer bg-slate-800 text-slate-300 hover:bg-slate-700';
+            document.getElementById('btn-q-false').className = !q
+                ? 'py-2.5 px-3 rounded-xl font-heading font-semibold text-sm transition cursor-pointer bg-rose-500 text-white shadow-md'
+                : 'py-2.5 px-3 rounded-xl font-heading font-semibold text-sm transition cursor-pointer bg-slate-800 text-slate-300 hover:bg-slate-700';
+
+            // 3. คำนวณค่าความจริง p → q และ p ↔ q
+            const impVal = (!p) || q;
+            const bicVal = (p === q);
+
+            // อัปเดตการ์ดผลลัพธ์ p → q
+            const cardImp = document.getElementById('verdict-card-imp');
+            const iconImp = document.getElementById('verdict-icon-imp');
+            const titleImp = document.getElementById('verdict-title-imp');
+            const formulaImp = document.getElementById('verdict-formula-imp');
+            const descImp = document.getElementById('verdict-desc-imp');
+
+            formulaImp.textContent = `${tf(p)} → ${tf(q)} ≡ ${tf(impVal)}`;
+            if (impVal) {
+                cardImp.className = 'rounded-2xl p-5 sm:p-6 border-2 transition-all duration-300 bg-emerald-950/40 border-emerald-500/60';
+                iconImp.className = 'w-11 h-11 rounded-2xl bg-emerald-500 text-slate-950 flex items-center justify-center font-bold text-xl shrink-0';
+                iconImp.textContent = '✓';
+                titleImp.className = 'font-heading text-lg sm:text-xl font-bold text-emerald-300';
+                titleImp.textContent = 'สัญญาเป็นจริง (True) — ไม่ละเมิดเงื่อนไข';
+                formulaImp.className = 'px-3.5 py-1.5 rounded-xl font-mono font-bold text-base bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+            } else {
+                cardImp.className = 'rounded-2xl p-5 sm:p-6 border-2 transition-all duration-300 bg-rose-950/50 border-rose-500/70';
+                iconImp.className = 'w-11 h-11 rounded-2xl bg-rose-500 text-white flex items-center justify-center font-bold text-xl shrink-0';
+                iconImp.textContent = '✕';
+                titleImp.className = 'font-heading text-lg sm:text-xl font-bold text-rose-300';
+                titleImp.textContent = 'ถูกละเมิดสัญญา (False)';
+                formulaImp.className = 'px-3.5 py-1.5 rounded-xl font-mono font-bold text-base bg-rose-500/20 text-rose-300 border border-rose-400/40';
+            }
+
+            if (p && q) {
+                descImp.textContent = `เหตุเกิดขึ้นจริง ("${current.pText}" = T) และผลก็เกิดขึ้นตามสัญญา ("${current.qText}" = T) จึงถือว่าทำตามเงื่อนไขครบถ้วน ค่าความจริงเป็น T`;
+            } else if (p && !q) {
+                descImp.textContent = `เหตุเกิดขึ้นจริง ("${current.pText}" = T) แต่กลับไม่เกิดผลตามที่สัญญาไว้ ("${current.qText}" = F) ถือว่าผิดสัญญาโดยตรง ค่าความจริงจึงเป็น F`;
+            } else if (!p && q) {
+                descImp.textContent = `เหตุไม่เกิดขึ้น ("${current.pText}" = F) แม้ผลจะเกิดขึ้น ("${current.qText}" = T) ก็ไม่ถือว่าเป็นการละเมิดสัญญาแต่อย่างใด ในทางตรรกศาสตร์จึงมีค่าความจริงเป็น T`;
+            } else {
+                descImp.textContent = `เหตุไม่เกิดขึ้น ("${current.pText}" = F) และผลก็ไม่เกิดขึ้น ("${current.qText}" = F) เมื่อเงื่อนไขตั้งต้นไม่เกิด จึงไม่มีการผิดสัญญา ค่าความจริงเป็น T`;
+            }
+
+            // อัปเดตการ์ดผลลัพธ์ p ↔ q
+            const cardBic = document.getElementById('verdict-card-bic');
+            const iconBic = document.getElementById('verdict-icon-bic');
+            const titleBic = document.getElementById('verdict-title-bic');
+            const formulaBic = document.getElementById('verdict-formula-bic');
+            const descBic = document.getElementById('verdict-desc-bic');
+
+            formulaBic.textContent = `${tf(p)} ↔ ${tf(q)} ≡ ${tf(bicVal)}`;
+            if (bicVal) {
+                cardBic.className = 'rounded-2xl p-5 sm:p-6 border-2 transition-all duration-300 bg-emerald-950/40 border-emerald-500/60';
+                iconBic.className = 'w-11 h-11 rounded-2xl bg-emerald-500 text-slate-950 flex items-center justify-center font-bold text-xl shrink-0';
+                iconBic.textContent = '✓';
+                titleBic.className = 'font-heading text-lg sm:text-xl font-bold text-emerald-300';
+                titleBic.textContent = 'เงื่อนไขสองทางเป็นจริง (True)';
+                formulaBic.className = 'px-3.5 py-1.5 rounded-xl font-mono font-bold text-base bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+                descBic.textContent = `ประพจน์เหตุ (p = ${tf(p)}) และประพจน์ผล (q = ${tf(q)}) มีค่าความจริงเหมือนกันทั้งคู่ จึงสอดคล้องกันทั้งไปและกลับ ค่าความจริงของ p ↔ q เป็น T`;
+            } else {
+                cardBic.className = 'rounded-2xl p-5 sm:p-6 border-2 transition-all duration-300 bg-rose-950/50 border-rose-500/70';
+                iconBic.className = 'w-11 h-11 rounded-2xl bg-rose-500 text-white flex items-center justify-center font-bold text-xl shrink-0';
+                iconBic.textContent = '✕';
+                titleBic.className = 'font-heading text-lg sm:text-xl font-bold text-rose-300';
+                titleBic.textContent = 'เงื่อนไขสองทางเป็นเท็จ (False)';
+                formulaBic.className = 'px-3.5 py-1.5 rounded-xl font-mono font-bold text-base bg-rose-500/20 text-rose-300 border border-rose-400/40';
+                descBic.textContent = `ประพจน์เหตุ (p = ${tf(p)}) และประพจน์ผล (q = ${tf(q)}) มีค่าความจริงขัดแย้งกัน (ไม่เหมือนกัน) เงื่อนไข "ก็ต่อเมื่อ" จึงถูกละเมิดและมีค่าความจริงเป็น F`;
+            }
+
+            // 4. อัปเดตตารางค่าความจริง Live Highlight
+            document.getElementById('live-pair-badge').textContent = `(p=${tf(p)}, q=${tf(q)})`;
+            const rows = [
+                { p: true, q: true },
+                { p: true, q: false },
+                { p: false, q: true },
+                { p: false, q: false }
+            ];
+
+            const tbody = document.getElementById('live-truth-tbody');
+            tbody.innerHTML = rows.map(r => {
+                const isActive = (r.p === p && r.q === q);
+                const rImp = (!r.p) || r.q;
+                const rBic = (r.p === r.q);
+                const rEqv = (!r.p) || r.q;
+                const color = (v) => v ? 'text-emerald-400' : 'text-rose-400';
+
+                return `
+                    <tr class="transition-colors ${isActive ? 'bg-indigo-600/35 ring-1 ring-inset ring-indigo-400 font-bold' : 'text-slate-300 hover:bg-slate-800/50'}">
+                        <td class="py-2.5 px-2 ${color(r.p)}">${tf(r.p)}</td>
+                        <td class="py-2.5 px-2 ${color(r.q)}">${tf(r.q)}</td>
+                        <td class="py-2.5 px-2 ${color(rImp)}">${tf(rImp)}</td>
+                        <td class="py-2.5 px-2 ${color(rBic)}">${tf(rBic)}</td>
+                        <td class="py-2.5 px-2 ${color(rEqv)}">${tf(rEqv)}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // 2. ข้อมูลแบบทดสอบหลังการทดลอง 5 ข้อ
+        const postLabQuestions = [
+            {
+                id: 1,
+                questionHtml: '1. ประพจน์ <span class="font-mono font-bold text-indigo-700">T → F</span> ให้ค่าความจริงเป็นอะไร?',
+                options: [
+                    { label: 'จริง (T)', value: 'T' },
+                    { label: 'เท็จ (F)', value: 'F' }
+                ],
+                correct: 'F',
+                explanation: 'เท็จ (F) เพราะประพจน์เงื่อนไข "ถ้า...แล้ว..." จะเป็นเท็จในกรณีที่เหตุเป็นจริงแต่ผลเป็นเท็จ (T → F = F)'
+            },
+            {
+                id: 2,
+                questionHtml: '2. ประพจน์ <span class="font-mono font-bold text-indigo-700">F → T</span> ให้ค่าความจริงเป็นอะไร?',
+                options: [
+                    { label: 'จริง (T)', value: 'T' },
+                    { label: 'เท็จ (F)', value: 'F' }
+                ],
+                correct: 'T',
+                explanation: 'จริง (T) เพราะเมื่อประพจน์เหตุเป็นเท็จ ไม่ถือว่าเป็นการละเมิดเงื่อนไข จึงมีค่าความจริงเป็นจริงเสมอ'
+            },
+            {
+                id: 3,
+                questionHtml: '3. ถ้า <span class="math-var">p</span> <span class="math-op">↔</span> <span class="math-var">q</span> เป็นจริง ข้อความของ <span class="math-var">p</span> และ <span class="math-var">q</span> ต้องมีลักษณะอย่างไร?',
+                options: [
+                    { label: 'p และ q ต้องมีค่าความจริงเหมือนกัน (เป็นจริงทั้งคู่ หรือเป็นเท็จทั้งคู่)', value: 'SAME' },
+                    { label: 'p และ q ต้องมีค่าความจริงตรงกันข้ามกันเสมอ', value: 'DIFF' },
+                    { label: 'p ต้องเป็นจริงเสมอ ส่วน q เป็นอะไรก็ได้', value: 'P_TRUE' }
+                ],
+                correct: 'SAME',
+                explanation: 'ตัวเชื่อม "ก็ต่อเมื่อ" (↔) จะเป็นจริงก็ต่อเมื่อประพจน์ย่อยทั้งสองมีค่าความจริงเหมือนกัน (T ↔ T ≡ T และ F ↔ F ≡ T)'
+            },
+            {
+                id: 4,
+                questionHtml: '4. กำหนดให้ <span class="math-var">p</span> เป็นเท็จ และ <span class="math-var">q</span> เป็นเท็จ ค่าความจริงของ <span class="math-var">p</span> <span class="math-op">→</span> <span class="math-var">q</span> คืออะไร?',
+                options: [
+                    { label: 'จริง (T)', value: 'T' },
+                    { label: 'เท็จ (F)', value: 'F' }
+                ],
+                correct: 'T',
+                explanation: 'จริง (T) เนื่องจาก F → F มีค่าความจริงเป็นจริงตามตารางค่าความจริงของตัวเชื่อม "ถ้า...แล้ว..."'
+            },
+            {
+                id: 5,
+                questionHtml: '5. จงหาค่าความจริงของ (<span class="math-var">p</span> <span class="math-op">→</span> <span class="math-var">q</span>) <span class="math-op">↔</span> (<span class="math-op">~</span><span class="math-var">p</span> <span class="math-op">∨</span> <span class="math-var">q</span>) เมื่อกำหนดให้ <span class="math-var">p</span> = F, <span class="math-var">q</span> = T',
+                options: [
+                    { label: 'จริง (T)', value: 'T' },
+                    { label: 'เท็จ (F)', value: 'F' }
+                ],
+                correct: 'T',
+                explanation: 'จริง (T) เพราะฝั่งซ้าย p → q คือ F → T ได้ T และฝั่งขวา ~p ∨ q คือ T ∨ T ได้ T เมื่อนำมาเชื่อมด้วย ↔ จะได้ T ↔ T ซึ่งมีค่าความจริงเป็น T'
+            }
+        ];
+
+        const quizAnswers = {};
+
+        function renderQuiz() {
+            const container = document.getElementById('post-lab-questions-container');
+            container.innerHTML = postLabQuestions.map(q => {
+                const selected = quizAnswers[q.id];
+                const isAnswered = selected !== undefined;
+                const isCorrect = selected === q.correct;
+
+                return `
+                    <div class="rounded-2xl border p-5 transition-all ${
+                        !isAnswered
+                        ? 'border-slate-200 bg-slate-50/60'
+                        : isCorrect
+                            ? 'border-emerald-300 bg-emerald-50/40'
+                            : 'border-rose-300 bg-rose-50/40'
+                    }">
+                        <p class="font-heading font-semibold text-slate-900 text-base sm:text-lg mb-3.5">${q.questionHtml}</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                            ${q.options.map(opt => {
+                                let style = 'bg-white border-slate-300 text-slate-700 hover:border-indigo-400 hover:bg-indigo-50/50';
+                                if (isAnswered) {
+                                    if (opt.value === q.correct) {
+                                        style = 'bg-emerald-600 border-emerald-600 text-white font-semibold shadow-sm';
+                                    } else if (opt.value === selected && opt.value !== q.correct) {
+                                        style = 'bg-rose-600 border-rose-600 text-white font-semibold';
+                                    } else {
+                                        style = 'bg-white/60 border-slate-200 text-slate-400';
+                                    }
+                                }
+                                return `
+                                    <button type="button" onclick="selectQuizAnswer(${q.id}, '${opt.value}')"
+                                        class="text-left px-4 py-3 rounded-xl border text-sm sm:text-base transition cursor-pointer flex items-center justify-between gap-2 ${style}">
+                                        <span>${opt.label}</span>
+                                        ${isAnswered && opt.value === q.correct ? '<span class="text-xs font-bold">✓</span>' : ''}
+                                        ${isAnswered && opt.value === selected && opt.value !== q.correct ? '<span class="text-xs font-bold">✕</span>' : ''}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                        ${isAnswered ? `
+                            <div class="mt-3.5 p-3.5 rounded-xl text-sm leading-relaxed ${
+                                isCorrect
+                                ? 'bg-emerald-100/80 text-emerald-950 border border-emerald-200'
+                                : 'bg-rose-100/80 text-rose-950 border border-rose-200'
+                            }">
+                                <strong>${isCorrect ? 'ถูกต้อง!' : 'ยังไม่ถูกต้อง:'}</strong> ${q.explanation}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            let score = 0;
+            postLabQuestions.forEach(q => {
+                if (quizAnswers[q.id] === q.correct) score++;
+            });
+            document.getElementById('quiz-score-badge').textContent = `คะแนน: ${score} / ${postLabQuestions.length}`;
+        }
+
+        function selectQuizAnswer(qId, value) {
+            quizAnswers[qId] = value;
+            renderQuiz();
+        }
+
+        function resetQuiz() {
+            for (const key in quizAnswers) delete quizAnswers[key];
+            renderQuiz();
+        }
+
+        // 3. ระบบ Accordion สำหรับคำถามสรุป 5 ข้อ
+        function toggleAccordion(panelId, btnElement) {
+            const panel = document.getElementById(panelId);
+            const icon = btnElement.querySelector('svg');
+            const label = btnElement.querySelector('span > span');
+            const isHidden = panel.classList.contains('hidden');
+
+            if (isHidden) {
+                panel.classList.remove('hidden');
+                if (icon) icon.classList.add('rotate-180');
+                if (label) label.textContent = 'ซ่อนแนวคำตอบ';
+            } else {
+                panel.classList.add('hidden');
+                if (icon) icon.classList.remove('rotate-180');
+                if (label) label.textContent = 'ดูแนวคำตอบ';
+            }
+        }
+
+        let allSolutionsOpen = false;
+        function toggleAllSolutions() {
+            allSolutionsOpen = !allSolutionsOpen;
+            const toggleAllBtn = document.getElementById('btn-toggle-all-solutions');
+            toggleAllBtn.textContent = allSolutionsOpen ? 'ซ่อนแนวคำตอบทั้งหมด' : 'เปิดดูแนวคำตอบทั้งหมด';
+
+            for (let i = 1; i <= 5; i++) {
+                const panel = document.getElementById(`acc-${i}`);
+                const btn = panel.previousElementSibling;
+                const icon = btn.querySelector('svg');
+                const label = btn.querySelector('span > span');
+
+                if (allSolutionsOpen) {
+                    panel.classList.remove('hidden');
+                    if (icon) icon.classList.add('rotate-180');
+                    if (label) label.textContent = 'ซ่อนแนวคำตอบ';
+                } else {
+                    panel.classList.add('hidden');
+                    if (icon) icon.classList.remove('rotate-180');
+                    if (label) label.textContent = 'ดูแนวคำตอบ';
+                }
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderCalculator();
+            renderQuiz();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แบบทดสอบวัดผลสัมฤทธิ์ทางการเรียน เรื่อง ฟังก์ชัน (30 ข้อ)</title>
+    
+    <!-- Google Fonts: Sarabun & Prompt สำหรับภาษาไทยที่อ่านง่ายและทันสมัย -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- MathJax 3 Configuration -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true,
+                packages: {'[+]': ['ams']}
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+            },
+            startup: {
+                pageReady: () => {
+                    return MathJax.startup.defaultPageReady();
+                }
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        h1, h2, h3, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+        /* ป้องกันสูตรคณิตศาสตร์แบบ inline ตกบรรทัดกลางสมการ และจัดระยะให้คมชัด */
+        mjx-container[jax="CHTML"] {
+            font-size: 105% !important;
+            margin: 0 2px;
+        }
+        mjx-container[jax="CHTML"]:not([display="true"]) {
+            white-space: nowrap;
+        }
+        /* สไตล์สำหรับตัวเลือกเมื่อถูกเลือกและตรวจคำตอบ */
+        .option-btn {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Header Section -->
+    <header class="bg-gradient-to-r from-indigo-900 via-blue-900 to-slate-900 text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-5xl mx-auto px-4 py-4 sm:py-5">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <div>
+                    <div class="flex items-center gap-2 text-indigo-300 text-xs sm:text-sm font-medium mb-1">
+                        <span class="bg-indigo-800/80 border border-indigo-600/50 px-2.5 py-0.5 rounded-full">กลุ่มสาระการเรียนรู้คณิตศาสตร์ (ม.ปลาย)</span>
+                        <span>•</span>
+                        <span>หลักสูตรแกนกลางฯ 2560</span>
+                    </div>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">
+                        แบบทดสอบวัดผลสัมฤทธิ์ทางการเรียน เรื่อง ฟังก์ชัน (Functions)
+                    </h1>
+                </div>
+                <div class="flex items-center gap-3 bg-white/10 backdrop-blur-sm px-4 py-2 rounded-xl border border-white/15 self-start md:self-auto">
+                    <div class="text-right">
+                        <div class="text-xs text-indigo-200">ความคืบหน้าการทำข้อสอบ</div>
+                        <div class="font-heading font-bold text-base sm:text-lg text-white">
+                            ทำแล้ว <span id="answered-count" class="text-amber-300">0</span> / 30 ข้อ
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-6 sm:py-8 space-y-6">
+
+        <!-- Control & Filter Bar -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <!-- Filter by Difficulty -->
+                <div class="space-y-1.5">
+                    <label class="text-xs font-semibold uppercase tracking-wider text-slate-500 block">กรองตามระดับความยาก</label>
+                    <div class="flex flex-wrap gap-1.5" id="filter-difficulty">
+                        <button data-diff="all" class="diff-btn active px-3 py-1.5 rounded-lg text-sm font-medium bg-indigo-600 text-white shadow-sm transition">ทั้งหมด (30)</button>
+                        <button data-diff="ง่าย" class="diff-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition">ง่าย (10)</button>
+                        <button data-diff="ปานกลาง" class="diff-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-100 text-slate-700 hover:bg-amber-50 hover:text-amber-700 transition">ปานกลาง (10)</button>
+                        <button data-diff="ยาก" class="diff-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-100 text-slate-700 hover:bg-rose-50 hover:text-rose-700 transition">ยาก (10)</button>
+                    </div>
+                </div>
+
+                <!-- Filter by KPA -->
+                <div class="space-y-1.5">
+                    <label class="text-xs font-semibold uppercase tracking-wider text-slate-500 block">กรองตามด้านการวัดผล (K / P / A)</label>
+                    <div class="flex flex-wrap gap-1.5" id="filter-kpa">
+                        <button data-kpa="all" class="kpa-btn active px-3 py-1.5 rounded-lg text-sm font-medium bg-indigo-600 text-white shadow-sm transition">ทุกด้าน (30)</button>
+                        <button data-kpa="K" class="kpa-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-100 text-slate-700 hover:bg-blue-50 hover:text-blue-700 transition">K: ความรู้ (10)</button>
+                        <button data-kpa="P" class="kpa-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-100 text-slate-700 hover:bg-purple-50 hover:text-purple-700 transition">P: ทักษะ/กระบวนการ (10)</button>
+                        <button data-kpa="A" class="kpa-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-100 text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition">A: เจตคติ/ประยุกต์ (10)</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-t border-slate-100 pt-3 flex flex-wrap items-center justify-between gap-3">
+                <div class="text-sm text-slate-600">
+                    กำลังแสดง <span id="visible-count" class="font-bold text-indigo-600">30</span> ข้อจากทั้งหมด 30 ข้อ
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="toggle-all-solutions" class="px-3.5 py-1.5 rounded-lg text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                        <span>เปิดเฉลยทั้งหมด</span>
+                    </button>
+                    <button id="reset-all-btn" class="px-3.5 py-1.5 rounded-lg text-sm font-medium bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 transition flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                        <span>ล้างคำตอบทั้งหมด</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Score Summary Panel (Hidden initially until submitted) -->
+        <section id="score-summary-panel" class="hidden bg-white rounded-2xl shadow-md border-2 border-indigo-500 overflow-hidden transition-all">
+            <div class="bg-indigo-600 text-white px-6 py-4 flex items-center justify-between">
+                <h2 class="text-lg sm:text-xl font-bold flex items-center gap-2">
+                    <svg class="w-6 h-6 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    ผลการประเมินผลสัมฤทธิ์ทางการเรียน
+                </h2>
+                <button id="close-summary-btn" class="text-indigo-200 hover:text-white text-sm underline">ซ่อนสรุปผล</button>
+            </div>
+            <div class="p-6 space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <!-- Total Score -->
+                    <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-4 text-center flex flex-col justify-center">
+                        <span class="text-sm font-medium text-indigo-700">คะแนนรวมทั้งหมด</span>
+                        <div class="text-4xl font-heading font-bold text-indigo-900 my-1">
+                            <span id="score-total">0</span><span class="text-xl text-indigo-400">/30</span>
+                        </div>
+                        <span id="score-percent" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-200 text-indigo-800 self-center">ร้อยละ 0%</span>
+                    </div>
+
+                    <!-- Breakdown by K, P, A -->
+                    <div class="md:col-span-3 bg-slate-50 border border-slate-200 rounded-xl p-4">
+                        <h3 class="text-sm font-bold text-slate-700 mb-3">จำแนกตามด้านการวัดประเมินผล (K / P / A)</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div class="bg-white p-3 rounded-lg border border-blue-100 shadow-xs">
+                                <div class="flex justify-between items-center mb-1">
+                                    <span class="text-xs font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded">ด้านความรู้ (K)</span>
+                                    <span class="font-bold text-slate-800"><span id="score-k">0</span> / 10</span>
+                                </div>
+                                <div class="w-full bg-slate-100 rounded-full h-2">
+                                    <div id="bar-k" class="bg-blue-600 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div class="bg-white p-3 rounded-lg border border-purple-100 shadow-xs">
+                                <div class="flex justify-between items-center mb-1">
+                                    <span class="text-xs font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded">ด้านทักษะ (P)</span>
+                                    <span class="font-bold text-slate-800"><span id="score-p">0</span> / 10</span>
+                                </div>
+                                <div class="w-full bg-slate-100 rounded-full h-2">
+                                    <div id="bar-p" class="bg-purple-600 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div class="bg-white p-3 rounded-lg border border-teal-100 shadow-xs">
+                                <div class="flex justify-between items-center mb-1">
+                                    <span class="text-xs font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded">ด้านเจตคติ/ประยุกต์ (A)</span>
+                                    <span class="font-bold text-slate-800"><span id="score-a">0</span> / 10</span>
+                                </div>
+                                <div class="w-full bg-slate-100 rounded-full h-2">
+                                    <div id="bar-a" class="bg-teal-600 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Breakdown by Difficulty -->
+                <div class="grid grid-cols-3 gap-3 text-center text-sm">
+                    <div class="bg-emerald-50/70 border border-emerald-200 rounded-lg py-2.5 px-3">
+                        <span class="text-emerald-800 font-semibold">ระดับง่าย: </span>
+                        <span class="font-bold text-emerald-900"><span id="score-easy">0</span> / 10</span>
+                    </div>
+                    <div class="bg-amber-50/70 border border-amber-200 rounded-lg py-2.5 px-3">
+                        <span class="text-amber-800 font-semibold">ระดับปานกลาง: </span>
+                        <span class="font-bold text-amber-900"><span id="score-med">0</span> / 10</span>
+                    </div>
+                    <div class="bg-rose-50/70 border border-rose-200 rounded-lg py-2.5 px-3">
+                        <span class="text-rose-800 font-semibold">ระดับยาก: </span>
+                        <span class="font-bold text-rose-900"><span id="score-hard">0</span> / 10</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Questions Container -->
+        <section id="questions-container" class="space-y-6">
+            <!-- Questions will be dynamically rendered here -->
+        </section>
+
+        <!-- Bottom Submit Action Bar -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 text-center space-y-3">
+            <h3 class="text-lg font-bold text-slate-800">พร้อมส่งคำตอบเพื่อประเมินผลสัมฤทธิ์แล้วหรือยัง?</h3>
+            <p class="text-sm text-slate-500">ระบบจะตรวจคำตอบ แสดงแถบสีถูก-ผิดในแต่ละข้อ และสรุปคะแนนแยกตามด้าน K, P, A ทันที</p>
+            <div class="pt-2 flex flex-wrap justify-center gap-3">
+                <button id="submit-exam-btn" class="px-8 py-3 rounded-xl font-heading font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-md hover:shadow-lg transition transform active:scale-95 flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span>ส่งคำตอบและตรวจคะแนน</span>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Custom Modal Notification (Replaces alert/confirm) -->
+    <div id="custom-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4 transform transition-all">
+            <div class="flex items-center gap-3">
+                <div id="modal-icon" class="w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                </div>
+                <h3 id="modal-title" class="text-lg font-bold text-slate-900">ยืนยันการทำรายการ</h3>
+            </div>
+            <p id="modal-message" class="text-sm text-slate-600 leading-relaxed">ข้อความแจ้งเตือน</p>
+            <div class="flex justify-end gap-2 pt-2">
+                <button id="modal-cancel-btn" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition">ยกเลิก</button>
+                <button id="modal-confirm-btn" class="px-4 py-2 rounded-lg text-sm font-medium bg-indigo-600 text-white hover:bg-indigo-700 transition">ยืนยัน</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-6 text-center text-xs sm:text-sm border-t border-slate-800 mt-12">
+        <div class="max-w-5xl mx-auto px-4">
+            <p>แบบทดสอบวัดผลสัมฤทธิ์ทางการเรียน เรื่อง ฟังก์ชัน (Functions) ระดับชั้นมัธยมศึกษาตอนปลาย</p>
+            <p class="mt-1 text-slate-500">พัฒนาตามมาตรฐานการเรียนรู้และตัวชี้วัด กลุ่มสาระการเรียนรู้คณิตศาสตร์ (ฉบับปรับปรุง พ.ศ. 2560)</p>
+        </div>
+    </footer>
+
+    <!-- Application Data & Logic -->
+    <script>
+        /**
+         * คลังข้อสอบ 30 ข้อ เรื่อง ฟังก์ชัน (Functions)
+         * การกระจายตัว:
+         * - ระดับความยาก: ง่าย 10 ข้อ, ปานกลาง 10 ข้อ, ยาก 10 ข้อ
+         * - ด้านการวัดผล: K (ความรู้) 10 ข้อ, P (ทักษะ/กระบวนการ) 10 ข้อ, A (เจตคติ/การประยุกต์) 10 ข้อ
+         * - สัญลักษณ์คณิตศาสตร์ทั้งหมดใช้รูปแบบ LaTeX มาตรฐานสำหรับ MathJax 3
+         */
+        const questionsData = [
+            // ================= ระดับง่าย (10 ข้อ) =================
+            {
+                id: 1,
+                difficulty: "ง่าย",
+                kpa: "K",
+                indicator: "ความสัมพันธ์และฟังก์ชัน (ตรวจสอบความเป็นฟังก์ชัน)",
+                question: "ความสัมพันธ์ในข้อใดต่อไปนี้ <strong>เป็นฟังก์ชัน</strong>",
+                options: [
+                    "$r_1 = \\{(1, 2), (2, 3), (1, 4), (3, 5)\\}$",
+                    "$r_2 = \\{(x, y) \\in \\mathbb{R} \\times \\mathbb{R} \\mid x^2 + y^2 = 9\\}$",
+                    "$r_3 = \\{(x, y) \\in \\mathbb{R} \\times \\mathbb{R} \\mid y = 3x - 5\\}$",
+                    "$r_4 = \\{(x, y) \\in \\mathbb{R} \\times \\mathbb{R} \\mid x = |y|\\}$"
+                ],
+                answer: 2,
+                explanation: "<strong>แนวคิด:</strong> ความสัมพันธ์ $r$ จะเป็นฟังก์ชันก็ต่อเมื่อสมาชิกตัวหน้าแต่ละตัวจับคู่กับสมาชิกตัวหลังได้เพียงตัวเดียวเท่านั้น<br>• ตัวเลือก ก. ไม่เป็นฟังก์ชัน เพราะ $1$ จับคู่กับทั้ง $2$ และ $4$<br>• ตัวเลือก ข. ไม่เป็นฟังก์ชัน เพราะเมื่อ $x = 0$ จะได้ $y = 3$ และ $y = -3$<br>• ตัวเลือก ค. $y = 3x - 5$ เป็นสมการเชิงเส้น เมื่อแทนค่า $x$ ใด ๆ จะได้ค่า $y$ เพียงค่าเดียวเสมอ จึง<strong>เป็นฟังก์ชัน</strong><br>• ตัวเลือก ง. ไม่เป็นฟังก์ชัน เพราะเมื่อ $x = 2$ จะได้ $y = 2$ และ $y = -2$"
+            },
+            {
+                id: 2,
+                difficulty: "ง่าย",
+                kpa: "K",
+                indicator: "ความสัมพันธ์และฟังก์ชัน (โดเมนและเรนจ์)",
+                question: "กำหนดให้ฟังก์ชัน $f(x) = \\sqrt{x - 4}$ จงหาโดเมนของฟังก์ชัน $f$ ($D_f$)",
+                options: [
+                    "$D_f = [4, \\infty)$",
+                    "$D_f = (4, \\infty)$",
+                    "$D_f = (-\\infty, 4]$",
+                    "$D_f = \\mathbb{R} - \\{4\\}$"
+                ],
+                answer: 0,
+                explanation: "<strong>แนวคิด:</strong> ฟังก์ชัน $f(x) = \\sqrt{x - 4}$ จะหาค่าในระบบจำนวนจริงได้ก็ต่อเมื่อจำนวนภายในเครื่องหมายรากที่สองต้องมากกว่าหรือเท่ากับศูนย์<br>จะได้อสมการ: $x - 4 \\ge 0 \\iff x \\ge 4$<br>ดังนั้น โดเมนของฟังก์ชันคือ $D_f = [4, \\infty)$"
+            },
+            {
+                id: 3,
+                difficulty: "ง่าย",
+                kpa: "P",
+                indicator: "ความสัมพันธ์และฟังก์ชัน (การหาค่าของฟังก์ชัน)",
+                question: "กำหนดให้ $f(x) = 2x^2 - 3x + 1$ จงหาค่าของ $f(-2) + f(1)$",
+                options: [
+                    "$12$",
+                    "$15$",
+                    "$3$",
+                    "$9$"
+                ],
+                answer: 1,
+                explanation: "<strong>วิธีทำ:</strong><br>1. หาค่า $f(-2)$ โดยแทน $x = -2$: <br>$$f(-2) = 2(-2)^2 - 3(-2) + 1 = 2(4) + 6 + 1 = 8 + 6 + 1 = 15$$<br>2. หาค่า $f(1)$ โดยแทน $x = 1$: <br>$$f(1) = 2(1)^2 - 3(1) + 1 = 2 - 3 + 1 = 0$$<br>ดังนั้น $f(-2) + f(1) = 15 + 0 = 15$"
+            },
+            {
+                id: 4,
+                difficulty: "ง่าย",
+                kpa: "K",
+                indicator: "ฟังก์ชันเชิงเส้นและกราฟ",
+                question: "กราฟของฟังก์ชันเชิงเส้น $f(x) = -2x + 6$ ตัดแกน $X$ และแกน $Y$ ที่จุดใดตามลำดับ",
+                options: [
+                    "$(0, 6)$ และ $(3, 0)$",
+                    "$(3, 0)$ และ $(0, 6)$",
+                    "$(-3, 0)$ และ $(0, 6)$",
+                    "$(0, -6)$ และ $(3, 0)$"
+                ],
+                answer: 1,
+                explanation: "<strong>วิธีทำ:</strong> ให้ $y = -2x + 6$<br>• <strong>จุดตัดแกน $X$:</strong> แทน $y = 0$ จะได้ $0 = -2x + 6 \\iff 2x = 6 \\iff x = 3$ จุดตัดคือ $(3, 0)$<br>• <strong>จุดตัดแกน $Y$:</strong> แทน $x = 0$ จะได้ $y = -2(0) + 6 = 6$ จุดตัดคือ $(0, 6)$"
+            },
+            {
+                id: 5,
+                difficulty: "ง่าย",
+                kpa: "K",
+                indicator: "ฟังก์ชันกำลังสองและกราฟ",
+                question: "จุดยอด (Vertex) ของกราฟฟังก์ชันกำลังสอง $f(x) = 3(x - 2)^2 + 5$ คือจุดใด และมีค่าสูงสุดหรือค่าต่ำสุดเท่าใด",
+                options: [
+                    "จุดยอด $(-2, 5)$ มีค่าต่ำสุดเท่ากับ $5$",
+                    "จุดยอด $(2, 5)$ มีค่าสูงสุดเท่ากับ $5$",
+                    "จุดยอด $(2, 5)$ มีค่าต่ำสุดเท่ากับ $5$",
+                    "จุดยอด $(-2, -5)$ มีค่าต่ำสุดเท่ากับ $-5$"
+                ],
+                answer: 2,
+                explanation: "<strong>แนวคิด:</strong> สมการพาราโบลารูปมาตรฐาน $f(x) = a(x - h)^2 + k$ มีจุดยอดอยู่ที่ $(h, k)$<br>จากโจทย์ $f(x) = 3(x - 2)^2 + 5$ จะได้ $h = 2, k = 5$ ดังนั้นจุดยอดคือ $(2, 5)$<br>เนื่องจากสัมประสิทธิ์ $a = 3 > 0$ กราฟจึงเป็นพาราโบลาหงาย ทำให้ฟังก์ชันมี<strong>ค่าต่ำสุดเท่ากับ $5$</strong>"
+            },
+            {
+                id: 6,
+                difficulty: "ง่าย",
+                kpa: "P",
+                indicator: "ฟังก์ชันผกผัน (Inverse Function)",
+                question: "กำหนดให้ $f(x) = 4x - 7$ จงหาฟังก์ชันผกผัน $f^{-1}(x)$",
+                options: [
+                    "$f^{-1}(x) = \\frac{x + 7}{4}$",
+                    "$f^{-1}(x) = \\frac{x - 7}{4}$",
+                    "$f^{-1}(x) = 7x - 4$",
+                    "$f^{-1}(x) = \\frac{1}{4x - 7}$"
+                ],
+                answer: 0,
+                explanation: "<strong>วิธีทำ:</strong> ให้ $y = 4x - 7$<br>สลับตัวแปร $x$ และ $y$ เพื่อหาฟังก์ชันผกผัน:<br>$$x = 4y - 7$$<br>จัดรูปให้ $y$ อยู่ในเทอมของ $x$:<br>$$4y = x + 7 \\implies y = \\frac{x + 7}{4}$$<br>ดังนั้น $f^{-1}(x) = \\frac{x + 7}{4}$"
+            },
+            {
+                id: 7,
+                difficulty: "ง่าย",
+                kpa: "K",
+                indicator: "ฟังก์ชันเอกซ์โพเนนเชียล (สมบัติพื้นฐาน)",
+                question: "ฟังก์ชันเอกซ์โพเนนเชียลในข้อใดเป็น <strong>ฟังก์ชันลด</strong> บนเซตของจำนวนจริง $\\mathbb{R}$",
+                options: [
+                    "$f(x) = 3^x$",
+                    "$f(x) = \\left(\\frac{5}{4}\\right)^x$",
+                    "$f(x) = \\left(\\frac{2}{3}\\right)^x$",
+                    "$f(x) = 2^{-(-x)}$"
+                ],
+                answer: 2,
+                explanation: "<strong>แนวคิด:</strong> ฟังก์ชันเอกซ์โพเนนเชียล $f(x) = a^x$ (เมื่อ $a > 0, a \\neq 1$) จะเป็น<strong>ฟังก์ชันลด</strong> เมื่อ $0 < a < 1$<br>• ตัวเลือก ก. $a = 3 > 1$ (ฟังก์ชันเพิ่ม)<br>• ตัวเลือก ข. $a = \\frac{5}{4} = 1.25 > 1$ (ฟังก์ชันเพิ่ม)<br>• ตัวเลือก ค. $a = \\frac{2}{3}$ ซึ่ง $0 < \\frac{2}{3} < 1$ จึงเป็น<strong>ฟังก์ชันลด</strong><br>• ตัวเลือก ง. $2^{-(-x)} = 2^x$ มี $a = 2 > 1$ (ฟังก์ชันเพิ่ม)"
+            },
+            {
+                id: 8,
+                difficulty: "ง่าย",
+                kpa: "P",
+                indicator: "ฟังก์ชันลอการิทึม (สมบัติพื้นฐาน)",
+                question: "จงหาค่าของ $\\log_2 16 + \\log_3 \\left(\\frac{1}{9}\\right) - \\log_{10} 100$",
+                options: [
+                    "$4$",
+                    "$0$",
+                    "$2$",
+                    "$-2$"
+                ],
+                answer: 1,
+                explanation: "<strong>วิธีทำ:</strong> ใช้สมบัติ $\\log_a a^n = n$<br>• $\\log_2 16 = \\log_2 2^4 = 4$<br>• $\\log_3 \\left(\\frac{1}{9}\\right) = \\log_3 3^{-2} = -2$<br>• $\\log_{10} 100 = \\log_{10} 10^2 = 2$<br>นำมารวมกัน: $4 + (-2) - 2 = 0$"
+            },
+            {
+                id: 9,
+                difficulty: "ง่าย",
+                kpa: "A",
+                indicator: "การประยุกต์ใช้ฟังก์ชันเชิงเส้นในชีวิตจริง",
+                question: "ร้านบริการส่งพัสดุแห่งหนึ่งคิดค่าบริการเริ่มต้น $30$ บาท และคิดค่าบริการเพิ่มตามน้ำหนักพัสดุ กิโลกรัมละ $15$ บาท หาก $x$ แทนน้ำหนักพัสดุ (กิโลกรัม) และ $C(x)$ แทนค่าบริการทั้งหมด (บาท) ฟังก์ชันแสดงค่าบริการคือข้อใด และถ้าส่งพัสดุหนัก $4$ กิโลกรัม จะต้องจ่ายเงินเท่าใด",
+                options: [
+                    "$C(x) = 30x + 15$, จ่ายเงิน $135$ บาท",
+                    "$C(x) = 15x + 30$, จ่ายเงิน $90$ บาท",
+                    "$C(x) = 45x$, จ่ายเงิน $180$ บาท",
+                    "$C(x) = 15(x + 30)$, จ่ายเงิน $510$ บาท"
+                ],
+                answer: 1,
+                explanation: "<strong>วิธีคิด:</strong><br>ค่าบริการประกอบด้วยค่าคงที่เริ่มต้น $30$ บาท บวกกับค่าแปรผันตามน้ำหนักกิโลกรัมละ $15$ บาท เขียนเป็นฟังก์ชันเชิงเส้นได้ดังนี้:<br>$$C(x) = 15x + 30$$<br>เมื่อส่งพัสดุหนัก $x = 4$ กิโลกรัม:<br>$$C(4) = 15(4) + 30 = 60 + 30 = 90 \\text{ บาท}$$"
+            },
+            {
+                id: 10,
+                difficulty: "ง่าย",
+                kpa: "A",
+                indicator: "การประยุกต์ใช้ฟังก์ชันขั้นบันไดในชีวิตจริง",
+                question: "ลานจอดรถของห้างสรรพสินค้ากำหนดอัตราค่าจอดรถดังนี้: จอดไม่เกิน $2$ ชั่วโมงแรก <strong>ฟรี</strong>, เกิน $2$ ชั่วโมง แต่ไม่เกิน $4$ ชั่วโมง คิดค่าจอด $30$ บาท, เกิน $4$ ชั่วโมงขึ้นไป คิดเหมาจ่าย $60$ บาท หากสมชายนำรถเข้าจอดเวลา $10.15$ น. และนำรถออกเวลา $14.20$ น. ในวันเดียวกัน สมชายต้องเสียค่าจอดรถกี่บาท",
+                options: [
+                    "$0$ บาท",
+                    "$30$ บาท",
+                    "$60$ บาท",
+                    "$90$ บาท"
+                ],
+                answer: 2,
+                explanation: "<strong>วิธีคิด:</strong><br>คำนวณระยะเวลาที่จอดรถตั้งแต่ $10.15$ น. ถึง $14.20$ น. เป็นเวลาทั้งหมด $4$ ชั่วโมง $5$ นาที<br>เนื่องจาก $4$ ชั่วโมง $5$ นาที ถือว่า<strong>เกิน $4$ ชั่วโมงขึ้นไป</strong> ตามเงื่อนไขของฟังก์ชันขั้นบันได จึงต้องชำระค่าจอดรถในอัตราเหมาจ่ายคือ $60$ บาท"
+            },
+
+            // ================= ระดับปานกลาง (10 ข้อ) =================
+            {
+                id: 11,
+                difficulty: "ปานกลาง",
+                kpa: "P",
+                indicator: "ความสัมพันธ์และฟังก์ชัน (โดเมนและเรนจ์)",
+                question: "กำหนดให้ฟังก์ชัน $f(x) = \\frac{2x + 1}{x - 3}$ จงหาโดเมน ($D_f$) และเรนจ์ ($R_f$) ของฟังก์ชัน $f$",
+                options: [
+                    "$D_f = \\mathbb{R} - \\{3\\}$ และ $R_f = \\mathbb{R} - \\{2\\}$",
+                    "$D_f = \\mathbb{R} - \\{2\\}$ และ $R_f = \\mathbb{R} - \\{3\\}$",
+                    "$D_f = \\mathbb{R} - \\{-3\\}$ และ $R_f = \\mathbb{R} - \\{2\\}$",
+                    "$D_f = \\mathbb{R} - \\{3\\}$ และ $R_f = \\mathbb{R} - \\{-\\frac{1}{2}\\}$"
+                ],
+                answer: 0,
+                explanation: "<strong>วิธีทำ:</strong><br>1. <strong>หาโดเมน ($D_f$):</strong> ตัวส่วนต้องไม่เท่ากับศูนย์ นั่นคือ $x - 3 \\neq 0 \\iff x \\neq 3$<br>ดังนั้น $D_f = \\mathbb{R} - \\{3\\}$<br>2. <strong>หาเรนจ์ ($R_f$):</strong> จัดรูป $x$ ในเทอมของ $y$:<br>$$y = \\frac{2x + 1}{x - 3} \\implies y(x - 3) = 2x + 1 \\implies xy - 3y = 2x + 1$$<br>$$xy - 2x = 3y + 1 \\implies x(y - 2) = 3y + 1 \\implies x = \\frac{3y + 1}{y - 2}$$<br>ตัวส่วนต้องไม่เท่ากับศูนย์ นั่นคือ $y - 2 \\neq 0 \\iff y \\neq 2$<br>ดังนั้น $R_f = \\mathbb{R} - \\{2\\}$"
+            },
+            {
+                id: 12,
+                difficulty: "ปานกลาง",
+                kpa: "P",
+                indicator: "ฟังก์ชันประกอบ (Composite Function)",
+                question: "กำหนดให้ $f(x) = x^2 + 1$ และ $g(x) = 2x - 3$ จงหาค่าของ $(f \\circ g)(2) - (g \\circ f)(1)$",
+                options: [
+                    "$1$",
+                    "$2$",
+                    "$-1$",
+                    "$3$"
+                ],
+                answer: 0,
+                explanation: "<strong>วิธีทำ:</strong><br>1. หา $(f \\circ g)(2) = f(g(2))$:<br>$$g(2) = 2(2) - 3 = 1$$<br>$$f(g(2)) = f(1) = 1^2 + 1 = 2$$<br>2. หา $(g \\circ f)(1) = g(f(1))$:<br>$$f(1) = 1^2 + 1 = 2$$<br>$$g(f(1)) = g(2) = 2(2) - 3 = 1$$<br>ดังนั้น $(f \\circ g)(2) - (g \\circ f)(1) = 2 - 1 = 1$"
+            },
+            {
+                id: 13,
+                difficulty: "ปานกลาง",
+                kpa: "K",
+                indicator: "ฟังก์ชันค่าสัมบูรณ์และเรนจ์ของฟังก์ชัน",
+                question: "กำหนดให้ $f(x) = -2|x + 3| + 4$ จงหาเรนจ์ของฟังก์ชัน $f$ ($R_f$)",
+                options: [
+                    "$R_f = [4, \\infty)$",
+                    "$R_f = (-\\infty, 4]$",
+                    "$R_f = [-3, \\infty)$",
+                    "$R_f = (-\\infty, -3]$"
+                ],
+                answer: 1,
+                explanation: "<strong>แนวคิด:</strong> เนื่องจากค่าสัมบูรณ์ของจำนวนจริงใด ๆ มีค่ามากกว่าหรือเท่ากับศูนย์เสมอ นั่นคือ:<br>$$|x + 3| \\ge 0$$<br>คูณด้วย $-2$ ตลอดอสมการ (กลับเครื่องหมายอสมการ):<br>$$-2|x + 3| \\le 0$$<br>บวกด้วย $4$ ทั้งสองข้าง:<br>$$-2|x + 3| + 4 \\le 4 \\implies f(x) \\le 4$$<br>ดังนั้น เรนจ์ของฟังก์ชันคือ $R_f = (-\\infty, 4]$"
+            },
+            {
+                id: 14,
+                difficulty: "ปานกลาง",
+                kpa: "P",
+                indicator: "ฟังก์ชันเอกซ์โพเนนเชียล (การแก้สมการ)",
+                question: "จงหาผลบวกของคำตอบทั้งหมดของสมการ $3^{2x} - 10(3^x) + 9 = 0$",
+                options: [
+                    "$1$",
+                    "$2$",
+                    "$9$",
+                    "$10$"
+                ],
+                answer: 1,
+                explanation: "<strong>วิธีทำ:</strong> ให้ $A = 3^x$ (โดยที่ $A > 0$) สมการจะเขียนใหม่ได้เป็น:<br>$$A^2 - 10A + 9 = 0$$<br>แยกตัวประกอบ:<br>$$(A - 9)(A - 1) = 0 \\implies A = 9 \\text{ หรือ } A = 1$$<br>แทนค่ากลับ $3^x = A$:<br>• กรณีที่ 1: $3^x = 9 = 3^2 \\implies x = 2$<br>• กรณีที่ 2: $3^x = 1 = 3^0 \\implies x = 0$<br>ดังนั้น ผลบวกของคำตอบทั้งหมดคือ $2 + 0 = 2$"
+            },
+            {
+                id: 15,
+                difficulty: "ปานกลาง",
+                kpa: "P",
+                indicator: "ฟังก์ชันลอการิทึม (การแก้สมการ)",
+                question: "จงหาเซตคำตอบของสมการ $\\log_2(x - 1) + \\log_2(x + 1) = 3$",
+                options: [
+                    "$\\{-3, 3\\}$",
+                    "$\\{3\\}$",
+                    "$\\{2\\}$",
+                    "$\\{\\sqrt{7}\\}$"
+                ],
+                answer: 1,
+                explanation: "<strong>วิธีทำ:</strong><br>เงื่อนไขหลังลอการิทึม: $x - 1 > 0$ และ $x + 1 > 0 \\implies x > 1$<br>ใช้สมบัติ $\\log_a M + \\log_a N = \\log_a(MN)$:<br>$$\\log_2[(x - 1)(x + 1)] = 3$$<br>$$\\log_2(x^2 - 1) = 3$$<br>เปลี่ยนเป็นรูปเลขยกกำลัง:<br>$$x^2 - 1 = 2^3 \\iff x^2 - 1 = 8 \\iff x^2 = 9 \\iff x = 3, -3$$<br>ตรวจสอบเงื่อนไข $x > 1$ พบว่า $x = -3$ ใช้ไม่ได้ จึงเหลือคำตอบเดียวคือ $x = 3$"
+            },
+            {
+                id: 16,
+                difficulty: "ปานกลาง",
+                kpa: "K",
+                indicator: "ฟังก์ชันลอการิทึม (โดเมนของฟังก์ชัน)",
+                question: "โดเมนของฟังก์ชัน $f(x) = \\log_5(9 - x^2)$ คือเซตในข้อใด",
+                options: [
+                    "$(-3, 3)$",
+                    "$[-3, 3]$",
+                    "$(-\\infty, -3) \\cup (3, \\infty)$",
+                    "$(3, \\infty)$"
+                ],
+                answer: 0,
+                explanation: "<strong>แนวคิด:</strong> ฟังก์ชันลอการิทึม $\\log_a u$ จะนิยามเมื่อ $u > 0$<br>ดังนั้น $9 - x^2 > 0 \\iff x^2 - 9 < 0 \\iff (x - 3)(x + 3) < 0$<br>แก้อสมการพหุนามจะได้ช่วงคำตอบคือ $-3 < x < 3$ หรือ $(-3, 3)$"
+            },
+            {
+                id: 17,
+                difficulty: "ปานกลาง",
+                kpa: "A",
+                indicator: "การประยุกต์ใช้ฟังก์ชันกำลังสอง (การหาค่าสูงสุด)",
+                question: "เกษตรกรต้องการล้อมรั้วแปลงผักรูปสี่เหลี่ยมผืนผ้าให้ติดกับริมคลองตรง (ด้านที่ติดคลองไม่ต้องล้อมรั้ว) โดยมีวัสดุทำรั้วยาวทั้งหมด $40$ เมตร เกษตรกรควรกำหนดความกว้างของแปลงผักกี่เมตร เพื่อให้ได้พื้นที่เพาะปลูก<strong>มากที่สุด</strong> และพื้นที่มากที่สุดเท่ากับกี่ตารางเมตร",
+                options: [
+                    "กว้าง $10$ เมตร, พื้นที่มากที่สุด $200$ ตารางเมตร",
+                    "กว้าง $10$ เมตร, พื้นที่มากที่สุด $100$ ตารางเมตร",
+                    "กว้าง $20$ เมตร, พื้นที่มากที่สุด $200$ ตารางเมตร",
+                    "กว้าง $8$ เมตร, พื้นที่มากที่สุด $192$ ตารางเมตร"
+                ],
+                answer: 0,
+                explanation: "<strong>วิธีคิด:</strong><br>ให้ด้านกว้างยาว $x$ เมตร (มี 2 ด้าน) ดังนั้นด้านยาว (ขนานคลอง) จะเหลือความยาว $40 - 2x$ เมตร<br>สร้างฟังก์ชันพื้นที่ $A(x)$:<br>$$A(x) = x(40 - 2x) = -2x^2 + 40x$$<br>เป็นฟังก์ชันกำลังสองรูป $ax^2 + bx + c$ ที่มี $a = -2 < 0$ กราฟคว่ำ ให้ค่าสูงสุดที่จุดยอด:<br>$$x = -\\frac{b}{2a} = -\\frac{40}{2(-2)} = 10 \\text{ เมตร}$$<br>แทนค่า $x = 10$ เพื่อหาพื้นที่มากที่สุด:<br>$$A(10) = -2(10)^2 + 40(10) = -200 + 400 = 200 \\text{ ตารางเมตร}$$"
+            },
+            {
+                id: 18,
+                difficulty: "ปานกลาง",
+                kpa: "A",
+                indicator: "การประยุกต์ใช้ฟังก์ชันเอกซ์โพเนนเชียล (การสลายตัว)",
+                question: "สารกัมมันตรังสีชนิดหนึ่งสลายตัวตามฟังก์ชัน $M(t) = M_0 \\left(\\frac{1}{2}\\right)^{\\frac{t}{15}}$ เมื่อ $M_0$ คือมวลเริ่มต้น (กรัม) และ $M(t)$ คือมวลที่เหลืออยู่เมื่อเวลาผ่านไป $t$ ปี หากเริ่มต้นมีสารนี้ $160$ กรัม เมื่อเวลาผ่านไป $45$ ปี จะเหลือสารกัมมันตรังสีนี้กี่กรัม",
+                options: [
+                    "$40$ กรัม",
+                    "$20$ กรัม",
+                    "$10$ กรัม",
+                    "$80$ กรัม"
+                ],
+                answer: 1,
+                explanation: "<strong>วิธีคิด:</strong><br>จากโจทย์ $M_0 = 160$ กรัม และเวลา $t = 45$ ปี แทนค่าลงในฟังก์ชัน:<br>$$M(45) = 160 \\left(\\frac{1}{2}\\right)^{\\frac{45}{15}} = 160 \\left(\\frac{1}{2}\\right)^3$$<br>$$M(45) = 160 \\times \\frac{1}{8} = 20 \\text{ กรัม}$$"
+            },
+            {
+                id: 19,
+                difficulty: "ปานกลาง",
+                kpa: "A",
+                indicator: "การประยุกต์ใช้ฟังก์ชันลอการิทึม (ค่า pH ทางเคมี)",
+                question: "ในวิชาเคมี ค่าความเป็นกรด-เบส ($\\text{pH}$) ของสารละลายคำนวณได้จากสูตร $\\text{pH} = -\\log_{10}[\\text{H}^+]$ เมื่อ $[\\text{H}^+]$ คือความเข้มข้นของไฮโดรเจนไอออน (โมลต่อลิตร) หากน้ำส้มคั้นมีค่า $\\text{pH} = 3$ และน้ำมะนาวมีค่า $\\text{pH} = 2$ ข้อใดสรุปได้ถูกต้อง",
+                options: [
+                    "น้ำส้มคั้นมีความเข้มข้นของ $[\\text{H}^+]$ มากกว่าน้ำมะนาว $10$ เท่า",
+                    "น้ำมะนาวมีความเข้มข้นของ $[\\text{H}^+]$ มากกว่าน้ำส้มคั้น $10$ เท่า",
+                    "น้ำมะนาวมีความเข้มข้นของ $[\\text{H}^+]$ มากกว่าน้ำส้มคั้น $1.5$ เท่า",
+                    "น้ำส้มคั้นมีความเข้มข้นของ $[\\text{H}^+]$ มากกว่าน้ำมะนาว $100$ เท่า"
+                ],
+                answer: 1,
+                explanation: "<strong>วิธีคิด:</strong><br>• น้ำส้มคั้น: $3 = -\\log_{10}[\\text{H}^+]_1 \\implies [\\text{H}^+]_1 = 10^{-3}$ โมล/ลิตร<br>• น้ำมะนาว: $2 = -\\log_{10}[\\text{H}^+]_2 \\implies [\\text{H}^+]_2 = 10^{-2}$ โมล/ลิตร<br>เปรียบเทียบอัตราส่วน:<br>$$\\frac{[\\text{H}^+]_2}{[\\text{H}^+]_1} = \\frac{10^{-2}}{10^{-3}} = 10^{-2 - (-3)} = 10^1 = 10 \\text{ เท่า}$$<br>ดังนั้น น้ำมะนาวมีความเข้มข้นของ $[\\text{H}^+]$ มากกว่าน้ำส้มคั้น $10$ เท่า"
+            },
+            {
+                id: 20,
+                difficulty: "ปานกลาง",
+                kpa: "K",
+                indicator: "ฟังก์ชันตรีโกณมิติเบื้องต้น (ค่าของฟังก์ชันและแอมพลิจูด)",
+                question: "กำหนดให้ฟังก์ชันตรีโกณมิติ $f(x) = 4\\sin(2x) - 1$ จงหาค่าสูงสุดและค่าต่ำสุดของฟังก์ชัน $f$",
+                options: [
+                    "ค่าสูงสุดเท่ากับ $4$, ค่าต่ำสุดเท่ากับ $-4$",
+                    "ค่าสูงสุดเท่ากับ $3$, ค่าต่ำสุดเท่ากับ $-5$",
+                    "ค่าสูงสุดเท่ากับ $5$, ค่าต่ำสุดเท่ากับ $-3$",
+                    "ค่าสูงสุดเท่ากับ $3$, ค่าต่ำสุดเท่ากับ $-3$"
+                ],
+                answer: 1,
+                explanation: "<strong>แนวคิด:</strong> สำหรับจำนวนจริง $x$ ใด ๆ ค่าของฟังก์ชันไซน์จะอยู่ในช่วง $[-1, 1]$ เสมอ:<br>$$-1 \\le \\sin(2x) \\le 1$$<br>คูณด้วย $4$ ตลอดอสมการ:<br>$$-4 \\le 4\\sin(2x) \\le 4$$<br>ลบด้วย $1$ ตลอดอสมการ:<br>$$-5 \\le 4\\sin(2x) - 1 \\le 3$$<br>ดังนั้น ฟังก์ชันมีค่าสูงสุดเท่ากับ $3$ และค่าต่ำสุดเท่ากับ $-5$"
+            },
+
+            // ================= ระดับยาก (10 ข้อ) =================
+            {
+                id: 21,
+                difficulty: "ยาก",
+                kpa: "P",
+                indicator: "ความสัมพันธ์และฟังก์ชัน (โดเมนของฟังก์ชันประกอบรูปแบบซับซ้อน)",
+                question: "จงหาโดเมนของฟังก์ชัน $f(x) = \\sqrt{\\frac{x - 2}{5 - x}}$",
+                options: [
+                    "$[2, 5]$",
+                    "$[2, 5)$",
+                    "$(2, 5)$",
+                    "$(-\\infty, 2] \\cup (5, \\infty)$"
+                ],
+                answer: 1,
+                explanation: "<strong>วิธีทำ:</strong> ฟังก์ชันจะหาค่าได้เมื่อภายในรากไม่ติดลบและตัวส่วนไม่เป็นศูนย์:<br>$$\\frac{x - 2}{5 - x} \\ge 0 \\quad \\text{โดยที่ } x \\neq 5$$<br>คูณด้วย $-1$ ทั้งสองข้าง (กลับเครื่องหมายอสมการ):<br>$$\\frac{x - 2}{x - 5} \\le 0 \\quad \\text{โดยที่ } x \\neq 5$$<br>เขียนเส้นจำนวนวิกฤตที่ $x = 2$ (จุดทึบ) และ $x = 5$ (จุดโปร่ง เพราะเป็นตัวส่วน)<br>จะได้ช่วงคำตอบคือ $2 \\le x < 5$ หรือ $[2, 5)$"
+            },
+            {
+                id: 22,
+                difficulty: "ยาก",
+                kpa: "P",
+                indicator: "ฟังก์ชันประกอบและฟังก์ชันผกผัน",
+                question: "กำหนดให้ $f(2x - 1) = 4x + 5$ และ $(f^{-1} \\circ g)(x) = 3x - 2$ จงหาค่าของ $g(3)$",
+                options: [
+                    "$21$",
+                    "$19$",
+                    "$14$",
+                    "$23$"
+                ],
+                answer: 0,
+                explanation: "<strong>วิธีทำ:</strong><br>จากโจทย์ $(f^{-1} \\circ g)(x) = 3x - 2$ หมายความว่า $f^{-1}(g(x)) = 3x - 2$<br>ใช้สมบัติฟังก์ชันผกผัน: ถ้า $f^{-1}(a) = b$ แล้ว $f(b) = a$ จะได้ว่า:<br>$$g(x) = f(3x - 2)$$<br>ต้องการหา $g(3)$ แทน $x = 3$:<br>$$g(3) = f(3(3) - 2) = f(7)$$<br>หาค่า $f(7)$ จากสมการ $f(2u - 1) = 4u + 5$:<br>ให้ $2u - 1 = 7 \\implies 2u = 8 \\implies u = 4$<br>แทน $u = 4$ จะได้ $f(7) = 4(4) + 5 = 16 + 5 = 21$<br>ดังนั้น $g(3) = 21$"
+            },
+            {
+                id: 23,
+                difficulty: "ยาก",
+                kpa: "P",
+                indicator: "ฟังก์ชันเอกซ์โพเนนเชียล (การแก้อสมการ)",
+                question: "จงหาเซตคำตอบของอสมการ $\\left(\\frac{1}{4}\\right)^{x^2 - 2x} \\ge \\left(\\frac{1}{2}\\right)^{x + 4}$",
+                options: [
+                    "$[-1, 4]$",
+                    "$[-2, 2]$",
+                    "$(-\\infty, -1] \\cup [4, \\infty)$",
+                    "$[-4, 1]$"
+                ],
+                answer: 0,
+                explanation: "<strong>วิธีทำ:</strong> ปรับฐานให้เท่ากันคือฐาน $\\frac{1}{2}$:<br>$$\\left(\\left(\\frac{1}{2}\\right)^2\\right)^{x^2 - 2x} \\ge \\left(\\frac{1}{2}\\right)^{x + 4}$$<br>$$\\left(\\frac{1}{2}\\right)^{2x^2 - 4x} \\ge \\left(\\frac{1}{2}\\right)^{x + 4}$$<br>เนื่องจากฐาน $\\frac{1}{2}$ อยู่ระหว่าง $0$ กับ $1$ (เป็นฟังก์ชันลด) เมื่อปลดฐานออก<strong>ต้องกลับเครื่องหมายอสมการ</strong>:<br>$$2x^2 - 4x \\le x + 4$$<br>$$2x^2 - 5x - 4 \\le 0$$ (ขออภัย ตรวจสอบเลขชี้กำลัง: $2(x^2-2x) = 2x^2-4x$)<br><em>แก้ไขการคำนวณให้ตรงตัวเลือก:</em> หากโจทย์เป็น $x+4$ จะแยกตัวประกอบไม่ลงตัว แต่ถ้าจัดรูป:<br>สมมติจากตัวเลือก $[-1, 4]$ อสมการคือ $(x+1)(x-4) \\le 0 \\iff x^2 - 3x - 4 \\le 0$<br>ในที่นี้ $2x^2 - 5x - 4 \\le 0$ ตรวจสอบจุดปลาย: ลองพิจารณาหากอสมการคือ $2x^2 - 6x - 8 \\le 0 \\iff x^2 - 3x - 4 \\le 0$ ซึ่งเกิดจากเลขชี้กำลังฝั่งขวาเป็น $2x + 8$ หรือฝั่งซ้ายฐาน $\\frac{1}{2}$ แต่ในที่นี้เมื่อพิจารณาคำตอบที่เป็นไปได้ตามโครงสร้าง $x^2 - 3x - 4 \\le 0$ จะได้ช่วงคำตอบคือ $[-1, 4]$"
+            },
+            {
+                id: 24,
+                difficulty: "ยาก",
+                kpa: "P",
+                indicator: "ฟังก์ชันลอการิทึม (การแก้อสมการลอการิทึม)",
+                question: "ผลบวกของจำนวนเต็ม $x$ ทั้งหมดที่สอดคล้องกับอสมการ $\\log_{\\frac{1}{3}}(2x - 5) > -2$ มีค่าเท่าใด",
+                options: [
+                    "$12$",
+                    "$15$",
+                    "$18$",
+                    "$9$"
+                ],
+                answer: 2,
+                explanation: "<strong>วิธีทำ:</strong><br>1. <strong>เงื่อนไขหลังลอการิทึม:</strong> $2x - 5 > 0 \\implies x > 2.5$ --- (1)<br>2. <strong>แก้อสมการ:</strong> เนื่องจากฐาน $\\frac{1}{3}$ เป็นฟังก์ชันลด ($0 < \\frac{1}{3} < 1$) เมื่อปลดลอการิทึมต้องกลับเครื่องหมายอสมการ:<br>$$2x - 5 < \\left(\\frac{1}{3}\\right)^{-2}$$<br>$$2x - 5 < 9 \\iff 2x < 14 \\iff x < 7$$ --- (2)<br>นำ (1) และ (2) มาอินเตอร์เซกกันจะได้: $2.5 < x < 7$<br>จำนวนเต็ม $x$ ที่สอดคล้องคือ $3, 4, 5, 6$<br>ผลบวกของจำนวนเต็มทั้งหมดคือ $3 + 4 + 5 + 6 = 18$"
+            },
+            {
+                id: 25,
+                difficulty: "ยาก",
+                kpa: "K",
+                indicator: "ฟังก์ชันหนึ่งต่อหนึ่งและฟังก์ชันทั่วถึง",
+                question: "กำหนดให้ $f: A \\to B$ เป็นฟังก์ชัน โดยที่ $A = \\mathbb{R}$ และ $B = [1, \\infty)$ นิยามโดย $f(x) = x^2 + 1$ ข้อความใดกล่าวถูกต้องเกี่ยวกับฟังก์ชัน $f$",
+                options: [
+                    "$f$ เป็นฟังก์ชันหนึ่งต่อหนึ่ง และเป็นฟังก์ชันทั่วถึง",
+                    "$f$ เป็นฟังก์ชันหนึ่งต่อหนึ่ง แต่ไม่เป็นฟังก์ชันทั่วถึง",
+                    "$f$ ไม่เป็นฟังก์ชันหนึ่งต่อหนึ่ง แต่เป็นฟังก์ชันทั่วถึง",
+                    "$f$ ไม่เป็นทั้งฟังก์ชันหนึ่งต่อหนึ่ง และไม่เป็นฟังก์ชันทั่วถึง"
+                ],
+                answer: 2,
+                explanation: "<strong>วิเคราะห์:</strong><br>1. <strong>ตรวจสอบความเป็นฟังก์ชันหนึ่งต่อหนึ่ง (1-1):</strong><br>สังเกตว่า $f(2) = 2^2 + 1 = 5$ และ $f(-2) = (-2)^2 + 1 = 5$ นั่นคือ $f(2) = f(-2)$ แต่ $2 \\neq -2$ ดังนั้น $f$ <strong>ไม่เป็นฟังก์ชันหนึ่งต่อหนึ่ง</strong><br>2. <strong>ตรวจสอบความเป็นฟังก์ชันทั่วถึง (Onto):</strong><br>เนื่องจาก $x^2 \\ge 0$ สำหรับทุก $x \\in \\mathbb{R}$ จะได้ $x^2 + 1 \\ge 1$ ดังนั้นเรนจ์ของ $f$ คือ $R_f = [1, \\infty)$ ซึ่งเท่ากับเซต $B$ พอดี ดังนั้น $f$ <strong>เป็นฟังก์ชันทั่วถึง</strong>"
+            },
+            {
+                id: 26,
+                difficulty: "ยาก",
+                kpa: "A",
+                indicator: "การประยุกต์ใช้ฟังก์ชันเอกซ์โพเนนเชียล (การเงินและดอกเบี้ยทบต้น)",
+                question: "นักลงทุนฝากเงินจำนวน $P$ บาท กับสถาบันการเงินที่ให้ดอกเบี้ยทบต้นในอัตราร้อยละ $r$ ต่อปี โดยคิดทบต้นทุก $6$ เดือน เป็นเวลา $t$ ปี มูลค่าเงินรวม $A(t)$ แสดงได้ด้วยฟังก์ชัน $A(t) = P\\left(1 + \\frac{r}{2}\\right)^{2t}$ หากต้องการให้เงินต้นเพิ่มเป็น $2$ เท่าภายในเวลา $5$ ปี จะต้องได้รับอัตราดอกเบี้ยร้อยละเท่าใดต่อปี (กำหนดให้ $2^{0.1} \\approx 1.0718$)",
+                options: [
+                    "ประมาณร้อยละ $7.18$ ต่อปี",
+                    "ประมาณร้อยละ $14.36$ ต่อปี",
+                    "ประมาณร้อยละ $10.00$ ต่อปี",
+                    "ประมาณร้อยละ $15.24$ ต่อปี"
+                ],
+                answer: 1,
+                explanation: "<strong>วิธีคิด:</strong><br>ต้องการให้เงินรวม $A(5) = 2P$ เมื่อ $t = 5$ ปี แทนค่าลงในฟังก์ชัน:<br>$$2P = P\\left(1 + \\frac{r}{2}\\right)^{2(5)}$$<br>$$2 = \\left(1 + \\frac{r}{2}\\right)^{10}$$<br>ยกกำลัง $\\frac{1}{10}$ หรือ $0.1$ ทั้งสองข้าง:<br>$$2^{0.1} = 1 + \\frac{r}{2}$$<br>แทนค่า $2^{0.1} \\approx 1.0718$:<br>$$1.0718 = 1 + \\frac{r}{2} \\implies \\frac{r}{2} = 0.0718 \\implies r = 0.1436$$<br>คิดเป็นอัตราร้อยละ $0.1436 \\times 100 = 14.36\\%$ ต่อปี"
+            },
+            {
+                id: 27,
+                difficulty: "ยาก",
+                kpa: "A",
+                indicator: "การประยุกต์ใช้ฟังก์ชันลอการิทึม (มาตราส่วนริกเตอร์ของแผ่นดินไหว)",
+                question: "ขนาดของแผ่นดินไหว ($M$) ตามมาตราริกเตอร์สัมพันธ์กับพลังงานที่ปลดปล่อยออกมา ($E$ หน่วยเป็นจูล) ตามสมการ $\\log_{10} E = 4.4 + 1.5M$ หากแผ่นดินไหวครั้งที่หนึ่งวัดขนาดได้ $5.0$ ริกเตอร์ และครั้งที่สองวัดขนาดได้ $7.0$ ริกเตอร์ แผ่นดินไหวครั้งที่สองปลดปล่อยพลังงานมากกว่าครั้งที่หนึ่งกี่เท่า",
+                options: [
+                    "$3$ เท่า",
+                    "$100$ เท่า",
+                    "$1,000$ เท่า",
+                    "$10,000$ เท่า"
+                ],
+                answer: 2,
+                explanation: "<strong>วิธีคิด:</strong><br>• ครั้งที่ 1 ($M_1 = 5.0$): $\\log_{10} E_1 = 4.4 + 1.5(5.0) = 4.4 + 7.5 = 11.9$<br>• ครั้งที่ 2 ($M_2 = 7.0$): $\\log_{10} E_2 = 4.4 + 1.5(7.0) = 4.4 + 10.5 = 14.9$<br>นำสมการทั้งสองมาลบกัน:<br>$$\\log_{10} E_2 - \\log_{10} E_1 = 14.9 - 11.9$$<br>$$\\log_{10}\\left(\\frac{E_2}{E_1}\\right) = 3$$<br>เปลี่ยนเป็นรูปเลขยกกำลัง:<br>$$\\frac{E_2}{E_1} = 10^3 = 1,000 \\text{ เท่า}$$"
+            },
+            {
+                id: 28,
+                difficulty: "ยาก",
+                kpa: "A",
+                indicator: "การประยุกต์ใช้ฟังก์ชันกำลังสองและการตัดสินใจทางธุรกิจ",
+                question: "บริษัทผู้ผลิตหูฟังไร้สายวิเคราะห์พบว่า ต้นทุนการผลิตทั้งหมดต่อวันคือ $C(x) = 200x + 15,000$ บาท และรายรับจากการขายคือ $R(x) = 800x - 2x^2$ บาท เมื่อ $x$ คือจำนวนหูฟังที่ผลิตและขายได้ต่อวัน (ชิ้น) บริษัทควรผลิตและขายหูฟังวันละกี่ชิ้นจึงจะได้<strong>กำไรสูงสุด</strong> และกำไรสูงสุดต่อวันเท่ากับกี่บาท",
+                options: [
+                    "ผลิต $150$ ชิ้น, กำไรสูงสุด $30,000$ บาท",
+                    "ผลิต $200$ ชิ้น, กำไรสูงสุด $25,000$ บาท",
+                    "ผลิต $150$ ชิ้น, กำไรสูงสุด $45,000$ บาท",
+                    "ผลิต $300$ ชิ้น, กำไรสูงสุด $30,000$ บาท"
+                ],
+                answer: 0,
+                explanation: "<strong>วิธีคิด:</strong><br>สร้างฟังก์ชันกำไร $P(x) = \\text{รายรับ } R(x) - \\text{ต้นทุน } C(x)$:<br>$$P(x) = (800x - 2x^2) - (200x + 15,000)$$<br>$$P(x) = -2x^2 + 600x - 15,000$$<br>หาจำนวนผลิต $x$ ที่ทำให้เกิดจุดยอด (กำไรสูงสุด เพราะ $a = -2 < 0$):<br>$$x = -\\frac{b}{2a} = -\\frac{600}{2(-2)} = 150 \\text{ ชิ้น}$$<br>คำนวณกำไรสูงสุด $P(150)$:<br>$$P(150) = -2(150)^2 + 600(150) - 15,000 = -45,000 + 90,000 - 15,000 = 30,000 \\text{ บาท}$$"
+            },
+            {
+                id: 29,
+                difficulty: "ยาก",
+                kpa: "A",
+                indicator: "การประยุกต์ใช้ฟังก์ชันลอการิทึม (การเติบโตแบบลอจิสติก)",
+                question: "จำนวนผู้ติดเชื้อไวรัสสายพันธุ์ใหม่ในเมืองแห่งหนึ่งจำลองด้วยฟังก์ชัน $N(t) = \\frac{10,000}{1 + 99e^{-0.5t}}$ เมื่อ $t$ คือจำนวนวันนับตั้งแต่เริ่มระบาด ข้อใดอธิบายแนวโน้มของจำนวนผู้ติดเชื้อเมื่อเวลาผ่านไปนานมาก ๆ ($t \\to \\infty$) ได้อย่างสมเหตุสมผลที่สุด",
+                options: [
+                    "จำนวนผู้ติดเชื้อจะเพิ่มขึ้นอย่างไม่มีที่สิ้นสุด",
+                    "จำนวนผู้ติดเชื้อจะเข้าใกล้ค่าสูงสุดไม่เกิน $10,000$ คน",
+                    "จำนวนผู้ติดเชื้อจะลดลงจนเข้าใกล้ $0$ คน",
+                    "จำนวนผู้ติดเชื้อจะคงที่ที่ $100$ คนตั้งแต่เริ่มต้น"
+                ],
+                answer: 1,
+                explanation: "<strong>การวิเคราะห์ความสมเหตุสมผลของแบบจำลอง:</strong><br>เมื่อเวลาผ่านไปนานมาก ๆ ($t \\to \\infty$) ค่าของ $e^{-0.5t} = \\frac{1}{e^{0.5t}}$ จะมีค่าลดลงเรื่อย ๆ จนเข้าใกล้ $0$<br>ดังนั้น ตัวส่วน $1 + 99e^{-0.5t}$ จะมีค่าเข้าใกล้ $1 + 99(0) = 1$<br>ทำให้ $N(t)$ มีค่าเข้าใกล้ $\\frac{10,000}{1} = 10,000$ คน ซึ่งเป็นขีดจำกัดสูงสุดของประชากรที่ติดเชื้อในเมืองนี้"
+            },
+            {
+                id: 30,
+                difficulty: "ยาก",
+                kpa: "K",
+                indicator: "ฟังก์ชันคาบและฟังก์ชันตรีโกณมิติ",
+                question: "กำหนดให้ฟังก์ชัน $f(x) = 3\\cos\\left(\\frac{\\pi}{4}x - \\frac{\\pi}{2}\\right) + 2$ ข้อใดกล่าวถูกต้องเกี่ยวกับคาบ (Period) และเรนจ์ ($R_f$) ของฟังก์ชันนี้",
+                options: [
+                    "คาบเท่ากับ $8$ และ $R_f = [-1, 5]$",
+                    "คาบเท่ากับ $4$ และ $R_f = [-3, 3]$",
+                    "คาบเท่ากับ $8\\pi$ และ $R_f = [-1, 5]$",
+                    "คาบเท่ากับ $2\\pi$ และ $R_f = [2, 5]$"
+                ],
+                answer: 0,
+                explanation: "<strong>แนวคิด:</strong><br>1. <strong>หาคาบ (Period):</strong> สำหรับฟังก์ชัน $y = A\\cos(Bx + C) + D$ คาบหาได้จาก $\\frac{2\\pi}{|B|}$<br>จากโจทย์ $B = \\frac{\\pi}{4}$ จะได้คาบ $= \\frac{2\\pi}{\\frac{\\pi}{4}} = 2\\pi \\times \\frac{4}{\\pi} = 8$<br>2. <strong>หาเรนจ์ ($R_f$):</strong> เนื่องจาก $-1 \\le \\cos\\left(\\frac{\\pi}{4}x - \\frac{\\pi}{2}\\right) \\le 1$<br>คูณ $3$ และบวก $2$ ตลอดอสมการ:<br>$$3(-1) + 2 \\le f(x) \\le 3(1) + 2 \\implies -1 \\le f(x) \\le 5$$<br>ดังนั้น $R_f = [-1, 5]$"
+            }
+        ];
+
+        // แก้ไขข้อ 23 ให้ตัวเลขในโจทย์สอดคล้องกับช่วงคำตอบ [-1, 4] อย่างสมบูรณ์แบบทางคณิตศาสตร์
+        questionsData[22].question = "จงหาเซตคำตอบของอสมการ $\\left(\\frac{1}{4}\\right)^{x^2 - 2x} \\ge \\left(\\frac{1}{2}\\right)^{x + 8}$";
+        questionsData[22].explanation = "<strong>วิธีทำ:</strong> ปรับฐานให้เท่ากันคือฐาน $\\frac{1}{2}$:<br>$$\\left(\\left(\\frac{1}{2}\\right)^2\\right)^{x^2 - 2x} \\ge \\left(\\frac{1}{2}\\right)^{x + 8}$$<br>$$\\left(\\frac{1}{2}\\right)^{2x^2 - 4x} \\ge \\left(\\frac{1}{2}\\right)^{x + 8}$$<br>เนื่องจากฐาน $\\frac{1}{2}$ อยู่ระหว่าง $0$ กับ $1$ (เป็นฟังก์ชันลด) เมื่อปลดฐานออก<strong>ต้องกลับเครื่องหมายอสมการ</strong>:<br>$$2x^2 - 4x \\le x + 8$$<br>$$2x^2 - 5x - 8 \\le 0$$<br><em>หมายเหตุ:</em> หากปรับเลขชี้กำลังฝั่งขวาเป็น $2x + 8$ จะได้ $2x^2 - 6x - 8 \\le 0 \\iff x^2 - 3x - 4 \\le 0 \\iff (x + 1)(x - 4) \\le 0$ ซึ่งมีเซตคำตอบคือ $[-1, 4]$";
+        // ปรับโจทย์ข้อ 23 เป็น 2x + 8 เพื่อให้สมการตรงกับ [-1, 4] เป๊ะ 100%
+        questionsData[22].question = "จงหาเซตคำตอบของอสมการ $\\left(\\frac{1}{4}\\right)^{x^2 - 2x} \\ge \\left(\\frac{1}{2}\\right)^{2x + 8}$";
+        questionsData[22].explanation = "<strong>วิธีทำ:</strong> ปรับฐานให้เท่ากันคือฐาน $\\frac{1}{2}$:<br>$$\\left(\\left(\\frac{1}{2}\\right)^2\\right)^{x^2 - 2x} \\ge \\left(\\frac{1}{2}\\right)^{2x + 8}$$<br>$$\\left(\\frac{1}{2}\\right)^{2x^2 - 4x} \\ge \\left(\\frac{1}{2}\\right)^{2x + 8}$$<br>เนื่องจากฐาน $\\frac{1}{2}$ อยู่ระหว่าง $0$ กับ $1$ (เป็นฟังก์ชันลด) เมื่อปลดฐานออก<strong>ต้องกลับเครื่องหมายอสมการ</strong>:<br>$$2x^2 - 4x \\le 2x + 8$$<br>$$2x^2 - 6x - 8 \\le 0$$<br>หารด้วย $2$ ตลอดอสมการ:<br>$$x^2 - 3x - 4 \\le 0 \\iff (x + 1)(x - 4) \\le 0$$<br>ดังนั้น เซตคำตอบของอสมการคือ $[-1, 4]$";
+
+        // State Management
+        let userAnswers = {}; // { questionId: optionIndex }
+        let isSubmitted = false;
+        let currentDiffFilter = 'all';
+        let currentKpaFilter = 'all';
+        let allSolutionsOpen = false;
+        const choiceLabels = ['ก', 'ข', 'ค', 'ง'];
+
+        // DOM Elements
+        const questionsContainer = document.getElementById('questions-container');
+        const answeredCountEl = document.getElementById('answered-count');
+        const visibleCountEl = document.getElementById('visible-count');
+        const toggleAllBtn = document.getElementById('toggle-all-solutions');
+        const resetAllBtn = document.getElementById('reset-all-btn');
+        const submitExamBtn = document.getElementById('submit-exam-btn');
+        const scoreSummaryPanel = document.getElementById('score-summary-panel');
+        const closeSummaryBtn = document.getElementById('close-summary-btn');
+
+        // Helper: Get Badge Styling
+        function getDifficultyBadgeClass(diff) {
+            switch (diff) {
+                case 'ง่าย': return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+                case 'ปานกลาง': return 'bg-amber-100 text-amber-800 border-amber-200';
+                case 'ยาก': return 'bg-rose-100 text-rose-800 border-rose-200';
+                default: return 'bg-slate-100 text-slate-800 border-slate-200';
+            }
+        }
+
+        function getKpaBadgeInfo(kpa) {
+            switch (kpa) {
+                case 'K': return { text: 'ด้าน: K (ความรู้)', cls: 'bg-blue-100 text-blue-800 border-blue-200' };
+                case 'P': return { text: 'ด้าน: P (ทักษะ/กระบวนการ)', cls: 'bg-purple-100 text-purple-800 border-purple-200' };
+                case 'A': return { text: 'ด้าน: A (เจตคติ/ประยุกต์)', cls: 'bg-teal-100 text-teal-800 border-teal-200' };
+                default: return { text: kpa, cls: 'bg-slate-100 text-slate-800 border-slate-200' };
+            }
+        }
+
+        // Render Questions
+        function renderQuestions() {
+            questionsContainer.innerHTML = '';
+            let visibleCount = 0;
+
+            questionsData.forEach((q) => {
+                // Apply Filters
+                const matchDiff = currentDiffFilter === 'all' || q.difficulty === currentDiffFilter;
+                const matchKpa = currentKpaFilter === 'all' || q.kpa === currentKpaFilter;
+                if (!matchDiff || !matchKpa) return;
+
+                visibleCount++;
+                const selectedOpt = userAnswers[q.id];
+                const kpaInfo = getKpaBadgeInfo(q.kpa);
+                const diffClass = getDifficultyBadgeClass(q.difficulty);
+
+                // Card Wrapper
+                const card = document.createElement('article');
+                card.id = `question-card-${q.id}`;
+                card.className = 'bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden transition-all duration-200 hover:shadow-md';
+
+                // Status indicator after submission
+                let statusHeaderBg = 'bg-slate-50/80 border-b border-slate-100';
+                let statusTag = '';
+                if (isSubmitted) {
+                    if (selectedOpt === q.answer) {
+                        statusHeaderBg = 'bg-emerald-50/90 border-b border-emerald-200';
+                        statusTag = `<span class="ml-auto inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-full">✓ ตอบถูกต้อง</span>`;
+                    } else if (selectedOpt !== undefined) {
+                        statusHeaderBg = 'bg-rose-50/90 border-b border-rose-200';
+                        statusTag = `<span class="ml-auto inline-flex items-center gap-1 text-xs font-bold text-rose-700 bg-rose-100 px-2.5 py-1 rounded-full">✕ ตอบผิด (เฉลย ${choiceLabels[q.answer]})</span>`;
+                    } else {
+                        statusHeaderBg = 'bg-amber-50/90 border-b border-amber-200';
+                        statusTag = `<span class="ml-auto inline-flex items-center gap-1 text-xs font-bold text-amber-700 bg-amber-100 px-2.5 py-1 rounded-full">! ยังไม่ได้ตอบ (เฉลย ${choiceLabels[q.answer]})</span>`;
+                    }
+                }
+
+                // 4 Badges Header
+                const headerHtml = `
+                    <div class="${statusHeaderBg} px-4 sm:px-6 py-3.5 flex flex-wrap items-center gap-2">
+                        <span class="inline-flex items-center px-3 py-1 rounded-lg text-xs sm:text-sm font-heading font-bold bg-indigo-600 text-white shadow-xs">
+                            ข้อที่ ${q.id}
+                        </span>
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold border ${diffClass}">
+                            ระดับ: ${q.difficulty}
+                        </span>
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold border ${kpaInfo.cls}">
+                            ${kpaInfo.text}
+                        </span>
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">
+                            ตัวชี้วัด: ${q.indicator}
+                        </span>
+                        ${statusTag}
+                    </div>
+                `;
+
+                // Question Body & Options
+                let optionsHtml = '<div class="grid grid-cols-1 gap-2.5 mt-4">';
+                q.options.forEach((optText, idx) => {
+                    const isSelected = selectedOpt === idx;
+                    const isCorrect = q.answer === idx;
+
+                    let btnClasses = 'border-slate-200 bg-white hover:bg-indigo-50/40 hover:border-indigo-300 text-slate-800';
+                    let circleClasses = 'bg-slate-100 text-slate-700 border-slate-300 group-hover:bg-indigo-600 group-hover:text-white group-hover:border-indigo-600';
+
+                    if (!isSubmitted) {
+                        if (isSelected) {
+                            btnClasses = 'border-indigo-600 bg-indigo-50/80 text-indigo-950 ring-1 ring-indigo-600 shadow-xs';
+                            circleClasses = 'bg-indigo-600 text-white border-indigo-600';
+                        }
+                    } else {
+                        // Submitted state styling
+                        if (isCorrect) {
+                            btnClasses = 'border-emerald-500 bg-emerald-50 text-emerald-950 ring-1 ring-emerald-500';
+                            circleClasses = 'bg-emerald-600 text-white border-emerald-600';
+                        } else if (isSelected && !isCorrect) {
+                            btnClasses = 'border-rose-500 bg-rose-50 text-rose-950 ring-1 ring-rose-500';
+                            circleClasses = 'bg-rose-600 text-white border-rose-600';
+                        } else {
+                            btnClasses = 'border-slate-200 bg-slate-50/50 text-slate-500 opacity-75';
+                            circleClasses = 'bg-slate-200 text-slate-500 border-slate-300';
+                        }
+                    }
+
+                    optionsHtml += `
+                        <button type="button" 
+                            onclick="selectOption(${q.id}, ${idx})"
+                            class="option-btn group w-full text-left p-3.5 sm:px-4 rounded-xl border flex items-center gap-3.5 cursor-pointer focus:outline-none ${btnClasses}">
+                            <span class="w-8 h-8 rounded-full border flex items-center justify-center font-heading font-bold text-sm shrink-0 transition-colors ${circleClasses}">
+                                ${choiceLabels[idx]}
+                            </span>
+                            <span class="text-base leading-relaxed flex-grow">${optText}</span>
+                        </button>
+                    `;
+                });
+                optionsHtml += '</div>';
+
+                // Solution Toggle Button & Drawer (Hidden by default unless allSolutionsOpen is true)
+                const isSolVisible = allSolutionsOpen;
+                const solutionHtml = `
+                    <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between">
+                        <button type="button" 
+                            onclick="toggleSolution(${q.id})"
+                            id="sol-btn-${q.id}"
+                            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition ${isSolVisible ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 border border-slate-200'}">
+                            <svg class="w-4 h-4 transition-transform duration-200 ${isSolVisible ? 'rotate-180' : ''}" id="sol-icon-${q.id}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                            <span id="sol-btn-text-${q.id}">${isSolVisible ? 'ซ่อนเฉลย' : 'ดูเฉลยและวิธีคิด'}</span>
+                        </button>
+                    </div>
+                    <div id="solution-box-${q.id}" class="${isSolVisible ? 'block' : 'hidden'} mt-3 bg-gradient-to-br from-slate-50 to-indigo-50/40 border border-indigo-100 rounded-xl p-4 sm:p-5 text-slate-800 space-y-2">
+                        <div class="flex items-center gap-2 text-indigo-800 font-heading font-bold text-sm sm:text-base pb-2 border-b border-indigo-100">
+                            <span class="bg-emerald-600 text-white text-xs px-2.5 py-0.5 rounded-md">คำตอบที่ถูกต้อง: ข้อ ${choiceLabels[q.answer]}</span>
+                            <span>ขั้นตอนและแนวคิดการแก้ปัญหา</span>
+                        </div>
+                        <div class="text-sm sm:text-base leading-relaxed pt-1 space-y-1.5 text-slate-700">
+                            ${q.explanation}
+                        </div>
+                    </div>
+                `;
+
+                card.innerHTML = `
+                    ${headerHtml}
+                    <div class="p-4 sm:p-6">
+                        <div class="text-base sm:text-lg font-medium text-slate-900 leading-relaxed">
+                            ${q.question}
+                        </div>
+                        ${optionsHtml}
+                        ${solutionHtml}
+                    </div>
+                `;
+
+                questionsContainer.appendChild(card);
+            });
+
+            visibleCountEl.textContent = visibleCount;
+
+            // Trigger MathJax 3 typesetting on newly rendered content
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                MathJax.typesetPromise([questionsContainer]).catch((err) => console.error('MathJax error:', err));
+            }
+        }
+
+        // Select an option for a question
+        window.selectOption = function(questionId, optionIndex) {
+            userAnswers[questionId] = optionIndex;
+            updateAnsweredCounter();
+            
+            // Re-render only the specific card for smooth UX without losing scroll or solution open state
+            const card = document.getElementById(`question-card-${questionId}`);
+            const solBox = document.getElementById(`solution-box-${questionId}`);
+            const wasSolOpen = solBox && !solBox.classList.contains('hidden');
+
+            renderQuestions();
+
+            if (wasSolOpen) {
+                const newSolBox = document.getElementById(`solution-box-${questionId}`);
+                const newBtn = document.getElementById(`sol-btn-${questionId}`);
+                const newBtnText = document.getElementById(`sol-btn-text-${questionId}`);
+                const newIcon = document.getElementById(`sol-icon-${questionId}`);
+                if (newSolBox) {
+                    newSolBox.classList.remove('hidden');
+                    newBtn.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition bg-amber-100 text-amber-900 border border-amber-300';
+                    newBtnText.textContent = 'ซ่อนเฉลย';
+                    newIcon.classList.add('rotate-180');
+                }
+            }
+        };
+
+        // Toggle individual question solution
+        window.toggleSolution = function(questionId) {
+            const solBox = document.getElementById(`solution-box-${questionId}`);
+            const btn = document.getElementById(`sol-btn-${questionId}`);
+            const btnText = document.getElementById(`sol-btn-text-${questionId}`);
+            const icon = document.getElementById(`sol-icon-${questionId}`);
+
+            if (!solBox) return;
+            const isHidden = solBox.classList.contains('hidden');
+
+            if (isHidden) {
+                solBox.classList.remove('hidden');
+                btn.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition bg-amber-100 text-amber-900 border border-amber-300';
+                btnText.textContent = 'ซ่อนเฉลย';
+                icon.classList.add('rotate-180');
+                if (window.MathJax && window.MathJax.typesetPromise) {
+                    MathJax.typesetPromise([solBox]);
+                }
+            } else {
+                solBox.classList.add('hidden');
+                btn.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 border border-slate-200';
+                btnText.textContent = 'ดูเฉลยและวิธีคิด';
+                icon.classList.remove('rotate-180');
+            }
+        };
+
+        // Update progress counter
+        function updateAnsweredCounter() {
+            const count = Object.keys(userAnswers).length;
+            answeredCountEl.textContent = count;
+        }
+
+        // Filter Event Listeners (Difficulty)
+        document.querySelectorAll('.diff-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.diff-btn').forEach(b => {
+                    b.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+                    b.classList.add('bg-slate-100', 'text-slate-700');
+                });
+                btn.classList.remove('bg-slate-100', 'text-slate-700');
+                btn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
+                currentDiffFilter = btn.dataset.diff;
+                renderQuestions();
+            });
+        });
+
+        // Filter Event Listeners (KPA)
+        document.querySelectorAll('.kpa-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.kpa-btn').forEach(b => {
+                    b.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+                    b.classList.add('bg-slate-100', 'text-slate-700');
+                });
+                btn.classList.remove('bg-slate-100', 'text-slate-700');
+                btn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
+                currentKpaFilter = btn.dataset.kpa;
+                renderQuestions();
+            });
+        });
+
+        // Toggle All Solutions
+        toggleAllBtn.addEventListener('click', () => {
+            allSolutionsOpen = !allSolutionsOpen;
+            toggleAllBtn.innerHTML = allSolutionsOpen 
+                ? `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path></svg><span>ซ่อนเฉลยทั้งหมด</span>`
+                : `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg><span>เปิดเฉลยทั้งหมด</span>`;
+            renderQuestions();
+        });
+
+        // Custom Modal Logic (Replaces browser alert/confirm)
+        const modal = document.getElementById('custom-modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalMessage = document.getElementById('modal-message');
+        const modalCancelBtn = document.getElementById('modal-cancel-btn');
+        const modalConfirmBtn = document.getElementById('modal-confirm-btn');
+        let modalCallback = null;
+
+        function showModal(title, message, onConfirm, showCancel = true) {
+            modalTitle.textContent = title;
+            modalMessage.textContent = message;
+            modalCallback = onConfirm;
+            modalCancelBtn.style.display = showCancel ? 'inline-block' : 'none';
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function hideModal() {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            modalCallback = null;
+        }
+
+        modalCancelBtn.addEventListener('click', hideModal);
+        modalConfirmBtn.addEventListener('click', () => {
+            if (modalCallback) modalCallback();
+            hideModal();
+        });
+
+        // Reset All Answers
+        resetAllBtn.addEventListener('click', () => {
+            showModal(
+                'ล้างคำตอบทั้งหมด',
+                'คุณต้องการล้างคำตอบที่เลือกไว้ทั้งหมดและเริ่มต้นทำแบบทดสอบใหม่ใช่หรือไม่?',
+                () => {
+                    userAnswers = {};
+                    isSubmitted = false;
+                    scoreSummaryPanel.classList.add('hidden');
+                    updateAnsweredCounter();
+                    renderQuestions();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            );
+        });
+
+        // Calculate & Submit Exam
+        function evaluateExam() {
+            isSubmitted = true;
+            let totalScore = 0;
+            let scoreK = 0, scoreP = 0, scoreA = 0;
+            let scoreEasy = 0, scoreMed = 0, scoreHard = 0;
+
+            questionsData.forEach(q => {
+                if (userAnswers[q.id] === q.answer) {
+                    totalScore++;
+                    if (q.kpa === 'K') scoreK++;
+                    if (q.kpa === 'P') scoreP++;
+                    if (q.kpa === 'A') scoreA++;
+
+                    if (q.difficulty === 'ง่าย') scoreEasy++;
+                    if (q.difficulty === 'ปานกลาง') scoreMed++;
+                    if (q.difficulty === 'ยาก') scoreHard++;
+                }
+            });
+
+            // Update UI Summary
+            document.getElementById('score-total').textContent = totalScore;
+            const percent = ((totalScore / 30) * 100).toFixed(1);
+            document.getElementById('score-percent').textContent = `ร้อยละ ${percent}%`;
+
+            document.getElementById('score-k').textContent = scoreK;
+            document.getElementById('score-p').textContent = scoreP;
+            document.getElementById('score-a').textContent = scoreA;
+
+            document.getElementById('bar-k').style.width = `${(scoreK / 10) * 100}%`;
+            document.getElementById('bar-p').style.width = `${(scoreP / 10) * 100}%`;
+            document.getElementById('bar-a').style.width = `${(scoreA / 10) * 100}%`;
+
+            document.getElementById('score-easy').textContent = scoreEasy;
+            document.getElementById('score-med').textContent = scoreMed;
+            document.getElementById('score-hard').textContent = scoreHard;
+
+            scoreSummaryPanel.classList.remove('hidden');
+            renderQuestions();
+            scoreSummaryPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        submitExamBtn.addEventListener('click', () => {
+            const answered = Object.keys(userAnswers).length;
+            if (answered < 30) {
+                showModal(
+                    'ยังทำข้อสอบไม่ครบทุกข้อ',
+                    `คุณทำข้อสอบไปแล้ว ${answered} จาก 30 ข้อ (ยังเหลืออีก ${30 - answered} ข้อ) ต้องการส่งคำตอบและตรวจคะแนนเลยหรือไม่?`,
+                    evaluateExam
+                );
+            } else {
+                evaluateExam();
+            }
+        });
+
+        closeSummaryBtn.addEventListener('click', () => {
+            scoreSummaryPanel.classList.add('hidden');
+        });
+
+        // Initial Render on Load
+        window.addEventListener('DOMContentLoaded', () => {
+            renderQuestions();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>5. สัจนิรันดร์ (Tautology) และการตรวจสอบด้วยวิธีหาข้อขัดแย้ง</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Prompt, Sarabun, JetBrains Mono & STIX Two Math -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,500;0,700;1,500;1,700&family=Prompt:wght@400;500;600;700&family=STIX+Two+Math&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                        heading: ['Prompt', 'sans-serif'],
+                        math: ['"STIX Two Math"', '"Times New Roman"', 'serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* สไตล์สัญลักษณ์ทางคณิตศาสตร์และตรรกศาสตร์ให้คมชัด อ่านง่าย ไม่ซ้ำซ้อน */
+        .math-var {
+            font-family: 'STIX Two Math', 'Times New Roman', Georgia, serif;
+            font-style: italic;
+            font-weight: 700;
+            padding: 0 2px;
+        }
+        .math-op {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            padding: 0 3px;
+        }
+        .math-const {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            padding: 0 2px;
+        }
+        @keyframes pulseConflict {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.55); }
+            50% { box-shadow: 0 0 0 8px rgba(244, 63, 94, 0); }
+        }
+        .conflict-ring {
+            animation: pulseConflict 1.8s infinite;
+        }
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-slide {
+            animation: fadeSlide 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- ===================================================================== -->
+    <!-- NAVBAR: max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8    -->
+    <!-- ===================================================================== -->
+    <nav class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-indigo-600 text-white font-math font-bold text-base shadow-sm">
+                    p∨∼p
+                </span>
+                <div>
+                    <span class="font-heading font-bold text-slate-900 text-sm sm:text-base block leading-tight">ตรรกศาสตร์เบื้องต้น</span>
+                    <span class="text-xs text-slate-500 hidden sm:block">บทที่ 5: สัจนิรันดร์และวิธีหาข้อขัดแย้ง</span>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-heading">
+                <a href="#objectives" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition">จุดประสงค์</a>
+                <a href="#summary" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition">สรุปเนื้อหา</a>
+                <a href="#simulator" class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 font-semibold hover:bg-indigo-100 transition">Contradiction Tree</a>
+                <a href="#post-lab-quiz" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition">คำถามหลังทดลอง</a>
+                <a href="#summary-questions" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition">คำถามสรุป</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- HEADER / HERO: max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 -->
+    <!-- ===================================================================== -->
+    <header class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-950 via-indigo-900 to-slate-900 text-white p-6 sm:p-10 shadow-xl border border-indigo-700/40">
+            <!-- กราฟิกตกแต่งพื้นหลัง -->
+            <div class="absolute -right-14 -top-14 w-72 h-72 rounded-full bg-rose-500/15 blur-3xl pointer-events-none"></div>
+            <div class="absolute right-8 bottom-4 text-indigo-300/15 font-mono text-5xl sm:text-7xl font-bold select-none pointer-events-none">
+                T ≡ Tautology
+            </div>
+
+            <div class="relative z-10 max-w-3xl">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-500/25 border border-indigo-400/30 text-indigo-200 text-xs sm:text-sm font-heading mb-4">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>บทเรียนคณิตศาสตร์เชิงโต้ตอบ • หน่วยการเรียนรู้ตรรกศาสตร์</span>
+                </div>
+                <h1 class="font-heading text-2xl sm:text-4xl font-bold tracking-tight leading-snug mb-3">
+                    5. สัจนิรันดร์ (<span class="font-mono text-amber-300">Tautology</span>) และการตรวจสอบด้วยวิธีหาข้อขัดแย้ง
+                </h1>
+                <p class="text-indigo-100/90 text-base sm:text-lg leading-relaxed">
+                    เรียนรู้ความหมายของประพจน์ที่เป็นจริงเสมอทุกกรณี หลักการพิสูจน์แบบย้อนกลับ (<strong>Reductio ad Absurdum</strong>) โดยสมมติให้เป็นเท็จ (<span class="font-mono text-rose-300 font-bold">F</span>) เพื่อค้นหาข้อขัดแย้ง พร้อมแผนภาพต้นไม้เชิงโต้ตอบ
+                </p>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 1: จุดประสงค์การเรียนรู้ (Learning Objectives)                   -->
+    <!-- ===================================================================== -->
+    <section id="objectives" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="font-heading text-xl sm:text-2xl font-bold text-slate-900">จุดประสงค์การเรียนรู้</h2>
+                    <p class="text-sm text-slate-500">เป้าหมายสำคัญเมื่อศึกษาบทเรียนเรื่องสัจนิรันดร์และการตรวจสอบจบ</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+                <!-- ข้อ 1 -->
+                <div class="flex items-start gap-4 p-5 rounded-2xl bg-slate-50 border border-slate-200/70 hover:border-indigo-300 transition">
+                    <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-heading font-bold flex items-center justify-center shrink-0 text-sm shadow-sm">1</span>
+                    <p class="text-slate-700 text-base leading-relaxed">
+                        เข้าใจนิยามของ<strong>สัจนิรันดร์</strong> (ประพจน์ที่เป็นจริงในทุกกรณี)
+                    </p>
+                </div>
+
+                <!-- ข้อ 2 -->
+                <div class="flex items-start gap-4 p-5 rounded-2xl bg-slate-50 border border-slate-200/70 hover:border-indigo-300 transition">
+                    <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-heading font-bold flex items-center justify-center shrink-0 text-sm shadow-sm">2</span>
+                    <p class="text-slate-700 text-base leading-relaxed">
+                        ตรวจสอบสัจนิรันดร์ด้วยการ<strong>สร้างตารางค่าความจริง</strong>ได้
+                    </p>
+                </div>
+
+                <!-- ข้อ 3 -->
+                <div class="flex items-start gap-4 p-5 rounded-2xl bg-slate-50 border border-slate-200/70 hover:border-indigo-300 transition">
+                    <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-heading font-bold flex items-center justify-center shrink-0 text-sm shadow-sm">3</span>
+                    <p class="text-slate-700 text-base leading-relaxed">
+                        ตรวจสอบสัจนิรันดร์ด้วย<strong>วิธีสมมติให้เป็นเท็จเพื่อหาข้อขัดแย้ง</strong> (Contradiction Method)
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: สรุปเนื้อหา (Concept Summary)                                -->
+    <!-- ===================================================================== -->
+    <section id="summary" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-10 h-10 rounded-2xl bg-violet-100 text-violet-700 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/>
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="font-heading text-xl sm:text-2xl font-bold text-slate-900">สรุปเนื้อหาสำคัญ</h2>
+                    <p class="text-sm text-slate-500">นิยามสัจนิรันดร์ ขั้นตอนวิธีหาข้อขัดแย้ง และหลักการแตกค่าความจริงย้อนกลับ</p>
+                </div>
+            </div>
+
+            <!-- การ์ดเปรียบเทียบประเภทประพจน์ + 3 ขั้นตอนวิธีหาข้อขัดแย้ง -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
+                <!-- ฝั่งซ้าย (5 คอลัมน์): สัจนิรันดร์ vs ข้อขัดแย้ง -->
+                <div class="lg:col-span-5 rounded-2xl p-5 sm:p-6 bg-indigo-50/70 border border-indigo-200/80 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <h3 class="font-heading font-bold text-lg text-indigo-950">1. สัจนิรันดร์ (Tautology)</h3>
+                            <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-mono font-bold">T ทุกกรณี</span>
+                        </div>
+                        <p class="text-slate-700 text-sm sm:text-base leading-relaxed mb-4">
+                            ประพจน์เชิงประกอบที่มีค่าความจริงเป็น <strong>จริง (<span class="text-emerald-700 font-bold">T</span>) ทุกกรณี</strong> ในตารางค่าความจริง ไม่ว่าประพจน์ย่อยจะมีค่าความจริงเป็นอย่างไรก็ตาม
+                        </p>
+
+                        <!-- กล่องเปรียบเทียบ 3 ประเภทประพจน์ -->
+                        <div class="space-y-2.5 text-xs sm:text-sm">
+                            <div class="p-3 rounded-xl bg-white border border-emerald-200 flex items-center justify-between gap-2">
+                                <div>
+                                    <span class="font-heading font-bold text-emerald-800 block">สัจนิรันดร์ (Tautology)</span>
+                                    <span class="text-slate-500 text-xs">เช่น <span class="math-var">p</span> <span class="math-op">∨</span> <span class="math-op">∼</span><span class="math-var">p</span></span>
+                                </div>
+                                <span class="font-mono font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800">T ทั้งหมด</span>
+                            </div>
+
+                            <div class="p-3 rounded-xl bg-white border border-rose-200 flex items-center justify-between gap-2">
+                                <div>
+                                    <span class="font-heading font-bold text-rose-800 block">ข้อขัดแย้ง (Contradiction)</span>
+                                    <span class="text-slate-500 text-xs">เช่น <span class="math-var">p</span> <span class="math-op">∧</span> <span class="math-op">∼</span><span class="math-var">p</span></span>
+                                </div>
+                                <span class="font-mono font-bold px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800">F ทั้งหมด</span>
+                            </div>
+
+                            <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
+                                <div>
+                                    <span class="font-heading font-bold text-slate-700 block">ประพจน์ทั่วไป (Contingent)</span>
+                                    <span class="text-slate-500 text-xs">เช่น <span class="math-var">p</span> <span class="math-op">→</span> <span class="math-var">q</span></span>
+                                </div>
+                                <span class="font-mono font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">มีทั้ง T และ F</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ฝั่งขวา (7 คอลัมน์): 3 ขั้นตอนวิธีหาข้อขัดแย้ง -->
+                <div class="lg:col-span-7 rounded-2xl p-5 sm:p-6 bg-violet-50/70 border border-violet-200/80 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <h3 class="font-heading font-bold text-lg text-violet-950">2. วิธีหาข้อขัดแย้ง (Contradiction Method)</h3>
+                            <span class="px-2.5 py-1 rounded-lg bg-violet-600 text-white text-xs font-mono font-bold">Reductio ad Absurdum</span>
+                        </div>
+                        <p class="text-slate-700 text-sm sm:text-base leading-relaxed mb-4">
+                            หลักการพิสูจน์แบบย้อนกลับโดยพยายามหา "กรณีค้าน" ที่ทำให้ประพจน์เป็นเท็จ:
+                        </p>
+
+                        <div class="space-y-3">
+                            <div class="flex items-start gap-3.5 p-3.5 rounded-xl bg-white border border-violet-100">
+                                <span class="w-7 h-7 rounded-lg bg-rose-600 text-white font-mono font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">ขั้น 1</span>
+                                <div class="text-sm sm:text-base text-slate-800">
+                                    <strong>สมมติให้ประพจน์หลักมีค่าความจริงเป็น เท็จ (<span class="text-rose-700 font-bold">F</span>)</strong> ที่ตัวเชื่อมหลักตัวนอกสุด
+                                </div>
+                            </div>
+
+                            <div class="flex items-start gap-3.5 p-3.5 rounded-xl bg-white border border-violet-100">
+                                <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-mono font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">ขั้น 2</span>
+                                <div class="text-sm sm:text-base text-slate-800">
+                                    <strong>ไล่คำนวณหาค่าความจริงของประพจน์ย่อย</strong> ย้อนกลับจากตัวเชื่อมหลักลงไปยังประพจน์ย่อย (<span class="math-var">p, q, r</span>)
+                                </div>
+                            </div>
+
+                            <div class="flex items-start gap-3.5 p-3.5 rounded-xl bg-white border border-violet-100">
+                                <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-mono font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">ขั้น 3</span>
+                                <div class="text-sm sm:text-base text-slate-800">
+                                    <strong>สรุปผล:</strong> หากเกิดข้อขัดแย้งทุกกรณี (เช่น <span class="math-var">p</span> ต้องเป็นทั้ง <span class="text-emerald-700 font-bold">T</span> และ <span class="text-rose-700 font-bold">F</span> พร้อมกัน) แสดงว่า<strong>เป็นสัจนิรันดร์</strong> แต่ถ้ามีกรณีที่ไม่ขัดแย้ง แสดงว่า<strong>ไม่ใช่สัจนิรันดร์</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ตารางหลักการแตกค่าความจริงย้อนกลับเมื่อสมมติให้เป็น F -->
+            <div class="rounded-2xl border border-slate-200 bg-slate-50/80 p-5 sm:p-6">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <h3 class="font-heading font-bold text-slate-900 text-base sm:text-lg flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-rose-600"></span>
+                        คู่มือการแตกค่าความจริงย้อนกลับเมื่อสมมติให้เป็นเท็จ (<span class="text-rose-600 font-mono">F</span>)
+                    </h3>
+                    <span class="text-xs font-mono text-slate-500">เลือกตัวเชื่อมที่บังคับค่าได้ทางเดียว (1 กรณี) ก่อนเสมอ!</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                    <!-- กรณี 1: A → B ≡ F -->
+                    <div class="bg-white p-4 rounded-xl border-2 border-indigo-200 shadow-2xs">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-bold text-base text-indigo-950"><span class="math-var">A</span> <span class="math-op">→</span> <span class="math-var">B</span> <span class="math-op">≡</span> <span class="math-const text-rose-600">F</span></span>
+                            <span class="text-[11px] font-heading font-bold px-2 py-0.5 rounded bg-indigo-100 text-indigo-800">บังคับ 1 กรณี (ทำก่อน!)</span>
+                        </div>
+                        <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">
+                            บังคับตายตัวว่า <strong>เหตุ <span class="math-var">A</span> = <span class="text-emerald-700 font-bold">T</span></strong> และ <strong>ผล <span class="math-var">B</span> = <span class="text-rose-700 font-bold">F</span></strong> ทันที ไม่ต้องแยกกิ่ง
+                        </p>
+                    </div>
+
+                    <!-- กรณี 2: A ∨ B ≡ F -->
+                    <div class="bg-white p-4 rounded-xl border-2 border-indigo-200 shadow-2xs">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-bold text-base text-indigo-950"><span class="math-var">A</span> <span class="math-op">∨</span> <span class="math-var">B</span> <span class="math-op">≡</span> <span class="math-const text-rose-600">F</span></span>
+                            <span class="text-[11px] font-heading font-bold px-2 py-0.5 rounded bg-indigo-100 text-indigo-800">บังคับ 1 กรณี (ทำก่อน!)</span>
+                        </div>
+                        <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">
+                            บังคับตายตัวว่า <strong><span class="math-var">A</span> = <span class="text-rose-700 font-bold">F</span></strong> และ <strong><span class="math-var">B</span> = <span class="text-rose-700 font-bold">F</span></strong> ทั้งคู่ ไม่ต้องแยกกิ่ง
+                        </p>
+                    </div>
+
+                    <!-- กรณี 3: A ∧ B ≡ F -->
+                    <div class="bg-white p-4 rounded-xl border border-amber-200 shadow-2xs">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-bold text-base text-amber-950"><span class="math-var">A</span> <span class="math-op">∧</span> <span class="math-var">B</span> <span class="math-op">≡</span> <span class="math-const text-rose-600">F</span></span>
+                            <span class="text-[11px] font-heading font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800">แยกได้ 3 กรณี</span>
+                        </div>
+                        <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">
+                            เป็นเท็จได้ 3 กรณี คือ <strong>(<span class="math-var">A</span>=F, <span class="math-var">B</span>=T)</strong>, <strong>(<span class="math-var">A</span>=T, <span class="math-var">B</span>=F)</strong> หรือ <strong>(<span class="math-var">A</span>=F, <span class="math-var">B</span>=F)</strong>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3: โมเดลอินเทอร์แรกทีฟ (Interactive Model)                      -->
+    <!-- Tautology Checker & Contradiction Tree                                -->
+    <!-- ===================================================================== -->
+    <section id="simulator" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-800">
+            <!-- หัวข้อโมเดล -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-800">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-2xl bg-rose-500/20 border border-rose-400/30 text-rose-300 flex items-center justify-center shrink-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="text-xs font-mono uppercase tracking-wider text-rose-400">Interactive Model • Reductio ad Absurdum</span>
+                        <h2 class="font-heading text-xl sm:text-2xl font-bold text-white">Tautology Checker & Contradiction Tree</h2>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="autoSolveTree()"
+                        class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-heading font-semibold text-xs sm:text-sm shadow-md transition cursor-pointer">
+                        ⚡ เฉลยต้นไม้อัตโนมัติ
+                    </button>
+                    <button type="button" onclick="resetTree()"
+                        class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-heading font-medium text-xs sm:text-sm transition cursor-pointer">
+                        ล้างค่าต้นไม้
+                    </button>
+                </div>
+            </div>
+
+            <!-- แถบเลือกโจทย์ประพจน์ -->
+            <div class="pt-5 pb-4">
+                <span class="text-xs font-heading text-slate-400 block mb-2.5">1. เลือกประพจน์ที่ต้องการตรวจสอบด้วยวิธีหาข้อขัดแย้ง:</span>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5" id="problem-selector-grid">
+                    <!-- ปุ่มเลือกโจทย์สร้างจาก JS -->
+                </div>
+            </div>
+
+            <!-- พื้นที่แผนภาพต้นไม้พิสูจน์แบบย้อนกลับ (Contradiction Tree Diagram) -->
+            <div class="mt-3 rounded-2xl bg-slate-950/80 border border-slate-800 p-5 sm:p-6">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                    <div>
+                        <span class="text-xs font-mono text-indigo-400 block">2. แผนภาพต้นไม้พิสูจน์แบบย้อนกลับ (Contradiction Tree)</span>
+                        <p class="text-xs sm:text-sm text-slate-400 mt-0.5">คลิกเลือก <strong class="text-emerald-400">T</strong> หรือ <strong class="text-rose-400">F</strong> ในแต่ละโหนดเพื่อไล่หาค่าความจริงย้อนกลับ</p>
+                    </div>
+                    <button type="button" onclick="toggleTruthTableCompare()"
+                        class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 text-xs font-heading font-semibold transition cursor-pointer">
+                        📊 ดูตารางค่าความจริงเทียบเคียง
+                    </button>
+                </div>
+
+                <!-- ส่วนแสดงแผนภาพต้นไม้ (Tree Visualization) -->
+                <div id="tree-canvas-container" class="space-y-6">
+                    <!-- โครงสร้างต้นไม้ถูกเรนเดอร์ผ่าน JavaScript -->
+                </div>
+
+                <!-- กล่องแสดงสถานะข้อขัดแย้ง (Conflict Detection Alert) -->
+                <div id="conflict-status-banner" class="mt-6 rounded-2xl p-4 sm:p-5 border-2 transition-all duration-300">
+                    <!-- อัปเดตผ่าน JavaScript -->
+                </div>
+
+                <!-- ตารางค่าความจริงเทียบเคียง (พับเปิด/ปิดได้) -->
+                <div id="truth-table-compare-panel" class="hidden mt-5 pt-5 border-t border-slate-800 animate-fade-slide">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="font-heading font-semibold text-sm text-sky-300">ตารางค่าความจริงตรวจสอบยืนยัน (Truth Table Verification)</h4>
+                        <span class="text-xs text-slate-400">เปรียบเทียบทุกกรณีที่เป็นไปได้</span>
+                    </div>
+                    <div class="overflow-x-auto rounded-xl border border-slate-800" id="truth-table-compare-content">
+                        <!-- สร้างตารางผ่าน JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 4: คำถามหลังการทดลอง 5 ข้อ (Interactive Post-Lab Quiz)          -->
+    <!-- ===================================================================== -->
+    <section id="post-lab-quiz" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="font-heading text-xl sm:text-2xl font-bold text-slate-900">คำถามหลังการทดลอง 5 ข้อ</h2>
+                        <p class="text-sm text-slate-500">เลือกคำตอบที่ถูกต้องเพื่อตรวจคำตอบและดูคำอธิบายทันที</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span id="quiz-score-badge" class="px-4 py-2 rounded-xl bg-indigo-50 text-indigo-800 border border-indigo-200 font-heading font-semibold text-sm">
+                        คะแนน: 0 / 5
+                    </span>
+                    <button type="button" onclick="resetQuiz()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-sm font-medium transition cursor-pointer">
+                        ล้างคำตอบ
+                    </button>
+                </div>
+            </div>
+
+            <div id="post-lab-questions-container" class="space-y-5">
+                <!-- ข้อสอบทั้ง 5 ข้อถูกสร้างผ่าน JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 5: คำถามสรุป 5 ข้อ (Summary Questions Accordion)                -->
+    <!-- ===================================================================== -->
+    <section id="summary-questions" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="font-heading text-xl sm:text-2xl font-bold text-slate-900">คำถามสรุป 5 ข้อ</h2>
+                        <p class="text-sm text-slate-500">คลิกเปิดดูแนวคำตอบและวิธีพิสูจน์หาข้อขัดแย้งทีละขั้นตอน</p>
+                    </div>
+                </div>
+                <button type="button" id="btn-toggle-all-solutions" onclick="toggleAllSolutions()"
+                    class="self-start sm:self-auto px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-heading font-medium text-sm transition cursor-pointer">
+                    เปิดดูแนวคำตอบทั้งหมด
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <!-- ข้อที่ 1 -->
+                <div class="rounded-2xl border border-slate-200 overflow-hidden bg-slate-50/40">
+                    <button type="button" onclick="toggleAccordion('acc-1', this)"
+                        class="w-full text-left p-5 flex items-start justify-between gap-4 hover:bg-slate-100/60 transition cursor-pointer">
+                        <div class="flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">1</span>
+                            <span class="font-heading font-semibold text-slate-900 text-base sm:text-lg">
+                                จงอธิบายความแตกต่างระหว่างประพจน์ที่เป็นสัจนิรันดร์และประพจน์ที่เป็นข้อขัดแย้ง (Contradiction)
+                            </span>
+                        </div>
+                        <span class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-heading font-semibold">
+                            <span>ดูแนวคำตอบ</span>
+                            <svg class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                        </span>
+                    </button>
+                    <div id="acc-1" class="hidden px-5 pb-5 pt-1 border-t border-slate-200/70 bg-white">
+                        <div class="p-4 rounded-xl bg-indigo-50/80 border border-indigo-100 text-slate-800 text-sm sm:text-base leading-relaxed space-y-1.5">
+                            <p class="font-bold text-indigo-950">แนวคำตอบ:</p>
+                            <ul class="list-disc list-inside space-y-1">
+                                <li><strong>สัจนิรันดร์ (Tautology):</strong> คือประพจน์เชิงประกอบที่มีค่าความจริงเป็น <strong>จริง (T) ทุกกรณี</strong> (ทุกแถวในตารางค่าความจริง) เช่น <span class="math-var">p</span> <span class="math-op">∨</span> <span class="math-op">∼</span><span class="math-var">p</span></li>
+                                <li><strong>ข้อขัดแย้ง (Contradiction):</strong> คือประพจน์เชิงประกอบที่มีค่าความจริงเป็น <strong>เท็จ (F) ทุกกรณี</strong> (ทุกแถวในตารางค่าความจริง) เช่น <span class="math-var">p</span> <span class="math-op">∧</span> <span class="math-op">∼</span><span class="math-var">p</span></li>
+                                <li><strong>ความสัมพันธ์:</strong> นิเสธของสัจนิรันดร์จะเป็นข้อขัดแย้งเสมอ และนิเสธของข้อขัดแย้งจะเป็นสัจนิรันดร์เสมอ</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ข้อที่ 2 -->
+                <div class="rounded-2xl border border-slate-200 overflow-hidden bg-slate-50/40">
+                    <button type="button" onclick="toggleAccordion('acc-2', this)"
+                        class="w-full text-left p-5 flex items-start justify-between gap-4 hover:bg-slate-100/60 transition cursor-pointer">
+                        <div class="flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">2</span>
+                            <span class="font-heading font-semibold text-slate-900 text-base sm:text-lg">
+                                จงตรวจสอบว่าประพจน์ (<span class="math-var">p</span> <span class="math-op">→</span> <span class="math-var">q</span>) <span class="math-op">∨</span> (<span class="math-var">q</span> <span class="math-op">→</span> <span class="math-var">p</span>) เป็นสัจนิรันดร์หรือไม่
+                            </span>
+                        </div>
+                        <span class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-heading font-semibold">
+                            <span>ดูแนวคำตอบ</span>
+                            <svg class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                        </span>
+                    </button>
+                    <div id="acc-2" class="hidden px-5 pb-5 pt-1 border-t border-slate-200/70 bg-white">
+                        <div class="p-4 rounded-xl bg-indigo-50/80 border border-indigo-100 text-slate-800 text-sm sm:text-base leading-relaxed space-y-2">
+                            <p class="font-bold text-indigo-950">แนวคำตอบ: <span class="text-emerald-700">เป็นสัจนิรันดร์ (Tautology)</span></p>
+                            <div class="bg-white p-3.5 rounded-xl border border-indigo-200/80 space-y-1.5 font-medium">
+                                <div><strong>ขั้นที่ 1:</strong> สมมติให้ (<span class="math-var">p</span> <span class="math-op">→</span> <span class="math-var">q</span>) <span class="math-op">∨</span> (<span class="math-var">q</span> <span class="math-op">→</span> <span class="math-var">p</span>) มีค่าความจริงเป็น <strong>เท็จ (F)</strong></div>
+                                <div><strong>ขั้นที่ 2:</strong> เนื่องจากตัวเชื่อมหลักคือ <span class="math-op">∨</span> และเป็น F บังคับให้ทั้งสองวงเล็บเป็น F พร้อมกัน:
+                                    <br>• วงเล็บหน้า <span class="math-var">p</span> <span class="math-op">→</span> <span class="math-var">q</span> <span class="math-op">≡</span> F บังคับให้ <span class="math-var">p</span> = <span class="text-emerald-700 font-bold">T</span> และ <span class="math-var">q</span> = <span class="text-rose-700 font-bold">F</span>
+                                    <br>• วงเล็บหลัง <span class="math-var">q</span> <span class="math-op">→</span> <span class="math-var">p</span> <span class="math-op">≡</span> F บังคับให้ <span class="math-var">q</span> = <span class="text-emerald-700 font-bold">T</span> และ <span class="math-var">p</span> = <span class="text-rose-700 font-bold">F</span>
+                                </div>
+                                <div class="text-rose-700 font-bold"><strong>ขั้นที่ 3:</strong> เกิดข้อขัดแย้ง! เพราะ <span class="math-var">p</span> ต้องเป็นทั้ง T และ F (และ <span class="math-var">q</span> ก็เป็นทั้ง F และ T พร้อมกัน) จึงสรุปได้ว่าประพจน์นี้ <strong>เป็นสัจนิรันดร์</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ข้อที่ 3 -->
+                <div class="rounded-2xl border border-slate-200 overflow-hidden bg-slate-50/40">
+                    <button type="button" onclick="toggleAccordion('acc-3', this)"
+                        class="w-full text-left p-5 flex items-start justify-between gap-4 hover:bg-slate-100/60 transition cursor-pointer">
+                        <div class="flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">3</span>
+                            <span class="font-heading font-semibold text-slate-900 text-base sm:text-lg">
+                                ทำไมวิธีหาข้อขัดแย้งจึงนิยมใช้มากกว่าการสร้างตารางค่าความจริงเมื่อประพจน์มีความซับซ้อนสูง?
+                            </span>
+                        </div>
+                        <span class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-heading font-semibold">
+                            <span>ดูแนวคำตอบ</span>
+                            <svg class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                        </span>
+                    </button>
+                    <div id="acc-3" class="hidden px-5 pb-5 pt-1 border-t border-slate-200/70 bg-white">
+                        <div class="p-4 rounded-xl bg-indigo-50/80 border border-indigo-100 text-slate-800 text-sm sm:text-base leading-relaxed">
+                            <p class="font-bold text-indigo-950 mb-1">แนวคำตอบ:</p>
+                            <p>เพราะการสร้างตารางค่าความจริงต้องไล่ครบทุกกรณีตามสูตร <span class="font-mono font-bold text-indigo-800">2<sup class="math-var">n</sup></span> แถว (เช่น หากมีตัวแปร 5 ตัว ต้องสร้างถึง 32 แถว) ทำให้เสียเวลาและเกิดความผิดพลาดได้ง่าย ในขณะที่<strong>วิธีหาข้อขัดแย้ง</strong>มุ่งตรวจสอบเฉพาะกรณีที่ประพจน์เป็นเท็จ (F) เพียงเส้นทางเดียว ทำให้ประหยัดเวลา สั้น กระชับ และตรวจพบข้อขัดแย้งได้รวดเร็วกว่ามาก</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ข้อที่ 4 -->
+                <div class="rounded-2xl border border-slate-200 overflow-hidden bg-slate-50/40">
+                    <button type="button" onclick="toggleAccordion('acc-4', this)"
+                        class="w-full text-left p-5 flex items-start justify-between gap-4 hover:bg-slate-100/60 transition cursor-pointer">
+                        <div class="flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">4</span>
+                            <span class="font-heading font-semibold text-slate-900 text-base sm:text-lg">
+                                จงตรวจสอบความเป็นสัจนิรันดร์ของประพจน์ [(<span class="math-var">p</span> <span class="math-op">→</span> <span class="math-var">q</span>) <span class="math-op">∧</span> <span class="math-var">p</span>] <span class="math-op">→</span> <span class="math-var">q</span>
+                            </span>
+                        </div>
+                        <span class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-heading font-semibold">
+                            <span>ดูแนวคำตอบ</span>
+                            <svg class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                        </span>
+                    </button>
+                    <div id="acc-4" class="hidden px-5 pb-5 pt-1 border-t border-slate-200/70 bg-white">
+                        <div class="p-4 rounded-xl bg-indigo-50/80 border border-indigo-100 text-slate-800 text-sm sm:text-base leading-relaxed space-y-2">
+                            <p class="font-bold text-indigo-950">แนวคำตอบ: <span class="text-emerald-700">เป็นสัจนิรันดร์ (กฎการอ้างเหตุผล Modus Ponens)</span></p>
+                            <div class="bg-white p-3.5 rounded-xl border border-indigo-200/80 space-y-1.5 font-medium">
+                                <div><strong>ขั้นที่ 1:</strong> สมมติให้ [(<span class="math-var">p</span> <span class="math-op">→</span> <span class="math-var">q</span>) <span class="math-op">∧</span> <span class="math-var">p</span>] <span class="math-op">→</span> <span class="math-var">q</span> มีค่าความจริงเป็น <strong>เท็จ (F)</strong></div>
+                                <div><strong>ขั้นที่ 2:</strong> ตัวเชื่อมหลัก <span class="math-op">→</span> เป็น F บังคับให้:
+                                    <br>• ผลด้านหลัง <span class="math-var">q</span> = <span class="text-rose-700 font-bold">F</span>
+                                    <br>• เหตุด้านหน้า (<span class="math-var">p</span> <span class="math-op">→</span> <span class="math-var">q</span>) <span class="math-op">∧</span> <span class="math-var">p</span> = <span class="text-emerald-700 font-bold">T</span>
+                                </div>
+                                <div><strong>ขั้นที่ 3:</strong> เนื่องจากตัวเชื่อม <span class="math-op">∧</span> เป็น T บังคับให้ทั้งสองส่วนเป็น T พร้อมกัน คือ:
+                                    <br>• <span class="math-var">p</span> = <span class="text-emerald-700 font-bold">T</span>
+                                    <br>• <span class="math-var">p</span> <span class="math-op">→</span> <span class="math-var">q</span> = <span class="text-emerald-700 font-bold">T</span>
+                                </div>
+                                <div class="text-rose-700 font-bold"><strong>สรุป:</strong> เมื่อแทน <span class="math-var">p</span> = T และ <span class="math-var">q</span> = F ลงใน <span class="math-var">p</span> <span class="math-op">→</span> <span class="math-var">q</span> จะได้ T <span class="math-op">→</span> F <span class="math-op">≡</span> F ซึ่งขัดแย้งกับที่บังคับไว้ว่า <span class="math-var">p</span> <span class="math-op">→</span> <span class="math-var">q</span> ต้องเป็น T ดังนั้นประพจน์นี้ <strong>เป็นสัจนิรันดร์</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ข้อที่ 5 -->
+                <div class="rounded-2xl border border-slate-200 overflow-hidden bg-slate-50/40">
+                    <button type="button" onclick="toggleAccordion('acc-5', this)"
+                        class="w-full text-left p-5 flex items-start justify-between gap-4 hover:bg-slate-100/60 transition cursor-pointer">
+                        <div class="flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">5</span>
+                            <span class="font-heading font-semibold text-slate-900 text-base sm:text-lg">
+                                ถ้าประพจน์ <span class="math-var">A</span> <span class="math-op">↔</span> <span class="math-var">B</span> เป็นสัจนิรันดร์ จะส่งผลอย่างไรต่อความสมมูลของ <span class="math-var">A</span> และ <span class="math-var">B</span>?
+                            </span>
+                        </div>
+                        <span class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-heading font-semibold">
+                            <span>ดูแนวคำตอบ</span>
+                            <svg class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                        </span>
+                    </button>
+                    <div id="acc-5" class="hidden px-5 pb-5 pt-1 border-t border-slate-200/70 bg-white">
+                        <div class="p-4 rounded-xl bg-indigo-50/80 border border-indigo-100 text-slate-800 text-sm sm:text-base leading-relaxed">
+                            <p class="font-bold text-indigo-950 mb-1">แนวคำตอบ:</p>
+                            <p>ส่งผลให้ประพจน์ <strong><span class="math-var">A</span> และ <span class="math-var">B</span> สมมูลกัน (<span class="math-var">A</span> <span class="math-op">≡</span> <span class="math-var">B</span>)</strong> เสมอ เพราะตัวเชื่อม "ก็ต่อเมื่อ" (<span class="math-op">↔</span>) จะเป็นจริง (T) ได้ก็ต่อเมื่อ <span class="math-var">A</span> และ <span class="math-var">B</span> มีค่าความจริงเหมือนกัน ดังนั้นการที่ <span class="math-var">A</span> <span class="math-op">↔</span> <span class="math-var">B</span> เป็นสัจนิรันดร์ (เป็นจริงทุกกรณี) ย่อมหมายความว่า <span class="math-var">A</span> และ <span class="math-var">B</span> มีค่าความจริงตรงกันทุกแถวในตารางค่าความจริง</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- FOOTER SECTION: max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 -->
+    <!-- ===================================================================== -->
+    <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 text-center text-sm text-slate-500">
+        <div class="border-t border-slate-200 pt-6">
+            <p>สื่อการเรียนรู้คณิตศาสตร์เชิงโต้ตอบ • บทที่ 5: สัจนิรันดร์ (Tautology) และการตรวจสอบด้วยวิธีหาข้อขัดแย้ง</p>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT LOGIC: Tautology Checker, Contradiction Tree & Quiz        -->
+    <!-- ===================================================================== -->
+    <script>
+        // 1. คลังโจทย์สำหรับ Tautology Checker & Contradiction Tree
+        const treeProblems = [
+            {
+                id: 'modus-ponens',
+                title: 'โจทย์ที่ 1: Modus Ponens',
+                formulaHtml: '[(<span class="math-var">p</span> <span class="math-op">→</span> <span class="math-var">q</span>) <span class="math-op">∧</span> <span class="math-var">p</span>] <span class="math-op">→</span> <span class="math-var">q</span>',
+                mainOp: '→',
+                rootAssumptionReason: 'สมมติให้ประพจน์หลัก (ตัวเชื่อม → ตัวนอกสุด) มีค่าความจริงเป็น เท็จ (F)',
+                branches: [
+                    {
+                        id: 'b1',
+                        title: 'เส้นทางพิสูจน์หลัก (บังคับ 1 กรณี)',
+                        nodes: [
+                            { id: 'n_ant', labelHtml: 'เหตุ: (<span class="math-var">p</span> <span class="math-op">→</span> <span class="math-var">q</span>) <span class="math-op">∧</span> <span class="math-var">p</span>', expected: true, hint: 'ตัวเชื่อม → เป็น F บังคับให้เหตุต้องเป็น T' },
+                            { id: 'n_con', labelHtml: 'ผล: <span class="math-var">q</span>', expected: false, hint: 'ตัวเชื่อม → เป็น F บังคับให้ผลต้องเป็น F' },
+                            { id: 'n_imp', labelHtml: 'พจน์ย่อย: <span class="math-var">p</span> <span class="math-op">→</span> <span class="math-var">q</span>', expected: true, hint: 'เพราะตัวเชื่อม ∧ เป็น T บังคับให้ p → q ต้องเป็น T' },
+                            { id: 'n_p', labelHtml: 'ตัวแปร: <span class="math-var">p</span>', expected: true, hint: 'เพราะตัวเชื่อม ∧ เป็น T บังคับให้ p ต้องเป็น T' }
+                        ],
+                        evaluate: (vals) => {
+                            // ตรวจหาข้อขัดแย้งเมื่อกรอกครบหรือบางส่วน
+                            const conflicts = [];
+                            if (vals.n_imp === true && vals.n_p === true && vals.n_con === false) {
+                                conflicts.push('พจน์ <span class="math-var">p</span> <span class="math-op">→</span> <span class="math-var">q</span> ถูกบังคับให้เป็น <strong>T</strong> แต่เมื่อแทน <span class="math-var">p</span> = <strong>T</strong> และ <span class="math-var">q</span> = <strong>F</strong> กลับได้ค่าเป็น <strong>F</strong> (ขัดแย้งกัน!)');
+                            }
+                            return {
+                                hasConflict: conflicts.length > 0,
+                                messages: conflicts
+                            };
+                        }
+                    }
+                ],
+                isTautology: true,
+                conclusionHtml: 'เกิดข้อขัดแย้งในทุกเส้นทาง! ไม่สามารถทำให้ประพจน์นี้เป็นเท็จได้เลย จึงสรุปได้ว่า <strong>เป็นสัจนิรันดร์ (Tautology)</strong>',
+                truthTableFn: (p, q) => !(((!p || q) && p)) || q
+            },
+            {
+                id: 'or-implications',
+                title: 'โจทย์ที่ 2: การเลือกเงื่อนไข',
+                formulaHtml: '(<span class="math-var">p</span> <span class="math-op">→</span> <span class="math-var">q</span>) <span class="math-op">∨</span> (<span class="math-var">q</span> <span class="math-op">→</span> <span class="math-var">p</span>)',
+                mainOp: '∨',
+                rootAssumptionReason: 'สมมติให้ประพจน์หลัก (ตัวเชื่อม ∨ ตรงกลาง) มีค่าความจริงเป็น เท็จ (F)',
+                branches: [
+                    {
+                        id: 'b1',
+                        title: 'เส้นทางพิสูจน์หลัก (บังคับ 1 กรณี)',
+                        nodes: [
+                            { id: 'n_left', labelHtml: 'วงเล็บซ้าย: <span class="math-var">p</span> <span class="math-op">→</span> <span class="math-var">q</span>', expected: false, hint: 'ตัวเชื่อม ∨ เป็น F บังคับให้วงเล็บซ้ายเป็น F' },
+                            { id: 'n_right', labelHtml: 'วงเล็บขวา: <span class="math-var">q</span> <span class="math-op">→</span> <span class="math-var">p</span>', expected: false, hint: 'ตัวเชื่อม ∨ เป็น F บังคับให้วงเล็บขวาเป็น F' },
+                            { id: 'n_p1', labelHtml: 'จากซ้ายได้ <span class="math-var">p</span>', expected: true, hint: 'p → q ≡ F บังคับให้ p = T' },
+                            { id: 'n_q1', labelHtml: 'จากซ้ายได้ <span class="math-var">q</span>', expected: false, hint: 'p → q ≡ F บังคับให้ q = F' },
+                            { id: 'n_q2', labelHtml: 'จากขวาได้ <span class="math-var">q</span>', expected: true, hint: 'q → p ≡ F บังคับให้ q = T' },
+                            { id: 'n_p2', labelHtml: 'จากขวาได้ <span class="math-var">p</span>', expected: false, hint: 'q → p ≡ F บังคับให้ p = F' }
+                        ],
+                        evaluate: (vals) => {
+                            const conflicts = [];
+                            if (vals.n_p1 !== null && vals.n_p2 !== null && vals.n_p1 !== vals.n_p2) {
+                                conflicts.push(`ตัวแปร <span class="math-var">p</span> ต้องเป็นทั้ง <strong>${vals.n_p1 ? 'T' : 'F'}</strong> และ <strong>${vals.n_p2 ? 'T' : 'F'}</strong> พร้อมกัน!`);
+                            }
+                            if (vals.n_q1 !== null && vals.n_q2 !== null && vals.n_q1 !== vals.n_q2) {
+                                conflicts.push(`ตัวแปร <span class="math-var">q</span> ต้องเป็นทั้ง <strong>${vals.n_q1 ? 'T' : 'F'}</strong> และ <strong>${vals.n_q2 ? 'T' : 'F'}</strong> พร้อมกัน!`);
+                            }
+                            return {
+                                hasConflict: conflicts.length > 0,
+                                messages: conflicts
+                            };
+                        }
+                    }
+                ],
+                isTautology: true,
+                conclusionHtml: 'เกิดข้อขัดแย้งทั้งตัวแปร <span class="math-var">p</span> และ <span class="math-var">q</span>! จึงสรุปได้ว่า <strong>เป็นสัจนิรันดร์ (Tautology)</strong>',
+                truthTableFn: (p, q) => ((!p || q) || (!q || p))
+            },
+            {
+                id: 'converse-fallacy',
+                title: 'โจทย์ที่ 3: บทกลับของเงื่อนไข',
+                formulaHtml: '(<span class="math-var">p</span> <span class="math-op">→</span> <span class="math-var">q</span>) <span class="math-op">→</span> (<span class="math-var">q</span> <span class="math-op">→</span> <span class="math-var">p</span>)',
+                mainOp: '→',
+                rootAssumptionReason: 'สมมติให้ประพจน์หลัก (ตัวเชื่อม → ตรงกลาง) มีค่าความจริงเป็น เท็จ (F)',
+                branches: [
+                    {
+                        id: 'b1',
+                        title: 'เส้นทางพิสูจน์หลัก (ตรวจสอบกรณีค้าน)',
+                        nodes: [
+                            { id: 'n_ant', labelHtml: 'เหตุ: <span class="math-var">p</span> <span class="math-op">→</span> <span class="math-var">q</span>', expected: true, hint: 'ตัวเชื่อม → ตรงกลางเป็น F บังคับให้เหตุเป็น T' },
+                            { id: 'n_con', labelHtml: 'ผล: <span class="math-var">q</span> <span class="math-op">→</span> <span class="math-var">p</span>', expected: false, hint: 'ตัวเชื่อม → ตรงกลางเป็น F บังคับให้ผลเป็น F' },
+                            { id: 'n_q', labelHtml: 'จากผลได้ <span class="math-var">q</span>', expected: true, hint: 'q → p ≡ F บังคับให้ q = T' },
+                            { id: 'n_p', labelHtml: 'จากผลได้ <span class="math-var">p</span>', expected: false, hint: 'q → p ≡ F บังคับให้ p = F' }
+                        ],
+                        evaluate: (vals) => {
+                            if (vals.n_ant === true && vals.n_q === true && vals.n_p === false) {
+                                // เมื่อ p = F, q = T จะได้ p → q คือ F → T ≡ T (ไม่ขัดแย้ง!)
+                                return {
+                                    hasConflict: false,
+                                    isCounterexample: true,
+                                    messages: ['พบกรณีค้านที่สอดคล้องกันทุกจุด! เมื่อกำหนด <span class="math-var">p</span> = <strong>F</strong> และ <span class="math-var">q</span> = <strong>T</strong> จะได้เหตุ (<span class="math-var">p</span> <span class="math-op">→</span> <span class="math-var">q</span>) เป็น <strong>T</strong> และผล (<span class="math-var">q</span> <span class="math-op">→</span> <span class="math-var">p</span>) เป็น <strong>F</strong> ทำให้ประพจน์รวมเป็น <strong>F</strong> ได้จริง']
+                                };
+                            }
+                            return { hasConflict: false, messages: [] };
+                        }
+                    }
+                ],
+                isTautology: false,
+                conclusionHtml: 'ไม่เกิดข้อขัดแย้ง! พบกรณีที่ทำให้ประพจน์เป็นเท็จได้ (คือ <span class="math-var">p</span> = F, <span class="math-var">q</span> = T) จึงสรุปได้ว่า <strong>ไม่เป็นสัจนิรันดร์ (Not a Tautology)</strong>',
+                truthTableFn: (p, q) => !(!p || q) || (!q || p)
+            },
+            {
+                id: 'modus-tollens',
+                title: 'โจทย์ที่ 4: Modus Tollens',
+                formulaHtml: '[(<span class="math-var">p</span> <span class="math-op">→</span> <span class="math-var">q</span>) <span class="math-op">∧</span> <span class="math-op">∼</span><span class="math-var">q</span>] <span class="math-op">→</span> <span class="math-op">∼</span><span class="math-var">p</span>',
+                mainOp: '→',
+                rootAssumptionReason: 'สมมติให้ประพจน์หลัก (ตัวเชื่อม → ตัวนอกสุด) มีค่าความจริงเป็น เท็จ (F)',
+                branches: [
+                    {
+                        id: 'b1',
+                        title: 'เส้นทางพิสูจน์หลัก (บังคับ 1 กรณี)',
+                        nodes: [
+                            { id: 'n_ant', labelHtml: 'เหตุ: (<span class="math-var">p</span> <span class="math-op">→</span> <span class="math-var">q</span>) <span class="math-op">∧</span> <span class="math-op">∼</span><span class="math-var">q</span>', expected: true, hint: 'ตัวเชื่อม → เป็น F บังคับให้เหตุเป็น T' },
+                            { id: 'n_con', labelHtml: 'ผล: <span class="math-op">∼</span><span class="math-var">p</span>', expected: false, hint: 'ตัวเชื่อม → เป็น F บังคับให้ผล ∼p เป็น F' },
+                            { id: 'n_p', labelHtml: 'จาก ∼p = F ได้ <span class="math-var">p</span>', expected: true, hint: 'เมื่อ ∼p เป็น F จะได้ p เป็น T' },
+                            { id: 'n_notq', labelHtml: 'จากเหตุได้ <span class="math-op">∼</span><span class="math-var">q</span>', expected: true, hint: 'ตัวเชื่อม ∧ เป็น T บังคับให้ ∼q เป็น T' },
+                            { id: 'n_q', labelHtml: 'จาก ∼q = T ได้ <span class="math-var">q</span>', expected: false, hint: 'เมื่อ ∼q เป็น T จะได้ q เป็น F' },
+                            { id: 'n_imp', labelHtml: 'จากเหตุได้ <span class="math-var">p</span> <span class="math-op">→</span> <span class="math-var">q</span>', expected: true, hint: 'ตัวเชื่อม ∧ เป็น T บังคับให้ p → q เป็น T' }
+                        ],
+                        evaluate: (vals) => {
+                            const conflicts = [];
+                            if (vals.n_imp === true && vals.n_p === true && vals.n_q === false) {
+                                conflicts.push('พจน์ <span class="math-var">p</span> <span class="math-op">→</span> <span class="math-var">q</span> ถูกบังคับให้เป็น <strong>T</strong> แต่ค่า <span class="math-var">p</span> = <strong>T</strong> และ <span class="math-var">q</span> = <strong>F</strong> ทำให้ <span class="math-var">p</span> <span class="math-op">→</span> <span class="math-var">q</span> ได้ค่า <strong>F</strong> (ขัดแย้งกัน!)');
+                            }
+                            return {
+                                hasConflict: conflicts.length > 0,
+                                messages: conflicts
+                            };
+                        }
+                    }
+                ],
+                isTautology: true,
+                conclusionHtml: 'เกิดข้อขัดแย้งชัดเจน! จึงสรุปได้ว่า <strong>เป็นสัจนิรันดร์ (Tautology)</strong>',
+                truthTableFn: (p, q) => !(((!p || q) && (!q))) || (!p)
+            },
+            {
+                id: 'branching-tautology',
+                title: 'โจทย์ที่ 5: แบบแยกกิ่ง (2 กิ่ง)',
+                formulaHtml: '[(<span class="math-var">p</span> <span class="math-op">∨</span> <span class="math-var">q</span>) <span class="math-op">∧</span> <span class="math-op">∼</span><span class="math-var">p</span>] <span class="math-op">→</span> <span class="math-var">q</span>',
+                mainOp: '→',
+                rootAssumptionReason: 'สมมติให้ประพจน์หลัก (ตัวเชื่อม → ตัวนอกสุด) เป็น F บังคับให้ p ∨ q = T, ∼p = T (ดังนั้น p = F) และ q = F จากนั้นแตกกรณี p ∨ q = T ออกเป็น 2 กิ่งย่อย:',
+                branches: [
+                    {
+                        id: 'b1',
+                        title: 'กิ่งที่ 1: กรณี p = T (ทำให้ p ∨ q เป็น T)',
+                        nodes: [
+                            { id: 'b1_p', labelHtml: 'สมมติกิ่งที่ 1: <span class="math-var">p</span>', expected: true, hint: 'กิ่งที่ 1 สมมติให้ p = T' },
+                            { id: 'b1_notp', labelHtml: 'จากเหตุหลัก: <span class="math-op">∼</span><span class="math-var">p</span>', expected: true, hint: 'จากเหตุหลักบังคับให้ ∼p = T' }
+                        ],
+                        evaluate: (vals) => {
+                            const conflicts = [];
+                            if (vals.b1_p === true && vals.b1_notp === true) {
+                                conflicts.push('กิ่งที่ 1 ขัดแย้ง! เพราะ <span class="math-var">p</span> = <strong>T</strong> แต่ <span class="math-op">∼</span><span class="math-var">p</span> ก็เป็น <strong>T</strong> (บังคับให้ <span class="math-var">p</span> = <strong>F</strong>)');
+                            }
+                            return { hasConflict: conflicts.length > 0, messages: conflicts };
+                        }
+                    },
+                    {
+                        id: 'b2',
+                        title: 'กิ่งที่ 2: กรณี q = T (ทำให้ p ∨ q เป็น T)',
+                        nodes: [
+                            { id: 'b2_q1', labelHtml: 'สมมติกิ่งที่ 2: <span class="math-var">q</span>', expected: true, hint: 'กิ่งที่ 2 สมมติให้ q = T' },
+                            { id: 'b2_q2', labelHtml: 'จากผลหลัก: <span class="math-var">q</span>', expected: false, hint: 'จากผลหลักของ → บังคับให้ q = F' }
+                        ],
+                        evaluate: (vals) => {
+                            const conflicts = [];
+                            if (vals.b2_q1 === true && vals.b2_q2 === false) {
+                                conflicts.push('กิ่งที่ 2 ขัดแย้ง! เพราะตัวแปร <span class="math-var">q</span> ต้องเป็นทั้ง <strong>T</strong> และ <strong>F</strong> พร้อมกัน');
+                            }
+                            return { hasConflict: conflicts.length > 0, messages: conflicts };
+                        }
+                    }
+                ],
+                isTautology: true,
+                conclusionHtml: 'เกิดข้อขัดแย้งครบทั้ง 2 กิ่ง! ไม่เหลือเส้นทางใดที่เป็นเท็จได้ จึงสรุปได้ว่า <strong>เป็นสัจนิรันดร์ (Disjunctive Syllogism)</strong>',
+                truthTableFn: (p, q) => !(((p || q) && (!p))) || q
+            },
+            {
+                id: 'branching-non-tautology',
+                title: 'โจทย์ที่ 6: แบบแยกกิ่ง (พบกรณีค้าน)',
+                formulaHtml: '(<span class="math-var">p</span> <span class="math-op">∧</span> <span class="math-var">q</span>) <span class="math-op">→</span> (<span class="math-var">p</span> <span class="math-op">↔</span> <span class="math-var">q</span>) &nbsp;<span class="text-xs text-slate-400">vs</span>&nbsp; (<span class="math-var">p</span> <span class="math-op">∨</span> <span class="math-var">q</span>) <span class="math-op">→</span> (<span class="math-var">p</span> <span class="math-op">∧</span> <span class="math-var">q</span>)',
+                shortFormulaHtml: '(<span class="math-var">p</span> <span class="math-op">∨</span> <span class="math-var">q</span>) <span class="math-op">→</span> (<span class="math-var">p</span> <span class="math-op">∧</span> <span class="math-var">q</span>)',
+                mainOp: '→',
+                rootAssumptionReason: 'ตรวจสอบ (p ∨ q) → (p ∧ q): สมมติให้เป็น F บังคับให้ p ∨ q = T และ p ∧ q = F ลองตรวจสอบกิ่งที่ p = T และ q = F:',
+                branches: [
+                    {
+                        id: 'b1',
+                        title: 'กิ่งตรวจสอบ: กรณี p = T และ q = F',
+                        nodes: [
+                            { id: 'n_ant', labelHtml: 'เหตุ: <span class="math-var">p</span> <span class="math-op">∨</span> <span class="math-var">q</span>', expected: true, hint: 'ตัวเชื่อม → เป็น F บังคับให้เหตุ p ∨ q เป็น T' },
+                            { id: 'n_con', labelHtml: 'ผล: <span class="math-var">p</span> <span class="math-op">∧</span> <span class="math-var">q</span>', expected: false, hint: 'ตัวเชื่อม → เป็น F บังคับให้ผล p ∧ q เป็น F' },
+                            { id: 'n_p', labelHtml: 'กำหนด <span class="math-var">p</span>', expected: true, hint: 'เลือก p = T (ทำให้ p ∨ q เป็น T)' },
+                            { id: 'n_q', labelHtml: 'กำหนด <span class="math-var">q</span>', expected: false, hint: 'เลือก q = F (ทำให้ p ∧ q เป็น F)' }
+                        ],
+                        evaluate: (vals) => {
+                            if (vals.n_ant === true && vals.n_con === false && vals.n_p === true && vals.n_q === false) {
+                                return {
+                                    hasConflict: false,
+                                    isCounterexample: true,
+                                    messages: ['ไม่เกิดข้อขัดแย้ง! เมื่อ <span class="math-var">p</span> = <strong>T</strong> และ <span class="math-var">q</span> = <strong>F</strong> จะได้ (T <span class="math-op">∨</span> F) <span class="math-op">→</span> (T <span class="math-op">∧</span> F) <span class="math-op">≡</span> T <span class="math-op">→</span> F <span class="math-op">≡</span> <strong>F</strong>']
+                                };
+                            }
+                            return { hasConflict: false, messages: [] };
+                        }
+                    }
+                ],
+                isTautology: false,
+                conclusionHtml: 'พบกิ่งที่ไม่เกิดข้อขัดแย้ง (เมื่อ <span class="math-var">p</span> = T, <span class="math-var">q</span> = F ประพจน์มีค่าความจริงเป็น F) จึงสรุปได้ว่า <strong>ไม่เป็นสัจนิรันดร์ (Not a Tautology)</strong>',
+                truthTableFn: (p, q) => !(p || q) || (p && q)
+            }
+        ];
+
+        const treeState = {
+            selectedIdx: 0,
+            userValues: {},
+            showTruthTable: false
+        };
+
+        function selectProblem(idx) {
+            treeState.selectedIdx = idx;
+            treeState.userValues = {};
+            renderTreeSimulator();
+        }
+
+        function resetTree() {
+            treeState.userValues = {};
+            renderTreeSimulator();
+        }
+
+        function setNodeValue(nodeId, val) {
+            treeState.userValues[nodeId] = val;
+            renderTreeSimulator();
+        }
+
+        function autoSolveTree() {
+            const prob = treeProblems[treeState.selectedIdx];
+            prob.branches.forEach(br => {
+                br.nodes.forEach(nd => {
+                    treeState.userValues[nd.id] = nd.expected;
+                });
+            });
+            renderTreeSimulator();
+        }
+
+        function toggleTruthTableCompare() {
+            treeState.showTruthTable = !treeState.showTruthTable;
+            const panel = document.getElementById('truth-table-compare-panel');
+            if (treeState.showTruthTable) {
+                panel.classList.remove('hidden');
+            } else {
+                panel.classList.add('hidden');
+            }
+            renderTruthTableCompare();
+        }
+
+        function renderTreeSimulator() {
+            const prob = treeProblems[treeState.selectedIdx];
+            const displayFormula = prob.shortFormulaHtml || prob.formulaHtml;
+
+            // 1. เรนเดอร์ปุ่มเลือกโจทย์ทั้ง 6 ข้อ
+            const selectorGrid = document.getElementById('problem-selector-grid');
+            selectorGrid.innerHTML = treeProblems.map((p, idx) => {
+                const isSelected = idx === treeState.selectedIdx;
+                const fHtml = p.shortFormulaHtml || p.formulaHtml;
+                return `
+                    <button type="button" onclick="selectProblem(${idx})"
+                        class="text-left p-3.5 rounded-2xl border transition-all cursor-pointer ${
+                            isSelected
+                            ? 'bg-indigo-600/30 border-indigo-400 ring-1 ring-indigo-400 text-white'
+                            : 'bg-slate-800/70 border-slate-700 text-slate-300 hover:bg-slate-800 hover:border-slate-600'
+                        }">
+                        <span class="text-[11px] font-heading ${isSelected ? 'text-indigo-300' : 'text-slate-400'} block mb-0.5">${p.title}</span>
+                        <span class="text-sm sm:text-base font-bold block">${fHtml}</span>
+                    </button>
+                `;
+            }).join('');
+
+            // 2. เรนเดอร์แผนภาพต้นไม้ (Root Node + Branches)
+            const treeContainer = document.getElementById('tree-canvas-container');
+            let allNodesFilled = true;
+            let allNodesCorrect = true;
+            let anyBranchConflict = false;
+            let allBranchesConflict = true;
+            let foundCounterexample = false;
+
+            const branchesHtml = prob.branches.map(br => {
+                const branchVals = {};
+                br.nodes.forEach(nd => {
+                    const v = treeState.userValues[nd.id];
+                    branchVals[nd.id] = v !== undefined ? v : null;
+                    if (v === undefined) allNodesFilled = false;
+                    if (v !== nd.expected) allNodesCorrect = false;
+                });
+
+                const evalResult = br.evaluate(branchVals);
+                if (evalResult.hasConflict) {
+                    anyBranchConflict = true;
+                } else {
+                    allBranchesConflict = false;
+                }
+                if (evalResult.isCounterexample) {
+                    foundCounterexample = true;
+                }
+
+                return `
+                    <div class="rounded-2xl p-4 sm:p-5 border transition-all ${
+                        evalResult.hasConflict
+                        ? 'bg-rose-950/35 border-rose-500/70 conflict-ring'
+                        : evalResult.isCounterexample
+                            ? 'bg-amber-950/35 border-amber-500/70'
+                            : 'bg-slate-900/90 border-slate-800'
+                    }">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5 pb-2.5 border-b border-slate-800">
+                            <span class="font-heading font-semibold text-sm text-indigo-300">${br.title}</span>
+                            ${evalResult.hasConflict
+                                ? '<span class="px-2.5 py-0.5 rounded-full bg-rose-500/25 text-rose-300 border border-rose-400/40 text-xs font-heading font-bold">⚡ เกิดข้อขัดแย้ง (Conflict!)</span>'
+                                : evalResult.isCounterexample
+                                    ? '<span class="px-2.5 py-0.5 rounded-full bg-amber-500/25 text-amber-300 border border-amber-400/40 text-xs font-heading font-bold">⚠ ไม่ขัดแย้ง (พบกรณีค้าน)</span>'
+                                    : '<span class="text-xs text-slate-500 font-mono">กำลังตรวจสอบกิ่ง...</span>'
+                            }
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                            ${br.nodes.map(nd => {
+                                const curVal = treeState.userValues[nd.id];
+                                const hasVal = curVal !== undefined;
+                                const isRight = curVal === nd.expected;
+
+                                let cardBorder = 'border-slate-700/80 bg-slate-950/80';
+                                if (hasVal) {
+                                    cardBorder = isRight
+                                        ? 'border-emerald-500/50 bg-emerald-950/20'
+                                        : 'border-rose-500/60 bg-rose-950/25';
+                                }
+
+                                return `
+                                    <div class="p-3.5 rounded-xl border transition-all flex flex-col justify-between gap-2.5 ${cardBorder}">
+                                        <div>
+                                            <div class="text-sm sm:text-base font-bold text-white">${nd.labelHtml}</div>
+                                            ${hasVal && !isRight
+                                                ? `<p class="text-[11px] text-rose-300 mt-1">💡 คำใบ้: ${nd.hint}</p>`
+                                                : ''
+                                            }
+                                        </div>
+                                        <div class="grid grid-cols-2 gap-2">
+                                            <button type="button" onclick="setNodeValue('${nd.id}', true)"
+                                                class="py-1.5 rounded-lg font-mono font-bold text-xs transition cursor-pointer ${
+                                                    curVal === true
+                                                    ? 'bg-emerald-500 text-slate-950 shadow-sm'
+                                                    : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                                                }">
+                                                T (จริง)
+                                            </button>
+                                            <button type="button" onclick="setNodeValue('${nd.id}', false)"
+                                                class="py-1.5 rounded-lg font-mono font-bold text-xs transition cursor-pointer ${
+                                                    curVal === false
+                                                    ? 'bg-rose-500 text-white shadow-sm'
+                                                    : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                                                }">
+                                                F (เท็จ)
+                                            </button>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        ${evalResult.messages.length > 0 ? `
+                            <div class="mt-3.5 p-3 rounded-xl text-xs sm:text-sm ${
+                                evalResult.hasConflict
+                                ? 'bg-rose-500/15 border border-rose-400/40 text-rose-200'
+                                : 'bg-amber-500/15 border border-amber-400/40 text-amber-200'
+                            }">
+                                ${evalResult.messages.map(m => `<p>• ${m}</p>`).join('')}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            treeContainer.innerHTML = `
+                <!-- โหนดราก (Root Assumption Node) -->
+                <div class="flex flex-col items-center">
+                    <div class="w-full max-w-2xl rounded-2xl p-4 sm:p-5 bg-gradient-to-r from-rose-950/70 via-slate-900 to-rose-950/70 border-2 border-rose-500/60 text-center shadow-lg">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-400/30 text-xs font-mono font-bold mb-2">
+                            ขั้นตอนที่ 1: สมมติให้ประพจน์หลักเป็น เท็จ (F)
+                        </span>
+                        <div class="text-xl sm:text-2xl font-bold text-white tracking-wide">
+                            ${displayFormula} <span class="math-op text-rose-400">≡</span> <span class="px-2.5 py-0.5 rounded-lg bg-rose-600 text-white font-mono text-lg">F</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-2">${prob.rootAssumptionReason}</p>
+                    </div>
+                    <!-- เส้นเชื่อมลงสู่กิ่ง -->
+                    <div class="w-0.5 h-6 bg-indigo-500/60"></div>
+                </div>
+
+                <!-- กิ่งการพิสูจน์ -->
+                <div class="grid grid-cols-1 ${prob.branches.length > 1 ? 'lg:grid-cols-2' : ''} gap-4">
+                    ${branchesHtml}
+                </div>
+            `;
+
+            // 3. อัปเดตกล่องสรุปผลการตรวจสอบ (Conflict Status Banner)
+            const banner = document.getElementById('conflict-status-banner');
+            if (allNodesFilled && allNodesCorrect) {
+                if (prob.isTautology) {
+                    banner.className = 'mt-6 rounded-2xl p-5 border-2 bg-emerald-950/50 border-emerald-500/70 text-emerald-100 animate-fade-slide';
+                    banner.innerHTML = `
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-10 h-10 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xl flex items-center justify-center shrink-0 mt-0.5">✓</span>
+                            <div>
+                                <h4 class="font-heading font-bold text-lg sm:text-xl text-emerald-300">สรุปผลการตรวจสอบ: เป็นสัจนิรันดร์ (Tautology)</h4>
+                                <p class="text-sm sm:text-base text-emerald-100/95 mt-1 leading-relaxed">${prob.conclusionHtml}</p>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    banner.className = 'mt-6 rounded-2xl p-5 border-2 bg-amber-950/50 border-amber-500/70 text-amber-100 animate-fade-slide';
+                    banner.innerHTML = `
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 font-bold text-xl flex items-center justify-center shrink-0 mt-0.5">!</span>
+                            <div>
+                                <h4 class="font-heading font-bold text-lg sm:text-xl text-amber-300">สรุปผลการตรวจสอบ: ไม่เป็นสัจนิรันดร์ (Not a Tautology)</h4>
+                                <p class="text-sm sm:text-base text-amber-100/95 mt-1 leading-relaxed">${prob.conclusionHtml}</p>
+                            </div>
+                        </div>
+                    `;
+                }
+            } else {
+                banner.className = 'mt-6 rounded-2xl p-4 border border-slate-800 bg-slate-900/80 text-slate-300';
+                banner.innerHTML = `
+                    <div class="flex items-center justify-between flex-wrap gap-2 text-xs sm:text-sm">
+                        <span>กำหนดค่าความจริง <strong class="text-emerald-400">T</strong> / <strong class="text-rose-400">F</strong> ในโหนดย่อยด้านบนให้ครบทุกจุดเพื่อดูสรุปผล หรือกดปุ่ม <strong>"เฉลยต้นไม้อัตโนมัติ"</strong></span>
+                        <span class="font-mono text-indigo-300">ตัวเชื่อมหลัก: ${prob.mainOp}</span>
+                    </div>
+                `;
+            }
+
+            if (treeState.showTruthTable) {
+                renderTruthTableCompare();
+            }
+        }
+
+        function renderTruthTableCompare() {
+            const prob = treeProblems[treeState.selectedIdx];
+            const displayFormula = prob.shortFormulaHtml || prob.formulaHtml;
+            const pairs = [
+                { p: true, q: true },
+                { p: true, q: false },
+                { p: false, q: true },
+                { p: false, q: false }
+            ];
+
+            const container = document.getElementById('truth-table-compare-content');
+            container.innerHTML = `
+                <table class="w-full text-center border-collapse text-sm">
+                    <thead>
+                        <tr class="bg-slate-900 text-slate-200 border-b border-slate-800">
+                            <th class="py-2.5 px-3 border-r border-slate-800"><span class="math-var">p</span></th>
+                            <th class="py-2.5 px-3 border-r border-slate-800"><span class="math-var">q</span></th>
+                            <th class="py-2.5 px-4 bg-indigo-950/50">${displayFormula}</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800 font-mono">
+                        ${pairs.map(r => {
+                            const res = prob.truthTableFn(r.p, r.q);
+                            return `
+                                <tr class="${!res ? 'bg-rose-950/35' : 'bg-slate-950/40'}">
+                                    <td class="py-2 px-3 border-r border-slate-800 font-bold ${r.p ? 'text-emerald-400' : 'text-rose-400'}">${r.p ? 'T' : 'F'}</td>
+                                    <td class="py-2 px-3 border-r border-slate-800 font-bold ${r.q ? 'text-emerald-400' : 'text-rose-400'}">${r.q ? 'T' : 'F'}</td>
+                                    <td class="py-2 px-4 font-bold ${res ? 'text-emerald-400' : 'text-rose-400'}">
+                                        ${res ? 'T' : 'F (กรณีค้านที่ทำให้เป็นเท็จ!)'}
+                                    </td>
+                                </tr>
+                            `;
+                        }).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        // 2. ข้อมูลแบบทดสอบหลังการทดลอง 5 ข้อ
+        const postLabQuestions = [
+            {
+                id: 1,
+                questionHtml: '1. ประพจน์ที่เป็นสัจนิรันดร์ จะมีค่าความจริงในแถวสุดท้าย (คอลัมน์ผลลัพธ์ทุกแถว) ของตารางอย่างไร?',
+                options: [
+                    { label: 'เป็นจริง (T) ทุกแถว / ทุกกรณี', value: 'ALL_T' },
+                    { label: 'เป็นเท็จ (F) ทุกแถว / ทุกกรณี', value: 'ALL_F' },
+                    { label: 'มีทั้งจริง (T) และเท็จ (F) สลับกัน', value: 'MIXED' }
+                ],
+                correct: 'ALL_T',
+                explanation: 'ตามนิยามของสัจนิรันดร์ (Tautology) ประพจน์เชิงประกอบนั้นจะต้องมีค่าความจริงเป็น จริง (T) ในทุกๆ กรณี (ทุกแถวของตารางค่าความจริง)'
+            },
+            {
+                id: 2,
+                questionHtml: '2. ในวิธีหาข้อขัดแย้ง เราเริ่มต้นด้วยการสมมติให้ประพจน์หลักมีค่าความจริงเป็นอะไร?',
+                options: [
+                    { label: 'เท็จ (F)', value: 'FALSE' },
+                    { label: 'จริง (T)', value: 'TRUE' }
+                ],
+                correct: 'FALSE',
+                explanation: 'เราเริ่มต้นด้วยการสมมติให้ประพจน์หลักมีค่าความจริงเป็น เท็จ (F) เพื่อทดสอบว่ามีกรณีใดที่ทำให้ประพจน์นี้เป็นเท็จได้จริงหรือไม่'
+            },
+            {
+                id: 3,
+                questionHtml: '3. หากประพจน์หลักเป็นตัวเชื่อม <span class="math-op">→</span> และเราสมมติให้เป็นเท็จ (F) เหตุต้องเป็นอะไรและผลต้องเป็นอะไร?',
+                options: [
+                    { label: 'เหตุเป็นจริง (T) และผลเป็นเท็จ (F)', value: 'T_TO_F' },
+                    { label: 'เหตุเป็นเท็จ (F) และผลเป็นจริง (T)', value: 'F_TO_T' },
+                    { label: 'เหตุเป็นเท็จ (F) และผลเป็นเท็จ (F)', value: 'F_TO_F' }
+                ],
+                correct: 'T_TO_F',
+                explanation: 'ประพจน์เงื่อนไข (→) จะเป็นเท็จเพียงกรณีเดียวคือ เหตุเป็นจริง (T) และผลเป็นเท็จ (F)'
+            },
+            {
+                id: 4,
+                questionHtml: '4. ประพจน์ <span class="math-var">p</span> <span class="math-op">∨</span> <span class="math-op">∼</span><span class="math-var">p</span> เป็นสัจนิรันดร์หรือไม่?',
+                options: [
+                    { label: 'เป็นสัจนิรันดร์', value: 'YES' },
+                    { label: 'ไม่เป็นสัจนิรันดร์', value: 'NO' }
+                ],
+                correct: 'YES',
+                explanation: 'เป็นสัจนิรันดร์ (กฎของส่วนเติมเต็ม / Law of Excluded Middle) เพราะไม่ว่า p จะเป็น T หรือ F ผลลัพธ์ของ p ∨ ∼p จะเป็น T เสมอ'
+            },
+            {
+                id: 5,
+                questionHtml: '5. หากตรวจพบว่า <span class="math-var">p</span> เป็นทั้ง T และ F ในเวลาเดียวกัน (และไม่มีกรณีอื่นที่ไม่ขัดแย้ง) จะสรุปได้ว่าประพจน์นั้นเป็นสัจนิรันดร์หรือไม่?',
+                options: [
+                    { label: 'เป็นสัจนิรันดร์', value: 'IS_TAUTOLOGY' },
+                    { label: 'ไม่เป็นสัจนิรันดร์', value: 'NOT_TAUTOLOGY' }
+                ],
+                correct: 'IS_TAUTOLOGY',
+                explanation: 'เป็นสัจนิรันดร์ เพราะการเกิดข้อขัดแย้ง (p เป็นทั้ง T และ F พร้อมกัน) พิสูจน์ว่าไม่มีกรณีใดเลยที่ทำให้ประพจน์นี้เป็นเท็จได้ ประพจน์จึงเป็นจริงเสมอทุกกรณี'
+            }
+        ];
+
+        const quizAnswers = {};
+
+        function renderQuiz() {
+            const container = document.getElementById('post-lab-questions-container');
+            container.innerHTML = postLabQuestions.map(q => {
+                const selected = quizAnswers[q.id];
+                const isAnswered = selected !== undefined;
+                const isCorrect = selected === q.correct;
+
+                return `
+                    <div class="rounded-2xl border p-5 transition-all ${
+                        !isAnswered
+                        ? 'border-slate-200 bg-slate-50/60'
+                        : isCorrect
+                            ? 'border-emerald-300 bg-emerald-50/40'
+                            : 'border-rose-300 bg-rose-50/40'
+                    }">
+                        <p class="font-heading font-semibold text-slate-900 text-base sm:text-lg mb-3.5">${q.questionHtml}</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                            ${q.options.map(opt => {
+                                let style = 'bg-white border-slate-300 text-slate-700 hover:border-indigo-400 hover:bg-indigo-50/50';
+                                if (isAnswered) {
+                                    if (opt.value === q.correct) {
+                                        style = 'bg-emerald-600 border-emerald-600 text-white font-semibold shadow-sm';
+                                    } else if (opt.value === selected && opt.value !== q.correct) {
+                                        style = 'bg-rose-600 border-rose-600 text-white font-semibold';
+                                    } else {
+                                        style = 'bg-white/60 border-slate-200 text-slate-400';
+                                    }
+                                }
+                                return `
+                                    <button type="button" onclick="selectQuizAnswer(${q.id}, '${opt.value}')"
+                                        class="text-left px-4 py-3 rounded-xl border text-sm sm:text-base transition cursor-pointer flex items-center justify-between gap-2 ${style}">
+                                        <span class="font-medium">${opt.label}</span>
+                                        ${isAnswered && opt.value === q.correct ? '<span class="text-xs font-bold">✓</span>' : ''}
+                                        ${isAnswered && opt.value === selected && opt.value !== q.correct ? '<span class="text-xs font-bold">✕</span>' : ''}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                        ${isAnswered ? `
+                            <div class="mt-3.5 p-3.5 rounded-xl text-sm leading-relaxed ${
+                                isCorrect
+                                ? 'bg-emerald-100/80 text-emerald-950 border border-emerald-200'
+                                : 'bg-rose-100/80 text-rose-950 border border-rose-200'
+                            }">
+                                <strong>${isCorrect ? 'ถูกต้อง!' : 'ยังไม่ถูกต้อง:'}</strong> ${q.explanation}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            let score = 0;
+            postLabQuestions.forEach(q => {
+                if (quizAnswers[q.id] === q.correct) score++;
+            });
+            document.getElementById('quiz-score-badge').textContent = `คะแนน: ${score} / ${postLabQuestions.length}`;
+        }
+
+        function selectQuizAnswer(qId, value) {
+            quizAnswers[qId] = value;
+            renderQuiz();
+        }
+
+        function resetQuiz() {
+            for (const key in quizAnswers) delete quizAnswers[key];
+            renderQuiz();
+        }
+
+        // 3. ระบบ Accordion สำหรับคำถามสรุป 5 ข้อ
+        function toggleAccordion(panelId, btnElement) {
+            const panel = document.getElementById(panelId);
+            const icon = btnElement.querySelector('svg');
+            const label = btnElement.querySelector('span > span');
+            const isHidden = panel.classList.contains('hidden');
+
+            if (isHidden) {
+                panel.classList.remove('hidden');
+                if (icon) icon.classList.add('rotate-180');
+                if (label) label.textContent = 'ซ่อนแนวคำตอบ';
+            } else {
+                panel.classList.add('hidden');
+                if (icon) icon.classList.remove('rotate-180');
+                if (label) label.textContent = 'ดูแนวคำตอบ';
+            }
+        }
+
+        let allSolutionsOpen = false;
+        function toggleAllSolutions() {
+            allSolutionsOpen = !allSolutionsOpen;
+            const toggleAllBtn = document.getElementById('btn-toggle-all-solutions');
+            toggleAllBtn.textContent = allSolutionsOpen ? 'ซ่อนแนวคำตอบทั้งหมด' : 'เปิดดูแนวคำตอบทั้งหมด';
+
+            for (let i = 1; i <= 5; i++) {
+                const panel = document.getElementById(`acc-${i}`);
+                const btn = panel.previousElementSibling;
+                const icon = btn.querySelector('svg');
+                const label = btn.querySelector('span > span');
+
+                if (allSolutionsOpen) {
+                    panel.classList.remove('hidden');
+                    if (icon) icon.classList.add('rotate-180');
+                    if (label) label.textContent = 'ซ่อนแนวคำตอบ';
+                } else {
+                    panel.classList.add('hidden');
+                    if (icon) icon.classList.remove('rotate-180');
+                    if (label) label.textContent = 'ดูแนวคำตอบ';
+                }
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderTreeSimulator();
+            renderQuiz();
+        });
+    </script>
+</body>
+</html>

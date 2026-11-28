@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เลขยกกำลังที่มีเลขชี้กำลังเป็นจำนวนตรรกยะและรากที่ n | สื่อการเรียนรู้คณิตศาสตร์</title>
+    
+    <!-- Google Fonts: Prompt & Sarabun for clean Thai typography, JetBrains Mono for math/numbers -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                        display: ['Prompt', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- KaTeX for crisp mathematical typesetting -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+
+    <style>
+        /* Custom Range Slider Styling */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 0.5rem;
+            border-radius: 9999px;
+            background: #e2e8f0;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -6px;
+            background-color: #4f46e5;
+            height: 1.25rem;
+            width: 1.25rem;
+            border-radius: 9999px;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(79, 70, 229, 0.4);
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            background-color: #4338ca;
+        }
+        input[type="range"].slider-emerald::-webkit-slider-thumb {
+            background-color: #059669;
+            box-shadow: 0 2px 6px rgba(5, 150, 105, 0.4);
+        }
+        input[type="range"].slider-amber::-webkit-slider-thumb {
+            background-color: #d97706;
+            box-shadow: 0 2px 6px rgba(217, 119, 6, 0.4);
+        }
+        
+        /* Ensure KaTeX formulas scale cleanly on small screens */
+        .katex-display {
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 0.25rem 0;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Toast Notification Banner (Replaces alert) -->
+    <div id="toast-notification" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-xl flex items-center gap-3 border border-slate-700">
+            <span id="toast-icon" class="flex items-center justify-center w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+            </span>
+            <p id="toast-message" class="text-sm font-medium">ดำเนินการสำเร็จ</p>
+        </div>
+    </div>
+
+    <!-- Top Navigation Bar -->
+    <nav class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center font-display font-bold text-lg shadow-sm">
+                    $\sqrt[n]{a}$
+                </div>
+                <span class="font-display font-semibold text-slate-800 text-sm sm:text-base">คณิตศาสตร์เพิ่มเติม ม.ปลาย</span>
+            </div>
+            <div class="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm font-medium overflow-x-auto">
+                <a href="#objectives" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 transition">จุดประสงค์</a>
+                <a href="#summary" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 transition">สรุปเนื้อหา</a>
+                <a href="#interactive" class="px-3 py-1.5 rounded-lg text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition font-semibold">โมเดลทดลอง</a>
+                <a href="#lab-questions" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 transition">คำถามทดลอง</a>
+                <a href="#summary-questions" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 transition">คำถามสรุป</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- 1. HEADER SECTION                                                     -->
+    <!-- ===================================================================== -->
+    <header class="border-b border-slate-200 bg-gradient-to-br from-indigo-950 via-indigo-900 to-slate-900 text-white relative overflow-hidden">
+        <!-- Decorative background elements -->
+        <div class="absolute inset-0 opacity-10 pointer-events-none select-none overflow-hidden font-mono text-2xl sm:text-4xl">
+            <div class="absolute top-6 left-10 rotate-12">$a^{\frac{m}{n}} = \sqrt[n]{a^m}$</div>
+            <div class="absolute bottom-8 right-12 -rotate-6">$b^n = a \iff b = \sqrt[n]{a}$</div>
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-7xl opacity-30">$\mathbb{R}$</div>
+        </div>
+
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 relative z-10">
+            <div class="py-4 sm:py-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                <div class="space-y-3 max-w-3xl">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs sm:text-sm font-medium">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        บทเรียนอินเทอร์แรกทีฟ • ฟังก์ชันเอกซ์โพเนนเชียลและลอการิทึม
+                    </div>
+                    <h1 class="font-display text-2xl sm:text-4xl lg:text-[2.5rem] font-bold tracking-tight leading-tight text-white">
+                        เลขยกกำลังที่มีเลขชี้กำลังเป็นจำนวนตรรกยะและรากที่ $n$
+                    </h1>
+                    <p class="text-indigo-100/90 text-base sm:text-lg leading-relaxed">
+                        เรียนรู้ความเชื่อมโยงระหว่างเลขยกกำลังเศษส่วนและเครื่องหมายกรณฑ์ สำรวจเงื่อนไขการหาค่าในระบบจำนวนจริง ($\mathbb{R}$) และทดลองปรับค่าตัวแปรแบบเรียลไทม์บนเส้นจำนวน
+                    </p>
+                </div>
+                <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 sm:p-5 shrink-0 lg:w-72">
+                    <div class="text-xs uppercase tracking-wider text-indigo-200 font-semibold mb-2">ความสัมพันธ์หัวใจหลัก</div>
+                    <div class="bg-slate-950/50 rounded-xl p-3 text-center text-lg sm:text-xl text-emerald-300 border border-white/10">
+                        $$a^{\frac{m}{n}} = \left(\sqrt[n]{a}\right)^m = \sqrt[n]{a^m}$$
+                    </div>
+                    <p class="text-xs text-indigo-200 mt-2.5 leading-relaxed">
+                        เมื่อ $a \in \mathbb{R}$, $m, n \in \mathbb{Z}$, $n \ge 2$ และ $\sqrt[n]{a} \in \mathbb{R}$
+                    </p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- ===================================================================== -->
+        <!-- 2. LEARNING OBJECTIVES SECTION                                        -->
+        <!-- ===================================================================== -->
+        <section id="objectives" class="border-b border-slate-200/80 bg-white">
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <div class="flex items-center gap-3 mb-5">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                    <div>
+                        <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-900">จุดประสงค์การเรียนรู้</h2>
+                        <p class="text-sm text-slate-500">เป้าหมายสำคัญที่ผู้เรียนจะได้รับหลังจากศึกษาและทดลองโมเดลในบทเรียนนี้</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+                    <!-- Objective 1 -->
+                    <div class="bg-slate-50 border border-slate-200/90 rounded-2xl p-5 hover:border-indigo-300 hover:shadow-sm transition">
+                        <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white font-display font-bold flex items-center justify-center text-sm mb-3">1</div>
+                        <h3 class="font-display font-semibold text-slate-900 mb-1.5">เข้าใจบทนิยามและสมบัติ</h3>
+                        <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                            เข้าใจบทนิยามและสมบัติของรากที่ $n$ ของจำนวนจริง รวมถึงเงื่อนไขการมีคำตอบในระบบจำนวนจริง
+                        </p>
+                    </div>
+
+                    <!-- Objective 2 -->
+                    <div class="bg-slate-50 border border-slate-200/90 rounded-2xl p-5 hover:border-indigo-300 hover:shadow-sm transition">
+                        <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white font-display font-bold flex items-center justify-center text-sm mb-3">2</div>
+                        <h3 class="font-display font-semibold text-slate-900 mb-1.5">แปลงรูปเลขยกกำลังและกรณฑ์</h3>
+                        <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                            แปลงรูปเลขยกกำลังที่มีเลขชี้กำลังเป็นจำนวนตรรกยะ ($a^{\frac{m}{n}}$) ให้อยู่ในรูปกรณฑ์ ($\sqrt[n]{a^m}$) และในทางกลับกันได้
+                        </p>
+                    </div>
+
+                    <!-- Objective 3 -->
+                    <div class="bg-slate-50 border border-slate-200/90 rounded-2xl p-5 hover:border-indigo-300 hover:shadow-sm transition">
+                        <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white font-display font-bold flex items-center justify-center text-sm mb-3">3</div>
+                        <h3 class="font-display font-semibold text-slate-900 mb-1.5">คำนวณและลดรูปนิพจน์</h3>
+                        <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                            ใช้สมบัติของเลขยกกำลังตรรกยะในการคำนวณและลดรูปนิพจน์ที่มีความซับซ้อนได้อย่างถูกต้องแม่นยำ
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- 3. CONCEPT SUMMARY SECTION                                            -->
+        <!-- ===================================================================== -->
+        <section id="summary" class="border-b border-slate-200/80 bg-slate-50">
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                    </div>
+                    <div>
+                        <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-900">สรุปเนื้อหาสำคัญ</h2>
+                        <p class="text-sm text-slate-500">ทบทวนบทนิยาม สัญลักษณ์ และสมบัติทางคณิตศาสตร์ก่อนเริ่มการทดลอง</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Card 1: รากที่ n -->
+                    <article class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                        <div class="bg-indigo-600 px-5 py-3.5 text-white flex items-center justify-between">
+                            <h3 class="font-display font-semibold text-base sm:text-lg">1. รากที่ $n$ ของจำนวนจริง</h3>
+                            <span class="text-xs bg-white/20 px-2.5 py-0.5 rounded-full font-mono">$n$-th Root</span>
+                        </div>
+                        <div class="p-5 space-y-4 flex-1 flex flex-col justify-between">
+                            <div class="space-y-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                                <p>
+                                    ให้ $a$ และ $b$ เป็นจำนวนจริง และ $n$ เป็นจำนวนเต็มที่มากกว่าหรือเท่ากับ $2$ ($n \ge 2$)
+                                </p>
+                                <div class="bg-indigo-50/70 border border-indigo-100 rounded-xl p-3.5 text-slate-800">
+                                    <p class="font-medium text-indigo-950 mb-1">บทนิยาม:</p>
+                                    <p>$b$ เป็นรากที่ $n$ ของ $a$ ก็ต่อเมื่อ $b^n = a$</p>
+                                    <p class="mt-1.5 text-sm text-slate-600">
+                                        เขียนแทน<strong>ค่าหลักของรากที่ $n$</strong> ของ $a$ ด้วยสัญลักษณ์ $\sqrt[n]{a}$ (อ่านว่า กรณฑ์ที่ $n$ ของ $a$)
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="pt-3 border-t border-slate-100 space-y-2 text-xs sm:text-sm">
+                                <div class="flex items-start gap-2">
+                                    <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold shrink-0">กรณี $n$ คู่</span>
+                                    <span class="text-slate-600">ถ้า $a > 0$ มีรากที่ $n$ 2 ค่า คือ $\sqrt[n]{a}$ และ $-\sqrt[n]{a}$ / ถ้า $a < 0$ <strong>ไม่มีรากที่ $n$ ใน $\mathbb{R}$</strong></span>
+                                </div>
+                                <div class="flex items-start gap-2">
+                                    <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold shrink-0">กรณี $n$ คี่</span>
+                                    <span class="text-slate-600">สำหรับทุก $a \in \mathbb{R}$ จะมีรากที่ $n$ เพียงค่าเดียวเสมอ คือ $\sqrt[n]{a}$ (เครื่องหมายเหมือน $a$)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Card 2: เลขยกกำลังตรรกยะ -->
+                    <article class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                        <div class="bg-emerald-600 px-5 py-3.5 text-white flex items-center justify-between">
+                            <h3 class="font-display font-semibold text-base sm:text-lg">2. เลขยกกำลังตรรกยะ</h3>
+                            <span class="text-xs bg-white/20 px-2.5 py-0.5 rounded-full font-mono">Rational Exp.</span>
+                        </div>
+                        <div class="p-5 space-y-4 flex-1 flex flex-col justify-between">
+                            <div class="space-y-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                                <p>
+                                    เมื่อ $a$ เป็นจำนวนจริง $m$ และ $n$ เป็นจำนวนเต็ม โดยที่ $n \ge 2$ (และ $\frac{m}{n}$ เป็นเศษส่วนอย่างต่ำ) โดยที่ $\sqrt[n]{a}$ เป็นจำนวนจริง จะได้ว่า:
+                                </p>
+                                <div class="bg-emerald-50/70 border border-emerald-100 rounded-xl p-3.5 space-y-2 text-center">
+                                    <div class="text-base sm:text-lg font-medium text-emerald-950">
+                                        $$a^{\frac{1}{n}} = \sqrt[n]{a}$$
+                                    </div>
+                                    <div class="border-t border-emerald-200/70 pt-2 text-base sm:text-lg font-medium text-emerald-950">
+                                        $$a^{\frac{m}{n}} = \left(\sqrt[n]{a}\right)^m = \sqrt[n]{a^m}$$
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="pt-3 border-t border-slate-100 bg-rose-50/70 rounded-xl p-3 text-xs sm:text-sm text-rose-900 border border-rose-100">
+                                <strong>ข้อควรระวัง:</strong> สูตร $a^{\frac{m}{n}} = \sqrt[n]{a^m}$ จะใช้ได้อย่างปลอดภัยก็ต่อเมื่อ $\sqrt[n]{a}$ หาค่าได้ในระบบจำนวนจริง (ถ้า $a < 0$ และ $n$ เป็นเลขคู่ จะไม่นิยามใน $\mathbb{R}$)
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Card 3: สมบัติสำคัญ -->
+                    <article class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                        <div class="bg-slate-800 px-5 py-3.5 text-white flex items-center justify-between">
+                            <h3 class="font-display font-semibold text-base sm:text-lg">3. สมบัติสำคัญของเลขยกกำลัง</h3>
+                            <span class="text-xs bg-white/20 px-2.5 py-0.5 rounded-full font-mono">Laws</span>
+                        </div>
+                        <div class="p-5 space-y-4 flex-1 flex flex-col justify-between">
+                            <div class="space-y-2.5 text-sm sm:text-base text-slate-700">
+                                <p class="leading-relaxed">
+                                    กฎการคูณ หาร และการซ้อนกันของเลขยกกำลังยังคงเป็นจริงเมื่อเลขชี้กำลัง $p, q$ เป็นจำนวนตรรกยะ (ภายใต้เงื่อนไขที่แต่ละพจน์หาค่าได้ใน $\mathbb{R}$):
+                                </p>
+                                <ul class="space-y-2 bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 text-sm">
+                                    <li class="flex items-center justify-between border-b border-slate-200/60 pb-1.5">
+                                        <span class="text-slate-500">การคูณฐานเดียวกัน:</span>
+                                        <span class="font-medium text-slate-900">$a^p \cdot a^q = a^{p+q}$</span>
+                                    </li>
+                                    <li class="flex items-center justify-between border-b border-slate-200/60 pb-1.5">
+                                        <span class="text-slate-500">การหารฐานเดียวกัน:</span>
+                                        <span class="font-medium text-slate-900">$\dfrac{a^p}{a^q} = a^{p-q}$</span>
+                                    </li>
+                                    <li class="flex items-center justify-between border-b border-slate-200/60 pb-1.5">
+                                        <span class="text-slate-500">เลขยกกำลังซ้อนกัน:</span>
+                                        <span class="font-medium text-slate-900">$(a^p)^q = a^{pq}$</span>
+                                    </li>
+                                    <li class="flex items-center justify-between">
+                                        <span class="text-slate-500">การกระจายเลขชี้กำลัง:</span>
+                                        <span class="font-medium text-slate-900">$(ab)^p = a^p b^p$</span>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="pt-2 text-xs text-slate-500">
+                                *นอกจากนี้สำหรับกรณฑ์: $\sqrt[n]{a^n} = |a|$ เมื่อ $n$ เป็นจำนวนคู่ และ $\sqrt[n]{a^n} = a$ เมื่อ $n$ เป็นจำนวนคี่
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- 4. INTERACTIVE MODEL: RADICAL & EXPONENT TRANSFORMER                  -->
+        <!-- ===================================================================== -->
+        <section id="interactive" class="border-b border-slate-200/80 bg-white">
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-violet-100 text-violet-700 flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                        </div>
+                        <div>
+                            <div class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-violet-600">
+                                Interactive Simulation
+                            </div>
+                            <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-900">โมเดลอินเทอร์แรกทีฟ: Radical & Exponent Transformer</h2>
+                        </div>
+                    </div>
+
+                    <!-- Quick Presets for Experiments -->
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-xs font-medium text-slate-500 mr-1">ตัวอย่างทดลอง:</span>
+                        <button type="button" onclick="applyPreset(16, 3, 4)" class="px-2.5 py-1.5 text-xs font-mono font-medium rounded-lg bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-700 border border-slate-200 transition">16^(3/4)</button>
+                        <button type="button" onclick="applyPreset(-8, 2, 3)" class="px-2.5 py-1.5 text-xs font-mono font-medium rounded-lg bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-700 border border-slate-200 transition">(-8)^(2/3)</button>
+                        <button type="button" onclick="applyPreset(-8, 1, 3)" class="px-2.5 py-1.5 text-xs font-mono font-medium rounded-lg bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-700 border border-slate-200 transition">(-8)^(1/3)</button>
+                        <button type="button" onclick="applyPreset(-8, 1, 2)" class="px-2.5 py-1.5 text-xs font-mono font-medium rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition">(-8)^(1/2)</button>
+                        <button type="button" onclick="applyPreset(-4, 2, 2)" class="px-2.5 py-1.5 text-xs font-mono font-medium rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition">(-4)^(2/2)</button>
+                    </div>
+                </div>
+
+                <!-- Main Interactive Workspace -->
+                <div class="bg-slate-50 border border-slate-200 rounded-3xl p-4 sm:p-6 shadow-sm space-y-6">
+                    
+                    <!-- Controls + Real-time Transformation Grid -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        
+                        <!-- Left Column: Sliders & Controls (5 cols) -->
+                        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 space-y-5 flex flex-col justify-between">
+                            <div class="space-y-5">
+                                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                                    <h3 class="font-display font-semibold text-slate-800 text-base">ปรับค่าพารามิเตอร์</h3>
+                                    <button type="button" onclick="applyPreset(8, 2, 3)" class="text-xs text-indigo-600 hover:text-indigo-800 font-medium underline underline-offset-2">รีเซ็ตค่าเริ่มต้น</button>
+                                </div>
+
+                                <!-- Parameter a (Base) -->
+                                <div class="space-y-2">
+                                    <div class="flex items-center justify-between">
+                                        <label for="slider-a" class="text-sm font-semibold text-slate-700">
+                                            ฐาน ($a$) <span class="text-xs font-normal text-slate-400">[-32 ถึง 32]</span>
+                                        </label>
+                                        <div class="flex items-center gap-1">
+                                            <button type="button" onclick="stepParam('a', -1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center">-</button>
+                                            <input type="number" id="input-a" value="8" min="-32" max="32" step="0.5" class="w-16 text-center font-mono font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg py-1 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                            <button type="button" onclick="stepParam('a', 1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center">+</button>
+                                        </div>
+                                    </div>
+                                    <input type="range" id="slider-a" min="-32" max="32" step="0.5" value="8" class="w-full">
+                                    <div class="flex justify-between text-[11px] font-mono text-slate-400">
+                                        <span>-32</span>
+                                        <span>-16</span>
+                                        <span>0</span>
+                                        <span>16</span>
+                                        <span>32</span>
+                                    </div>
+                                </div>
+
+                                <!-- Parameter m (Numerator) -->
+                                <div class="space-y-2">
+                                    <div class="flex items-center justify-between">
+                                        <label for="slider-m" class="text-sm font-semibold text-slate-700">
+                                            ตัวเศษของเลขชี้กำลัง ($m$) <span class="text-xs font-normal text-slate-400">[-4 ถึง 4]</span>
+                                        </label>
+                                        <div class="flex items-center gap-1">
+                                            <button type="button" onclick="stepParam('m', -1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center">-</button>
+                                            <input type="number" id="input-m" value="2" min="-4" max="4" step="1" class="w-16 text-center font-mono font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg py-1 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                            <button type="button" onclick="stepParam('m', 1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center">+</button>
+                                        </div>
+                                    </div>
+                                    <input type="range" id="slider-m" min="-4" max="4" step="1" value="2" class="w-full slider-emerald">
+                                    <div class="flex justify-between text-[11px] font-mono text-slate-400">
+                                        <span>-4</span>
+                                        <span>-2</span>
+                                        <span>0</span>
+                                        <span>2</span>
+                                        <span>4</span>
+                                    </div>
+                                </div>
+
+                                <!-- Parameter n (Denominator / Root index) -->
+                                <div class="space-y-2">
+                                    <div class="flex items-center justify-between">
+                                        <label for="slider-n" class="text-sm font-semibold text-slate-700">
+                                            ตัวส่วน / อันดับราก ($n$) <span class="text-xs font-normal text-slate-400">[2 ถึง 6]</span>
+                                        </label>
+                                        <div class="flex items-center gap-1">
+                                            <button type="button" onclick="stepParam('n', -1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center">-</button>
+                                            <input type="number" id="input-n" value="3" min="2" max="6" step="1" class="w-16 text-center font-mono font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg py-1 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                                            <button type="button" onclick="stepParam('n', 1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center">+</button>
+                                        </div>
+                                    </div>
+                                    <input type="range" id="slider-n" min="2" max="6" step="1" value="3" class="w-full slider-amber">
+                                    <div class="flex justify-between text-[11px] font-mono text-slate-400">
+                                        <span>2 (รากที่ 2)</span>
+                                        <span>3</span>
+                                        <span>4</span>
+                                        <span>5</span>
+                                        <span>6 (รากที่ 6)</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Parity Badge Info -->
+                            <div id="parity-badge-box" class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 text-xs text-slate-600 flex items-center justify-between">
+                                <span>สถานะอันดับราก $n$:</span>
+                                <span id="n-parity-label" class="font-semibold text-indigo-700">n = 3 (จำนวนคี่)</span>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Real-time Transformation & Calculation (7 cols) -->
+                        <div class="lg:col-span-7 flex flex-col justify-between space-y-4">
+                            
+                            <!-- 3 Transformation Forms -->
+                            <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+                                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                                    <h3 class="font-display font-semibold text-slate-800 text-base">การแปลงร่างแบบเรียลไทม์ (Real-time Transformation)</h3>
+                                    <span id="gcd-notice" class="hidden text-xs px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-medium">
+                                        หมายเหตุ: $\frac{m}{n}$ ยังไม่เป็นเศษส่วนอย่างต่ำ
+                                    </span>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                    <!-- Form 1: Rational Exponent -->
+                                    <div class="rounded-xl bg-indigo-50/70 border border-indigo-200/80 p-3.5 text-center flex flex-col justify-between">
+                                        <span class="text-xs font-semibold text-indigo-700 uppercase tracking-wide mb-1">1. รูปเลขยกกำลัง</span>
+                                        <div id="render-form-exp" class="text-xl sm:text-2xl font-bold text-slate-900 py-2 min-h-[3.5rem] flex items-center justify-center"></div>
+                                        <span id="render-form-exp-reduced" class="text-xs text-indigo-600 font-medium min-h-[1.25rem]"></span>
+                                    </div>
+
+                                    <!-- Form 2: Radical First -->
+                                    <div class="rounded-xl bg-emerald-50/70 border border-emerald-200/80 p-3.5 text-center flex flex-col justify-between">
+                                        <span class="text-xs font-semibold text-emerald-700 uppercase tracking-wide mb-1">2. ถอดรากก่อนยกกำลัง</span>
+                                        <div id="render-form-rad1" class="text-xl sm:text-2xl font-bold text-slate-900 py-2 min-h-[3.5rem] flex items-center justify-center"></div>
+                                        <span class="text-xs text-emerald-700 font-medium">$(\sqrt[n]{a})^m$</span>
+                                    </div>
+
+                                    <!-- Form 3: Power First -->
+                                    <div class="rounded-xl bg-violet-50/70 border border-violet-200/80 p-3.5 text-center flex flex-col justify-between">
+                                        <span class="text-xs font-semibold text-violet-700 uppercase tracking-wide mb-1">3. ยกกำลังก่อนถอดราก</span>
+                                        <div id="render-form-rad2" class="text-xl sm:text-2xl font-bold text-slate-900 py-2 min-h-[3.5rem] flex items-center justify-center"></div>
+                                        <span class="text-xs text-violet-700 font-medium">$\sqrt[n]{a^m}$</span>
+                                    </div>
+                                </div>
+
+                                <!-- Step-by-Step Evaluation & Final Result Box -->
+                                <div id="evaluation-box" class="rounded-2xl p-4 sm:p-5 border transition-colors bg-slate-900 text-white border-slate-800">
+                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-white/10">
+                                        <span class="text-xs uppercase tracking-wider font-semibold text-slate-400">ผลลัพธ์และการคำนวณทีละขั้น</span>
+                                        <span id="domain-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                                            นิยามในระบบจำนวนจริง ($\mathbb{R}$)
+                                        </span>
+                                    </div>
+                                    
+                                    <div class="mt-3 grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+                                        <div id="step-by-step-text" class="sm:col-span-8 text-sm text-slate-200 space-y-1.5 leading-relaxed">
+                                            <!-- Populated by JS -->
+                                        </div>
+                                        <div class="sm:col-span-4 bg-white/5 border border-white/10 rounded-xl p-3 text-center">
+                                            <div class="text-xs text-slate-400 mb-1">ค่าผลลัพธ์สุดท้าย</div>
+                                            <div id="final-numeric-result" class="font-mono text-2xl sm:text-3xl font-bold text-emerald-400">
+                                                4
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Number Line Visualization -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <div>
+                                <h3 class="font-display font-semibold text-slate-800 text-base">เส้นจำนวนแสดงตำแหน่งค่า (Real Number Line $\mathbb{R}$)</h3>
+                                <p class="text-xs text-slate-500">เปรียบเทียบตำแหน่งของฐาน $a$ (สีน้ำเงิน) กับค่าผลลัพธ์ $a^{\frac{m}{n}}$ (สีเขียวมรกต) บนเส้นจำนวนจริง</p>
+                            </div>
+                            <div class="flex items-center gap-4 text-xs font-medium">
+                                <span class="flex items-center gap-1.5">
+                                    <span class="w-3 h-3 rounded-full bg-indigo-600 inline-block"></span> ฐาน $a$
+                                </span>
+                                <span class="flex items-center gap-1.5">
+                                    <span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span> ผลลัพธ์ $a^{m/n}$
+                                </span>
+                            </div>
+                        </div>
+                        <div id="number-line-container" class="w-full h-28 sm:h-32 relative rounded-xl bg-slate-50 border border-slate-200/80 overflow-hidden">
+                            <canvas id="number-line-canvas" class="w-full h-full block"></canvas>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- 5. POST-EXPERIMENT QUESTIONS (5 ITEMS)                                -->
+        <!-- ===================================================================== -->
+        <section id="lab-questions" class="border-b border-slate-200/80 bg-slate-50">
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
+                        </div>
+                        <div>
+                            <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-900">คำถามหลังการทดลอง (5 ข้อ)</h2>
+                            <p class="text-sm text-slate-500">ใช้โมเดลด้านบนทดลองปรับค่าเพื่อสังเกตพฤติกรรมทางคณิตศาสตร์แล้วบันทึกคำตอบของคุณ</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="toggleAllAnswers('lab')" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold shadow-sm transition">
+                        เปิด/ปิด เฉลยทั้งหมด
+                    </button>
+                </div>
+
+                <div class="space-y-4" id="lab-questions-list">
+                    <!-- Question 1 -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+                        <div class="flex items-start justify-between gap-3">
+                            <p class="font-medium text-slate-900 text-base leading-relaxed">
+                                <span class="inline-block px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-800 font-bold text-sm mr-2">ข้อ 1</span>
+                                เมื่อปรับค่าตัวส่วนของเลขชี้กำลัง ($n$) ให้เพิ่มขึ้น (โดยให้ฐาน $a > 1$ และ $m = 1$) ลักษณะของกราฟหรือขนาดของค่ารากที่ $n$ ($\sqrt[n]{a}$) เปลี่ยนแปลงอย่างไร?
+                            </p>
+                            <button type="button" onclick="applyPreset(16, 1, 2); document.getElementById('interactive').scrollIntoView();" class="shrink-0 text-xs px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 font-medium">
+                                ทดลองค่านี้
+                            </button>
+                        </div>
+                        <textarea id="ans-lab-1" rows="2" placeholder="พิมพ์คำตอบและข้อสังเกตของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-sm text-slate-800 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition"></textarea>
+                        <div class="flex justify-end">
+                            <button type="button" onclick="toggleAnswer('sol-lab-1')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-indigo-50 transition">
+                                <span>ดูเฉลย / แนวคำตอบ</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                        </div>
+                        <div id="sol-lab-1" class="hidden rounded-xl bg-emerald-50/80 border border-emerald-200 p-4 text-sm text-emerald-950 space-y-1">
+                            <p class="font-semibold text-emerald-800">แนวคำตอบ:</p>
+                            <p>เมื่อฐาน $a > 1$ และค่า $n$ เพิ่มขึ้น ขนาดของค่ารากที่ $n$ ($\sqrt[n]{a} = a^{\frac{1}{n}}$) จะ<strong>มีค่าลดลงเรื่อยๆ และเข้าใกล้ $1$</strong> (แต่ยังคงมากกว่า $1$ เสมอ) เช่น $16^{\frac{1}{2}} = 4$, $16^{\frac{1}{4}} = 2$, $16^{\frac{1}{6}} \approx 1.587$</p>
+                        </div>
+                    </div>
+
+                    <!-- Question 2 -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+                        <div class="flex items-start justify-between gap-3">
+                            <p class="font-medium text-slate-900 text-base leading-relaxed">
+                                <span class="inline-block px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-800 font-bold text-sm mr-2">ข้อ 2</span>
+                                ค่าของ $a^{\frac{m}{n}}$ (ในรูป $\sqrt[n]{a}$) จะหาค่าในระบบจำนวนจริงไม่ได้เมื่อเงื่อนไขของ $a$ และ $n$ เป็นอย่างไร?
+                            </p>
+                            <button type="button" onclick="applyPreset(-16, 1, 4); document.getElementById('interactive').scrollIntoView();" class="shrink-0 text-xs px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 font-medium">
+                                ทดลองค่านี้
+                            </button>
+                        </div>
+                        <textarea id="ans-lab-2" rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-sm text-slate-800 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition"></textarea>
+                        <div class="flex justify-end">
+                            <button type="button" onclick="toggleAnswer('sol-lab-2')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-indigo-50 transition">
+                                <span>ดูเฉลย / แนวคำตอบ</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                        </div>
+                        <div id="sol-lab-2" class="hidden rounded-xl bg-emerald-50/80 border border-emerald-200 p-4 text-sm text-emerald-950 space-y-1">
+                            <p class="font-semibold text-emerald-800">แนวคำตอบ:</p>
+                            <p>จะหาค่าในระบบจำนวนจริง ($\mathbb{R}$) ไม่ได้เมื่อ <strong>ฐาน $a$ เป็นจำนวนจริงลบ ($a < 0$) และตัวส่วน $n$ เป็นจำนวนเต็มคู่</strong> (รวมถึงกรณีที่ฐาน $a = 0$ และตัวเศษ $m \le 0$ ซึ่งทำให้เกิดการหารด้วยศูนย์)</p>
+                        </div>
+                    </div>
+
+                    <!-- Question 3 -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+                        <div class="flex items-start justify-between gap-3">
+                            <p class="font-medium text-slate-900 text-base leading-relaxed">
+                                <span class="inline-block px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-800 font-bold text-sm mr-2">ข้อ 3</span>
+                                จงแปลงนิพจน์ $\sqrt[3]{(-8)^2}$ ให้เป็นรูปเลขยกกำลังตรรกยะและหาค่าออกมา
+                            </p>
+                            <button type="button" onclick="applyPreset(-8, 2, 3); document.getElementById('interactive').scrollIntoView();" class="shrink-0 text-xs px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 font-medium">
+                                ทดลองค่านี้
+                            </button>
+                        </div>
+                        <textarea id="ans-lab-3" rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-sm text-slate-800 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition"></textarea>
+                        <div class="flex justify-end">
+                            <button type="button" onclick="toggleAnswer('sol-lab-3')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-indigo-50 transition">
+                                <span>ดูเฉลย / แนวคำตอบ</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                        </div>
+                        <div id="sol-lab-3" class="hidden rounded-xl bg-emerald-50/80 border border-emerald-200 p-4 text-sm text-emerald-950 space-y-1">
+                            <p class="font-semibold text-emerald-800">แนวคำตอบ:</p>
+                            <p>แปลงเป็นรูปเลขยกกำลังตรรกยะได้เป็น $(-8)^{\frac{2}{3}}$ และคำนวณค่าได้ดังนี้:
+                            $(-8)^{\frac{2}{3}} = \left(\sqrt[3]{-8}\right)^2 = (-2)^2 = \mathbf{4}$</p>
+                        </div>
+                    </div>
+
+                    <!-- Question 4 -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+                        <div class="flex items-start justify-between gap-3">
+                            <p class="font-medium text-slate-900 text-base leading-relaxed">
+                                <span class="inline-block px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-800 font-bold text-sm mr-2">ข้อ 4</span>
+                                เหตุใด $(-8)^{\frac{1}{3}}$ จึงคำนวณได้ แต่ $(-8)^{\frac{1}{2}}$ จึงไม่นิยามในจำนวนจริง?
+                            </p>
+                            <button type="button" onclick="applyPreset(-8, 1, 2); document.getElementById('interactive').scrollIntoView();" class="shrink-0 text-xs px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 font-medium">
+                                ทดลองค่านี้
+                            </button>
+                        </div>
+                        <textarea id="ans-lab-4" rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-sm text-slate-800 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition"></textarea>
+                        <div class="flex justify-end">
+                            <button type="button" onclick="toggleAnswer('sol-lab-4')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-indigo-50 transition">
+                                <span>ดูเฉลย / แนวคำตอบ</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                        </div>
+                        <div id="sol-lab-4" class="hidden rounded-xl bg-emerald-50/80 border border-emerald-200 p-4 text-sm text-emerald-950 space-y-1">
+                            <p class="font-semibold text-emerald-800">แนวคำตอบ:</p>
+                            <p>เพราะ $(-8)^{\frac{1}{3}} = \sqrt[3]{-8}$ เป็นการหารากที่ $3$ (อันดับคี่) ซึ่งมีจำนวนจริงที่ยกกำลังสามแล้วได้ $-8$ คือ $-2$ (เนื่องจาก $(-2)^3 = -8$) ส่วน $(-8)^{\frac{1}{2}} = \sqrt{-8}$ เป็นการหารากที่ $2$ (อันดับคู่) ซึ่ง<strong>ไม่มีจำนวนจริงใดที่ยกกำลังสองแล้วได้ผลลัพธ์เป็นจำนวนลบ</strong> ($x^2 \ge 0$ เสมอสำหรับทุก $x \in \mathbb{R}$)</p>
+                        </div>
+                    </div>
+
+                    <!-- Question 5 -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+                        <div class="flex items-start justify-between gap-3">
+                            <p class="font-medium text-slate-900 text-base leading-relaxed">
+                                <span class="inline-block px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-800 font-bold text-sm mr-2">ข้อ 5</span>
+                                หากเราเปลี่ยนลำดับการคำนวณระหว่างการยกกำลังก่อนกับการถอดราก (เช่น $(\sqrt[n]{a})^m$ กับ $\sqrt[n]{a^m}$) ผลลัพธ์ที่ได้จะยังคงเท่ากันเสมอหรือไม่ เพราะเหตุใด?
+                            </p>
+                            <button type="button" onclick="applyPreset(-4, 2, 2); document.getElementById('interactive').scrollIntoView();" class="shrink-0 text-xs px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 font-medium">
+                                ทดลอง (-4)^(2/2)
+                            </button>
+                        </div>
+                        <textarea id="ans-lab-5" rows="2" placeholder="พิมพ์คำตอบของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-sm text-slate-800 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition"></textarea>
+                        <div class="flex justify-end">
+                            <button type="button" onclick="toggleAnswer('sol-lab-5')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-indigo-50 transition">
+                                <span>ดูเฉลย / แนวคำตอบ</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                        </div>
+                        <div id="sol-lab-5" class="hidden rounded-xl bg-emerald-50/80 border border-emerald-200 p-4 text-sm text-emerald-950 space-y-1">
+                            <p class="font-semibold text-emerald-800">แนวคำตอบ:</p>
+                            <p><strong>ไม่เท่ากันเสมอไป</strong> จะเท่ากันเสมอก็ต่อเมื่อ $\sqrt[n]{a}$ หาค่าได้ในระบบจำนวนจริง (หรือเมื่อ $a \ge 0$ หรือ $n$ เป็นจำนวนคี่) แต่หาก $a < 0$ และ $n$ เป็นจำนวนคู่ พร้อมกับ $m$ เป็นเลขคู่ เช่น $a = -4, m = 2, n = 2$:
+                            <br>• แบบถอดรากก่อน: $(\sqrt{-4})^2$ <strong>ไม่นิยามใน $\mathbb{R}$</strong> เพราะ $\sqrt{-4}$ หาค่าไม่ได้
+                            <br>• แบบยกกำลังก่อน: $\sqrt{(-4)^2} = \sqrt{16} = 4$ (หาค่าได้เพราะกำลังคู่เปลี่ยนฐานลบเป็นบวกก่อน)</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- 6. SUMMARY QUESTIONS (5 ITEMS)                                        -->
+        <!-- ===================================================================== -->
+        <section id="summary-questions" class="border-b border-slate-200/80 bg-white">
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                        </div>
+                        <div>
+                            <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-900">คำถามสรุปความเข้าใจ (5 ข้อ)</h2>
+                            <p class="text-sm text-slate-500">สรุปองค์ความรู้รวบยอดและการประยุกต์ใช้ในชีวิตจริง</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="toggleAllAnswers('sum')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition">
+                            เปิด/ปิด เฉลยทั้งหมด
+                        </button>
+                        <button type="button" onclick="copyAllResponses()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm flex items-center gap-1.5 transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
+                            คัดลอกคำตอบทั้งหมด
+                        </button>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <!-- Summary Q1 -->
+                    <div class="bg-slate-50/70 rounded-2xl border border-slate-200 p-5 space-y-3">
+                        <p class="font-medium text-slate-900 text-base leading-relaxed">
+                            <span class="inline-block px-2.5 py-0.5 rounded-lg bg-indigo-100 text-indigo-800 font-bold text-sm mr-2">ข้อ 1</span>
+                            รากที่ $n$ ของจำนวนจริงบวกและจำนวนจริงลบมีความแตกต่างกันในแง่ของจำนวนคำตอบอย่างไร?
+                        </p>
+                        <textarea id="ans-sum-1" rows="2" placeholder="พิมพ์คำตอบสรุปของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition"></textarea>
+                        <div class="flex justify-end">
+                            <button type="button" onclick="toggleAnswer('sol-sum-1')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-indigo-50 transition">
+                                <span>ดูเฉลย / แนวคำตอบ</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                        </div>
+                        <div id="sol-sum-1" class="hidden rounded-xl bg-indigo-50 border border-indigo-200 p-4 text-sm text-indigo-950 space-y-1">
+                            <p class="font-semibold text-indigo-800">แนวคำตอบ:</p>
+                            <p>• <strong>จำนวนจริงบวก ($a > 0$):</strong> ถ้า $n$ เป็นจำนวนคู่ จะมีรากที่ $n$ <strong>2 คำตอบ</strong> (ค่าบวก $\sqrt[n]{a}$ และค่าลบ $-\sqrt[n]{a}$) แต่ถ้า $n$ เป็นจำนวนคี่ จะมีรากที่ $n$ เพียง <strong>1 คำตอบ</strong> (เป็นบวก)<br>
+                            • <strong>จำนวนจริงลบ ($a < 0$):</strong> ถ้า $n$ เป็นจำนวนคู่ จะมี <strong>0 คำตอบ</strong> (ไม่มีใน $\mathbb{R}$) แต่ถ้า $n$ เป็นจำนวนคี่ จะมีรากที่ $n$ เพียง <strong>1 คำตอบ</strong> (เป็นลบ)</p>
+                        </div>
+                    </div>
+
+                    <!-- Summary Q2 -->
+                    <div class="bg-slate-50/70 rounded-2xl border border-slate-200 p-5 space-y-3">
+                        <p class="font-medium text-slate-900 text-base leading-relaxed">
+                            <span class="inline-block px-2.5 py-0.5 rounded-lg bg-indigo-100 text-indigo-800 font-bold text-sm mr-2">ข้อ 2</span>
+                            ความสัมพันธ์ระหว่างเลขชี้กำลังตรรกยะกับกรณฑ์ (Radical) คืออะไร?
+                        </p>
+                        <textarea id="ans-sum-2" rows="2" placeholder="พิมพ์คำตอบสรุปของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition"></textarea>
+                        <div class="flex justify-end">
+                            <button type="button" onclick="toggleAnswer('sol-sum-2')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-indigo-50 transition">
+                                <span>ดูเฉลย / แนวคำตอบ</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                        </div>
+                        <div id="sol-sum-2" class="hidden rounded-xl bg-indigo-50 border border-indigo-200 p-4 text-sm text-indigo-950 space-y-1">
+                            <p class="font-semibold text-indigo-800">แนวคำตอบ:</p>
+                            <p>เป็นสัญลักษณ์ทางคณิตศาสตร์ที่แทนค่าเดียวกัน โดย <strong>ตัวส่วนของเลขชี้กำลังตรรกยะ ($n$) คืออันดับของกรณฑ์</strong> และ <strong>ตัวเศษ ($m$) คือเลขชี้กำลังของฐานหรือของกรณฑ์ทั้งหมด</strong> เขียนแทนด้วย $a^{\frac{m}{n}} = \left(\sqrt[n]{a}\right)^m = \sqrt[n]{a^m}$ (เมื่อ $\sqrt[n]{a} \in \mathbb{R}$)</p>
+                        </div>
+                    </div>
+
+                    <!-- Summary Q3 -->
+                    <div class="bg-slate-50/70 rounded-2xl border border-slate-200 p-5 space-y-3">
+                        <p class="font-medium text-slate-900 text-base leading-relaxed">
+                            <span class="inline-block px-2.5 py-0.5 rounded-lg bg-indigo-100 text-indigo-800 font-bold text-sm mr-2">ข้อ 3</span>
+                            สมบัติข้อใดของเลขยกกำลังที่สำคัญที่สุดในการลดรูปนิพจน์ที่มีเศษส่วนซ้อนกัน?
+                        </p>
+                        <textarea id="ans-sum-3" rows="2" placeholder="พิมพ์คำตอบสรุปของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition"></textarea>
+                        <div class="flex justify-end">
+                            <button type="button" onclick="toggleAnswer('sol-sum-3')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-indigo-50 transition">
+                                <span>ดูเฉลย / แนวคำตอบ</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                        </div>
+                        <div id="sol-sum-3" class="hidden rounded-xl bg-indigo-50 border border-indigo-200 p-4 text-sm text-indigo-950 space-y-1">
+                            <p class="font-semibold text-indigo-800">แนวคำตอบ:</p>
+                            <p>สมบัติ<strong>เลขยกกำลังซ้อนกัน $(a^p)^q = a^{pq}$</strong> (รวมถึงการแปลงกรณฑ์ซ้อนกัน $\sqrt[m]{\sqrt[n]{a}} = (a^{\frac{1}{n}})^{\frac{1}{m}} = a^{\frac{1}{mn}} = \sqrt[mn]{a}$) ร่วมกับสมบัติการคูณและหารเลขยกกำลังฐานเดียวกัน ($a^p \cdot a^q = a^{p+q}$ และ $\frac{a^p}{a^q} = a^{p-q}$)</p>
+                        </div>
+                    </div>
+
+                    <!-- Summary Q4 -->
+                    <div class="bg-slate-50/70 rounded-2xl border border-slate-200 p-5 space-y-3">
+                        <p class="font-medium text-slate-900 text-base leading-relaxed">
+                            <span class="inline-block px-2.5 py-0.5 rounded-lg bg-indigo-100 text-indigo-800 font-bold text-sm mr-2">ข้อ 4</span>
+                            ยกตัวอย่างปัญหาในชีวิตประจำวันหรือทางวิทยาศาสตร์ที่ต้องอาศัยแนวคิดของรากที่ $n$ มาช่วยคำนวณ
+                        </p>
+                        <textarea id="ans-sum-4" rows="2" placeholder="พิมพ์คำตอบสรุปของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition"></textarea>
+                        <div class="flex justify-end">
+                            <button type="button" onclick="toggleAnswer('sol-sum-4')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-indigo-50 transition">
+                                <span>ดูเฉลย / แนวคำตอบ</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                        </div>
+                        <div id="sol-sum-4" class="hidden rounded-xl bg-indigo-50 border border-indigo-200 p-4 text-sm text-indigo-950 space-y-1">
+                            <p class="font-semibold text-indigo-800">แนวคำตอบ:</p>
+                            <p>1. <strong>การเงินและดอกเบี้ยทบต้น:</strong> การหาอัตราการเติบโตเฉลี่ยต่อปี (CAGR) ในระยะเวลา $n$ ปี ใช้สูตร $r = \left(\frac{FV}{PV}\right)^{\frac{1}{n}} - 1$<br>
+                            2. <strong>เรขาคณิตและวิศวกรรม:</strong> การหาความยาวด้านของลูกบาศก์จากปริมาตรที่กำหนด ($s = \sqrt[3]{V}$) หรือรัศมีทรงกลม ($r = \sqrt[3]{\frac{3V}{4\pi}}$)<br>
+                            3. <strong>ดาราศาสตร์ (กฎข้อที่ 3 ของเคปเลอร์):</strong> การหาระยะห่างของดาวเคราะห์จากดวงอาทิตย์เมื่อทราบคาบการโคจร $R = T^{\frac{2}{3}}$</p>
+                        </div>
+                    </div>
+
+                    <!-- Summary Q5 -->
+                    <div class="bg-slate-50/70 rounded-2xl border border-slate-200 p-5 space-y-3">
+                        <p class="font-medium text-slate-900 text-base leading-relaxed">
+                            <span class="inline-block px-2.5 py-0.5 rounded-lg bg-indigo-100 text-indigo-800 font-bold text-sm mr-2">ข้อ 5</span>
+                            สรุปเงื่อนไขสำคัญของฐาน $a$ และเลขชี้กำลังตรรกยะที่นักเรียนต้องระวังเป็นพิเศษในการคำนวณ
+                        </p>
+                        <textarea id="ans-sum-5" rows="2" placeholder="พิมพ์คำตอบสรุปของคุณที่นี่..." class="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition"></textarea>
+                        <div class="flex justify-end">
+                            <button type="button" onclick="toggleAnswer('sol-sum-5')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-indigo-50 transition">
+                                <span>ดูเฉลย / แนวคำตอบ</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                        </div>
+                        <div id="sol-sum-5" class="hidden rounded-xl bg-indigo-50 border border-indigo-200 p-4 text-sm text-indigo-950 space-y-1">
+                            <p class="font-semibold text-indigo-800">แนวคำตอบ:</p>
+                            <p>1. <strong>ตรวจสอบฐานติดลบ ($a < 0$):</strong> ห้ามใช้สมบัติเลขยกกำลังตัดทอนเลขชี้กำลังโดยพลการหาก $n$ เป็นเลขคู่ เพราะ $\sqrt[n]{a}$ ไม่นิยามใน $\mathbb{R}$<br>
+                            2. <strong>ทอนเลขชี้กำลังให้เป็นเศษส่วนอย่างต่ำก่อน:</strong> ควรตรวจสอบให้ $\frac{m}{n}$ เป็นเศษส่วนอย่างต่ำเสมอ และระวังกรณี $\sqrt[n]{a^n} = |a|$ เมื่อ $n$ เป็นจำนวนคู่<br>
+                            3. <strong>ระวังฐานเป็นศูนย์ ($a = 0$):</strong> เลขชี้กำลังตรรกยะต้องเป็นจำนวนบวกเท่านั้น ($\frac{m}{n} > 0$) หากเป็น $0$ หรือติดลบจะไม่นิยาม</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- FOOTER SECTION                                                        -->
+    <!-- ===================================================================== -->
+    <footer class="bg-slate-900 text-slate-400">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
+                <div class="flex items-center gap-2.5 text-slate-200 font-display font-medium">
+                    <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-xs">$\mathbb{R}$</span>
+                    <span>สื่อการเรียนรู้คณิตศาสตร์: เลขยกกำลังที่มีเลขชี้กำลังเป็นจำนวนตรรกยะและรากที่ $n$</span>
+                </div>
+                <p class="text-slate-500 text-center sm:text-right">
+                    ออกแบบด้วย Tailwind CSS & KaTeX • พิมพ์สัญลักษณ์คณิตศาสตร์ถูกต้องตามหลักวิชาการ
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- INTERACTIVE LOGIC & KATEX RENDERING SCRIPT                            -->
+    <!-- ===================================================================== -->
+    <script>
+        // State variables for the Radical & Exponent Transformer
+        let state = {
+            a: 8,
+            m: 2,
+            n: 3
+        };
+
+        // Helper: Greatest Common Divisor (for reducing fractions)
+        function gcd(x, y) {
+            x = Math.abs(x);
+            y = Math.abs(y);
+            while (y) {
+                const t = y;
+                y = x % y;
+                x = t;
+            }
+            return x;
+        }
+
+        // Helper: Format number cleanly (avoid trailing .000000001)
+        function formatNum(val) {
+            if (Number.isInteger(val)) return val.toString();
+            const rounded = Math.round(val * 10000) / 10000;
+            return rounded.toString();
+        }
+
+        // Helper: Format base with parentheses if negative or decimal
+        function formatBaseTex(a) {
+            return a < 0 ? `(${a})` : `${a}`;
+        }
+
+        // Helper: Render KaTeX safely into an element
+        function setKatex(elementId, texString, displayMode = false) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            if (window.katex) {
+                try {
+                    window.katex.render(texString, el, {
+                        throwOnError: false,
+                        displayMode: displayMode
+                    });
+                } catch (e) {
+                    el.textContent = texString;
+                }
+            } else {
+                el.textContent = texString;
+            }
+        }
+
+        // Show non-intrusive toast message
+        function showToast(msg) {
+            const toast = document.getElementById('toast-notification');
+            const msgEl = document.getElementById('toast-message');
+            msgEl.textContent = msg;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3000);
+        }
+
+        // Apply preset parameters
+        function applyPreset(a, m, n) {
+            state.a = a;
+            state.m = m;
+            state.n = n;
+
+            document.getElementById('slider-a').value = a;
+            document.getElementById('input-a').value = a;
+            document.getElementById('slider-m').value = m;
+            document.getElementById('input-m').value = m;
+            document.getElementById('slider-n').value = n;
+            document.getElementById('input-n').value = n;
+
+            updateModel();
+        }
+
+        // Increment/Decrement buttons for fine control
+        function stepParam(param, delta) {
+            if (param === 'a') {
+                let next = Math.max(-32, Math.min(32, state.a + delta));
+                applyPreset(next, state.m, state.n);
+            } else if (param === 'm') {
+                let next = Math.max(-4, Math.min(4, state.m + delta));
+                applyPreset(state.a, next, state.n);
+            } else if (param === 'n') {
+                let next = Math.max(2, Math.min(6, state.n + delta));
+                applyPreset(state.a, state.m, next);
+            }
+        }
+
+        // Main computation and UI update function
+        function updateModel() {
+            const { a, m, n } = state;
+            const baseTex = formatBaseTex(a);
+            const isEvenRoot = (n % 2 === 0);
+
+            // 1. Update Parity Label
+            const parityLabel = document.getElementById('n-parity-label');
+            if (isEvenRoot) {
+                parityLabel.textContent = `n = ${n} (จำนวนคู่ — ฐาน a ต้อง ≥ 0)`;
+                parityLabel.className = 'font-semibold text-amber-700';
+            } else {
+                parityLabel.textContent = `n = ${n} (จำนวนคี่ — ฐาน a เป็นได้ทุกจำนวนจริง)`;
+                parityLabel.className = 'font-semibold text-indigo-700';
+            }
+
+            // 2. Check GCD for fraction reduction notice
+            const divisor = gcd(m, n);
+            const gcdNotice = document.getElementById('gcd-notice');
+            const reducedExpEl = document.getElementById('render-form-exp-reduced');
+            if (divisor > 1 && m !== 0) {
+                const rm = m / divisor;
+                const rn = n / divisor;
+                gcdNotice.classList.remove('hidden');
+                if (rn === 1) {
+                    setKatex('render-form-exp-reduced', `\\text{เศษส่วนอย่างต่ำ: } ${baseTex}^{${rm}}`);
+                } else {
+                    setKatex('render-form-exp-reduced', `\\text{เศษส่วนอย่างต่ำ: } ${baseTex}^{\\frac{${rm}}{${rn}}}`);
+                }
+            } else if (m === 0) {
+                gcdNotice.classList.add('hidden');
+                setKatex('render-form-exp-reduced', `\\text{เลขชี้กำลังเป็น } 0`);
+            } else {
+                gcdNotice.classList.add('hidden');
+                setKatex('render-form-exp-reduced', `\\text{เป็นเศษส่วนอย่างต่ำแล้ว}`);
+            }
+
+            // 3. Render the 3 Transformation Forms using KaTeX
+            // Form 1: a^{m/n}
+            setKatex('render-form-exp', `${baseTex}^{\\frac{${m}}{${n}}}`);
+            
+            // Form 2: (\sqrt[n]{a})^m
+            const rootTex = n === 2 ? `\\sqrt{${a}}` : `\\sqrt[${n}]{${a}}`;
+            setKatex('render-form-rad1', `\\left(${rootTex}\\right)^{${m}}`);
+
+            // Form 3: \sqrt[n]{a^m}
+            const innerPowTex = `${baseTex}^{${m}}`;
+            const rad2Tex = n === 2 ? `\\sqrt{${innerPowTex}}` : `\\sqrt[${n}]{${innerPowTex}}`;
+            setKatex('render-form-rad2', rad2Tex);
+
+            // 4. Evaluate mathematical validity in Real Numbers (R)
+            const evalBox = document.getElementById('evaluation-box');
+            const statusBadge = document.getElementById('domain-status-badge');
+            const stepTextEl = document.getElementById('step-by-step-text');
+            const resultEl = document.getElementById('final-numeric-result');
+
+            let isDefined = true;
+            let resultValue = null;
+            let stepsHtml = '';
+
+            // Case A: Division by zero (a = 0 and m <= 0)
+            if (a === 0 && m <= 0) {
+                isDefined = false;
+                stepsHtml = `
+                    <p class="text-rose-300 font-semibold">ไม่สามารถหาค่าได้ (หารด้วยศูนย์):</p>
+                    <p>เมื่อฐาน $a = 0$ และตัวเศษ $m = ${m} \\le 0$ นิพจน์จะอยู่ในรูป $\\frac{1}{0}$ หรือ $0^0$ ซึ่ง<strong>ไม่นิยาม</strong>ในทางคณิตศาสตร์</p>
+                `;
+            }
+            // Case B: Negative base with even root (a < 0 and n is even)
+            else if (a < 0 && isEvenRoot) {
+                isDefined = false;
+                const aPowM = Math.pow(a, m);
+                stepsHtml = `
+                    <p class="text-rose-300 font-semibold">ไม่นิยามในระบบจำนวนจริง ($\\mathbb{R}$):</p>
+                    <p>เนื่องจากฐาน $a = ${a} < 0$ และอันดับราก $n = ${n}$ เป็น<strong>จำนวนคู่</strong> ค่าหลักของรากที่ ${n} ($${rootTex}$) ไม่มีคำตอบในระบบจำนวนจริง</p>
+                    ${m % 2 === 0 && m !== 0 ? `<p class="text-xs text-amber-300 mt-1">*ข้อสังเกต: แม้ $\\sqrt[${n}]{(${a})^{${m}}} = \\sqrt[${n}]{${formatNum(aPowM)}}$ จะคำนวณได้ แต่ตามบทนิยามเลขยกกำลังตรรกยะ $a^{\\frac{m}{n}}$ จะไม่นิยามเมื่อ $a < 0$ และ $n$ เป็นคู่</p>` : ''}
+                `;
+            }
+            // Case C: Defined in Real Numbers
+            else {
+                isDefined = true;
+                // Compute nth root of a safely
+                let nthRootA = 0;
+                if (a > 0) {
+                    nthRootA = Math.pow(a, 1 / n);
+                } else if (a < 0) {
+                    // n is guaranteed odd here
+                    nthRootA = -Math.pow(Math.abs(a), 1 / n);
+                } else {
+                    nthRootA = 0;
+                }
+
+                resultValue = Math.pow(nthRootA, m);
+                // Clean floating point inaccuracies near integers
+                if (Math.abs(resultValue - Math.round(resultValue)) < 1e-9) {
+                    resultValue = Math.round(resultValue);
+                }
+                let cleanRoot = Math.abs(nthRootA - Math.round(nthRootA)) < 1e-9 ? Math.round(nthRootA) : formatNum(nthRootA);
+
+                stepsHtml = `
+                    <p><span class="text-indigo-300 font-semibold">ขั้นที่ 1 (หารากที่ ${n}):</span> $${rootTex} = ${cleanRoot}$</p>
+                    <p><span class="text-emerald-300 font-semibold">ขั้นที่ 2 (ยกกำลัง ${m}):</span> $(${cleanRoot})^{${m}} = ${formatNum(resultValue)}$</p>
+                `;
+            }
+
+            // Update styling and content of evaluation box
+            if (isDefined) {
+                evalBox.className = 'rounded-2xl p-4 sm:p-5 border transition-colors bg-slate-900 text-white border-slate-800';
+                statusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+                statusBadge.textContent = '✓ นิยามในระบบจำนวนจริง (ℝ)';
+                resultEl.className = 'font-mono text-2xl sm:text-3xl font-bold text-emerald-400';
+                resultEl.textContent = formatNum(resultValue);
+            } else {
+                evalBox.className = 'rounded-2xl p-4 sm:p-5 border transition-colors bg-rose-950 text-white border-rose-800';
+                statusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/25 text-rose-200 border border-rose-400/40';
+                statusBadge.textContent = '✕ ไม่นิยามใน ℝ (Undefined)';
+                resultEl.className = 'font-mono text-xl sm:text-2xl font-bold text-rose-400';
+                resultEl.textContent = 'Undefined';
+            }
+
+            stepTextEl.innerHTML = stepsHtml;
+            // Re-render inline math inside stepTextEl
+            if (window.renderMathInElement) {
+                window.renderMathInElement(stepTextEl, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+
+            // 5. Draw Number Line Canvas
+            drawNumberLine(a, isDefined ? resultValue : null);
+        }
+
+        // Responsive HTML5 Canvas Number Line Visualization
+        function drawNumberLine(baseVal, resultVal) {
+            const container = document.getElementById('number-line-container');
+            const canvas = document.getElementById('number-line-canvas');
+            if (!container || !canvas) return;
+
+            const dpr = window.devicePixelRatio || 1;
+            const rect = container.getBoundingClientRect();
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+
+            const w = rect.width;
+            const h = rect.height;
+            const midY = h * 0.56;
+            const padX = Math.max(32, w * 0.06);
+            const axisW = w - padX * 2;
+
+            // Clear background
+            ctx.clearRect(0, 0, w, h);
+
+            // Determine dynamic symmetric or smart range around 0, baseVal, and resultVal
+            let maxAbs = Math.max(10, Math.abs(baseVal));
+            if (resultVal !== null && isFinite(resultVal)) {
+                maxAbs = Math.max(maxAbs, Math.abs(resultVal));
+            }
+            // Add 15% breathing room and round up to clean tick step
+            maxAbs = Math.ceil((maxAbs * 1.15) / 5) * 5;
+            if (maxAbs > 1000) maxAbs = 1000; // Cap visual scale for extreme negative exponents like 0.5^-4
+
+            const minVal = -maxAbs;
+            const maxVal = maxAbs;
+
+            function valToX(v) {
+                const clamped = Math.max(minVal, Math.min(maxVal, v));
+                return padX + ((clamped - minVal) / (maxVal - minVal)) * axisW;
+            }
+
+            // Draw main horizontal line
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(padX - 10, midY);
+            ctx.lineTo(w - padX + 10, midY);
+            ctx.stroke();
+
+            // Draw arrows at both ends
+            ctx.fillStyle = '#94a3b8';
+            ctx.beginPath();
+            ctx.moveTo(padX - 14, midY);
+            ctx.lineTo(padX - 6, midY - 4);
+            ctx.lineTo(padX - 6, midY + 4);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(w - padX + 14, midY);
+            ctx.lineTo(w - padX + 6, midY - 4);
+            ctx.lineTo(w - padX + 6, midY + 4);
+            ctx.fill();
+
+            // Draw ticks (10 intervals)
+            const tickCount = 10;
+            ctx.font = '11px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            for (let i = 0; i <= tickCount; i++) {
+                const tickVal = minVal + (i / tickCount) * (maxVal - minVal);
+                const tx = valToX(tickVal);
+                const isZero = Math.abs(tickVal) < 1e-9;
+
+                ctx.strokeStyle = isZero ? '#334155' : '#cbd5e1';
+                ctx.lineWidth = isZero ? 2.5 : 1.5;
+                ctx.beginPath();
+                ctx.moveTo(tx, midY - (isZero ? 8 : 5));
+                ctx.lineTo(tx, midY + (isZero ? 8 : 5));
+                ctx.stroke();
+
+                ctx.fillStyle = isZero ? '#0f172a' : '#64748b';
+                ctx.font = isZero ? 'bold 12px "JetBrains Mono", monospace' : '11px "JetBrains Mono", monospace';
+                ctx.fillText(formatNum(tickVal), tx, midY + 22);
+            }
+
+            // Helper to draw a plotted point with label
+            function plotMarker(val, color, labelText, positionAbove) {
+                const isOutOfBounds = Math.abs(val) > maxVal;
+                const px = valToX(val);
+                const offsetY = positionAbove ? -24 : 36;
+
+                // Dashed guide line
+                ctx.save();
+                ctx.setLineDash([3, 3]);
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(px, midY);
+                ctx.lineTo(px, midY + (positionAbove ? -14 : 14));
+                ctx.stroke();
+                ctx.restore();
+
+                // Dot
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.arc(px, midY, 6, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                // Pill label
+                const displayLabel = isOutOfBounds ? `${labelText} (เกินสเกล)` : labelText;
+                ctx.font = 'bold 11px "Prompt", sans-serif';
+                const textW = ctx.measureText(displayLabel).width;
+                const pillW = textW + 14;
+                const pillH = 20;
+                const pillX = Math.max(4, Math.min(w - pillW - 4, px - pillW / 2));
+                const pillY = positionAbove ? (midY - 34) : (midY + 28);
+
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.roundRect(pillX, pillY, pillW, pillH, 6);
+                ctx.fill();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.textAlign = 'center';
+                ctx.fillText(displayLabel, pillX + pillW / 2, pillY + 14);
+            }
+
+            // Plot Base a (above line)
+            plotMarker(baseVal, '#4f46e5', `a = ${formatNum(baseVal)}`, true);
+
+            // Plot Result a^(m/n) (below line if defined)
+            if (resultVal !== null && isFinite(resultVal)) {
+                plotMarker(resultVal, '#059669', `ผลลัพธ์ = ${formatNum(resultVal)}`, false);
+            } else {
+                // Show undefined badge on canvas top right
+                ctx.fillStyle = '#e11d48';
+                ctx.font = 'bold 11px "Prompt", sans-serif';
+                ctx.textAlign = 'right';
+                ctx.fillText('ผลลัพธ์: ไม่นิยามบนเส้นจำนวนจริง ℝ', w - padX, 20);
+            }
+        }
+
+        // Toggle single solution box
+        function toggleAnswer(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.toggle('hidden');
+        }
+
+        // Toggle all solution boxes in a section ('lab' or 'sum')
+        const sectionToggleState = { lab: false, sum: false };
+        function toggleAllAnswers(prefix) {
+            sectionToggleState[prefix] = !sectionToggleState[prefix];
+            for (let i = 1; i <= 5; i++) {
+                const el = document.getElementById(`sol-${prefix}-${i}`);
+                if (el) {
+                    if (sectionToggleState[prefix]) {
+                        el.classList.remove('hidden');
+                    } else {
+                        el.classList.add('hidden');
+                    }
+                }
+            }
+        }
+
+        // Copy all student answers to clipboard using document.execCommand('copy')
+        function copyAllResponses() {
+            let output = "=== บันทึกคำตอบบทเรียน: เลขยกกำลังที่มีเลขชี้กำลังเป็นจำนวนตรรกยะและรากที่ n ===\n\n";
+            output += "[ส่วนที่ 1: คำถามหลังการทดลอง]\n";
+            for (let i = 1; i <= 5; i++) {
+                const val = document.getElementById(`ans-lab-${i}`).value.trim() || "(ยังไม่ได้ตอบ)";
+                output += `ข้อ ${i}: ${val}\n`;
+            }
+            output += "\n[ส่วนที่ 2: คำถามสรุปความเข้าใจ]\n";
+            for (let i = 1; i <= 5; i++) {
+                const val = document.getElementById(`ans-sum-${i}`).value.trim() || "(ยังไม่ได้ตอบ)";
+                output += `ข้อ ${i}: ${val}\n`;
+            }
+
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = output;
+            tempTextarea.style.position = 'fixed';
+            tempTextarea.style.left = '-9999px';
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('คัดลอกคำตอบทั้งหมดลงคลิปบอร์ดเรียบร้อยแล้ว!');
+            } catch (err) {
+                showToast('ไม่สามารถคัดลอกได้ กรุณาลองใหม่อีกครั้ง');
+            }
+            document.body.removeChild(tempTextarea);
+        }
+
+        // Bind Slider and Number Input events
+        function bindControls() {
+            const sliderA = document.getElementById('slider-a');
+            const inputA = document.getElementById('input-a');
+            const sliderM = document.getElementById('slider-m');
+            const inputM = document.getElementById('input-m');
+            const sliderN = document.getElementById('slider-n');
+            const inputN = document.getElementById('input-n');
+
+            sliderA.addEventListener('input', (e) => {
+                state.a = parseFloat(e.target.value);
+                inputA.value = state.a;
+                updateModel();
+            });
+            inputA.addEventListener('change', (e) => {
+                let val = parseFloat(e.target.value);
+                if (isNaN(val)) val = 0;
+                val = Math.max(-32, Math.min(32, val));
+                state.a = val;
+                inputA.value = val;
+                sliderA.value = val;
+                updateModel();
+            });
+
+            sliderM.addEventListener('input', (e) => {
+                state.m = parseInt(e.target.value, 10);
+                inputM.value = state.m;
+                updateModel();
+            });
+            inputM.addEventListener('change', (e) => {
+                let val = parseInt(e.target.value, 10);
+                if (isNaN(val)) val = 1;
+                val = Math.max(-4, Math.min(4, val));
+                state.m = val;
+                inputM.value = val;
+                sliderM.value = val;
+                updateModel();
+            });
+
+            sliderN.addEventListener('input', (e) => {
+                state.n = parseInt(e.target.value, 10);
+                inputN.value = state.n;
+                updateModel();
+            });
+            inputN.addEventListener('change', (e) => {
+                let val = parseInt(e.target.value, 10);
+                if (isNaN(val)) val = 2;
+                val = Math.max(2, Math.min(6, val));
+                state.n = val;
+                inputN.value = val;
+                sliderN.value = val;
+                updateModel();
+            });
+
+            window.addEventListener('resize', () => {
+                updateModel();
+            });
+        }
+
+        // Initialize KaTeX and Interactive Model on Window Load
+        window.onload = function () {
+            if (window.renderMathInElement) {
+                window.renderMathInElement(document.body, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+            bindControls();
+            updateModel();
+        };
+    </script>
+</body>
+</html>
