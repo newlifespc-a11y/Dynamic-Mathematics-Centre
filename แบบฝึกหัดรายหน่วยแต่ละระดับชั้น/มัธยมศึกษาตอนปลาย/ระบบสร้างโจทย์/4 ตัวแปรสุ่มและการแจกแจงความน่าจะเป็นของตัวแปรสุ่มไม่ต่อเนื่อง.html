@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ชุดที่ 4: ตัวแปรสุ่มและการแจกแจงความน่าจะเป็นของตัวแปรสุ่มไม่ต่อเนื่อง</title>
+    <!-- โหลด Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- โหลดฟอนต์ภาษาไทย Sarabun และ Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- ตั้งค่าและโหลด MathJax 3 (tex-chtml) พร้อมระบบรอโหลดสมบูรณ์ -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            chtml: {
+                scale: 1.02,
+                matchFontHeight: true
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+            },
+            startup: {
+                pageReady: () => {
+                    return MathJax.startup.defaultPageReady().then(() => {
+                        if (typeof retypesetMath === 'function') {
+                            retypesetMath();
+                        }
+                    });
+                }
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+
+    <style>
+        /* ตั้งค่าฟอนต์และขนาดอักษรมาตรฐาน */
+        body {
+            font-family: 'Sarabun', sans-serif;
+            font-size: 16px;
+            line-height: 1.65;
+            background-color: #f1f5f9;
+            color: #1e293b;
+            margin: 0;
+            padding: 0;
+        }
+
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Prompt', 'Sarabun', sans-serif;
+        }
+
+        /* จัดระเบียบการแสดงผลสมการ MathJax ให้กลมกลืนกับฟอนต์ไทย */
+        mjx-container {
+            display: inline-grid !important;
+            vertical-align: middle;
+            margin: 0 2px;
+        }
+        mjx-container[display="true"] {
+            display: block !important;
+            margin: 6px 0 !important;
+        }
+
+        /* เฟรมหลักกึ่งกลางหน้าจอ ความกว้างสูงสุด 1200px */
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+        }
+
+        /* เส้นบรรทัดประสำหรับนักเรียนเขียนในส่วนใบงาน */
+        .writing-line {
+            border-bottom: 1.5px dotted #94a3b8;
+            height: 2.15rem;
+            width: 100%;
+            display: block;
+        }
+
+        /* เส้นกรอกข้อมูลหัวกระดาษ */
+        .header-input-line {
+            border-bottom: 1px solid #334155;
+            display: inline-block;
+            min-width: 130px;
+            height: 1.4rem;
+        }
+
+        /* กฎป้องกันการตัดข้อสอบ ใบงาน หรือตารางข้ามหน้ากระดาษ */
+        .question-card, .worksheet-item, .theory-box, .section-header-block, table {
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .keep-with-next {
+            break-after: avoid;
+            page-break-after: avoid;
+        }
+
+        /* ตารางแจกแจงความน่าจะเป็นมาตรฐาน */
+        .pmf-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+        }
+        .pmf-table th, .pmf-table td {
+            border: 1px solid #94a3b8;
+            padding: 6px 10px;
+            text-align: center;
+        }
+        .pmf-table th {
+            background-color: #fff1f2;
+            color: #881337;
+            font-weight: 600;
+        }
+
+        /* ระบบแสดง/ซ่อนเฉลยสำหรับครู */
+        .teacher-answer-box {
+            display: none;
+        }
+        body.show-answers .teacher-answer-box {
+            display: block;
+        }
+        body.show-answers .teacher-inline-ans {
+            display: inline !important;
+        }
+        body.show-answers .student-blank {
+            display: none !important;
+        }
+        body.show-answers .choice-item.is-correct {
+            background-color: #dcfce7 !important;
+            border-color: #16a34a !important;
+            color: #14532d !important;
+            font-weight: 600;
+        }
+        body.show-answers .choice-item.is-correct .choice-badge {
+            background-color: #16a34a !important;
+            color: #ffffff !important;
+            border-color: #16a34a !important;
+        }
+
+        /* กล่องข้อความแจ้งเตือนแบบลอย */
+        #toast-notification {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        /* การจัดรูปแบบสำหรับการพิมพ์ / บันทึกเป็น PDF (A4) */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 12mm 14mm 12mm 14mm;
+            }
+
+            body {
+                background-color: #ffffff !important;
+                font-size: 13.5px !important;
+                line-height: 1.5 !important;
+                color: #000000 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            mjx-container {
+                color: #000000 !important;
+                break-inside: avoid !important;
+            }
+
+            .main-container {
+                max-width: 100% !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+            }
+
+            .doc-padding {
+                padding: 0 !important;
+            }
+
+            /* ป้องกันไม่ให้ข้อสอบ ใบงาน หรือตารางขาดข้ามหน้า */
+            .question-card, .worksheet-item, .theory-box, table {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+                margin-bottom: 10px !important;
+            }
+
+            .writing-line {
+                height: 1.85rem !important;
+                border-bottom: 1px dotted #64748b !important;
+            }
+
+            /* เริ่มส่วนแบบทดสอบขึ้นหน้าใหม่เมื่อพิมพ์ */
+            .page-break-before {
+                break-before: page !important;
+                page-break-before: always !important;
+            }
+
+            .choices-grid {
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 6px 12px !important;
+            }
+
+            .choice-item {
+                padding: 4px 8px !important;
+                border: 1px solid #cbd5e1 !important;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- แถบปุ่มสั่งการด้านบน (Sticky Control Bar - ซ่อนอัตโนมัติเมื่อสั่งพิมพ์) -->
+    <header class="no-print sticky top-0 z-50 bg-slate-900/95 backdrop-blur-md text-white border-b border-slate-700 shadow-lg">
+        <div class="max-w-[1200px] mx-auto px-4 py-3 flex flex-col md:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-rose-600 flex items-center justify-center font-bold text-lg shadow-inner text-white">
+                    $E(X)$
+                </div>
+                <div>
+                    <h1 class="font-bold text-base sm:text-lg leading-tight text-white">ระบบสร้างใบงานและแบบทดสอบคณิตศาสตร์</h1>
+                    <p class="text-xs text-slate-300">ชุดที่ 4: ตัวแปรสุ่มและการแจกแจงความน่าจะเป็นของตัวแปรสุ่มไม่ต่อเนื่อง</p>
+                </div>
+            </div>
+
+            <!-- ปุ่มสั่งการ 3 ปุ่มหลัก -->
+            <div class="flex flex-wrap items-center justify-center gap-2.5">
+                <button id="btn-regenerate" onclick="generateAllContent(true)" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-95 text-white font-medium text-sm transition shadow-md cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    <span>สร้างแบบทดสอบใหม่</span>
+                </button>
+
+                <button id="btn-toggle-answer" onclick="toggleAnswers()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-medium text-sm transition shadow-md cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span id="btn-answer-text">เฉลยสำหรับครู: ปิด</span>
+                </button>
+
+                <button onclick="printDocument()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-semibold text-sm transition shadow-md cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                    <span>พิมพ์ / บันทึกเป็น PDF</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- กล่องข้อความแจ้งเตือนแบบลอย -->
+    <div id="toast-notification" class="no-print fixed bottom-5 right-5 z-50 opacity-0 pointer-events-none translate-y-3 bg-slate-800 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 text-sm flex items-center gap-2.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+        <span id="toast-message">สุ่มสร้างโจทย์และตัวเลือกใหม่เรียบร้อยแล้ว</span>
+    </div>
+
+    <!-- เฟรมหลักความกว้างสูงสุด 1200px -->
+    <main class="main-container my-0 md:my-6 rounded-none md:rounded-2xl overflow-hidden border border-slate-200">
+        <div class="doc-padding p-6 sm:p-10">
+
+            <!-- ===================================================================== -->
+            <!-- ส่วนหัวเอกสาร (Header Banner) -->
+            <!-- ===================================================================== -->
+            <div class="section-header-block border-2 border-slate-800 rounded-2xl p-5 sm:p-6 mb-6 bg-slate-50/70">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-300 pb-4 mb-4">
+                    <div>
+                        <div class="inline-block px-3 py-1 rounded-lg bg-rose-100 text-rose-950 font-semibold text-xs mb-1.5 border border-rose-200">
+                            รายวิชาคณิตศาสตร์เพิ่มเติม • ความน่าจะเป็นและตัวแปรสุ่ม
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">
+                            ชุดที่ 4: ตัวแปรสุ่มและการแจกแจงความน่าจะเป็นของตัวแปรสุ่มไม่ต่อเนื่อง
+                        </h2>
+                        <p class="text-sm text-slate-600 mt-0.5">
+                            ครอบคลุมชนิดของตัวแปรสุ่ม ฟังก์ชันมวลความน่าจะเป็น $P(X=x)$ ค่าคาดหมาย $E(X)$ ความแปรปรวน $V(X)$ และการแจกแจงทวินาม (Binomial Distribution)
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-3 self-end md:self-center">
+                        <div class="border-2 border-slate-800 rounded-xl px-4 py-2 text-center bg-white min-w-[110px]">
+                            <div class="text-xs text-slate-500 font-medium">รหัสชุดฝึก</div>
+                            <div id="set-code" class="font-bold text-base text-rose-700">#RV4-000</div>
+                        </div>
+                        <div class="border-2 border-slate-800 rounded-xl px-4 py-2 text-center bg-white min-w-[110px]">
+                            <div class="text-xs text-slate-500 font-medium">คะแนนรวม</div>
+                            <div class="font-bold text-base text-slate-800">........ / 40</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ช่องกรอกข้อมูลนักเรียน -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm sm:text-base text-slate-800">
+                    <div class="sm:col-span-2 flex items-end gap-2">
+                        <span class="font-semibold whitespace-nowrap">ชื่อ - นามสกุล:</span>
+                        <span class="header-input-line flex-1"></span>
+                    </div>
+                    <div class="flex items-end gap-2">
+                        <span class="font-semibold whitespace-nowrap">ชั้น:</span>
+                        <span class="header-input-line flex-1"></span>
+                    </div>
+                    <div class="flex items-end gap-2">
+                        <span class="font-semibold whitespace-nowrap">เลขที่:</span>
+                        <span class="header-input-line w-16"></span>
+                        <span class="font-semibold whitespace-nowrap ml-1">วันที่:</span>
+                        <span class="header-input-line flex-1"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===================================================================== -->
+            <!-- ส่วนที่ 1: สรุปใบความรู้พร้อมแผนภาพ SVG -->
+            <!-- ===================================================================== -->
+            <section class="theory-box mb-8 border border-slate-300 rounded-2xl p-5 bg-white">
+                <h3 class="font-bold text-base sm:text-lg text-slate-900 mb-3 flex items-center gap-2">
+                    <span class="w-2 h-6 bg-rose-600 rounded-full inline-block"></span>
+                    สรุปใบความรู้: ตัวแปรสุ่มไม่ต่อเนื่อง ค่าคาดหมาย ความแปรปรวน และการแจกแจงทวินาม
+                </h3>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm mb-4">
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                        <div class="font-bold text-rose-950 mb-1.5">1. ตัวแปรสุ่มไม่ต่อเนื่อง ($X$) และฟังก์ชันมวลความน่าจะเป็น</div>
+                        <ul class="space-y-1.5 text-slate-700 list-disc list-inside">
+                            <li><strong>ตัวแปรสุ่ม ($X$):</strong> ฟังก์ชันที่เปลี่ยนผลลัพธ์จากปริภูมิตัวอย่าง ($S$) ให้เป็นจำนวนจริง แบ่งเป็น <strong>ไม่ต่อเนื่อง</strong> (นับจำนวนได้) และ <strong>ต่อเนื่อง</strong> (วัดค่าในช่วงจำนวนจริง)</li>
+                            <li><strong>สมบัติฟังก์ชันมวลความน่าจะเป็น $P(X=x)$:</strong>
+                                <span class="block pl-4 text-xs sm:text-sm text-slate-800 mt-0.5">
+                                    1) $0 \le P(X=x) \le 1$ สำหรับทุกค่า $x$<br>
+                                    2) $\sum_{\text{ทุก } x} P(X=x) = 1$
+                                </span>
+                            </li>
+                            <li><strong>ค่าคาดหมาย (Expected Value):</strong> $E(X) = \mu_X = \sum x \cdot P(X=x)$</li>
+                            <li><strong>ความแปรปรวน:</strong> $V(X) = \sigma_X^2 = E(X^2) - [E(X)]^2$ โดย $E(X^2) = \sum x^2 \cdot P(X=x)$ และส่วนเบี่ยงเบนมาตรฐาน $\sigma_X = \sqrt{V(X)}$</li>
+                            <li><strong>การแปลงเชิงเส้น:</strong> $E(aX+b) = aE(X)+b$ และ $V(aX+b) = a^2 V(X)$</li>
+                        </ul>
+                    </div>
+
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                        <div class="font-bold text-rose-950 mb-1.5">2. การแจกแจงทวินาม $X \sim B(n, p)$</div>
+                        <ul class="space-y-1.5 text-slate-700 list-disc list-inside">
+                            <li><strong>เงื่อนไขการทดลองแบร์นุลลี (Bernoulli Trials):</strong>
+                                <span class="block pl-4 text-xs sm:text-sm text-slate-800 mt-0.5">
+                                    1) ทำการทดลองซ้ำกัน $n$ ครั้งที่เป็นอิสระต่อกัน<br>
+                                    2) ผลลัพธ์แต่ละครั้งมีเพียง 2 แบบ คือ <strong>สำเร็จ</strong> หรือ <strong>ไม่สำเร็จ</strong><br>
+                                    3) ความน่าจะเป็นที่จะสำเร็จในแต่ละครั้งคงที่เท่ากับ $p$ (ไม่สำเร็จ $= 1-p$)
+                                </span>
+                            </li>
+                            <li><strong>สูตรความน่าจะเป็นเมื่อสำเร็จ $x$ ครั้ง:</strong>
+                                $$P(X = x) = \binom{n}{x} p^x (1 - p)^{n - x}, \quad x \in \{0, 1, 2, \dots, n\}$$
+                            </li>
+                            <li><strong>สูตรลัดหาค่าคาดหมายและความแปรปรวน:</strong>
+                                $$E(X) = np \quad \text{และ} \quad V(X) = np(1 - p)$$
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- แผนภาพ SVG 2 ภาพคู่กัน -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+                    <!-- SVG 1: เปรียบเทียบตัวแปรสุ่มไม่ต่อเนื่อง vs ต่อเนื่อง -->
+                    <div class="border border-slate-200 rounded-xl p-3 bg-rose-50/30 text-center">
+                        <div class="font-bold text-sm text-rose-950 mb-1">เปรียบเทียบ: ตัวแปรสุ่มไม่ต่อเนื่อง (Discrete) vs ต่อเนื่อง (Continuous)</div>
+                        <svg viewBox="0 0 380 115" class="w-full max-w-[360px] mx-auto h-auto">
+                            <!-- กล่องซ้าย: Discrete -->
+                            <rect x="10" y="10" width="172" height="96" rx="8" fill="#fff1f2" stroke="#e11d48" stroke-width="1.5"/>
+                            <text x="96" y="27" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#881337">ไม่ต่อเนื่อง (Discrete)</text>
+                            <text x="96" y="45" font-size="10.5" text-anchor="middle" fill="#9f1239">• เกิดจากการ "นับจำนวน"</text>
+                            <text x="96" y="61" font-size="10.5" text-anchor="middle" fill="#9f1239">• ค่าเป็นจุดแยกกัน (0, 1, 2, ...)</text>
+                            <text x="96" y="79" font-size="10" font-weight="bold" text-anchor="middle" fill="#be123c">เช่น จำนวนเหรียญขึ้นหัว, จำนวนคน</text>
+                            <text x="96" y="95" font-size="10" font-weight="bold" text-anchor="middle" fill="#881337">ใช้ ∑P(X = x) = 1</text>
+
+                            <!-- กล่องขวา: Continuous -->
+                            <rect x="198" y="10" width="172" height="96" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+                            <text x="284" y="27" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#1e3a8a">ต่อเนื่อง (Continuous)</text>
+                            <text x="284" y="45" font-size="10.5" text-anchor="middle" fill="#1d4ed8">• เกิดจากการ "ชั่ง ตวง วัด"</text>
+                            <text x="284" y="61" font-size="10.5" text-anchor="middle" fill="#1d4ed8">• ค่าเป็นช่วงจำนวนจริงต่อเนื่อง</text>
+                            <text x="284" y="79" font-size="10" font-weight="bold" text-anchor="middle" fill="#1e40af">เช่น ส่วนสูง, น้ำหนัก, เวลา, อุณหภูมิ</text>
+                            <text x="284" y="95" font-size="10" font-weight="bold" text-anchor="middle" fill="#1e3a8a">ใช้พื้นที่ใต้เส้นโค้ง = 1</text>
+                        </svg>
+                    </div>
+
+                    <!-- SVG 2: กราฟแท่งฟังก์ชันมวลความน่าจะเป็น P(X=x) -->
+                    <div class="border border-slate-200 rounded-xl p-3 bg-indigo-50/30 text-center">
+                        <div class="font-bold text-sm text-indigo-950 mb-1">กราฟฟังก์ชันมวลความน่าจะเป็น $P(X=x)$ (โยนเหรียญ 3 เหรียญ)</div>
+                        <svg viewBox="0 0 380 115" class="w-full max-w-[360px] mx-auto h-auto">
+                            <!-- แกนตั้งและแกนนอน -->
+                            <line x1="55" y1="15" x2="55" y2="88" stroke="#475569" stroke-width="1.5"/>
+                            <line x1="55" y1="88" x2="345" y2="88" stroke="#475569" stroke-width="1.5"/>
+                            <!-- เส้นประระดับความน่าจะเป็น -->
+                            <line x1="55" y1="32" x2="340" y2="32" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3,2"/>
+                            <text x="48" y="36" font-size="10" text-anchor="end" fill="#475569">3/8</text>
+                            <line x1="55" y1="69" x2="340" y2="69" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3,2"/>
+                            <text x="48" y="73" font-size="10" text-anchor="end" fill="#475569">1/8</text>
+                            <text x="48" y="90" font-size="10" text-anchor="end" fill="#475569">0</text>
+
+                            <!-- แท่ง x = 0 (1/8) -->
+                            <rect x="82" y="69" width="32" height="19" rx="2" fill="#fb7185" stroke="#e11d48" stroke-width="1.5"/>
+                            <text x="98" y="64" font-size="10" font-weight="bold" text-anchor="middle" fill="#881337">1/8</text>
+                            <text x="98" y="102" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#1e293b">X = 0</text>
+
+                            <!-- แท่ง x = 1 (3/8) -->
+                            <rect x="148" y="32" width="32" height="56" rx="2" fill="#f43f5e" stroke="#be123c" stroke-width="1.5"/>
+                            <text x="164" y="27" font-size="10" font-weight="bold" text-anchor="middle" fill="#881337">3/8</text>
+                            <text x="164" y="102" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#1e293b">X = 1</text>
+
+                            <!-- แท่ง x = 2 (3/8) -->
+                            <rect x="214" y="32" width="32" height="56" rx="2" fill="#f43f5e" stroke="#be123c" stroke-width="1.5"/>
+                            <text x="230" y="27" font-size="10" font-weight="bold" text-anchor="middle" fill="#881337">3/8</text>
+                            <text x="230" y="102" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#1e293b">X = 2</text>
+
+                            <!-- แท่ง x = 3 (1/8) -->
+                            <rect x="280" y="69" width="32" height="19" rx="2" fill="#fb7185" stroke="#e11d48" stroke-width="1.5"/>
+                            <text x="296" y="64" font-size="10" font-weight="bold" text-anchor="middle" fill="#881337">1/8</text>
+                            <text x="296" y="102" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#1e293b">X = 3</text>
+
+                            <text x="195" y="114" font-size="10" font-weight="bold" text-anchor="middle" fill="#3730a3">ผลรวมความสูงทุกแท่ง: 1/8 + 3/8 + 3/8 + 1/8 = 1 และ E(X) = 1.5</text>
+                        </svg>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================================== -->
+            <!-- ส่วนที่ 2: ใบงานฝึกทักษะ (แสดงวิธีทำ 5 ข้อใหญ่ พร้อมเส้นบรรทัดประ) -->
+            <!-- ===================================================================== -->
+            <section class="mb-8">
+                <div class="keep-with-next flex items-center justify-between bg-slate-800 text-white px-5 py-3 rounded-xl mb-5">
+                    <h3 class="font-bold text-base sm:text-lg">
+                        ตอนที่ 1: ใบงานฝึกทักษะเรื่องตัวแปรสุ่มไม่ต่อเนื่องและการแจกแจงทวินาม (10 คะแนน)
+                    </h3>
+                    <span class="text-xs sm:text-sm bg-slate-700 px-3 py-1 rounded-lg">แสดงวิธีทำอย่างละเอียด</span>
+                </div>
+
+                <!-- คอนเทนเนอร์บรรจุใบงาน 5 ข้อใหญ่ -->
+                <div id="worksheet-container" class="space-y-5"></div>
+            </section>
+
+            <!-- ===================================================================== -->
+            <!-- ส่วนที่ 3: แบบทดสอบปรนัย 4 ตัวเลือก จำนวน 30 ข้อ -->
+            <!-- ===================================================================== -->
+            <section class="page-break-before">
+                <div class="keep-with-next flex flex-col sm:flex-row sm:items-center justify-between bg-rose-900 text-white px-5 py-3.5 rounded-xl mb-5 gap-2">
+                    <div>
+                        <h3 class="font-bold text-base sm:text-lg">
+                            ตอนที่ 2: แบบทดสอบวัดผลสัมฤทธิ์ 4 ตัวเลือก จำนวน 30 ข้อ (30 คะแนน)
+                        </h3>
+                        <p class="text-xs text-rose-200">คำชี้แจง: จงเลือกคำตอบที่ถูกต้องที่สุดเพียงข้อเดียว (ก, ข, ค หรือ ง)</p>
+                    </div>
+                    <span class="text-xs bg-rose-800 border border-rose-600 px-3 py-1 rounded-lg self-start sm:self-center">
+                        เวลา 60 นาที
+                    </span>
+                </div>
+
+                <!-- คอนเทนเนอร์บรรจุข้อสอบ 30 ข้อ -->
+                <div id="quiz-container" class="space-y-4"></div>
+            </section>
+
+            <!-- ท้ายกระดาษ -->
+            <footer class="mt-10 pt-4 border-t border-slate-300 text-center text-xs text-slate-500 flex flex-col sm:flex-row justify-between items-center gap-2">
+                <span>เอกสารประกอบการเรียนการสอนคณิตศาสตร์ • ชุดที่ 4: ตัวแปรสุ่มและการแจกแจงความน่าจะเป็นของตัวแปรสุ่มไม่ต่อเนื่อง</span>
+                <span id="footer-timestamp">สร้างเมื่อ: -</span>
+            </footer>
+
+        </div>
+    </main>
+
+    <script>
+        // =========================================================================
+        // ฟังก์ชันช่วยเหลือทางคณิตศาสตร์และการสุ่มตัวเลขที่ลงตัว
+        // =========================================================================
+        let isAnswerVisible = false;
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function randChoice(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function fmtNum(num, decimals = 4) {
+            const rounded = Number(Math.round(num + 'e' + decimals) + 'e-' + decimals);
+            return Number.isInteger(rounded) ? rounded.toString() : rounded.toFixed(decimals).replace(/\.?0+$/, '');
+        }
+
+        function nCr(n, r) {
+            if (r < 0 || r > n) return 0;
+            if (r === 0 || r === n) return 1;
+            let res = 1;
+            for (let i = 1; i <= r; i++) {
+                res = res * (n - i + 1) / i;
+            }
+            return Math.round(res);
+        }
+
+        // สร้างตัวเลือกตัวเลข 4 ตัวเลือกที่ไม่ซ้ำกัน
+        function generateNumericChoices(correctVal, step = 1, decimals = 2, suffix = '', allowNegative = false) {
+            const correctStr = fmtNum(correctVal, decimals) + suffix;
+            const distractors = new Set();
+            const offsets = [-3 * step, -2 * step, -step, step, 2 * step, 3 * step, 0.5 * step, -0.5 * step];
+            if (allowNegative && correctVal !== 0) {
+                offsets.push(-2 * correctVal);
+            }
+
+            let safety = 0;
+            while (distractors.size < 3 && safety < 60) {
+                safety++;
+                const offset = randChoice(offsets);
+                const candidate = correctVal + offset;
+                if (allowNegative || candidate >= 0) {
+                    const candStr = fmtNum(candidate, decimals) + suffix;
+                    if (candStr !== correctStr) {
+                        distractors.add(candStr);
+                    }
+                }
+            }
+
+            let fallbackStep = step;
+            while (distractors.size < 3) {
+                const candStr = fmtNum(correctVal + fallbackStep, decimals) + suffix;
+                if (candStr !== correctStr) distractors.add(candStr);
+                fallbackStep += step;
+            }
+
+            return shuffleArray([
+                { text: correctStr, isCorrect: true },
+                ...Array.from(distractors).map(d => ({ text: d, isCorrect: false }))
+            ]);
+        }
+
+        // สร้างตัวเลือกเศษส่วน 4 ตัวเลือกที่ไม่ซ้ำกัน
+        function generateFractionChoices(num, den) {
+            function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
+            const g = gcd(num, den);
+            const cNum = num / g;
+            const cDen = den / g;
+            const correctStr = cNum === 0 ? '$0$' : (cNum === cDen ? '$1$' : `$\\frac{${cNum}}{${cDen}}$`);
+
+            const distractors = new Set();
+            const candidates = [
+                [num + 1, den],
+                [Math.max(1, num - 1), den],
+                [num + 2, den],
+                [den - num, den],
+                [num, den + 2],
+                [num * 2, den]
+            ];
+
+            for (const [cn, cd] of candidates) {
+                if (distractors.size < 3 && cn > 0 && cn < cd) {
+                    const cg = gcd(cn, cd);
+                    const s = `$\\frac{${cn/cg}}{${cd/cg}}$`;
+                    if (s !== correctStr) distractors.add(s);
+                }
+            }
+
+            let extra = 1;
+            while (distractors.size < 3) {
+                const s = `$\\frac{${extra}}{${den + 1}}$`;
+                if (s !== correctStr) distractors.add(s);
+                extra++;
+            }
+
+            return shuffleArray([
+                { text: correctStr, isCorrect: true },
+                ...Array.from(distractors).map(d => ({ text: d, isCorrect: false }))
+            ]);
+        }
+
+        // =========================================================================
+        // ส่วนที่ 2: สร้างเนื้อหา "ตอนที่ 1: ใบงานฝึกทักษะ (5 ข้อใหญ่)"
+        // =========================================================================
+        function buildWorksheetItems() {
+            const table1Html = `
+                <div class="my-2.5 overflow-x-auto max-w-lg">
+                    <table class="pmf-table">
+                        <thead>
+                            <tr>
+                                <th>$x$</th>
+                                <td>$1$</td>
+                                <td>$2$</td>
+                                <td>$3$</td>
+                                <td>$4$</td>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <th>$P(X=x)$</th>
+                                <td>$k$</td>
+                                <td>$2k$</td>
+                                <td>$3k$</td>
+                                <td>$4k$</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            const table2Html = `
+                <div class="my-2.5 overflow-x-auto max-w-xl">
+                    <table class="pmf-table">
+                        <thead>
+                            <tr>
+                                <th>จำนวนหัว ($x$)</th>
+                                <td>$0$</td>
+                                <td>$1$</td>
+                                <td>$2$</td>
+                                <td>$3$</td>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <th>$P(X=x)$</th>
+                                <td>
+                                    <span class="student-blank text-slate-400">........</span>
+                                    <span class="teacher-inline-ans hidden font-bold text-emerald-700">$\\frac{1}{8}$</span>
+                                </td>
+                                <td>
+                                    <span class="student-blank text-slate-400">........</span>
+                                    <span class="teacher-inline-ans hidden font-bold text-emerald-700">$\\frac{3}{8}$</span>
+                                </td>
+                                <td>
+                                    <span class="student-blank text-slate-400">........</span>
+                                    <span class="teacher-inline-ans hidden font-bold text-emerald-700">$\\frac{3}{8}$</span>
+                                </td>
+                                <td>
+                                    <span class="student-blank text-slate-400">........</span>
+                                    <span class="teacher-inline-ans hidden font-bold text-emerald-700">$\\frac{1}{8}$</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            const fee3 = randChoice([60, 80]);
+            const expGross3 = 200 * 0.2 + 100 * 0.3 + 0 * 0.5;
+            const expNet3 = expGross3 - fee3;
+
+            const n4 = 4;
+            const p4 = randChoice([0.2, 0.5]);
+            const p4Str = p4 === 0.2 ? '0.2' : '0.5';
+            const q4 = 1 - p4;
+            const probX2_4 = nCr(4, 2) * Math.pow(p4, 2) * Math.pow(q4, 2);
+            const probX3_4 = nCr(4, 3) * Math.pow(p4, 3) * Math.pow(q4, 1);
+            const probX4_4 = Math.pow(p4, 4);
+            const probGe3_4 = probX3_4 + probX4_4;
+
+            const n5 = randChoice([20, 25, 50]);
+            const p5 = randChoice([0.2, 0.4, 0.6]);
+            const q5 = Number((1 - p5).toFixed(1));
+            const ex5 = n5 * p5;
+            const vx5 = n5 * p5 * q5;
+            const sdx5 = Math.sqrt(vx5);
+
+            return [
+                {
+                    num: 1,
+                    title: 'การจำแนกชนิดตัวแปรสุ่มและการหาค่าคงที่ $k$ จากฟังก์ชันมวลความน่าจะเป็น',
+                    prompt: `<strong>ตอนย่อย ก:</strong> จงระบุว่าตัวแปรสุ่มต่อไปนี้เป็น <em>ตัวแปรสุ่มไม่ต่อเนื่อง</em> หรือ <em>ตัวแปรสุ่มต่อเนื่อง</em>: (1) จำนวนข้อสอบที่นักเรียนทำถูก &emsp; (2) ระยะเวลาที่ใช้ในการวิ่ง 100 เมตร<br>
+                    <strong>ตอนย่อย ข:</strong> กำหนดฟังก์ชันมวลความน่าจะเป็นของตัวแปรสุ่ม $X$ ดังตาราง จงหาค่าคงที่ $k$ และหาค่าความน่าจะเป็น $P(X \\ge 3)$ ${table1Html}`,
+                    lines: 4,
+                    solution: `
+                        <strong>วิธีทำ ตอนย่อย ก:</strong> (1) จำนวนข้อสอบที่ทำถูกเป็น<strong>ตัวแปรสุ่มไม่ต่อเนื่อง</strong> &emsp; (2) ระยะเวลาวิ่งเป็น<strong>ตัวแปรสุ่มต่อเนื่อง</strong><br>
+                        <strong>วิธีทำ ตอนย่อย ข:</strong> จากเงื่อนไข $\\sum P(X=x) = 1$ จะได้ $k + 2k + 3k + 4k = 1 \\Rightarrow 10k = 1 \\Rightarrow k = \\mathbf{0.1}$<br>
+                        ดังนั้น $P(X \\ge 3) = P(X=3) + P(X=4) = 3k + 4k = 7(0.1) = \\mathbf{0.7}$
+                    `
+                },
+                {
+                    num: 2,
+                    title: 'การสร้างตารางแจกแจงความน่าจะเป็นและคำนวณค่าคาดหมาย $E(X)$ และความแปรปรวน $V(X)$',
+                    prompt: `ในการโยนเหรียญที่เที่ยงตรง 1 เหรียญ จำนวน 3 ครั้ง ให้ตัวแปรสุ่ม $X$ แทน<strong>จำนวนครั้งที่เหรียญขึ้นหัว</strong> จงเติมค่าความน่าจะเป็น $P(X=x)$ ลงในตารางให้สมบูรณ์ พร้อมคำนวณหาค่าคาดหมาย $E(X)$ และความแปรปรวน $V(X)$ ${table2Html}`,
+                    lines: 5,
+                    solution: `
+                        <strong>วิธีทำ:</strong> ปริภูมิตัวอย่างมี $2^3 = 8$ ผลลัพธ์ จะได้ $P(X=0)=\\frac{1}{8}, P(X=1)=\\frac{3}{8}, P(X=2)=\\frac{3}{8}, P(X=3)=\\frac{1}{8}$<br>
+                        1) <strong>ค่าคาดหมาย:</strong> $E(X) = 0\\left(\\frac{1}{8}\\right) + 1\\left(\\frac{3}{8}\\right) + 2\\left(\\frac{3}{8}\\right) + 3\\left(\\frac{1}{8}\\right) = \\frac{12}{8} = \\mathbf{1.5}$<br>
+                        2) <strong>หา $E(X^2)$:</strong> $E(X^2) = 0^2\\left(\\frac{1}{8}\\right) + 1^2\\left(\\frac{3}{8}\\right) + 2^2\\left(\\frac{3}{8}\\right) + 3^2\\left(\\frac{1}{8}\\right) = \\frac{0+3+12+9}{8} = \\frac{24}{8} = 3$<br>
+                        3) <strong>ความแปรปรวน:</strong> $V(X) = E(X^2) - [E(X)]^2 = 3 - (1.5)^2 = 3 - 2.25 = \\mathbf{0.75}$
+                    `
+                },
+                {
+                    num: 3,
+                    title: 'การประยุกต์ใช้ค่าคาดหมายในการตัดสินใจเชิงเศรษฐศาสตร์และเกมเสี่ยงโชค',
+                    prompt: `เกมสุ่มหยิบลูกบอลมีลูกบอล 10 ลูกอยู่ในกล่องทึบ ประกอบด้วยลูกบอลสีทอง 2 ลูก (ได้รับรางวัล 200 บาท) ลูกบอลสีเงิน 3 ลูก (ได้รับรางวัล 100 บาท) และลูกบอลสีขาว 5 ลูก (ไม่ได้รับรางวัล) หากผู้เล่นต้องจ่ายเงินค่าสมัครเล่นครั้งละ <strong>${fee3} บาท</strong> จงหาค่าคาดหมายของ<strong>กำไร/ขาดทุนสุทธิ</strong>ต่อการเล่น 1 ครั้ง และตัดสินใจว่าเกมนี้คุ้มค่าที่จะเล่นหรือไม่`,
+                    lines: 4,
+                    solution: `
+                        <strong>วิธีทำ:</strong> กำหนดตัวแปรสุ่ม $Y$ แทนผลตอบแทนสุทธิ (เงินรางวัลลบค่าสมัคร ${fee3} บาท):<br>
+                        • หยิบได้สีทอง ($P = 0.2$): กำไร $200 - ${fee3} = ${200 - fee3}$ บาท<br>
+                        • หยิบได้สีเงิน ($P = 0.3$): กำไร $100 - ${fee3} = ${100 - fee3}$ บาท<br>
+                        • หยิบได้สีขาว ($P = 0.5$): ขาดทุน $0 - ${fee3} = -${fee3}$ บาท<br>
+                        ค่าคาดหมายสุทธิ $E(Y) = (${200-fee3})(0.2) + (${100-fee3})(0.3) + (-${fee3})(0.5) = 70 - ${fee3} = \\mathbf{${expNet3}}$ บาท<br>
+                        <strong>สรุป:</strong> ${expNet3 > 0 ? 'คุ้มค่าที่จะเล่น เนื่องจากโดยเฉลี่ยแล้วผู้เล่นจะได้กำไรครั้งละ ' + expNet3 + ' บาท' : 'ไม่คุ้มค่าที่จะเล่น เนื่องจากโดยเฉลี่ยแล้วผู้เล่นจะขาดทุนครั้งละ ' + Math.abs(expNet3) + ' บาท'}
+                    `
+                },
+                {
+                    num: 4,
+                    title: 'การคำนวณความน่าจะเป็นของการแจกแจงทวินาม $P(X = x) = \\binom{n}{x} p^x (1-p)^{n-x}$',
+                    prompt: `ในการสุ่มตรวจคุณภาพสินค้าจากสายการผลิตแห่งหนึ่ง พบว่าความน่าจะเป็นที่สินค้าแต่ละชิ้นจะชำรุดเท่ากับ <strong>${p4Str}</strong> หากสุ่มหยิบสินค้ามาตรวจสอบอย่างอิสระจำนวน <strong>${n4} ชิ้น</strong> ให้ตัวแปรสุ่ม $X$ แทนจำนวนสินค้าที่ชำรุด จงหาความน่าจะเป็นที่:<br>
+                    (1) พบสินค้าชำรุดพอดี 2 ชิ้น หรือ $P(X = 2)$ &emsp;&emsp; (2) พบสินค้าชำรุดอย่างน้อย 3 ชิ้น หรือ $P(X \\ge 3)$`,
+                    lines: 5,
+                    solution: `
+                        <strong>วิธีทำ:</strong> $X \\sim B(n = ${n4}, p = ${p4Str})$ โดยที่ $1 - p = ${fmtNum(q4, 1)}$<br>
+                        1) $P(X = 2) = \\binom{4}{2}(${p4Str})^2(${fmtNum(q4,1)})^2 = 6(${fmtNum(p4*p4, 2)})(${fmtNum(q4*q4, 2)}) = \\mathbf{${fmtNum(probX2_4, 4)}}$<br>
+                        2) $P(X \\ge 3) = P(X = 3) + P(X = 4) = \\binom{4}{3}(${p4Str})^3(${fmtNum(q4,1)})^1 + \\binom{4}{4}(${p4Str})^4(${fmtNum(q4,1)})^0$<br>
+                        &emsp;$= ${fmtNum(probX3_4, 4)} + ${fmtNum(probX4_4, 4)} = \\mathbf{${fmtNum(probGe3_4, 4)}}$
+                    `
+                },
+                {
+                    num: 5,
+                    title: 'การใช้สูตรลัดหาค่าคาดหมาย $E(X) = np$ และความแปรปรวน $V(X) = np(1-p)$ ของการแจกแจงทวินาม',
+                    prompt: `ข้อสอบปรนัยชุดหนึ่งมีจำนวน <strong>${n5} ข้อ</strong> หากนักเรียนคนหนึ่งทำข้อสอบด้วยการเดาทุกข้อ โดยความน่าจะเป็นที่จะเดาถูกในแต่ละข้อเท่ากับ <strong>${fmtNum(p5, 1)}</strong> ให้ $X$ แทนจำนวนข้อที่เดาถูก จงหาค่าคาดหมาย $E(X)$ ความแปรปรวน $V(X)$ และส่วนเบี่ยงเบนมาตรฐาน $\\sigma_X$`,
+                    lines: 4,
+                    solution: `
+                        <strong>วิธีทำ:</strong> การทดลองนี้เป็นแบบทวินาม $X \\sim B(n = ${n5}, p = ${fmtNum(p5, 1)})$ และ $1 - p = ${fmtNum(q5, 1)}$<br>
+                        1) <strong>ค่าคาดหมาย:</strong> $E(X) = np = (${n5})(${fmtNum(p5, 1)}) = \\mathbf{${fmtNum(ex5, 2)}}$ ข้อ<br>
+                        2) <strong>ความแปรปรวน:</strong> $V(X) = np(1-p) = (${n5})(${fmtNum(p5, 1)})(${fmtNum(q5, 1)}) = \\mathbf{${fmtNum(vx5, 2)}}$<br>
+                        3) <strong>ส่วนเบี่ยงเบนมาตรฐาน:</strong> $\\sigma_X = \\sqrt{V(X)} = \\sqrt{${fmtNum(vx5, 2)}} \\approx \\mathbf{${fmtNum(sdx5, 2)}}$ ข้อ
+                    `
+                }
+            ];
+        }
+
+        // =========================================================================
+        // ส่วนที่ 3: สร้างเนื้อหา "ตอนที่ 2: แบบทดสอบปรนัย 4 ตัวเลือก จำนวน 30 ข้อ"
+        // =========================================================================
+        function buildQuizQuestions() {
+            const questions = [];
+
+            // หมวด 1 (ข้อ 1 - 5)
+            questions.push({
+                category: 'ชนิดของตัวแปรสุ่ม',
+                question: `ข้อใดต่อไปนี้เป็น <strong>ตัวแปรสุ่มไม่ต่อเนื่อง (Discrete Random Variable)</strong>`,
+                choices: shuffleArray([
+                    { text: 'จำนวนรถยนต์ที่ผ่านด่านเก็บเงินในช่วงเวลา 1 ชั่วโมง', isCorrect: true },
+                    { text: 'ปริมาณน้ำฝนที่ตกลงมาในจังหวัดร้อยเอ็ดตลอดทั้งวัน', isCorrect: false },
+                    { text: 'อุณหภูมิเฉลี่ยของห้องเรียนในช่วงเวลา 12.00 น.', isCorrect: false },
+                    { text: 'น้ำหนักสุทธิของทุเรียนแต่ละลูกที่เก็บเกี่ยวได้จากสวน', isCorrect: false }
+                ]),
+                explanation: `จำนวนรถยนต์เกิดจากการนับเป็นจำนวนเต็ม (0, 1, 2, ...) จึงเป็นตัวแปรสุ่มไม่ต่อเนื่อง ส่วนปริมาณน้ำฝน อุณหภูมิ และน้ำหนักเกิดจากการวัดจึงเป็นตัวแปรสุ่มต่อเนื่อง`
+            });
+
+            questions.push({
+                category: 'ชนิดของตัวแปรสุ่ม',
+                question: `ข้อใดต่อไปนี้เป็น <strong>ตัวแปรสุ่มต่อเนื่อง (Continuous Random Variable)</strong>`,
+                choices: shuffleArray([
+                    { text: 'ระยะเวลาที่ใช้ในการดาวน์โหลดไฟล์วิดีโอขนาดใหญ่', isCorrect: true },
+                    { text: 'จำนวนสมาชิกในครอบครัวของนักเรียนชั้น ม.6', isCorrect: false },
+                    { text: 'จำนวนครั้งที่โยนลูกเต๋าแล้วขึ้นแต้ม 6 จากการโยน 20 ครั้ง', isCorrect: false },
+                    { text: 'จำนวนสินค้าที่ชำรุดในกล่องบรรจุภัณฑ์ 1 กล่อง', isCorrect: false }
+                ]),
+                explanation: `ระยะเวลาเป็นปริมาณที่วัดค่าได้ละเอียดต่อเนื่องในช่วงจำนวนจริง จึงเป็นตัวแปรสุ่มต่อเนื่อง`
+            });
+
+            {
+                questions.push({
+                    category: 'ค่าที่เป็นไปได้ของตัวแปรสุ่ม',
+                    question: `กล่องใบหนึ่งมีลูกบอลสีแดง 3 ลูก และสีน้ำเงิน 2 ลูก สุ่มหยิบลูกบอลขึ้นมาพร้อมกัน 3 ลูก ให้ตัวแปรสุ่ม $X$ แทน<strong>จำนวนลูกบอลสีแดงที่หยิบได้</strong> ค่าที่เป็นไปได้ทั้งหมดของ $X$ คือเซตใด`,
+                    choices: shuffleArray([
+                        { text: '$\\{1, 2, 3\\}$', isCorrect: true },
+                        { text: '$\\{0, 1, 2, 3\\}$', isCorrect: false },
+                        { text: '$\\{0, 1, 2\\}$', isCorrect: false },
+                        { text: '$\\{1, 2, 3, 4, 5\\}$', isCorrect: false }
+                    ]),
+                    explanation: `มีลูกบอลสีน้ำเงินเพียง 2 ลูก เมื่อหยิบ 3 ลูกจึงต้องติดสีแดงอย่างน้อย 1 ลูกเสมอ ค่าของ $X$ จึงเป็นได้เฉพาะ $1, 2, 3$`
+                });
+            }
+
+            questions.push({
+                category: 'ค่าที่เป็นไปได้ของตัวแปรสุ่ม',
+                question: `ในการโยนเหรียญบาทที่เที่ยงตรง 4 เหรียญพร้อมกัน ให้ตัวแปรสุ่ม $X$ แทนผลต่างระหว่างจำนวนเหรียญที่ขึ้นหัวกับจำนวนเหรียญที่ขึ้นก้อย ค่าที่เป็นไปได้ทั้งหมดของ $X$ คือข้อใด`,
+                choices: shuffleArray([
+                    { text: '$\\{0, 2, 4\\}$', isCorrect: true },
+                    { text: '$\\{0, 1, 2, 3, 4\\}$', isCorrect: false },
+                    { text: '$\\{1, 2, 3, 4\\}$', isCorrect: false },
+                    { text: '$\\{0, 1, 2\\}$', isCorrect: false }
+                ]),
+                explanation: `กรณี (หัว, ก้อย) ที่เป็นไปได้คือ (4,0), (3,1), (2,2), (1,3), (0,4) ซึ่งมีผลต่างเป็น $|4-0|=4$, $|3-1|=2$ และ $|2-2|=0$`
+            });
+
+            questions.push({
+                category: 'นิยามตัวแปรสุ่ม',
+                question: `ในทางทฤษฎีความน่าจะเป็น "ตัวแปรสุ่ม (Random Variable)" หมายถึงข้อใด`,
+                choices: shuffleArray([
+                    { text: 'ฟังก์ชันที่ส่งสมาชิกจากปริภูมิตัวอย่าง ($S$) ไปยังเซตของจำนวนจริง ($\\mathbb{R}$)', isCorrect: true },
+                    { text: 'เหตุการณ์ย่อยที่มีความน่าจะเป็นในการเกิดขึ้นเท่ากับ $0.5$ เสมอ', isCorrect: false },
+                    { text: 'ค่าเฉลี่ยเลขคณิตของข้อมูลทั้งหมดที่ได้จากการสุ่มตัวอย่าง', isCorrect: false },
+                    { text: 'ตัวแปรที่ไม่ทราบค่าซึ่งสามารถมีค่าติดลบได้เท่านั้น', isCorrect: false }
+                ]),
+                explanation: `ตัวแปรสุ่มคือฟังก์ชัน $X: S \\to \\mathbb{R}$ ที่กำหนดค่าเชิงตัวเลขให้กับทุกผลลัพธ์ในปริภูมิตัวอย่าง`
+            });
+
+            // หมวด 2 (ข้อ 6 - 10)
+            questions.push({
+                category: 'ฟังก์ชันมวลความน่าจะเป็น',
+                question: `ฟังก์ชัน $P(X = x)$ ของตัวแปรสุ่มไม่ต่อเนื่อง $X$ จะเป็นฟังก์ชันมวลความน่าจะเป็นได้ก็ต่อเมื่อสอดคล้องกับเงื่อนไขใด`,
+                choices: shuffleArray([
+                    { text: '$0 \\le P(X = x) \\le 1$ สำหรับทุกค่า $x$ และ $\\sum P(X = x) = 1$', isCorrect: true },
+                    { text: '$P(X = x) > 0$ สำหรับทุกค่า $x$ และ $\\sum P(X = x) = 0$', isCorrect: false },
+                    { text: '$-1 \\le P(X = x) \\le 1$ และ $\\sum x \\cdot P(X = x) = 1$', isCorrect: false },
+                    { text: '$P(X = x) \\ge 1$ สำหรับทุกค่า $x$ และ $\\sum P(X = x) = n$', isCorrect: false }
+                ]),
+                explanation: `ความน่าจะเป็นแต่ละค่าต้องอยู่ในช่วง $[0, 1]$ และผลรวมความน่าจะเป็นของทุกค่าที่เป็นไปได้ต้องเท่ากับ $1$`
+            });
+
+            {
+                const ans = 0.05;
+                questions.push({
+                    category: 'หาค่าคงที่จาก ∑P(X=x) = 1',
+                    question: `ตัวแปรสุ่ม $X$ มีค่าที่เป็นไปได้คือ $1, 2, 3, 4$ และมีฟังก์ชันมวลความน่าจะเป็นคือ $P(X = x) = 2cx$ ค่าของค่าคงที่ $c$ ตรงกับข้อใด`,
+                    choices: generateNumericChoices(ans, 0.025, 3),
+                    explanation: `$2c(1 + 2 + 3 + 4) = 1 \\Rightarrow 20c = 1 \\Rightarrow c = \\frac{1}{20} = 0.05$`
+                });
+            }
+
+            {
+                const p1 = 0.15, p2 = 0.35, p4 = 0.22;
+                const ans = Number((1 - (p1 + p2 + p4)).toFixed(2));
+                questions.push({
+                    category: 'สมบัติ ∑P(X=x) = 1',
+                    question: `ตัวแปรสุ่มไม่ต่อเนื่อง $X$ มีค่าที่เป็นไปได้คือ $0, 1, 2, 3$ โดยที่ $P(X=0) = ${p1}$, $P(X=1) = ${p2}$ และ $P(X=3) = ${p4}$ ค่าของ $P(X=2)$ เท่ากับข้อใด`,
+                    choices: generateNumericChoices(ans, 0.04, 2),
+                    explanation: `$P(X=2) = 1 - (${p1} + ${p2} + ${p4}) = 1 - 0.72 = ${ans}$`
+                });
+            }
+
+            {
+                questions.push({
+                    category: 'การคำนวณความน่าจะเป็น',
+                    question: `กำหนดให้ $P(X=0)=0.10, P(X=1)=0.25, P(X=2)=0.35$ และ $P(X=3)=0.30$ ค่าของ $P(1 \\le X \\le 3)$ เท่ากับข้อใด`,
+                    choices: generateNumericChoices(0.90, 0.05, 2),
+                    explanation: `$P(1 \\le X \\le 3) = P(X=1) + P(X=2) + P(X=3) = 0.25 + 0.35 + 0.30 = 0.90$ (หรือ $1 - P(X=0) = 0.90$)`
+                });
+            }
+
+            questions.push({
+                category: 'ตรวจสอบฟังก์ชัน PMF',
+                question: `กำหนดให้ตัวแปรสุ่ม $X$ มีค่าที่เป็นไปได้คือ $1, 2, 3$ ฟังก์ชันในข้อใด <strong>ไม่เป็น</strong> ฟังก์ชันมวลความน่าจะเป็นของ $X$`,
+                choices: shuffleArray([
+                    { text: '$P(X=1) = 0.4, \\; P(X=2) = 0.7, \\; P(X=3) = -0.1$', isCorrect: true },
+                    { text: '$P(X=1) = 0.2, \\; P(X=2) = 0.5, \\; P(X=3) = 0.3$', isCorrect: false },
+                    { text: '$P(X=1) = \\frac{1}{6}, \\; P(X=2) = \\frac{2}{6}, \\; P(X=3) = \\frac{3}{6}$', isCorrect: false },
+                    { text: '$P(X=1) = 0.0, \\; P(X=2) = 0.4, \\; P(X=3) = 0.6$', isCorrect: false }
+                ]),
+                explanation: `ค่าความน่าจะเป็นต้องไม่ติดลบเสมอ ($0 \\le P(X=x) \\le 1$) แต่ข้อนี้มี $P(X=3) = -0.1 < 0$ จึงไม่เป็นฟังก์ชันมวลความน่าจะเป็น`
+            });
+
+            // หมวด 3 (ข้อ 11 - 16)
+            {
+                const ans = 2.1;
+                questions.push({
+                    category: 'ค่าคาดหมาย E(X)',
+                    question: `ตัวแปรสุ่ม $X$ มีการแจกแจงความน่าจะเป็นดังนี้: $P(X=1) = 0.2$, $P(X=2) = 0.5$ และ $P(X=3) = 0.3$ ค่าคาดหมาย $E(X)$ เท่ากับข้อใด`,
+                    choices: generateNumericChoices(ans, 0.2, 1),
+                    explanation: `$E(X) = 1(0.2) + 2(0.5) + 3(0.3) = 0.2 + 1.0 + 0.9 = 2.1$`
+                });
+            }
+
+            questions.push({
+                category: 'ค่าคาดหมาย E(X)',
+                question: `ในการทอดลูกเต๋าที่เที่ยงตรง 1 ลูก 1 ครั้ง ให้ตัวแปรสุ่ม $X$ แทน<strong>จำนวนแต้มที่ปรากฏบนหน้าลูกเต๋า</strong> ค่าคาดหมาย $E(X)$ เท่ากับเท่าใด`,
+                choices: generateNumericChoices(3.5, 0.5, 1),
+                explanation: `$E(X) = (1+2+3+4+5+6) \\times \\frac{1}{6} = \\frac{21}{6} = 3.5$`
+            });
+
+            {
+                const ans = 280;
+                questions.push({
+                    category: 'ประยุกต์ค่าคาดหมาย',
+                    question: `ร้านค้าแห่งหนึ่งประเมินกำไรจากการสั่งสินค้ามาขายในแต่ละวัน พบว่ามีโอกาสได้กำไร 500 บาท ด้วยความน่าจะเป็น $0.6$, โอกาสเท่าทุน (0 บาท) ด้วยความน่าจะเป็น $0.3$ และโอกาสขาดทุน 200 บาท ด้วยความน่าจะเป็น $0.1$ ค่าคาดหมายของกำไรต่อวันเท่ากับกี่บาท`,
+                    choices: generateNumericChoices(ans, 30, 0, ' บาท'),
+                    explanation: `$E(X) = 500(0.6) + 0(0.3) + (-200)(0.1) = 300 - 20 = 280$ บาท`
+                });
+            }
+
+            {
+                const ans = 0.5;
+                questions.push({
+                    category: 'ประยุกต์ค่าคาดหมาย E(X)',
+                    question: `ตัวแปรสุ่ม $X$ มีค่าที่เป็นไปได้คือ $0, 2, 4$ โดยที่ $P(X=0) = 0.2$, $P(X=2) = p$ และ $P(X=4) = 0.8 - p$ ถ้าค่าคาดหมาย $E(X) = 2.2$ แล้วค่าของ $p$ ตรงกับข้อใด`,
+                    choices: generateNumericChoices(ans, 0.1, 1),
+                    explanation: `$E(X) = 0(0.2) + 2p + 4(0.8 - p) = 2.2 \\Rightarrow 3.2 - 2p = 2.2 \\Rightarrow p = 0.5$`
+                });
+            }
+
+            {
+                const ex = randInt(4, 9);
+                const a = randChoice([2, 3, 4]);
+                const b = randInt(5, 15);
+                const ans = a * ex + b;
+                questions.push({
+                    category: 'สมบัติค่าคาดหมาย E(aX+b)',
+                    question: `กำหนดให้ตัวแปรสุ่ม $X$ มีค่าคาดหมาย $E(X) = ${ex}$ ค่าของ $E(${a}X + ${b})$ เท่ากับข้อใด`,
+                    choices: generateNumericChoices(ans, 4, 0),
+                    explanation: `จากสมบัติ $E(aX + b) = aE(X) + b$ จะได้ $E(${a}X + ${b}) = ${a}(${ex}) + ${b} = ${ans}$`
+                });
+            }
+
+            {
+                const ex = randInt(3, 7);
+                const ey = randInt(5, 10);
+                const ans = 2 * ex - ey;
+                questions.push({
+                    category: 'สมบัติค่าคาดหมาย',
+                    question: `กำหนดให้ $E(X) = ${ex}$ และ $E(Y) = ${ey}$ ค่าของ $E(2X - Y)$ เท่ากับข้อใด`,
+                    choices: generateNumericChoices(ans, 2, 0, '', true),
+                    explanation: `$E(2X - Y) = 2E(X) - E(Y) = 2(${ex}) - ${ey} = ${ans}$`
+                });
+            }
+
+            // หมวด 4 (ข้อ 17 - 21)
+            {
+                const ex = randInt(3, 6);
+                const vxAns = randChoice([4, 5, 7, 9]);
+                const ex2 = vxAns + ex * ex;
+                questions.push({
+                    category: 'ความแปรปรวน V(X)',
+                    question: `ตัวแปรสุ่มไม่ต่อเนื่อง $X$ มีค่าคาดหมาย $E(X) = ${ex}$ และมี $E(X^2) = ${ex2}$ ความแปรปรวน $V(X)$ ของตัวแปรสุ่มนี้เท่ากับข้อใด`,
+                    choices: generateNumericChoices(vxAns, 2, 0),
+                    explanation: `$V(X) = E(X^2) - [E(X)]^2 = ${ex2} - (${ex})^2 = ${ex2} - ${ex*ex} = ${vxAns}$`
+                });
+            }
+
+            {
+                const ans = 0.5;
+                questions.push({
+                    category: 'คำนวณ V(X) จากตาราง',
+                    question: `ตัวแปรสุ่ม $X$ มีการแจกแจงความน่าจะเป็นดังนี้: $P(X=0) = 0.25$, $P(X=1) = 0.50$ และ $P(X=2) = 0.25$ ความแปรปรวน $V(X)$ เท่ากับเท่าใด`,
+                    choices: generateNumericChoices(ans, 0.25, 2),
+                    explanation: `$E(X) = 1.0$ และ $E(X^2) = 0^2(0.25) + 1^2(0.50) + 2^2(0.25) = 1.5$ ดังนั้น $V(X) = 1.5 - 1^2 = 0.5$`
+                });
+            }
+
+            {
+                const ex = randInt(4, 8);
+                const sd = randChoice([2, 3, 4]);
+                const ans = sd * sd + ex * ex;
+                questions.push({
+                    category: 'ความสัมพันธ์ E(X²) และ V(X)',
+                    question: `ถ้าตัวแปรสุ่ม $X$ มีค่าคาดหมาย $\\mu_X = ${ex}$ และส่วนเบี่ยงเบนมาตรฐาน $\\sigma_X = ${sd}$ แล้วค่าของ $E(X^2)$ เท่ากับข้อใด`,
+                    choices: generateNumericChoices(ans, 5, 0),
+                    explanation: `$V(X) = \\sigma_X^2 = ${sd}^2 = ${sd*sd}$ จาก $V(X) = E(X^2) - [E(X)]^2 \\Rightarrow E(X^2) = ${sd*sd} + ${ex}^2 = ${ans}$`
+                });
+            }
+
+            {
+                const vx = randChoice([3, 4, 5]);
+                const a = randChoice([2, 3]);
+                const b = randInt(10, 30);
+                const ans = a * a * vx;
+                questions.push({
+                    category: 'สมบัติความแปรปรวน V(aX+b)',
+                    question: `กำหนดให้ตัวแปรสุ่ม $X$ มีความแปรปรวน $V(X) = ${vx}$ ค่าของ $V(${a}X + ${b})$ ตรงกับข้อใด`,
+                    choices: generateNumericChoices(ans, 4, 0),
+                    explanation: `จากสมบัติ $V(aX + b) = a^2 V(X)$ จะได้ $V(${a}X + ${b}) = (${a}^2)(${vx}) = ${ans}$ (ค่าคงที่ $+${b}$ ไม่มีผลต่อความแปรปรวน)`
+                });
+            }
+
+            {
+                const vx = 4;
+                questions.push({
+                    category: 'สมบัติความแปรปรวน V(aX+b)',
+                    question: `ถ้าตัวแปรสุ่ม $X$ มีความแปรปรวน $V(X) = ${vx}$ แล้วความแปรปรวนของตัวแปรสุ่ม $Y = -3X + 12$ เท่ากับข้อใด`,
+                    choices: shuffleArray([
+                        { text: '$36$', isCorrect: true },
+                        { text: '$-36$', isCorrect: false },
+                        { text: '$-12$', isCorrect: false },
+                        { text: '$48$', isCorrect: false }
+                    ]),
+                    explanation: `$V(-3X + 12) = (-3)^2 V(X) = 9(4) = 36$ (ความแปรปรวนต้องไม่ติดลบเสมอ)`
+                });
+            }
+
+            // หมวด 5 (ข้อ 22 - 30)
+            questions.push({
+                category: 'การแจกแจงทวินาม (เงื่อนไข)',
+                question: `สถานการณ์ในข้อใดสอดคล้องกับเงื่อนไขของ <strong>การแจกแจงทวินาม (Binomial Distribution)</strong>`,
+                choices: shuffleArray([
+                    { text: 'โยนลูกเต๋า 1 ลูก จำนวน 10 ครั้ง และนับจำนวนครั้งที่ขึ้นแต้มมากกว่า 4', isCorrect: true },
+                    { text: 'สุ่มหยิบไพ่ 3 ใบจากสำรับโดย<strong>ไม่ใส่คืน</strong> และนับจำนวนไพ่โพแดงที่ได้', isCorrect: false },
+                    { text: 'โยนเหรียญไปเรื่อยๆ จนกว่าจะขึ้นหัวเป็นครั้งแรกจึงหยุดโยน', isCorrect: false },
+                    { text: 'ชั่งน้ำหนักของนักเรียน 30 คน และบันทึกค่าเฉลี่ยของน้ำหนักทั้งหมด', isCorrect: false }
+                ]),
+                explanation: `การโยนลูกเต๋า 10 ครั้งมีจำนวนครั้งคงที่ ($n=10$), อิสระต่อกัน, ผลลัพธ์มี 2 แบบ (ขึ้นแต้ม $>4$ หรือ $\\le 4$) และโอกาส $p = \\frac{2}{6}$ คงที่ทุกครั้ง`
+            });
+
+            {
+                const ans = 0.512;
+                questions.push({
+                    category: 'สูตรความน่าจะเป็นทวินาม',
+                    question: `กำหนดให้ $X \\sim B(n = 3, p = 0.2)$ ค่าของ $P(X = 0)$ ตรงกับข้อใด`,
+                    choices: generateNumericChoices(ans, 0.08, 3),
+                    explanation: `$P(X = 0) = \\binom{3}{0}(0.2)^0(0.8)^3 = 1 \\times 1 \\times 0.512 = 0.512$`
+                });
+            }
+
+            {
+                const xTarget = randChoice([1, 2]);
+                const num = nCr(4, xTarget);
+                questions.push({
+                    category: 'สูตรความน่าจะเป็นทวินาม',
+                    question: `ในการทำข้อสอบถูก-ผิด จำนวน 4 ข้อ ด้วยการเดาอย่างอิสระ (โอกาสถูกข้อละ $0.5$) ความน่าจะเป็นที่จะเดาถูก <strong>พอดี ${xTarget} ข้อ</strong> เท่ากับข้อใด`,
+                    choices: generateFractionChoices(num, 16),
+                    explanation: `$P(X = ${xTarget}) = \\binom{4}{${xTarget}}\\left(\\frac{1}{2}\\right)^{${xTarget}}\\left(\\frac{1}{2}\\right)^{${4-xTarget}} = \\frac{${num}}{16}$`
+                });
+            }
+
+            {
+                const ans = 0.657;
+                questions.push({
+                    category: 'ความน่าจะเป็นอย่างน้อย 1 ครั้ง',
+                    question: `นักบาสเกตบอลคนหนึ่งชู้ตลูกโทษเข้าห่วงด้วยความน่าจะเป็น $0.3$ ทุกครั้ง ถ้าเขายิงลูกโทษ 3 ครั้งอย่างอิสระ ความน่าจะเป็นที่เขาจะชู้ตเข้าห่วง<strong>อย่างน้อย 1 ครั้ง</strong> เท่ากับข้อใด`,
+                    choices: generateNumericChoices(ans, 0.08, 3),
+                    explanation: `$P(X \\ge 1) = 1 - P(X = 0) = 1 - \\binom{3}{0}(0.3)^0(0.7)^3 = 1 - 0.343 = 0.657$`
+                });
+            }
+
+            {
+                questions.push({
+                    category: 'สูตรความน่าจะเป็นทวินาม',
+                    question: `กำหนดให้ตัวแปรสุ่ม $X$ มีการแจกแจงทวินามโดยที่ $n = 3$ และ $p = \\frac{1}{3}$ ค่าความน่าจะเป็น $P(X = 2)$ ตรงกับข้อใด`,
+                    choices: generateFractionChoices(2, 9),
+                    explanation: `$P(X = 2) = \\binom{3}{2}\\left(\\frac{1}{3}\\right)^2\\left(\\frac{2}{3}\\right)^1 = 3 \\times \\frac{1}{9} \\times \\frac{2}{3} = \\frac{6}{27} = \\frac{2}{9}$`
+                });
+            }
+
+            {
+                const n = randChoice([40, 60, 80, 100]);
+                const p = randChoice([0.15, 0.25, 0.35]);
+                const ans = n * p;
+                questions.push({
+                    category: 'สูตรลัด E(X) = np',
+                    question: `กำหนดให้ $X \\sim B(n = ${n}, p = ${p})$ ค่าคาดหมาย $E(X)$ ของตัวแปรสุ่ม $X$ เท่ากับข้อใด`,
+                    choices: generateNumericChoices(ans, 4, 1),
+                    explanation: `ใช้สูตรลัดการแจกแจงทวินาม: $E(X) = np = ${n} \\times ${p} = ${fmtNum(ans, 1)}$`
+                });
+            }
+
+            {
+                const n = randChoice([25, 50, 100]);
+                const p = randChoice([0.2, 0.4, 0.8]);
+                const ans = n * p * (1 - p);
+                questions.push({
+                    category: 'สูตรลัด V(X) = np(1-p)',
+                    question: `กำหนดให้ $X \\sim B(n = ${n}, p = ${p})$ ความแปรปรวน $V(X)$ ของตัวแปรสุ่ม $X$ เท่ากับข้อใด`,
+                    choices: generateNumericChoices(ans, 3, 1),
+                    explanation: `$V(X) = np(1 - p) = ${n} \\times ${p} \\times ${fmtNum(1-p, 1)} = ${fmtNum(ans, 1)}$`
+                });
+            }
+
+            {
+                const preset = randChoice([
+                    { n: 100, p: 0.2, sd: 4, v: 16 },
+                    { n: 36, p: 0.5, sd: 3, v: 9 },
+                    { n: 25, p: 0.2, sd: 2, v: 4 }
+                ]);
+                questions.push({
+                    category: 'ส่วนเบี่ยงเบนมาตรฐานทวินาม',
+                    question: `ตัวแปรสุ่ม $X$ มีการแจกแจงทวินามโดยที่ $n = ${preset.n}$ และ $p = ${preset.p}$ ส่วนเบี่ยงเบนมาตรฐาน ($\\sigma_X$) ของ $X$ เท่ากับเท่าใด`,
+                    choices: generateNumericChoices(preset.sd, 1, 0),
+                    explanation: `$V(X) = np(1-p) = ${preset.n}(${preset.p})(${fmtNum(1-preset.p, 1)}) = ${preset.v}$ ดังนั้น $\\sigma_X = \\sqrt{${preset.v}} = ${preset.sd}$`
+                });
+            }
+
+            {
+                const ex = 12, vx = 9;
+                const pAns = 0.25;
+                const nAns = 48;
+                questions.push({
+                    category: 'หาพารามิเตอร์ n และ p ย้อนกลับ',
+                    question: `ตัวแปรสุ่ม $X$ มีการแจกแจงทวินาม $X \\sim B(n, p)$ ถ้าทราบว่าค่าคาดหมาย $E(X) = ${ex}$ และความแปรปรวน $V(X) = ${vx}$ แล้วค่าของ $n$ และ $p$ ตรงกับข้อใด`,
+                    choices: shuffleArray([
+                        { text: `$n = ${nAns}$ และ $p = ${pAns}$`, isCorrect: true },
+                        { text: `$n = 36$ และ $p = 0.75$`, isCorrect: false },
+                        { text: `$n = 24$ และ $p = 0.50$`, isCorrect: false },
+                        { text: `$n = 48$ และ $p = 0.75$`, isCorrect: false }
+                    ]),
+                    explanation: `นำ $\\frac{V(X)}{E(X)} = \\frac{np(1-p)}{np} = 1 - p = \\frac{9}{12} = 0.75 \\Rightarrow p = 0.25$ แทนกลับได้ $n(0.25) = 12 \\Rightarrow n = 48$`
+                });
+            }
+
+            return questions;
+        }
+
+        // =========================================================================
+        // ฟังก์ชันเรนเดอร์สมการ MathJax อย่างปลอดภัย (รอจนกว่า MathJax จะพร้อม)
+        // =========================================================================
+        function retypesetMath() {
+            const container = document.querySelector(".main-container");
+            if (!container) return;
+
+            if (window.MathJax && typeof MathJax.typesetPromise === "function") {
+                if (typeof MathJax.typesetClear === "function") {
+                    MathJax.typesetClear([container]);
+                }
+                MathJax.typesetPromise([container]).catch((err) => console.error('MathJax error:', err));
+            } else {
+                setTimeout(retypesetMath, 200);
+            }
+        }
+
+        // =========================================================================
+        // ฟังก์ชันเรนเดอร์เนื้อหาทั้งหมด
+        // =========================================================================
+        function generateAllContent(showToast = false) {
+            const randomCode = Math.floor(100 + Math.random() * 900);
+            document.getElementById('set-code').textContent = `#RV4-${randomCode}`;
+
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('th-TH', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+            document.getElementById('footer-timestamp').textContent = `สร้างเอกสารเมื่อ: ${dateStr} น.`;
+
+            // 1. เรนเดอร์ใบงาน 5 ข้อใหญ่
+            const worksheetContainer = document.getElementById('worksheet-container');
+            const worksheetItems = buildWorksheetItems();
+            worksheetContainer.innerHTML = worksheetItems.map(item => {
+                let linesHtml = '';
+                for (let i = 0; i < item.lines; i++) {
+                    linesHtml += `<div class="writing-line"></div>`;
+                }
+                return `
+                    <div class="worksheet-item border border-slate-300 rounded-2xl p-4 sm:p-5 bg-white shadow-sm">
+                        <div class="flex items-start gap-2.5 mb-2">
+                            <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-800 text-white font-bold text-sm shrink-0 mt-0.5">
+                                ${item.num}
+                            </span>
+                            <div class="flex-1">
+                                <div class="text-xs font-semibold text-rose-700 mb-0.5">${item.title}</div>
+                                <div class="text-slate-900 font-medium leading-relaxed">${item.prompt}</div>
+                            </div>
+                        </div>
+
+                        <!-- บรรทัดเว้นว่างสำหรับนักเรียนเขียน -->
+                        <div class="mt-2 pl-0 sm:pl-9 space-y-0.5">
+                            ${linesHtml}
+                        </div>
+
+                        <!-- กล่องเฉลยสำหรับครู -->
+                        <div class="teacher-answer-box mt-3 ml-0 sm:ml-9 p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-950 text-sm leading-relaxed">
+                            ${item.solution}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // 2. เรนเดอร์แบบทดสอบปรนัย 30 ข้อ
+            const quizContainer = document.getElementById('quiz-container');
+            const quizQuestions = buildQuizQuestions();
+            const choiceLabels = ['ก', 'ข', 'ค', 'ง'];
+
+            quizContainer.innerHTML = quizQuestions.map((q, index) => {
+                const qNum = index + 1;
+                const choicesHtml = q.choices.map((ch, cIdx) => `
+                    <div class="choice-item ${ch.isCorrect ? 'is-correct' : ''} flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 bg-slate-50/60 transition">
+                        <span class="choice-badge inline-flex items-center justify-center w-6 h-6 rounded-full border border-slate-400 bg-white text-slate-800 font-bold text-xs shrink-0 mt-0.5">
+                            ${choiceLabels[cIdx]}
+                        </span>
+                        <span class="text-slate-800 text-sm sm:text-base leading-snug">${ch.text}</span>
+                    </div>
+                `).join('');
+
+                return `
+                    <div class="question-card border border-slate-300 rounded-2xl p-4 sm:p-5 bg-white">
+                        <div class="flex items-start justify-between gap-3 mb-3">
+                            <div class="flex items-start gap-2.5">
+                                <span class="font-bold text-rose-950 bg-rose-50 border border-rose-200 px-2.5 py-0.5 rounded-lg text-sm shrink-0 mt-0.5">
+                                    ข้อ ${qNum}
+                                </span>
+                                <div class="font-medium text-slate-900 leading-relaxed">
+                                    ${q.question}
+                                </div>
+                            </div>
+                            <span class="no-print hidden sm:inline-block text-[11px] font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-md shrink-0">
+                                ${q.category}
+                            </span>
+                        </div>
+
+                        <!-- ตัวเลือก 4 ตัวเลือก -->
+                        <div class="choices-grid grid grid-cols-1 sm:grid-cols-2 gap-2.5 pl-0 sm:pl-12">
+                            ${choicesHtml}
+                        </div>
+
+                        <!-- คำอธิบายวิธีคิดสำหรับครู -->
+                        <div class="teacher-answer-box mt-3 ml-0 sm:ml-12 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-sm">
+                            <span class="font-bold text-emerald-800">เฉลยและวิธีคิด:</span> ${q.explanation}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // สั่ง MathJax ประมวลผลสมการใหม่ทั้งหมด
+            retypesetMath();
+
+            if (showToast) {
+                displayToast(`สร้างชุดฝึกใหม่ (#RV4-${randomCode}) พร้อมสุ่มตัวเลขและสลับตัวเลือกแล้ว`);
+            }
+        }
+
+        // =========================================================================
+        // ฟังก์ชันสลับเปิด/ปิด เฉลยสำหรับครู
+        // =========================================================================
+        function toggleAnswers() {
+            isAnswerVisible = !isAnswerVisible;
+            const body = document.body;
+            const btnText = document.getElementById('btn-answer-text');
+            const btn = document.getElementById('btn-toggle-answer');
+
+            if (isAnswerVisible) {
+                body.classList.add('show-answers');
+                btnText.textContent = 'เฉลยสำหรับครู: เปิด';
+                btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
+                btn.classList.add('bg-rose-600', 'hover:bg-rose-500');
+                displayToast('เปิดโหมดเฉลยสำหรับครูเรียบร้อยแล้ว');
+            } else {
+                body.classList.remove('show-answers');
+                btnText.textContent = 'เฉลยสำหรับครู: ปิด';
+                btn.classList.remove('bg-rose-600', 'hover:bg-rose-500');
+                btn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+                displayToast('ปิดโหมดเฉลยแล้ว (โหมดสำหรับนักเรียน)');
+            }
+
+            retypesetMath();
+        }
+
+        // =========================================================================
+        // ฟังก์ชันพิมพ์ / บันทึกเป็น PDF (รอสมการเรนเดอร์เสร็จสมบูรณ์ก่อนพิมพ์)
+        // =========================================================================
+        function printDocument() {
+            const container = document.querySelector(".main-container");
+            if (window.MathJax && typeof MathJax.typesetPromise === "function") {
+                MathJax.typesetPromise([container]).then(() => {
+                    window.print();
+                });
+            } else {
+                window.print();
+            }
+        }
+
+        // =========================================================================
+        // กล่องแจ้งเตือนแบบนุ่มนวล (แทนการใช้ alert)
+        // =========================================================================
+        let toastTimer = null;
+        function displayToast(msg) {
+            const toast = document.getElementById('toast-notification');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-3');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-3');
+            }, 3000);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            generateAllContent(false);
+        });
+    </script>
+</body>
+</html>

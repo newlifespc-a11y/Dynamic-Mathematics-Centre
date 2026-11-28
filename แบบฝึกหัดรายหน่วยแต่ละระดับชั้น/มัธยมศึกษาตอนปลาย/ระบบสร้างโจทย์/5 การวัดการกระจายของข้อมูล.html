@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ชุดที่ 5: การวัดการกระจายของข้อมูล (Measures of Dispersion)</title>
+    <!-- โหลด Tailwind CSS สำหรับจัดเลย์เอาต์ -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- โหลดฟอนต์ภาษาไทย Sarabun จาก Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- ตั้งค่าและโหลด MathJax 3 สำหรับแสดงสมการคณิตศาสตร์ -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true,
+                packages: {'[+]': ['ams']}
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+            },
+            startup: {
+                typeset: false
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        /* แก้ปัญหา Tailwind บังคับให้ SVG / MathJax ขึ้นบรรทัดใหม่ */
+        mjx-container {
+            display: inline-grid !important;
+            vertical-align: middle;
+        }
+        mjx-container[display="true"] {
+            display: block !important;
+            margin: 0.75em 0 !important;
+        }
+        mjx-container svg {
+            display: inline !important;
+        }
+
+        /* ตั้งค่าฟอนต์และขนาดอักษรมาตรฐานสำหรับอ่านบนหน้าจอ */
+        body {
+            font-family: 'Sarabun', sans-serif;
+            font-size: 16px;
+            line-height: 1.65;
+            background-color: #f1f5f9;
+            color: #1e293b;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* เฟรมหลักกึ่งกลางหน้าจอ ความกว้างสูงสุด 1200px */
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+        }
+
+        /* เส้นบรรทัดประสำหรับนักเรียนเขียนในส่วนใบงาน */
+        .writing-line {
+            border-bottom: 1.5px dotted #94a3b8;
+            height: 2.15rem;
+            width: 100%;
+            display: block;
+        }
+
+        /* เส้นกรอกข้อมูลหัวกระดาษ */
+        .header-input-line {
+            border-bottom: 1px solid #334155;
+            display: inline-block;
+            min-width: 130px;
+            height: 1.4rem;
+        }
+
+        /* กฎป้องกันการตัดข้อสอบหรือใบงานข้ามหน้ากระดาษ */
+        .question-card, .worksheet-item, .theory-box, .section-header-block {
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .keep-with-next {
+            break-after: avoid;
+            page-break-after: avoid;
+        }
+
+        /* ระบบแสดง/ซ่อนเฉลยสำหรับครู */
+        .teacher-answer-box {
+            display: none;
+        }
+        body.show-answers .teacher-answer-box {
+            display: block;
+        }
+        body.show-answers .choice-item.is-correct {
+            background-color: #dcfce7 !important;
+            border-color: #16a34a !important;
+            color: #14532d !important;
+            font-weight: 600;
+        }
+        body.show-answers .choice-item.is-correct .choice-badge {
+            background-color: #16a34a !important;
+            color: #ffffff !important;
+            border-color: #16a34a !important;
+        }
+
+        /* กล่องข้อความแจ้งเตือนแบบลอย */
+        #toast-notification {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        /* การจัดรูปแบบสำหรับการพิมพ์ / บันทึกเป็น PDF (A4) */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 12mm 14mm 12mm 14mm;
+            }
+
+            body {
+                background-color: #ffffff !important;
+                font-size: 13.5px !important;
+                line-height: 1.5 !important;
+                color: #000000 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .main-container {
+                max-width: 100% !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+            }
+
+            .doc-padding {
+                padding: 0 !important;
+            }
+
+            /* ป้องกันการแบ่งข้อข้ามหน้าอย่างเคร่งครัด */
+            .question-card, .worksheet-item, .theory-box {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+                margin-bottom: 10px !important;
+            }
+
+            .writing-line {
+                height: 1.85rem !important;
+                border-bottom: 1px dotted #64748b !important;
+            }
+
+            /* เริ่มส่วนแบบทดสอบขึ้นหน้าใหม่เมื่อพิมพ์ */
+            .page-break-before {
+                break-before: page !important;
+                page-break-before: always !important;
+            }
+
+            .choices-grid {
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 6px 12px !important;
+            }
+
+            .choice-item {
+                padding: 4px 8px !important;
+                border: 1px solid #cbd5e1 !important;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- แถบปุ่มควบคุมด้านบน (Sticky Control Bar - ซ่อนอัตโนมัติเมื่อพิมพ์) -->
+    <header class="no-print sticky top-0 z-50 bg-slate-900/95 backdrop-blur-md text-white border-b border-slate-700 shadow-lg">
+        <div class="max-w-[1200px] mx-auto px-4 py-3 flex flex-col md:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-teal-600 flex items-center justify-center font-bold text-lg shadow-inner text-white">
+                    $s^2$
+                </div>
+                <div>
+                    <h1 class="font-bold text-base sm:text-lg leading-tight text-white">ระบบสร้างใบงานและแบบทดสอบคณิตศาสตร์</h1>
+                    <p class="text-xs text-slate-300">ชุดที่ 5: การวัดการกระจายของข้อมูล (Measures of Dispersion)</p>
+                </div>
+            </div>
+
+            <!-- ปุ่มสั่งการ 3 ปุ่มหลัก -->
+            <div class="flex flex-wrap items-center justify-center gap-2.5">
+                <button id="btn-regenerate" onclick="generateAllContent(true)" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 active:scale-95 text-white font-medium text-sm transition shadow-md cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    <span>สร้างแบบทดสอบใหม่</span>
+                </button>
+
+                <button id="btn-toggle-answer" onclick="toggleAnswers()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-medium text-sm transition shadow-md cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span id="btn-answer-text">เฉลยสำหรับครู: ปิด</span>
+                </button>
+
+                <button onclick="printDocument()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-semibold text-sm transition shadow-md cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                    <span>พิมพ์ / บันทึกเป็น PDF</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- กล่องข้อความแจ้งเตือนแบบลอย -->
+    <div id="toast-notification" class="no-print fixed bottom-5 right-5 z-50 opacity-0 pointer-events-none translate-y-3 bg-slate-800 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 text-sm flex items-center gap-2.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-teal-400"></span>
+        <span id="toast-message">สุ่มสร้างโจทย์และตัวเลือกใหม่เรียบร้อยแล้ว</span>
+    </div>
+
+    <!-- เฟรมหลักความกว้าง 1200px -->
+    <main class="main-container my-0 md:my-6 rounded-none md:rounded-2xl overflow-hidden border border-slate-200">
+        <div class="doc-padding p-6 sm:p-10">
+
+            <!-- ===================================================================== -->
+            <!-- ส่วนที่ 1: หัวเอกสาร (Header) และกรอบสรุปสูตรสำคัญ -->
+            <!-- ===================================================================== -->
+            <div class="section-header-block border-2 border-slate-800 rounded-2xl p-5 sm:p-6 mb-6 bg-slate-50/70">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-300 pb-4 mb-4">
+                    <div>
+                        <div class="inline-block px-3 py-1 rounded-lg bg-teal-100 text-teal-900 font-semibold text-xs mb-1.5 border border-teal-200">
+                            รายวิชาคณิตศาสตร์พื้นฐาน • ระดับชั้นมัธยมศึกษาตอนปลาย (สถิติและการวิเคราะห์ข้อมูล)
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">
+                            ชุดที่ 5: การวัดการกระจายของข้อมูล (Measures of Dispersion)
+                        </h2>
+                        <p class="text-sm text-slate-600 mt-0.5">
+                            ครอบคลุมพิสัย ($\text{Range}$), พิสัยระหว่างควอร์ไทล์ ($\text{IQR}$), ส่วนเบี่ยงเบนมาตรฐาน ($s, \sigma$), ความแปรปรวน ($s^2, \sigma^2$), สูตรแบบเร็ว และการแปลงเชิงเส้น
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-3 self-end md:self-center">
+                        <div class="border-2 border-slate-800 rounded-xl px-4 py-2 text-center bg-white min-w-[110px]">
+                            <div class="text-xs text-slate-500 font-medium">รหัสชุดฝึก</div>
+                            <div id="set-code" class="font-bold text-base text-teal-700">#ST5-000</div>
+                        </div>
+                        <div class="border-2 border-slate-800 rounded-xl px-4 py-2 text-center bg-white min-w-[110px]">
+                            <div class="text-xs text-slate-500 font-medium">คะแนนรวม</div>
+                            <div class="font-bold text-base text-slate-800">........ / 40</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ช่องกรอกข้อมูลนักเรียน -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm sm:text-base text-slate-800">
+                    <div class="sm:col-span-2 flex items-end gap-2">
+                        <span class="font-semibold whitespace-nowrap">ชื่อ - นามสกุล:</span>
+                        <span class="header-input-line flex-1"></span>
+                    </div>
+                    <div class="flex items-end gap-2">
+                        <span class="font-semibold whitespace-nowrap">ชั้น:</span>
+                        <span class="header-input-line flex-1"></span>
+                    </div>
+                    <div class="flex items-end gap-2">
+                        <span class="font-semibold whitespace-nowrap">เลขที่:</span>
+                        <span class="header-input-line w-16"></span>
+                        <span class="font-semibold whitespace-nowrap ml-1">วันที่:</span>
+                        <span class="header-input-line flex-1"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- กรอบสรุปสูตรสำคัญ (Formula Summary Box) พร้อมแผนภาพ SVG -->
+            <section class="theory-box mb-8 border border-slate-300 rounded-2xl p-5 bg-white">
+                <h3 class="font-bold text-base sm:text-lg text-slate-900 mb-3 flex items-center gap-2">
+                    <span class="w-2 h-6 bg-teal-600 rounded-full inline-block"></span>
+                    สรุปสูตรการวัดการกระจายสัมบูรณ์และสมบัติการแปลงข้อมูลเชิงเส้น
+                </h3>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm mb-4">
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                        <div class="font-bold text-teal-900 mb-1.5">1. การกระจายจากตำแหน่งข้อมูล & ความแปรปรวนพื้นฐาน</div>
+                        <ul class="space-y-1.5 text-slate-700 list-disc list-inside">
+                            <li><strong>พิสัย ($\text{Range}$):</strong> $\text{Range} = x_{\max} - x_{\min}$</li>
+                            <li><strong>พิสัยระหว่างควอร์ไทล์ ($\text{IQR}$):</strong> $\text{IQR} = Q_3 - Q_1$ (ตำแหน่ง $Q_r = \frac{r(N+1)}{4}$)</li>
+                            <li><strong>กลุ่มตัวอย่าง ($n$):</strong> $s^2 = \frac{\sum_{i=1}^{n} (x_i - \bar{x})^2}{n - 1}$ และ $s = \sqrt{s^2}$</li>
+                            <li><strong>ประชากร ($N$):</strong> $\sigma^2 = \frac{\sum_{i=1}^{N} (x_i - \mu)^2}{N}$ และ $\sigma = \sqrt{\sigma^2}$</li>
+                        </ul>
+                    </div>
+
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                        <div class="font-bold text-teal-900 mb-1.5">2. สูตรความแปรปรวนแบบเร็ว & ผลกระทบเมื่อข้อมูลเปลี่ยน</div>
+                        <ul class="space-y-1.5 text-slate-700 list-disc list-inside">
+                            <li><strong>สูตรแบบเร็ว (ประชากร):</strong> $\sigma^2 = \frac{\sum x^2}{N} - \mu^2$</li>
+                            <li><strong>สูตรแบบเร็ว (ตัวอย่าง):</strong> $s^2 = \frac{\sum x^2 - n\bar{x}^2}{n - 1} = \frac{n\sum x^2 - (\sum x)^2}{n(n-1)}$</li>
+                            <li><strong>การแปลงเชิงเส้น $y_i = a x_i + b$:</strong>
+                                <span class="block pl-4 text-xs sm:text-sm text-slate-800 mt-0.5">
+                                    • ค่าเฉลี่ยเปลี่ยนตามทั้งคูณและบวก: $\bar{y} = a\bar{x} + b$<br>
+                                    • ส่วนเบี่ยงเบนมาตรฐาน & พิสัย & IQR <strong>ไม่เปลี่ยนเมื่อบวก/ลบ $b$</strong> แต่เปลี่ยนตามขนาดคูณ: $s_y = |a| s_x$ และ $s_y^2 = a^2 s_x^2$
+                                </span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- แผนภาพ SVG แสดง Box Plot (Range, IQR) และผลกระทบของการบวก vs คูณค่าคงที่ -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+                    <!-- แผนภาพ Box Plot -->
+                    <div class="border border-slate-200 rounded-xl p-3 bg-teal-50/30 text-center">
+                        <div class="font-bold text-sm text-teal-900 mb-1">แผนภาพกล่อง (Box Plot): พิสัย (Range) และ IQR</div>
+                        <svg viewBox="0 0 380 115" class="w-full max-w-[360px] mx-auto h-auto">
+                            <!-- เส้นแกนนอน -->
+                            <line x1="25" y1="90" x2="355" y2="90" stroke="#64748b" stroke-width="1.2"/>
+                            <!-- เส้นหนวดแมวซ้าย-ขวา -->
+                            <line x1="50" y1="45" x2="120" y2="45" stroke="#0f172a" stroke-width="2"/>
+                            <line x1="250" y1="45" x2="330" y2="45" stroke="#0f172a" stroke-width="2"/>
+                            <!-- ขีดปลาย min และ max -->
+                            <line x1="50" y1="35" x2="50" y2="55" stroke="#0f172a" stroke-width="2.2"/>
+                            <line x1="330" y1="35" x2="330" y2="55" stroke="#0f172a" stroke-width="2.2"/>
+                            <!-- กล่อง Q1 ถึง Q3 -->
+                            <rect x="120" y="28" width="130" height="34" rx="4" fill="#ccfbf1" stroke="#0d9488" stroke-width="2.2"/>
+                            <!-- เส้นมัธยฐาน Q2 -->
+                            <line x1="180" y1="28" x2="180" y2="62" stroke="#e11d48" stroke-width="2.5"/>
+                            <!-- ป้ายกำกับตำแหน่ง -->
+                            <text x="50" y="73" font-size="11" font-weight="bold" text-anchor="middle" fill="#334155">Min</text>
+                            <text x="120" y="73" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f766e">Q₁</text>
+                            <text x="180" y="73" font-size="11" font-weight="bold" text-anchor="middle" fill="#be123c">Me (Q₂)</text>
+                            <text x="250" y="73" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f766e">Q₃</text>
+                            <text x="330" y="73" font-size="11" font-weight="bold" text-anchor="middle" fill="#334155">Max</text>
+                            <!-- ปีกกาบอก IQR -->
+                            <path d="M 122 22 L 122 16 L 248 16 L 248 22" fill="none" stroke="#0d9488" stroke-width="1.5"/>
+                            <text x="185" y="12" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f766e">IQR = Q₃ - Q₁ (ช่วงกลาง 50%)</text>
+                            <!-- เส้นบอก Range ด้านล่าง -->
+                            <line x1="50" y1="102" x2="330" y2="102" stroke="#475569" stroke-width="1.5" stroke-dasharray="3,2"/>
+                            <text x="190" y="112" font-size="11" font-weight="bold" text-anchor="middle" fill="#1e293b">Range = Max - Min</text>
+                        </svg>
+                    </div>
+
+                    <!-- แผนภาพเปรียบเทียบการบวก vs การคูณ -->
+                    <div class="border border-slate-200 rounded-xl p-3 bg-indigo-50/30 text-center">
+                        <div class="font-bold text-sm text-indigo-900 mb-1">ผลกระทบของการแปลงข้อมูล: บวกค่าคงที่ vs คูณค่าคงที่</div>
+                        <svg viewBox="0 0 380 115" class="w-full max-w-[360px] mx-auto h-auto">
+                            <!-- เส้นแกน -->
+                            <line x1="20" y1="92" x2="360" y2="92" stroke="#64748b" stroke-width="1.2"/>
+                            <!-- โค้งเดิม (สีเทา/น้ำเงิน) -->
+                            <path d="M 35 92 C 65 92, 78 30, 105 30 C 132 30, 145 92, 175 92" fill="rgba(59, 130, 246, 0.15)" stroke="#2563eb" stroke-width="2"/>
+                            <text x="105" y="22" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#1d4ed8">ข้อมูลเดิม (s)</text>
+                            <!-- โค้งเลื่อนตำแหน่ง x + b (ความกว้างเท่าเดิม) -->
+                            <path d="M 115 92 C 145 92, 158 30, 185 30 C 212 30, 225 92, 255 92" fill="rgba(16, 185, 129, 0.15)" stroke="#059669" stroke-width="2" stroke-dasharray="4,2"/>
+                            <text x="195" y="22" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#047857">บวก b: การกระจายเท่าเดิม (s)</text>
+                            <!-- โค้งขยายตัว a*x (กว้างขึ้น) -->
+                            <path d="M 150 92 C 195 92, 215 55, 255 55 C 295 55, 315 92, 355 92" fill="rgba(225, 29, 72, 0.15)" stroke="#e11d48" stroke-width="2"/>
+                            <text x="275" y="47" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#be123c">คูณ a: กระจายเพิ่ม |a| เท่า (|a|s)</text>
+                            <text x="190" y="108" font-size="10.5" text-anchor="middle" fill="#334155">การบวก/ลบเพียงเลื่อนตำแหน่งข้อมูล แต่การคูณ/หารทำให้ข้อมูลยืดหรือหดตัว</text>
+                        </svg>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================================== -->
+            <!-- ส่วนที่ 2: ใบงานฝึกทักษะ (แสดงวิธีทำ 5 ข้อใหญ่ พร้อมเส้นบรรทัดประ) -->
+            <!-- ===================================================================== -->
+            <section class="mb-8">
+                <div class="keep-with-next flex items-center justify-between bg-slate-800 text-white px-5 py-3 rounded-xl mb-5">
+                    <h3 class="font-bold text-base sm:text-lg">
+                        ตอนที่ 1: ใบงานฝึกทักษะการวัดการกระจายของข้อมูล (10 คะแนน)
+                    </h3>
+                    <span class="text-xs sm:text-sm bg-slate-700 px-3 py-1 rounded-lg">แสดงวิธีทำอย่างละเอียด</span>
+                </div>
+
+                <!-- คอนเทนเนอร์บรรจุใบงาน 5 ข้อใหญ่ -->
+                <div id="worksheet-container" class="space-y-5"></div>
+            </section>
+
+            <!-- ===================================================================== -->
+            <!-- ส่วนที่ 3: แบบทดสอบปรนัย 4 ตัวเลือก จำนวน 30 ข้อ -->
+            <!-- ===================================================================== -->
+            <section class="page-break-before">
+                <div class="keep-with-next flex flex-col sm:flex-row sm:items-center justify-between bg-teal-900 text-white px-5 py-3.5 rounded-xl mb-5 gap-2">
+                    <div>
+                        <h3 class="font-bold text-base sm:text-lg">
+                            ตอนที่ 2: แบบทดสอบปรนัย 4 ตัวเลือก จำนวน 30 ข้อ (30 คะแนน)
+                        </h3>
+                        <p class="text-xs text-teal-200">คำชี้แจง: จงเลือกคำตอบที่ถูกต้องที่สุดเพียงข้อเดียว (ก, ข, ค หรือ ง)</p>
+                    </div>
+                    <span class="text-xs bg-teal-800 border border-teal-600 px-3 py-1 rounded-lg self-start sm:self-center">
+                        เวลา 60 นาที
+                    </span>
+                </div>
+
+                <!-- คอนเทนเนอร์บรรจุข้อสอบ 30 ข้อ -->
+                <div id="quiz-container" class="space-y-4"></div>
+            </section>
+
+            <!-- ท้ายกระดาษ -->
+            <footer class="mt-10 pt-4 border-t border-slate-300 text-center text-xs text-slate-500 flex flex-col sm:flex-row justify-between items-center gap-2">
+                <span>เอกสารประกอบการเรียนการสอนคณิตศาสตร์ • ชุดที่ 5: การวัดการกระจายของข้อมูล</span>
+                <span id="footer-timestamp">สร้างเมื่อ: -</span>
+            </footer>
+
+        </div>
+    </main>
+
+    <script>
+        // =========================================================================
+        // ระบบฟังก์ชันช่วยเหลือทางคณิตศาสตร์และการสุ่มตัวเลขที่ลงตัว
+        // =========================================================================
+        let isAnswerVisible = false;
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function randChoice(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function fmtNum(num, decimals = 2) {
+            const rounded = Number(Math.round(num + 'e' + decimals) + 'e-' + decimals);
+            return Number.isInteger(rounded) ? rounded.toString() : rounded.toFixed(decimals).replace(/\.?0+$/, '');
+        }
+
+        // สร้างตัวเลือกตัวเลข 4 ตัวเลือกที่ไม่ซ้ำกัน
+        function generateNumericChoices(correctVal, step = 1, decimals = 2, suffix = '') {
+            const correctStr = fmtNum(correctVal, decimals) + suffix;
+            const distractors = new Set();
+            const offsets = [-3 * step, -2 * step, -step, step, 2 * step, 3 * step, 4 * step, 0.5 * step, -0.5 * step];
+
+            let safety = 0;
+            while (distractors.size < 3 && safety < 60) {
+                safety++;
+                const offset = randChoice(offsets);
+                const candidate = correctVal + offset;
+                if (candidate >= 0) {
+                    const candStr = fmtNum(candidate, decimals) + suffix;
+                    if (candStr !== correctStr) {
+                        distractors.add(candStr);
+                    }
+                }
+            }
+
+            let fallbackStep = step;
+            while (distractors.size < 3) {
+                const candStr = fmtNum(correctVal + fallbackStep, decimals) + suffix;
+                if (candStr !== correctStr) distractors.add(candStr);
+                fallbackStep += step;
+            }
+
+            return shuffleArray([
+                { text: correctStr, isCorrect: true },
+                ...Array.from(distractors).map(d => ({ text: d, isCorrect: false }))
+            ]);
+        }
+
+        // =========================================================================
+        // ส่วนที่ 2: สร้างเนื้อหา "ใบงานฝึกทักษะ (5 ข้อใหญ่)"
+        // =========================================================================
+        function buildWorksheetItems() {
+            // ข้อ 1: พิสัย (Range) และ พิสัยระหว่างควอร์ไทล์ (IQR = Q3 - Q1) จากข้อมูล 7 จำนวน
+            const start1 = randInt(10, 18);
+            const sorted1 = [
+                start1,
+                start1 + randInt(2, 4), // Q1 (ตัวที่ 2)
+                start1 + randInt(5, 7),
+                start1 + randInt(8, 10), // Q2 (ตัวที่ 4)
+                start1 + randInt(11, 13),
+                start1 + randInt(14, 17), // Q3 (ตัวที่ 6)
+                start1 + randInt(19, 23)  // Max
+            ];
+            const range1 = sorted1[6] - sorted1[0];
+            const q1_1 = sorted1[1];
+            const q3_1 = sorted1[5];
+            const iqr1 = q3_1 - q1_1;
+
+            // ข้อ 2: ความแปรปรวน (s^2) และส่วนเบี่ยงเบนมาตรฐาน (s) ของกลุ่มตัวอย่าง
+            const mean2 = randInt(15, 25);
+            const pattern2 = randChoice([
+                { diffs: [-4, -4, 0, 4, 4], sumSq: 64, s2: 16, sStr: '4' },
+                { diffs: [-6, -6, 0, 6, 6], sumSq: 144, s2: 36, sStr: '6' },
+                { diffs: [-4, -2, 0, 2, 4], sumSq: 40, s2: 10, sStr: '\\sqrt{10} \\approx 3.16' }
+            ]);
+            const data2 = pattern2.diffs.map(d => mean2 + d);
+            const shuffled2 = shuffleArray(data2);
+
+            // ข้อ 3: ความแปรปรวน (\sigma^2) และส่วนเบี่ยงเบนมาตรฐาน (\sigma) ของประชากร โดยใช้สูตรแบบเร็ว
+            const mu3 = randInt(8, 14);
+            const pattern3 = randChoice([
+                { diffs: [-3, -1, 0, 1, 3], varVal: 4, sdStr: '2' },
+                { diffs: [-6, -2, 0, 2, 6], varVal: 16, sdStr: '4' },
+                { diffs: [-6, -4, 0, 4, 6], varVal: 20.8, sdStr: '\\sqrt{20.8} \\approx 4.56' }
+            ]);
+            const data3 = pattern3.diffs.map(d => mu3 + d);
+            const sum3 = data3.reduce((a, b) => a + b, 0);
+            const sumSq3 = data3.reduce((a, b) => a + b * b, 0);
+
+            // ข้อ 4: การประยุกต์สูตรแบบเร็ว เมื่อโจทย์กำหนดค่า N, \sum x และ \sum x^2 มาให้
+            const N4 = 10;
+            const mu4 = randInt(12, 20);
+            const sumX4 = N4 * mu4;
+            const var4 = randChoice([9, 16, 25, 36]);
+            const sd4 = Math.sqrt(var4);
+            const sumX2_4 = N4 * (var4 + mu4 * mu4);
+
+            // ข้อ 5: การวิเคราะห์ผลกระทบเมื่อข้อมูลเปลี่ยนแปลงเชิงเส้น y_i = a x_i + b
+            const oldMean5 = randInt(40, 60);
+            const oldSd5 = randChoice([4, 5, 6]);
+            const a5 = randChoice([2, 3]);
+            const b5 = randInt(5, 15);
+            const newMean5 = a5 * oldMean5 + b5;
+            const newSd5 = a5 * oldSd5;
+            const newVar5 = newSd5 * newSd5;
+
+            return [
+                {
+                    num: 1,
+                    title: 'การหาพิสัย (Range) และพิสัยระหว่างควอร์ไทล์ (IQR)',
+                    prompt: `กำหนดข้อมูลคะแนนสอบของนักเรียน 7 คน ดังนี้: <strong>${shuffleArray(sorted1).join(', ')}</strong> คะแนน จงหาพิสัย ($\\text{Range}$) ควอร์ไทล์ที่ 1 ($Q_1$) ควอร์ไทล์ที่ 3 ($Q_3$) และพิสัยระหว่างควอร์ไทล์ ($\\text{IQR}$)`,
+                    lines: 4,
+                    solution: `
+                        <strong>วิธีทำ:</strong> เรียงข้อมูลจากน้อยไปมากได้: ${sorted1.join(', ')} ($N = 7$)<br>
+                        1) <strong>พิสัย ($\\text{Range}$):</strong> $x_{\\max} - x_{\\min} = ${sorted1[6]} - ${sorted1[0]} = \\mathbf{${range1}}$ คะแนน<br>
+                        2) <strong>ตำแหน่ง $Q_1$:</strong> $\\frac{1(7+1)}{4} = 2 \\Rightarrow Q_1 = \\mathbf{${q1_1}}$ และ <strong>ตำแหน่ง $Q_3$:</strong> $\\frac{3(7+1)}{4} = 6 \\Rightarrow Q_3 = \\mathbf{${q3_1}}$<br>
+                        3) <strong>พิสัยระหว่างควอร์ไทล์ ($\\text{IQR}$):</strong> $Q_3 - Q_1 = ${q3_1} - ${q1_1} = \\mathbf{${iqr1}}$ คะแนน
+                    `
+                },
+                {
+                    num: 2,
+                    title: 'การหาความแปรปรวน ($s^2$) และส่วนเบี่ยงเบนมาตรฐาน ($s$) ของกลุ่มตัวอย่าง',
+                    prompt: `สุ่มตัวอย่างข้อมูลชุดหนึ่งมา 5 จำนวน ได้ผลดังนี้: <strong>${shuffled2.join(', ')}</strong> จงคำนวณหาความแปรปรวน ($s^2$) และส่วนเบี่ยงเบนมาตรฐาน ($s$) ของข้อมูลกลุ่มตัวอย่างชุดนี้`,
+                    lines: 5,
+                    solution: `
+                        <strong>วิธีทำ:</strong> หาค่าเฉลี่ยตัวอย่าง $\\bar{x} = \\frac{${data2.join('+')}}{5} = \\frac{${5*mean2}}{5} = ${mean2}$<br>
+                        คำนวณ $\\sum (x_i - \\bar{x})^2 = ${pattern2.diffs.map(d => `(${d})^2`).join(' + ')} = ${pattern2.sumSq}$<br>
+                        ความแปรปรวนกลุ่มตัวอย่าง: $s^2 = \\frac{\\sum (x_i - \\bar{x})^2}{n - 1} = \\frac{${pattern2.sumSq}}{5 - 1} = \\frac{${pattern2.sumSq}}{4} = \\mathbf{${pattern2.s2}}$<br>
+                        ส่วนเบี่ยงเบนมาตรฐาน: $s = \\sqrt{${pattern2.s2}} = \\mathbf{${pattern2.sStr}}$
+                    `
+                },
+                {
+                    num: 3,
+                    title: 'การหาความแปรปรวน ($\\sigma^2$) และส่วนเบี่ยงเบนมาตรฐาน ($\\sigma$) โดยใช้สูตรแบบเร็ว',
+                    prompt: `ข้อมูลประชากรชุดหนึ่งประกอบด้วย 5 จำนวน คือ <strong>${shuffleArray(data3).join(', ')}</strong> จงหาความแปรปรวน ($\\sigma^2$) และส่วนเบี่ยงเบนมาตรฐาน ($\\sigma$) โดยใช้สูตรแบบเร็ว $\\sigma^2 = \\frac{\\sum x^2}{N} - \\mu^2$`,
+                    lines: 5,
+                    solution: `
+                        <strong>วิธีทำ:</strong> หาค่าเฉลี่ยประชากร $\\mu = \\frac{${sum3}}{5} = ${mu3}$ และหาผลบวกกำลังสอง $\\sum x^2 = ${data3.map(v => `${v}^2`).join(' + ')} = ${sumSq3}$<br>
+                        แทนค่าในสูตรแบบเร็ว: $\\sigma^2 = \\frac{${sumSq3}}{5} - (${mu3})^2 = ${sumSq3 / 5} - ${mu3 * mu3} = \\mathbf{${fmtNum(pattern3.varVal)}}$<br>
+                        ดังนั้น ส่วนเบี่ยงเบนมาตรฐาน $\\sigma = \\sqrt{${fmtNum(pattern3.varVal)}} = \\mathbf{${pattern3.sdStr}}$
+                    `
+                },
+                {
+                    num: 4,
+                    title: 'การประยุกต์ใช้สูตรหาความแปรปรวนแบบเร็ว',
+                    prompt: `ในการสำรวจข้อมูลประชากรชุดหนึ่งซึ่งมีทั้งหมด $N = ${N4}$ จำนวน พบว่าผลรวมของข้อมูลทั้งหมด $\\sum x = ${sumX4}$ และผลรวมของกำลังสองของข้อมูลแต่ละตัว $\\sum x^2 = ${sumX2_4}$ จงหาค่าเฉลี่ยเลขคณิต ($\\mu$) ความแปรปรวน ($\\sigma^2$) และส่วนเบี่ยงเบนมาตรฐาน ($\\sigma$)`,
+                    lines: 4,
+                    solution: `
+                        <strong>วิธีทำ:</strong> 1) ค่าเฉลี่ยเลขคณิต: $\\mu = \\frac{\\sum x}{N} = \\frac{${sumX4}}{${N4}} = \\mathbf{${mu4}}$<br>
+                        2) ความแปรปรวน: $\\sigma^2 = \\frac{\\sum x^2}{N} - \\mu^2 = \\frac{${sumX2_4}}{${N4}} - (${mu4})^2 = ${sumX2_4 / N4} - ${mu4 * mu4} = \\mathbf{${var4}}$<br>
+                        3) ส่วนเบี่ยงเบนมาตรฐาน: $\\sigma = \\sqrt{${var4}} = \\mathbf{${sd4}}$
+                    `
+                },
+                {
+                    num: 5,
+                    title: 'ผลกระทบเมื่อข้อมูลเปลี่ยนแปลงเชิงเส้น ($y_i = a x_i + b$)',
+                    prompt: `คะแนนสอบวิชาฟิสิกส์ของนักเรียนห้องหนึ่งมีค่าเฉลี่ยเลขคณิตเท่ากับ ${oldMean5} คะแนน และส่วนเบี่ยงเบนมาตรฐานเท่ากับ ${oldSd5} คะแนน หากครูผู้สอนปรับคะแนนใหม่โดยนำคะแนนเดิมของทุกคนมาคูณด้วย ${a5} แล้วบวกเพิ่มอีก ${b5} คะแนน จงหาค่าเฉลี่ยเลขคณิต ส่วนเบี่ยงเบนมาตรฐาน และความแปรปรวนของคะแนนชุดใหม่`,
+                    lines: 4,
+                    solution: `
+                        <strong>วิธีทำ:</strong> กำหนดความสัมพันธ์ $y_i = ${a5}x_i + ${b5}$<br>
+                        1) <strong>ค่าเฉลี่ยเลขคณิตใหม่:</strong> $\\bar{y} = ${a5}\\bar{x} + ${b5} = ${a5}(${oldMean5}) + ${b5} = \\mathbf{${newMean5}}$ คะแนน<br>
+                        2) <strong>ส่วนเบี่ยงเบนมาตรฐานใหม่:</strong> $s_y = |${a5}| s_x = ${a5}(${oldSd5}) = \\mathbf{${newSd5}}$ คะแนน (การบวก ${b5} ไม่มีผลต่อการกระจาย)<br>
+                        3) <strong>ความแปรปรวนใหม่:</strong> $s_y^2 = (${newSd5})^2 = \\mathbf{${newVar5}}$
+                    `
+                }
+            ];
+        }
+
+        // =========================================================================
+        // ส่วนที่ 3: สร้างเนื้อหา "แบบทดสอบปรนัย 4 ตัวเลือก จำนวน 30 ข้อ"
+        // =========================================================================
+        function buildQuizQuestions() {
+            const questions = [];
+
+            // ข้อ 1: หาพิสัย (Range) จากข้อมูลดิบ
+            {
+                const minVal = randInt(11, 19);
+                const maxVal = minVal + randInt(18, 28);
+                const arr = shuffleArray([minVal, minVal + 4, minVal + 9, minVal + 13, maxVal - 3, maxVal]);
+                const ans = maxVal - minVal;
+                questions.push({
+                    category: 'พิสัย (Range)',
+                    question: `จงหาพิสัย ($\\text{Range}$) ของข้อมูลต่อไปนี้: ${arr.join(', ')}`,
+                    choices: generateNumericChoices(ans, 2, 0),
+                    explanation: `$\\text{Range} = x_{\\max} - x_{\\min} = ${maxVal} - ${minVal} = ${ans}$`
+                });
+            }
+
+            // ข้อ 2: หาค่าสูงสุดเมื่อทราบพิสัยและค่าต่ำสุด
+            {
+                const minVal = randInt(22, 35);
+                const rangeVal = randInt(25, 42);
+                const maxVal = minVal + rangeVal;
+                questions.push({
+                    category: 'พิสัย (Range)',
+                    question: `ข้อมูลชุดหนึ่งมีพิสัยเท่ากับ ${rangeVal} และมีข้อมูลที่มีค่าน้อยที่สุดเท่ากับ ${minVal} ข้อมูลที่มีค่ามากที่สุดตรงกับข้อใด`,
+                    choices: generateNumericChoices(maxVal, 2, 0),
+                    explanation: `$\\text{Range} = x_{\\max} - x_{\\min} \\Rightarrow ${rangeVal} = x_{\\max} - ${minVal} \\Rightarrow x_{\\max} = ${maxVal}$`
+                });
+            }
+
+            // ข้อ 3: หาพิสัยระหว่างควอร์ไทล์ (IQR) จากข้อมูล 7 จำนวน
+            {
+                const s = randInt(10, 20);
+                const sorted = [s, s + 3, s + 5, s + 8, s + 10, s + 14, s + 19];
+                const ans = sorted[5] - sorted[1];
+                questions.push({
+                    category: 'พิสัยระหว่างควอร์ไทล์ (IQR)',
+                    question: `กำหนดข้อมูลเรียงจากน้อยไปมากคือ ${sorted.join(', ')} พิสัยระหว่างควอร์ไทล์ ($\\text{IQR}$) เท่ากับข้อใด`,
+                    choices: generateNumericChoices(ans, 1, 0),
+                    explanation: `มี 7 จำนวน ตำแหน่ง $Q_1 = \\frac{1(8)}{4} = 2$ ($Q_1 = ${sorted[1]}$) และตำแหน่ง $Q_3 = \\frac{3(8)}{4} = 6$ ($Q_3 = ${sorted[5]}$) ดังนั้น $\\text{IQR} = ${sorted[5]} - ${sorted[1]} = ${ans}$`
+                });
+            }
+
+            // ข้อ 4: หา IQR จากข้อมูลยังไม่ได้เรียงลำดับ
+            {
+                const s = randInt(15, 25);
+                const sorted = [s, s + 2, s + 6, s + 9, s + 11, s + 15, s + 20];
+                const ans = sorted[5] - sorted[1];
+                questions.push({
+                    category: 'พิสัยระหว่างควอร์ไทล์ (IQR)',
+                    question: `จงหาพิสัยระหว่างควอร์ไทล์ ($\\text{IQR}$) ของชุดข้อมูล ${shuffleArray(sorted).join(', ')}`,
+                    choices: generateNumericChoices(ans, 1, 0),
+                    explanation: `เรียงข้อมูลได้ ${sorted.join(', ')} จะได้ $Q_1 = ${sorted[1]}$ และ $Q_3 = ${sorted[5]}$ ดังนั้น $\\text{IQR} = ${sorted[5]} - ${sorted[1]} = ${ans}$`
+                });
+            }
+
+            // ข้อ 5: ข้อดีของ IQR เมื่อเทียบกับ Range
+            questions.push({
+                category: 'แนวคิด IQR vs Range',
+                question: `เหตุใดพิสัยระหว่างควอร์ไทล์ ($\\text{IQR}$) จึงเป็นตัววัดการกระจายที่ดีกว่าพิสัย ($\\text{Range}$) ในกรณีที่ข้อมูลมีค่าผิดปกติสุดโต่ง (Outlier)`,
+                choices: shuffleArray([
+                    { text: 'เพราะ $\\text{IQR}$ พิจารณาเฉพาะช่วงข้อมูลตรงกลางร้อยละ 50 จึงตัดผลกระทบของค่าสุดโต่งออก', isCorrect: true },
+                    { text: 'เพราะ $\\text{IQR}$ คำนวณจากค่าเฉลี่ยเลขคณิตของข้อมูลทุกตัวในชุดข้อมูล', isCorrect: false },
+                    { text: 'เพราะ $\\text{IQR}$ มีค่ามากกว่าหรือเท่ากับพิสัยเสมอในทุกชุดข้อมูล', isCorrect: false },
+                    { text: 'เพราะ $\\text{IQR}$ ไม่จำเป็นต้องเรียงลำดับข้อมูลจากน้อยไปมากก่อนคำนวณ', isCorrect: false }
+                ]),
+                explanation: `$\\text{IQR} = Q_3 - Q_1$ วัดการกระจายของข้อมูลช่วงกลาง 50% จึงไม่ได้รับผลกระทบจากค่าต่ำสุดหรือสูงสุดที่ผิดปกติ`
+            });
+
+            // ข้อ 6: อ่านค่า IQR จากแผนภาพกล่อง (Box Plot)
+            {
+                const minV = randInt(20, 30);
+                const q1 = minV + 10;
+                const med = q1 + 8;
+                const q3 = med + 12;
+                const maxV = q3 + 15;
+                const ans = q3 - q1;
+                questions.push({
+                    category: 'พิสัยระหว่างควอร์ไทล์ (IQR)',
+                    question: `จากแผนภาพกล่อง (Box Plot) ของคะแนนสอบชุดหนึ่ง พบว่าค่าต่ำสุด $= ${minV}$, $Q_1 = ${q1}$, มัธยฐาน $= ${med}$, $Q_3 = ${q3}$ และค่าสูงสุด $= ${maxV}$ พิสัยระหว่างควอร์ไทล์ตรงกับข้อใด`,
+                    choices: generateNumericChoices(ans, 2, 0),
+                    explanation: `$\\text{IQR} = Q_3 - Q_1 = ${q3} - ${q1} = ${ans}$`
+                });
+            }
+
+            // ข้อ 7: หาความแปรปรวนประชากร (\sigma^2) จากข้อมูล 5 ตัว
+            {
+                const mu = randInt(10, 18);
+                const data = [mu - 3, mu - 1, mu, mu + 1, mu + 3];
+                questions.push({
+                    category: 'ความแปรปรวนประชากร',
+                    question: `ข้อมูลประชากรชุดหนึ่งประกอบด้วย ${shuffleArray(data).join(', ')} ความแปรปรวนของประชากร ($\\sigma^2$) เท่ากับเท่าใด`,
+                    choices: generateNumericChoices(4, 1, 0),
+                    explanation: `$\\mu = ${mu}$ และ $\\sum (x_i - \\mu)^2 = (-3)^2 + (-1)^2 + 0^2 + 1^2 + 3^2 = 20$ ดังนั้น $\\sigma^2 = \\frac{20}{5} = 4$`
+                });
+            }
+
+            // ข้อ 8: หาส่วนเบี่ยงเบนมาตรฐานประชากร (\sigma) จากข้อมูล 5 ตัว
+            {
+                const mu = randInt(12, 22);
+                const data = [mu - 6, mu - 2, mu, mu + 2, mu + 6];
+                questions.push({
+                    category: 'ส่วนเบี่ยงเบนมาตรฐานประชากร',
+                    question: `ข้อมูลประชากรชุดหนึ่งคือ ${shuffleArray(data).join(', ')} ส่วนเบี่ยงเบนมาตรฐานของประชากร ($\\sigma$) เท่ากับข้อใด`,
+                    choices: generateNumericChoices(4, 1, 0),
+                    explanation: `$\\mu = ${mu}$, $\\sum (x_i - \\mu)^2 = 36 + 4 + 0 + 4 + 36 = 80 \\Rightarrow \\sigma^2 = \\frac{80}{5} = 16 \\Rightarrow \\sigma = 4$`
+                });
+            }
+
+            // ข้อ 9: หาความแปรปรวนกลุ่มตัวอย่าง (s^2) หารด้วย n - 1
+            {
+                const mean = randInt(14, 24);
+                const data = [mean - 4, mean - 4, mean, mean + 4, mean + 4];
+                questions.push({
+                    category: 'ความแปรปรวนตัวอย่าง',
+                    question: `สุ่มตัวอย่างข้อมูลมา 5 จำนวน ได้ดังนี้: ${shuffleArray(data).join(', ')} ความแปรปรวนของกลุ่มตัวอย่าง ($s^2$) เท่ากับเท่าใด`,
+                    choices: generateNumericChoices(16, 2, 0),
+                    explanation: `$\\bar{x} = ${mean}$, $\\sum (x_i - \\bar{x})^2 = 16 + 16 + 0 + 16 + 16 = 64$ หารด้วย $n - 1 = 4$ จะได้ $s^2 = \\frac{64}{4} = 16$`
+                });
+            }
+
+            // ข้อ 10: หาส่วนเบี่ยงเบนมาตรฐานกลุ่มตัวอย่าง (s)
+            {
+                const mean = randInt(20, 30);
+                const data = [mean - 6, mean - 6, mean, mean + 6, mean + 6];
+                questions.push({
+                    category: 'ส่วนเบี่ยงเบนมาตรฐานตัวอย่าง',
+                    question: `ข้อมูลกลุ่มตัวอย่างชุดหนึ่งประกอบด้วย ${shuffleArray(data).join(', ')} ส่วนเบี่ยงเบนมาตรฐาน ($s$) ของข้อมูลชุดนี้ตรงกับข้อใด`,
+                    choices: generateNumericChoices(6, 1, 0),
+                    explanation: `$\\bar{x} = ${mean}$, $\\sum (x_i - \\bar{x})^2 = 144 \\Rightarrow s^2 = \\frac{144}{5-1} = 36 \\Rightarrow s = \\sqrt{36} = 6$`
+                });
+            }
+
+            // ข้อ 11: ความสัมพันธ์ระหว่าง s และ s^2
+            {
+                const sVal = randChoice([2.5, 3.5, 4.5, 5.5]);
+                const s2Val = sVal * sVal;
+                questions.push({
+                    category: 'ความแปรปรวนและส่วนเบี่ยงเบน',
+                    question: `ถ้ากลุ่มตัวอย่างชุดหนึ่งมีส่วนเบี่ยงเบนมาตรฐาน ($s$) เท่ากับ ${sVal} แล้วความแปรปรวน ($s^2$) ของกลุ่มตัวอย่างชุดนี้เท่ากับข้อใด`,
+                    choices: generateNumericChoices(s2Val, 2, 2),
+                    explanation: `ความแปรปรวนคือส่วนเบี่ยงเบนมาตรฐานยกกำลังสอง: $s^2 = (${sVal})^2 = ${fmtNum(s2Val, 2)}$`
+                });
+            }
+
+            // ข้อ 12: เปรียบเทียบตัวหาร n-1 และ N
+            {
+                const sumSq = 100;
+                questions.push({
+                    category: 'ความแปรปรวนตัวอย่าง vs ประชากร',
+                    question: `ข้อมูลชุดหนึ่งมี 5 จำนวน และมีผลรวมกำลังสองของส่วนเบี่ยงเบน $\\sum (x_i - \\bar{x})^2 = ${sumSq}$ หากพิจารณาข้อมูลชุดนี้เป็น <strong>กลุ่มตัวอย่าง</strong> ความแปรปรวน ($s^2$) จะมีค่าเท่าใด`,
+                    choices: generateNumericChoices(25, 5, 0),
+                    explanation: `สำหรับกลุ่มตัวอย่าง ต้องหารด้วย $n - 1 = 5 - 1 = 4$ ดังนั้น $s^2 = \\frac{100}{4} = 25$`
+                });
+            }
+
+            // ข้อ 13: หาค่าผลรวมกำลังสองส่วนเบี่ยงเบนเมื่อทราบ s
+            {
+                const n = 10;
+                const s = randChoice([2, 3, 4]);
+                const ans = (n - 1) * s * s;
+                questions.push({
+                    category: 'ความแปรปรวนตัวอย่าง',
+                    question: `กลุ่มตัวอย่างขนาด $n = ${n}$ มีส่วนเบี่ยงเบนมาตรฐาน $s = ${s}$ ค่าของ $\\sum_{i=1}^{10} (x_i - \\bar{x})^2$ เท่ากับข้อใด`,
+                    choices: generateNumericChoices(ans, 9, 0),
+                    explanation: `จาก $s^2 = \\frac{\\sum (x_i - \\bar{x})^2}{n-1}$ จะได้ $\\sum (x_i - \\bar{x})^2 = (10-1)(${s}^2) = 9(${s*s}) = ${ans}$`
+                });
+            }
+
+            // ข้อ 14: ระบุสูตรความแปรปรวนแบบเร็วที่ถูกต้อง
+            questions.push({
+                category: 'สูตรความแปรปรวนแบบเร็ว',
+                question: `ข้อใดคือสูตรการหาความแปรปรวนของประชากรแบบเร็วที่ถูกต้อง`,
+                choices: shuffleArray([
+                    { text: '$\\sigma^2 = \\frac{\\sum x^2}{N} - \\bar{x}^2$', isCorrect: true },
+                    { text: '$\\sigma^2 = \\frac{(\\sum x)^2}{N} - \\bar{x}^2$', isCorrect: false },
+                    { text: '$\\sigma^2 = \\frac{\\sum x^2 - \\bar{x}^2}{N}$', isCorrect: false },
+                    { text: '$\\sigma^2 = \\sqrt{\\frac{\\sum x^2}{N} - \\bar{x}^2}$', isCorrect: false }
+                ]),
+                explanation: `สูตรแบบเร็วคือ $\\sigma^2 = \\frac{\\sum x^2}{N} - \\mu^2$ (หรือเขียนแทนค่าเฉลี่ยด้วย $\\bar{x}$ เป็น $\\frac{\\sum x^2}{N} - \\bar{x}^2$)`
+            });
+
+            // ข้อ 15: คำนวณ \sigma^2 เมื่อกำหนด N, \sum x^2 และ \bar{x}
+            {
+                const N = 10;
+                const xbar = randInt(5, 9);
+                const varAns = randChoice([4, 9, 11, 15]);
+                const sumX2 = N * (varAns + xbar * xbar);
+                questions.push({
+                    category: 'สูตรความแปรปรวนแบบเร็ว',
+                    question: `ข้อมูลประชากรชุดหนึ่งมี $N = ${N}$ มีค่าเฉลี่ยเลขคณิตเท่ากับ ${xbar} และผลรวมกำลังสองของข้อมูล $\\sum x^2 = ${sumX2}$ ความแปรปรวนของข้อมูลชุดนี้เท่ากับเท่าใด`,
+                    choices: generateNumericChoices(varAns, 2, 0),
+                    explanation: `$\\sigma^2 = \\frac{\\sum x^2}{N} - \\bar{x}^2 = \\frac{${sumX2}}{${N}} - ${xbar}^2 = ${sumX2/N} - ${xbar*xbar} = ${varAns}$`
+                });
+            }
+
+            // ข้อ 16: คำนวณ \sigma เมื่อกำหนด N, \sum x และ \sum x^2
+            {
+                const N = 20;
+                const mu = randInt(6, 10);
+                const sumX = N * mu;
+                const sdAns = randChoice([3, 4, 5]);
+                const sumX2 = N * (sdAns * sdAns + mu * mu);
+                questions.push({
+                    category: 'สูตรความแปรปรวนแบบเร็ว',
+                    question: `ประชากรชุดหนึ่งมี $N = ${N}$ พบว่า $\\sum x = ${sumX}$ และ $\\sum x^2 = ${sumX2}$ ส่วนเบี่ยงเบนมาตรฐานของประชากรชุดนี้เท่ากับข้อใด`,
+                    choices: generateNumericChoices(sdAns, 1, 0),
+                    explanation: `$\\mu = \\frac{${sumX}}{${N}} = ${mu}$ และ $\\sigma^2 = \\frac{${sumX2}}{${N}} - ${mu}^2 = ${sdAns*sdAns}$ ดังนั้น $\\sigma = ${sdAns}$`
+                });
+            }
+
+            // ข้อ 17: หาค่า \sum x^2 ย้อนกลับ เมื่อทราบ N, \bar{x} และ \sigma
+            {
+                const N = 10;
+                const mu = randInt(8, 12);
+                const sd = randChoice([2, 3, 4]);
+                const ans = N * (sd * sd + mu * mu);
+                questions.push({
+                    category: 'ประยุกต์สูตรแบบเร็ว',
+                    question: `ข้อมูลประชากร 10 จำนวน มีค่าเฉลี่ยเลขคณิตเท่ากับ ${mu} และส่วนเบี่ยงเบนมาตรฐานเท่ากับ ${sd} ผลรวมกำลังสองของข้อมูลทุกตัว ($\\sum x^2$) มีค่าเท่าใด`,
+                    choices: generateNumericChoices(ans, 20, 0),
+                    explanation: `จาก $\\sigma^2 = \\frac{\\sum x^2}{N} - \\mu^2 \\Rightarrow ${sd}^2 = \\frac{\\sum x^2}{10} - ${mu}^2 \\Rightarrow \\sum x^2 = 10(${sd*sd} + ${mu*mu}) = ${ans}$`
+                });
+            }
+
+            // ข้อ 18: หาค่า \sum x^2 ย้อนกลับ เมื่อทราบ N, \sum x และ \sigma^2
+            {
+                const N = 5;
+                const mu = randInt(4, 9);
+                const sumX = N * mu;
+                const varVal = randChoice([6, 8, 12]);
+                const ans = N * (varVal + mu * mu);
+                questions.push({
+                    category: 'ประยุกต์สูตรแบบเร็ว',
+                    question: `ข้อมูลประชากร 5 จำนวน มีผลรวม $\\sum x = ${sumX}$ และมีความแปรปรวนเท่ากับ ${varVal} แล้วค่าของ $\\sum x^2$ ตรงกับข้อใด`,
+                    choices: generateNumericChoices(ans, 10, 0),
+                    explanation: `$\\mu = \\frac{${sumX}}{5} = ${mu}$ จาก $\\frac{\\sum x^2}{5} - ${mu}^2 = ${varVal} \\Rightarrow \\sum x^2 = 5(${varVal} + ${mu*mu}) = ${ans}$`
+                });
+            }
+
+            // ข้อ 19: คำนวณสูตรแบบเร็วกับตัวเลขจริง 4 จำนวน
+            {
+                const shift = randChoice([0, 1, 2]);
+                const nums = [1 + shift, 3 + shift, 5 + shift, 7 + shift];
+                const mu = 4 + shift;
+                const sumX2 = nums.reduce((acc, v) => acc + v * v, 0);
+                questions.push({
+                    category: 'สูตรความแปรปรวนแบบเร็ว',
+                    question: `ข้อมูลประชากร 4 จำนวน คือ ${nums.join(', ')} มีค่า $\\sum x^2 = ${sumX2}$ ความแปรปรวนของข้อมูลชุดนี้เท่ากับข้อใด`,
+                    choices: generateNumericChoices(5, 1, 0),
+                    explanation: `$\\mu = ${mu}$ ใช้สูตรแบบเร็ว: $\\sigma^2 = \\frac{${sumX2}}{4} - (${mu})^2 = ${sumX2/4} - ${mu*mu} = 5$`
+                });
+            }
+
+            // ข้อ 20: ความสัมพันธ์เมื่อ \sum x^2 = N \bar{x}^2
+            questions.push({
+                category: 'วิเคราะห์สูตรแบบเร็ว',
+                question: `ถ้าข้อมูลประชากรชุดหนึ่งมีสมบัติว่า $\\frac{\\sum x^2}{N} = \\bar{x}^2$ ข้อใดสรุปเกี่ยวกับข้อมูลชุดนี้ได้ถูกต้องที่สุด`,
+                choices: shuffleArray([
+                    { text: 'ข้อมูลทุกตัวในชุดข้อมูลมีค่าเท่ากันหมด และมีความแปรปรวนเป็น 0', isCorrect: true },
+                    { text: 'ข้อมูลชุดนี้มีการกระจายตัวสูงมากและมีค่าผิดปกติสุดโต่ง', isCorrect: false },
+                    { text: 'ค่าเฉลี่ยเลขคณิตของข้อมูลชุดนี้ต้องมีค่าเท่ากับ 0 เสมอ', isCorrect: false },
+                    { text: 'พิสัยระหว่างควอร์ไทล์ของข้อมูลชุดนี้มีค่ามากกว่า 0 เสมอ', isCorrect: false }
+                ]),
+                explanation: `เมื่อ $\\frac{\\sum x^2}{N} = \\bar{x}^2$ จะได้ว่า $\\sigma^2 = 0$ ซึ่งเกิดขึ้นได้กรณีเดียวคือข้อมูลทุกตัวมีค่าเท่ากัน`
+            });
+
+            // ข้อ 21: บวกค่าคงที่ทุกตัว -> ส่วนเบี่ยงเบนมาตรฐานเท่าเดิม
+            {
+                const oldS = randInt(4, 9);
+                const addK = randInt(5, 15);
+                questions.push({
+                    category: 'การแปลงข้อมูล (บวกค่าคงที่)',
+                    question: `ข้อมูลชุดหนึ่งมีส่วนเบี่ยงเบนมาตรฐานเท่ากับ ${oldS} ถ้านำ ${addK} ไปบวกกับข้อมูลทุกตัวในชุดข้อมูลนี้ ส่วนเบี่ยงเบนมาตรฐานของข้อมูลชุดใหม่จะเท่ากับข้อใด`,
+                    choices: generateNumericChoices(oldS, 2, 0),
+                    explanation: `การบวกค่าคงที่ทุกตัวเป็นการเลื่อนตำแหน่งข้อมูลเท่านั้น การกระจายไม่เปลี่ยนแปลง ดังนั้น $s_{\\text{ใหม่}} = ${oldS}$`
+                });
+            }
+
+            // ข้อ 22: ลบค่าคงที่ทุกตัว -> ความแปรปรวนเท่าเดิม
+            {
+                const oldVar = randChoice([9, 16, 25, 36]);
+                const subK = randInt(3, 12);
+                questions.push({
+                    category: 'การแปลงข้อมูล (ลบค่าคงที่)',
+                    question: `คะแนนสอบของนักเรียนกลุ่มหนึ่งมีความแปรปรวนเท่ากับ ${oldVar} หากหักคะแนนนักเรียนทุกคนคนละ ${subK} คะแนน ความแปรปรวนของคะแนนชุดใหม่จะเท่ากับเท่าใด`,
+                    choices: generateNumericChoices(oldVar, 3, 0),
+                    explanation: `การลบค่าคงที่ออกจากข้อมูลทุกตัวไม่ทำให้การกระจายเปลี่ยนแปลง ความแปรปรวนยังคงเท่ากับ ${oldVar}`
+                });
+            }
+
+            // ข้อ 23: คูณค่าคงที่ทุกตัว -> ส่วนเบี่ยงเบนมาตรฐานคูณ |a|
+            {
+                const oldS = randInt(3, 7);
+                const multK = randChoice([2, 3, 4]);
+                const ans = oldS * multK;
+                questions.push({
+                    category: 'การแปลงข้อมูล (คูณค่าคงที่)',
+                    question: `ข้อมูลชุดหนึ่งมีส่วนเบี่ยงเบนมาตรฐานเท่ากับ ${oldS} ถ้านำข้อมูลทุกตัวมาคูณด้วย ${multK} ส่วนเบี่ยงเบนมาตรฐานของข้อมูลชุดใหม่จะเท่ากับข้อใด`,
+                    choices: generateNumericChoices(ans, 2, 0),
+                    explanation: `เมื่อคูณข้อมูลทุกตัวด้วย $a$ ส่วนเบี่ยงเบนมาตรฐานใหม่คือ $|a|s = |${multK}|(${oldS}) = ${ans}$`
+                });
+            }
+
+            // ข้อ 24: คูณค่าคงที่ทุกตัว -> ความแปรปรวนคูณ a^2
+            {
+                const oldVar = randChoice([4, 5, 6]);
+                const multK = randChoice([2, 3]);
+                const ans = oldVar * multK * multK;
+                questions.push({
+                    category: 'การแปลงข้อมูล (คูณค่าคงที่)',
+                    question: `ข้อมูลชุดหนึ่งมีความแปรปรวนเท่ากับ ${oldVar} ถ้านำข้อมูลทุกตัวมาคูณด้วย ${multK} ความแปรปรวนของข้อมูลชุดใหม่จะเท่ากับข้อใด`,
+                    choices: generateNumericChoices(ans, 4, 0),
+                    explanation: `เมื่อคูณข้อมูลทุกตัวด้วย $a$ ความแปรปรวนใหม่คือ $a^2 s^2 = (${multK}^2)(${oldVar}) = ${ans}$`
+                });
+            }
+
+            // ข้อ 25: หารด้วยค่าคงที่ทุกตัว -> ส่วนเบี่ยงเบนมาตรฐานหารด้วย |a|
+            {
+                const divK = randChoice([2, 4, 5]);
+                const ans = randInt(3, 6);
+                const oldS = ans * divK;
+                questions.push({
+                    category: 'การแปลงข้อมูล (หารค่าคงที่)',
+                    question: `ข้อมูลชุดหนึ่งมีส่วนเบี่ยงเบนมาตรฐานเท่ากับ ${oldS} ถ้านำข้อมูลทุกตัวมาหารด้วย ${divK} ส่วนเบี่ยงเบนมาตรฐานของข้อมูลชุดใหม่จะเท่ากับเท่าใด`,
+                    choices: generateNumericChoices(ans, 1, 0),
+                    explanation: `การหารทุกตัวด้วย ${divK} คือการคูณด้วย $\\frac{1}{${divK}}$ ดังนั้น $s_{\\text{ใหม่}} = \\frac{${oldS}}{${divK}} = ${ans}$`
+                });
+            }
+
+            // ข้อ 26: การแปลงเชิงเส้น y = ax + b (ถามส่วนเบี่ยงเบนมาตรฐาน)
+            {
+                const oldS = randInt(4, 8);
+                const a = randChoice([2, 3]);
+                const b = randInt(10, 25);
+                const ans = a * oldS;
+                questions.push({
+                    category: 'การแปลงเชิงเส้น y = ax + b',
+                    question: `กำหนดให้ $y_i = ${a}x_i + ${b}$ สำหรับ $i = 1, 2, \\dots, 20$ ถ้าส่วนเบี่ยงเบนมาตรฐานของ $x_i$ เท่ากับ ${oldS} แล้วส่วนเบี่ยงเบนมาตรฐานของ $y_i$ เท่ากับข้อใด`,
+                    choices: generateNumericChoices(ans, 3, 0),
+                    explanation: `จาก $s_y = |a| s_x$ จะได้ $s_y = |${a}|(${oldS}) = ${ans}$ (ค่าคงที่ $+${b}$ ไม่มีผลต่อ $s_y$)`
+                });
+            }
+
+            // ข้อ 27: การแปลงเชิงเส้นที่มีสัมประสิทธิ์ติดลบ y = -ax + b
+            {
+                const oldS = randInt(3, 6);
+                const a = randChoice([2, 3]);
+                const b = randInt(50, 80);
+                const ans = a * oldS;
+                questions.push({
+                    category: 'การแปลงเชิงเส้น y = ax + b',
+                    question: `ถ้าข้อมูล $y_i$ สัมพันธ์กับข้อมูล $x_i$ ตามสมการ $y_i = -${a}x_i + ${b}$ โดยที่ $x_i$ มีส่วนเบี่ยงเบนมาตรฐานเท่ากับ ${oldS} แล้วส่วนเบี่ยงเบนมาตรฐานของ $y_i$ เท่ากับข้อใด`,
+                    choices: shuffleArray([
+                        { text: `${ans}`, isCorrect: true },
+                        { text: `-${ans}`, isCorrect: false },
+                        { text: `${ans + b}`, isCorrect: false },
+                        { text: `${oldS}`, isCorrect: false }
+                    ]),
+                    explanation: `ส่วนเบี่ยงเบนมาตรฐานต้องไม่ติดลบเสมอ: $s_y = |-${a}| s_x = ${a}(${oldS}) = ${ans}$`
+                });
+            }
+
+            // ข้อ 28: ข้อมูลทุกตัวเท่ากัน -> การกระจายเป็น 0
+            {
+                const k = randInt(15, 50);
+                questions.push({
+                    category: 'สมบัติการกระจายของข้อมูล',
+                    question: `ข้อมูลชุดหนึ่งมี 10 จำนวน คือ ${k}, ${k}, ${k}, ..., ${k} (ทุกจำนวนมีค่าเท่ากับ ${k}) ข้อใดกล่าวถูกต้อง`,
+                    choices: shuffleArray([
+                        { text: 'พิสัย พิสัยระหว่างควอร์ไทล์ ความแปรปรวน และส่วนเบี่ยงเบนมาตรฐานต่างเท่ากับ 0', isCorrect: true },
+                        { text: `ส่วนเบี่ยงเบนมาตรฐานเท่ากับ ${k} และความแปรปรวนเท่ากับ ${k*k}`, isCorrect: false },
+                        { text: `พิสัยเท่ากับ 0 แต่ส่วนเบี่ยงเบนมาตรฐานเท่ากับ ${k}`, isCorrect: false },
+                        { text: 'ไม่สามารถหาความแปรปรวนของข้อมูลชุดนี้ได้', isCorrect: false }
+                    ]),
+                    explanation: `เมื่อข้อมูลทุกตัวเท่ากัน แสดงว่าไม่มีการกระจายของข้อมูลเลย ค่าการกระจายสัมบูรณ์ทุกชนิดจึงเป็น 0`
+                });
+            }
+
+            // ข้อ 29: การเปรียบเทียบความสม่ำเสมอของข้อมูล 2 ชุด
+            questions.push({
+                category: 'การเปรียบเทียบการกระจาย',
+                question: `ในการคัดเลือกนักกีฬายิงธนูตัวแทนโรงเรียน พบว่านักกีฬา A ยิงได้คะแนนเฉลี่ย 85 คะแนน ($s = 2.1$) และนักกีฬา B ยิงได้คะแนนเฉลี่ย 85 คะแนน ($s = 7.8$) ข้อใดสรุปได้ถูกต้อง`,
+                choices: shuffleArray([
+                    { text: 'นักกีฬา A มีความสม่ำเสมอในการทำคะแนนมากกว่านักกีฬา B', isCorrect: true },
+                    { text: 'นักกีฬา B มีความสม่ำเสมอในการทำคะแนนมากกว่านักกีฬา A', isCorrect: false },
+                    { text: 'นักกีฬาทั้งสองคนมีคะแนนเกาะกลุ่มใกล้เคียงค่าเฉลี่ยเท่ากัน', isCorrect: false },
+                    { text: 'นักกีฬา A ทำคะแนนสูงสุดได้มากกว่านักกีฬา B แน่นอน', isCorrect: false }
+                ]),
+                explanation: `ค่าส่วนเบี่ยงเบนมาตรฐาน ($s$) ยิ่งน้อย แสดงว่าข้อมูลยิ่งเกาะกลุ่มใกล้ค่าเฉลี่ยและมีความสม่ำเสมอมากกว่า`
+            });
+
+            // ข้อ 30: เปรียบเทียบข้อมูล 2 ชุดที่เห็นความต่างของการกระจายชัดเจน
+            {
+                const c = randInt(20, 40);
+                questions.push({
+                    category: 'การเปรียบเทียบการกระจาย',
+                    question: `กำหนดข้อมูล 2 ชุดดังนี้<br>ชุดที่ 1: ${c-1}, ${c}, ${c}, ${c}, ${c+1}<br>ชุดที่ 2: ${c-10}, ${c-5}, ${c}, ${c+5}, ${c+10}<br>ข้อใดเปรียบเทียบค่ากลางและการกระจายของข้อมูลทั้งสองชุดได้ถูกต้อง`,
+                    choices: shuffleArray([
+                        { text: 'ทั้งสองชุดมีค่าเฉลี่ยเลขคณิตเท่ากัน แต่ชุดที่ 2 มีส่วนเบี่ยงเบนมาตรฐานมากกว่า', isCorrect: true },
+                        { text: 'ทั้งสองชุดมีค่าเฉลี่ยเลขคณิตและส่วนเบี่ยงเบนมาตรฐานเท่ากันทุกประการ', isCorrect: false },
+                        { text: 'ชุดที่ 1 มีส่วนเบี่ยงเบนมาตรฐานมากกว่าชุดที่ 2 เพราะข้อมูลซ้ำกันหลายตัว', isCorrect: false },
+                        { text: 'ชุดที่ 2 มีค่าเฉลี่ยเลขคณิตมากกว่าชุดที่ 1 อยู่ 10 หน่วย', isCorrect: false }
+                    ]),
+                    explanation: `ทั้งสองชุดมีค่าเฉลี่ยเท่ากับ ${c} เท่ากัน แต่ชุดที่ 2 มีค่าห่างจากค่าเฉลี่ยมากกว่า จึงมีส่วนเบี่ยงเบนมาตรฐานมากกว่า`
+                });
+            }
+
+            return questions;
+        }
+
+        // =========================================================================
+        // ฟังก์ชันเรนเดอร์เนื้อหาทั้งหมดและเรียก MathJax 3
+        // =========================================================================
+        function generateAllContent(showToast = false) {
+            const randomCode = Math.floor(100 + Math.random() * 900);
+            document.getElementById('set-code').textContent = `#ST5-${randomCode}`;
+
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('th-TH', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+            document.getElementById('footer-timestamp').textContent = `สร้างเอกสารเมื่อ: ${dateStr} น.`;
+
+            // 1. เรนเดอร์ใบงาน 5 ข้อใหญ่
+            const worksheetContainer = document.getElementById('worksheet-container');
+            const worksheetItems = buildWorksheetItems();
+            worksheetContainer.innerHTML = worksheetItems.map(item => {
+                let linesHtml = '';
+                for (let i = 0; i < item.lines; i++) {
+                    linesHtml += `<div class="writing-line"></div>`;
+                }
+                return `
+                    <div class="worksheet-item border border-slate-300 rounded-2xl p-4 sm:p-5 bg-white shadow-sm">
+                        <div class="flex items-start gap-2.5 mb-2">
+                            <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-800 text-white font-bold text-sm shrink-0 mt-0.5">
+                                ${item.num}
+                            </span>
+                            <div class="flex-1">
+                                <div class="text-xs font-semibold text-teal-700 mb-0.5">${item.title}</div>
+                                <div class="text-slate-900 font-medium leading-relaxed">${item.prompt}</div>
+                            </div>
+                        </div>
+
+                        <!-- บรรทัดเว้นว่างสำหรับนักเรียนเขียน -->
+                        <div class="mt-2 pl-0 sm:pl-9 space-y-0.5">
+                            ${linesHtml}
+                        </div>
+
+                        <!-- กล่องเฉลยสำหรับครู -->
+                        <div class="teacher-answer-box mt-3 ml-0 sm:ml-9 p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-950 text-sm leading-relaxed">
+                            ${item.solution}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // 2. เรนเดอร์แบบทดสอบปรนัย 30 ข้อ
+            const quizContainer = document.getElementById('quiz-container');
+            const quizQuestions = buildQuizQuestions();
+            const choiceLabels = ['ก', 'ข', 'ค', 'ง'];
+
+            quizContainer.innerHTML = quizQuestions.map((q, index) => {
+                const qNum = index + 1;
+                const choicesHtml = q.choices.map((ch, cIdx) => `
+                    <div class="choice-item ${ch.isCorrect ? 'is-correct' : ''} flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 bg-slate-50/60 transition">
+                        <span class="choice-badge inline-flex items-center justify-center w-6 h-6 rounded-full border border-slate-400 bg-white text-slate-800 font-bold text-xs shrink-0 mt-0.5">
+                            ${choiceLabels[cIdx]}
+                        </span>
+                        <span class="text-slate-800 text-sm sm:text-base leading-snug">${ch.text}</span>
+                    </div>
+                `).join('');
+
+                return `
+                    <div class="question-card border border-slate-300 rounded-2xl p-4 sm:p-5 bg-white">
+                        <div class="flex items-start justify-between gap-3 mb-3">
+                            <div class="flex items-start gap-2.5">
+                                <span class="font-bold text-teal-950 bg-teal-50 border border-teal-200 px-2.5 py-0.5 rounded-lg text-sm shrink-0 mt-0.5">
+                                    ข้อ ${qNum}
+                                </span>
+                                <div class="font-medium text-slate-900 leading-relaxed">
+                                    ${q.question}
+                                </div>
+                            </div>
+                            <span class="no-print hidden sm:inline-block text-[11px] font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-md shrink-0">
+                                ${q.category}
+                            </span>
+                        </div>
+
+                        <!-- ตัวเลือก 4 ตัวเลือก -->
+                        <div class="choices-grid grid grid-cols-1 sm:grid-cols-2 gap-2.5 pl-0 sm:pl-12">
+                            ${choicesHtml}
+                        </div>
+
+                        <!-- คำอธิบายวิธีคิดสำหรับครู -->
+                        <div class="teacher-answer-box mt-3 ml-0 sm:ml-12 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-sm">
+                            <span class="font-bold text-emerald-800">เฉลยและวิธีคิด:</span> ${q.explanation}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // สั่ง MathJax ประมวลผลสมการใหม่ทั้งหมด
+            if (window.MathJax) {
+                if (typeof MathJax.typesetClear === 'function') {
+                    MathJax.typesetClear();
+                }
+                if (typeof MathJax.typesetPromise === 'function') {
+                    MathJax.typesetPromise().catch((err) => console.error('MathJax error:', err));
+                }
+            }
+
+            if (showToast) {
+                displayToast(`สร้างชุดฝึกใหม่ (#ST5-${randomCode}) พร้อมสุ่มตัวเลขและสลับตัวเลือกแล้ว`);
+            }
+        }
+
+        // =========================================================================
+        // ฟังก์ชันสลับเปิด/ปิด เฉลยสำหรับครู
+        // =========================================================================
+        function toggleAnswers() {
+            isAnswerVisible = !isAnswerVisible;
+            const body = document.body;
+            const btnText = document.getElementById('btn-answer-text');
+            const btn = document.getElementById('btn-toggle-answer');
+
+            if (isAnswerVisible) {
+                body.classList.add('show-answers');
+                btnText.textContent = 'เฉลยสำหรับครู: เปิด';
+                btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
+                btn.classList.add('bg-rose-600', 'hover:bg-rose-500');
+                displayToast('เปิดโหมดเฉลยสำหรับครูเรียบร้อยแล้ว');
+            } else {
+                body.classList.remove('show-answers');
+                btnText.textContent = 'เฉลยสำหรับครู: ปิด';
+                btn.classList.remove('bg-rose-600', 'hover:bg-rose-500');
+                btn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+                displayToast('ปิดโหมดเฉลยแล้ว (โหมดสำหรับนักเรียน)');
+            }
+        }
+
+        // =========================================================================
+        // ฟังก์ชันพิมพ์ / บันทึกเป็น PDF
+        // =========================================================================
+        function printDocument() {
+            window.print();
+        }
+
+        // =========================================================================
+        // กล่องแจ้งเตือนแบบนุ่มนวล (แทนการใช้ alert)
+        // =========================================================================
+        let toastTimer = null;
+        function displayToast(msg) {
+            const toast = document.getElementById('toast-notification');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-3');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-3');
+            }, 3000);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const checkMathJax = setInterval(() => {
+                if (window.MathJax && window.MathJax.typesetPromise) {
+                    clearInterval(checkMathJax);
+                    generateAllContent(false);
+                }
+            }, 100);
+        });
+    </script>
+</body>
+</html>

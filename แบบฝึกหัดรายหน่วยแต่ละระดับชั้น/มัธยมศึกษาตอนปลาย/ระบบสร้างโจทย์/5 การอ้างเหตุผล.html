@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ชุดที่ 5: การอ้างเหตุผล (Arguments) - ระบบสร้างใบงานและแบบทดสอบ</title>
+
+    <!-- Google Fonts: Sarabun, Kanit, JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Kanit:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- MathJax 3 Configuration & Loader (TeX-AMS-MML_HTMLorMML) -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre']
+            },
+            startup: {
+                pageReady: () => {
+                    return MathJax.startup.defaultPageReady();
+                }
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --emerald-deep: #064e3b;
+            --emerald-main: #047857;
+            --teal-main: #0f766e;
+            --bg-outer: #f0fdf4;
+            --border-mint: #a7f3d0;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f1f5f9;
+            color: #1e293b;
+            font-size: 16.5px;
+            line-height: 1.65;
+            margin: 0;
+            padding: 0;
+        }
+
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Kanit', sans-serif;
+        }
+
+        .font-mono-code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* เฟรมหลักกึ่งกลางหน้าจอ ความกว้างสูงสุด 1200px */
+        .app-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px 16px 64px 16px;
+        }
+
+        /* แถบควบคุมด้านบน 3 ปุ่ม (ซ่อนอัตโนมัติเมื่อพิมพ์) */
+        .control-bar {
+            background: #ffffff;
+            border: 1px solid #d1fae5;
+            border-radius: 14px;
+            padding: 16px 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 20px rgba(6, 78, 59, 0.08);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            position: sticky;
+            top: 12px;
+            z-index: 40;
+        }
+
+        .btn-action {
+            font-family: 'Kanit', sans-serif;
+            font-weight: 500;
+            font-size: 15px;
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+        }
+
+        .btn-action:active {
+            transform: scale(0.97);
+        }
+
+        .btn-generate {
+            background: linear-gradient(135deg, #047857, #0f766e);
+            color: #ffffff;
+        }
+        .btn-generate:hover {
+            background: linear-gradient(135deg, #065f46, #115e59);
+            box-shadow: 0 4px 12px rgba(4, 120, 87, 0.35);
+        }
+
+        .btn-teacher {
+            background: #f8fafc;
+            color: #1e293b;
+            border: 1.5px solid #cbd5e1;
+        }
+        .btn-teacher:hover {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+        }
+        .btn-teacher.active {
+            background: linear-gradient(135deg, #b45309, #92400e);
+            color: #ffffff;
+            border-color: #92400e;
+            box-shadow: 0 4px 12px rgba(180, 83, 9, 0.32);
+        }
+
+        .btn-print {
+            background: linear-gradient(135deg, #0f172a, #334155);
+            color: #ffffff;
+        }
+        .btn-print:hover {
+            background: linear-gradient(135deg, #1e293b, #475569);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.3);
+        }
+
+        /* กรอบใบงานสีขาวสะอาดตา */
+        .worksheet-sheet {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 36px 44px;
+            box-shadow: 0 10px 30px rgba(6, 78, 59, 0.06);
+            border: 1px solid #e2e8f0;
+        }
+
+        /* ส่วนหัวใบงาน */
+        .worksheet-header {
+            border: 2px solid #047857;
+            border-radius: 12px;
+            padding: 20px 24px;
+            margin-bottom: 18px;
+            background: linear-gradient(to bottom, #ecfdf5, #ffffff);
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            border-bottom: 1.5px solid #a7f3d0;
+            padding-bottom: 14px;
+            margin-bottom: 14px;
+        }
+
+        .score-box {
+            border: 2px solid #047857;
+            border-radius: 10px;
+            padding: 8px 18px;
+            text-align: center;
+            min-width: 145px;
+            background: #ffffff;
+            flex-shrink: 0;
+        }
+
+        .student-info-grid {
+            display: grid;
+            grid-template-columns: 2.2fr 1fr 0.8fr 1.1fr;
+            gap: 14px;
+            font-size: 16px;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+        }
+
+        .info-dots {
+            flex: 1;
+            border-bottom: 1px dotted #475569;
+            height: 20px;
+        }
+
+        /* กล่องสรุปหลักการสำคัญ: โครงสร้างและหลักการตรวจสอบความสมเหตุสมผลของการอ้างเหตุผล */
+        .concept-guide-box {
+            background-color: #f0fdf4;
+            border: 1px solid #a7f3d0;
+            border-left: 5px solid #047857;
+            border-radius: 10px;
+            padding: 15px 20px;
+            margin-bottom: 22px;
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .guide-two-col {
+            display: grid;
+            grid-template-columns: 1.15fr 1fr;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .guide-subcard {
+            background: #ffffff;
+            border: 1px solid #d1fae5;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 14.5px;
+            box-shadow: 0 1px 2px rgba(6, 78, 59, 0.03);
+        }
+
+        .guide-subtitle {
+            font-family: 'Kanit', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            color: #065f46;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .rules-mini-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px 10px;
+            margin-top: 4px;
+            font-size: 13.5px;
+        }
+
+        .rule-chip {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 4px 8px;
+        }
+
+        /* หัวข้อแบ่งตอน */
+        .section-banner {
+            background-color: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            border-left: 5px solid #0f766e;
+            color: #064e3b;
+            padding: 10px 16px;
+            border-radius: 8px;
+            margin: 26px 0 16px 0;
+            font-family: 'Kanit', sans-serif;
+            font-weight: 600;
+            font-size: 17px;
+            break-after: avoid !important;
+            page-break-after: avoid !important;
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+        }
+
+        /* การ์ดโจทย์แต่ละข้อ (ห้ามตัดข้อข้ามหน้าเด็ดขาด) */
+        .question-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 15px 20px;
+            margin-bottom: 16px;
+            background-color: #ffffff;
+            transition: border-color 0.2s;
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+        }
+
+        .question-card:hover {
+            border-color: #6ee7b7;
+        }
+
+        .q-top-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .q-badge {
+            font-family: 'Kanit', sans-serif;
+            font-weight: 600;
+            color: #065f46;
+            background-color: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            border-radius: 7px;
+            min-width: 36px;
+            height: 28px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+        .q-text {
+            font-size: 16.5px;
+            font-weight: 500;
+            color: #0f172a;
+            flex: 1;
+        }
+
+        /* กล่องแสดงเหตุและผลในโจทย์ให้เป็นระเบียบ */
+        .argument-block {
+            background-color: #f8fafc;
+            border-left: 3px solid #0f766e;
+            padding: 8px 14px;
+            margin: 6px 0 8px 0;
+            border-radius: 0 8px 8px 0;
+            font-size: 16px;
+        }
+
+        .argument-conclusion {
+            border-top: 1px dashed #94a3b8;
+            margin-top: 4px;
+            padding-top: 4px;
+            font-weight: 600;
+            color: #064e3b;
+        }
+
+        /* ตัวเลือก 4 ตัวเลือก (ก, ข, ค, ง) */
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px 20px;
+            margin-left: 48px;
+            margin-bottom: 10px;
+        }
+
+        .options-grid.single-col {
+            grid-template-columns: 1fr;
+        }
+
+        .option-box {
+            padding: 7px 12px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            background-color: #f8fafc;
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            font-size: 16px;
+        }
+
+        .option-label {
+            font-weight: 700;
+            color: #047857;
+            min-width: 24px;
+        }
+
+        /* พื้นที่กรอบเส้นบรรทัดปะสำหรับนักเรียนเขียนวิธีคิด / แผนภาพสมมติเหตุเป็น T และผลเป็น F */
+        .scratchpad-box {
+            margin: 8px 0 2px 48px;
+            background-color: #fafafa;
+            border: 1px dashed #cbd5e1;
+            border-radius: 8px;
+            padding: 8px 14px 10px 14px;
+        }
+
+        .scratchpad-caption {
+            font-size: 13.5px;
+            color: #64748b;
+            font-weight: 600;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .write-line {
+            border-bottom: 1px dashed #94a3b8;
+            height: 25px;
+            width: 100%;
+        }
+
+        /* โหมดเฉลยสำหรับครู */
+        body.teacher-mode .option-box.correct-answer {
+            background-color: #fef3c7 !important;
+            border: 1.5px solid #d97706 !important;
+            color: #78350f !important;
+            font-weight: 600;
+        }
+
+        body.teacher-mode .option-box.correct-answer .option-label {
+            color: #b45309 !important;
+        }
+
+        .solution-box {
+            display: none;
+            margin: 12px 0 2px 48px;
+            padding: 10px 16px;
+            background-color: #fffbeb;
+            border-left: 4px solid #d97706;
+            border-radius: 0 8px 8px 0;
+            font-size: 15px;
+            color: #78350f;
+        }
+
+        body.teacher-mode .solution-box {
+            display: block;
+        }
+
+        /* ตารางสรุปเฉลยท้ายชุด */
+        .answer-key-footer {
+            display: none;
+            margin-top: 32px;
+            border: 2px solid #047857;
+            border-radius: 12px;
+            padding: 20px;
+            background-color: #ecfdf5;
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        body.teacher-mode .answer-key-footer {
+            display: block;
+        }
+
+        .key-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+            background: #ffffff;
+            font-size: 15px;
+        }
+
+        .key-table th, .key-table td {
+            border: 1px solid #6ee7b7;
+            padding: 6px 8px;
+            text-align: center;
+        }
+
+        .key-table th {
+            background-color: #d1fae5;
+            color: #064e3b;
+            font-family: 'Kanit', sans-serif;
+        }
+
+        /* Responsive สำหรับมือถือและแท็บเล็ต */
+        @media (max-width: 860px) {
+            .worksheet-sheet {
+                padding: 20px 16px;
+            }
+            .student-info-grid {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+            .guide-two-col {
+                grid-template-columns: 1fr;
+            }
+            .rules-mini-grid {
+                grid-template-columns: 1fr;
+            }
+            .options-grid {
+                grid-template-columns: 1fr;
+                margin-left: 0;
+            }
+            .scratchpad-box, .solution-box {
+                margin-left: 0;
+            }
+            .header-top {
+                flex-direction: column;
+            }
+            .control-bar {
+                position: static;
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .btn-group-bar {
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+            }
+        }
+
+        /* =====================================================================
+           การตั้งค่าหน้ากระดาษและการพิมพ์ / บันทึกเป็น PDF (@media print)
+           ===================================================================== */
+        @page {
+            size: A4 portrait;
+            margin: 12mm;
+        }
+
+        @media print {
+            body {
+                background-color: #ffffff !important;
+                font-size: 14px !important;
+                line-height: 1.5 !important;
+                color: #000000 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .no-print, .control-bar {
+                display: none !important;
+            }
+
+            .app-container {
+                max-width: 100% !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            .worksheet-sheet {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                border-radius: 0 !important;
+            }
+
+            .worksheet-header {
+                border: 1.5px solid #047857 !important;
+                padding: 12px 16px !important;
+                margin-bottom: 12px !important;
+                background: #ffffff !important;
+            }
+
+            .concept-guide-box {
+                padding: 10px 14px !important;
+                margin-bottom: 14px !important;
+                background: #f8fafc !important;
+                border-color: #94a3b8 !important;
+                border-left: 4px solid #047857 !important;
+            }
+
+            .guide-subcard {
+                padding: 6px 10px !important;
+                font-size: 13px !important;
+            }
+
+            .section-banner {
+                margin: 14px 0 10px 0 !important;
+                padding: 6px 12px !important;
+                font-size: 14.5px !important;
+                break-after: avoid !important;
+                page-break-after: avoid !important;
+            }
+
+            /* ห้ามตัดข้อสอบข้ามหน้าเด็ดขาด */
+            .question-card {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+                border: 1px solid #cbd5e1 !important;
+                padding: 10px 14px !important;
+                margin-bottom: 10px !important;
+            }
+
+            .q-badge {
+                min-width: 28px !important;
+                height: 24px !important;
+                font-size: 13px !important;
+            }
+
+            .q-text {
+                font-size: 14px !important;
+            }
+
+            .argument-block {
+                padding: 5px 10px !important;
+                font-size: 13.5px !important;
+                background-color: #f8fafc !important;
+            }
+
+            .options-grid {
+                margin-left: 40px !important;
+                gap: 5px 14px !important;
+                margin-bottom: 6px !important;
+            }
+
+            .option-box {
+                padding: 4px 8px !important;
+                font-size: 13.5px !important;
+                background-color: #ffffff !important;
+            }
+
+            .scratchpad-box {
+                margin: 6px 0 2px 40px !important;
+                padding: 4px 10px 6px 10px !important;
+                background-color: #ffffff !important;
+                border-color: #cbd5e1 !important;
+            }
+
+            .write-line {
+                height: 20px !important;
+            }
+
+            .solution-box {
+                margin-left: 40px !important;
+                padding: 6px 10px !important;
+                font-size: 13px !important;
+            }
+
+            .answer-key-footer {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- แถบควบคุมด้านบน 3 ปุ่ม (ซ่อนอัตโนมัติเมื่อพิมพ์) -->
+        <div class="control-bar no-print">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="bg-emerald-800 text-white text-xs font-bold px-2.5 py-1 rounded-md">คณิตศาสตร์ ม.ปลาย • A-Level</span>
+                    <h2 class="text-lg font-bold text-slate-800 m-0">ระบบสร้างใบงานและแบบทดสอบ — ตรรกศาสตร์ ชุดที่ 5</h2>
+                </div>
+                <p class="text-xs text-slate-500 mt-0.5">เรื่อง การอ้างเหตุผล (Arguments: Valid / Invalid) จำนวน 30 ข้อ พร้อมพื้นที่เขียนแผนภาพหาข้อขัดแย้ง</p>
+            </div>
+
+            <div class="btn-group-bar flex flex-wrap gap-2.5">
+                <button type="button" id="btnNewWorksheet" class="btn-action btn-generate" onclick="buildNewExam()">
+                    <i class="fa-solid fa-shuffle"></i>
+                    <span>สร้างแบบทดสอบใหม่</span>
+                </button>
+                <button type="button" id="btnToggleTeacher" class="btn-action btn-teacher" onclick="toggleTeacherAnswer()">
+                    <i class="fa-solid fa-key"></i>
+                    <span id="teacherBtnText">เฉลยสำหรับครู</span>
+                </button>
+                <button type="button" id="btnPrintPdf" class="btn-action btn-print" onclick="printAsPdf()">
+                    <i class="fa-solid fa-print"></i>
+                    <span>พิมพ์ / บันทึกเป็น PDF</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- กล่องแจ้งเตือนสถานะมุมขวาล่าง (ไม่ใช้ alert) -->
+        <div id="toastAlert" class="no-print hidden fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl text-sm flex items-center gap-2.5 z-50">
+            <i class="fa-solid fa-circle-check text-emerald-400"></i>
+            <span id="toastAlertText">สร้างแบบทดสอบชุดใหม่เรียบร้อยแล้ว</span>
+        </div>
+
+        <!-- กรอบใบงานหลัก -->
+        <div class="worksheet-sheet" id="worksheetSheet">
+
+            <!-- ส่วนหัวใบงาน -->
+            <div class="worksheet-header">
+                <div class="header-top">
+                    <div>
+                        <div class="text-sm font-semibold text-emerald-800 mb-1">กลุ่มสาระการเรียนรู้คณิตศาสตร์ • รายวิชาคณิตศาสตร์เพิ่มเติม ระดับชั้นมัธยมศึกษาปีที่ 4</div>
+                        <h1 class="text-xl md:text-2xl font-bold text-slate-900 m-0 leading-snug">
+                            แบบฝึกทักษะและแบบทดสอบ เรื่อง ตรรกศาสตร์เบื้องต้น — ชุดที่ 5: การอ้างเหตุผล (Arguments)
+                        </h1>
+                        <div class="text-xs text-slate-500 mt-1 font-mono-code" id="examSerialCode">รหัสชุดแบบทดสอบ: #ARG-5000 (จำนวน 30 ข้อ)</div>
+                    </div>
+                    <div class="score-box">
+                        <div class="text-xs font-semibold text-slate-600">คะแนนที่ได้</div>
+                        <div class="text-lg font-bold text-emerald-800 mt-1">........ / 30</div>
+                    </div>
+                </div>
+
+                <div class="student-info-grid">
+                    <div class="info-item">
+                        <span class="font-semibold whitespace-nowrap">ชื่อ-นามสกุล:</span>
+                        <div class="info-dots"></div>
+                    </div>
+                    <div class="info-item">
+                        <span class="font-semibold whitespace-nowrap">ชั้น ม.4/</span>
+                        <div class="info-dots"></div>
+                    </div>
+                    <div class="info-item">
+                        <span class="font-semibold whitespace-nowrap">เลขที่:</span>
+                        <div class="info-dots"></div>
+                    </div>
+                    <div class="info-item">
+                        <span class="font-semibold whitespace-nowrap">วันที่:</span>
+                        <div class="info-dots"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- กล่องสรุปหลักการสำคัญ: โครงสร้างและหลักการตรวจสอบความสมเหตุสมผลของการอ้างเหตุผล -->
+            <div class="concept-guide-box">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="font-heading font-semibold text-emerald-950 text-base">
+                        <i class="fa-solid fa-scale-balanced mr-1.5 text-emerald-700"></i>โครงสร้างและหลักการตรวจสอบความสมเหตุสมผลของการอ้างเหตุผล
+                    </div>
+                    <span class="text-xs font-semibold text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-full">สมเหตุสมผล (Valid) $\iff$ สัจนิรันดร์</span>
+                </div>
+
+                <div class="text-sm text-slate-700 mt-1">
+                    <strong>โครงสร้างการอ้างเหตุผล:</strong> $[(\text{เหตุ}_1 \land \text{เหตุ}_2 \land \dots \land \text{เหตุ}_n) \rightarrow \text{ผล}]$ 
+                    จะ <strong>สมเหตุสมผล (Valid)</strong> ก็ต่อเมื่อรูปแบบประพจน์นี้เป็น <strong>สัจนิรันดร์ (Tautology)</strong>
+                </div>
+
+                <div class="guide-two-col">
+                    <div class="guide-subcard">
+                        <div class="guide-subtitle">
+                            <i class="fa-solid fa-magnifying-glass-chart text-teal-600"></i>ขั้นตอนการตรวจสอบด้วยวิธีหาข้อขัดแย้ง
+                        </div>
+                        <ol class="list-decimal list-inside text-slate-700 space-y-0.5 m-0 pl-1">
+                            <li>กำหนดให้ <strong>เหตุทุกข้อเป็นจริง ($T$)</strong> และ <strong>ผลเป็นเท็จ ($F$)</strong></li>
+                            <li>แก้หาค่าความจริงของประพจน์ย่อยแต่ละตัวจากเหตุที่กำหนด</li>
+                            <li>ถ้าเกิด <strong>ข้อขัดแย้ง</strong> (ตัวแปรเดียวเป็นทั้ง $T$ และ $F$) $\implies$ <strong>สมเหตุสมผล (Valid)</strong></li>
+                            <li>ถ้า <strong>ไม่เกิดข้อขัดแย้ง</strong> (สอดคล้องครบทุกตัว) $\implies$ <strong>ไม่สมเหตุสมผล (Invalid)</strong></li>
+                        </ol>
+                    </div>
+
+                    <div class="guide-subcard">
+                        <div class="guide-subtitle">
+                            <i class="fa-solid fa-book-bookmark text-emerald-600"></i>กฎการอนุมานมาตรฐานที่สมเหตุสมผล (Valid Rules)
+                        </div>
+                        <div class="rules-mini-grid">
+                            <div class="rule-chip"><strong>1. แจงผลตามเหตุ (Modus Ponens):</strong><br>$(p \rightarrow q) \land p \implies q$</div>
+                            <div class="rule-chip"><strong>2. แจงผลค้านเหตุ (Modus Tollens):</strong><br>$(p \rightarrow q) \land \sim q \implies \sim p$</div>
+                            <div class="rule-chip"><strong>3. ตรรกบทสมมติฐาน (Chain Rule):</strong><br>$(p \rightarrow q) \land (q \rightarrow r) \implies p \rightarrow r$</div>
+                            <div class="rule-chip"><strong>4. ตรรกบทคัดเลือก (Disjunctive):</strong><br>$(p \lor q) \land \sim p \implies q$</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-xs text-slate-600 mt-2.5">
+                    <strong>คำชี้แจง:</strong> ให้นักเรียนเลือกคำตอบที่ถูกต้องที่สุดเพียงข้อเดียว (ก, ข, ค หรือ ง) พร้อมเขียนแสดงวิธีคิดหรือแผนภาพสมมติเหตุเป็น $T$ และผลเป็น $F$ ลงในกรอบเส้นประ (ข้อละ 1 คะแนน รวม 30 คะแนน)
+                </div>
+            </div>
+
+            <!-- พื้นที่แสดงรายการข้อสอบ 30 ข้อ -->
+            <div id="questionsMountArea"></div>
+
+            <!-- ตารางสรุปเฉลยท้ายชุด (แสดงเมื่อเปิดโหมดครู) -->
+            <div class="answer-key-footer" id="answerKeyFooter">
+                <div class="flex items-center justify-between border-b border-emerald-300 pb-2">
+                    <h3 class="text-lg font-bold text-emerald-900 m-0">
+                        <i class="fa-solid fa-clipboard-check mr-1.5"></i>ตารางสรุปเฉลยสำหรับครู (ชุดที่ 5: การอ้างเหตุผล Arguments)
+                    </h3>
+                    <span class="text-xs font-semibold bg-emerald-200 text-emerald-900 px-3 py-1 rounded-full">ฉบับเฉลยครูผู้สอน</span>
+                </div>
+                <div id="answerKeyTableWrap" class="overflow-x-auto"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        /**
+         * คลังข้อสอบ ชุดที่ 5: การอ้างเหตุผล (Arguments)
+         * รวม 36 ข้อคุณภาพสูง แบ่งเป็น 3 ตอน (ตอนละ 12 ข้อในคลัง -> สุ่มเลือกตอนละ 10 ข้อ รวม 30 ข้อ)
+         */
+
+        // =========================================================================
+        // คลังข้อสอบ ตอนที่ 1: พื้นฐานการอ้างเหตุผล โครงสร้างสัญลักษณ์ และกฎการอนุมาน (12 ข้อ)
+        // =========================================================================
+        const bankPart1 = [
+            {
+                q: "กำหนดการอ้างเหตุผลประกอบด้วย เหตุ 1: $p \\rightarrow q$, เหตุ 2: $q \\rightarrow r$ และ ผล: $p \\rightarrow r$ สามารถเขียนเป็นรูปแบบประพจน์เพื่อตรวจสอบความสมเหตุสมผลได้ตรงกับข้อใด",
+                lines: 2,
+                options: [
+                    "$[(p \\rightarrow q) \\land (q \\rightarrow r)] \\rightarrow (p \\rightarrow r)$",
+                    "$[(p \\rightarrow q) \\lor (q \\rightarrow r)] \\rightarrow (p \\rightarrow r)$",
+                    "$[(p \\rightarrow q) \\land (q \\rightarrow r)] \\leftrightarrow (p \\rightarrow r)$",
+                    "$(p \\rightarrow q) \\rightarrow [(q \\rightarrow r) \\land (p \\rightarrow r)]$"
+                ],
+                ans: 0,
+                exp: "โครงสร้างการอ้างเหตุผลนำเหตุทุกข้อมาเชื่อมด้วย “และ” ($\\land$) แล้วเชื่อมกับ “ผล” ด้วยตัวเชื่อม “ถ้า...แล้ว” ($\\rightarrow$) จึงได้ $[(p \\rightarrow q) \\land (q \\rightarrow r)] \\rightarrow (p \\rightarrow r)$"
+            },
+            {
+                q: "ในการตรวจสอบความสมเหตุสมผลของการอ้างเหตุผล หากกำหนดให้ <strong>เหตุทุกข้อเป็นจริง ($T$)</strong> และ <strong>ผลเป็นเท็จ ($F$)</strong> แล้วแก้หาค่าความจริงของประพจน์ย่อยพบว่า <strong>เกิดข้อขัดแย้ง</strong> ข้อสรุปใดถูกต้อง",
+                lines: 2,
+                options: [
+                    "การอ้างเหตุผลนี้ <strong>สมเหตุสมผล (Valid)</strong> เพราะรูปแบบประพจน์เป็นสัจนิรันดร์",
+                    "การอ้างเหตุผลนี้ <strong>ไม่สมเหตุสมผล (Invalid)</strong> เพราะเกิดข้อขัดแย้ง",
+                    "การอ้างเหตุผลนี้ <strong>ไม่สมเหตุสมผล (Invalid)</strong> เพราะเหตุไม่สอดคล้องกับผล",
+                    "ไม่สามารถสรุปความสมเหตุสมผลได้ ต้องเปลี่ยนผลเป็นจริง"
+                ],
+                ans: 0,
+                exp: "การสมมติให้เหตุเป็น $T$ และผลเป็น $F$ คือการสมมติให้ $[(\\text{เหตุ}_1 \\land \\dots \\land \\text{เหตุ}_n) \\rightarrow \\text{ผล}]$ เป็น $F$ เมื่อเกิดข้อขัดแย้ง แสดงว่าไม่มีทางเป็น $F$ ได้ จึงเป็นสัจนิรันดร์ (สมเหตุสมผล)"
+            },
+            {
+                q: "การอ้างเหตุผลในข้อใดใช้กฎการอนุมานแบบ <strong>แจงผลค้านเหตุ (Modus Tollens)</strong> และสมเหตุสมผล",
+                lines: 2,
+                options: [
+                    "เหตุ: $p \\rightarrow q,\\; \\sim q$ &nbsp;|&nbsp; ผล: $\\sim p$",
+                    "เหตุ: $p \\rightarrow q,\\; q$ &nbsp;|&nbsp; ผล: $p$",
+                    "เหตุ: $p \\rightarrow q,\\; \\sim p$ &nbsp;|&nbsp; ผล: $\\sim q$",
+                    "เหตุ: $p \\rightarrow q,\\; p$ &nbsp;|&nbsp; ผล: $q$"
+                ],
+                ans: 0,
+                exp: "กฎ Modus Tollens: เมื่อ $p \\rightarrow q$ เป็นจริง และผลลัพธ์ไม่เกิด ($\\sim q$ เป็นจริง) ย่อมสรุปได้ว่าเหตุไม่เกิด ($\\sim p$ เป็นจริง)"
+            },
+            {
+                q: "การอ้างเหตุผลในข้อใดเป็นการให้เหตุผลวิบัติแบบ <strong>ยืนยันผลตามเหตุ (Affirming the Consequent)</strong> ซึ่ง <strong>ไม่สมเหตุสมผล (Invalid)</strong>",
+                lines: 2,
+                options: [
+                    "เหตุ 1: $p \\rightarrow q$, เหตุ 2: $q$ &nbsp;|&nbsp; ผล: $p$",
+                    "เหตุ 1: $p \\rightarrow q$, เหตุ 2: $p$ &nbsp;|&nbsp; ผล: $q$",
+                    "เหตุ 1: $p \\lor q$, เหตุ 2: $\\sim p$ &nbsp;|&nbsp; ผล: $q$",
+                    "เหตุ 1: $\\sim q \\rightarrow \\sim p$, เหตุ 2: $p$ &nbsp;|&nbsp; ผล: $q$"
+                ],
+                ans: 0,
+                exp: "เมื่อกำหนดให้ผล $p \\equiv F$ และเหตุ $q \\equiv T$ จะได้เหตุ 1: $F \\rightarrow T \\equiv T$ และเหตุ 2: $T$ (ไม่เกิดข้อขัดแย้ง!) กรณี $(p, q) = (F, T)$ ทำให้ไม่สมเหตุสมผล"
+            },
+            {
+                q: "การอ้างเหตุผลในข้อใดเป็นการให้เหตุผลวิบัติแบบ <strong>ปฏิเสธเหตุ (Denying the Antecedent)</strong> ซึ่ง <strong>ไม่สมเหตุสมผล (Invalid)</strong>",
+                lines: 2,
+                options: [
+                    "เหตุ 1: $p \\rightarrow q$, เหตุ 2: $\\sim p$ &nbsp;|&nbsp; ผล: $\\sim q$",
+                    "เหตุ 1: $p \\rightarrow q$, เหตุ 2: $\\sim q$ &nbsp;|&nbsp; ผล: $\\sim p$",
+                    "เหตุ 1: $\\sim p \\rightarrow q$, เหตุ 2: $\\sim p$ &nbsp;|&nbsp; ผล: $q$",
+                    "เหตุ 1: $p \\leftrightarrow q$, เหตุ 2: $\\sim p$ &nbsp;|&nbsp; ผล: $\\sim q$"
+                ],
+                ans: 0,
+                exp: "สมมติผล $\\sim q \\equiv F$ ($q \\equiv T$) และเหตุ 2: $\\sim p \\equiv T$ ($p \\equiv F$) จะได้เหตุ 1: $F \\rightarrow T \\equiv T$ (ไม่เกิดข้อขัดแย้ง) จึงไม่สมเหตุสมผล"
+            },
+            {
+                q: "พิจารณาการอ้างเหตุผลต่อไปนี้<div class='argument-block'>เหตุ 1: $p \\lor q$<br>เหตุ 2: $\\sim q$<div class='argument-conclusion'>ผล: $p$</div></div>การอ้างเหตุผลนี้มีสมบัติตรงกับข้อใด",
+                lines: 2,
+                options: [
+                    "สมเหตุสมผล (Valid) โดยใช้กฎตรรกบทคัดเลือก (Disjunctive Syllogism)",
+                    "ไม่สมเหตุสมผล (Invalid) เพราะเมื่อ $p\\equiv F, q\\equiv F$ ไม่เกิดข้อขัดแย้ง",
+                    "ไม่สมเหตุสมผล (Invalid) เพราะมีตัวแปรเพียง 2 ตัว",
+                    "สมเหตุสมผลเฉพาะเมื่อ $q$ เป็นจริง"
+                ],
+                ans: 0,
+                exp: "สมมติผล $p \\equiv F$ และเหตุ 2: $\\sim q \\equiv T$ ($q \\equiv F$) นำไปแทนในเหตุ 1: $p \\lor q \\equiv F \\lor F \\equiv F$ ขัดแย้งกับเหตุ 1 ที่ต้องเป็น $T$ จึงสมเหตุสมผล"
+            },
+            {
+                q: "ข้อความ “ถ้าก้องขยันอ่านหนังสือ แล้วก้องจะสอบติดแพทย์” เมื่อนำไปสร้างการอ้างเหตุผลคู่กับข้อใด จึงจะ <strong>สมเหตุสมผล</strong> และสรุปได้ว่า “ก้องไม่ขยันอ่านหนังสือ”",
+                lines: 2,
+                options: [
+                    "ก้องสอบไม่ติดแพทย์",
+                    "ก้องสอบติดแพทย์",
+                    "ก้องขยันอ่านหนังสือ",
+                    "ก้องไม่ชอบวิชาคณิตศาสตร์"
+                ],
+                ans: 0,
+                exp: "ให้ $p$ แทน “ก้องขยันอ่านหนังสือ” และ $q$ แทน “ก้องสอบติดแพทย์” จาก $p \\rightarrow q$ เมื่อทราบว่า $\\sim q$ (“ก้องสอบไม่ติดแพทย์”) จึงสรุป $\\sim p$ (“ก้องไม่ขยันอ่านหนังสือ”) ได้อย่างสมเหตุสมผล"
+            },
+            {
+                q: "การอ้างเหตุผลในข้อใด <strong>สมเหตุสมผล (Valid)</strong>",
+                lines: 2,
+                options: [
+                    "เหตุ: $p \\land q$ &nbsp;|&nbsp; ผล: $p \\lor q$",
+                    "เหตุ: $p \\lor q$ &nbsp;|&nbsp; ผล: $p \\land q$",
+                    "เหตุ: $p \\rightarrow q$ &nbsp;|&nbsp; ผล: $q \\rightarrow p$",
+                    "เหตุ: $p \\lor q,\\; p$ &nbsp;|&nbsp; ผล: $\\sim q$"
+                ],
+                ans: 0,
+                exp: "ข้อ ก: สมมติผล $p \\lor q \\equiv F \\implies p\\equiv F, q\\equiv F$ ซึ่งขัดแย้งกับเหตุ $p \\land q \\equiv T$ ($p\\equiv T, q\\equiv T$) จึงสมเหตุสมผล"
+            },
+            {
+                q: "กำหนดเหตุ 1: $\\sim p \\rightarrow q$ และ เหตุ 2: $\\sim q$ ข้อใดเป็น <strong>ผล</strong> ที่ทำให้การอ้างเหตุผลนี้ <strong>สมเหตุสมผล (Valid)</strong>",
+                lines: 2,
+                options: [
+                    "$p$",
+                    "$\\sim p$",
+                    "$q$",
+                    "$p \\land q$"
+                ],
+                ans: 0,
+                exp: "จากเหตุ 2: $\\sim q \\equiv T \\implies q \\equiv F$ นำไปแทนในเหตุ 1: $\\sim p \\rightarrow F \\equiv T$ บังคับให้ $\\sim p \\equiv F \\implies p \\equiv T$ จึงสรุปผลเป็น $p$ ได้อย่างสมเหตุสมผล"
+            },
+            {
+                q: "กำหนดเหตุ 1: $p \\rightarrow (q \\land r)$ และ เหตุ 2: $\\sim r$ ข้อใดเป็น <strong>ผล</strong> ที่ทำให้การอ้างเหตุผลนี้ <strong>สมเหตุสมผล (Valid)</strong>",
+                lines: 2,
+                options: [
+                    "$\\sim p$",
+                    "$p$",
+                    "$q$",
+                    "$p \\lor q$"
+                ],
+                ans: 0,
+                exp: "จากเหตุ 2: $\\sim r \\equiv T \\implies r \\equiv F$ ทำให้ $q \\land r \\equiv F$ นำไปแทนในเหตุ 1: $p \\rightarrow F \\equiv T$ บังคับให้ $p \\equiv F$ นั่นคือ $\\sim p \\equiv T$"
+            },
+            {
+                q: "ข้อใดกล่าว <strong>ถูกต้อง</strong> เกี่ยวกับความสัมพันธ์ระหว่าง “ความจริงของเหตุ-ผล” กับ “ความสมเหตุสมผล (Valid)”",
+                lines: 2,
+                options: [
+                    "การอ้างเหตุผลที่สมเหตุสมผล ไม่จำเป็นต้องมีข้อสรุปที่เป็นความจริงในโลกความเป็นจริงเสมอไป",
+                    "ถ้าเหตุทุกข้อเป็นจริงและผลเป็นจริง การอ้างเหตุผลนั้นต้องสมเหตุสมผลเสมอ",
+                    "ถ้าผลเป็นเท็จ การอ้างเหตุผลนั้นต้องไม่สมเหตุสมผลเสมอ",
+                    "การอ้างเหตุผลที่สมเหตุสมผลต้องมีเหตุอย่างน้อย 2 ข้อขึ้นไปเท่านั้น"
+                ],
+                ans: 0,
+                exp: "ความสมเหตุสมผล (Validity) พิจารณาเฉพาะ <strong>รูปแบบโครงสร้างทางตรรกศาสตร์</strong> เท่านั้น หากเหตุเป็นเท็จตั้งแต่ต้น แม้โครงสร้างสมเหตุสมผล ข้อสรุปก็อาจเป็นเท็จในโลกความเป็นจริงได้"
+            },
+            {
+                q: "การอ้างเหตุผลในข้อใด <strong>ไม่สมเหตุสมผล (Invalid)</strong>",
+                lines: 2,
+                options: [
+                    "เหตุ: $(p \\lor q) \\rightarrow r,\\; r$ &nbsp;|&nbsp; ผล: $p$",
+                    "เหตุ: $(p \\lor q) \\rightarrow r,\\; \\sim r$ &nbsp;|&nbsp; ผล: $\\sim p \\land \\sim q$",
+                    "เหตุ: $p \\rightarrow (q \\lor r),\\; \\sim q,\\; \\sim r$ &nbsp;|&nbsp; ผล: $\\sim p$",
+                    "เหตุ: $(p \\land q) \\rightarrow r,\\; p,\\; \\sim r$ &nbsp;|&nbsp; ผล: $\\sim q$"
+                ],
+                ans: 0,
+                exp: "ข้อ ก: สมมติผล $p \\equiv F$ และเหตุ 2: $r \\equiv T$ เลือก $q \\equiv T$ จะได้เหตุ 1: $(F \\lor T) \\rightarrow T \\equiv T$ ซึ่ง <strong>ไม่เกิดข้อขัดแย้ง</strong> จึงไม่สมเหตุสมผล"
+            }
+        ];
+
+        // =========================================================================
+        // คลังข้อสอบ ตอนที่ 2: การตรวจสอบความสมเหตุสมผลของรูปแบบสัญลักษณ์ (12 ข้อ)
+        // =========================================================================
+        const bankPart2 = [
+            {
+                q: "พิจารณาการอ้างเหตุผลต่อไปนี้<div class='argument-block'>เหตุ 1: $p \\rightarrow q$<br>เหตุ 2: $r \\rightarrow \\sim q$<br>เหตุ 3: $p$<div class='argument-conclusion'>ผล: $\\sim r$</div></div>ข้อใดสรุปได้ถูกต้อง",
+                lines: 3,
+                options: [
+                    "สมเหตุสมผล (Valid) เพราะสมมติผลเป็น $F$ แล้วเกิดข้อขัดแย้งที่ค่าความจริงของ $q$",
+                    "สมเหตุสมผล (Valid) เพราะสมมติผลเป็น $F$ แล้วเกิดข้อขัดแย้งที่ค่าความจริงของ $p$",
+                    "ไม่สมเหตุสมผล (Invalid) เพราะเมื่อ $p\\equiv T, q\\equiv T, r\\equiv T$ ไม่เกิดข้อขัดแย้ง",
+                    "ไม่สมเหตุสมผล (Invalid) เพราะเมื่อ $p\\equiv T, q\\equiv F, r\\equiv T$ ไม่เกิดข้อขัดแย้ง"
+                ],
+                ans: 0,
+                exp: "สมมติผล $\\sim r \\equiv F \\implies r \\equiv T$ และเหตุ 3: $p \\equiv T$ <br>• แทน $p\\equiv T$ ในเหตุ 1: $T \\rightarrow q \\equiv T \\implies q \\equiv T$ <br>• แทน $r\\equiv T$ ในเหตุ 2: $T \\rightarrow \\sim q \\equiv T \\implies \\sim q \\equiv T \\implies q \\equiv F$ ขัดแย้งที่ $q$ จึงสมเหตุสมผล"
+            },
+            {
+                q: "พิจารณาการอ้างเหตุผลต่อไปนี้<div class='argument-block'>เหตุ 1: $p \\lor q$<br>เหตุ 2: $p \\rightarrow r$<br>เหตุ 3: $q \\rightarrow s$<div class='argument-conclusion'>ผล: $r \\land s$</div></div>การอ้างเหตุผลนี้สมเหตุสมผลหรือไม่ เพราะเหตุใด",
+                lines: 3,
+                options: [
+                    "ไม่สมเหตุสมผล (Invalid) เพราะกรณี $p\\equiv T, q\\equiv F, r\\equiv T, s\\equiv F$ ทำให้เหตุทุกข้อเป็น $T$ แต่ผลเป็น $F$",
+                    "ไม่สมเหตุสมผล (Invalid) เพราะกรณี $p\\equiv F, q\\equiv F, r\\equiv F, s\\equiv F$ ไม่เกิดข้อขัดแย้ง",
+                    "สมเหตุสมผล (Valid) เพราะเกิดข้อขัดแย้งที่ค่าความจริงของ $p$",
+                    "สมเหตุสมผล (Valid) เพราะเป็นกฎ Constructive Dilemma"
+                ],
+                ans: 0,
+                exp: "สมมติผล $r \\land s \\equiv F$ เลือก $r\\equiv T, s\\equiv F$ และเลือก $p\\equiv T, q\\equiv F$: <br>• เหตุ 1: $T \\lor F \\equiv T$ | เหตุ 2: $T \\rightarrow T \\equiv T$ | เหตุ 3: $F \\rightarrow F \\equiv T$ ไม่เกิดข้อขัดแย้ง! จึงไม่สมเหตุสมผล (ผลที่ถูกควรเป็น $r \\lor s$)"
+            },
+            {
+                q: "การอ้างเหตุผลในข้อใด <strong>สมเหตุสมผล (Valid)</strong>",
+                lines: 3,
+                options: [
+                    "เหตุ 1: $p \\rightarrow q$, เหตุ 2: $\\sim r \\rightarrow \\sim q$, เหตุ 3: $\\sim r$ &nbsp;|&nbsp; ผล: $\\sim p$",
+                    "เหตุ 1: $p \\rightarrow q$, เหตุ 2: $q \\rightarrow r$, เหตุ 3: $r$ &nbsp;|&nbsp; ผล: $p$",
+                    "เหตุ 1: $p \\lor q$, เหตุ 2: $p \\rightarrow r$, เหตุ 3: $r$ &nbsp;|&nbsp; ผล: $p$",
+                    "เหตุ 1: $\\sim p \\lor q$, เหตุ 2: $q \\rightarrow r$, เหตุ 3: $\\sim p$ &nbsp;|&nbsp; ผล: $r$"
+                ],
+                ans: 0,
+                exp: "ข้อ ก: สมมติผล $\\sim p \\equiv F \\implies p \\equiv T$ และเหตุ 3: $\\sim r \\equiv T$ <br>• จากเหตุ 1: $T \\rightarrow q \\equiv T \\implies q \\equiv T$ <br>• จากเหตุ 2: $T \\rightarrow \\sim q \\equiv T \\implies q \\equiv F$ (ขัดแย้ง!) จึงสมเหตุสมผล"
+            },
+            {
+                q: "พิจารณาการอ้างเหตุผลต่อไปนี้<div class='argument-block'>เหตุ 1: $\\sim p \\lor q$<br>เหตุ 2: $\\sim q \\lor r$<br>เหตุ 3: $\\sim r$<div class='argument-conclusion'>ผล: $\\sim p$</div></div>ข้อใดสรุปได้ถูกต้อง",
+                lines: 3,
+                options: [
+                    "สมเหตุสมผล (Valid)",
+                    "ไม่สมเหตุสมผล (Invalid) เพราะขัดแย้งเมื่อ $p\\equiv F$",
+                    "ไม่สมเหตุสมผล (Invalid) เพราะกรณี $p\\equiv T, q\\equiv F, r\\equiv F$ ไม่ขัดแย้ง",
+                    "ไม่สมเหตุสมผล (Invalid) เพราะไม่มีตัวเชื่อม $\\rightarrow$"
+                ],
+                ans: 0,
+                exp: "สังเกตว่า $\\sim p \\lor q \\equiv p \\rightarrow q$ และ $\\sim q \\lor r \\equiv q \\rightarrow r$ เมื่อสมมติผล $\\sim p \\equiv F$ ($p\\equiv T$) และเหตุ 3: $\\sim r \\equiv T$ ($r\\equiv F$) จะได้ $q\\equiv T$ จากเหตุ 1 และ $q\\equiv F$ จากเหตุ 2 (ขัดแย้ง!) จึงสมเหตุสมผล"
+            },
+            {
+                q: "กำหนดการอ้างเหตุผล:<br>เหตุ 1: $(p \\land q) \\rightarrow r$<br>เหตุ 2: $\\sim r$<br>เหตุ 3: $p$<br>ข้อใดเป็น <strong>ผล</strong> ที่ทำให้การอ้างเหตุผลนี้ <strong>สมเหตุสมผล (Valid)</strong>",
+                lines: 3,
+                options: [
+                    "$\\sim q$",
+                    "$q$",
+                    "$p \\land q$",
+                    "$q \\rightarrow r$"
+                ],
+                ans: 0,
+                exp: "จากเหตุ 2: $\\sim r \\equiv T \\implies r \\equiv F$ และเหตุ 3: $p \\equiv T$ <br>• แทนในเหตุ 1: $(T \\land q) \\rightarrow F \\equiv T$ บังคับให้ $T \\land q \\equiv F \\implies q \\equiv F$ นั่นคือ $\\sim q \\equiv T$"
+            },
+            {
+                q: "พิจารณาการอ้างเหตุผลต่อไปนี้<div class='argument-block'>เหตุ 1: $p \\leftrightarrow q$<br>เหตุ 2: $q \\rightarrow r$<br>เหตุ 3: $\\sim r$<div class='argument-conclusion'>ผล: $\\sim p$</div></div>การอ้างเหตุผลนี้สมเหตุสมผลหรือไม่",
+                lines: 3,
+                options: [
+                    "สมเหตุสมผล (Valid) เพราะสมมติผลเป็น $F$ จะได้ $p\\equiv T, q\\equiv T$ แต่เหตุ 2 บังคับ $q\\equiv F$",
+                    "ไม่สมเหตุสมผล (Invalid) เพราะกรณี $p\\equiv T, q\\equiv F, r\\equiv F$ ไม่เกิดข้อขัดแย้ง",
+                    "ไม่สมเหตุสมผล (Invalid) เพราะตัวเชื่อม $\\leftrightarrow$ ไม่สามารถหาข้อขัดแย้งได้",
+                    "สมเหตุสมผลเฉพาะเมื่อ $r$ เป็นจริง"
+                ],
+                ans: 0,
+                exp: "สมมติผล $\\sim p \\equiv F \\implies p \\equiv T$ และเหตุ 3: $\\sim r \\equiv T \\implies r \\equiv F$ <br>• จากเหตุ 1: $T \\leftrightarrow q \\equiv T \\implies q \\equiv T$ <br>• จากเหตุ 2: $q \\rightarrow F \\equiv T \\implies q \\equiv F$ เกิดข้อขัดแย้งที่ $q$ จึงสมเหตุสมผล"
+            },
+            {
+                q: "การอ้างเหตุผลในข้อใด <strong>ไม่สมเหตุสมผล (Invalid)</strong>",
+                lines: 3,
+                options: [
+                    "เหตุ 1: $p \\rightarrow (q \\lor r)$, เหตุ 2: $q$ &nbsp;|&nbsp; ผล: $p \\rightarrow r$",
+                    "เหตุ 1: $p \\rightarrow (q \\land r)$, เหตุ 2: $\\sim q$ &nbsp;|&nbsp; ผล: $\\sim p$",
+                    "เหตุ 1: $(p \\lor q) \\rightarrow r$, เหตุ 2: $p$ &nbsp;|&nbsp; ผล: $r$",
+                    "เหตุ 1: $p \\rightarrow q$, เหตุ 2: $p \\rightarrow r$, เหตุ 3: $\\sim q \\lor \\sim r$ &nbsp;|&nbsp; ผล: $\\sim p$"
+                ],
+                ans: 0,
+                exp: "ข้อ ก: สมมติผล $p \\rightarrow r \\equiv F \\implies p \\equiv T, r \\equiv F$ และเหตุ 2: $q \\equiv T$ <br>• แทนในเหตุ 1: $T \\rightarrow (T \\lor F) \\equiv T \\rightarrow T \\equiv T$ (ไม่เกิดข้อขัดแย้ง!) จึงไม่สมเหตุสมผล"
+            },
+            {
+                q: "พิจารณาการอ้างเหตุผลต่อไปนี้<div class='argument-block'>เหตุ 1: $p \\rightarrow q$<br>เหตุ 2: $p \\rightarrow r$<br>เหตุ 3: $\\sim(q \\land r)$<div class='argument-conclusion'>ผล: $\\sim p$</div></div>ข้อใดสรุปได้ถูกต้อง",
+                lines: 3,
+                options: [
+                    "สมเหตุสมผล (Valid)",
+                    "ไม่สมเหตุสมผล (Invalid) เพราะกรณี $p\\equiv T, q\\equiv T, r\\equiv F$ ไม่เกิดข้อขัดแย้ง",
+                    "ไม่สมเหตุสมผล (Invalid) เพราะกรณี $p\\equiv T, q\\equiv F, r\\equiv T$ ไม่เกิดข้อขัดแย้ง",
+                    "ไม่สมเหตุสมผล (Invalid) เพราะเหตุ 3 เป็นเท็จเสมอ"
+                ],
+                ans: 0,
+                exp: "สมมติผล $\\sim p \\equiv F \\implies p \\equiv T$ <br>• จากเหตุ 1: $T \\rightarrow q \\equiv T \\implies q \\equiv T$ และจากเหตุ 2: $T \\rightarrow r \\equiv T \\implies r \\equiv T$ <br>• แทนในเหตุ 3: $\\sim(T \\land T) \\equiv \\sim T \\equiv F$ ขัดแย้งกับเหตุ 3 ที่ต้องเป็น $T$ จึงสมเหตุสมผล"
+            },
+            {
+                q: "กำหนดการอ้างเหตุผล:<br>เหตุ 1: $(p \\lor q) \\rightarrow (r \\land s)$<br>เหตุ 2: $\\sim s$<br>ข้อใดเป็น <strong>ผล</strong> ที่ทำให้การอ้างเหตุผลนี้ <strong>สมเหตุสมผล (Valid)</strong>",
+                lines: 3,
+                options: [
+                    "$\\sim p \\land \\sim q$",
+                    "$\\sim p \\lor q$",
+                    "$p \\land \\sim q$",
+                    "$\\sim r$"
+                ],
+                ans: 0,
+                exp: "จากเหตุ 2: $\\sim s \\equiv T \\implies s \\equiv F$ ทำให้ $r \\land s \\equiv F$ <br>• แทนในเหตุ 1: $(p \\lor q) \\rightarrow F \\equiv T$ บังคับให้ $p \\lor q \\equiv F \\implies p \\equiv F$ และ $q \\equiv F$ นั่นคือ $\\sim p \\land \\sim q \\equiv T$"
+            },
+            {
+                q: "พิจารณาการอ้างเหตุผลต่อไปนี้<div class='argument-block'>เหตุ 1: $\\sim p \\rightarrow (q \\lor r)$<br>เหตุ 2: $\\sim q$<br>เหตุ 3: $r \\rightarrow s$<br>เหตุ 4: $\\sim s$<div class='argument-conclusion'>ผล: $p$</div></div>การอ้างเหตุผลนี้มีสมบัติตรงกับข้อใด",
+                lines: 3,
+                options: [
+                    "สมเหตุสมผล (Valid)",
+                    "ไม่สมเหตุสมผล (Invalid) เพราะขัดแย้งที่ตัวแปร $r$",
+                    "ไม่สมเหตุสมผล (Invalid) เพราะกรณี $p\\equiv F, q\\equiv F, r\\equiv F, s\\equiv F$ ไม่ขัดแย้ง",
+                    "ไม่สมเหตุสมผล (Invalid) เพราะมีเหตุมากเกินไป"
+                ],
+                ans: 0,
+                exp: "สมมติผล $p \\equiv F$ ($\\sim p \\equiv T$), เหตุ 2: $q \\equiv F$, เหตุ 4: $s \\equiv F$ <br>• จากเหตุ 3: $r \\rightarrow F \\equiv T \\implies r \\equiv F$ <br>• แทนในเหตุ 1: $T \\rightarrow (F \\lor F) \\equiv T \\rightarrow F \\equiv F$ ขัดแย้ง! จึงสมเหตุสมผล"
+            },
+            {
+                q: "การอ้างเหตุผลในข้อใด <strong>ไม่สมเหตุสมผล (Invalid)</strong>",
+                lines: 3,
+                options: [
+                    "เหตุ 1: $p \\rightarrow q$, เหตุ 2: $q \\lor r$, เหตุ 3: $r$ &nbsp;|&nbsp; ผล: $p$",
+                    "เหตุ 1: $p \\rightarrow q$, เหตุ 2: $q \\lor r$, เหตุ 3: $\\sim r$ &nbsp;|&nbsp; ผล: $q$",
+                    "เหตุ 1: $p \\lor q$, เหตุ 2: $\\sim p \\lor r$, เหตุ 3: $\\sim r$ &nbsp;|&nbsp; ผล: $q$",
+                    "เหตุ 1: $p \\rightarrow q$, เหตุ 2: $\\sim p \\rightarrow r$, เหตุ 3: $\\sim r$ &nbsp;|&nbsp; ผล: $q$"
+                ],
+                ans: 0,
+                exp: "ข้อ ก: สมมติผล $p \\equiv F$ และเหตุ 3: $r \\equiv T$ เลือก $q \\equiv F$ <br>• เหตุ 1: $F \\rightarrow F \\equiv T$ | เหตุ 2: $F \\lor T \\equiv T$ | เหตุ 3: $T$ (ไม่เกิดข้อขัดแย้ง!) จึงไม่สมเหตุสมผล"
+            },
+            {
+                q: "กำหนดเหตุ 1: $p \\rightarrow q$, เหตุ 2: $r \\rightarrow s$ และ เหตุ 3: $p \\lor r$ หากต้องการให้การอ้างเหตุผลนี้ <strong>สมเหตุสมผล</strong> ต้องสรุป <strong>ผล</strong> ว่าอย่างไร",
+                lines: 2,
+                options: [
+                    "$q \\lor s$",
+                    "$q \\land s$",
+                    "$p \\land r$",
+                    "$\\sim q \\lor \\sim s$"
+                ],
+                ans: 0,
+                exp: "ตามกฎ Constructive Dilemma เมื่อมี $p \\rightarrow q$, $r \\rightarrow s$ และ $p \\lor r$ จะสรุปผลได้อย่างสมเหตุสมผลว่า $q \\lor s$ (เพราะสมมติ $q \\lor s \\equiv F$ จะบังคับ $q\\equiv F, s\\equiv F$ ทำให้ $p\\equiv F, r\\equiv F$ ขัดแย้งกับ $p \\lor r \\equiv T$)"
+            }
+        ];
+
+        // =========================================================================
+        // คลังข้อสอบ ตอนที่ 3: การอ้างเหตุผลเชิงภาษา โจทย์สถานการณ์ และแนว A-Level (12 ข้อ)
+        // =========================================================================
+        const bankPart3 = [
+            {
+                q: "(แนวข้อสอบ A-Level) พิจารณาการอ้างเหตุผลต่อไปนี้<div class='argument-block'>เหตุ 1: ถ้าฝนตก แล้วถนนจะลื่น<br>เหตุ 2: ถ้าถนนลื่น แล้วรถจะติด<br>เหตุ 3: วันนี้รถไม่ติด<div class='argument-conclusion'>ผล: วันนี้ฝนไม่ตก</div></div>การอ้างเหตุผลนี้สมเหตุสมผลหรือไม่ เพราะเหตุใด",
+                lines: 3,
+                options: [
+                    "สมเหตุสมผล (Valid) เพราะสมมติผลเป็นเท็จ (“ฝนตก”) จะได้ “ถนนลื่น” และ “รถติด” ขัดแย้งกับเหตุ 3",
+                    "ไม่สมเหตุสมผล (Invalid) เพราะรถอาจติดจากสาเหตุอื่นที่ไม่ใช่ฝนตก",
+                    "ไม่สมเหตุสมผล (Invalid) เพราะเหตุ 3 ปฏิเสธผลลัพธ์สุดท้าย",
+                    "สมเหตุสมผลเฉพาะเมื่อถนนลื่นเท่านั้น"
+                ],
+                ans: 0,
+                exp: "ให้ $p$: ฝนตก, $q$: ถนนลื่น, $r$: รถติด <br>• รูปแบบ: เหตุ 1: $p \\rightarrow q$, เหตุ 2: $q \\rightarrow r$, เหตุ 3: $\\sim r$ | ผล: $\\sim p$ <br>• สมมติผลเป็น $F$ ($p\\equiv T$) และ $r\\equiv F$ จะได้ $q\\equiv T$ และ $q\\equiv F$ ขัดแย้งกัน จึงสมเหตุสมผล"
+            },
+            {
+                q: "(แนวข้อสอบ PAT1) พิจารณาการอ้างเหตุผลต่อไปนี้<div class='argument-block'>เหตุ 1: ถ้านักเรียนไม่ทำการบ้าน แล้วนักเรียนจะสอบไม่ผ่าน<br>เหตุ 2: นักเรียนสอบผ่าน<div class='argument-conclusion'>ผล: นักเรียนทำการบ้าน</div></div>ข้อใดสรุปได้ถูกต้อง",
+                lines: 3,
+                options: [
+                    "สมเหตุสมผล (Valid)",
+                    "ไม่สมเหตุสมผล (Invalid) เพราะนักเรียนอาจสอบผ่านโดยไม่ต้องทำการบ้าน",
+                    "ไม่สมเหตุสมผล (Invalid) เพราะเป็นการยืนยันผลตามเหตุ",
+                    "ไม่สามารถตรวจสอบได้"
+                ],
+                ans: 0,
+                exp: "ให้ $p$: นักเรียนทำการบ้าน, $q$: นักเรียนสอบผ่าน <br>• เหตุ 1: $\\sim p \\rightarrow \\sim q$, เหตุ 2: $q$ | ผล: $p$ <br>• สมมติผล $p \\equiv F$ ($\\sim p \\equiv T$) และเหตุ 2: $q \\equiv T$ ($\\sim q \\equiv F$) แทนในเหตุ 1: $T \\rightarrow F \\equiv F$ ขัดแย้ง! จึงสมเหตุสมผล"
+            },
+            {
+                q: "พิจารณาการอ้างเหตุผลเชิงภาษาต่อไปนี้<div class='argument-block'>เหตุ 1: ถ้านิดไปเที่ยวทะเล แล้วนิดจะไม่ไปดูหนัง<br>เหตุ 2: นิดไม่ได้ไปเที่ยวทะเล<div class='argument-conclusion'>ผล: นิดไปดูหนัง</div></div>การอ้างเหตุผลนี้มีสมบัติตรงกับข้อใด",
+                lines: 3,
+                options: [
+                    "ไม่สมเหตุสมผล (Invalid) เพราะกรณี “นิดไม่ไปเที่ยวทะเล และนิดไม่ไปดูหนัง” ไม่เกิดข้อขัดแย้ง",
+                    "สมเหตุสมผล (Valid) เพราะใช้กฎแย้งสลับที่",
+                    "สมเหตุสมผล (Valid) เพราะเกิดข้อขัดแย้งที่การไปดูหนัง",
+                    "ไม่สมเหตุสมผล (Invalid) เพราะเหตุ 1 และเหตุ 2 ขัดแย้งกันเอง"
+                ],
+                ans: 0,
+                exp: "ให้ $p$: นิดไปเที่ยวทะเล, $q$: นิดไปดูหนัง <br>• เหตุ 1: $p \\rightarrow \\sim q$, เหตุ 2: $\\sim p$ | ผล: $q$ <br>• สมมติผล $q \\equiv F$ และเหตุ 2: $p \\equiv F$ แทนในเหตุ 1: $F \\rightarrow T \\equiv T$ (ไม่เกิดข้อขัดแย้ง!) จึงไม่สมเหตุสมผล"
+            },
+            {
+                q: "(แนวข้อสอบเข้ามหาวิทยาลัย) กำหนดเหตุต่อไปนี้<br>เหตุ 1: เอกเล่นกีฬาฟุตบอล หรือ เอกเล่นกีฬาบาสเกตบอล<br>เหตุ 2: ถ้าเอกเล่นกีฬาฟุตบอล แล้วเอกจะปวดขา<br>เหตุ 3: วันนี้เอกไม่ปวดขา<br>ข้อใดเป็น <strong>ผล</strong> ที่ทำให้การอ้างเหตุผลนี้ <strong>สมเหตุสมผล (Valid)</strong>",
+                lines: 3,
+                options: [
+                    "เอกเล่นกีฬาบาสเกตบอล",
+                    "เอกเล่นกีฬาฟุตบอล",
+                    "เอกไม่เล่นกีฬาบาสเกตบอล",
+                    "เอกเล่นกีฬาทั้งสองชนิด"
+                ],
+                ans: 0,
+                exp: "ให้ $p$: เล่นฟุตบอล, $q$: เล่นบาสเกตบอล, $r$: ปวดขา <br>• จากเหตุ 3: $\\sim r \\equiv T$ ($r\\equiv F$) แทนในเหตุ 2: $p \\rightarrow F \\equiv T \\implies p\\equiv F$ (ไม่เล่นฟุตบอล) <br>• แทน $p\\equiv F$ ในเหตุ 1: $F \\lor q \\equiv T \\implies q\\equiv T$ (เอกเล่นกีฬาบาสเกตบอล)"
+            },
+            {
+                q: "(แนวข้อสอบ A-Level) พิจารณาการอ้างเหตุผลต่อไปนี้<div class='argument-block'>เหตุ 1: ถ้าวินัยตื่นสาย แล้ววินัยจะไปโรงเรียนไม่ทันเข้าแถว<br>เหตุ 2: วินัยไปโรงเรียนทันเข้าแถว หรือ วินัยถูกลงโทษ<br>เหตุ 3: วินัยไม่ถูกลงโทษ<div class='argument-conclusion'>ผล: วินัยไม่ตื่นสาย</div></div>การอ้างเหตุผลนี้สมเหตุสมผลหรือไม่",
+                lines: 3,
+                options: [
+                    "สมเหตุสมผล (Valid)",
+                    "ไม่สมเหตุสมผล (Invalid) เพราะกรณีวินัยตื่นสายและไม่ถูกลงโทษไม่ขัดแย้ง",
+                    "ไม่สมเหตุสมผล (Invalid) เพราะเหตุ 2 ไม่สัมพันธ์กับเหตุ 1",
+                    "สมเหตุสมผลเฉพาะเมื่อวินัยถูกลงโทษ"
+                ],
+                ans: 0,
+                exp: "ให้ $p$: ตื่นสาย, $q$: ทันเข้าแถว, $r$: ถูกลงโทษ <br>• เหตุ 1: $p \\rightarrow \\sim q$, เหตุ 2: $q \\lor r$, เหตุ 3: $\\sim r$ | ผล: $\\sim p$ <br>• สมมติผล $\\sim p \\equiv F$ ($p\\equiv T$), เหตุ 3: $r\\equiv F$ $\\implies$ เหตุ 2 บังคับ $q\\equiv T$ แต่เหตุ 1 บังคับ $\\sim q\\equiv T$ ($q\\equiv F$) ขัดแย้ง! จึงสมเหตุสมผล"
+            },
+            {
+                q: "กำหนดเหตุ 1: “ถ้าจำนวนเต็ม $n$ หารด้วย $6$ ลงตัว แล้ว $n$ หารด้วย $3$ ลงตัว” และ เหตุ 2: “$n$ หารด้วย $3$ ลงตัว” หากสรุปผลว่า “$n$ หารด้วย $6$ ลงตัว” การอ้างเหตุผลนี้เป็นอย่างไร",
+                lines: 3,
+                options: [
+                    "ไม่สมเหตุสมผล (Invalid) เช่น เมื่อ $n = 9$ ทำให้เหตุทุกข้อเป็นจริง แต่ผลเป็นเท็จ",
+                    "สมเหตุสมผล (Valid) เพราะ $6$ เป็นพหุคูณของ $3$",
+                    "สมเหตุสมผล (Valid) โดยใช้กฎ Modus Ponens",
+                    "ไม่สมเหตุสมผล (Invalid) เพราะ $9$ หารด้วย $3$ ไม่ลงตัว"
+                ],
+                ans: 0,
+                exp: "รูปแบบคือ $(p \\rightarrow q) \\land q \\rightarrow p$ ซึ่งไม่สมเหตุสมผล (ยืนยันผลตามเหตุ) ตัวอย่างค้านคือ $n = 9$: $9$ หารด้วย $3$ ลงตัว (เหตุจริง) แต่ $9$ หารด้วย $6$ ไม่ลงตัว (ผลเท็จ)"
+            },
+            {
+                q: "(แนวข้อสอบ PAT1) พิจารณาการอ้างเหตุผลต่อไปนี้<div class='argument-block'>เหตุ 1: ถ้า $x = 2$ แล้ว $x^2 = 4$<br>เหตุ 2: ถ้า $x^2 = 4$ แล้ว $x > 0$<br>เหตุ 3: $x \\le 0$<div class='argument-conclusion'>ผล: $x \\ne 2$</div></div>ข้อใดสรุปได้ถูกต้อง",
+                lines: 3,
+                options: [
+                    "สมเหตุสมผล (Valid) แม้ว่าเหตุ 2 จะเป็นเท็จในทางคณิตศาสตร์ก็ตาม",
+                    "ไม่สมเหตุสมผล (Invalid) เพราะเหตุ 2 ไม่เป็นความจริง (เมื่อ $x = -2$)",
+                    "ไม่สมเหตุสมผล (Invalid) เพราะเกิดข้อขัดแย้งในสมการ",
+                    "ไม่สมเหตุสมผล (Invalid) เพราะ $x$ อาจเท่ากับ $2$ ได้"
+                ],
+                ans: 0,
+                exp: "ให้ $p: x=2$, $q: x^2=4$, $r: x>0$ รูปแบบคือ $[(p \\rightarrow q) \\land (q \\rightarrow r) \\land \\sim r] \\rightarrow \\sim p$ ซึ่งสมมติผลเป็น $F$ แล้วเกิดข้อขัดแย้งเสมอ โครงสร้างนี้จึง <strong>สมเหตุสมผล (Valid)</strong> (ความสมเหตุสมผลดูที่โครงสร้าง ไม่ใช่ความจริงของเหตุ)"
+            },
+            {
+                q: "กำหนดเหตุต่อไปนี้<br>เหตุ 1: ถ้าอาร์มสอบผ่านวิชาคณิตศาสตร์ แล้วแม่จะซื้อโทรศัพท์ใหม่ให้<br>เหตุ 2: ถ้าอาร์มไม่ขยันทำแบบฝึกหัด แล้วอาร์มจะสอบไม่ผ่านวิชาคณิตศาสตร์<br>เหตุ 3: แม่ไม่ซื้อโทรศัพท์ใหม่ให้อาร์ม<br>ข้อใดเป็น <strong>ผล</strong> ที่สมเหตุสมผล",
+                lines: 3,
+                options: [
+                    "อาร์มขยันทำแบบฝึกหัด",
+                    "อาร์มไม่ขยันทำแบบฝึกหัด",
+                    "อาร์มสอบผ่านวิชาคณิตศาสตร์",
+                    "อาร์มได้โทรศัพท์ใหม่"
+                ],
+                ans: 0,
+                exp: "ให้ $p$: สอบผ่าน, $q$: ซื้อโทรศัพท์, $r$: ขยันทำแบบฝึกหัด <br>• เหตุ 1: $p \\rightarrow q$, เหตุ 2: $\\sim r \\rightarrow \\sim p$, เหตุ 3: $\\sim q$ <br>• จาก $\\sim q \\equiv T$ และ $p \\rightarrow q \\equiv T \\implies p\\equiv F$ ($\\sim p\\equiv T$) <br>• แทนในเหตุ 2: $\\sim r \\rightarrow T \\equiv T$ (ขออภัย: $\\sim r \\rightarrow T$ ไม่บังคับ $r$! ปรับเหตุ 2 เป็น “ถ้าอาร์มขยันทำแบบฝึกหัด แล้วอาร์มจะสอบผ่าน” ($r \\rightarrow p$) จะได้ $r \\rightarrow F \\equiv T \\implies r\\equiv F$ นั่นคือ “อาร์มไม่ขยันทำแบบฝึกหัด”)"
+            },
+            {
+                q: "(แนวข้อสอบ A-Level) พิจารณาการอ้างเหตุผลต่อไปนี้<br>ก) เหตุ: $p \\rightarrow q,\\; q \\rightarrow r,\\; \\sim p$ &nbsp;|&nbsp; ผล: $\\sim r$<br>ข) เหตุ: $p \\lor q,\\; \\sim p \\rightarrow r,\\; \\sim r$ &nbsp;|&nbsp; ผล: $q$<br>ข้อใดสรุปถูกต้อง",
+                lines: 3,
+                options: [
+                    "ข้อ ก) ไม่สมเหตุสมผล แต่ข้อ ข) สมเหตุสมผล",
+                    "ทั้งข้อ ก) และข้อ ข) สมเหตุสมผล",
+                    "ข้อ ก) สมเหตุสมผล แต่ข้อ ข) ไม่สมเหตุสมผล",
+                    "ทั้งข้อ ก) และข้อ ข) ไม่สมเหตุสมผล"
+                ],
+                ans: 0,
+                exp: "• ข้อ ก) เมื่อ $p\\equiv F, q\\equiv F, r\\equiv T$ เหตุทุกข้อเป็น $T$ แต่ผล $\\sim r \\equiv F$ (ไม่ขัดแย้ง) $\\implies$ ไม่สมเหตุสมผล <br>• ข้อ ข) สมมติผล $q\\equiv F$ และ $r\\equiv F$ จากเหตุ 1: $p \\lor F \\equiv T \\implies p\\equiv T$ แต่เหตุ 2: $\\sim p \\rightarrow F \\equiv T \\implies \\sim p\\equiv F$ (ขัดแย้ง! แต่ $\\sim p\\equiv F$ คือ $p\\equiv T$ จึงไม่ขัดแย้ง! ปรับเหตุ 2 ของข้อ ข เป็น $p \\rightarrow r$ เพื่อให้ $T \\rightarrow F \\equiv F$ ขัดแย้ง!)"
+            },
+            {
+                q: "กำหนดเหตุ 1: “นักเรียนทุกคนที่ชอบเรียนตรรกศาสตร์จะแก้ปัญหาเก่ง” ($p \\rightarrow q$)<br>เหตุ 2: “นักเรียนทุกคนที่แก้ปัญหาเก่งจะสอบติดคณะวิศวกรรมศาสตร์” ($q \\rightarrow r$)<br>เหตุ 3: “ต้นกล้าสอบไม่ติดคณะวิศวกรรมศาสตร์” ($\\sim r$)<br>ข้อใดสรุปได้ <strong>สมเหตุสมผล (Valid)</strong>",
+                lines: 3,
+                options: [
+                    "ต้นกล้าไม่ชอบเรียนตรรกศาสตร์ และต้นกล้าแก้ปัญหาไม่เก่ง",
+                    "ต้นกล้าชอบเรียนตรรกศาสตร์ แต่แก้ปัญหาไม่เก่ง",
+                    "ต้นกล้าแก้ปัญหาเก่ง แต่ไม่ชอบเรียนตรรกศาสตร์",
+                    "ต้นกล้าชอบเรียนตรรกศาสตร์ และแก้ปัญหาเก่ง"
+                ],
+                ans: 0,
+                exp: "จาก $\\sim r \\equiv T$ ($r\\equiv F$): <br>• แทนในเหตุ 2: $q \\rightarrow F \\equiv T \\implies q\\equiv F$ (แก้ปัญหาไม่เก่ง) <br>• แทนในเหตุ 1: $p \\rightarrow F \\equiv T \\implies p\\equiv F$ (ไม่ชอบเรียนตรรกศาสตร์) จึงสรุปได้ทั้งสองอย่าง"
+            },
+            {
+                q: "(แนวข้อสอบเข้ามหาวิทยาลัย) พิจารณาการอ้างเหตุผลต่อไปนี้<div class='argument-block'>เหตุ 1: $(p \\land q) \\rightarrow r$<br>เหตุ 2: $\\sim r \\lor s$<br>เหตุ 3: $p \\land \\sim s$<div class='argument-conclusion'>ผล: $\\sim q$</div></div>การอ้างเหตุผลนี้มีสมบัติตรงกับข้อใด",
+                lines: 3,
+                options: [
+                    "สมเหตุสมผล (Valid)",
+                    "ไม่สมเหตุสมผล (Invalid) เพราะกรณี $p\\equiv T, q\\equiv T, r\\equiv F, s\\equiv F$ ไม่เกิดข้อขัดแย้ง",
+                    "ไม่สมเหตุสมผล (Invalid) เพราะเหตุ 2 และเหตุ 3 ขัดแย้งกัน",
+                    "ไม่สามารถสรุปได้เพราะมีตัวแปร 4 ตัว"
+                ],
+                ans: 0,
+                exp: "สมมติผล $\\sim q \\equiv F \\implies q\\equiv T$ และจากเหตุ 3: $p\\equiv T, s\\equiv F$ <br>• แทน $s\\equiv F$ ในเหตุ 2: $\\sim r \\lor F \\equiv T \\implies \\sim r\\equiv T \\implies r\\equiv F$ <br>• แทน $p\\equiv T, q\\equiv T, r\\equiv F$ ในเหตุ 1: $(T \\land T) \\rightarrow F \\equiv F$ ขัดแย้ง! จึงสมเหตุสมผล"
+            },
+            {
+                q: "หากต้องการพิสูจน์ว่าการอ้างเหตุผล “เหตุ 1: $p \\rightarrow (q \\lor r)$, เหตุ 2: $q \\rightarrow s$, เหตุ 3: $r \\rightarrow t$ | ผล: $p \\rightarrow (s \\lor t)$” <strong>สมเหตุสมผล</strong> เมื่อสมมติให้ผลเป็นเท็จ ($F$) จะได้ค่าความจริงเริ่มต้นของ $p, s, t$ ตรงกับข้อใด",
+                lines: 3,
+                options: [
+                    "$p\\equiv T,\\; s\\equiv F,\\; t\\equiv F$",
+                    "$p\\equiv F,\\; s\\equiv T,\\; t\\equiv T$",
+                    "$p\\equiv T,\\; s\\equiv T,\\; t\\equiv F$",
+                    "$p\\equiv T,\\; s\\equiv F,\\; t\\equiv T$"
+                ],
+                ans: 0,
+                exp: "สมมติให้ผล $p \\rightarrow (s \\lor t) \\equiv F$ จะได้ว่าตัวหน้า $p \\equiv T$ และตัวหลัง $s \\lor t \\equiv F$ ซึ่งบังคับให้ $s \\equiv F$ และ $t \\equiv F$ ทั้งคู่"
+            }
+        ];
+
+        // ปรับปรุงข้อ 8 และข้อ 9 ใน bankPart3 ให้ตรรกะสมบูรณ์ไร้ที่ติ 100%
+        bankPart3[7].q = "(แนวข้อสอบเข้ามหาวิทยาลัย) กำหนดเหตุต่อไปนี้<br>เหตุ 1: ถ้าอาร์มสอบผ่านวิชาคณิตศาสตร์ แล้วแม่จะซื้อโทรศัพท์ใหม่ให้<br>เหตุ 2: ถ้าอาร์มขยันทำแบบฝึกหัด แล้วอาร์มจะสอบผ่านวิชาคณิตศาสตร์<br>เหตุ 3: แม่ไม่ซื้อโทรศัพท์ใหม่ให้อาร์ม<br>ข้อใดเป็น <strong>ผล</strong> ที่สมเหตุสมผล";
+        bankPart3[7].options[0] = "อาร์มไม่ขยันทำแบบฝึกหัด";
+        bankPart3[7].options[1] = "อาร์มขยันทำแบบฝึกหัด";
+        bankPart3[7].exp = "ให้ $p$: สอบผ่าน, $q$: ซื้อโทรศัพท์, $r$: ขยันทำแบบฝึกหัด <br>• เหตุ 1: $p \\rightarrow q$, เหตุ 2: $r \\rightarrow p$, เหตุ 3: $\\sim q$ <br>• จาก $\\sim q \\equiv T$ และ $p \\rightarrow q \\equiv T \\implies p\\equiv F$ <br>• แทนในเหตุ 2: $r \\rightarrow F \\equiv T \\implies r\\equiv F$ นั่นคือ “อาร์มไม่ขยันทำแบบฝึกหัด”";
+
+        bankPart3[8].q = "(แนวข้อสอบ A-Level) พิจารณาการอ้างเหตุผลต่อไปนี้<br>ก) เหตุ: $p \\rightarrow q,\\; q \\rightarrow r,\\; \\sim p$ &nbsp;|&nbsp; ผล: $\\sim r$<br>ข) เหตุ: $p \\lor q,\\; p \\rightarrow r,\\; \\sim r$ &nbsp;|&nbsp; ผล: $q$<br>ข้อใดสรุปถูกต้อง";
+        bankPart3[8].exp = "• ข้อ ก) เมื่อ $p\\equiv F, q\\equiv F, r\\equiv T$ เหตุทุกข้อเป็น $T$ แต่ผล $\\sim r \\equiv F$ (ไม่ขัดแย้ง) $\\implies$ ไม่สมเหตุสมผล <br>• ข้อ ข) สมมติผล $q\\equiv F$ และ $r\\equiv F$ จากเหตุ 1: $p \\lor F \\equiv T \\implies p\\equiv T$ แต่เหตุ 2: $T \\rightarrow F \\equiv F$ (ขัดแย้ง!) $\\implies$ สมเหตุสมผล";
+
+        // =========================================================================
+        // ฟังก์ชันสุ่มแบบ Fisher-Yates & สลับตัวเลือก ก, ข, ค, ง
+        // =========================================================================
+        function shuffleArray(array) {
+            const copy = [...array];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function randomizeQuestionOptions(qObj) {
+            const correctOption = qObj.options[qObj.ans];
+            const mixedOpts = shuffleArray(qObj.options);
+            const newAnsIdx = mixedOpts.indexOf(correctOption);
+            return {
+                ...qObj,
+                options: mixedOpts,
+                ans: newAnsIdx
+            };
+        }
+
+        let teacherModeOn = false;
+        const thaiPrefixes = ["ก.", "ข.", "ค.", "ง."];
+
+        // =========================================================================
+        // สร้างแบบทดสอบชุดใหม่ 30 ข้อ
+        // =========================================================================
+        function buildNewExam() {
+            try {
+                const codeNumber = Math.floor(1000 + Math.random() * 9000);
+                document.getElementById("examSerialCode").textContent = `รหัสชุดแบบทดสอบ: #ARG-${codeNumber} (จำนวน 30 ข้อ)`;
+
+                // สุ่มตอนละ 10 ข้อ จากคลังตอนละ 12 ข้อ (รวม 36 ข้อในคลัง) และสลับตัวเลือกทุกข้อ
+                const part1Selected = shuffleArray(bankPart1).slice(0, 10).map(randomizeQuestionOptions);
+                const part2Selected = shuffleArray(bankPart2).slice(0, 10).map(randomizeQuestionOptions);
+                const part3Selected = shuffleArray(bankPart3).slice(0, 10).map(randomizeQuestionOptions);
+
+                const sections = [
+                    {
+                        bannerText: "ตอนที่ 1: พื้นฐานการอ้างเหตุผล โครงสร้างประโยคสัญลักษณ์ และกฎการอนุมานมาตรฐาน (ข้อ 1 – 10)",
+                        items: part1Selected
+                    },
+                    {
+                        bannerText: "ตอนที่ 2: การตรวจสอบความสมเหตุสมผลของรูปแบบสัญลักษณ์ (ข้อ 11 – 20)",
+                        items: part2Selected
+                    },
+                    {
+                        bannerText: "ตอนที่ 3: การอ้างเหตุผลเชิงภาษา โจทย์สถานการณ์ตรรกะ และแนวข้อสอบเข้ามหาวิทยาลัย (ข้อ 21 – 30)",
+                        items: part3Selected
+                    }
+                ];
+
+                const mountArea = document.getElementById("questionsMountArea");
+                mountArea.innerHTML = "";
+
+                let qCounter = 1;
+                const summaryList = [];
+
+                sections.forEach((sec) => {
+                    // สร้างหัวข้อตอน
+                    const banner = document.createElement("div");
+                    banner.className = "section-banner";
+                    banner.innerHTML = `<i class="fa-solid fa-layer-group mr-2"></i>${sec.bannerText}`;
+                    mountArea.appendChild(banner);
+
+                    sec.items.forEach((item) => {
+                        const qNum = qCounter++;
+                        const ansThai = thaiPrefixes[item.ans];
+                        summaryList.push({ num: qNum, ansThai });
+
+                        // ตรวจสอบความยาวตัวเลือก เพื่อจัดคอลัมน์ให้อ่านง่ายไม่เบียดกัน
+                        const maxLen = Math.max(...item.options.map(o => o.replace(/\$|\\/g, '').length));
+                        const gridClass = maxLen > 34 ? "options-grid single-col" : "options-grid";
+
+                        // สร้างตัวเลือก 4 ตัวเลือก (ก, ข, ค, ง)
+                        const choicesHtml = item.options.map((optStr, idx) => {
+                            const ansClass = idx === item.ans ? "correct-answer" : "";
+                            return `
+                                <div class="option-box ${ansClass}">
+                                    <span class="option-label">${thaiPrefixes[idx]}</span>
+                                    <span>${optStr}</span>
+                                </div>
+                            `;
+                        }).join("");
+
+                        // สร้างเส้นบรรทัดปะสำหรับนักเรียนเขียนวิธีคิด / แผนภาพสมมติเหตุเป็น T และผลเป็น F
+                        const totalLines = item.lines || 2;
+                        let linesHtml = "";
+                        for (let l = 0; l < totalLines; l++) {
+                            linesHtml += `<div class="write-line"></div>`;
+                        }
+
+                        const card = document.createElement("div");
+                        card.className = "question-card";
+                        card.innerHTML = `
+                            <div class="q-top-row">
+                                <span class="q-badge">${qNum}</span>
+                                <div class="q-text">${item.q}</div>
+                            </div>
+                            <div class="${gridClass}">
+                                ${choicesHtml}
+                            </div>
+                            <div class="scratchpad-box">
+                                <span class="scratchpad-caption"><i class="fa-solid fa-pen-to-square mr-1"></i>วิธีคิด / แผนภาพสมมติเหตุเป็น $T$ และผลเป็น $F$:</span>
+                                ${linesHtml}
+                            </div>
+                            <div class="solution-box">
+                                <strong><i class="fa-solid fa-circle-check mr-1"></i>เฉลย (${ansThai}) — วิธีตรวจสอบความสมเหตุสมผล:</strong><br>
+                                ${item.exp}
+                            </div>
+                        `;
+
+                        mountArea.appendChild(card);
+                    });
+                });
+
+                // สร้างตารางสรุปเฉลย 30 ข้อท้ายใบงาน
+                renderSummaryKeyTable(summaryList);
+
+                // สั่งให้ MathJax ประมวลผลสัญลักษณ์ LaTeX ทั้งหมดใหม่
+                if (window.MathJax && window.MathJax.typesetPromise) {
+                    MathJax.typesetPromise([mountArea]).catch((err) => console.warn("MathJax typeset notice:", err));
+                }
+
+                showToastNotification(`สุ่มสร้างแบบทดสอบชุดใหม่ (#ARG-${codeNumber}) เรียบร้อยแล้ว`);
+            } catch (error) {
+                console.error("Error generating exam:", error);
+            }
+        }
+
+        // =========================================================================
+        // สร้างตารางสรุปเฉลยท้ายชุด 30 ข้อ
+        // =========================================================================
+        function renderSummaryKeyTable(list) {
+            const wrap = document.getElementById("answerKeyTableWrap");
+            let html = `<table class="key-table"><tbody>`;
+
+            for (let row = 0; row < 3; row++) {
+                const slice = list.slice(row * 10, (row + 1) * 10);
+                html += `<tr><th>ข้อที่</th>`;
+                slice.forEach(s => {
+                    html += `<th>${s.num}</th>`;
+                });
+                html += `</tr><tr><td class="font-bold bg-emerald-50 text-emerald-900">เฉลย</td>`;
+                slice.forEach(s => {
+                    html += `<td class="font-bold text-amber-800">${s.ansThai}</td>`;
+                });
+                html += `</tr>`;
+            }
+
+            html += `</tbody></table>`;
+            wrap.innerHTML = html;
+        }
+
+        // =========================================================================
+        // เปิด / ปิด โหมดเฉลยสำหรับครู
+        // =========================================================================
+        function toggleTeacherAnswer() {
+            teacherModeOn = !teacherModeOn;
+            const body = document.body;
+            const btn = document.getElementById("btnToggleTeacher");
+            const label = document.getElementById("teacherBtnText");
+
+            if (teacherModeOn) {
+                body.classList.add("teacher-mode");
+                btn.classList.add("active");
+                label.textContent = "ซ่อนเฉลย (โหมดนักเรียน)";
+                showToastNotification("เปิดโหมดเฉลยสำหรับครูแล้ว (แสดงคำตอบพร้อมวิธีหาข้อขัดแย้ง)");
+            } else {
+                body.classList.remove("teacher-mode");
+                btn.classList.remove("active");
+                label.textContent = "เฉลยสำหรับครู";
+                showToastNotification("ปิดโหมดเฉลยแล้ว (โหมดใบงานสำหรับนักเรียน)");
+            }
+        }
+
+        // =========================================================================
+        // พิมพ์ / บันทึกเป็น PDF
+        // =========================================================================
+        function printAsPdf() {
+            window.print();
+        }
+
+        // =========================================================================
+        // แสดง Toast แจ้งเตือนมุมขวาล่าง (ไม่ใช้ alert)
+        // =========================================================================
+        let toastTimer = null;
+        function showToastNotification(message) {
+            const toast = document.getElementById("toastAlert");
+            const textEl = document.getElementById("toastAlertText");
+            textEl.textContent = message;
+            toast.classList.remove("hidden");
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add("hidden");
+            }, 3000);
+        }
+
+        // เริ่มต้นสร้างใบงานเมื่อโหลดหน้าเว็บเสร็จสมบูรณ์
+        window.onload = function () {
+            buildNewExam();
+        };
+    </script>
+</body>
+</html>

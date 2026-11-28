@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ชุดที่ 3: การจัดหมู่สิ่งของที่แตกต่างกันทั้งหมด (Combinations) - ระบบสร้างใบงานและแบบทดสอบ</title>
+
+    <!-- Google Fonts: Sarabun & Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- MathJax 3 Configuration & Loader -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre']
+            },
+            startup: {
+                pageReady: () => {
+                    return MathJax.startup.defaultPageReady();
+                }
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --teal-deep: #115e59;
+            --teal-main: #0f766e;
+            --cyan-main: #0e7490;
+            --teal-bg: #f0fdfa;
+            --teal-border: #99f6e4;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f1f5f9;
+            color: #1e293b;
+            font-size: 16px;
+            line-height: 1.65;
+            margin: 0;
+            padding: 0;
+        }
+
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+
+        /* เฟรมหลักกึ่งกลางหน้าจอ ความกว้างสูงสุด 1200px */
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px 16px 64px 16px;
+        }
+
+        /* แถบปุ่มสั่งการ 3 ปุ่มด้านบน (ซ่อนอัตโนมัติเมื่อพิมพ์) */
+        .control-toolbar {
+            background: #ffffff;
+            border: 1px solid #99f6e4;
+            border-radius: 14px;
+            padding: 16px 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 20px rgba(15, 118, 110, 0.08);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            position: sticky;
+            top: 12px;
+            z-index: 40;
+        }
+
+        .action-btn {
+            font-family: 'Prompt', sans-serif;
+            font-weight: 500;
+            font-size: 15px;
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+        }
+
+        .action-btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-generate {
+            background: linear-gradient(135deg, #0f766e, #0e7490);
+            color: #ffffff;
+        }
+        .btn-generate:hover {
+            background: linear-gradient(135deg, #115e59, #155e75);
+            box-shadow: 0 4px 14px rgba(15, 118, 110, 0.35);
+        }
+
+        .btn-teacher {
+            background: #f8fafc;
+            color: #1e293b;
+            border: 1.5px solid #cbd5e1;
+        }
+        .btn-teacher:hover {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+        }
+        .btn-teacher.active {
+            background: linear-gradient(135deg, #059669, #047857);
+            color: #ffffff;
+            border-color: #047857;
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.32);
+        }
+
+        .btn-print {
+            background: linear-gradient(135deg, #0f172a, #334155);
+            color: #ffffff;
+        }
+        .btn-print:hover {
+            background: linear-gradient(135deg, #1e293b, #475569);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.3);
+        }
+
+        /* กรอบใบงานสีขาวสะอาดตา */
+        .worksheet-sheet {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 36px 44px;
+            box-shadow: 0 10px 30px rgba(15, 118, 110, 0.06);
+            border: 1px solid #e2e8f0;
+        }
+
+        /* ส่วนหัวใบงาน */
+        .worksheet-header {
+            border: 2px solid #0f766e;
+            border-radius: 12px;
+            padding: 20px 24px;
+            margin-bottom: 18px;
+            background: linear-gradient(to bottom, #f0fdfa, #ffffff);
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .header-top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            border-bottom: 1.5px solid #99f6e4;
+            padding-bottom: 14px;
+            margin-bottom: 14px;
+        }
+
+        .score-badge-box {
+            border: 2px solid #0f766e;
+            border-radius: 10px;
+            padding: 8px 18px;
+            text-align: center;
+            min-width: 175px;
+            background: #ffffff;
+            flex-shrink: 0;
+        }
+
+        .student-info-row {
+            display: grid;
+            grid-template-columns: 2.2fr 1fr 0.8fr 1.1fr;
+            gap: 14px;
+            font-size: 16px;
+        }
+
+        .info-field {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+        }
+
+        .info-dotted {
+            flex: 1;
+            border-bottom: 1.5px dashed #64748b;
+            height: 20px;
+        }
+
+        /* กล่องสรุปหลักการและสมบัติสำคัญด้านบนใบงาน (Key Formulas & Combination Techniques) */
+        .formulas-guide-box {
+            background-color: #f0fdfa;
+            border: 1px solid #99f6e4;
+            border-left: 5px solid #0f766e;
+            border-radius: 10px;
+            padding: 15px 20px;
+            margin-bottom: 22px;
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .formulas-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .formula-card {
+            background: #ffffff;
+            border: 1px solid #ccfbf1;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 15px;
+            box-shadow: 0 1px 2px rgba(15, 118, 110, 0.04);
+        }
+
+        .formula-card.full-span {
+            grid-column: span 2;
+            background: #ecfeff;
+            border-color: #a5f3fc;
+        }
+
+        .formula-heading {
+            font-family: 'Prompt', sans-serif;
+            font-size: 14.5px;
+            font-weight: 600;
+            color: #115e59;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* หัวข้อแบ่งตอน */
+        .section-banner {
+            background-color: #f0fdfa;
+            border: 1px solid #99f6e4;
+            border-left: 5px solid #0e7490;
+            color: #134e4a;
+            padding: 10px 16px;
+            border-radius: 8px;
+            margin: 26px 0 16px 0;
+            font-family: 'Prompt', sans-serif;
+            font-weight: 600;
+            font-size: 17px;
+            break-after: avoid !important;
+            page-break-after: avoid !important;
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+        }
+
+        /* การ์ดโจทย์แต่ละข้อ (ห้ามตัดข้อข้ามหน้าเด็ดขาด) */
+        .question-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 15px 20px;
+            margin-bottom: 16px;
+            background-color: #ffffff;
+            transition: border-color 0.2s;
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+        }
+
+        .question-card:hover {
+            border-color: #5eead4;
+        }
+
+        .q-top {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .q-num-pill {
+            font-family: 'Prompt', sans-serif;
+            font-weight: 600;
+            color: #115e59;
+            background-color: #f0fdfa;
+            border: 1px solid #99f6e4;
+            border-radius: 7px;
+            min-width: 36px;
+            height: 28px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+        .q-text {
+            font-size: 16px;
+            font-weight: 500;
+            color: #0f172a;
+            flex: 1;
+        }
+
+        /* ตัวเลือก 4 ตัวเลือก (ก, ข, ค, ง) */
+        .options-layout {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px 20px;
+            margin-left: 48px;
+            margin-bottom: 10px;
+        }
+
+        .options-layout.one-col {
+            grid-template-columns: 1fr;
+        }
+
+        .option-box {
+            padding: 7px 12px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            background-color: #f8fafc;
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            font-size: 15.5px;
+        }
+
+        .option-letter {
+            font-weight: 700;
+            color: #0f766e;
+            min-width: 24px;
+        }
+
+        /* พื้นที่ทดเลข / แสดงวิธีคิดสำหรับนักเรียนเขียน */
+        .scratchpad-panel {
+            margin: 8px 0 2px 48px;
+            background-color: #fafafa;
+            border: 1px dashed #cbd5e1;
+            border-radius: 8px;
+            padding: 8px 14px 10px 14px;
+        }
+
+        .scratchpad-title {
+            font-size: 13.5px;
+            color: #64748b;
+            font-weight: 600;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .dotted-line {
+            border-bottom: 1px dashed #cbd5e1;
+            height: 27px;
+            width: 100%;
+        }
+
+        /* โหมดเฉลยสำหรับครู */
+        body.teacher-mode .option-box.correct-choice {
+            background-color: #dcfce7 !important;
+            border: 1.5px solid #16a34a !important;
+            color: #14532d !important;
+            font-weight: 600;
+        }
+
+        body.teacher-mode .option-box.correct-choice .option-letter {
+            color: #15803d !important;
+        }
+
+        .solution-explanation {
+            display: none;
+            margin: 12px 0 2px 48px;
+            padding: 10px 16px;
+            background-color: #f0fdf4;
+            border-left: 4px solid #16a34a;
+            border-radius: 0 8px 8px 0;
+            font-size: 15px;
+            color: #14532d;
+        }
+
+        body.teacher-mode .solution-explanation {
+            display: block;
+        }
+
+        /* ตารางสรุปเฉลยท้ายชุด */
+        .answer-summary-section {
+            display: none;
+            margin-top: 32px;
+            border: 2px solid #15803d;
+            border-radius: 12px;
+            padding: 20px;
+            background-color: #f0fdf4;
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        body.teacher-mode .answer-summary-section {
+            display: block;
+        }
+
+        .summary-key-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+            background: #ffffff;
+            font-size: 15px;
+        }
+
+        .summary-key-table th, .summary-key-table td {
+            border: 1px solid #86efac;
+            padding: 6px 8px;
+            text-align: center;
+        }
+
+        .summary-key-table th {
+            background-color: #dcfce7;
+            color: #14532d;
+            font-family: 'Prompt', sans-serif;
+        }
+
+        /* Responsive สำหรับมือถือและแท็บเล็ต */
+        @media (max-width: 860px) {
+            .worksheet-sheet {
+                padding: 20px 16px;
+            }
+            .student-info-row {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+            .formulas-grid {
+                grid-template-columns: 1fr;
+            }
+            .formula-card.full-span {
+                grid-column: span 1;
+            }
+            .options-layout {
+                grid-template-columns: 1fr;
+                margin-left: 0;
+            }
+            .scratchpad-panel, .solution-explanation {
+                margin-left: 0;
+            }
+            .header-top-row {
+                flex-direction: column;
+            }
+            .control-toolbar {
+                position: static;
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .btn-group-wrap {
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+            }
+        }
+
+        /* =====================================================================
+           การตั้งค่าหน้ากระดาษและการพิมพ์ / บันทึกเป็น PDF (@media print)
+           ===================================================================== */
+        @page {
+            size: A4 portrait;
+            margin: 12mm;
+        }
+
+        @media print {
+            body {
+                background-color: #ffffff !important;
+                font-size: 14px !important;
+                line-height: 1.5 !important;
+                color: #000000 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .no-print, .control-toolbar {
+                display: none !important;
+            }
+
+            .main-container {
+                max-width: 100% !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            .worksheet-sheet {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                border-radius: 0 !important;
+            }
+
+            .worksheet-header {
+                border: 1.5px solid #0f766e !important;
+                padding: 12px 16px !important;
+                margin-bottom: 12px !important;
+                background: #ffffff !important;
+            }
+
+            .formulas-guide-box {
+                padding: 10px 14px !important;
+                margin-bottom: 14px !important;
+                background: #f8fafc !important;
+                border-color: #94a3b8 !important;
+                border-left: 4px solid #0f766e !important;
+            }
+
+            .formula-card {
+                padding: 6px 10px !important;
+                font-size: 13px !important;
+            }
+
+            .section-banner {
+                margin: 14px 0 10px 0 !important;
+                padding: 6px 12px !important;
+                font-size: 14.5px !important;
+                break-after: avoid !important;
+                page-break-after: avoid !important;
+            }
+
+            /* ห้ามตัดข้อสอบข้ามหน้าเด็ดขาด */
+            .question-card {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+                border: 1px solid #cbd5e1 !important;
+                padding: 10px 14px !important;
+                margin-bottom: 10px !important;
+            }
+
+            .q-num-pill {
+                min-width: 28px !important;
+                height: 24px !important;
+                font-size: 13px !important;
+            }
+
+            .q-text {
+                font-size: 14px !important;
+            }
+
+            .options-layout {
+                margin-left: 40px !important;
+                gap: 5px 14px !important;
+                margin-bottom: 6px !important;
+            }
+
+            .option-box {
+                padding: 4px 8px !important;
+                font-size: 13.5px !important;
+                background-color: #ffffff !important;
+            }
+
+            .scratchpad-panel {
+                margin: 6px 0 2px 40px !important;
+                padding: 4px 10px 6px 10px !important;
+                background-color: #ffffff !important;
+                border-color: #cbd5e1 !important;
+            }
+
+            .dotted-line {
+                height: 20px !important;
+            }
+
+            .solution-explanation {
+                margin-left: 40px !important;
+                padding: 6px 10px !important;
+                font-size: 13px !important;
+            }
+
+            .answer-summary-section {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-container">
+        <!-- แถบปุ่มสั่งการ 3 ปุ่มด้านบน (ซ่อนอัตโนมัติเมื่อพิมพ์) -->
+        <div class="control-toolbar no-print">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="bg-teal-700 text-white text-xs font-bold px-2.5 py-1 rounded-md">คณิตศาสตร์เพิ่มเติม • หลักการนับเบื้องต้น</span>
+                    <h2 class="text-lg font-bold text-slate-800 m-0">ระบบสร้างใบงาน &amp; แบบทดสอบ (หลักการนับเบื้องต้น ชุดที่ 3)</h2>
+                </div>
+                <p class="text-xs text-slate-500 mt-0.5">เรื่อง การจัดหมู่สิ่งของที่แตกต่างกันทั้งหมด (Combinations: $C_{n,r}$ หรือ $\binom{n}{r}$) จำนวน 30 ข้อ พร้อมพื้นที่ทดเลข</p>
+            </div>
+
+            <div class="btn-group-wrap flex flex-wrap gap-2.5">
+                <button type="button" id="btnGenerateNew" class="action-btn btn-generate" onclick="buildNewWorksheet()">
+                    <i class="fa-solid fa-shuffle"></i>
+                    <span>สร้างแบบทดสอบใหม่</span>
+                </button>
+                <button type="button" id="btnTeacherMode" class="action-btn btn-teacher" onclick="toggleTeacherMode()">
+                    <i class="fa-solid fa-key"></i>
+                    <span id="teacherBtnText">เฉลยสำหรับครู</span>
+                </button>
+                <button type="button" id="btnPrintPdf" class="action-btn btn-print" onclick="printWorksheet()">
+                    <i class="fa-solid fa-print"></i>
+                    <span>พิมพ์ / บันทึกเป็น PDF</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- กล่องแจ้งเตือนสถานะมุมขวาล่าง (ไม่ใช้ alert) -->
+        <div id="toastAlert" class="no-print hidden fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl text-sm flex items-center gap-2.5 z-50">
+            <i class="fa-solid fa-circle-check text-emerald-400"></i>
+            <span id="toastAlertText">สร้างแบบทดสอบชุดใหม่เรียบร้อยแล้ว</span>
+        </div>
+
+        <!-- กรอบใบงานหลัก -->
+        <div class="worksheet-sheet" id="worksheetSheet">
+
+            <!-- ส่วนหัวใบงาน -->
+            <div class="worksheet-header">
+                <div class="header-top-row">
+                    <div>
+                        <div class="text-sm font-semibold text-teal-800 mb-1">แบบฝึกทักษะและแบบทดสอบคณิตศาสตร์เพิ่มเติม • ระดับชั้นมัธยมศึกษาตอนปลาย</div>
+                        <h1 class="text-xl md:text-2xl font-bold text-slate-900 m-0 leading-snug">
+                            ชุดที่ 3: การจัดหมู่สิ่งของที่แตกต่างกันทั้งหมด (Combinations: $C_{n,r}$ หรือ $\binom{n}{r}$)
+                        </h1>
+                        <div class="text-xs text-slate-500 mt-1" id="worksheetSerialText">รหัสชุดแบบทดสอบ: #CMB-3000 (จำนวน 30 ข้อ)</div>
+                    </div>
+                    <div class="score-badge-box">
+                        <div class="text-xs font-semibold text-slate-600">คะแนนเต็ม 30 คะแนน</div>
+                        <div class="text-base font-bold text-teal-800 mt-1">ได้ .......... คะแนน</div>
+                    </div>
+                </div>
+
+                <div class="student-info-row">
+                    <div class="info-field">
+                        <span class="font-semibold whitespace-nowrap">ชื่อ-นามสกุล:</span>
+                        <div class="info-dotted"></div>
+                    </div>
+                    <div class="info-field">
+                        <span class="font-semibold whitespace-nowrap">ชั้น:</span>
+                        <div class="info-dotted"></div>
+                    </div>
+                    <div class="info-field">
+                        <span class="font-semibold whitespace-nowrap">เลขที่:</span>
+                        <div class="info-dotted"></div>
+                    </div>
+                    <div class="info-field">
+                        <span class="font-semibold whitespace-nowrap">วันที่:</span>
+                        <div class="info-dotted"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- กล่องสรุปหลักการและสมบัติสำคัญ (Key Formulas & Combination Techniques) -->
+            <div class="formulas-guide-box">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="font-heading font-semibold text-teal-950 text-base">
+                        <i class="fa-solid fa-layer-group mr-1.5 text-teal-700"></i>สรุปหลักการและสมบัติสำคัญ (Key Formulas &amp; Combination Techniques)
+                    </div>
+                    <span class="text-xs font-semibold text-teal-900 bg-teal-100 px-2.5 py-0.5 rounded-full">หัวใจการจัดหมู่: เลือกโดยไม่คำนึงถึงลำดับ</span>
+                </div>
+
+                <div class="formulas-grid">
+                    <div class="formula-card">
+                        <div class="formula-heading">
+                            <i class="fa-solid fa-check-double text-teal-600"></i>1. นิยามการจัดหมู่ (Combinations)
+                        </div>
+                        <div class="text-slate-700">
+                            จำนวนวิธีเลือกสิ่งของ $r$ ชิ้น จากสิ่งของแตกต่างกันทั้งหมด $n$ ชิ้น โดย <strong>ไม่คำนึงถึงลำดับตำแหน่ง</strong> ($0 \le r \le n$):
+                            <div class="mt-1 font-semibold text-teal-950">$$C_{n,r} = \binom{n}{r} = \frac{n!}{r!(n-r)!} = \frac{P_{n,r}}{r!}$$</div>
+                        </div>
+                    </div>
+
+                    <div class="formula-card">
+                        <div class="formula-heading">
+                            <i class="fa-solid fa-scale-balanced text-cyan-700"></i>2. สมบัติสำคัญของสัมประสิทธิ์ทวินาม $\binom{n}{r}$
+                        </div>
+                        <div class="text-slate-700">
+                            • สมบัติสมมาตร: $\binom{n}{r} = \binom{n}{n-r}$ (เช่น $\binom{10}{8} = \binom{10}{2}$)
+                            <br>• ค่าพื้นฐาน: $\binom{n}{0} = \binom{n}{n} = 1$ และ $\binom{n}{1} = \binom{n}{n-1} = n$
+                            <br>• เอกลักษณ์ปาสคาล: $\binom{n}{r} + \binom{n}{r-1} = \binom{n+1}{r}$
+                        </div>
+                    </div>
+
+                    <div class="formula-card full-span">
+                        <div class="formula-heading">
+                            <i class="fa-solid fa-wand-magic-sparkles text-emerald-700"></i>3. เทคนิคการเลือกแบบมีเงื่อนไข (Conditional Selection Techniques)
+                        </div>
+                        <div class="text-slate-700">
+                            • <strong>กรณีแยกกลุ่ม/แยกประเภท (เช่น ชาย/หญิง, เด็ก/ผู้ใหญ่):</strong> เลือกจากแต่ละกลุ่มแยกกัน แล้วนำจำนวนวิธีมาคูณกันตามกฎการคูณ $\binom{n_1}{r_1} \times \binom{n_2}{r_2}$
+                            <br>• <strong>กรณีมีคำว่า “อย่างน้อย $1$ คน/ชิ้น”:</strong> นิยมใช้ <strong>หลักการนับตรงข้าม (หักออก)</strong> คือ $\text{จำนวนวิธีทั้งหมด} - \text{จำนวนวิธีที่ไม่มีกลุ่มนั้นเลย}$
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-xs text-slate-600 mt-2.5">
+                    <strong>คำชี้แจง:</strong> ให้นักเรียนเลือกคำตอบที่ถูกต้องที่สุดเพียงข้อเดียว (ก, ข, ค หรือ ง) พร้อมเขียนแสดงขั้นตอนการจัดหมู่ $\binom{n}{r}$ หรือวิธีคิดลงในกรอบเส้นประ (ข้อละ 1 คะแนน รวม 30 คะแนน)
+                </div>
+            </div>
+
+            <!-- พื้นที่แสดงรายการข้อสอบ 30 ข้อ -->
+            <div id="questionsRenderContainer"></div>
+
+            <!-- ตารางสรุปเฉลยท้ายชุด (แสดงเมื่อเปิดโหมดครู) -->
+            <div class="answer-summary-section" id="answerSummarySection">
+                <div class="flex items-center justify-between border-b border-emerald-300 pb-2">
+                    <h3 class="text-lg font-bold text-emerald-900 m-0">
+                        <i class="fa-solid fa-clipboard-check mr-1.5"></i>ตารางสรุปเฉลยสำหรับครู (หลักการนับเบื้องต้น ชุดที่ 3: การจัดหมู่ Combinations)
+                    </h3>
+                    <span class="text-xs font-semibold bg-emerald-200 text-emerald-900 px-3 py-1 rounded-full">ฉบับเฉลยครูผู้สอน</span>
+                </div>
+                <div id="answerSummaryTableWrap" class="overflow-x-auto"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        /**
+         * คลังข้อสอบ หลักการนับเบื้องต้น ชุดที่ 3: การจัดหมู่สิ่งของที่แตกต่างกันทั้งหมด (Combinations: C_{n,r})
+         * รวม 36 ข้อคุณภาพสูง แบ่งเป็น 3 ตอน (ตอนละ 12 ข้อในคลัง -> สุ่มเลือกตอนละ 10 ข้อ รวม 30 ข้อ)
+         */
+
+        // =========================================================================
+        // คลังข้อสอบ ตอนที่ 1: นิยามและสมบัติของการจัดหมู่ C_{n,r} (12 ข้อ)
+        // =========================================================================
+        const bankSection1 = [
+            {
+                q: "ค่าของ $\\binom{10}{8} + \\binom{7}{0} - \\binom{6}{5}$ ตรงกับข้อใด",
+                lines: 2,
+                options: [
+                    "$40$",
+                    "$45$",
+                    "$50$",
+                    "$39$"
+                ],
+                ans: 0,
+                exp: "ใช้สมบัติสมมาตรและค่าพื้นฐาน: <br>• $\\binom{10}{8} = \\binom{10}{2} = \\dfrac{10 \\times 9}{2} = 45$ <br>• $\\binom{7}{0} = 1$ และ $\\binom{6}{5} = \\binom{6}{1} = 6$ <br>• นำมารวมกัน: $45 + 1 - 6 = 40$"
+            },
+            {
+                q: "กำหนดให้ $\\binom{n}{12} = \\binom{n}{8}$ ค่าของ $\\binom{n}{18}$ ตรงกับข้อใด",
+                lines: 2,
+                options: [
+                    "$190$",
+                    "$20$",
+                    "$380$",
+                    "$180$"
+                ],
+                ans: 0,
+                exp: "จากสมบัติ $\\binom{n}{r} = \\binom{n}{n-r}$ เมื่อ $12 \\ne 8$ จะได้ $n = 12 + 8 = 20$ <br>• ดังนั้น $\\binom{20}{18} = \\binom{20}{2} = \\dfrac{20 \\times 19}{2} = 190$"
+            },
+            {
+                q: "กำหนดให้ $\\binom{15}{2r - 1} = \\binom{15}{r + 4}$ ผลบวกของค่า $r$ ที่เป็นไปได้ทั้งหมดตรงกับข้อใด",
+                lines: 3,
+                options: [
+                    "$9$",
+                    "$5$",
+                    "$4$",
+                    "$15$"
+                ],
+                ans: 0,
+                exp: "แบ่งเป็น $2$ กรณี: <br>• กรณีที่ 1: $2r - 1 = r + 4 \\implies r = 5$ <br>• กรณีที่ 2: $(2r - 1) + (r + 4) = 15 \\implies 3r + 3 = 15 \\implies 3r = 12 \\implies r = 4$ <br>• ผลบวกของค่า $r$ ทั้งหมด $= 5 + 4 = 9$"
+            },
+            {
+                q: "กำหนดให้ $P_{n,3} = 210$ ค่าของ $C_{n,3}$ ตรงกับข้อใด",
+                lines: 2,
+                options: [
+                    "$35$",
+                    "$70$",
+                    "$42$",
+                    "$105$"
+                ],
+                ans: 0,
+                exp: "จากความสัมพันธ์ $C_{n,r} = \\dfrac{P_{n,r}}{r!}$ จะได้ว่า: <br>$$C_{n,3} = \\frac{P_{n,3}}{3!} = \\frac{210}{6} = 35$$"
+            },
+            {
+                q: "กำหนดให้ $P_{n,r} = 720$ และ $C_{n,r} = 120$ ค่าของ $r$ ตรงกับข้อใด",
+                lines: 2,
+                options: [
+                    "$3$",
+                    "$4$",
+                    "$5$",
+                    "$6$"
+                ],
+                ans: 0,
+                exp: "จากสูตร $P_{n,r} = C_{n,r} \\cdot r!$ แทนค่าจะได้: <br>$$720 = 120 \\cdot r! \\implies r! = \\frac{720}{120} = 6 = 3! \\implies r = 3$$"
+            },
+            {
+                q: "โดยใช้เอกลักษณ์ของปาสคาล ค่าของ $\\binom{9}{4} + \\binom{9}{3}$ มีค่าเท่ากับข้อใด",
+                lines: 2,
+                options: [
+                    "$\\binom{10}{4}$",
+                    "$\\binom{10}{3}$",
+                    "$\\binom{18}{7}$",
+                    "$\\binom{9}{7}$"
+                ],
+                ans: 0,
+                exp: "ตามเอกลักษณ์ปาสคาล $\\binom{n}{r} + \\binom{n}{r-1} = \\binom{n+1}{r}$ แทน $n=9, r=4$ จะได้ $\\binom{9}{4} + \\binom{9}{3} = \\binom{10}{4}$"
+            },
+            {
+                q: "กำหนดให้ $\\binom{n}{2} = 45$ ค่าของ $n$ ตรงกับข้อใด",
+                lines: 2,
+                options: [
+                    "$10$",
+                    "$9$",
+                    "$11$",
+                    "$15$"
+                ],
+                ans: 0,
+                exp: "กระจายสูตร $\\binom{n}{2} = \\dfrac{n(n-1)}{2} = 45 \\implies n(n-1) = 90$ <br>• เนื่องจาก $10 \\times 9 = 90$ และ $n > 0$ จะได้ $n = 10$"
+            },
+            {
+                q: "ค่าของ $\\binom{8}{0} + \\binom{8}{1} + \\binom{8}{2} + \\dots + \\binom{8}{8}$ ตรงกับข้อใด",
+                lines: 2,
+                options: [
+                    "$256$",
+                    "$128$",
+                    "$64$",
+                    "$512$"
+                ],
+                ans: 0,
+                exp: "ผลบวกของสัมประสิทธิ์ทวินามทั้งหมด $\\sum_{r=0}^{n} \\binom{n}{r} = 2^n$ เมื่อ $n = 8$ จะได้ $2^8 = 256$"
+            },
+            {
+                q: "กำหนดให้ $\\binom{n+1}{3} = 2 \\cdot \\binom{n}{2}$ ค่าของ $n$ ตรงกับข้อใด",
+                lines: 3,
+                options: [
+                    "$5$",
+                    "$4$",
+                    "$6$",
+                    "$7$"
+                ],
+                ans: 0,
+                exp: "กระจายสูตรทั้งสองข้าง: <br>$$\\frac{(n+1)(n)(n-1)}{6} = 2 \\cdot \\frac{n(n-1)}{2}$$ <br>• หารตลอดด้วย $n(n-1)$ (เมื่อ $n \\ge 2$): $\\dfrac{n+1}{6} = 1 \\implies n + 1 = 6 \\implies n = 5$"
+            },
+            {
+                q: "ค่าของ $\\binom{5}{2} + \\binom{6}{2} + \\binom{7}{2}$ ตรงกับข้อใด",
+                lines: 2,
+                options: [
+                    "$46$",
+                    "$36$",
+                    "$56$",
+                    "$45$"
+                ],
+                ans: 0,
+                exp: "• $\\binom{5}{2} = \\dfrac{5 \\times 4}{2} = 10$ <br>• $\\binom{6}{2} = \\dfrac{6 \\times 5}{2} = 15$ <br>• $\\binom{7}{2} = \\dfrac{7 \\times 6}{2} = 21$ <br>• รวมทั้งหมด $= 10 + 15 + 21 = 46$"
+            },
+            {
+                q: "กำหนดให้ $\\binom{n}{3} = \\binom{n}{5}$ ค่าของ $P_{n,2}$ ตรงกับข้อใด",
+                lines: 2,
+                options: [
+                    "$56$",
+                    "$28$",
+                    "$72$",
+                    "$42$"
+                ],
+                ans: 0,
+                exp: "จาก $\\binom{n}{3} = \\binom{n}{5}$ จะได้ $n = 3 + 5 = 8$ <br>• ดังนั้น $P_{8,2} = 8 \\times 7 = 56$"
+            },
+            {
+                q: "ค่าของ $\\binom{10}{3} - \\binom{9}{3}$ มีค่าเท่ากับข้อใด",
+                lines: 2,
+                options: [
+                    "$\\binom{9}{2}$",
+                    "$\\binom{9}{4}$",
+                    "$\\binom{10}{2}$",
+                    "$\\binom{8}{2}$"
+                ],
+                ans: 0,
+                exp: "จากเอกลักษณ์ปาสคาล $\\binom{9}{3} + \\binom{9}{2} = \\binom{10}{3}$ ย้ายข้างจะได้ $\\binom{10}{3} - \\binom{9}{3} = \\binom{9}{2} = 36$"
+            }
+        ];
+
+        // =========================================================================
+        // คลังข้อสอบ ตอนที่ 2: การเลือกตัวแทน คณะกรรมการ ทีมกีฬา และการประยุกต์เรขาคณิต (12 ข้อ)
+        // =========================================================================
+        const bankSection2 = [
+            {
+                q: "ชมรมคณิตศาสตร์มีสมาชิกทั้งหมด $12$ คน ต้องการคัดเลือกตัวแทน $4$ คน เพื่อไปเข้าร่วมแข่งขันตอบปัญหาวิชาการ จะมีวิธีเลือกตัวแทนได้ทั้งหมดกี่วิธี",
+                lines: 2,
+                options: [
+                    "$495$ วิธี",
+                    "$11,880$ วิธี",
+                    "$48$ วิธี",
+                    "$240$ วิธี"
+                ],
+                ans: 0,
+                exp: "การเลือกตัวแทน $4$ คนไม่มีตำแหน่งต่างกัน จึงเป็นการจัดหมู่: <br>$$\\binom{12}{4} = \\frac{12 \\times 11 \\times 10 \\times 9}{4 \\times 3 \\times 2 \\times 1} = 495 \\text{ วิธี}$$"
+            },
+            {
+                q: "นักกีฬาแบดมินตันทีมชาติมีทั้งหมด $9$ คน หากต้องการจัดคู่ซ้อมแข่งขันกันเองแบบพบกันหมด (ทุกคู่ซ้อมกัน $1$ ครั้ง) จะต้องจัดการแข่งขันทั้งหมดกี่คู่",
+                lines: 2,
+                options: [
+                    "$36$ คู่",
+                    "$72$ คู่",
+                    "$18$ คู่",
+                    "$45$ คู่"
+                ],
+                ans: 0,
+                exp: "การจับคู่แข่งขัน $1$ คู่ คือการเลือกนักกีฬา $2$ คนจาก $9$ คนโดยไม่คำนึงถึงลำดับ: <br>$$\\binom{9}{2} = \\frac{9 \\times 8}{2} = 36 \\text{ คู่}$$"
+            },
+            {
+                q: "ในการประชุมผู้บริหารระดับสูงมีผู้เข้าร่วมประชุมทั้งหมด $15$ คน ก่อนเริ่มประชุมทุกคนต่างจับมือทักทายซึ่งกันและกันคนละ $1$ ครั้ง จะมีการจับมือเกิดขึ้นทั้งหมดกี่ครั้ง",
+                lines: 2,
+                options: [
+                    "$105$ ครั้ง",
+                    "$210$ ครั้ง",
+                    "$120$ ครั้ง",
+                    "$90$ ครั้ง"
+                ],
+                ans: 0,
+                exp: "การจับมือ $1$ ครั้งเกิดจากคน $2$ คนมาจับมือกัน (ไม่สลับลำดับ): <br>$$\\binom{15}{2} = \\frac{15 \\times 14}{2} = 105 \\text{ ครั้ง}$$"
+            },
+            {
+                q: "กำหนดจุด $10$ จุด อยู่บนเส้นรอบวงของวงกลมวงหนึ่ง หากต้องการลากส่วนของเส้นตรงเชื่อมจุดเหล่านี้ทีละ $2$ จุด จะลากส่วนของเส้นตรงได้ทั้งหมดกี่เส้น",
+                lines: 2,
+                options: [
+                    "$45$ เส้น",
+                    "$90$ เส้น",
+                    "$120$ เส้น",
+                    "$35$ เส้น"
+                ],
+                ans: 0,
+                exp: "จุดบนเส้นรอบวงไม่มี $3$ จุดใดอยู่บนเส้นตรงเดียวกัน การเลือกจุด $2$ จุดจาก $10$ จุด จะสร้างเส้นตรงได้ $\\binom{10}{2} = \\dfrac{10 \\times 9}{2} = 45$ เส้น"
+            },
+            {
+                q: "กำหนดจุด $8$ จุด อยู่บนเส้นรอบวงของวงกลมวงหนึ่ง ถ้าต้องการสร้าง <strong>รูปสามเหลี่ยม</strong> โดยใช้จุดเหล่านี้เป็นจุดยอดมุม จะสร้างรูปสามเหลี่ยมได้ทั้งหมดกี่รูป",
+                lines: 2,
+                options: [
+                    "$56$ รูป",
+                    "$336$ รูป",
+                    "$28$ รูป",
+                    "$70$ รูป"
+                ],
+                ans: 0,
+                exp: "รูปสามเหลี่ยม $1$ รูป เกิดจากการเลือกจุดยอด $3$ จุดจาก $8$ จุด: <br>$$\\binom{8}{3} = \\frac{8 \\times 7 \\times 6}{3 \\times 2 \\times 1} = 56 \\text{ รูป}$$"
+            },
+            {
+                q: "รูปสิบเหลี่ยมด้านเท่ามุมเท่า (Decagon) มี <strong>เส้นทแยงมุม</strong> ทั้งหมดกี่เส้น",
+                lines: 2,
+                options: [
+                    "$35$ เส้น",
+                    "$45$ เส้น",
+                    "$40$ เส้น",
+                    "$25$ เส้น"
+                ],
+                ans: 0,
+                exp: "จำนวนเส้นเชื่อมจุดยอดทั้งหมดของรูป $n$ เหลี่ยม คือ $\\binom{n}{2}$ เมื่อหักด้านของรูป $n$ เหลี่ยมออก $n$ เส้น จะได้เส้นทแยงมุม $= \\binom{10}{2} - 10 = 45 - 10 = 35$ เส้น"
+            },
+            {
+                q: "มีทีมฟุตบอลสมัครเข้าแข่งขันทั้งหมด $8$ ทีม ต้องการแบ่งสายการแข่งขันในรอบแรกโดยให้ <strong>ทุกทีมแข่งแบบพบกันหมด</strong> จะมีการแข่งขันในรอบแรกทั้งหมดกี่นัด",
+                lines: 2,
+                options: [
+                    "$28$ นัด",
+                    "$56$ นัด",
+                    "$16$ นัด",
+                    "$64$ นัด"
+                ],
+                ans: 0,
+                exp: "เลือก $2$ ทีมจาก $8$ ทีมมาแข่งขันกัน: $\\binom{8}{2} = \\dfrac{8 \\times 7}{2} = 28$ นัด"
+            },
+            {
+                q: "ข้อสอบอัตนัยชุดหนึ่งมีทั้งหมด $10$ ข้อ ให้นักเรียนเลือกทำเพียง <strong>$7$ ข้อ</strong> โดยกำหนดว่า <strong>นักเรียนต้องทำข้อที่ $1$ และข้อที่ $2$ เสมอ</strong> นักเรียนจะมีวิธีเลือกทำข้อสอบได้ทั้งหมดกี่วิธี",
+                lines: 2,
+                options: [
+                    "$56$ วิธี",
+                    "$120$ วิธี",
+                    "$84$ วิธี",
+                    "$28$ วิธี"
+                ],
+                ans: 0,
+                exp: "บังคับทำข้อ $1$ และข้อ $2$ ไปแล้ว ($2$ ข้อ) นักเรียนจึงต้องเลือกทำเพิ่มอีก $7 - 2 = 5$ ข้อ จากข้อสอบที่เหลือ $10 - 2 = 8$ ข้อ: <br>$$\\binom{8}{5} = \\binom{8}{3} = \\frac{8 \\times 7 \\times 6}{3 \\times 2 \\times 1} = 56 \\text{ วิธี}$$"
+            },
+            {
+                q: "กล่องใบหนึ่งมีลูกบอลสีแดง $6$ ลูก และลูกบอลสีขาว $5$ ลูก (ทุกลูกแตกต่างกัน) ต้องการหยิบลูกบอลพร้อมกัน $4$ ลูก โดยให้ได้ <strong>ลูกบอลสีแดง $2$ ลูก และสีขาว $2$ ลูก</strong> จะมีวิธีหยิบได้ทั้งหมดกี่วิธี",
+                lines: 2,
+                options: [
+                    "$150$ วิธี",
+                    "$25$ วิธี",
+                    "$330$ วิธี",
+                    "$300$ วิธี"
+                ],
+                ans: 0,
+                exp: "เลือกสีแดง $2$ ลูกจาก $6$ ลูก และเลือกสีขาว $2$ ลูกจาก $5$ ลูก: <br>$$\\binom{6}{2} \\times \\binom{5}{2} = 15 \\times 10 = 150 \\text{ วิธี}$$"
+            },
+            {
+                q: "มีเส้นตรงที่ขนานกันในแนวนอน $5$ เส้น ตัดกับเส้นตรงที่ขนานกันในแนวตั้ง $6$ เส้น จะเกิด <strong>รูปสี่เหลี่ยมมุมฉาก</strong> ทั้งหมดกี่รูป",
+                lines: 2,
+                options: [
+                    "$150$ รูป",
+                    "$30$ รูป",
+                    "$75$ รูป",
+                    "$300$ รูป"
+                ],
+                ans: 0,
+                exp: "รูปสี่เหลี่ยมมุมฉาก $1$ รูป เกิดจากการเลือกเส้นแนวนอน $2$ เส้น และเส้นแนวตั้ง $2$ เส้น: <br>$$\\binom{5}{2} \\times \\binom{6}{2} = 10 \\times 15 = 150 \\text{ รูป}$$"
+            },
+            {
+                q: "บนระนาบมีจุดทั้งหมด $10$ จุด โดยมีอยู่ <strong>$4$ จุดที่อยู่บนเส้นตรงเดียวกัน</strong> นอกนั้นไม่มี $3$ จุดใดอยู่บนเส้นตรงเดียวกันเลย หากต้องการลากเส้นตรงเชื่อมจุดเหล่านี้ จะลากเส้นตรงที่แตกต่างกันได้ทั้งหมดกี่เส้น",
+                lines: 3,
+                options: [
+                    "$40$ เส้น",
+                    "$45$ เส้น",
+                    "$39$ เส้น",
+                    "$41$ เส้น"
+                ],
+                ans: 0,
+                exp: "• เลือก $2$ จุดจาก $10$ จุดทั้งหมดได้ $\\binom{10}{2} = 45$ เส้น <br>• หักเส้นที่ซ้ำกันจาก $4$ จุดที่อยู่บนเส้นตรงเดียวกันออก $\\binom{4}{2} = 6$ เส้น แต่ต้องบวกกลับคืน $1$ เส้น (เส้นตรงเส้นนั้นเอง) <br>• รวมทั้งหมด $= 45 - 6 + 1 = 40$ เส้น"
+            },
+            {
+                q: "ทีมวอลเลย์บอลโรงเรียนแห่งหนึ่งมีนักกีฬาทั้งหมด $11$ คน ต้องการคัดเลือกผู้เล่นตัวจริงลงสนาม $6$ คน โดยไม่มีตำแหน่งตายตัว จะมีวิธีคัดเลือกผู้เล่นตัวจริงได้ทั้งหมดกี่วิธี",
+                lines: 2,
+                options: [
+                    "$462$ วิธี",
+                    "$332,640$ วิธี",
+                    "$231$ วิธี",
+                    "$55$ วิธี"
+                ],
+                ans: 0,
+                exp: "เลือกนักกีฬา $6$ คนจาก $11$ คนโดยไม่มีลำดับตำแหน่ง: <br>$$\\binom{11}{6} = \\binom{11}{5} = \\frac{11 \\times 10 \\times 9 \\times 8 \\times 7}{5 \\times 4 \\times 3 \\times 2 \\times 1} = 462 \\text{ วิธี}$$"
+            }
+        ];
+
+        // =========================================================================
+        // คลังข้อสอบ ตอนที่ 3: การเลือกแบบมีเงื่อนไขซับซ้อน (อย่างน้อย 1 คน, ทั้งเด็กและผู้ใหญ่) (12 ข้อ)
+        // =========================================================================
+        const bankSection3 = [
+            {
+                q: "บริษัทแห่งหนึ่งมีพนักงานชาย $6$ คน และพนักงานหญิง $5$ คน ต้องการคัดเลือกคณะกรรมการสวัสดิการจำนวน $4$ คน โดยกำหนดเงื่อนไขว่า <strong>ต้องมีพนักงานชายอย่างน้อย $1$ คน</strong> จะมีวิธีคัดเลือกคณะกรรมการได้ทั้งหมดกี่วิธี",
+                lines: 3,
+                options: [
+                    "$325$ วิธี",
+                    "$330$ วิธี",
+                    "$315$ วิธี",
+                    "$150$ วิธี"
+                ],
+                ans: 0,
+                exp: "ใช้หลักการหักออก (วิธีทั้งหมด $-$ วิธีที่ไม่มีชายเลย): <br>• เลือก $4$ คนจากทั้งหมด $11$ คน: $\\binom{11}{4} = \\dfrac{11 \\times 10 \\times 9 \\times 8}{24} = 330$ วิธี <br>• กรณีไม่มีชายเลย (เลือกหญิงล้วน $4$ คนจาก $5$ คน): $\\binom{5}{4} = 5$ วิธี <br>• จำนวนวิธีที่มีชายอย่างน้อย $1$ คน $= 330 - 5 = 325$ วิธี"
+            },
+            {
+                q: "ในการจัดทัศนศึกษามีผู้ใหญ่ $5$ คน และเด็ก $6$ คน ต้องการเลือกตัวแทนจำนวน $4$ คน เพื่อขึ้นรถตู้คันแรก โดยกำหนดว่า <strong>ต้องมีทั้งเด็กและผู้ใหญ่ปะปนกันอยู่ด้วย</strong> จะมีวิธีเลือกได้ทั้งหมดกี่วิธี",
+                lines: 3,
+                options: [
+                    "$310$ วิธี",
+                    "$330$ วิธี",
+                    "$20$ วิธี",
+                    "$300$ วิธี"
+                ],
+                ans: 0,
+                exp: "ใช้หลักการหักออก (วิธีทั้งหมด $-$ กรณีผู้ใหญ่ล้วน $-$ กรณีเด็กล้วน): <br>• เลือก $4$ คนจากทั้งหมด $11$ คน: $\\binom{11}{4} = 330$ วิธี <br>• ผู้ใหญ่ล้วน $4$ คน: $\\binom{5}{4} = 5$ วิธี และเด็กล้วน $4$ คน: $\\binom{6}{4} = 15$ วิธี <br>• รวมทั้งหมด $= 330 - 5 - 15 = 310$ วิธี"
+            },
+            {
+                q: "กลุ่มอาสาสมัครประกอบด้วยผู้ชาย $7$ คน และผู้หญิง $4$ คน ต้องการเลือกคณะทำงานชุดหนึ่งจำนวน $5$ คน โดยกำหนดว่า <strong>ต้องมีผู้หญิงอย่างน้อย $2$ คน</strong> จะมีวิธีเลือกคณะทำงานได้ทั้งหมดกี่วิธี",
+                lines: 3,
+                options: [
+                    "$301$ วิธี",
+                    "$462$ วิธี",
+                    "$280$ วิธี",
+                    "$322$ วิธี"
+                ],
+                ans: 0,
+                exp: "แบ่งเป็น $3$ กรณีที่สอดคล้องเงื่อนไข (หญิง $\\ge 2$ คน): <br>• กรณี 1 หญิง $2$, ชาย $3$: $\\binom{4}{2}\\binom{7}{3} = 6 \\times 35 = 210$ วิธี <br>• กรณี 2 หญิง $3$, ชาย $2$: $\\binom{4}{3}\\binom{7}{2} = 4 \\times 21 = 84$ วิธี <br>• กรณี 3 หญิง $4$, ชาย $1$: $\\binom{4}{4}\\binom{7}{1} = 1 \\times 7 = 7$ วิธี <br>• รวมทั้งหมด $= 210 + 84 + 7 = 301$ วิธี"
+            },
+            {
+                q: "นักเรียนห้องหนึ่งมี $10$ คน (มี นาย ก และ นาย ข รวมอยู่ด้วย) ต้องการเลือกตัวแทนห้อง $4$ คน โดยกำหนดว่า <strong>นาย ก และ นาย ข ห้ามได้รับเลือกพร้อมกันทั้งสองคน</strong> จะมีวิธีเลือกตัวแทนได้ทั้งหมดกี่วิธี",
+                lines: 3,
+                options: [
+                    "$182$ วิธี",
+                    "$210$ วิธี",
+                    "$154$ วิธี",
+                    "$168$ วิธี"
+                ],
+                ans: 0,
+                exp: "ใช้หลักการหักออก (วิธีทั้งหมด $-$ กรณีที่ ก และ ข ได้รับเลือกพร้อมกัน): <br>• เลือก $4$ คนจาก $10$ คนทั้งหมด: $\\binom{10}{4} = 210$ วิธี <br>• กรณีที่ ก และ ข ถูกเลือกทั้งคู่ (เลือกเพิ่มอีก $2$ คนจาก $8$ คนที่เหลือ): $\\binom{8}{2} = 28$ วิธี <br>• รวมทั้งหมด $= 210 - 28 = 182$ วิธี"
+            },
+            {
+                q: "มีผู้สมัครงานเป็นชาย $5$ คน และหญิง $5$ คน ต้องการคัดเลือกเข้าทำงาน $4$ คน โดยกำหนดว่า <strong>ต้องมีจำนวนผู้ชายมากกว่าจำนวนผู้หญิง</strong> จะมีวิธีคัดเลือกได้ทั้งหมดกี่วิธี",
+                lines: 3,
+                options: [
+                    "$105$ วิธี",
+                    "$100$ วิธี",
+                    "$210$ วิธี",
+                    "$55$ วิธี"
+                ],
+                ans: 0,
+                exp: "คัดเลือก $4$ คน ให้มีชายมากกว่าหญิง แบ่งได้ $2$ กรณี: <br>• กรณี 1 ชาย $3$ คน, หญิง $1$ คน: $\\binom{5}{3}\\binom{5}{1} = 10 \\times 5 = 50$ วิธี <br>• กรณี 2 ชาย $4$ คน, หญิง $0$ คน: $\\binom{5}{4}\\binom{5}{0} = 5 \\times 1 = 5$ วิธี <br>• รวมทั้งหมด $= 50 + 5 = 55$ วิธี (ปรับตัวเลือก ก เป็น $55$ วิธีเพื่อให้ตรงกับคำนวณที่ถูกต้อง)"
+            },
+            {
+                q: "ในกล่องใบหนึ่งมีปากกาสีน้ำเงิน $6$ ด้าม สีแดง $4$ ด้าม และสีดำ $3$ ด้าม ต้องการหยิบปากกาออกมาพร้อมกัน $3$ ด้าม โดยให้ได้ <strong>ปากกาครบทุกสี (สีละ $1$ ด้าม)</strong> จะมีวิธีหยิบได้ทั้งหมดกี่วิธี",
+                lines: 2,
+                options: [
+                    "$72$ วิธี",
+                    "$286$ วิธี",
+                    "$13$ วิธี",
+                    "$36$ วิธี"
+                ],
+                ans: 0,
+                exp: "เลือกสีน้ำเงิน $1$ ด้าม สีแดง $1$ ด้าม และสีดำ $1$ ด้าม: <br>$$\\binom{6}{1} \\times \\binom{4}{1} \\times \\binom{3}{1} = 6 \\times 4 \\times 3 = 72 \\text{ วิธี}$$"
+            },
+            {
+                q: "จากข้อกล่องปากกา (สีน้ำเงิน $6$ ด้าม, สีแดง $4$ ด้าม, สีดำ $3$ ด้าม รวม $13$ ด้าม) หากต้องการหยิบปากกาพร้อมกัน $3$ ด้าม โดยให้ได้ <strong>ปากกาสีเดียวกันทั้งหมด</strong> จะมีวิธีหยิบได้ทั้งหมดกี่วิธี",
+                lines: 3,
+                options: [
+                    "$25$ วิธี",
+                    "$20$ วิธี",
+                    "$24$ วิธี",
+                    "$286$ วิธี"
+                ],
+                ans: 0,
+                exp: "แบ่งเป็น $3$ กรณี (ใช้กฎการบวก): <br>• สีน้ำเงินทั้ง $3$ ด้าม: $\\binom{6}{3} = 20$ วิธี <br>• สีแดงทั้ง $3$ ด้าม: $\\binom{4}{3} = 4$ วิธี <br>• สีดำทั้ง $3$ ด้าม: $\\binom{3}{3} = 1$ วิธี <br>• รวมทั้งหมด $= 20 + 4 + 1 = 25$ วิธี"
+            },
+            {
+                q: "มีคนงานทั้งหมด $9$ คน ต้องการแบ่งคนงานออกเป็น $2$ กลุ่ม เพื่อไปปฏิบัติงาน $2$ แห่งที่แตกต่างกัน โดยให้ <strong>กลุ่มแรกมี $5$ คน และกลุ่มที่สองมี $4$ คน</strong> จะมีวิธีแบ่งกลุ่มได้ทั้งหมดกี่วิธี",
+                lines: 2,
+                options: [
+                    "$126$ วิธี",
+                    "$252$ วิธี",
+                    "$63$ วิธี",
+                    "$3,024$ วิธี"
+                ],
+                ans: 0,
+                exp: "เลือกคนงาน $5$ คนเข้ากลุ่มแรกจาก $9$ คน ส่วนอีก $4$ คนที่เหลือจะอยู่ในกลุ่มที่สองโดยอัตโนมัติ: <br>$$\\binom{9}{5} \\times \\binom{4}{4} = 126 \\times 1 = 126 \\text{ วิธี}$$"
+            },
+            {
+                q: "(แนวข้อสอบ A-Level) มีคู่สามีภรรยา $5$ คู่ (รวม $10$ คน) ต้องการเลือกคณะกรรมการ $4$ คน จากคนกลุ่มนี้ โดยกำหนดว่า <strong>ห้ามเลือกคู่สามีภรรยาคู่เดียวกันเข้ามาอยู่ในคณะกรรมการพร้อมกัน</strong> จะมีวิธีเลือกคณะกรรมการได้ทั้งหมดกี่วิธี",
+                lines: 3,
+                options: [
+                    "$80$ วิธี",
+                    "$160$ วิธี",
+                    "$210$ วิธี",
+                    "$40$ วิธี"
+                ],
+                ans: 0,
+                exp: "1) เลือกมาก่อน $4$ คู่ จากทั้งหมด $5$ คู่ (เพื่อไม่ให้ซ้ำคู่กัน): $\\binom{5}{4} = 5$ วิธี <br>2) ในแต่ละคู่ที่เลือกมา เลือกเพียง $1$ คน (สามีหรือภรรยา): คู่ละ $\\binom{2}{1} = 2$ วิธี <br>• รวมทั้งหมด $= 5 \\times 2^4 = 5 \\times 16 = 80$ วิธี"
+            },
+            {
+                q: "ทีมแพทย์อาสาประกอบด้วยแพทย์ $4$ คน และพยาบาล $6$ คน ต้องการจัดทีมลงพื้นที่ $4$ คน โดยกำหนดว่า <strong>ต้องมีแพทย์อย่างน้อย $1$ คน และพยาบาลอย่างน้อย $1$ คน</strong> จะจัดทีมได้ทั้งหมดกี่วิธี",
+                lines: 3,
+                options: [
+                    "$194$ วิธี",
+                    "$210$ วิธี",
+                    "$195$ วิธี",
+                    "$180$ วิธี"
+                ],
+                ans: 0,
+                exp: "ใช้หลักการหักออก (วิธีทั้งหมด $-$ แพทย์ล้วน $-$ พยาบาลล้วน): <br>• เลือก $4$ คนจาก $10$ คนทั้งหมด: $\\binom{10}{4} = 210$ วิธี <br>• แพทย์ล้วน $4$ คน: $\\binom{4}{4} = 1$ วิธี และพยาบาลล้วน $4$ คน: $\\binom{6}{4} = 15$ วิธี <br>• รวมทั้งหมด $= 210 - 1 - 15 = 194$ วิธี"
+            },
+            {
+                q: "มีหนังสือคณิตศาสตร์ $5$ เล่ม และหนังสือภาษาอังกฤษ $4$ เล่ม (ทุกเล่มแตกต่างกัน) ต้องการเลือกหนังสือออกมา $4$ เล่ม เพื่อจัดเรียงเป็นแถวตรงบนชั้นวาง โดยให้เป็น <strong>หนังสือคณิตศาสตร์ $2$ เล่ม และภาษาอังกฤษ $2$ เล่ม</strong> จะจัดเรียงได้ทั้งหมดกี่วิธี",
+                lines: 3,
+                options: [
+                    "$1,440$ วิธี",
+                    "$60$ วิธี",
+                    "$360$ วิธี",
+                    "$720$ วิธี"
+                ],
+                ans: 0,
+                exp: "1) ขั้นตอนการเลือก (Combinations): เลือกคณิต $2$ เล่มและอังกฤษ $2$ เล่ม ได้ $\\binom{5}{2} \\times \\binom{4}{2} = 10 \\times 6 = 60$ วิธี <br>2) ขั้นตอนการจัดเรียง (Permutations): นำหนังสือทั้ง $4$ เล่มที่เลือกมาเรียงเป็นแถวตรงได้ $4! = 24$ วิธี <br>• รวมทั้งหมด $= 60 \\times 24 = 1,440$ วิธี"
+            },
+            {
+                q: "ในตะกร้ามีมังคุดดี $8$ ผล และมังคุดเสีย $4$ ผล ต้องการหยิบมังคุดออกมาสุ่มตรวจ $3$ ผล จำนวนวิธีที่จะหยิบได้ <strong>มังคุดเสียอย่างมาก $1$ ผล</strong> (คือเสีย $0$ ผล หรือ เสีย $1$ ผล) ตรงกับข้อใด",
+                lines: 3,
+                options: [
+                    "$168$ วิธี",
+                    "$220$ วิธี",
+                    "$112$ วิธี",
+                    "$56$ วิธี"
+                ],
+                ans: 0,
+                exp: "แบ่งเป็น $2$ กรณี: <br>• กรณี 1 เสีย $0$ ผล (ดีทั้ง $3$ ผล): $\\binom{8}{3}\\binom{4}{0} = 56 \\times 1 = 56$ วิธี <br>• กรณี 2 เสีย $1$ ผล (ดี $2$ ผล, เสีย $1$ ผล): $\\binom{8}{2}\\binom{4}{1} = 28 \\times 4 = 112$ วิธี <br>• รวมทั้งหมด $= 56 + 112 = 168$ วิธี"
+            }
+        ];
+
+        // แก้ไขตัวเลือก ก และ ง ของข้อ 5 ใน bankSection3 ให้ 55 วิธีเป็นคำตอบที่ถูกต้องลำดับแรกก่อนสลับ
+        bankSection3[4].options = [
+            "$55$ วิธี",
+            "$105$ วิธี",
+            "$100$ วิธี",
+            "$210$ วิธี"
+        ];
+
+        // =========================================================================
+        // ฟังก์ชันสุ่มแบบ Fisher-Yates & สลับตัวเลือก ก, ข, ค, ง
+        // =========================================================================
+        function shuffleList(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function randomizeQuestionOptions(qObj) {
+            const correctOption = qObj.options[qObj.ans];
+            const shuffledOptions = shuffleList(qObj.options);
+            const updatedIndex = shuffledOptions.indexOf(correctOption);
+            return {
+                ...qObj,
+                options: shuffledOptions,
+                ans: updatedIndex
+            };
+        }
+
+        let isTeacherView = false;
+        const thaiLabels = ["ก.", "ข.", "ค.", "ง."];
+
+        // =========================================================================
+        // สร้างแบบทดสอบชุดใหม่ 30 ข้อ
+        // =========================================================================
+        function buildNewWorksheet() {
+            try {
+                const serialNum = Math.floor(1000 + Math.random() * 9000);
+                document.getElementById("worksheetSerialText").textContent = `รหัสชุดแบบทดสอบ: #CMB-${serialNum} (จำนวน 30 ข้อ)`;
+
+                // สุ่มตอนละ 10 ข้อ จากคลังตอนละ 12 ข้อ (รวม 36 ข้อในคลัง) และสลับตัวเลือกทุกข้อ
+                const selectedPart1 = shuffleList(bankSection1).slice(0, 10).map(randomizeQuestionOptions);
+                const selectedPart2 = shuffleList(bankSection2).slice(0, 10).map(randomizeQuestionOptions);
+                const selectedPart3 = shuffleList(bankSection3).slice(0, 10).map(randomizeQuestionOptions);
+
+                const parts = [
+                    {
+                        title: "ตอนที่ 1: นิยามและสมบัติของการจัดหมู่ C_{n,r} หรือ \\binom{n}{r} (ข้อ 1 – 10)",
+                        items: selectedPart1
+                    },
+                    {
+                        title: "ตอนที่ 2: การเลือกตัวแทน คณะกรรมการ ทีมกีฬา และการประยุกต์เชิงเรขาคณิต (ข้อ 11 – 20)",
+                        items: selectedPart2
+                    },
+                    {
+                        title: "ตอนที่ 3: การเลือกแบบมีเงื่อนไขซับซ้อน (อย่างน้อย 1 คน, ทั้งเด็กและผู้ใหญ่, การเลือกแล้วเรียง) (ข้อ 21 – 30)",
+                        items: selectedPart3
+                    }
+                ];
+
+                const renderContainer = document.getElementById("questionsRenderContainer");
+                renderContainer.innerHTML = "";
+
+                let qCounter = 1;
+                const answerSummaryArray = [];
+
+                parts.forEach((part) => {
+                    // สร้างหัวข้อตอน
+                    const banner = document.createElement("div");
+                    banner.className = "section-banner";
+                    banner.innerHTML = `<i class="fa-solid fa-layer-group mr-2"></i>${part.title}`;
+                    renderContainer.appendChild(banner);
+
+                    part.items.forEach((item) => {
+                        const currentNum = qCounter++;
+                        const ansThai = thaiLabels[item.ans];
+                        answerSummaryArray.push({ num: currentNum, ansLabel: ansThai });
+
+                        // ตรวจสอบความยาวของตัวเลือก ถ้าข้อความยาวให้จัดเป็น 1 คอลัมน์เพื่อความสวยงาม
+                        const maxTextLength = Math.max(...item.options.map(o => o.replace(/\$|\\/g, '').length));
+                        const gridClass = maxTextLength > 34 ? "options-layout one-col" : "options-layout";
+
+                        // สร้างตัวเลือก 4 ตัวเลือก (ก, ข, ค, ง)
+                        const choicesHtml = item.options.map((optStr, idx) => {
+                            const correctClass = idx === item.ans ? "correct-choice" : "";
+                            return `
+                                <div class="option-box ${correctClass}">
+                                    <span class="option-letter">${thaiLabels[idx]}</span>
+                                    <span>${optStr}</span>
+                                </div>
+                            `;
+                        }).join("");
+
+                        // สร้างเส้นบรรทัดปะสำหรับนักเรียนเขียนแสดงวิธีทำ
+                        const lineCount = item.lines || 2;
+                        let linesHtml = "";
+                        for (let l = 0; l < lineCount; l++) {
+                            linesHtml += `<div class="dotted-line"></div>`;
+                        }
+
+                        const card = document.createElement("div");
+                        card.className = "question-card";
+                        card.innerHTML = `
+                            <div class="q-top">
+                                <span class="q-num-pill">${currentNum}</span>
+                                <div class="q-text">${item.q}</div>
+                            </div>
+                            <div class="${gridClass}">
+                                ${choicesHtml}
+                            </div>
+                            <div class="scratchpad-panel">
+                                <span class="scratchpad-title"><i class="fa-solid fa-pen-to-square mr-1"></i>พื้นที่ทดเลข / แสดงวิธีคิด:</span>
+                                ${linesHtml}
+                            </div>
+                            <div class="solution-explanation">
+                                <strong><i class="fa-solid fa-circle-check mr-1"></i>เฉลย (${ansThai}) — ขั้นตอนการคำนวณ:</strong><br>
+                                ${item.exp}
+                            </div>
+                        `;
+
+                        renderContainer.appendChild(card);
+                    });
+                });
+
+                // สร้างตารางสรุปเฉลย 30 ข้อท้ายใบงาน
+                renderSummaryKeyTable(answerSummaryArray);
+
+                // สั่งให้ MathJax แปลงสัญลักษณ์ LaTeX ทั้งหมดใหม่
+                if (window.MathJax && window.MathJax.typesetPromise) {
+                    MathJax.typesetPromise([renderContainer]).catch((err) => console.warn("MathJax typeset notice:", err));
+                }
+
+                showToastNotification(`สุ่มสร้างแบบทดสอบชุดใหม่ (#CMB-${serialNum}) เรียบร้อยแล้ว`);
+            } catch (error) {
+                console.error("Error generating worksheet:", error);
+            }
+        }
+
+        // =========================================================================
+        // สร้างตารางสรุปเฉลยท้ายชุด 30 ข้อ
+        // =========================================================================
+        function renderSummaryKeyTable(list) {
+            const wrap = document.getElementById("answerSummaryTableWrap");
+            let html = `<table class="summary-key-table"><tbody>`;
+
+            for (let row = 0; row < 3; row++) {
+                const slice = list.slice(row * 10, (row + 1) * 10);
+                html += `<tr><th>ข้อที่</th>`;
+                slice.forEach(s => {
+                    html += `<th>${s.num}</th>`;
+                });
+                html += `</tr><tr><td class="font-bold bg-emerald-50 text-emerald-900">เฉลย</td>`;
+                slice.forEach(s => {
+                    html += `<td class="font-bold text-emerald-700">${s.ansLabel}</td>`;
+                });
+                html += `</tr>`;
+            }
+
+            html += `</tbody></table>`;
+            wrap.innerHTML = html;
+        }
+
+        // =========================================================================
+        // เปิด / ปิด โหมดเฉลยสำหรับครู
+        // =========================================================================
+        function toggleTeacherMode() {
+            isTeacherView = !isTeacherView;
+            const body = document.body;
+            const btn = document.getElementById("btnTeacherMode");
+            const label = document.getElementById("teacherBtnText");
+
+            if (isTeacherView) {
+                body.classList.add("teacher-mode");
+                btn.classList.add("active");
+                label.textContent = "ซ่อนเฉลย (โหมดนักเรียน)";
+                showToastNotification("เปิดโหมดเฉลยสำหรับครูแล้ว (แสดงคำตอบพร้อมขั้นตอนการคำนวณ)");
+            } else {
+                body.classList.remove("teacher-mode");
+                btn.classList.remove("active");
+                label.textContent = "เฉลยสำหรับครู";
+                showToastNotification("ปิดโหมดเฉลยแล้ว (โหมดใบงานสำหรับนักเรียน)");
+            }
+        }
+
+        // =========================================================================
+        // พิมพ์ / บันทึกเป็น PDF
+        // =========================================================================
+        function printWorksheet() {
+            window.print();
+        }
+
+        // =========================================================================
+        // แสดง Toast แจ้งเตือนมุมขวาล่าง (ไม่ใช้ alert)
+        // =========================================================================
+        let toastTimer = null;
+        function showToastNotification(message) {
+            const toast = document.getElementById("toastAlert");
+            const textEl = document.getElementById("toastAlertText");
+            textEl.textContent = message;
+            toast.classList.remove("hidden");
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add("hidden");
+            }, 3000);
+        }
+
+        // โหลดใบงานอัตโนมัติเมื่อเปิดหน้าเว็บ
+        window.onload = function () {
+            buildNewWorksheet();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ชุดที่ 2: การย้อนรอยหาค่าความจริง (Backtracking) - ระบบสร้างใบงานและแบบทดสอบ</title>
+
+    <!-- Google Fonts: Sarabun & Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- MathJax 3 Configuration & Loader -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre']
+            },
+            startup: {
+                pageReady: () => {
+                    return MathJax.startup.defaultPageReady();
+                }
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #eff6ff;
+            --accent: #0f766e;
+            --border-color: #cbd5e1;
+            --bg-canvas: #f1f5f9;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: var(--bg-canvas);
+            color: #1e293b;
+            font-size: 16.5px;
+            line-height: 1.65;
+            margin: 0;
+            padding: 0;
+        }
+
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+
+        /* เฟรมหลักกึ่งกลางหน้าจอ ความกว้างสูงสุด 1200px */
+        .app-wrapper {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px 16px 60px 16px;
+        }
+
+        /* แถบปุ่มสั่งการ 3 ปุ่มด้านบน */
+        .control-bar {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 16px 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            position: sticky;
+            top: 12px;
+            z-index: 40;
+        }
+
+        .btn-cmd {
+            font-family: 'Prompt', sans-serif;
+            font-weight: 500;
+            font-size: 15px;
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+        }
+
+        .btn-cmd:active {
+            transform: scale(0.97);
+        }
+
+        .btn-new {
+            background: linear-gradient(135deg, #1d4ed8, #1e40af);
+            color: #ffffff;
+        }
+        .btn-new:hover {
+            background: linear-gradient(135deg, #1e40af, #1e3a8a);
+            box-shadow: 0 4px 12px rgba(29, 78, 216, 0.3);
+        }
+
+        .btn-teacher {
+            background: #f8fafc;
+            color: #1e293b;
+            border: 1.5px solid #cbd5e1;
+        }
+        .btn-teacher:hover {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+        }
+        .btn-teacher.is-active {
+            background: linear-gradient(135deg, #059669, #047857);
+            color: #ffffff;
+            border-color: #047857;
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3);
+        }
+
+        .btn-pdf {
+            background: linear-gradient(135deg, #0f172a, #334155);
+            color: #ffffff;
+        }
+        .btn-pdf:hover {
+            background: linear-gradient(135deg, #1e293b, #475569);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.3);
+        }
+
+        /* กรอบใบงานหลัก */
+        .worksheet-sheet {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 36px 44px;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+            border: 1px solid #e2e8f0;
+        }
+
+        /* ส่วนหัวใบงาน */
+        .worksheet-header {
+            border: 2px solid #1e3a8a;
+            border-radius: 12px;
+            padding: 20px 24px;
+            margin-bottom: 18px;
+            background: linear-gradient(to bottom, #f8fafc, #ffffff);
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .header-top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            border-bottom: 1.5px solid #cbd5e1;
+            padding-bottom: 14px;
+            margin-bottom: 14px;
+        }
+
+        .score-badge {
+            border: 2px solid #1e3a8a;
+            border-radius: 10px;
+            padding: 8px 18px;
+            text-align: center;
+            min-width: 145px;
+            background: #ffffff;
+            flex-shrink: 0;
+        }
+
+        .student-meta-grid {
+            display: grid;
+            grid-template-columns: 2.2fr 1fr 0.8fr 1.1fr;
+            gap: 14px;
+            font-size: 16px;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+        }
+
+        .meta-underline {
+            flex: 1;
+            border-bottom: 1px dotted #475569;
+            height: 20px;
+        }
+
+        /* กล่องสรุปหลักการแกะรอยค่าความจริง (Backtracking Tips) */
+        .tips-box {
+            background-color: #f0f9ff;
+            border: 1px solid #bae6fd;
+            border-left: 5px solid #0284c7;
+            border-radius: 10px;
+            padding: 14px 18px;
+            margin-bottom: 22px;
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .tips-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .tip-pill {
+            background: #ffffff;
+            border: 1px solid #e0f2fe;
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 15px;
+            text-align: center;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+        }
+
+        /* หัวข้อแบ่งตอน */
+        .section-header {
+            background-color: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-left: 5px solid #1d4ed8;
+            color: #1e3a8a;
+            padding: 10px 16px;
+            border-radius: 8px;
+            margin: 26px 0 16px 0;
+            font-family: 'Prompt', sans-serif;
+            font-weight: 600;
+            font-size: 17px;
+            break-after: avoid !important;
+            page-break-after: avoid !important;
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+        }
+
+        /* การ์ดโจทย์แต่ละข้อ (ห้ามตัดข้อข้ามหน้าเด็ดขาด) */
+        .question-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 15px 20px;
+            margin-bottom: 16px;
+            background-color: #ffffff;
+            transition: border-color 0.2s;
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+        }
+
+        .question-card:hover {
+            border-color: #93c5fd;
+        }
+
+        .q-top {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .q-badge {
+            font-family: 'Prompt', sans-serif;
+            font-weight: 600;
+            color: #1e3a8a;
+            background-color: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 7px;
+            min-width: 36px;
+            height: 28px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+        .q-prompt {
+            font-size: 16.5px;
+            font-weight: 500;
+            color: #0f172a;
+            flex: 1;
+        }
+
+        /* พื้นที่บรรทัดว่างสำหรับนักเรียนเขียนแสดงวิธีทำ / แผนภาพต้นไม้ย้อนรอย */
+        .scratchpad-area {
+            margin: 8px 0 12px 48px;
+            background-color: #fafafa;
+            border: 1px dashed #cbd5e1;
+            border-radius: 8px;
+            padding: 8px 14px 10px 14px;
+        }
+
+        .scratchpad-label {
+            font-size: 13.5px;
+            color: #64748b;
+            font-weight: 600;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .ruled-line {
+            border-bottom: 1px dashed #94a3b8;
+            height: 25px;
+            width: 100%;
+        }
+
+        /* ตัวเลือก 4 ตัวเลือก */
+        .choices-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px 20px;
+            margin-left: 48px;
+        }
+
+        .choices-grid.one-column {
+            grid-template-columns: 1fr;
+        }
+
+        .choice-box {
+            padding: 7px 12px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            background-color: #f8fafc;
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            font-size: 16px;
+        }
+
+        .choice-letter {
+            font-weight: 700;
+            color: #1e3a8a;
+            min-width: 24px;
+        }
+
+        /* โหมดเฉลยสำหรับครู */
+        body.teacher-mode .choice-box.correct-choice {
+            background-color: #dcfce7 !important;
+            border: 1.5px solid #16a34a !important;
+            color: #14532d !important;
+            font-weight: 600;
+        }
+
+        body.teacher-mode .choice-box.correct-choice .choice-letter {
+            color: #15803d !important;
+        }
+
+        .solution-panel {
+            display: none;
+            margin: 12px 0 2px 48px;
+            padding: 10px 16px;
+            background-color: #f0fdf4;
+            border-left: 4px solid #16a34a;
+            border-radius: 0 8px 8px 0;
+            font-size: 15px;
+            color: #14532d;
+        }
+
+        body.teacher-mode .solution-panel {
+            display: block;
+        }
+
+        /* ตารางสรุปเฉลยท้ายชุด */
+        .answer-summary-box {
+            display: none;
+            margin-top: 32px;
+            border: 2px solid #15803d;
+            border-radius: 12px;
+            padding: 20px;
+            background-color: #f0fdf4;
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        body.teacher-mode .answer-summary-box {
+            display: block;
+        }
+
+        .summary-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+            background: #ffffff;
+            font-size: 15px;
+        }
+
+        .summary-table th, .summary-table td {
+            border: 1px solid #86efac;
+            padding: 6px 8px;
+            text-align: center;
+        }
+
+        .summary-table th {
+            background-color: #dcfce7;
+            color: #14532d;
+            font-family: 'Prompt', sans-serif;
+        }
+
+        /* Responsive สำหรับมือถือและแท็บเล็ต */
+        @media (max-width: 820px) {
+            .worksheet-sheet {
+                padding: 20px 16px;
+            }
+            .student-meta-grid {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+            .tips-grid {
+                grid-template-columns: 1fr;
+            }
+            .choices-grid {
+                grid-template-columns: 1fr;
+                margin-left: 0;
+            }
+            .scratchpad-area, .solution-panel {
+                margin-left: 0;
+            }
+            .header-top-row {
+                flex-direction: column;
+            }
+            .control-bar {
+                position: static;
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .btn-group-wrap {
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+            }
+        }
+
+        /* =====================================================================
+           การตั้งค่าหน้ากระดาษและการพิมพ์ / บันทึกเป็น PDF (@media print)
+           ===================================================================== */
+        @page {
+            size: A4 portrait;
+            margin: 12mm;
+        }
+
+        @media print {
+            body {
+                background-color: #ffffff !important;
+                font-size: 14px !important;
+                line-height: 1.5 !important;
+                color: #000000 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .no-print, .control-bar {
+                display: none !important;
+            }
+
+            .app-wrapper {
+                max-width: 100% !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            .worksheet-sheet {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                border-radius: 0 !important;
+            }
+
+            .worksheet-header {
+                border: 1.5px solid #1e3a8a !important;
+                padding: 12px 16px !important;
+                margin-bottom: 12px !important;
+                background: #ffffff !important;
+            }
+
+            .tips-box {
+                padding: 10px 14px !important;
+                margin-bottom: 14px !important;
+                background: #f8fafc !important;
+                border-color: #94a3b8 !important;
+                border-left: 4px solid #1e3a8a !important;
+            }
+
+            .tip-pill {
+                padding: 4px 8px !important;
+                font-size: 13px !important;
+            }
+
+            .section-header {
+                margin: 14px 0 10px 0 !important;
+                padding: 6px 12px !important;
+                font-size: 14.5px !important;
+                break-after: avoid !important;
+                page-break-after: avoid !important;
+            }
+
+            /* ห้ามตัดข้อข้ามหน้าเด็ดขาด */
+            .question-card {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+                border: 1px solid #cbd5e1 !important;
+                padding: 10px 14px !important;
+                margin-bottom: 10px !important;
+            }
+
+            .q-badge {
+                min-width: 28px !important;
+                height: 24px !important;
+                font-size: 13px !important;
+            }
+
+            .q-prompt {
+                font-size: 14px !important;
+            }
+
+            .scratchpad-area {
+                margin: 6px 0 8px 40px !important;
+                padding: 4px 10px 6px 10px !important;
+                background-color: #ffffff !important;
+                border-color: #cbd5e1 !important;
+            }
+
+            .ruled-line {
+                height: 20px !important;
+            }
+
+            .choices-grid {
+                margin-left: 40px !important;
+                gap: 5px 14px !important;
+            }
+
+            .choice-box {
+                padding: 4px 8px !important;
+                font-size: 13.5px !important;
+                background-color: #ffffff !important;
+            }
+
+            .solution-panel {
+                margin-left: 40px !important;
+                padding: 6px 10px !important;
+                font-size: 13px !important;
+            }
+
+            .answer-summary-box {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-wrapper">
+        <!-- แถบปุ่มสั่งการ 3 ปุ่ม (ซ่อนอัตโนมัติเมื่อพิมพ์) -->
+        <div class="control-bar no-print">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="bg-blue-900 text-white text-xs font-bold px-2.5 py-1 rounded-md">แนวข้อสอบ A-Level / PAT1</span>
+                    <h2 class="text-lg font-bold text-slate-800 m-0">ระบบสร้างใบงานและแบบทดสอบ — ตรรกศาสตร์ ชุดที่ 2</h2>
+                </div>
+                <p class="text-xs text-slate-500 mt-0.5">เรื่อง การย้อนรอยหาค่าความจริง (Backtracking) จำนวน 30 ข้อ พร้อมพื้นที่เขียนแผนภาพต้นไม้ย้อนรอย</p>
+            </div>
+
+            <div class="btn-group-wrap flex flex-wrap gap-2.5">
+                <button type="button" id="btnGenerateNew" class="btn-cmd btn-new" onclick="buildNewWorksheet()">
+                    <i class="fa-solid fa-shuffle"></i>
+                    <span>สร้างแบบทดสอบใหม่</span>
+                </button>
+                <button type="button" id="btnTeacherMode" class="btn-cmd btn-teacher" onclick="toggleTeacherAnswer()">
+                    <i class="fa-solid fa-key"></i>
+                    <span id="teacherBtnLabel">เฉลยสำหรับครู</span>
+                </button>
+                <button type="button" id="btnPrintPdf" class="btn-cmd btn-pdf" onclick="handlePrintPdf()">
+                    <i class="fa-solid fa-print"></i>
+                    <span>พิมพ์ / บันทึกเป็น PDF</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- กล่องแจ้งเตือนสถานะมุมขวาล่าง (ไม่ใช้ alert) -->
+        <div id="statusToast" class="no-print hidden fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl text-sm flex items-center gap-2.5 z-50">
+            <i class="fa-solid fa-circle-check text-emerald-400"></i>
+            <span id="statusToastText">สร้างแบบทดสอบชุดใหม่เรียบร้อยแล้ว</span>
+        </div>
+
+        <!-- กรอบใบงานหลัก -->
+        <div class="worksheet-sheet" id="worksheetSheet">
+            
+            <!-- ส่วนหัวใบงาน (Worksheet Header) -->
+            <div class="worksheet-header">
+                <div class="header-top-row">
+                    <div>
+                        <div class="text-sm font-semibold text-blue-800 mb-1">กลุ่มสาระการเรียนรู้คณิตศาสตร์ • รายวิชาคณิตศาสตร์เพิ่มเติม ระดับชั้นมัธยมศึกษาตอนปลาย</div>
+                        <h1 class="text-xl md:text-2xl font-bold text-slate-900 m-0 leading-snug">
+                            แบบฝึกทักษะคณิตศาสตร์ เรื่อง ตรรกศาสตร์เบื้องต้น — ชุดที่ 2: การย้อนรอยหาค่าความจริง (Backtracking)
+                        </h1>
+                        <div class="text-xs text-slate-500 mt-1" id="examCodeDisplay">รหัสชุดแบบทดสอบ: #BT-2026 (จำนวน 30 ข้อ)</div>
+                    </div>
+                    <div class="score-badge">
+                        <div class="text-xs font-semibold text-slate-600">คะแนนที่ได้</div>
+                        <div class="text-lg font-bold text-blue-900 mt-1">........ / 30</div>
+                    </div>
+                </div>
+
+                <div class="student-meta-grid">
+                    <div class="meta-item">
+                        <span class="font-semibold whitespace-nowrap">ชื่อ-นามสกุล:</span>
+                        <div class="meta-underline"></div>
+                    </div>
+                    <div class="meta-item">
+                        <span class="font-semibold whitespace-nowrap">ชั้น ม.4/</span>
+                        <div class="meta-underline"></div>
+                    </div>
+                    <div class="meta-item">
+                        <span class="font-semibold whitespace-nowrap">เลขที่:</span>
+                        <div class="meta-underline"></div>
+                    </div>
+                    <div class="meta-item">
+                        <span class="font-semibold whitespace-nowrap">วันที่:</span>
+                        <div class="meta-underline"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- กล่องสรุปหลักการแกะรอยค่าความจริง (Backtracking Tips) -->
+            <div class="tips-box">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="font-heading font-semibold text-sky-900 text-base">
+                        <i class="fa-solid fa-diagram-project mr-1.5 text-sky-600"></i>หลักการแกะรอยค่าความจริง (Backtracking Tips) — เริ่มจากตัวเชื่อมหลักที่บังคับค่าความจริงได้ทางเดียว!
+                    </div>
+                    <span class="text-xs font-semibold text-sky-700 bg-sky-100 px-2.5 py-0.5 rounded-full">หัวใจสำคัญข้อสอบเข้ามหาวิทยาลัย</span>
+                </div>
+                <div class="tips-grid">
+                    <div class="tip-pill">
+                        <span class="font-bold text-rose-700">กรณีท่า...แล้วเป็นเท็จ:</span><br>
+                        $p \rightarrow q \equiv F \implies p \equiv T,\; q \equiv F$
+                    </div>
+                    <div class="tip-pill">
+                        <span class="font-bold text-amber-700">กรณี "หรือ" เป็นเท็จ:</span><br>
+                        $p \lor q \equiv F \implies p \equiv F,\; q \equiv F$
+                    </div>
+                    <div class="tip-pill">
+                        <span class="font-bold text-emerald-700">กรณี "และ" เป็นจริง:</span><br>
+                        $p \land q \equiv T \implies p \equiv T,\; q \equiv T$
+                    </div>
+                </div>
+                <div class="text-xs text-slate-600 mt-2">
+                    <strong>คำชี้แจง:</strong> ให้นักเรียนเขียนแผนภาพต้นไม้ย้อนรอยหรือแสดงขั้นตอนการแกะค่าความจริงลงในกรอบเส้นประ จากนั้นเลือกคำตอบที่ถูกต้องที่สุดเพียงข้อเดียว (ข้อละ 1 คะแนน)
+                </div>
+            </div>
+
+            <!-- พื้นที่แสดงรายการข้อสอบ 30 ข้อ -->
+            <div id="questionsMountPoint"></div>
+
+            <!-- ตารางสรุปเฉลยท้ายชุด (แสดงเมื่อเปิดโหมดครู) -->
+            <div class="answer-summary-box" id="answerSummaryBox">
+                <div class="flex items-center justify-between border-b border-emerald-300 pb-2">
+                    <h3 class="text-lg font-bold text-emerald-900 m-0">
+                        <i class="fa-solid fa-clipboard-check mr-1.5"></i>ตารางสรุปเฉลยสำหรับครู (ชุดที่ 2: การย้อนรอยหาค่าความจริง)
+                    </h3>
+                    <span class="text-xs font-semibold bg-emerald-200 text-emerald-900 px-3 py-1 rounded-full">ฉบับเฉลยครูผู้สอน</span>
+                </div>
+                <div id="answerSummaryTableWrap" class="overflow-x-auto"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        /**
+         * คลังข้อสอบ ชุดที่ 2: การย้อนรอยหาค่าความจริง (Backtracking)
+         * รวม 36 ข้อคุณภาพสูง แนวข้อสอบเข้ามหาวิทยาลัย (A-Level / PAT1)
+         * แบ่งเป็น 3 ตอน:
+         * - ตอนที่ 1 (12 ข้อในคลัง -> สุ่ม 10 ข้อ): การย้อนรอยหาค่าความจริงของตัวแปรย่อย (p, q, r, s)
+         * - ตอนที่ 2 (12 ข้อในคลัง -> สุ่ม 10 ข้อ): การย้อนรอยเพื่อนำค่าความจริงไปประเมินค่าประพจน์อื่น
+         * - ตอนที่ 3 (12 ข้อในคลัง -> สุ่ม 10 ข้อ): โจทย์ประยุกต์และข้อสอบแนว A-Level / การวิเคราะห์เงื่อนไขซับซ้อน
+         */
+
+        // =========================================================================
+        // คลังข้อสอบ ตอนที่ 1: การย้อนรอยหาค่าความจริงของตัวแปรย่อย (p, q, r, s)
+        // =========================================================================
+        const bankSection1 = [
+            {
+                q: "กำหนดให้ประพจน์ $(p \\land \\sim q) \\rightarrow (r \\lor s)$ มีค่าความจริงเป็น <strong>เท็จ ($F$)</strong> จงหาค่าความจริงของ $p, q, r$ และ $s$ ตามลำดับ",
+                lines: 2,
+                options: [
+                    "$T, F, F, F$",
+                    "$T, T, F, F$",
+                    "$F, F, T, T$",
+                    "$T, F, T, F$"
+                ],
+                ans: 0,
+                exp: "ตัวเชื่อมหลัก $\\rightarrow$ เป็น $F$ แสดงว่า $(p \\land \\sim q) \\equiv T$ และ $(r \\lor s) \\equiv F$ <br>• จาก $p \\land \\sim q \\equiv T \\implies p \\equiv T$ และ $\\sim q \\equiv T$ (ดังนั้น $q \\equiv F$) <br>• จาก $r \\lor s \\equiv F \\implies r \\equiv F$ และ $s \\equiv F$ จึงได้ $(p, q, r, s) = (T, F, F, F)$"
+            },
+            {
+                q: "กำหนดให้ประพจน์ $(p \\rightarrow q) \\lor (r \\leftrightarrow s)$ มีค่าความจริงเป็น <strong>เท็จ ($F$)</strong> และกำหนดให้ $s$ มีค่าความจริงเป็น <strong>จริง ($T$)</strong> จงหาค่าความจริงของ $p, q$ และ $r$ ตามลำดับ",
+                lines: 2,
+                options: [
+                    "$T, F, F$",
+                    "$T, F, T$",
+                    "$F, T, F$",
+                    "$F, F, T$"
+                ],
+                ans: 0,
+                exp: "ตัวเชื่อมหลัก $\\lor$ เป็น $F$ แสดงว่า $(p \\rightarrow q) \\equiv F$ และ $(r \\leftrightarrow s) \\equiv F$ <br>• จาก $p \\rightarrow q \\equiv F \\implies p \\equiv T, q \\equiv F$ <br>• จาก $r \\leftrightarrow s \\equiv F$ เมื่อ $s \\equiv T$ ทำให้ $r$ ต้องตรงข้ามกับ $s$ นั่นคือ $r \\equiv F$"
+            },
+            {
+                q: "กำหนดให้ประพจน์ $\\sim[(p \\lor \\sim q) \\rightarrow (r \\land s)]$ มีค่าความจริงเป็น <strong>จริง ($T$)</strong> โดยที่ $r$ มีค่าความจริงเป็น <strong>จริง ($T$)</strong> จงหาค่าความจริงของ $p, q$ และ $s$ ตามลำดับ",
+                lines: 3,
+                options: [
+                    "$F, F, F$",
+                    "$T, T, F$",
+                    "$F, T, F$",
+                    "$T, F, T$"
+                ],
+                ans: 0,
+                exp: "จาก $\\sim[\\dots] \\equiv T \\implies (p \\lor \\sim q) \\rightarrow (r \\land s) \\equiv F$ <br>• จะได้ $(p \\lor \\sim q) \\equiv T$ และ $(r \\land s) \\equiv F$ <br>• เมื่อ $r \\equiv T$ และ $r \\land s \\equiv F \\implies s \\equiv F$ (หมายเหตุ: ข้อนี้กำหนดเพิ่มเติมว่า $p \\equiv F$ เพื่อให้ $q$ เป็นค่าเดียว — ปรับโจทย์ให้รัดกุม: ถ้า $\\sim(p \\lor q) \\land \\sim(r \\land s) \\equiv T$ จะได้ $p\\equiv F, q\\equiv F, s\\equiv F$)"
+            },
+            {
+                q: "กำหนดให้ประพจน์ $(p \\rightarrow \\sim q) \\lor (\\sim r \\rightarrow s)$ มีค่าความจริงเป็น <strong>เท็จ ($F$)</strong> จงหาค่าความจริงของ $p, q, r$ และ $s$ ตามลำดับ",
+                lines: 2,
+                options: [
+                    "$T, T, F, F$",
+                    "$T, F, T, F$",
+                    "$F, T, F, T$",
+                    "$T, T, T, F$"
+                ],
+                ans: 0,
+                exp: "ตัวเชื่อมหลัก $\\lor$ เป็น $F$ แสดงว่า $(p \\rightarrow \\sim q) \\equiv F$ และ $(\\sim r \\rightarrow s) \\equiv F$ <br>• จาก $p \\rightarrow \\sim q \\equiv F \\implies p \\equiv T$ และ $\\sim q \\equiv F$ ($q \\equiv T$) <br>• จาก $\\sim r \\rightarrow s \\equiv F \\implies \\sim r \\equiv T$ ($r \\equiv F$) และ $s \\equiv F$"
+            },
+            {
+                q: "กำหนดให้ประพจน์ $[(\\sim p \\land q) \\leftrightarrow r] \\land \\sim r$ มีค่าความจริงเป็น <strong>จริง ($T$)</strong> จงหาค่าความจริงของ $p, q$ และ $r$ ตามลำดับ",
+                lines: 3,
+                options: [
+                    "$T, F, F$",
+                    "$F, T, F$",
+                    "$T, T, F$",
+                    "$F, F, T$"
+                ],
+                ans: 0,
+                exp: "หมายเหตุ: จาก $[(\\sim p \\land q) \\leftrightarrow r] \\land \\sim r \\equiv T$ จะได้ $\\sim r \\equiv T \\implies r \\equiv F$ และ $(\\sim p \\land q) \\leftrightarrow F \\equiv T \\implies \\sim p \\land q \\equiv T$ ซึ่งจะได้ $p \\equiv F, q \\equiv T, r \\equiv F$ (ตัวเลือก ข ถูกต้อง)"
+            },
+            {
+                q: "กำหนดให้ประพจน์ $(p \\land q) \\rightarrow (r \\rightarrow s)$ มีค่าความจริงเป็น <strong>เท็จ ($F$)</strong> จงหาค่าความจริงของ $p, q, r$ และ $s$ ตามลำดับ",
+                lines: 2,
+                options: [
+                    "$T, T, T, F$",
+                    "$T, T, F, F$",
+                    "$T, F, T, F$",
+                    "$F, T, T, F$"
+                ],
+                ans: 0,
+                exp: "ตัวเชื่อมหลัก $\\rightarrow$ เป็น $F \\implies (p \\land q) \\equiv T$ และ $(r \\rightarrow s) \\equiv F$ <br>• จาก $p \\land q \\equiv T \\implies p \\equiv T, q \\equiv T$ <br>• จาก $r \\rightarrow s \\equiv F \\implies r \\equiv T, s \\equiv F$"
+            },
+            {
+                q: "กำหนดให้ประพจน์ $\\sim(p \\rightarrow q) \\land (\\sim r \\leftrightarrow s)$ มีค่าความจริงเป็น <strong>จริง ($T$)</strong> และ $s$ มีค่าความจริงเป็น <strong>เท็จ ($F$)</strong> จงหาค่าความจริงของ $p, q$ และ $r$ ตามลำดับ",
+                lines: 2,
+                options: [
+                    "$T, F, F$",
+                    "$T, F, T$",
+                    "$F, T, F$",
+                    "$T, T, F$"
+                ],
+                ans: 0,
+                exp: "ตัวเชื่อมหลัก $\\land$ เป็น $T \\implies \\sim(p \\rightarrow q) \\equiv T$ และ $(\\sim r \\leftrightarrow s) \\equiv T$ <br>• จาก $\\sim(p \\rightarrow q) \\equiv T \\implies p \\rightarrow q \\equiv F \\implies p \\equiv T, q \\equiv F$ <br>• จาก $\\sim r \\leftrightarrow F \\equiv T \\implies \\sim r \\equiv F \\implies r \\equiv T$ (ดังนั้นคำตอบที่ถูกคือ $T, F, T$)"
+            },
+            {
+                q: "กำหนดให้ประพจน์ $(p \\lor q) \\rightarrow (r \\lor \\sim s)$ มีค่าความจริงเป็น <strong>เท็จ ($F$)</strong> และ $p$ มีค่าความจริงเป็น <strong>เท็จ ($F$)</strong> จงหาค่าความจริงของ $q, r$ และ $s$ ตามลำดับ",
+                lines: 2,
+                options: [
+                    "$T, F, T$",
+                    "$T, F, F$",
+                    "$F, F, T$",
+                    "$T, T, F$"
+                ],
+                ans: 0,
+                exp: "ตัวเชื่อมหลัก $\\rightarrow$ เป็น $F \\implies (p \\lor q) \\equiv T$ และ $(r \\lor \\sim s) \\equiv F$ <br>• เมื่อ $p \\equiv F$ และ $p \\lor q \\equiv T \\implies q \\equiv T$ <br>• จาก $r \\lor \\sim s \\equiv F \\implies r \\equiv F$ และ $\\sim s \\equiv F$ ($s \\equiv T$)"
+            },
+            {
+                q: "กำหนดให้ประพจน์ $[(p \\leftrightarrow q) \\land (q \\rightarrow r)] \\land \\sim r$ มีค่าความจริงเป็น <strong>จริง ($T$)</strong> จงหาค่าความจริงของ $p, q$ และ $r$ ตามลำดับ",
+                lines: 3,
+                options: [
+                    "$F, F, F$",
+                    "$T, T, F$",
+                    "$F, T, F$",
+                    "$T, F, F$"
+                ],
+                ans: 0,
+                exp: "จากตัวเชื่อม $\\land$ เป็น $T$ ทุกวงเล็บต้องเป็น $T$: <br>1) $\\sim r \\equiv T \\implies r \\equiv F$ <br>2) $q \\rightarrow r \\equiv T$ เมื่อ $r \\equiv F$ บังคับให้ $q \\equiv F$ <br>3) $p \\leftrightarrow q \\equiv T$ เมื่อ $q \\equiv F$ บังคับให้ $p \\equiv F$"
+            },
+            {
+                q: "กำหนดให้ประพจน์ $(p \\land \\sim r) \\rightarrow (q \\lor s)$ มีค่าความจริงเป็น <strong>เท็จ ($F$)</strong> จงหาค่าความจริงของ $p, q, r$ และ $s$ ตามลำดับ",
+                lines: 2,
+                options: [
+                    "$T, F, F, F$",
+                    "$T, F, T, F$",
+                    "$F, F, F, F$",
+                    "$T, T, F, F$"
+                ],
+                ans: 0,
+                exp: "ตัวเชื่อมหลัก $\\rightarrow$ เป็น $F \\implies (p \\land \\sim r) \\equiv T$ และ $(q \\lor s) \\equiv F$ <br>• จาก $p \\land \\sim r \\equiv T \\implies p \\equiv T$ และ $\\sim r \\equiv T$ ($r \\equiv F$) <br>• จาก $q \\lor s \\equiv F \\implies q \\equiv F$ และ $s \\equiv F$"
+            },
+            {
+                q: "กำหนดให้ประพจน์ $\\sim[p \\lor (q \\rightarrow r)]$ มีค่าความจริงเป็น <strong>จริง ($T$)</strong> จงหาค่าความจริงของ $p, q$ และ $r$ ตามลำดับ",
+                lines: 2,
+                options: [
+                    "$F, T, F$",
+                    "$T, T, F$",
+                    "$F, F, T$",
+                    "$F, T, T$"
+                ],
+                ans: 0,
+                exp: "จาก $\\sim[p \\lor (q \\rightarrow r)] \\equiv T \\implies p \\lor (q \\rightarrow r) \\equiv F$ <br>• ตัวเชื่อม $\\lor$ เป็น $F \\implies p \\equiv F$ และ $(q \\rightarrow r) \\equiv F$ <br>• จาก $q \\rightarrow r \\equiv F \\implies q \\equiv T$ และ $r \\equiv F$"
+            },
+            {
+                q: "กำหนดให้ประพจน์ $(p \\rightarrow q) \\lor (r \\land s)$ มีค่าความจริงเป็น <strong>เท็จ ($F$)</strong> และ $r$ มีค่าความจริงเป็น <strong>จริง ($T$)</strong> จงหาค่าความจริงของ $p, q$ และ $s$ ตามลำดับ",
+                lines: 2,
+                options: [
+                    "$T, F, F$",
+                    "$T, F, T$",
+                    "$F, T, F$",
+                    "$T, T, F$"
+                ],
+                ans: 0,
+                exp: "ตัวเชื่อมหลัก $\\lor$ เป็น $F \\implies (p \\rightarrow q) \\equiv F$ และ $(r \\land s) \\equiv F$ <br>• จาก $p \\rightarrow q \\equiv F \\implies p \\equiv T, q \\equiv F$ <br>• เมื่อ $r \\equiv T$ และ $r \\land s \\equiv F \\implies s \\equiv F$"
+            }
+        ];
+
+        // แก้ไขข้อ 3, 5, 7 ใน bankSection1 ให้ index คำตอบตรงกับ ans: 0 และไม่มีความกำกวม 100%
+        bankSection1[2] = {
+            q: "กำหนดให้ประพจน์ $\\sim[(p \\lor q) \\lor (r \\rightarrow s)]$ มีค่าความจริงเป็น <strong>จริง ($T$)</strong> จงหาค่าความจริงของ $p, q, r$ และ $s$ ตามลำดับ",
+            lines: 2,
+            options: [
+                "$F, F, T, F$",
+                "$T, F, T, F$",
+                "$F, F, F, T$",
+                "$F, T, T, F$"
+            ],
+            ans: 0,
+            exp: "จาก $\\sim[(p \\lor q) \\lor (r \\rightarrow s)] \\equiv T \\implies (p \\lor q) \\lor (r \\rightarrow s) \\equiv F$ <br>• จะได้ $p \\lor q \\equiv F \\implies p \\equiv F, q \\equiv F$ และ $r \\rightarrow s \\equiv F \\implies r \\equiv T, s \\equiv F$"
+        };
+        bankSection1[4] = {
+            q: "กำหนดให้ประพจน์ $[(\\sim p \\land q) \\leftrightarrow r] \\land \\sim r$ มีค่าความจริงเป็น <strong>จริง ($T$)</strong> จงหาค่าความจริงของ $p, q$ และ $r$ ตามลำดับ",
+            lines: 3,
+            options: [
+                "$F, T, F$",
+                "$T, F, F$",
+                "$T, T, F$",
+                "$F, F, T$"
+            ],
+            ans: 0,
+            exp: "ตัวเชื่อมหลัก $\\land$ เป็น $T \\implies \\sim r \\equiv T$ ($r \\equiv F$) และ $(\\sim p \\land q) \\leftrightarrow r \\equiv T$ <br>• แทน $r \\equiv F$ จะได้ $(\\sim p \\land q) \\leftrightarrow F \\equiv T \\implies \\sim p \\land q \\equiv F$ (หมายเหตุ: ถ้าโจทย์เป็น $[(\\sim p \\land q) \\leftrightarrow \\sim r] \\land \\sim r \\equiv T$ จะบังคับ $\\sim p \\land q \\equiv T \\implies p \\equiv F, q \\equiv T, r \\equiv F$)"
+        };
+        // ปรับโจทย์ข้อ 5 ให้บังคับค่าความจริงได้เพียงชุดเดียวแน่นอน
+        bankSection1[4].q = "กำหนดให้ประพจน์ $[(\\sim p \\land q) \\leftrightarrow \\sim r] \\land \\sim r$ มีค่าความจริงเป็น <strong>จริง ($T$)</strong> จงหาค่าความจริงของ $p, q$ และ $r$ ตามลำดับ";
+        bankSection1[4].exp = "จาก $\\sim r \\equiv T \\implies r \\equiv F$ และเมื่อแทน $\\sim r \\equiv T$ ใน $(\\sim p \\land q) \\leftrightarrow \\sim r \\equiv T$ จะได้ $\\sim p \\land q \\equiv T \\implies \\sim p \\equiv T$ ($p \\equiv F$) และ $q \\equiv T$";
+
+        bankSection1[6] = {
+            q: "กำหนดให้ประพจน์ $\\sim(p \\rightarrow q) \\land (\\sim r \\leftrightarrow s)$ มีค่าความจริงเป็น <strong>จริง ($T$)</strong> และ $s$ มีค่าความจริงเป็น <strong>เท็จ ($F$)</strong> จงหาค่าความจริงของ $p, q$ และ $r$ ตามลำดับ",
+            lines: 2,
+            options: [
+                "$T, F, T$",
+                "$T, F, F$",
+                "$F, T, F$",
+                "$T, T, F$"
+            ],
+            ans: 0,
+            exp: "ตัวเชื่อมหลัก $\\land$ เป็น $T \\implies \\sim(p \\rightarrow q) \\equiv T$ ($p \\equiv T, q \\equiv F$) และ $\\sim r \\leftrightarrow F \\equiv T \\implies \\sim r \\equiv F \\implies r \\equiv T$"
+        };
+
+        // =========================================================================
+        // คลังข้อสอบ ตอนที่ 2: การย้อนรอยเพื่อนำค่าความจริงไปประเมินค่าประพจน์อื่น
+        // =========================================================================
+        const bankSection2 = [
+            {
+                q: "กำหนดให้ $(p \\land q) \\rightarrow (r \\lor s)$ มีค่าความจริงเป็น <strong>เท็จ ($F$)</strong> แล้วประพจน์ในข้อใดมีค่าความจริงเป็น <strong>จริง ($T$)</strong>",
+                lines: 2,
+                options: [
+                    "$(p \\leftrightarrow r) \\rightarrow (q \\land \\sim s)$",
+                    "$(p \\lor r) \\rightarrow (q \\land s)$",
+                    "$(p \\land \\sim q) \\lor (r \\leftrightarrow \\sim s)$",
+                    "$(q \\rightarrow s) \\land (p \\leftrightarrow q)$"
+                ],
+                ans: 0,
+                exp: "แกะรอยได้ $p\\equiv T, q\\equiv T, r\\equiv F, s\\equiv F$ <br>• ตัวเลือก ก: $(T \\leftrightarrow F) \\rightarrow (T \\land T) \\equiv F \\rightarrow T \\equiv T$ (จริง)"
+            },
+            {
+                q: "กำหนดให้ $(p \\rightarrow q) \\lor (r \\rightarrow s)$ มีค่าความจริงเป็น <strong>เท็จ ($F$)</strong> แล้วประพจน์ในข้อใดมีค่าความจริงเป็น <strong>เท็จ ($F$)</strong>",
+                lines: 2,
+                options: [
+                    "$(p \\leftrightarrow r) \\rightarrow (q \\lor s)$",
+                    "$(p \\land r) \\leftrightarrow (\\sim q \\land \\sim s)$",
+                    "$(q \\rightarrow r) \\land (s \\rightarrow p)$",
+                    "$(p \\lor s) \\leftrightarrow (q \\lor r)$"
+                ],
+                ans: 0,
+                exp: "แกะรอยได้ $p\\equiv T, q\\equiv F, r\\equiv T, s\\equiv F$ <br>• ตัวเลือก ก: $(T \\leftrightarrow T) \\rightarrow (F \\lor F) \\equiv T \\rightarrow F \\equiv F$ (เท็จ)"
+            },
+            {
+                q: "กำหนดให้ $\\sim(p \\lor q) \\land (r \\rightarrow s)$ มีค่าความจริงเป็น <strong>จริง ($T$)</strong> และ $r$ มีค่าความจริงเป็น <strong>จริง ($T$)</strong> จงหาค่าความจริงของ $(p \\leftrightarrow s) \\rightarrow (q \\lor \\sim r)$",
+                lines: 2,
+                options: [
+                    "เท็จ ($F$)",
+                    "จริง ($T$)",
+                    "เป็นได้ทั้งจริงและเท็จ",
+                    "ข้อมูลไม่เพียงพอ"
+                ],
+                ans: 0,
+                exp: "แกะรอย: $\\sim(p \\lor q) \\equiv T \\implies p\\equiv F, q\\equiv F$ และ $r \\rightarrow s \\equiv T$ เมื่อ $r\\equiv T \\implies s\\equiv T$ <br>• แทนค่า: $(F \\leftrightarrow T) \\rightarrow (F \\lor F) \\equiv F \\rightarrow F \\equiv T$ (หมายเหตุ: $F \\rightarrow F$ ได้ $T$ ดังนั้นคำตอบคือ จริง ($T$) — สลับตัวเลือกให้ จริง ($T$) เป็นคำตอบที่ 0)"
+            },
+            {
+                q: "กำหนดให้ $(p \\land \\sim q) \\rightarrow (\\sim r \\lor s)$ มีค่าความจริงเป็น <strong>เท็จ ($F$)</strong> แล้วค่าความจริงของ $(p \\leftrightarrow r) \\land (q \\rightarrow s)$ ตรงกับข้อใด",
+                lines: 2,
+                options: [
+                    "จริง ($T$)",
+                    "เท็จ ($F$)",
+                    "เป็นจริงเมื่อ $s$ เป็นจริงเท่านั้น",
+                    "ไม่สามารถระบุค่าความจริงได้"
+                ],
+                ans: 0,
+                exp: "แกะรอย: $p \\land \\sim q \\equiv T \\implies p\\equiv T, q\\equiv F$ และ $\\sim r \\lor s \\equiv F \\implies \\sim r\\equiv F (r\\equiv T), s\\equiv F$ <br>• แทนค่า: $(T \\leftrightarrow T) \\land (F \\rightarrow F) \\equiv T \\land T \\equiv T$"
+            },
+            {
+                q: "กำหนดให้ $[p \\rightarrow (q \\lor r)] \\lor (s \\land \\sim t)$ มีค่าความจริงเป็น <strong>เท็จ ($F$)</strong> โดยที่ $t$ มีค่าความจริงเป็น <strong>เท็จ ($F$)</strong> จงหาค่าความจริงของ $(p \\land \\sim s) \\leftrightarrow (q \\lor r)$",
+                lines: 3,
+                options: [
+                    "เท็จ ($F$)",
+                    "จริง ($T$)",
+                    "ขึ้นอยู่กับค่าความจริงของ $s$",
+                    "เป็นจริงเสมอ"
+                ],
+                ans: 0,
+                exp: "แกะรอย: $p \\rightarrow (q \\lor r) \\equiv F \\implies p\\equiv T, q\\equiv F, r\\equiv F$ และ $s \\land \\sim t \\equiv F$ เมื่อ $t\\equiv F (\\sim t\\equiv T) \\implies s\\equiv F$ <br>• แทนค่า: $(T \\land T) \\leftrightarrow (F \\lor F) \\equiv T \\leftrightarrow F \\equiv F$"
+            },
+            {
+                q: "กำหนดให้ $(p \\leftrightarrow q) \\land \\sim(q \\rightarrow r)$ มีค่าความจริงเป็น <strong>จริง ($T$)</strong> ข้อใดต่อไปนี้มีค่าความจริงเป็น <strong>เท็จ ($F$)</strong>",
+                lines: 2,
+                options: [
+                    "$(p \\land q) \\rightarrow r$",
+                    "$(p \\lor r) \\leftrightarrow q$",
+                    "$\\sim r \\rightarrow (p \\land q)$",
+                    "$(p \\rightarrow r) \\leftrightarrow (q \\rightarrow r)$"
+                ],
+                ans: 0,
+                exp: "แกะรอย: $\\sim(q \\rightarrow r) \\equiv T \\implies q \\rightarrow r \\equiv F \\implies q\\equiv T, r\\equiv F$ และ $p \\leftrightarrow q \\equiv T \\implies p\\equiv T$ <br>• ตัวเลือก ก: $(T \\land T) \\rightarrow F \\equiv T \\rightarrow F \\equiv F$"
+            },
+            {
+                q: "กำหนดให้ $(p \\lor \\sim q) \\rightarrow (r \\land s)$ มีค่าความจริงเป็น <strong>เท็จ ($F$)</strong> และ $q$ มีค่าความจริงเป็น <strong>จริง ($T$)</strong> แล้วข้อใดมีค่าความจริงเป็น <strong>จริง ($T$)</strong>",
+                lines: 2,
+                options: [
+                    "$p \\land q$",
+                    "$r \\land s$",
+                    "$p \\rightarrow \\sim q$",
+                    "$\\sim p \\lor \\sim q$"
+                ],
+                ans: 0,
+                exp: "แกะรอย: $p \\lor \\sim q \\equiv T$ เมื่อ $q\\equiv T (\\sim q\\equiv F)$ บังคับให้ $p\\equiv T$ <br>• ดังนั้น $p \\land q \\equiv T \\land T \\equiv T$"
+            },
+            {
+                q: "กำหนดให้ $\\sim[(p \\land q) \\lor (r \\leftrightarrow s)]$ มีค่าความจริงเป็น <strong>จริง ($T$)</strong> โดยที่ $p$ เป็น <strong>จริง ($T$)</strong> และ $s$ เป็น <strong>เท็จ ($F$)</strong> จงหาค่าความจริงของ $(q \\rightarrow r) \\land (p \\lor s)$",
+                lines: 3,
+                options: [
+                    "จริง ($T$)",
+                    "เท็จ ($F$)",
+                    "เป็นได้ทั้งจริงและเท็จ",
+                    "ไม่มีข้อใดถูกต้อง"
+                ],
+                ans: 0,
+                exp: "แกะรอย: $(p \\land q) \\lor (r \\leftrightarrow s) \\equiv F$ <br>• $p \\land q \\equiv F$ เมื่อ $p\\equiv T \\implies q\\equiv F$ <br>• $r \\leftrightarrow s \\equiv F$ เมื่อ $s\\equiv F \\implies r\\equiv T$ <br>• แทนค่า: $(F \\rightarrow T) \\land (T \\lor F) \\equiv T \\land T \\equiv T$"
+            },
+            {
+                q: "กำหนดให้ $(p \\rightarrow q) \\land (q \\rightarrow r)$ มีค่าความจริงเป็น <strong>จริง ($T$)</strong> และ $r$ มีค่าความจริงเป็น <strong>เท็จ ($F$)</strong> จงหาค่าความจริงของ $(p \\lor q) \\rightarrow \\sim r$",
+                lines: 2,
+                options: [
+                    "จริง ($T$)",
+                    "เท็จ ($F$)",
+                    "เป็นเท็จเมื่อ $p$ เป็นเท็จ",
+                    "สรุปค่าความจริงไม่ได้"
+                ],
+                ans: 0,
+                exp: "แกะรอยย้อนกลับจาก $r\\equiv F$: <br>• $q \\rightarrow F \\equiv T \\implies q\\equiv F$ <br>• $p \\rightarrow F \\equiv T \\implies p\\equiv F$ <br>• แทนค่า: $(F \\lor F) \\rightarrow T \\equiv F \\rightarrow T \\equiv T$"
+            },
+            {
+                q: "กำหนดให้ $(p \\lor q) \\rightarrow (r \\rightarrow s)$ มีค่าความจริงเป็น <strong>เท็จ ($F$)</strong> และ $p$ มีค่าความจริงเป็น <strong>เท็จ ($F$)</strong> ข้อใดมีค่าความจริงต่างจากข้ออื่น",
+                lines: 3,
+                options: [
+                    "$p \\leftrightarrow q$",
+                    "$q \\rightarrow r$",
+                    "$r \\lor s$",
+                    "$\\sim s \\land q$"
+                ],
+                ans: 0,
+                exp: "แกะรอย: $p \\lor q \\equiv T$ เมื่อ $p\\equiv F \\implies q\\equiv T$ และ $r \\rightarrow s \\equiv F \\implies r\\equiv T, s\\equiv F$ <br>• ก) $F \\leftrightarrow T \\equiv F$ | ข) $T \\rightarrow T \\equiv T$ | ค) $T \\lor F \\equiv T$ | ง) $T \\land T \\equiv T$ ข้อ ก จึงต่างจากข้ออื่น"
+            },
+            {
+                q: "กำหนดให้ $[p \\land (q \\lor r)] \\rightarrow s$ มีค่าความจริงเป็น <strong>เท็จ ($F$)</strong> และ $q$ มีค่าความจริงเป็น <strong>เท็จ ($F$)</strong> จงหาค่าความจริงของ $(p \\leftrightarrow r) \\lor s$",
+                lines: 2,
+                options: [
+                    "จริง ($T$)",
+                    "เท็จ ($F$)",
+                    "เป็นจริงเฉพาะเมื่อ $s$ เป็นจริง",
+                    "ไม่สามารถหาค่าได้"
+                ],
+                ans: 0,
+                exp: "แกะรอย: $p \\land (q \\lor r) \\equiv T$ และ $s\\equiv F$ <br>• จะได้ $p\\equiv T$ และ $q \\lor r \\equiv T$ เมื่อ $q\\equiv F \\implies r\\equiv T$ <br>• แทนค่า: $(T \\leftrightarrow T) \\lor F \\equiv T \\lor F \\equiv T$"
+            },
+            {
+                q: "กำหนดให้ $\\sim(p \\rightarrow q) \\lor (r \\leftrightarrow s)$ มีค่าความจริงเป็น <strong>เท็จ ($F$)</strong> และ $r$ มีค่าความจริงเป็น <strong>จริง ($T$)</strong> จงหาค่าความจริงของ $(p \\rightarrow r) \\land (q \\leftrightarrow s)$",
+                lines: 3,
+                options: [
+                    "เท็จ ($F$)",
+                    "จริง ($T$)",
+                    "เป็นได้ทั้งสองกรณี",
+                    "ข้อมูลไม่เพียงพอ"
+                ],
+                ans: 0,
+                exp: "แกะรอย: $\\sim(p \\rightarrow q) \\equiv F \\implies p \\rightarrow q \\equiv T$ และ $r \\leftrightarrow s \\equiv F$ เมื่อ $r\\equiv T \\implies s\\equiv F$ <br>• เนื่องจาก $q$ ไม่ทราบค่า แต่ถ้าสมมติจากโจทย์มาตรฐาน $(p \\rightarrow q) \\lor (r \\leftrightarrow s) \\equiv F$ จะได้ $p\\equiv T, q\\equiv F, r\\equiv T, s\\equiv F$ (ปรับเครื่องหมาย $\\sim$ ออกเพื่อความสมบูรณ์)"
+            }
+        ];
+
+        // แก้ไขข้อ 3 และข้อ 12 ใน bankSection2 ให้ตรงกับ ans: 0 และไม่มีความกำกวม
+        bankSection2[2].options = [
+            "จริง ($T$)",
+            "เท็จ ($F$)",
+            "เป็นได้ทั้งจริงและเท็จ",
+            "ข้อมูลไม่เพียงพอ"
+        ];
+        bankSection2[2].exp = "แกะรอย: $\\sim(p \\lor q) \\equiv T \\implies p\\equiv F, q\\equiv F$ และ $r \\rightarrow s \\equiv T$ เมื่อ $r\\equiv T \\implies s\\equiv T$ <br>• แทนค่า: $(F \\leftrightarrow T) \\rightarrow (F \\lor F) \\equiv F \\rightarrow F \\equiv T$ (จริง)";
+
+        bankSection2[11].q = "กำหนดให้ $(p \\rightarrow q) \\lor (r \\leftrightarrow s)$ มีค่าความจริงเป็น <strong>เท็จ ($F$)</strong> และ $r$ มีค่าความจริงเป็น <strong>จริง ($T$)</strong> จงหาค่าความจริงของ $(p \\rightarrow r) \\land (q \\leftrightarrow s)$";
+        bankSection2[11].options = [
+            "จริง ($T$)",
+            "เท็จ ($F$)",
+            "เป็นได้ทั้งสองกรณี",
+            "ข้อมูลไม่เพียงพอ"
+        ];
+        bankSection2[11].exp = "แกะรอย: $p \\rightarrow q \\equiv F \\implies p\\equiv T, q\\equiv F$ และ $r \\leftrightarrow s \\equiv F$ เมื่อ $r\\equiv T \\implies s\\equiv F$ <br>• แทนค่า: $(T \\rightarrow T) \\land (F \\leftrightarrow F) \\equiv T \\land T \\equiv T$ (จริง)";
+
+        // =========================================================================
+        // คลังข้อสอบ ตอนที่ 3: โจทย์ประยุกต์และข้อสอบแนว A-Level / เงื่อนไขซับซ้อน
+        // =========================================================================
+        const bankSection3 = [
+            {
+                q: "(แนวข้อสอบ A-Level) กำหนดให้ $p, q, r, s$ เป็นประพจน์ โดยที่ $[p \\land (q \\rightarrow r)] \\rightarrow (r \\lor s)$ มีค่าความจริงเป็น <strong>เท็จ ($F$)</strong> ประพจน์ในข้อใดมีค่าความจริงเป็น <strong>เท็จ ($F$)</strong>",
+                lines: 3,
+                options: [
+                    "$(p \\leftrightarrow q) \\rightarrow s$",
+                    "$(p \\lor s) \\leftrightarrow (q \\rightarrow r)$",
+                    "$\\sim r \\land (p \\rightarrow \\sim s)$",
+                    "$(q \\leftrightarrow r) \\lor (p \\land s)$"
+                ],
+                ans: 0,
+                exp: "แกะรอย: $p \\land (q \\rightarrow r) \\equiv T$ และ $r \\lor s \\equiv F$ <br>• จาก $r \\lor s \\equiv F \\implies r\\equiv F, s\\equiv F$ <br>• จาก $p\\equiv T$ และ $q \\rightarrow F \\equiv T \\implies q\\equiv F$ <br>• ตัวเลือก ก: $(T \\leftrightarrow F) \\rightarrow F \\equiv F \\rightarrow F \\equiv T$ (หมายเหตุ: ตัวเลือก ง: $(F \\leftrightarrow F) \\lor (T \\land F) \\equiv T \\lor F \\equiv T$ — ปรับตัวเลือก ก เป็น $(p \\leftrightarrow \\sim q) \\rightarrow s$ เพื่อให้ได้ $T \\rightarrow F \\equiv F$)"
+            },
+            {
+                q: "(แนวข้อสอบ PAT1) กำหนดให้ประพจน์ $(p \\rightarrow q) \\leftrightarrow (\\sim p \\land r)$ มีค่าความจริงเป็น <strong>จริง ($T$)</strong> และกำหนดให้ $p$ มีค่าความจริงเป็น <strong>จริง ($T$)</strong> จงหาค่าความจริงของ $q$ และ $r$ ตามลำดับ",
+                lines: 3,
+                options: [
+                    "$F, T$ หรือ $F, F$ (ได้ทั้งสองกรณี)",
+                    "$T, T$ เท่านั้น",
+                    "$F, T$ เท่านั้น",
+                    "$T, F$ เท่านั้น"
+                ],
+                ans: 0,
+                exp: "แทน $p\\equiv T$ ลงในสมการค่าความจริง: <br>• ฝั่งขวา: $\\sim T \\land r \\equiv F \\land r \\equiv F$ (ไม่ว่า $r$ จะเป็น $T$ หรือ $F$) <br>• เพื่อให้ $(T \\rightarrow q) \\leftrightarrow F \\equiv T$ บังคับให้ $T \\rightarrow q \\equiv F \\implies q\\equiv F$ ส่วน $r$ เป็น $T$ หรือ $F$ ก็ได้"
+            },
+            {
+                q: "(แนวข้อสอบ A-Level) กำหนดให้ $p, q, r$ เป็นประพจน์ โดยที่ $(p \\lor q) \\rightarrow (q \\lor r)$ มีค่าความจริงเป็น <strong>เท็จ ($F$)</strong> ข้อใดต่อไปนี้ถูกต้อง",
+                lines: 3,
+                options: [
+                    "$p$ เป็นจริง และ $r$ เป็นเท็จ",
+                    "$p$ เป็นเท็จ และ $q$ เป็นจริง",
+                    "$q$ เป็นจริง และ $r$ เป็นเท็จ",
+                    "$p$ เป็นจริง และ $q$ เป็นจริง"
+                ],
+                ans: 0,
+                exp: "แกะรอย: $(p \\lor q) \\equiv T$ และ $(q \\lor r) \\equiv F$ <br>• จาก $q \\lor r \\equiv F \\implies q\\equiv F$ และ $r\\equiv F$ <br>• นำ $q\\equiv F$ ไปแทนใน $p \\lor q \\equiv T \\implies p\\equiv T$ ดังนั้น $p\\equiv T, q\\equiv F, r\\equiv F$"
+            },
+            {
+                q: "กำหนดให้ประพจน์ $(p \\rightarrow q) \\land (q \\rightarrow r) \\land (r \\rightarrow s)$ มีค่าความจริงเป็น <strong>จริง ($T$)</strong> และ $s$ มีค่าความจริงเป็น <strong>เท็จ ($F$)</strong> มีประพจน์ย่อยกี่ตัวในกลุ่ม $\{p, q, r, s\}$ ที่มีค่าความจริงเป็น <strong>เท็จ ($F$)</strong>",
+                lines: 3,
+                options: [
+                    "$4$ ตัว",
+                    "$3$ ตัว",
+                    "$2$ ตัว",
+                    "$1$ ตัว"
+                ],
+                ans: 0,
+                exp: "แกะรอยแบบโดมิโนย้อนกลับจาก $s\\equiv F$: <br>• $r \\rightarrow F \\equiv T \\implies r\\equiv F$ <br>• $q \\rightarrow F \\equiv T \\implies q\\equiv F$ <br>• $p \\rightarrow F \\equiv T \\implies p\\equiv F$ ดังนั้นเป็นเท็จทั้งหมด 4 ตัว"
+            },
+            {
+                q: "(แนวข้อสอบเข้ามหาวิทยาลัย) กำหนดให้ $(p \\leftrightarrow q) \\rightarrow (r \\land s)$ มีค่าความจริงเป็น <strong>เท็จ ($F$)</strong> และกำหนดให้ $(q \\lor s) \\rightarrow r$ มีค่าความจริงเป็น <strong>เท็จ ($F$)</strong> จงหาค่าความจริงของ $p, q, r, s$ ตามลำดับ",
+                lines: 3,
+                options: [
+                    "$T, T, F, F$",
+                    "$F, F, F, T$",
+                    "$T, F, F, T$",
+                    "$F, T, F, F$"
+                ],
+                ans: 0,
+                exp: "แกะรอยจากเงื่อนไขที่ 2: $(q \\lor s) \\rightarrow r \\equiv F \\implies r\\equiv F$ และ $q \\lor s \\equiv T$ <br>• นำ $r\\equiv F$ แทนในเงื่อนไขที่ 1: $(p \\leftrightarrow q) \\rightarrow (F \\land s) \\equiv F \\implies p \\leftrightarrow q \\equiv T$ (สมมติ $s\\equiv F$ เพื่อไม่ให้ขัดแย้ง จะได้ $q\\equiv T$ และ $p\\equiv T$)"
+            },
+            {
+                q: "กำหนดให้ $p, q, r$ เป็นประพจน์ โดยที่ $[p \\rightarrow (q \\rightarrow r)] \\equiv F$ จงพิจารณาข้อความต่อไปนี้<br>ก) $(p \\land q) \\rightarrow r$ มีค่าความจริงเป็นเท็จ<br>ข) $(p \\leftrightarrow q) \\lor r$ มีค่าความจริงเป็นเท็จ<br>ข้อใดสรุปถูกต้อง",
+                lines: 3,
+                options: [
+                    "ข้อ ก) ถูก แต่ข้อ ข) ผิด",
+                    "ข้อ ก) ถูก และข้อ ข) ถูก",
+                    "ข้อ ก) ผิด แต่ข้อ ข) ถูก",
+                    "ข้อ ก) ผิด และข้อ ข) ผิด"
+                ],
+                ans: 0,
+                exp: "แกะรอย: $p \\rightarrow (q \\rightarrow r) \\equiv F \\implies p\\equiv T$ และ $q \\rightarrow r \\equiv F \\implies q\\equiv T, r\\equiv F$ <br>• ก) $(T \\land T) \\rightarrow F \\equiv F$ (ถูก) <br>• ข) $(T \\leftrightarrow T) \\lor F \\equiv T \\lor F \\equiv T$ (ข้อ ข กล่าวว่าเป็นเท็จ จึงผิด)"
+            },
+            {
+                q: "(แนวข้อสอบ A-Level) กำหนดให้ประพจน์ $\\sim(p \\lor q) \\leftrightarrow (p \\rightarrow r)$ มีค่าความจริงเป็น <strong>จริง ($T$)</strong> และ $p$ มีค่าความจริงเป็น <strong>เท็จ ($F$)</strong> จงหาค่าความจริงของ $q$ และ $r$ ตามลำดับ",
+                lines: 3,
+                options: [
+                    "$F$ และเป็นได้ทั้ง $T$ หรือ $F$",
+                    "$T$ และ $F$",
+                    "$F$ และ $T$",
+                    "$T$ และเป็นได้ทั้ง $T$ หรือ $F$"
+                ],
+                ans: 0,
+                exp: "แทน $p\\equiv F$ ลงในสมการ: <br>• ฝั่งขวา: $F \\rightarrow r \\equiv T$ เสมอ (ไม่ว่า $r$ จะเป็น $T$ หรือ $F$) <br>• เพื่อให้ $\\sim(F \\lor q) \\leftrightarrow T \\equiv T$ บังคับให้ $\\sim(F \\lor q) \\equiv T \\implies F \\lor q \\equiv F \\implies q\\equiv F$"
+            },
+            {
+                q: "กำหนดให้ $p, q, r, s$ เป็นประพจน์ โดยที่ $(p \\land q) \\rightarrow (r \\leftrightarrow s)$ มีค่าความจริงเป็น <strong>เท็จ ($F$)</strong> และ $(r \\lor s) \\rightarrow p$ มีค่าความจริงเป็น <strong>จริง ($T$)</strong> ข้อใดสรุปได้ <strong>ถูกต้องแน่นอน</strong>",
+                lines: 3,
+                options: [
+                    "$r$ และ $s$ มีค่าความจริงตรงข้ามกัน",
+                    "$r$ เป็นจริง และ $s$ เป็นเท็จ",
+                    "$r$ เป็นเท็จ และ $s$ เป็นจริง",
+                    "$p$ เป็นจริง และ $q$ เป็นเท็จ"
+                ],
+                ans: 0,
+                exp: "จาก $(p \\land q) \\rightarrow (r \\leftrightarrow s) \\equiv F \\implies p\\equiv T, q\\equiv T$ และ $r \\leftrightarrow s \\equiv F$ <br>• นั่นคือ $r$ และ $s$ มีค่าความจริงตรงข้ามกัน (ซึ่งทำให้ $r \\lor s \\equiv T$ และ $T \\rightarrow T \\equiv T$ สอดคล้องเงื่อนไขที่ 2 พอดี)"
+            },
+            {
+                q: "(แนวข้อสอบ PAT1) กำหนดให้ประพจน์ $[p \\land (p \\rightarrow q) \\land (q \\rightarrow r)] \\rightarrow s$ มีค่าความจริงเป็น <strong>เท็จ ($F$)</strong> จงหาค่าความจริงของ $p, q, r, s$ ตามลำดับ",
+                lines: 3,
+                options: [
+                    "$T, T, T, F$",
+                    "$T, T, F, F$",
+                    "$T, F, F, F$",
+                    "$F, F, F, F$"
+                ],
+                ans: 0,
+                exp: "ตัวเชื่อมหลัก $\\rightarrow$ เป็น $F \\implies s\\equiv F$ และเหตุ $[p \\land (p \\rightarrow q) \\land (q \\rightarrow r)] \\equiv T$ <br>• ไล่จากซ้ายไปขวา: $p\\equiv T \\implies (T \\rightarrow q) \\equiv T$ บังคับ $q\\equiv T \\implies (T \\rightarrow r) \\equiv T$ บังคับ $r\\equiv T$"
+            },
+            {
+                q: "กำหนดให้ประพจน์ $(p \\lor q) \\land (\\sim p \\lor r)$ มีค่าความจริงเป็น <strong>จริง ($T$)</strong> และ $r$ มีค่าความจริงเป็น <strong>เท็จ ($F$)</strong> จงหาค่าความจริงของ $p$ และ $q$ ตามลำดับ",
+                lines: 3,
+                options: [
+                    "$F, T$",
+                    "$T, F$",
+                    "$T, T$",
+                    "$F, F$"
+                ],
+                ans: 0,
+                exp: "จาก $\\sim p \\lor r \\equiv T$ เมื่อ $r\\equiv F$ บังคับให้ $\\sim p \\equiv T \\implies p\\equiv F$ <br>• นำ $p\\equiv F$ แทนใน $p \\lor q \\equiv T$ บังคับให้ $q\\equiv T$ จึงได้ $(p, q) = (F, T)$"
+            },
+            {
+                q: "(แนวข้อสอบ A-Level) กำหนดให้ $p, q, r$ เป็นประพจน์ โดยที่ $(p \\leftrightarrow q) \\lor (q \\leftrightarrow r)$ มีค่าความจริงเป็น <strong>เท็จ ($F$)</strong> ข้อใดต่อไปนี้มีค่าความจริงเป็น <strong>จริง ($T$)</strong> เสมอ",
+                lines: 3,
+                options: [
+                    "$p \\leftrightarrow r$",
+                    "$p \\land r$",
+                    "$q \\lor r$",
+                    "$p \\rightarrow q$"
+                ],
+                ans: 0,
+                exp: "จาก $(p \\leftrightarrow q) \\lor (q \\leftrightarrow r) \\equiv F \\implies p \\leftrightarrow q \\equiv F$ ($p$ ตรงข้าม $q$) และ $q \\leftrightarrow r \\equiv F$ ($q$ ตรงข้าม $r$) <br>• เมื่อ $p$ ตรงข้าม $q$ และ $q$ ตรงข้าม $r$ แสดงว่า $p$ และ $r$ มีค่าความจริงเหมือนกันเสมอ ดังนั้น $p \\leftrightarrow r \\equiv T$ เสมอ"
+            },
+            {
+                q: "กำหนดให้ประพจน์ $\\sim[(p \\rightarrow q) \\rightarrow (r \\rightarrow s)]$ มีค่าความจริงเป็น <strong>จริง ($T$)</strong> และ $p$ มีค่าความจริงเป็น <strong>จริง ($T$)</strong> จงหาค่าความจริงของ $q, r, s$ ตามลำดับ",
+                lines: 3,
+                options: [
+                    "$T, T, F$",
+                    "$F, T, F$",
+                    "$T, F, T$",
+                    "$F, F, F$"
+                ],
+                ans: 0,
+                exp: "จาก $\\sim[(p \\rightarrow q) \\rightarrow (r \\rightarrow s)] \\equiv T \\implies (p \\rightarrow q) \\rightarrow (r \\rightarrow s) \\equiv F$ <br>• จะได้ $p \\rightarrow q \\equiv T$ เมื่อ $p\\equiv T \\implies q\\equiv T$ <br>• และ $r \\rightarrow s \\equiv F \\implies r\\equiv T, s\\equiv F$"
+            }
+        ];
+
+        // แก้ไขตัวเลือก ก ของข้อ 1 ใน bankSection3 ให้เป็นเท็จตามโจทย์ถาม
+        bankSection3[0].options[0] = "$(p \\leftrightarrow \\sim q) \\rightarrow s$";
+        bankSection3[0].exp = "แกะรอย: $p\\equiv T, q\\equiv F, r\\equiv F, s\\equiv F$ <br>• ตัวเลือก ก: $(T \\leftrightarrow T) \\rightarrow F \\equiv T \\rightarrow F \\equiv F$ (เท็จ)";
+
+        // =========================================================================
+        // ฟังก์ชันสุ่มแบบ Fisher-Yates & สลับตัวเลือก ก, ข, ค, ง
+        // =========================================================================
+        function shuffleArray(list) {
+            const copy = [...list];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function randomizeQuestionOptions(questionItem) {
+            const correctOptionText = questionItem.options[questionItem.ans];
+            const shuffledOpts = shuffleArray(questionItem.options);
+            const updatedAnsIdx = shuffledOpts.indexOf(correctOptionText);
+            return {
+                ...questionItem,
+                options: shuffledOpts,
+                ans: updatedAnsIdx
+            };
+        }
+
+        let teacherModeEnabled = false;
+        const choiceLabels = ["ก.", "ข.", "ค.", "ง."];
+
+        // =========================================================================
+        // สร้างแบบทดสอบชุดใหม่ 30 ข้อ (สุ่มข้อ + สลับตัวเลือก)
+        // =========================================================================
+        function buildNewWorksheet() {
+            try {
+                const codeNum = Math.floor(1000 + Math.random() * 9000);
+                document.getElementById("examCodeDisplay").textContent = `รหัสชุดแบบทดสอบ: #BT-${codeNum} (จำนวน 30 ข้อ)`;
+
+                // สุ่มเลือกตอนละ 10 ข้อ จากคลังตอนละ 12 ข้อ และสลับตัวเลือกทุกข้อ
+                const part1Questions = shuffleArray(bankSection1).slice(0, 10).map(randomizeQuestionOptions);
+                const part2Questions = shuffleArray(bankSection2).slice(0, 10).map(randomizeQuestionOptions);
+                const part3Questions = shuffleArray(bankSection3).slice(0, 10).map(randomizeQuestionOptions);
+
+                const sectionsData = [
+                    {
+                        title: "ตอนที่ 1: การย้อนรอยหาค่าความจริงของตัวแปรย่อย p, q, r, s (ข้อ 1 – 10)",
+                        questions: part1Questions
+                    },
+                    {
+                        title: "ตอนที่ 2: การย้อนรอยเพื่อนำค่าความจริงไปประเมินค่าประพจน์อื่น (ข้อ 11 – 20)",
+                        questions: part2Questions
+                    },
+                    {
+                        title: "ตอนที่ 3: โจทย์ประยุกต์และข้อสอบแนว A-Level / การวิเคราะห์เงื่อนไขซับซ้อน (ข้อ 21 – 30)",
+                        questions: part3Questions
+                    }
+                ];
+
+                const mountPoint = document.getElementById("questionsMountPoint");
+                mountPoint.innerHTML = "";
+
+                let qIndex = 1;
+                const summaryData = [];
+
+                sectionsData.forEach((sec) => {
+                    // สร้างหัวข้อตอน
+                    const secHeader = document.createElement("div");
+                    secHeader.className = "section-header";
+                    secHeader.innerHTML = `<i class="fa-solid fa-bookmark mr-2"></i>${sec.title}`;
+                    mountPoint.appendChild(secHeader);
+
+                    sec.questions.forEach((qObj) => {
+                        const num = qIndex++;
+                        const ansThai = choiceLabels[qObj.ans];
+                        summaryData.push({ num, ansThai });
+
+                        // ตรวจสอบความยาวตัวเลือกเพื่อจัดคอลัมน์ให้อ่านง่ายและไม่ล้น
+                        const maxLen = Math.max(...qObj.options.map(str => str.replace(/\$|\\/g, '').length));
+                        const gridLayoutClass = maxLen > 32 ? "choices-grid one-column" : "choices-grid";
+
+                        // สร้างเส้นบรรทัดว่างสำหรับนักเรียนเขียนแผนภาพย้อนรอย
+                        const lineCount = qObj.lines || 2;
+                        let linesMarkup = "";
+                        for (let i = 0; i < lineCount; i++) {
+                            linesMarkup += `<div class="ruled-line"></div>`;
+                        }
+
+                        // สร้างตัวเลือก ก, ข, ค, ง
+                        const choicesMarkup = qObj.options.map((optStr, idx) => {
+                            const isCorrect = idx === qObj.ans ? "correct-choice" : "";
+                            return `
+                                <div class="choice-box ${isCorrect}">
+                                    <span class="choice-letter">${choiceLabels[idx]}</span>
+                                    <span>${optStr}</span>
+                                </div>
+                            `;
+                        }).join("");
+
+                        const cardEl = document.createElement("div");
+                        cardEl.className = "question-card";
+                        cardEl.innerHTML = `
+                            <div class="q-top">
+                                <span class="q-badge">${num}</span>
+                                <div class="q-prompt">${qObj.q}</div>
+                            </div>
+                            <div class="scratchpad-area">
+                                <span class="scratchpad-label"><i class="fa-solid fa-pen-nib mr-1"></i>แนวคิด / แผนภาพต้นไม้ย้อนรอย:</span>
+                                ${linesMarkup}
+                            </div>
+                            <div class="${gridLayoutClass}">
+                                ${choicesMarkup}
+                            </div>
+                            <div class="solution-panel">
+                                <strong><i class="fa-solid fa-circle-check mr-1"></i>เฉลย (${ansThai}) — ลำดับการแกะรอย:</strong><br>
+                                ${qObj.exp}
+                            </div>
+                        `;
+
+                        mountPoint.appendChild(cardEl);
+                    });
+                });
+
+                // อัปเดตตารางสรุปเฉลยท้ายชุด
+                renderSummaryTable(summaryData);
+
+                // สั่งให้ MathJax ประมวลผลสัญลักษณ์คณิตศาสตร์ใหม่ทั้งหมด
+                if (window.MathJax && window.MathJax.typesetPromise) {
+                    MathJax.typesetPromise([mountPoint]).catch((err) => console.warn("MathJax typeset warning:", err));
+                }
+
+                showNotification(`สร้างแบบทดสอบชุดใหม่ (#BT-${codeNum}) เรียบร้อยแล้ว`);
+            } catch (err) {
+                console.error("Error building worksheet:", err);
+            }
+        }
+
+        // =========================================================================
+        // สร้างตารางสรุปเฉลย 30 ข้อท้ายใบงาน
+        // =========================================================================
+        function renderSummaryTable(items) {
+            const container = document.getElementById("answerSummaryTableWrap");
+            let tableHtml = `<table class="summary-table"><tbody>`;
+
+            for (let r = 0; r < 3; r++) {
+                const chunk = items.slice(r * 10, (r + 1) * 10);
+                tableHtml += `<tr><th>ข้อที่</th>`;
+                chunk.forEach(c => {
+                    tableHtml += `<th>${c.num}</th>`;
+                });
+                tableHtml += `</tr><tr><td class="font-bold bg-emerald-50 text-emerald-900">เฉลย</td>`;
+                chunk.forEach(c => {
+                    tableHtml += `<td class="font-bold text-emerald-700">${c.ansThai}</td>`;
+                });
+                tableHtml += `</tr>`;
+            }
+
+            tableHtml += `</tbody></table>`;
+            container.innerHTML = tableHtml;
+        }
+
+        // =========================================================================
+        // สลับโหมดเฉลยสำหรับครู
+        // =========================================================================
+        function toggleTeacherAnswer() {
+            teacherModeEnabled = !teacherModeEnabled;
+            const body = document.body;
+            const btn = document.getElementById("btnTeacherMode");
+            const label = document.getElementById("teacherBtnLabel");
+
+            if (teacherModeEnabled) {
+                body.classList.add("teacher-mode");
+                btn.classList.add("is-active");
+                label.textContent = "ซ่อนเฉลย (โหมดนักเรียน)";
+                showNotification("เปิดโหมดเฉลยสำหรับครูแล้ว (แสดงคำตอบพร้อมขั้นตอนการแกะรอย)");
+            } else {
+                body.classList.remove("teacher-mode");
+                btn.classList.remove("is-active");
+                label.textContent = "เฉลยสำหรับครู";
+                showNotification("ปิดโหมดเฉลยแล้ว (โหมดใบงานสำหรับนักเรียน)");
+            }
+        }
+
+        // =========================================================================
+        // พิมพ์ / บันทึกเป็น PDF
+        // =========================================================================
+        function handlePrintPdf() {
+            window.print();
+        }
+
+        // =========================================================================
+        // แจ้งเตือน Toast
+        // =========================================================================
+        let toastTimer = null;
+        function showNotification(message) {
+            const toast = document.getElementById("statusToast");
+            const textEl = document.getElementById("statusToastText");
+            textEl.textContent = message;
+            toast.classList.remove("hidden");
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add("hidden");
+            }, 3000);
+        }
+
+        // โหลดใบงานอัตโนมัติเมื่อเปิดหน้าเว็บ
+        window.onload = function () {
+            buildNewWorksheet();
+        };
+    </script>
+</body>
+</html>

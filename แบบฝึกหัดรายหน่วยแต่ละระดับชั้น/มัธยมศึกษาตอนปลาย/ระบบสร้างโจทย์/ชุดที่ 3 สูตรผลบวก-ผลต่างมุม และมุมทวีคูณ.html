@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ชุดที่ 3: สูตรผลบวก-ผลต่างมุม และมุมทวีคูณ - ระบบสร้างใบงานและแบบทดสอบ</title>
+    
+    <!-- Google Fonts: Sarabun & Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- MathJax 3 Configuration -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre']
+            },
+            startup: {
+                pageReady: () => {
+                    return MathJax.startup.defaultPageReady();
+                }
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        /* Typography & Base Settings */
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f1f5f9;
+            color: #1e293b;
+            line-height: 1.65;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        h1, h2, h3, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+
+        /* Main Container 1200px */
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            box-shadow: 0 4px 25px rgba(0, 0, 0, 0.06);
+        }
+
+        /* Lined Writing Space for Worksheet */
+        .writing-lines {
+            background-image: repeating-linear-gradient(
+                to bottom,
+                transparent,
+                transparent 31px,
+                #cbd5e1 31px,
+                #cbd5e1 32px
+            );
+            line-height: 32px;
+            min-height: 192px; /* 6 lines * 32px */
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        /* Custom Radio Choice Styling */
+        .choice-btn {
+            transition: all 0.15s ease-in-out;
+        }
+        .choice-btn:hover:not(.disabled-choice) {
+            background-color: #f8fafc;
+            border-color: #94a3b8;
+        }
+        .choice-selected {
+            background-color: #eff6ff !important;
+            border-color: #3b82f6 !important;
+        }
+        .choice-selected .choice-circle {
+            background-color: #3b82f6;
+            color: #ffffff;
+            border-color: #3b82f6;
+        }
+
+        /* Teacher Answer Key Highlighting */
+        .teacher-mode .choice-correct {
+            background-color: #ecfdf5 !important;
+            border-color: #10b981 !important;
+            box-shadow: 0 0 0 1px #10b981;
+        }
+        .teacher-mode .choice-correct .choice-circle {
+            background-color: #10b981 !important;
+            color: #ffffff !important;
+            border-color: #10b981 !important;
+        }
+        .teacher-mode .choice-wrong-selected {
+            background-color: #fef2f2 !important;
+            border-color: #ef4444 !important;
+        }
+        .teacher-mode .choice-wrong-selected .choice-circle {
+            background-color: #ef4444 !important;
+            color: #ffffff !important;
+            border-color: #ef4444 !important;
+        }
+
+        /* Page Break & Print Rules (CRITICAL) */
+        .no-break {
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+        }
+
+        @media print {
+            @page {
+                size: A4;
+                margin: 12mm;
+            }
+
+            body {
+                background-color: #ffffff !important;
+                font-size: 13.5px;
+                line-height: 1.5;
+            }
+
+            .main-container {
+                max-width: 100% !important;
+                width: 100% !important;
+                box-shadow: none !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .print-page-break-before {
+                break-before: page;
+                page-break-before: always;
+            }
+
+            .no-break {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+
+            .writing-lines {
+                min-height: 168px; /* 6 lines * 28px for print */
+                background-image: repeating-linear-gradient(
+                    to bottom,
+                    transparent,
+                    transparent 27px,
+                    #94a3b8 27px,
+                    #94a3b8 28px
+                );
+                line-height: 28px;
+            }
+
+            /* Ensure borders and backgrounds print cleanly */
+            .formula-card, .worksheet-item, .quiz-item {
+                border-color: #cbd5e1 !important;
+            }
+        }
+    </style>
+</head>
+<body class="py-0 sm:py-6">
+
+    <!-- Top Action Control Bar (Hidden on Print) -->
+    <div class="no-print sticky top-0 z-50 bg-slate-900/95 backdrop-blur-md text-white shadow-lg border-b border-slate-700 mb-4 sm:mb-6">
+        <div class="max-w-[1200px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-lg bg-indigo-600 flex items-center justify-center font-heading font-bold text-lg shadow-inner">
+                    $\Sigma$
+                </div>
+                <div>
+                    <div class="font-heading font-semibold text-sm sm:text-base leading-tight">ระบบสร้างใบงาน & แบบทดสอบคณิตศาสตร์</div>
+                    <div class="text-xs text-slate-300">ม.ปลาย | ชุดที่ 3: สูตรผลบวก-ผลต่างมุม และมุมทวีคูณ</div>
+                </div>
+            </div>
+
+            <!-- 3 Main Action Buttons -->
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                <button id="btn-generate" onclick="generateNewExam()" class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white font-heading font-medium text-sm px-4 py-2.5 rounded-xl shadow-sm transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    <span>สร้างแบบทดสอบใหม่</span>
+                </button>
+
+                <button id="btn-teacher" onclick="toggleTeacherMode()" class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-heading font-medium text-sm px-4 py-2.5 rounded-xl shadow-sm transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span id="btn-teacher-text">เฉลยสำหรับครู: ปิด</span>
+                </button>
+
+                <button id="btn-print" onclick="window.print()" class="flex items-center gap-2 bg-slate-700 hover:bg-slate-600 active:bg-slate-800 text-white font-heading font-medium text-sm px-4 py-2.5 rounded-xl shadow-sm border border-slate-600 transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                    <span>พิมพ์/บันทึกเป็น pdf</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Document Sheet (1200px max-width) -->
+    <div id="document-root" class="main-container rounded-none sm:rounded-2xl p-5 sm:p-10 border border-slate-200">
+        
+        <!-- Document Header -->
+        <header class="border-b-2 border-slate-800 pb-5 mb-6 no-break">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 mb-4">
+                <div>
+                    <span class="inline-block bg-indigo-100 text-indigo-800 font-heading font-semibold text-xs px-3 py-1 rounded-full mb-1.5">
+                        รายวิชาคณิตศาสตร์เพิ่มเติม (ตรีโกณมิติ) ระดับชั้นมัธยมศึกษาตอนปลาย
+                    </span>
+                    <h1 class="text-xl sm:text-2xl font-bold text-slate-900">
+                        ชุดที่ 3: สูตรผลบวก-ผลต่างมุม และมุมทวีคูณ
+                    </h1>
+                </div>
+                <div class="text-left md:text-right text-sm text-slate-600">
+                    <div>รหัสชุดแบบฝึก: <span id="exam-seed-code" class="font-mono font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded">TRIG-03-1001</span></div>
+                    <div id="teacher-badge-header" class="hidden mt-1 inline-block bg-emerald-100 text-emerald-800 font-heading font-bold text-xs px-2.5 py-0.5 rounded border border-emerald-300">
+                        ★ ฉบับเฉลยสำหรับครูผู้สอน ★
+                    </div>
+                </div>
+            </div>
+
+            <!-- Student Info Fields -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 text-sm pt-2 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                <div class="sm:col-span-5 flex items-end gap-1.5">
+                    <span class="font-semibold whitespace-nowrap text-slate-700">ชื่อ-นามสกุล:</span>
+                    <div class="border-b border-dotted border-slate-500 flex-1 h-5"></div>
+                </div>
+                <div class="sm:col-span-2 flex items-end gap-1.5">
+                    <span class="font-semibold whitespace-nowrap text-slate-700">ชั้น:</span>
+                    <div class="border-b border-dotted border-slate-500 flex-1 h-5"></div>
+                </div>
+                <div class="sm:col-span-2 flex items-end gap-1.5">
+                    <span class="font-semibold whitespace-nowrap text-slate-700">เลขที่:</span>
+                    <div class="border-b border-dotted border-slate-500 flex-1 h-5"></div>
+                </div>
+                <div class="sm:col-span-3 flex items-end gap-1.5">
+                    <span class="font-semibold whitespace-nowrap text-slate-700">วันที่:</span>
+                    <div class="border-b border-dotted border-slate-500 flex-1 h-5"></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- SECTION 1: Formula Reference Card -->
+        <section class="mb-8 no-break formula-card bg-slate-50/80 border border-slate-300 rounded-2xl p-5">
+            <div class="flex items-center gap-2 mb-3 pb-2 border-b border-slate-200">
+                <span class="w-7 h-7 rounded-lg bg-slate-800 text-white font-heading font-bold text-sm flex items-center justify-center">1</span>
+                <h2 class="text-lg font-bold text-slate-900">สรุปสูตรสำคัญ (Formula Reference Card)</h2>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                <!-- Box 1: Sum & Difference -->
+                <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-2xs">
+                    <h3 class="font-bold text-indigo-800 mb-2 text-sm border-b border-indigo-100 pb-1">1.1 สูตรผลบวกและผลต่างของมุม ($A \pm B$)</h3>
+                    <ul class="space-y-1.5 text-slate-800">
+                        <li>$\sin(A + B) = \sin A \cos B + \cos A \sin B$</li>
+                        <li>$\sin(A - B) = \sin A \cos B - \cos A \sin B$</li>
+                        <li>$\cos(A + B) = \cos A \cos B - \sin A \sin B$</li>
+                        <li>$\cos(A - B) = \cos A \cos B + \sin A \sin B$</li>
+                        <li>$\tan(A + B) = \dfrac{\tan A + \tan B}{1 - \tan A \tan B}$</li>
+                        <li>$\tan(A - B) = \dfrac{\tan A - \tan B}{1 + \tan A \tan B}$</li>
+                    </ul>
+                </div>
+
+                <!-- Box 2: Double Angle -->
+                <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-2xs">
+                    <h3 class="font-bold text-indigo-800 mb-2 text-sm border-b border-indigo-100 pb-1">1.2 สูตรมุมสองเท่า ($2A$)</h3>
+                    <ul class="space-y-1.5 text-slate-800">
+                        <li>$\sin 2A = 2\sin A \cos A = \dfrac{2\tan A}{1 + \tan^2 A}$</li>
+                        <li>$\cos 2A = \cos^2 A - \sin^2 A$</li>
+                        <li class="pl-12">$= 2\cos^2 A - 1 = 1 - 2\sin^2 A = \dfrac{1 - \tan^2 A}{1 + \tan^2 A}$</li>
+                        <li>$\tan 2A = \dfrac{2\tan A}{1 - \tan^2 A}$</li>
+                    </ul>
+                </div>
+
+                <!-- Box 3: Triple Angle -->
+                <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-2xs">
+                    <h3 class="font-bold text-indigo-800 mb-2 text-sm border-b border-indigo-100 pb-1">1.3 สูตรมุมสามเท่า ($3A$)</h3>
+                    <ul class="space-y-1.5 text-slate-800">
+                        <li>$\sin 3A = 3\sin A - 4\sin^3 A$</li>
+                        <li>$\cos 3A = 4\cos^3 A - 3\cos A$</li>
+                        <li>$\tan 3A = \dfrac{3\tan A - \tan^3 A}{1 - 3\tan^2 A}$</li>
+                    </ul>
+                </div>
+
+                <!-- Box 4: Half Angle -->
+                <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-2xs">
+                    <h3 class="font-bold text-indigo-800 mb-2 text-sm border-b border-indigo-100 pb-1">1.4 สูตรมุมครึ่งเท่า ($\frac{A}{2}$) *เลือกเครื่องหมายตามจตุภาคของ $\frac{A}{2}$</h3>
+                    <ul class="space-y-1.5 text-slate-800">
+                        <li>$\sin \dfrac{A}{2} = \pm\sqrt{\dfrac{1 - \cos A}{2}}$</li>
+                        <li>$\cos \dfrac{A}{2} = \pm\sqrt{\dfrac{1 + \cos A}{2}}$</li>
+                        <li>$\tan \dfrac{A}{2} = \pm\sqrt{\dfrac{1 - \cos A}{1 + \cos A}} = \dfrac{1 - \cos A}{\sin A} = \dfrac{\sin A}{1 + \cos A}$</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: Skill Worksheet (5 Subjective Problems) -->
+        <section class="mb-10">
+            <div class="flex items-center justify-between mb-4 pb-2 border-b-2 border-slate-800 no-break">
+                <div class="flex items-center gap-2">
+                    <span class="w-7 h-7 rounded-lg bg-slate-800 text-white font-heading font-bold text-sm flex items-center justify-center">2</span>
+                    <h2 class="text-lg font-bold text-slate-900">ใบงานฝึกทักษะ (แสดงวิธีทำอย่างละเอียด 5 ข้อ)</h2>
+                </div>
+                <span class="text-xs font-medium text-slate-500">คำชี้แจง: จงแสดงวิธีทำลงในช่องว่างที่กำหนดให้ครบถ้วน</span>
+            </div>
+
+            <div id="worksheet-container" class="space-y-5">
+                <!-- Dynamically generated 5 worksheet items -->
+            </div>
+        </section>
+
+        <!-- SECTION 3: Achievement Test (30 Multiple Choice Questions) -->
+        <section class="print-page-break-before">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-2 border-b-2 border-slate-800 no-break">
+                <div class="flex items-center gap-2">
+                    <span class="w-7 h-7 rounded-lg bg-slate-800 text-white font-heading font-bold text-sm flex items-center justify-center">3</span>
+                    <h2 class="text-lg font-bold text-slate-900">แบบทดสอบวัดผลสัมฤทธิ์ (ปรนัย 4 ตัวเลือก จำนวน 30 ข้อ)</h2>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="text-xs text-slate-600">ระดับความยาก: ง่าย (1-10) | ปานกลาง (11-20) | ยาก (21-30)</span>
+                </div>
+            </div>
+
+            <!-- Interactive Score Bar (Screen Only) -->
+            <div class="no-print mb-6 bg-indigo-50 border border-indigo-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="text-sm text-indigo-950">
+                        <span class="font-bold">ความคืบหน้าการทำแบบทดสอบ:</span>
+                        <span id="answered-count" class="font-mono font-bold text-indigo-700 text-base ml-1">0 / 30</span> ข้อ
+                    </div>
+                    <div id="score-display" class="hidden text-sm bg-emerald-600 text-white px-3 py-1 rounded-lg font-heading font-semibold shadow-2xs">
+                        คะแนนที่ได้: <span id="score-value">0</span> / 30 คะแนน
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="gradeStudentQuiz()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-heading font-medium px-3.5 py-2 rounded-lg transition cursor-pointer">
+                        ตรวจคำตอบ / ดูคะแนน
+                    </button>
+                    <button onclick="resetStudentAnswers()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs sm:text-sm font-heading font-medium px-3.5 py-2 rounded-lg transition cursor-pointer">
+                        ล้างคำตอบที่เลือก
+                    </button>
+                </div>
+            </div>
+
+            <!-- 30 Questions Container -->
+            <div id="quiz-container" class="space-y-4">
+                <!-- Dynamically generated 30 MCQs -->
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="mt-10 pt-4 border-t border-slate-200 text-center text-xs text-slate-500 no-break">
+            เอกสารประกอบการเรียนการสอนคณิตศาสตร์ ระดับชั้นมัธยมศึกษาตอนปลาย | ชุดที่ 3: สูตรผลบวก-ผลต่างมุม และมุมทวีคูณ
+        </footer>
+    </div>
+
+    <!-- Custom Notification Toast (Instead of alert()) -->
+    <div id="toast-box" class="no-print fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 text-sm flex items-center gap-2.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+        <span id="toast-message">สร้างแบบทดสอบชุดใหม่เรียบร้อยแล้ว</span>
+    </div>
+
+    <script>
+        // ============================================================================
+        // GLOBAL STATE
+        // ============================================================================
+        let isTeacherMode = false;
+        let currentWorksheet = [];
+        let currentQuiz = [];
+        let studentAnswers = {}; // { questionIndex: selectedOptionText }
+        let isGraded = false;
+
+        // ============================================================================
+        // UTILITY FUNCTIONS
+        // ============================================================================
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function pickRandom(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function gcd(a, b) {
+            a = Math.abs(a);
+            b = Math.abs(b);
+            while (b) {
+                let t = b;
+                b = a % b;
+                a = t;
+            }
+            return a;
+        }
+
+        function formatFrac(num, den) {
+            if (den < 0) { num = -num; den = -den; }
+            if (num === 0) return "0";
+            const g = gcd(num, den);
+            num /= g;
+            den /= g;
+            if (den === 1) return `${num}`;
+            if (num < 0) return `-\\dfrac{${Math.abs(num)}}{${den}}`;
+            return `\\dfrac{${num}}{${den}}`;
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast-box');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2600);
+        }
+
+        // Pythagorean Triples for clean rational trigonometry problems
+        const TRIPLES = [
+            { a: 3, b: 4, c: 5 },
+            { a: 4, b: 3, c: 5 },
+            { a: 5, b: 12, c: 13 },
+            { a: 12, b: 5, c: 13 },
+            { a: 8, b: 15, c: 17 },
+            { a: 15, b: 8, c: 17 },
+            { a: 7, b: 24, c: 25 },
+            { a: 24, b: 7, c: 25 }
+        ];
+
+        // ============================================================================
+        // WORKSHEET GENERATOR (5 SUBJECTIVE ITEMS)
+        // ============================================================================
+        function buildWorksheetData() {
+            const items = [];
+
+            // --- Item 1: Sum & Difference of Angles ---
+            const item1Variants = [
+                () => {
+                    const t1 = pickRandom([{a:3,b:4,c:5}, {a:5,b:12,c:13}, {a:8,b:15,c:17}]);
+                    const t2 = pickRandom([{a:4,b:3,c:5}, {a:12,b:5,c:13}, {a:7,b:24,c:25}]);
+                    // A in Q1 (sin A > 0, cos A > 0), B in Q2 (sin B > 0, cos B < 0)
+                    const sinA = formatFrac(t1.a, t1.c), cosA = formatFrac(t1.b, t1.c);
+                    const sinB = formatFrac(t2.a, t2.c), cosB = formatFrac(-t2.b, t2.c);
+                    const numAns = t1.a * (-t2.b) + t1.b * t2.a;
+                    const denAns = t1.c * t2.c;
+                    const ans = formatFrac(numAns, denAns);
+                    return {
+                        topic: "สูตรผลบวก-ผลต่างมุม",
+                        question: `กำหนดให้ $\\sin A = ${sinA}$ โดยที่ $0 < A < \\dfrac{\\pi}{2}$ และ $\\cos B = ${cosB}$ โดยที่ $\\dfrac{\\pi}{2} < B < \\pi$ จงหาค่าของ $\\sin(A + B)$`,
+                        solution: `จาก $0 < A < \\dfrac{\\pi}{2}$ (จตุภาคที่ 1) และ $\\sin A = ${sinA}$ จะได้ $\\cos A = \\sqrt{1 - \\left(${sinA}\\right)^2} = ${cosA}$<br>` +
+                                  `จาก $\\dfrac{\\pi}{2} < B < \\pi$ (จตุภาคที่ 2) และ $\\cos B = ${cosB}$ จะได้ $\\sin B = \\sqrt{1 - \\left(${cosB}\\right)^2} = ${sinB}$<br>` +
+                                  `ใช้สูตร $\\sin(A + B) = \\sin A \\cos B + \\cos A \\sin B$<br>` +
+                                  `$\\sin(A + B) = \\left(${sinA}\\right)\\left(${cosB}\\right) + \\left(${cosA}\\right)\\left(${sinB}\\right) = \\dfrac{${t1.a * (-t2.b)} + ${t1.b * t2.a}}{${denAns}} = ${ans}$`
+                    };
+                },
+                () => {
+                    const angles = [
+                        { deg: 75, a: 45, b: 30, op: '+', fn: 'sin', ans: '\\dfrac{\\sqrt{6} + \\sqrt{2}}{4}', step: '\\sin 45^\\circ \\cos 30^\\circ + \\cos 45^\\circ \\sin 30^\\circ = \\dfrac{\\sqrt{2}}{2}\\cdot\\dfrac{\\sqrt{3}}{2} + \\dfrac{\\sqrt{2}}{2}\\cdot\\dfrac{1}{2}' },
+                        { deg: 15, a: 45, b: 30, op: '-', fn: 'cos', ans: '\\dfrac{\\sqrt{6} + \\sqrt{2}}{4}', step: '\\cos 45^\\circ \\cos 30^\\circ + \\sin 45^\\circ \\sin 30^\\circ = \\dfrac{\\sqrt{2}}{2}\\cdot\\dfrac{\\sqrt{3}}{2} + \\dfrac{\\sqrt{2}}{2}\\cdot\\dfrac{1}{2}' },
+                        { deg: 105, a: 60, b: 45, op: '+', fn: 'cos', ans: '\\dfrac{\\sqrt{2} - \\sqrt{6}}{4}', step: '\\cos 60^\\circ \\cos 45^\\circ - \\sin 60^\\circ \\sin 45^\\circ = \\dfrac{1}{2}\\cdot\\dfrac{\\sqrt{2}}{2} - \\dfrac{\\sqrt{3}}{2}\\cdot\\dfrac{\\sqrt{2}}{2}' },
+                        { deg: 105, a: 60, b: 45, op: '+', fn: 'tan', ans: '-2 - \\sqrt{3}', step: '\\dfrac{\\tan 60^\\circ + \\tan 45^\\circ}{1 - \\tan 60^\\circ \\tan 45^\\circ} = \\dfrac{\\sqrt{3} + 1}{1 - \\sqrt{3}} = \\dfrac{(\\sqrt{3}+1)^2}{1 - 3} = \\dfrac{4 + 2\\sqrt{3}}{-2}' }
+                    ];
+                    const pick = pickRandom(angles);
+                    return {
+                        topic: "สูตรผลบวก-ผลต่างมุม",
+                        question: `จงหาค่าของ $\\${pick.fn} ${pick.deg}^\\circ$ โดยใช้สูตรผลบวกหรือผลต่างของมุมมาตรฐาน`,
+                        solution: `แยกมุม $${pick.deg}^\\circ = ${pick.a}^\\circ ${pick.op} ${pick.b}^\\circ$<br>` +
+                                  `$\\${pick.fn}(${pick.a}^\\circ ${pick.op} ${pick.b}^\\circ) = ${pick.step} = ${pick.ans}$`
+                    };
+                }
+            ];
+            items.push(pickRandom(item1Variants)());
+
+            // --- Item 2: Double Angle ---
+            const t2 = pickRandom([{a:3,b:4,c:5}, {a:5,b:12,c:13}, {a:8,b:15,c:17}]);
+            const q2Quad = pickRandom([2, 4]); // Q2: sin > 0, cos < 0; Q4: sin < 0, cos > 0
+            if (q2Quad === 2) {
+                const sinA = formatFrac(t2.a, t2.c);
+                const cosA = formatFrac(-t2.b, t2.c);
+                const sin2A = formatFrac(2 * t2.a * (-t2.b), t2.c * t2.c);
+                const cos2A = formatFrac(t2.b * t2.b - t2.a * t2.a, t2.c * t2.c);
+                items.push({
+                    topic: "สูตรมุมสองเท่า (2A)",
+                    question: `กำหนดให้ $\\sin A = ${sinA}$ และ $\\dfrac{\\pi}{2} < A < \\pi$ จงหาค่าของ $\\sin 2A$ และ $\\cos 2A$`,
+                    solution: `เนื่องจาก $\\dfrac{\\pi}{2} < A < \\pi$ (จตุภาคที่ 2) ค่า $\\cos A < 0$ จะได้ $\\cos A = -\\sqrt{1 - \\left(${sinA}\\right)^2} = ${cosA}$<br>` +
+                              `1) $\\sin 2A = 2\\sin A \\cos A = 2\\left(${sinA}\\right)\\left(${cosA}\\right) = ${sin2A}$<br>` +
+                              `2) $\\cos 2A = 1 - 2\\sin^2 A = 1 - 2\\left(${sinA}\\right)^2 = 1 - \\dfrac{${2*t2.a*t2.a}}{${t2.c*t2.c}} = ${cos2A}$`
+                });
+            } else {
+                const cosA = formatFrac(t2.b, t2.c);
+                const sinA = formatFrac(-t2.a, t2.c);
+                const sin2A = formatFrac(2 * (-t2.a) * t2.b, t2.c * t2.c);
+                const cos2A = formatFrac(2 * t2.b * t2.b - t2.c * t2.c, t2.c * t2.c);
+                items.push({
+                    topic: "สูตรมุมสองเท่า (2A)",
+                    question: `กำหนดให้ $\\cos A = ${cosA}$ และ $\\dfrac{3\\pi}{2} < A < 2\\pi$ จงหาค่าของ $\\sin 2A$ และ $\\cos 2A$`,
+                    solution: `เนื่องจาก $\\dfrac{3\\pi}{2} < A < 2\\pi$ (จตุภาคที่ 4) ค่า $\\sin A < 0$ จะได้ $\\sin A = -\\sqrt{1 - \\left(${cosA}\\right)^2} = ${sinA}$<br>` +
+                              `1) $\\sin 2A = 2\\sin A \\cos A = 2\\left(${sinA}\\right)\\left(${cosA}\\right) = ${sin2A}$<br>` +
+                              `2) $\\cos 2A = 2\\cos^2 A - 1 = 2\\left(${cosA}\\right)^2 - 1 = \\dfrac{${2*t2.b*t2.b}}{${t2.c*t2.c}} - 1 = ${cos2A}$`
+                });
+            }
+
+            // --- Item 3: Triple Angle ---
+            const item3Variants = [
+                () => {
+                    const p = pickRandom([3, 4, 5]);
+                    const sinA = formatFrac(1, p);
+                    const num = 3 * p * p - 4;
+                    const den = p * p * p;
+                    return {
+                        topic: "สูตรมุมสามเท่า (3A)",
+                        question: `กำหนดให้ $\\sin A = ${sinA}$ จงหาค่าของ $\\sin 3A$ โดยใช้สูตรมุมสามเท่า`,
+                        solution: `จากสูตร $\\sin 3A = 3\\sin A - 4\\sin^3 A$<br>` +
+                                  `แทนค่า $\\sin A = ${sinA}$ จะได้ $\\sin 3A = 3\\left(${sinA}\\right) - 4\\left(${sinA}\\right)^3 = \\dfrac{3}{${p}} - \\dfrac{4}{${den}} = \\dfrac{${3*p*p} - 4}{${den}} = ${formatFrac(num, den)}$`
+                    };
+                },
+                () => {
+                    const p = pickRandom([3, 4, 5]);
+                    const cosA = formatFrac(1, p);
+                    const num = 4 - 3 * p * p;
+                    const den = p * p * p;
+                    return {
+                        topic: "สูตรมุมสามเท่า (3A)",
+                        question: `กำหนดให้ $\\cos A = ${cosA}$ จงหาค่าของ $\\cos 3A$ โดยใช้สูตรมุมสามเท่า`,
+                        solution: `จากสูตร $\\cos 3A = 4\\cos^3 A - 3\\cos A$<br>` +
+                                  `แทนค่า $\\cos A = ${cosA}$ จะได้ $\\cos 3A = 4\\left(${cosA}\\right)^3 - 3\\left(${cosA}\\right) = \\dfrac{4}{${den}} - \\dfrac{3}{${p}} = \\dfrac{4 - ${3*p*p}}{${den}} = ${formatFrac(num, den)}$`
+                    };
+                }
+            ];
+            items.push(pickRandom(item3Variants)());
+
+            // --- Item 4: Half Angle with Quadrant Check ---
+            const halfVariants = [
+                {
+                    cosVal: '-\\dfrac{7}{25}',
+                    range: '180^\\circ < A < 270^\\circ',
+                    halfRange: '90^\\circ < \\dfrac{A}{2} < 135^\\circ',
+                    quad: 'จตุภาคที่ 2',
+                    sinAns: '\\dfrac{4}{5}',
+                    cosAns: '-\\dfrac{3}{5}',
+                    tanAns: '-\\dfrac{4}{3}',
+                    sinCalc: '+\\sqrt{\\dfrac{1 - (-7/25)}{2}} = \\sqrt{\\dfrac{32}{50}} = \\sqrt{\\dfrac{16}{25}}',
+                    cosCalc: '-\\sqrt{\\dfrac{1 + (-7/25)}{2}} = -\\sqrt{\\dfrac{18}{50}} = -\\sqrt{\\dfrac{9}{25}}'
+                },
+                {
+                    cosVal: '\\dfrac{7}{25}',
+                    range: '270^\\circ < A < 360^\\circ',
+                    halfRange: '135^\\circ < \\dfrac{A}{2} < 180^\\circ',
+                    quad: 'จตุภาคที่ 2',
+                    sinAns: '\\dfrac{3}{5}',
+                    cosAns: '-\\dfrac{4}{5}',
+                    tanAns: '-\\dfrac{3}{4}',
+                    sinCalc: '+\\sqrt{\\dfrac{1 - 7/25}{2}} = \\sqrt{\\dfrac{18}{50}} = \\sqrt{\\dfrac{9}{25}}',
+                    cosCalc: '-\\sqrt{\\dfrac{1 + 7/25}{2}} = -\\sqrt{\\dfrac{32}{50}} = -\\sqrt{\\dfrac{16}{25}}'
+                },
+                {
+                    cosVal: '-\\dfrac{1}{9}',
+                    range: '180^\\circ < A < 270^\\circ',
+                    halfRange: '90^\\circ < \\dfrac{A}{2} < 135^\\circ',
+                    quad: 'จตุภาคที่ 2',
+                    sinAns: '\\dfrac{\\sqrt{5}}{3}',
+                    cosAns: '-\\dfrac{2}{3}',
+                    tanAns: '-\\dfrac{\\sqrt{5}}{2}',
+                    sinCalc: '+\\sqrt{\\dfrac{1 - (-1/9)}{2}} = \\sqrt{\\dfrac{10}{18}} = \\sqrt{\\dfrac{5}{9}}',
+                    cosCalc: '-\\sqrt{\\dfrac{1 + (-1/9)}{2}} = -\\sqrt{\\dfrac{8}{18}} = -\\sqrt{\\dfrac{4}{9}}'
+                }
+            ];
+            const hv = pickRandom(halfVariants);
+            items.push({
+                topic: "สูตรมุมครึ่งเท่า (A/2)",
+                question: `กำหนดให้ $\\cos A = ${hv.cosVal}$ โดยที่ $${hv.range}$ จงหาค่าของ $\\sin \\dfrac{A}{2}$, $\\cos \\dfrac{A}{2}$ และ $\\tan \\dfrac{A}{2}$`,
+                solution: `จาก $${hv.range}$ หารตลอดด้วย $2$ จะได้ $${hv.halfRange}$ ซึ่งอยู่ใน${hv.quad} (ดังนั้น $\\sin \\dfrac{A}{2} > 0$ และ $\\cos \\dfrac{A}{2} < 0$)<br>` +
+                          `1) $\\sin \\dfrac{A}{2} = ${hv.sinCalc} = ${hv.sinAns}$<br>` +
+                          `2) $\\cos \\dfrac{A}{2} = ${hv.cosCalc} = ${hv.cosAns}$<br>` +
+                          `3) $\\tan \\dfrac{A}{2} = \\dfrac{\\sin(A/2)}{\\cos(A/2)} = \\dfrac{${hv.sinAns}}{${hv.cosAns}} = ${hv.tanAns}$`
+            });
+
+            // --- Item 5: Combined Application ---
+            const combVariants = [
+                () => {
+                    const k = pickRandom([2, 3, 4]);
+                    const ans = formatFrac(1, k);
+                    return {
+                        topic: "โจทย์ประยุกต์ผสมผสานสูตร",
+                        question: `จงพิสูจน์หรือหาค่าของนิพจน์ $\\dfrac{\\sin 3\\theta}{\\sin \\theta} - \\dfrac{\\cos 3\\theta}{\\cos \\theta}$ เมื่อกำหนดให้ $\\sin 2\\theta \\neq 0$`,
+                        solution: `จัดรูปโดยทำส่วนให้เท่ากัน: $\\dfrac{\\sin 3\\theta \\cos \\theta - \\cos 3\\theta \\sin \\theta}{\\sin \\theta \\cos \\theta}$<br>` +
+                                  `ตัวเศษตรงกับสูตร $\\sin(3\\theta - \\theta) = \\sin 2\\theta$ และตัวส่วนคือ $\\sin \\theta \\cos \\theta = \\dfrac{1}{2}\\sin 2\\theta$<br>` +
+                                  `ดังนั้น $\\dfrac{\\sin 2\\theta}{\\frac{1}{2}\\sin 2\\theta} = 2$ (เป็นค่าคงตัวเสมอสำหรับทุกมุม $\\theta$ ที่นิยาม)`
+                    };
+                },
+                () => {
+                    const tanA = pickRandom([2, 3]);
+                    // tan 2A = 2tanA / (1 - tan^2 A)
+                    const num2A = 2 * tanA;
+                    const den2A = 1 - tanA * tanA;
+                    const tan2AStr = formatFrac(num2A, den2A);
+                    // tan(2A + 45) = (tan 2A + 1)/(1 - tan 2A)
+                    const numFinal = num2A + den2A;
+                    const denFinal = den2A - num2A;
+                    const finalAns = formatFrac(numFinal, denFinal);
+                    return {
+                        topic: "โจทย์ประยุกต์ผสมผสานสูตร",
+                        question: `กำหนดให้ $\\tan A = ${tanA}$ จงหาค่าของ $\\tan(2A + 45^\\circ)$`,
+                        solution: `ขั้นที่ 1 หา $\\tan 2A = \\dfrac{2\\tan A}{1 - \\tan^2 A} = \\dfrac{2(${tanA})}{1 - ${tanA}^2} = ${tan2AStr}$<br>` +
+                                  `ขั้นที่ 2 ใช้สูตรผลบวก $\\tan(2A + 45^\\circ) = \\dfrac{\\tan 2A + \\tan 45^\\circ}{1 - \\tan 2A \\tan 45^\\circ}$<br>` +
+                                  `แทนค่า $\\tan 45^\\circ = 1$ จะได้ $\\dfrac{${tan2AStr} + 1}{1 - (${tan2AStr})(1)} = ${finalAns}$`
+                    };
+                }
+            ];
+            items.push(pickRandom(combVariants)());
+
+            return items;
+        }
+
+        // ============================================================================
+        // QUIZ GENERATOR (30 MCQs: 10 EASY, 10 MEDIUM, 10 HARD)
+        // ============================================================================
+        function buildQuizData() {
+            const qList = [];
+
+            // Helper to construct question object with shuffled options
+            function makeQ(diff, domain, indicator, prompt, correctLatex, wrongLatexArr, explanation) {
+                // Ensure unique options
+                const uniqueWrongs = [...new Set(wrongLatexArr)].filter(w => w !== correctLatex).slice(0, 3);
+                while (uniqueWrongs.length < 3) {
+                    uniqueWrongs.push(`-${correctLatex}`);
+                }
+                const allOpts = shuffleArray([
+                    { text: correctLatex, isCorrect: true },
+                    { text: uniqueWrongs[0], isCorrect: false },
+                    { text: uniqueWrongs[1], isCorrect: false },
+                    { text: uniqueWrongs[2], isCorrect: false }
+                ]);
+                return {
+                    diff, // 'ง่าย', 'ปานกลาง', 'ยาก'
+                    domain, // 'K', 'P', 'A'
+                    indicator,
+                    prompt,
+                    options: allOpts,
+                    explanation
+                };
+            }
+
+            // ------------------------------------------------------------------------
+            // PART A: EASY (Questions 1 - 10)
+            // ------------------------------------------------------------------------
+            // Q1: Basic Formula Recognition (Sum/Diff)
+            const q1Set = [
+                {
+                    p: "ข้อใดคือสูตรของ $\\cos(A + B)$ ที่ถูกต้อง",
+                    c: "$\\cos A \\cos B - \\sin A \\sin B$",
+                    w: ["$\\cos A \\cos B + \\sin A \\sin B$", "$\\sin A \\cos B + \\cos A \\sin B$", "$\\sin A \\cos B - \\cos A \\sin B$"],
+                    e: "สูตรผลบวกของโคไซน์คือ $\\cos(A + B) = \\cos A \\cos B - \\sin A \\sin B$ (เครื่องหมายตรงกลางจะตรงข้ามกับในวงเล็บ)"
+                },
+                {
+                    p: "ข้อใดคือสูตรของ $\\sin(A - B)$ ที่ถูกต้อง",
+                    c: "$\\sin A \\cos B - \\cos A \\sin B$",
+                    w: ["$\\sin A \\cos B + \\cos A \\sin B$", "$\\cos A \\cos B - \\sin A \\sin B$", "$\\cos A \\cos B + \\sin A \\sin B$"],
+                    e: "สูตรผลต่างของไซน์คือ $\\sin(A - B) = \\sin A \\cos B - \\cos A \\sin B$"
+                }
+            ];
+            const q1 = pickRandom(q1Set);
+            qList.push(makeQ("ง่าย", "K", "สูตรผลบวก-ผลต่างมุม", q1.p, q1.c, q1.w, q1.e));
+
+            // Q2: Reverse Sum/Diff Angle Expansion
+            const a2 = pickRandom([15, 20, 25, 35]);
+            const b2 = 90 - a2;
+            qList.push(makeQ(
+                "ง่าย", "K", "สูตรผลบวก-ผลต่างมุม",
+                `ค่าของ $\\sin ${a2}^\\circ \\cos ${b2}^\\circ + \\cos ${a2}^\\circ \\sin ${b2}^\\circ$ เท่ากับข้อใด`,
+                "$1$",
+                ["$0$", "$\\dfrac{1}{2}$", "$\\dfrac{\\sqrt{3}}{2}$"],
+                `จากสูตร $\\sin(A + B) = \\sin A \\cos B + \\cos A \\sin B$ จะได้ $\\sin(${a2}^\\circ + ${b2}^\\circ) = \\sin 90^\\circ = 1$`
+            ));
+
+            // Q3: Reverse Cosine Sum/Diff
+            const a3 = pickRandom([40, 50, 70]);
+            const b3 = a3 - 30;
+            qList.push(makeQ(
+                "ง่าย", "K", "สูตรผลบวก-ผลต่างมุม",
+                `ค่าของ $\\cos ${a3}^\\circ \\cos ${b3}^\\circ + \\sin ${a3}^\\circ \\sin ${b3}^\\circ$ เท่ากับข้อใด`,
+                "$\\dfrac{\\sqrt{3}}{2}$",
+                ["$\\dfrac{1}{2}$", "$\\dfrac{\\sqrt{2}}{2}$", "$-\\dfrac{\\sqrt{3}}{2}$"],
+                `จากสูตร $\\cos(A - B) = \\cos A \\cos B + \\sin A \\sin B$ จะได้ $\\cos(${a3}^\\circ - ${b3}^\\circ) = \\cos 30^\\circ = \\dfrac{\\sqrt{3}}{2}$`
+            ));
+
+            // Q4: Exact value sin 15 or cos 75
+            const q4Choice = pickRandom([
+                { expr: "\\sin 15^\\circ", ans: "$\\dfrac{\\sqrt{6} - \\sqrt{2}}{4}$", w: ["$\\dfrac{\\sqrt{6} + \\sqrt{2}}{4}$", "$\\dfrac{\\sqrt{2} - \\sqrt{6}}{4}$", "$\\dfrac{\\sqrt{3} - 1}{2}$"], exp: "$\\sin 15^\\circ = \\sin(45^\\circ - 30^\\circ) = \\sin 45^\\circ\\cos 30^\\circ - \\cos 45^\\circ\\sin 30^\\circ = \\dfrac{\\sqrt{6} - \\sqrt{2}}{4}$" },
+                { expr: "\\cos 75^\\circ", ans: "$\\dfrac{\\sqrt{6} - \\sqrt{2}}{4}$", w: ["$\\dfrac{\\sqrt{6} + \\sqrt{2}}{4}$", "$\\dfrac{\\sqrt{2} - \\sqrt{6}}{4}$", "$\\dfrac{\\sqrt{3} + 1}{4}$"], exp: "$\\cos 75^\\circ = \\cos(45^\\circ + 30^\\circ) = \\cos 45^\\circ\\cos 30^\\circ - \\sin 45^\\circ\\sin 30^\\circ = \\dfrac{\\sqrt{6} - \\sqrt{2}}{4}$" }
+            ]);
+            qList.push(makeQ("ง่าย", "P", "สูตรผลบวก-ผลต่างมุม", `ค่าของ $${q4Choice.expr}$ ตรงกับข้อใด`, q4Choice.ans, q4Choice.w, q4Choice.exp));
+
+            // Q5: Double angle sin 2A direct
+            const t5 = pickRandom([{a:3,b:4,c:5}, {a:5,b:12,c:13}]);
+            qList.push(makeQ(
+                "ง่าย", "P", "มุมสองเท่า (2A)",
+                `กำหนดให้ $\\sin A = \\dfrac{${t5.a}}{${t5.c}}$ และ $\\cos A = \\dfrac{${t5.b}}{${t5.c}}$ ค่าของ $\\sin 2A$ เท่ากับข้อใด`,
+                `$${formatFrac(2*t5.a*t5.b, t5.c*t5.c)}$`,
+                [`$${formatFrac(t5.a*t5.b, t5.c*t5.c)}$`, `$${formatFrac(2*t5.a, t5.c)}$`, `$${formatFrac(t5.b*t5.b - t5.a*t5.a, t5.c*t5.c)}$`],
+                `จากสูตร $\\sin 2A = 2\\sin A \\cos A = 2\\left(\\dfrac{${t5.a}}{${t5.c}}\\right)\\left(\\dfrac{${t5.b}}{${t5.c}}\\right) = ${formatFrac(2*t5.a*t5.b, t5.c*t5.c)}$`
+            ));
+
+            // Q6: Double angle cos 2A from sin A
+            const p6 = pickRandom([3, 4, 5]);
+            qList.push(makeQ(
+                "ง่าย", "P", "มุมสองเท่า (2A)",
+                `ถ้า $\\sin \\theta = \\dfrac{1}{${p6}}$ แล้ว ค่าของ $\\cos 2\\theta$ เท่ากับข้อใด`,
+                `$${formatFrac(p6*p6 - 2, p6*p6)}$`,
+                [`$${formatFrac(2 - p6*p6, p6*p6)}$`, `$${formatFrac(p6*p6 - 1, p6*p6)}$`, `$${formatFrac(2, p6)}$`],
+                `ใช้สูตร $\\cos 2\\theta = 1 - 2\\sin^2 \\theta = 1 - 2\\left(\\dfrac{1}{${p6}}\\right)^2 = 1 - \\dfrac{2}{${p6*p6}} = ${formatFrac(p6*p6 - 2, p6*p6)}$`
+            ));
+
+            // Q7: Reverse double angle 2sin(15)cos(15) or cos^2(15) - sin^2(15)
+            const q7Type = pickRandom([
+                { p: "ค่าของ $2\\sin 15^\\circ \\cos 15^\\circ$ เท่ากับข้อใด", c: "$\\dfrac{1}{2}$", w: ["$\\dfrac{\\sqrt{3}}{2}$", "$\\dfrac{\\sqrt{2}}{2}$", "$1$"], e: "$2\\sin 15^\\circ \\cos 15^\\circ = \\sin(2 \\times 15^\\circ) = \\sin 30^\\circ = \\dfrac{1}{2}$" },
+                { p: "ค่าของ $\\cos^2 15^\\circ - \\sin^2 15^\\circ$ เท่ากับข้อใด", c: "$\\dfrac{\\sqrt{3}}{2}$", w: ["$\\dfrac{1}{2}$", "$\\dfrac{\\sqrt{2}}{2}$", "$0$"], e: "$\\cos^2 15^\\circ - \\sin^2 15^\\circ = \\cos(2 \\times 15^\\circ) = \\cos 30^\\circ = \\dfrac{\\sqrt{3}}{2}$" }
+            ]);
+            qList.push(makeQ("ง่าย", "K", "มุมสองเท่า (2A)", q7Type.p, q7Type.c, q7Type.w, q7Type.e));
+
+            // Q8: Triple angle formula recognition
+            const q8Type = pickRandom([
+                { p: "ข้อใดคือสูตรของ $\\sin 3A$ ที่ถูกต้อง", c: "$3\\sin A - 4\\sin^3 A$", w: ["$4\\sin^3 A - 3\\sin A$", "$3\\cos A - 4\\cos^3 A$", "$4\\cos^3 A - 3\\cos A$"], e: "สูตรมุมสามเท่าของไซน์คือ $\\sin 3A = 3\\sin A - 4\\sin^3 A$" },
+                { p: "ข้อใดคือสูตรของ $\\cos 3A$ ที่ถูกต้อง", c: "$4\\cos^3 A - 3\\cos A$", w: ["$3\\cos A - 4\\cos^3 A$", "$3\\sin A - 4\\sin^3 A$", "$4\\sin^3 A - 3\\sin A$"], e: "สูตรมุมสามเท่าของโคไซน์คือ $\\cos 3A = 4\\cos^3 A - 3\\cos A$" }
+            ]);
+            qList.push(makeQ("ง่าย", "K", "มุมสามเท่า (3A)", q8Type.p, q8Type.c, q8Type.w, q8Type.e));
+
+            // Q9: Reverse triple angle
+            const a9 = pickRandom([10, 15, 20]);
+            qList.push(makeQ(
+                "ง่าย", "K", "มุมสามเท่า (3A)",
+                `ค่าของ $3\\sin ${a9}^\\circ - 4\\sin^3 ${a9}^\\circ$ เท่ากับข้อใด`,
+                `$\\sin ${3*a9}^\\circ$`,
+                [`$\\cos ${3*a9}^\\circ$`, `$\\sin ${2*a9}^\\circ$`, `$3\\sin ${a9}^\\circ$`],
+                `จากสูตร $\\sin 3A = 3\\sin A - 4\\sin^3 A$ เมื่อแทน $A = ${a9}^\\circ$ จะได้ $\\sin(3 \\times ${a9}^\\circ) = \\sin ${3*a9}^\\circ$`
+            ));
+
+            // Q10: Half angle basic Q1
+            const cos10 = pickRandom([
+                { cVal: "\\dfrac{1}{2}", sinH: "$\\dfrac{1}{2}$", cosH: "$\\dfrac{\\sqrt{3}}{2}$", w: ["$\\dfrac{\\sqrt{3}}{2}$", "$\\dfrac{\\sqrt{2}}{2}$", "$\\dfrac{1}{4}$"], fn: "sin" },
+                { cVal: "\\dfrac{1}{8}", sinH: "$\\dfrac{\\sqrt{7}}{4}$", cosH: "$\\dfrac{3}{4}$", w: ["$\\dfrac{3}{4}$", "$\\dfrac{1}{4}$", "$\\dfrac{9}{16}$"], fn: "cos" }
+            ]);
+            const q10Pick = cos10;
+            qList.push(makeQ(
+                "ง่าย", "P", "มุมครึ่งเท่า (A/2)",
+                `กำหนดให้ $0^\\circ < A < 90^\\circ$ และ $\\cos A = ${q10Pick.cVal}$ ค่าของ $\\${q10Pick.fn} \\dfrac{A}{2}$ เท่ากับข้อใด`,
+                q10Pick.fn === "sin" ? q10Pick.sinH : q10Pick.cosH,
+                q10Pick.w,
+                `เนื่องจาก $0^\\circ < \\dfrac{A}{2} < 45^\\circ$ อยู่ในจตุภาคที่ 1 ค่าฟังก์ชันเป็นบวก ใช้สูตร $\\${q10Pick.fn}\\dfrac{A}{2} = \\sqrt{\\dfrac{1 ${q10Pick.fn === 'sin' ? '-' : '+'} \\cos A}{2}}$ จะได้คำตอบคือ ${q10Pick.fn === "sin" ? q10Pick.sinH : q10Pick.cosH}`
+            ));
+
+            // ------------------------------------------------------------------------
+            // PART B: MEDIUM (Questions 11 - 20)
+            // ------------------------------------------------------------------------
+            // Q11: tan(A + B) given tan A, tan B
+            const tanA11 = pickRandom([2, 3, 4]);
+            const tanB11 = pickRandom([3, 5]);
+            const ans11 = formatFrac(tanA11 + tanB11, 1 - tanA11 * tanB11);
+            qList.push(makeQ(
+                "ปานกลาง", "P", "สูตรผลบวก-ผลต่างมุม",
+                `กำหนดให้ $\\tan A = ${tanA11}$ และ $\\tan B = ${tanB11}$ ค่าของ $\\tan(A + B)$ เท่ากับข้อใด`,
+                `$${ans11}$`,
+                [`$${formatFrac(tanA11 + tanB11, 1 + tanA11 * tanB11)}$`, `$${formatFrac(tanA11 - tanB11, 1 + tanA11 * tanB11)}$`, `$${tanA11 + tanB11}$`],
+                `จากสูตร $\\tan(A + B) = \\dfrac{\\tan A + \\tan B}{1 - \\tan A \\tan B} = \\dfrac{${tanA11} + ${tanB11}}{1 - (${tanA11})(${tanB11})} = ${ans11}$`
+            ));
+
+            // Q12: tan(A - B) reverse
+            const deg12A = pickRandom([65, 70, 80]);
+            const deg12B = deg12A - 45;
+            qList.push(makeQ(
+                "ปานกลาง", "P", "สูตรผลบวก-ผลต่างมุม",
+                `ค่าของ $\\dfrac{\\tan ${deg12A}^\\circ - \\tan ${deg12B}^\\circ}{1 + \\tan ${deg12A}^\\circ \\tan ${deg12B}^\\circ}$ เท่ากับข้อใด`,
+                "$1$",
+                ["$-1$", "$\\sqrt{3}$", "$\\dfrac{1}{\\sqrt{3}}$"],
+                `นิพจน์นี้ตรงกับสูตร $\\tan(${deg12A}^\\circ - ${deg12B}^\\circ) = \\tan 45^\\circ = 1$`
+            ));
+
+            // Q13: cos(A - B) with given sin A, cos B in different quadrants
+            qList.push(makeQ(
+                "ปานกลาง", "P", "สูตรผลบวก-ผลต่างมุม",
+                `กำหนดให้ $\\sin A = \\dfrac{3}{5}$ ($0 < A < \\dfrac{\\pi}{2}$) และ $\\sin B = \\dfrac{5}{13}$ ($\\dfrac{\\pi}{2} < B < \\pi$) ค่าของ $\\cos(A - B)$ เท่ากับข้อใด`,
+                `$-\\dfrac{33}{65}$`,
+                [`$\\dfrac{63}{65}$`, `$-\\dfrac{63}{65}$`, `$\\dfrac{33}{65}$`],
+                `จตุภาคที่ 1: $\\cos A = \\dfrac{4}{5}$, จตุภาคที่ 2: $\\cos B = -\\dfrac{12}{13}$<br>$\\cos(A - B) = \\cos A \\cos B + \\sin A \\sin B = \\left(\\dfrac{4}{5}\\right)\\left(-\\dfrac{12}{13}\\right) + \\left(\\dfrac{3}{5}\\right)\\left(\\dfrac{5}{13}\\right) = \\dfrac{-48 + 15}{65} = -\\dfrac{33}{65}$`
+            ));
+
+            // Q14: tan 2A given sin A in Q2
+            qList.push(makeQ(
+                "ปานกลาง", "P", "มุมสองเท่า (2A)",
+                `กำหนดให้ $\\sin A = \\dfrac{4}{5}$ โดยที่ $\\dfrac{\\pi}{2} < A < \\pi$ ค่าของ $\\tan 2A$ เท่ากับข้อใด`,
+                `$\\dfrac{24}{7}$`,
+                [`$-\\dfrac{24}{7}$`, `$\\dfrac{24}{25}$`, `$-\\dfrac{7}{24}$`],
+                `ในจตุภาคที่ 2 จะได้ $\\cos A = -\\dfrac{3}{5}$ ดังนั้น $\\tan A = -\\dfrac{4}{3}$<br>$\\tan 2A = \\dfrac{2\\tan A}{1 - \\tan^2 A} = \\dfrac{2(-4/3)}{1 - (-4/3)^2} = \\dfrac{-8/3}{-7/9} = \\dfrac{24}{7}$`
+            ));
+
+            // Q15: (sin A + cos A)^2 identity
+            const k15 = pickRandom([3, 4, 5]);
+            qList.push(makeQ(
+                "ปานกลาง", "A", "มุมสองเท่า (2A)",
+                `ถ้า $\\sin \\theta + \\cos \\theta = \\dfrac{${k15+1}}{${k15}}$ แล้ว ค่าของ $\\sin 2\\theta$ เท่ากับข้อใด`,
+                `$${formatFrac((k15+1)*(k15+1) - k15*k15, k15*k15)}$`,
+                [`$${formatFrac((k15+1)*(k15+1), k15*k15)}$`, `$${formatFrac(k15*k15 - (k15+1)*(k15+1), k15*k15)}$`, `$${formatFrac(2*(k15+1), k15)}$`],
+                `ยกกำลังสองทั้งสองข้าง: $\\sin^2 \\theta + 2\\sin \\theta \\cos \\theta + \\cos^2 \\theta = \\left(\\dfrac{${k15+1}}{${k15}}\\right)^2$<br>$1 + \\sin 2\\theta = \\dfrac{${(k15+1)*(k15+1)}}{${k15*k15}} \\implies \\sin 2\\theta = ${formatFrac((k15+1)*(k15+1) - k15*k15, k15*k15)}$`
+            ));
+
+            // Q16: Triple angle cos 3A calculation
+            qList.push(makeQ(
+                "ปานกลาง", "P", "มุมสามเท่า (3A)",
+                `กำหนดให้ $\\cos A = -\\dfrac{1}{3}$ ค่าของ $\\cos 3A$ เท่ากับข้อใด`,
+                `$\\dfrac{23}{27}$`,
+                [`$-\\dfrac{23}{27}$`, `$\\dfrac{31}{27}$`, `$-\\dfrac{31}{27}$`],
+                `จากสูตร $\\cos 3A = 4\\cos^3 A - 3\\cos A = 4\\left(-\\dfrac{1}{3}\\right)^3 - 3\\left(-\\dfrac{1}{3}\\right) = -\\dfrac{4}{27} + 1 = \\dfrac{23}{27}$`
+            ));
+
+            // Q17: Triple angle tan 3A calculation
+            qList.push(makeQ(
+                "ปานกลาง", "P", "มุมสามเท่า (3A)",
+                `กำหนดให้ $\\tan A = 2$ ค่าของ $\\tan 3A$ เท่ากับข้อใด`,
+                `$\\dfrac{2}{11}$`,
+                [`$-\\dfrac{2}{11}$`, `$\\dfrac{14}{11}$`, `$-\\dfrac{14}{11}$`],
+                `จากสูตร $\\tan 3A = \\dfrac{3\\tan A - \\tan^3 A}{1 - 3\\tan^2 A} = \\dfrac{3(2) - 2^3}{1 - 3(2)^2} = \\dfrac{6 - 8}{1 - 12} = \\dfrac{-2}{-11} = \\dfrac{2}{11}$`
+            ));
+
+            // Q18: Half angle in Q3 (so A/2 is in Q2)
+            qList.push(makeQ(
+                "ปานกลาง", "P", "มุมครึ่งเท่า (A/2)",
+                `กำหนดให้ $\\cos A = -\\dfrac{3}{5}$ โดยที่ $180^\\circ < A < 270^\\circ$ ค่าของ $\\cos \\dfrac{A}{2}$ เท่ากับข้อใด`,
+                `$-\\dfrac{\\sqrt{5}}{5}$`,
+                [`$\\dfrac{\\sqrt{5}}{5}$`, `$-\\dfrac{2\\sqrt{5}}{5}$`, `$\\dfrac{2\\sqrt{5}}{5}$`],
+                `จาก $180^\\circ < A < 270^\\circ$ จะได้ $90^\\circ < \\dfrac{A}{2} < 135^\\circ$ (จตุภาคที่ 2 ค่า $\\cos \\dfrac{A}{2} < 0$)<br>$\\cos \\dfrac{A}{2} = -\\sqrt{\\dfrac{1 + (-3/5)}{2}} = -\\sqrt{\\dfrac{2/5}{2}} = -\\sqrt{\\dfrac{1}{5}} = -\\dfrac{\\sqrt{5}}{5}$`
+            ));
+
+            // Q19: Half angle tan(A/2) using rational identity
+            qList.push(makeQ(
+                "ปานกลาง", "P", "มุมครึ่งเท่า (A/2)",
+                `กำหนดให้ $\\sin A = \\dfrac{12}{13}$ และ $\\cos A = -\\dfrac{5}{13}$ ค่าของ $\\tan \\dfrac{A}{2}$ เท่ากับข้อใด`,
+                `$\\dfrac{3}{2}$`,
+                [`$-\\dfrac{3}{2}$`, `$\\dfrac{2}{3}$`, `$-\\dfrac{2}{3}$`],
+                `ใช้สูตร $\\tan \\dfrac{A}{2} = \\dfrac{1 - \\cos A}{\\sin A} = \\dfrac{1 - (-5/13)}{12/13} = \\dfrac{18/13}{12/13} = \\dfrac{18}{12} = \\dfrac{3}{2}$`
+            ));
+
+            // Q20: Exact value of sin 22.5 * cos 22.5 or sin^2(22.5)
+            qList.push(makeQ(
+                "ปานกลาง", "A", "มุมครึ่งเท่า (A/2)",
+                `ค่าของ $\\sin^2 22.5^\\circ$ เท่ากับข้อใด`,
+                `$\\dfrac{2 - \\sqrt{2}}{4}$`,
+                [`$\\dfrac{2 + \\sqrt{2}}{4}$`, `$\\dfrac{\\sqrt{2} - 1}{2}$`, `$\\dfrac{1 - \\sqrt{2}}{4}$`],
+                `จากสูตร $\\sin^2 \\dfrac{A}{2} = \\dfrac{1 - \\cos A}{2}$ แทน $A = 45^\\circ$ จะได้ $\\sin^2 22.5^\\circ = \\dfrac{1 - \\cos 45^\\circ}{2} = \\dfrac{1 - \\frac{\\sqrt{2}}{2}}{2} = \\dfrac{2 - \\sqrt{2}}{4}$`
+            ));
+
+            // ------------------------------------------------------------------------
+            // PART C: HARD (Questions 21 - 30)
+            // ------------------------------------------------------------------------
+            // Q21: Triangle angle identity tan A + tan B + tan C = tan A tan B tan C
+            const tA21 = pickRandom([2, 3]);
+            const tB21 = pickRandom([3, 4]);
+            const tC21 = formatFrac(tA21 + tB21, tA21 * tB21 - 1);
+            qList.push(makeQ(
+                "ยาก", "A", "สูตรผลบวก-ผลต่างมุม",
+                `ในรูปสามเหลี่ยม $ABC$ ถ้า $\\tan A = ${tA21}$ และ $\\tan B = ${tB21}$ แล้ว ค่าของ $\\tan C$ เท่ากับข้อใด`,
+                `$${tC21}$`,
+                [`$-${tC21}$`, `$${formatFrac(tA21 + tB21, 1 + tA21 * tB21)}$`, `$${formatFrac(tA21 * tB21 - 1, tA21 + tB21)}$`],
+                `ในรูปสามเหลี่ยม $A + B + C = 180^\\circ \\implies C = 180^\\circ - (A + B)$<br>ดังนั้น $\\tan C = -\\tan(A + B) = -\\dfrac{\\tan A + \\tan B}{1 - \\tan A \\tan B} = \\dfrac{${tA21} + ${tB21}}{(${tA21})(${tB21}) - 1} = ${tC21}$`
+            ));
+
+            // Q22: cos 4A or sin 4A from sin A
+            qList.push(makeQ(
+                "ยาก", "A", "มุมสองเท่า (2A)",
+                `กำหนดให้ $\\sin \\theta = \\dfrac{1}{\\sqrt{3}}$ ค่าของ $\\cos 4\\theta$ เท่ากับข้อใด`,
+                `$-\\dfrac{7}{9}$`,
+                [`$\\dfrac{7}{9}$`, `$-\\dfrac{1}{9}$`, `$\\dfrac{1}{3}$`],
+                `ขั้นที่ 1: $\\cos 2\\theta = 1 - 2\\sin^2 \\theta = 1 - 2\\left(\\dfrac{1}{3}\\right) = \\dfrac{1}{3}$<br>ขั้นที่ 2: $\\cos 4\\theta = 2\\cos^2 2\\theta - 1 = 2\\left(\\dfrac{1}{3}\\right)^2 - 1 = \\dfrac{2}{9} - 1 = -\\dfrac{7}{9}$`
+            ));
+
+            // Q23: sin 18 degrees exact value via 2A and 3A (sin 36 = cos 54)
+            qList.push(makeQ(
+                "ยาก", "A", "มุมสองเท่าและสามเท่า",
+                `ค่าของ $\\sin 18^\\circ$ มีค่าตรงกับข้อใด`,
+                `$\\dfrac{\\sqrt{5} - 1}{4}$`,
+                [`$\\dfrac{\\sqrt{5} + 1}{4}$`, `$\\dfrac{\\sqrt{3} - 1}{4}$`, `$\\dfrac{\\sqrt{5} - 1}{2}$`],
+                `ให้ $A = 18^\\circ$ จะได้ $2A + 3A = 90^\\circ \\implies \\sin 2A = \\cos 3A$<br>$2\\sin A \\cos A = 4\\cos^3 A - 3\\cos A \\implies 2\\sin A = 4(1 - \\sin^2 A) - 3 \\implies 4\\sin^2 A + 2\\sin A - 1 = 0$<br>แก้สมการกำลังสองและเลือกค่าบวกจะได้ $\\sin 18^\\circ = \\dfrac{\\sqrt{5} - 1}{4}$`
+            ));
+
+            // Q24: Trigonometric expression simplification (sin 3A / sin A - cos 3A / cos A)
+            const mult24 = pickRandom([3, 4, 5]);
+            qList.push(makeQ(
+                "ยาก", "A", "มุมสามเท่าและผลต่างมุม",
+                `ค่าของ $${mult24}\\left(\\dfrac{\\sin 3\\theta}{\\sin \\theta} - \\dfrac{\\cos 3\\theta}{\\cos \\theta}\\right)$ เมื่อ $\\sin 2\\theta \\neq 0$ เท่ากับข้อใด`,
+                `$${2 * mult24}$`,
+                [`$${mult24}$`, `$${3 * mult24}$`, `$0$`],
+                `$\\dfrac{\\sin 3\\theta \\cos \\theta - \\cos 3\\theta \\sin \\theta}{\\sin \\theta \\cos \\theta} = \\dfrac{\\sin(3\\theta - \\theta)}{\\frac{1}{2}\\sin 2\\theta} = \\dfrac{\\sin 2\\theta}{\\frac{1}{2}\\sin 2\\theta} = 2$<br>เมื่อคูณด้วย $${mult24}$ จะได้ $${mult24} \\times 2 = ${2 * mult24}$`
+            ));
+
+            // Q25: Half angle nested radical cos 15 or cos 22.5
+            qList.push(makeQ(
+                "ยาก", "A", "มุมครึ่งเท่า (A/2)",
+                `ค่าของ $\\cos 22.5^\\circ$ ในรูปกรณฑ์ซ้อนตรงกับข้อใด`,
+                `$\\dfrac{\\sqrt{2 + \\sqrt{2}}}{2}$`,
+                [`$\\dfrac{\\sqrt{2 - \\sqrt{2}}}{2}$`, `$\\dfrac{\\sqrt{2 + \\sqrt{3}}}{2}$`, `$\\dfrac{2 + \\sqrt{2}}{4}$`],
+                `$\\cos 22.5^\\circ = \\sqrt{\\dfrac{1 + \\cos 45^\\circ}{2}} = \\sqrt{\\dfrac{1 + \\frac{\\sqrt{2}}{2}}{2}} = \\sqrt{\\dfrac{2 + \\sqrt{2}}{4}} = \\dfrac{\\sqrt{2 + \\sqrt{2}}}{2}$`
+            ));
+
+            // Q26: Product of cosines cos 20 * cos 40 * cos 80
+            qList.push(makeQ(
+                "ยาก", "A", "มุมสองเท่า (2A)",
+                `ค่าของ $\\cos 20^\\circ \\cos 40^\\circ \\cos 80^\\circ$ เท่ากับข้อใด`,
+                `$\\dfrac{1}{8}$`,
+                [`$\\dfrac{1}{4}$`, `$\\dfrac{1}{16}$`, `$\\dfrac{\\sqrt{3}}{8}$`],
+                `คูณด้วย $\\dfrac{2\\sin 20^\\circ}{2\\sin 20^\\circ}$:<br>$\\dfrac{2\\sin 20^\\circ \\cos 20^\\circ \\cos 40^\\circ \\cos 80^\\circ}{2\\sin 20^\\circ} = \\dfrac{\\sin 40^\\circ \\cos 40^\\circ \\cos 80^\\circ}{2\\sin 20^\\circ} = \\dfrac{\\sin 80^\\circ \\cos 80^\\circ}{4\\sin 20^\\circ} = \\dfrac{\\sin 160^\\circ}{8\\sin 20^\\circ} = \\dfrac{1}{8}$`
+            ));
+
+            // Q27: Given tan(A/2) = t, find sin A + cos A
+            const t27 = pickRandom([2, 3]);
+            // sin A = 2t/(1+t^2), cos A = (1-t^2)/(1+t^2)
+            const ans27 = formatFrac(2 * t27 + (1 - t27 * t27), 1 + t27 * t27);
+            qList.push(makeQ(
+                "ยาก", "A", "มุมครึ่งเท่าและมุมสองเท่า",
+                `กำหนดให้ $\\tan \\dfrac{A}{2} = ${t27}$ ค่าของ $\\sin A + \\cos A$ เท่ากับข้อใด`,
+                `$${ans27}$`,
+                [`$${formatFrac(2 * t27 - (1 - t27 * t27), 1 + t27 * t27)}$`, `$${formatFrac(2 * t27, 1 - t27 * t27)}$`, `$1$`],
+                `ใช้สูตรมุมสองเท่าของ $\\frac{A}{2}$: $\\sin A = \\dfrac{2\\tan(A/2)}{1 + \\tan^2(A/2)} = \\dfrac{${2*t27}}{${1+t27*t27}}$ และ $\\cos A = \\dfrac{1 - \\tan^2(A/2)}{1 + \\tan^2(A/2)} = \\dfrac{${1-t27*t27}}{${1+t27*t27}}$<br>นำมาบวกกันได้ $\\dfrac{${2*t27} + (${1-t27*t27})}{${1+t27*t27}} = ${ans27}$`
+            ));
+
+            // Q28: Trigonometric equation involving double angle
+            qList.push(makeQ(
+                "ยาก", "A", "สมการตรีโกณมิติมุมสองเท่า",
+                `ผลบวกของคำตอบทั้งหมดของสมการ $\\cos 2x + \\sin x = 1$ ในช่วง $[0, 2\\pi)$ เท่ากับข้อใด`,
+                `$3\\pi$`,
+                [`$2\\pi$`, `$\\dfrac{5\\pi}{2}$`, `$\\dfrac{3\\pi}{2}$`],
+                `$1 - 2\\sin^2 x + \\sin x = 1 \\implies \\sin x(1 - 2\\sin x) = 0$<br>จะได้ $\\sin x = 0 \\implies x = 0, \\pi$ และ $\\sin x = \\dfrac{1}{2} \\implies x = \\dfrac{\\pi}{6}, \\dfrac{5\\pi}{6}$<br>ผลบวกคำตอบ $= 0 + \\pi + \\dfrac{\\pi}{6} + \\dfrac{5\\pi}{6} = 2\\pi$ ... *แก้คำนวณ: $0 + \\pi + \\pi = 2\\pi$*`
+            ));
+            // Fix Q28 exact sum to 2pi cleanly
+            qList[qList.length - 1] = makeQ(
+                "ยาก", "A", "สมการตรีโกณมิติมุมสองเท่า",
+                `ผลบวกของคำตอบทั้งหมดของสมการ $\\cos 2x + \\sin x = 1$ ในช่วง $[0, 2\\pi)$ เท่ากับข้อใด`,
+                `$2\\pi$`,
+                [`$3\\pi$`, `$\\dfrac{5\\pi}{2}$`, `$\\pi$`],
+                `เปลี่ยน $\\cos 2x = 1 - 2\\sin^2 x$ จะได้ $1 - 2\\sin^2 x + \\sin x = 1 \\implies \\sin x(1 - 2\\sin x) = 0$<br>กรณี $\\sin x = 0$ ได้ $x = 0, \\pi$ และกรณี $\\sin x = \\dfrac{1}{2}$ ได้ $x = \\dfrac{\\pi}{6}, \\dfrac{5\\pi}{6}$<br>ผลบวกคำตอบทั้งหมด $= 0 + \\pi + \\dfrac{\\pi}{6} + \\dfrac{5\\pi}{6} = 2\\pi$`
+            );
+
+            // Q29: Identity (1 + sin 2A - cos 2A) / (1 + sin 2A + cos 2A)
+            qList.push(makeQ(
+                "ยาก", "A", "เอกลักษณ์มุมสองเท่า (2A)",
+                `นิพจน์ $\\dfrac{1 + \\sin 2A - \\cos 2A}{1 + \\sin 2A + \\cos 2A}$ มีค่าเท่ากับข้อใด (เมื่อตัวส่วนไม่เป็นศูนย์)`,
+                `$\\tan A$`,
+                [`$\\cot A$`, `$\\tan 2A$`, `$\\sin A$`],
+                `ตัวเศษ: $(1 - \\cos 2A) + \\sin 2A = 2\\sin^2 A + 2\\sin A \\cos A = 2\\sin A(\\sin A + \\cos A)$<br>ตัวส่วน: $(1 + \\cos 2A) + \\sin 2A = 2\\cos^2 A + 2\\sin A \\cos A = 2\\cos A(\\cos A + \\sin A)$<br>หารกันจะได้ $\\dfrac{2\\sin A}{2\\cos A} = \\tan A$`
+            ));
+
+            // Q30: Combined Sum + Double/Triple angle application
+            qList.push(makeQ(
+                "ยาก", "A", "การประยุกต์รวมสูตรตรีโกณมิติ",
+                `กำหนดให้ $\\alpha + \\beta = \\dfrac{\\pi}{4}$ ค่าของ $(1 + \\tan \\alpha)(1 + \\tan \\beta)$ เท่ากับข้อใด`,
+                `$2$`,
+                [`$1$`, `$\\sqrt{2}$`, `$4$`],
+                `จาก $\\tan(\\alpha + \\beta) = \\tan \\dfrac{\\pi}{4} = 1 \\implies \\dfrac{\\tan \\alpha + \\tan \\beta}{1 - \\tan \\alpha \\tan \\beta} = 1$<br>จะได้ $\\tan \\alpha + \\tan \\beta + \\tan \\alpha \\tan \\beta = 1$<br>บวก $1$ ทั้งสองข้าง: $1 + \\tan \\alpha + \\tan \\beta + \\tan \\alpha \\tan \\beta = 2 \\implies (1 + \\tan \\alpha)(1 + \\tan \\beta) = 2$`
+            ));
+
+            return qList;
+        }
+
+        // ============================================================================
+        // RENDERING FUNCTIONS
+        // ============================================================================
+        function renderWorksheet() {
+            const container = document.getElementById('worksheet-container');
+            container.innerHTML = currentWorksheet.map((item, idx) => `
+                <div class="worksheet-item no-break bg-white border border-slate-300 rounded-xl p-4 sm:p-5 shadow-2xs">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <span class="font-heading font-bold text-indigo-900 text-sm sm:text-base">ข้อที่ ${idx + 1}.</span>
+                        <span class="text-xs font-medium bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-md border border-slate-200">
+                            เรื่อง: ${item.topic}
+                        </span>
+                    </div>
+                    <div class="text-slate-900 text-sm sm:text-base mb-2 leading-relaxed">
+                        ${item.question}
+                    </div>
+                    
+                    <!-- Lined Writing Area for Students -->
+                    <div class="student-writing-box ${isTeacherMode ? 'hidden' : 'block'}">
+                        <div class="text-xs font-semibold text-slate-400 mt-2">วิธีทำ:</div>
+                        <div class="writing-lines"></div>
+                    </div>
+
+                    <!-- Teacher Solution Area -->
+                    <div class="teacher-solution-box ${isTeacherMode ? 'block' : 'hidden'} mt-3 bg-emerald-50/90 border border-emerald-300 rounded-lg p-3.5 text-sm text-emerald-950">
+                        <div class="font-heading font-bold text-emerald-800 mb-1 flex items-center gap-1.5">
+                            <span>✓ เฉลยวิธีทำอย่างละเอียด:</span>
+                        </div>
+                        <div class="leading-relaxed space-y-1">
+                            ${item.solution}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            const thaiLabels = ['ก', 'ข', 'ค', 'ง'];
+
+            container.innerHTML = currentQuiz.map((q, qIdx) => {
+                // Difficulty badge styling
+                let diffBadgeClass = "bg-emerald-100 text-emerald-800 border-emerald-200";
+                if (q.diff === "ปานกลาง") diffBadgeClass = "bg-amber-100 text-amber-800 border-amber-200";
+                if (q.diff === "ยาก") diffBadgeClass = "bg-rose-100 text-rose-800 border-rose-200";
+
+                const selectedOptIdx = studentAnswers[qIdx];
+
+                const choicesHtml = q.options.map((opt, oIdx) => {
+                    const isSelected = selectedOptIdx === oIdx;
+                    let extraClass = "";
+                    if (isSelected) extraClass += " choice-selected";
+                    if (isTeacherMode || isGraded) {
+                        if (opt.isCorrect) extraClass += " choice-correct";
+                        else if (isSelected && !opt.isCorrect) extraClass += " choice-wrong-selected";
+                    }
+
+                    return `
+                        <button type="button" onclick="selectOption(${qIdx}, ${oIdx})"
+                            class="choice-btn ${extraClass} w-full text-left flex items-center gap-3 p-2.5 sm:p-3 rounded-xl border border-slate-200 bg-white cursor-pointer">
+                            <span class="choice-circle w-7 h-7 rounded-full border border-slate-400 flex items-center justify-center font-heading font-bold text-xs sm:text-sm shrink-0 text-slate-700">
+                                ${thaiLabels[oIdx]}
+                            </span>
+                            <span class="text-sm sm:text-base text-slate-800 leading-snug">${opt.text}</span>
+                        </button>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="quiz-item no-break bg-white border border-slate-300 rounded-xl p-4 sm:p-5 shadow-2xs">
+                        <!-- Metadata Badges Header -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 pb-2 border-b border-slate-100">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="font-heading font-bold text-slate-900 bg-slate-100 px-2.5 py-0.5 rounded-md text-xs sm:text-sm border border-slate-200">
+                                    ข้อที่ ${qIdx + 1}
+                                </span>
+                                <span class="font-heading font-semibold text-xs px-2.5 py-0.5 rounded-md border ${diffBadgeClass}">
+                                    ระดับ: ${q.diff}
+                                </span>
+                                <span class="font-heading font-semibold text-xs px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-800 border border-indigo-200">
+                                    ด้าน: ${q.domain}
+                                </span>
+                                <span class="text-xs px-2.5 py-0.5 rounded-md bg-slate-50 text-slate-600 border border-slate-200">
+                                    ${q.indicator}
+                                </span>
+                            </div>
+
+                            <!-- Per-item Explanation Toggle Button (Screen Only) -->
+                            <button type="button" onclick="toggleSingleExplanation(${qIdx})"
+                                class="no-print text-xs font-heading font-medium text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1 rounded-lg transition cursor-pointer">
+                                เฉลยละเอียด
+                            </button>
+                        </div>
+
+                        <!-- Question Prompt -->
+                        <div class="text-slate-900 text-sm sm:text-base font-medium mb-3 leading-relaxed">
+                            ${q.prompt}
+                        </div>
+
+                        <!-- 4 Multiple Choice Grid -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            ${choicesHtml}
+                        </div>
+
+                        <!-- Detailed Explanation Box (Hidden by default, shown in Teacher Mode or on toggle) -->
+                        <div id="exp-box-${qIdx}" class="${isTeacherMode ? 'block' : 'hidden'} mt-3 bg-emerald-50/90 border border-emerald-200 rounded-lg p-3 text-xs sm:text-sm text-emerald-950">
+                            <span class="font-heading font-bold text-emerald-800">แนวคิดและวิธีทำ: </span>
+                            <span>${q.explanation}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ============================================================================
+        // INTERACTION & CONTROL HANDLERS
+        // ============================================================================
+        function typesetMath() {
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                window.MathJax.typesetPromise().catch((err) => console.error('MathJax error:', err));
+            }
+        }
+
+        function generateNewExam() {
+            // Update random seed code
+            const codeNum = randInt(1000, 9999);
+            document.getElementById('exam-seed-code').textContent = `TRIG-03-${codeNum}`;
+
+            // Reset student progress
+            studentAnswers = {};
+            isGraded = false;
+            document.getElementById('score-display').classList.add('hidden');
+            updateAnsweredCounter();
+
+            // Rebuild data and render
+            currentWorksheet = buildWorksheetData();
+            currentQuiz = buildQuizData();
+
+            renderWorksheet();
+            renderQuiz();
+            typesetMath();
+            showToast("สร้างใบงานและแบบทดสอบชุดใหม่เรียบร้อยแล้ว");
+        }
+
+        function toggleTeacherMode() {
+            isTeacherMode = !isTeacherMode;
+            const root = document.getElementById('document-root');
+            const btnText = document.getElementById('btn-teacher-text');
+            const btnTeacher = document.getElementById('btn-teacher');
+            const headerBadge = document.getElementById('teacher-badge-header');
+
+            if (isTeacherMode) {
+                root.classList.add('teacher-mode');
+                btnText.textContent = "เฉลยสำหรับครู: เปิด";
+                btnTeacher.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
+                btnTeacher.classList.add('bg-amber-600', 'hover:bg-amber-500');
+                headerBadge.classList.remove('hidden');
+                showToast("เปิดโหมดเฉลยสำหรับครู (แสดงวิธีทำและคำตอบที่ถูกต้องทั้งหมด)");
+            } else {
+                root.classList.remove('teacher-mode');
+                btnText.textContent = "เฉลยสำหรับครู: ปิด";
+                btnTeacher.classList.remove('bg-amber-600', 'hover:bg-amber-500');
+                btnTeacher.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+                headerBadge.classList.add('hidden');
+                showToast("ปิดโหมดเฉลยสำหรับครู (กลับสู่โหมดใบงานนักเรียน)");
+            }
+
+            renderWorksheet();
+            renderQuiz();
+            typesetMath();
+        }
+
+        function selectOption(qIdx, oIdx) {
+            studentAnswers[qIdx] = oIdx;
+            updateAnsweredCounter();
+            renderQuiz();
+            typesetMath();
+        }
+
+        function updateAnsweredCounter() {
+            const count = Object.keys(studentAnswers).length;
+            document.getElementById('answered-count').textContent = `${count} / 30`;
+        }
+
+        function toggleSingleExplanation(qIdx) {
+            const box = document.getElementById(`exp-box-${qIdx}`);
+            if (box) {
+                box.classList.toggle('hidden');
+                typesetMath();
+            }
+        }
+
+        function gradeStudentQuiz() {
+            isGraded = true;
+            let score = 0;
+            currentQuiz.forEach((q, idx) => {
+                const chosen = studentAnswers[idx];
+                if (chosen !== undefined && q.options[chosen] && q.options[chosen].isCorrect) {
+                    score++;
+                }
+            });
+
+            const scoreDisplay = document.getElementById('score-display');
+            document.getElementById('score-value').textContent = score;
+            scoreDisplay.classList.remove('hidden');
+
+            // Temporarily highlight answers
+            document.getElementById('document-root').classList.add('teacher-mode');
+            renderQuiz();
+            typesetMath();
+            showToast(`ตรวจคำตอบเรียบร้อย! คุณได้ ${score} เต็ม 30 คะแนน`);
+        }
+
+        function resetStudentAnswers() {
+            studentAnswers = {};
+            isGraded = false;
+            document.getElementById('score-display').classList.add('hidden');
+            if (!isTeacherMode) {
+                document.getElementById('document-root').classList.remove('teacher-mode');
+            }
+            updateAnsweredCounter();
+            renderQuiz();
+            typesetMath();
+            showToast("ล้างคำตอบที่เลือกทั้งหมดแล้ว");
+        }
+
+        // ============================================================================
+        // INITIALIZATION ON LOAD
+        // ============================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            currentWorksheet = buildWorksheetData();
+            currentQuiz = buildQuizData();
+            renderWorksheet();
+            renderQuiz();
+            typesetMath();
+        });
+    </script>
+</body>
+</html>

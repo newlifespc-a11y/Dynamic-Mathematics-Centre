@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ชุดที่ 5: ดอกเบี้ย มูลค่าของเงินตามเวลา และค่างวด (Financial Mathematics)</title>
+    
+    <!-- Google Fonts: Sarabun & Prompt for clean Thai educational typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- KaTeX for crisp, fast mathematical rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+    <!-- Font Awesome for clean UI icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                        heading: ['Prompt', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Base Screen Styling */
+        body {
+            font-family: 'Sarabun', sans-serif;
+            font-size: 16px;
+            line-height: 1.65;
+            background-color: #f1f5f9;
+            color: #1e293b;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+
+        /* Main 1200px Frame Container */
+        .worksheet-container {
+            width: 1200px;
+            max-width: 100%;
+            margin: 0 auto;
+            background-color: #ffffff;
+        }
+
+        /* Student Dotted Writing Lines for Work Area */
+        .writing-lines {
+            background-image: repeating-linear-gradient(
+                to bottom,
+                transparent,
+                transparent 27px,
+                #cbd5e1 27px,
+                #cbd5e1 28px
+            );
+            line-height: 28px;
+            min-height: 112px; /* 4 crisp lines for student calculation */
+        }
+
+        /* KaTeX font size adjustment for Thai text harmony */
+        .katex {
+            font-size: 1.05em;
+        }
+
+        /* Strict Page-Break Prevention Rules */
+        .no-break {
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+        }
+
+        .section-header-block {
+            break-after: avoid !important;
+            page-break-after: avoid !important;
+        }
+
+        /* Print Media Optimization (A4 Paper) */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 12mm 13mm;
+            }
+
+            body {
+                background-color: #ffffff !important;
+                font-size: 11.5pt !important;
+                line-height: 1.5 !important;
+                color: #000000 !important;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .worksheet-container {
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+            }
+
+            .question-card {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+                border: 1px solid #cbd5e1 !important;
+                box-shadow: none !important;
+                margin-bottom: 10pt !important;
+                padding: 10pt 12pt !important;
+                background-color: #ffffff !important;
+            }
+
+            .formula-box {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+                border: 1.5px solid #94a3b8 !important;
+                background-color: #f8fafc !important;
+            }
+
+            .writing-lines {
+                min-height: 66pt !important;
+                background-image: repeating-linear-gradient(
+                    to bottom,
+                    transparent,
+                    transparent 21pt,
+                    #94a3b8 21pt,
+                    #94a3b8 22pt
+                ) !important;
+            }
+
+            /* Ensure teacher solution colors print clearly */
+            .teacher-correct-choice {
+                background-color: #dcfce7 !important;
+                border-color: #16a34a !important;
+                color: #14532d !important;
+                font-weight: 700 !important;
+            }
+
+            .teacher-solution-box {
+                background-color: #f0fdf4 !important;
+                border: 1px solid #86efac !important;
+            }
+        }
+    </style>
+</head>
+<body class="py-6 px-3 sm:px-6">
+
+    <!-- Toast Notification Banner (Replaces alert()) -->
+    <div id="toast-notification" class="no-print fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white px-5 py-3 rounded-xl shadow-xl flex items-center gap-3 text-sm font-medium">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+        <span id="toast-message">สร้างชุดแบบทดสอบใหม่เรียบร้อยแล้ว</span>
+    </div>
+
+    <!-- Sticky Action Control Bar (Hidden when printing) -->
+    <div class="no-print w-[1200px] max-w-full mx-auto mb-5 sticky top-3 z-40">
+        <div class="bg-white/95 backdrop-blur-md border border-slate-200 shadow-lg rounded-2xl p-3 sm:px-6 flex flex-col md:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-primary-600 text-white flex items-center justify-center font-heading font-bold text-lg shadow-sm">
+                    <i class="fa-solid fa-coins"></i>
+                </div>
+                <div>
+                    <div class="font-heading font-semibold text-slate-800 text-sm sm:text-base leading-tight">ระบบสร้างใบงานและแบบทดสอบคณิตศาสตร์</div>
+                    <div class="text-xs text-slate-500">รหัสชุดแบบทดสอบ: <span id="exam-seed-badge" class="font-mono font-semibold text-primary-700 bg-primary-50 px-2 py-0.5 rounded">#FIN-05</span> • จำนวน 30 ข้อ</div>
+                </div>
+            </div>
+
+            <!-- 3 Mandatory Control Buttons -->
+            <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 w-full md:w-auto">
+                <button id="btn-regenerate" onclick="generateNewWorksheet()" class="flex-1 sm:flex-initial cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 active:scale-[0.98] text-white font-heading font-medium text-sm shadow-sm transition-all">
+                    <i class="fa-solid fa-shuffle"></i>
+                    <span>สร้างแบบทดสอบใหม่</span>
+                </button>
+
+                <button id="btn-toggle-key" onclick="toggleTeacherMode()" class="flex-1 sm:flex-initial cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-[0.98] text-white font-heading font-medium text-sm shadow-sm transition-all">
+                    <i id="key-btn-icon" class="fa-solid fa-eye"></i>
+                    <span id="key-btn-text">เฉลยสำหรับครู</span>
+                </button>
+
+                <button id="btn-print" onclick="printWorksheet()" class="flex-1 sm:flex-initial cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 active:scale-[0.98] text-white font-heading font-medium text-sm shadow-sm transition-all">
+                    <i class="fa-solid fa-print"></i>
+                    <span>พิมพ์ / บันทึกเป็น PDF</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main 1200px Worksheet Frame -->
+    <main class="worksheet-container rounded-2xl shadow-xl border border-slate-200/80 p-5 sm:p-8 md:p-10">
+        
+        <!-- 1. Header Section -->
+        <header class="no-break border-2 border-slate-800 rounded-xl overflow-hidden mb-6">
+            <div class="bg-slate-900 text-white px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-2">
+                <div>
+                    <div class="text-xs uppercase tracking-wider text-emerald-200 font-semibold mb-0.5">รายวิชาคณิตศาสตร์เพิ่มเติม ระดับชั้นมัธยมศึกษาตอนปลาย • แนวข้อสอบ A-Level คณิตศาสตร์ประยุกต์</div>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-tight">ชุดที่ 5: ดอกเบี้ย มูลค่าของเงินตามเวลา และค่างวด (Financial Mathematics)</h1>
+                </div>
+                <div class="flex items-center gap-2 self-start md:self-center">
+                    <span id="teacher-mode-badge" class="hidden bg-emerald-500 text-white text-xs font-heading font-bold px-3 py-1 rounded-full uppercase tracking-wide shadow-sm">
+                        <i class="fa-solid fa-check-double mr-1"></i> ฉบับเฉลยสำหรับครู
+                    </span>
+                    <span class="bg-white/15 text-white text-xs font-mono px-2.5 py-1 rounded-lg border border-white/20">
+                        ชุดที่ <span id="header-seed-code">F501</span>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Student Info & Score Grid -->
+            <div class="bg-slate-50/70 p-4 grid grid-cols-1 md:grid-cols-12 gap-3.5 items-center text-sm sm:text-base">
+                <div class="md:col-span-4 flex items-end gap-2">
+                    <span class="font-semibold text-slate-700 whitespace-nowrap">ชื่อ - นามสกุล:</span>
+                    <div class="flex-1 border-b border-dotted border-slate-500 h-6"></div>
+                </div>
+                <div class="md:col-span-2 flex items-end gap-2">
+                    <span class="font-semibold text-slate-700 whitespace-nowrap">ชั้น ม.6 /</span>
+                    <div class="flex-1 border-b border-dotted border-slate-500 h-6"></div>
+                </div>
+                <div class="md:col-span-1 flex items-end gap-1.5">
+                    <span class="font-semibold text-slate-700 whitespace-nowrap">เลขที่:</span>
+                    <div class="flex-1 border-b border-dotted border-slate-500 h-6"></div>
+                </div>
+                <div class="md:col-span-2 flex items-end gap-1.5">
+                    <span class="font-semibold text-slate-700 whitespace-nowrap">วันที่:</span>
+                    <div class="flex-1 border-b border-dotted border-slate-500 h-6"></div>
+                </div>
+                <div class="md:col-span-3 flex items-center justify-between bg-white border border-slate-300 rounded-lg px-3 py-1.5">
+                    <span class="font-heading font-semibold text-slate-700 text-sm">คะแนนที่ได้:</span>
+                    <span class="font-heading font-bold text-slate-800 text-base">........... / 30</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- 2. Concept & Formula Summary Box -->
+        <section class="formula-box no-break bg-gradient-to-br from-primary-50/80 via-white to-slate-50 border border-primary-200 rounded-xl p-5 mb-7 shadow-sm">
+            <div class="flex items-center gap-2.5 mb-3 pb-2 border-b border-primary-100">
+                <span class="w-7 h-7 rounded-lg bg-primary-600 text-white flex items-center justify-center text-sm">
+                    <i class="fa-solid fa-book-open"></i>
+                </span>
+                <h2 class="text-base sm:text-lg font-bold text-primary-900">สรุปสูตรคณิตศาสตร์การเงิน มูลค่าของเงินตามเวลา และค่างวด (แนวข้อสอบ A-Level)</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm sm:text-[15px]">
+                <!-- Left Column: Compound Interest & Present/Future Value -->
+                <div class="space-y-2.5 bg-white p-3.5 rounded-lg border border-slate-200/80">
+                    <div>
+                        <span class="font-bold text-primary-800">1. ดอกเบี้ยทบต้น (Compound Interest):</span>
+                        <div class="mt-1 bg-primary-50/70 px-3 py-1.5 rounded-md border border-primary-100 text-center font-medium text-slate-900">
+                            $$S = P(1 + r)^k \quad \text{เมื่อ } r = \frac{i}{m} \text{ และ } k = n \cdot m$$
+                        </div>
+                        <div class="text-xs text-slate-600 mt-1">โดย $i$ คืออัตราดอกเบี้ยต่อปี, $m$ คือจำนวนครั้งที่ทบต้นต่อปี, $n$ คือจำนวนปี และ $k$ คือจำนวนงวดทั้งหมด</div>
+                    </div>
+                    <div class="pt-1 border-t border-slate-100">
+                        <span class="font-bold text-primary-800">2. มูลค่าปัจจุบันและมูลค่าอนาคต (PV & FV):</span>
+                        <div class="mt-1 bg-primary-50/70 px-3 py-1.5 rounded-md border border-primary-100 text-center font-medium text-slate-900">
+                            $$P = S(1 + r)^{-k} = \frac{S}{(1 + r)^k}$$
+                        </div>
+                        <div class="text-xs text-slate-600 mt-1">การเปรียบเทียบเงินต่างช่วงเวลา ต้องแปลงทุกก้อนให้อยู่ ณ <strong>จุดเวลาเดียวกัน</strong> เสมอ</div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Annuities & A-Level Series Linking -->
+                <div class="space-y-2.5 bg-white p-3.5 rounded-lg border border-slate-200/80">
+                    <div>
+                        <span class="font-bold text-amber-700"><i class="fa-solid fa-layer-group text-amber-500 mr-1"></i> 3. ค่างวดรับ/จ่ายเท่ากันทุกงวด $R$ (Annuity):</span>
+                        <ul class="mt-1 space-y-1 text-xs sm:text-[13.5px] text-slate-800">
+                            <li>• <strong>ค่างวดจ่ายปลายงวด (Ordinary Annuity):</strong>
+                                <br><span class="text-slate-600">เงินรวมอนาคต:</span> $S = \dfrac{R[(1+r)^k - 1]}{r}$ &nbsp;|&nbsp; <span class="text-slate-600">มูลค่าปัจจุบัน (ผ่อนหนี้):</span> $P = \dfrac{R[1 - (1+r)^{-k}]}{r}$
+                            </li>
+                            <li>• <strong>ค่างวดจ่ายต้นงวด (Annuity Due):</strong> <span class="text-rose-700 font-semibold">(งวดแรกทบต้น $k$ งวด, งวดสุดท้ายทบ $1$ งวด)</span>
+                                <br><span class="text-slate-600">เงินรวมอนาคต:</span> $S = \dfrac{R(1+r)[(1+r)^k - 1]}{r}$
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="pt-1 border-t border-slate-100">
+                        <span class="font-bold text-emerald-700"><i class="fa-solid fa-lightbulb text-emerald-600 mr-1"></i> 4. เคล็ดลับแนวข้อสอบ A-Level (อนุกรมเรขาคณิต):</span>
+                        <p class="text-xs text-slate-700 mt-0.5 leading-relaxed">
+                            วาดเส้นเวลา (Timeline) แล้วแยกเงินแต่ละงวดเป็นพจน์ของอนุกรมเรขาคณิตที่มีอัตราส่วนร่วม $(1+r)$ หรือ $(1+r)^{-1}$ ข้อสอบมักให้ค่าประมาณทศนิยมของ $(1+r)^k$ มาให้เพื่อคิดเลขได้โดยไม่ต้องใช้เครื่องคิดเลข
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Instructions -->
+        <div class="no-break flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-100 border-l-4 border-primary-600 px-4 py-2.5 rounded-r-lg mb-6 text-sm">
+            <p class="font-medium text-slate-800">
+                <strong>คำชี้แจง:</strong> ให้นักเรียนแสดงวิธีคิดสั้นๆ ในช่องว่างใต้โจทย์แต่ละข้อ และทำเครื่องหมาย <span class="font-bold">$\times$</span> ทับตัวอักษร <span class="font-bold">ก, ข, ค</span> หรือ <span class="font-bold">ง</span> หน้าคำตอบที่ถูกต้องที่สุด (ข้อละ 1 คะแนน)
+            </p>
+        </div>
+
+        <!-- 3. Questions Container (30 Dynamic Questions) -->
+        <div id="questions-root" class="space-y-5">
+            <!-- Dynamically populated via JavaScript -->
+        </div>
+
+        <!-- 4. Teacher Summary Answer Key Table (Shown only in Teacher Mode) -->
+        <section id="teacher-summary-section" class="hidden no-break mt-8 border-2 border-emerald-600 rounded-xl overflow-hidden bg-white shadow-sm">
+            <div class="bg-emerald-700 text-white px-5 py-3 flex items-center justify-between">
+                <h3 class="font-heading font-bold text-base flex items-center gap-2">
+                    <i class="fa-solid fa-table-cells"></i> ตารางสรุปเฉลยคำตอบทั้ง 30 ข้อ (สำหรับครูผู้สอนตรวจคำตอบรวดเร็ว)
+                </h3>
+                <span class="text-xs bg-white/20 px-2.5 py-0.5 rounded font-mono">ชุดที่ <span id="table-seed-code">F501</span></span>
+            </div>
+            <div id="teacher-summary-grid" class="p-4 grid grid-cols-2 sm:grid-cols-5 md:grid-cols-6 gap-2.5 text-sm">
+                <!-- Dynamically populated -->
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="no-break mt-10 pt-4 border-t border-slate-300 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+            <div>เอกสารประกอบการเรียนการสอนคณิตศาสตร์ • ชุดที่ 5: ดอกเบี้ย มูลค่าของเงินตามเวลา และค่างวด (Financial Mathematics)</div>
+            <div>รหัสชุดข้อสอบ: <span id="footer-seed-code" class="font-mono font-semibold text-slate-700">F501</span> | สร้างโดยระบบอัตโนมัติ</div>
+        </footer>
+    </main>
+
+    <script>
+        /**
+         * Global State Management
+         */
+        let currentQuestions = [];
+        let isTeacherMode = false;
+        let currentSeedCode = "";
+
+        /**
+         * Utility Math & Random Helpers
+         */
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function pickRandom(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function formatNumber(n) {
+            return n.toLocaleString("en-US");
+        }
+
+        function formatMoney(n) {
+            return Math.round(n).toLocaleString("en-US");
+        }
+
+        /**
+         * Helper to build unique 4 multiple-choice options
+         */
+        function buildChoices(correctLatex, distractorsLatex) {
+            const uniqueSet = new Set([correctLatex]);
+            const finalOptions = [{ text: correctLatex, isCorrect: true }];
+
+            for (const dist of distractorsLatex) {
+                if (!uniqueSet.has(dist) && finalOptions.length < 4) {
+                    uniqueSet.add(dist);
+                    finalOptions.push({ text: dist, isCorrect: false });
+                }
+            }
+
+            let fallbackOffset = 1;
+            while (finalOptions.length < 4) {
+                const fallbackText = `${correctLatex} + ${fallbackOffset}`;
+                if (!uniqueSet.has(fallbackText)) {
+                    uniqueSet.add(fallbackText);
+                    finalOptions.push({ text: fallbackText, isCorrect: false });
+                }
+                fallbackOffset++;
+            }
+
+            return shuffleArray(finalOptions);
+        }
+
+        /**
+         * Procedural Question Generators (30 Questions across 4 Curriculum Sections)
+         */
+        function createAllQuestions() {
+            const questions = [];
+
+            // =========================================================================
+            // PART 1 (Q1 - Q8): ดอกเบี้ยทบต้น S = P(1+r)^k และกรณีทบต้นปีละหลายครั้ง (k = n*m)
+            // =========================================================================
+
+            // Q1: ดอกเบี้ยทบต้นปีละ 1 ครั้ง (คำนวณตัวเลขลงตัว r = 10% หรือ 5% หรือ 20%)
+            {
+                const P = randInt(2, 9) * 10000; // 20,000 - 90,000
+                const ratePct = pickRandom([5, 10]);
+                const r = ratePct / 100;
+                const n = ratePct === 10 ? pickRandom([2, 3]) : 2;
+                const S = Math.round(P * Math.pow(1 + r, n));
+                const simpleS = Math.round(P * (1 + r * n));
+                questions.push({
+                    section: 1,
+                    prompt: `ฝากเงินต้น $${formatNumber(P)}$ บาท ในธนาคารที่ให้อัตราดอกเบี้ย $${ratePct}\\%$ ต่อปี โดยคิดดอกเบี้ยแบบทบต้นปีละครั้ง เมื่อสิ้นปีที่ $${n}$ จะมีเงินรวมทั้งหมดกี่บาท`,
+                    choices: buildChoices(
+                        `$${formatNumber(S)}$ บาท`,
+                        [
+                            `$${formatNumber(simpleS)}$ บาท`,
+                            `$${formatNumber(S - P)}$ บาท`,
+                            `$${formatNumber(Math.round(P * Math.pow(1 + r, n + 1)))}$ บาท`,
+                            `$${formatNumber(S + 500)}$ บาท`
+                        ]
+                    ),
+                    solution: `ใช้สูตร $S = P(1+r)^k = ${formatNumber(P)}(1 + ${r})^{${n}} = ${formatNumber(P)}(${Math.pow(1 + r, n).toFixed(n === 3 ? 3 : 2)}) = ${formatNumber(S)}$ บาท`
+                });
+            }
+
+            // Q2: ทบต้นปีละ 2 ครั้ง (ทุก 6 เดือน) ในรูปสัญลักษณ์เลขยกกำลัง S = P(1+r)^k
+            {
+                const P = randInt(3, 8) * 10000;
+                const annualPct = pickRandom([4, 6, 8]);
+                const years = randInt(3, 6);
+                const r = annualPct / 200; // (annualPct / 2) / 100
+                const k = years * 2;
+                questions.push({
+                    section: 1,
+                    prompt: `ฝากเงิน $${formatNumber(P)}$ บาท อัตราดอกเบี้ย $${annualPct}\\%$ ต่อปี โดยคิดดอกเบี้ยทบต้น<strong>ทุก $6$ เดือน</strong> เป็นเวลา $${years}$ ปี เงินรวมเมื่อครบกำหนดตรงกับข้อใด`,
+                    choices: buildChoices(
+                        `$${formatNumber(P)}(${(1 + r).toFixed(2)})^{${k}}$ บาท`,
+                        [
+                            `$${formatNumber(P)}(${(1 + annualPct / 100).toFixed(2)})^{${years}}$ บาท`,
+                            `$${formatNumber(P)}(${(1 + r).toFixed(2)})^{${years}}$ บาท`,
+                            `$${formatNumber(P)}(${(1 + annualPct / 100).toFixed(2)})^{${k}}$ บาท`,
+                            `$${formatNumber(P)}(${(1 + r / 2).toFixed(3)})^{${k}}$ บาท`
+                        ]
+                    ),
+                    solution: `ทบต้นทุก $6$ เดือน คือปีละ $m = 2$ ครั้ง จะได้อัตราดอกเบี้ยต่องวด $r = \\frac{${annualPct}\\%}{2} = ${annualPct / 2}\\% = ${r}$ และจำนวนงวด $k = ${years} \\times 2 = ${k}$ งวด จึงได้ $S = ${formatNumber(P)}(${(1 + r).toFixed(2)})^{${k}}$ บาท`
+                });
+            }
+
+            // Q3: ทบต้นทุกไตรมาส (ปีละ 4 ครั้ง, m = 4) พร้อมให้ค่าประมาณทศนิยม
+            {
+                const P = randInt(4, 9) * 10000;
+                const annualPct = pickRandom([4, 8]);
+                const years = pickRandom([2, 3]);
+                const r = annualPct / 400; // 0.01 or 0.02
+                const k = years * 4;
+                const factor = Number(Math.pow(1 + r, k).toFixed(4));
+                const S = Math.round(P * factor);
+                questions.push({
+                    section: 1,
+                    prompt: `ลงทุนจำนวน $${formatNumber(P)}$ บาท ได้รับผลตอบแทน $${annualPct}\\%$ ต่อปี คิดทบต้น<strong>ทุกไตรมาส</strong> เป็นเวลา $${years}$ ปี จะได้รับเงินรวมกี่บาท (กำหนดให้ $(${(1 + r).toFixed(2)})^{${k}} \\approx ${factor}$)`,
+                    choices: buildChoices(
+                        `$${formatNumber(S)}$ บาท`,
+                        [
+                            `$${formatNumber(Math.round(P * (1 + r * k)))}$ บาท`,
+                            `$${formatNumber(S - P)}$ บาท`,
+                            `$${formatNumber(Math.round(P * Math.pow(1 + annualPct / 100, years)))}$ บาท`,
+                            `$${formatNumber(S + 1000)}$ บาท`
+                        ]
+                    ),
+                    solution: `ทบต้นทุกไตรมาส ($m = 4$ ครั้ง/ปี) ได้ $r = \\frac{${annualPct}\\%}{4} = ${annualPct / 4}\\% = ${r}$ และ $k = ${years} \\times 4 = ${k}$ งวด ดังนั้น $S = ${formatNumber(P)} \\times ${factor} = ${formatNumber(S)}$ บาท`
+                });
+            }
+
+            // Q4: ทบต้นทุกเดือน (m = 12) ในรูปสัญลักษณ์ A-Level
+            {
+                const P = randInt(2, 9) * 10000;
+                const annualPct = pickRandom([3, 6, 12]);
+                const years = randInt(2, 5);
+                const r = annualPct / 1200; // 0.0025, 0.005, 0.01
+                const rStr = r === 0.01 ? "1.01" : r === 0.005 ? "1.005" : "1.0025";
+                const k = years * 12;
+                questions.push({
+                    section: 1,
+                    prompt: `กู้ยืมเงินจำนวน $${formatNumber(P)}$ บาท อัตราดอกเบี้ย $${annualPct}\\%$ ต่อปี โดยคิดดอกเบี้ยทบต้น<strong>ทุกเดือน</strong> เมื่อครบ $${years}$ ปี ยอดหนี้รวมทั้งหมดตรงกับข้อใด`,
+                    choices: buildChoices(
+                        `$${formatNumber(P)}(${rStr})^{${k}}$ บาท`,
+                        [
+                            `$${formatNumber(P)}(${rStr})^{${years}}$ บาท`,
+                            `$${formatNumber(P)}(${(1 + annualPct / 100).toFixed(2)})^{${k}}$ บาท`,
+                            `$${formatNumber(P)}(${(1 + annualPct / 100).toFixed(2)})^{${years}}$ บาท`,
+                            `$${formatNumber(P)}(${rStr})^{${k + 1}}$ บาท`
+                        ]
+                    ),
+                    solution: `ทบต้นทุกเดือน ($m = 12$) ได้อัตราดอกเบี้ยต่อเดือน $r = \\frac{${annualPct}\\%}{12} = ${annualPct / 12}\\% = ${r}$ และจำนวนงวด $k = ${years} \\times 12 = ${k}$ เดือน ได้ $S = ${formatNumber(P)}(${rStr})^{${k}}$ บาท`
+                });
+            }
+
+            // Q5: หาดอกเบี้ยที่ได้รับ (I = S - P) ไม่ใช่เงินรวมทั้งหมด! (จุดหลอกยอดนิยม)
+            {
+                const P = randInt(3, 8) * 10000;
+                const rPct = 10;
+                const k = 3;
+                const S = Math.round(P * 1.331); // 1.1^3 = 1.331
+                const interest = S - P;
+                questions.push({
+                    section: 1,
+                    prompt: `ฝากเงินต้น $${formatNumber(P)}$ บาท อัตราดอกเบี้ย $${rPct}\\%$ ต่อปี คิดทบต้นปีละครั้ง เป็นเวลา $3$ ปี เมื่อครบกำหนดจะได้<strong>ดอกเบี้ยทั้งหมด</strong>กี่บาท`,
+                    choices: buildChoices(
+                        `$${formatNumber(interest)}$ บาท`,
+                        [
+                            `$${formatNumber(S)}$ บาท`,
+                            `$${formatNumber(Math.round(P * 0.3))}$ บาท`,
+                            `$${formatNumber(Math.round(P * 0.21))}$ บาท`,
+                            `$${formatNumber(interest + 1000)}$ บาท`
+                        ]
+                    ),
+                    solution: `หาเงินรวม $S = ${formatNumber(P)}(1.1)^3 = ${formatNumber(P)}(1.331) = ${formatNumber(S)}$ บาท ดังนั้นดอกเบี้ยที่ได้รับคือ $I = S - P = ${formatNumber(S)} - ${formatNumber(P)} = ${formatNumber(interest)}$ บาท`
+                });
+            }
+
+            // Q6: หาจำนวนปี n ที่ทำให้เงินทบต้นเติบโตเป็น K เท่า (ใช้การเทียบเลขชี้กำลังหรือค่าประมาณ)
+            {
+                const rPct = pickRandom([6, 8, 9, 12]);
+                const n = Math.round(72 / rPct); // Exact integer via Rule of 72!
+                const factor = Number(Math.pow(1 + rPct / 100, n).toFixed(2));
+                const P = randInt(2, 5) * 10000;
+                const targetS = P * 2;
+                questions.push({
+                    section: 1,
+                    prompt: `ฝากเงิน $${formatNumber(P)}$ บาท ในบัญชีที่ให้อัตราดอกเบี้ย $${rPct}\\%$ ต่อปี ทบต้นปีละครั้ง ต้องฝากไว้อย่างน้อยกี่ปีเต็มจึงจะมีเงินรวมเพิ่มเป็น $${formatNumber(targetS)}$ บาท (กำหนด $(${(1 + rPct / 100).toFixed(2)})^{${n}} \\approx ${factor}$)`,
+                    choices: buildChoices(
+                        `$${n}$ ปี`,
+                        [`$${n - 1}$ ปี`, `$${n + 1}$ ปี`, `$${n - 2}$ ปี`, `$${n + 2}$ ปี`]
+                    ),
+                    solution: `ตั้งสมการ $${formatNumber(P)}(${(1 + rPct / 100).toFixed(2)})^n = ${formatNumber(targetS)} \\Rightarrow (${(1 + rPct / 100).toFixed(2)})^n = 2$ จากค่าที่กำหนด $(${(1 + rPct / 100).toFixed(2)})^{${n}} \\approx ${factor} \\ge 2$ จึงต้องฝากอย่างน้อย $${n}$ ปี`
+                });
+            }
+
+            // Q7: หาอัตราดอกเบี้ยต่อปี i เมื่อกำหนดเงินต้น เงินรวม และจำนวนงวด
+            {
+                const rPerPeriodPct = pickRandom([2, 3, 4, 5]);
+                const r = rPerPeriodPct / 100;
+                const factor = Number(Math.pow(1 + r, 2).toFixed(4));
+                const P = 10000;
+                const S = Math.round(P * factor);
+                const annualPct = rPerPeriodPct * 2; // semi-annual compounding
+                questions.push({
+                    section: 1,
+                    prompt: `ฝากเงินต้น $10,000$ บาท โดยคิดดอกเบี้ยทบต้นทุก $6$ เดือน เมื่อครบ $1$ ปี มีเงินรวมในบัญชี $${formatNumber(S)}$ บาท ธนาคารนี้ให้อัตราดอกเบี้ย<strong>ร้อยละเท่าใดต่อปี</strong>`,
+                    choices: buildChoices(
+                        `ร้อยละ $${annualPct}$ ต่อปี`,
+                        [
+                            `ร้อยละ $${rPerPeriodPct}$ ต่อปี`,
+                            `ร้อยละ $${annualPct + 2}$ ต่อปี`,
+                            `ร้อยละ $${annualPct - 1}$ ต่อปี`,
+                            `ร้อยละ $${annualPct * 2}$ ต่อปี`
+                        ]
+                    ),
+                    solution: `$1$ ปี ทบต้นทุก $6$ เดือน เท่ากับ $k = 2$ งวด จาก $10,000(1+r)^2 = ${formatNumber(S)} \\Rightarrow (1+r)^2 = ${factor} \\Rightarrow 1+r = ${(1 + r).toFixed(2)} \\Rightarrow r = ${rPerPeriodPct}\\%$ ต่อ $6$ เดือน คิดเป็น $${rPerPeriodPct}\\% \\times 2 = ${annualPct}\\%$ ต่อปี`
+                });
+            }
+
+            // Q8: เงินรวมเมื่ออัตราดอกเบี้ยเปลี่ยนในแต่ละช่วงปี (Multi-period rate change)
+            {
+                const P = randInt(2, 5) * 10000;
+                const r1 = 5;
+                const r2 = 10;
+                const n1 = 2;
+                const n2 = 3;
+                questions.push({
+                    section: 1,
+                    prompt: `ฝากเงิน $${formatNumber(P)}$ บาท โดย $2$ ปีแรกได้ดอกเบี้ย $${r1}\\%$ ต่อปี และ $3$ ปีถัดมาได้ดอกเบี้ย $${r2}\\%$ ต่อปี (ทบต้นปีละครั้งทั้งสองช่วง) เมื่อครบ $5$ ปีจะมีเงินรวมตรงกับข้อใด`,
+                    choices: buildChoices(
+                        `$${formatNumber(P)}(1.05)^2(1.10)^3$ บาท`,
+                        [
+                            `$${formatNumber(P)}(1.15)^5$ บาท`,
+                            `$${formatNumber(P)}[(1.05)^2 + (1.10)^3]$ บาท`,
+                            `$${formatNumber(P)}(1.075)^5$ บาท`,
+                            `$${formatNumber(P)}(1.05)^3(1.10)^2$ บาท`
+                        ]
+                    ),
+                    solution: `เงินรวมหลังครบ $2$ ปีแรกคือ $S_2 = ${formatNumber(P)}(1.05)^2$ นำไปทบต้นต่ออีก $3$ ปีที่อัตรา $10\\%$ ได้ $S_5 = ${formatNumber(P)}(1.05)^2(1.10)^3$ บาท`
+                });
+            }
+
+            // =========================================================================
+            // PART 2 (Q9 - Q15): มูลค่าปัจจุบัน (Present Value) และมูลค่าอนาคต P = S(1+r)^{-k}
+            // =========================================================================
+
+            // Q9: หามูลค่าปัจจุบันพื้นฐานในรูปเลขชี้กำลังติดลบ P = S(1+r)^{-k}
+            {
+                const S = randInt(4, 9) * 10000;
+                const rPct = pickRandom([3, 4, 5, 6]);
+                const r = (1 + rPct / 100).toFixed(2);
+                const k = randInt(4, 8);
+                questions.push({
+                    section: 2,
+                    prompt: `ต้องการมีเงินใช้ในอีก $${k}$ ปีข้างหน้าจำนวน $${formatNumber(S)}$ บาท หากอัตราดอกเบี้ยเงินฝากเท่ากับ $${rPct}\\%$ ต่อปี (ทบต้นปีละครั้ง) มูลค่าปัจจุบันของเงินจำนวนนี้ตรงกับข้อใด`,
+                    choices: buildChoices(
+                        `$${formatNumber(S)}(${r})^{-${k}}$ บาท`,
+                        [
+                            `$${formatNumber(S)}(${r})^{${k}}$ บาท`,
+                            `$${formatNumber(S)}(1 - 0.0${rPct})^{${k}}$ บาท`,
+                            `$${formatNumber(S)}(${r})^{-${k - 1}}$ บาท`,
+                            `$${formatNumber(S)}(${r})^{-${k + 1}}$ บาท`
+                        ]
+                    ),
+                    solution: `ใช้สูตรมูลค่าปัจจุบัน $P = S(1+r)^{-k} = ${formatNumber(S)}(${r})^{-${k}}$ บาท`
+                });
+            }
+
+            // Q10: คำนวณมูลค่าปัจจุบันเป็นตัวเลขลงตัว
+            {
+                const rPct = 10;
+                const k = 2;
+                const P = randInt(3, 9) * 10000;
+                const S = Math.round(P * 1.21); // P * 1.1^2
+                questions.push({
+                    section: 2,
+                    prompt: `ตั๋วสัญญาใช้เงินฉบับหนึ่งมีมูลค่าไถ่ถอนในอีก $2$ ปีข้างหน้าเท่ากับ $${formatNumber(S)}$ บาท ถ้าอัตราคิดลดทบต้นเท่ากับ $10\\%$ ต่อปี มูลค่าปัจจุบันของตั๋วฉบับนี้คือข้อใด`,
+                    choices: buildChoices(
+                        `$${formatNumber(P)}$ บาท`,
+                        [
+                            `$${formatNumber(Math.round(S * 0.8))}$ บาท`,
+                            `$${formatNumber(Math.round(S * 0.9))}$ บาท`,
+                            `$${formatNumber(Math.round(S * 1.21))}$ บาท`,
+                            `$${formatNumber(P + 1000)}$ บาท`
+                        ]
+                    ),
+                    solution: `จาก $P = S(1+r)^{-2} = \\frac{${formatNumber(S)}}{(1.1)^2} = \\frac{${formatNumber(S)}}{1.21} = ${formatNumber(P)}$ บาท`
+                });
+            }
+
+            // Q11: มูลค่าปัจจุบันเมื่อทบต้นปีละหลายครั้ง (เช่น ทุก 6 เดือน)
+            {
+                const S = randInt(5, 9) * 10000;
+                const annualPct = pickRandom([4, 6, 8]);
+                const years = randInt(2, 5);
+                const r = (1 + annualPct / 200).toFixed(2);
+                const k = years * 2;
+                questions.push({
+                    section: 2,
+                    prompt: `หากต้องการมีเงินเก็บ $${formatNumber(S)}$ บาท ในอีก $${years}$ ปีข้างหน้า โดยธนาคารคิดดอกเบี้ย $${annualPct}\\%$ ต่อปี ทบต้นทุก $6$ เดือน วันนี้ต้องนำเงินไปฝากธนาคารกี่บาท`,
+                    choices: buildChoices(
+                        `$${formatNumber(S)}(${r})^{-${k}}$ บาท`,
+                        [
+                            `$${formatNumber(S)}(${r})^{-${years}}$ บาท`,
+                            `$${formatNumber(S)}(${(1 + annualPct / 100).toFixed(2)})^{-${k}}$ บาท`,
+                            `$${formatNumber(S)}(${r})^{${k}}$ บาท`,
+                            `$${formatNumber(S)}(${(1 + annualPct / 100).toFixed(2)})^{-${years}}$ บาท`
+                        ]
+                    ),
+                    solution: `ทบต้นทุก $6$ เดือน ได้ $r = \\frac{${annualPct}\\%}{2} = ${annualPct / 2}\\% = ${(annualPct / 200).toFixed(2)}$ และ $k = ${years} \\times 2 = ${k}$ งวด จึงได้ $P = ${formatNumber(S)}(${r})^{-${k}}$ บาท`
+                });
+            }
+
+            // Q12: การเปรียบเทียบทางเลือกชำระเงิน 2 ทางเลือก (แนวข้อสอบ A-Level)
+            {
+                const cashNow = 50000;
+                const futurePay = 60500; // 50,000 * 1.1^2 = 60,500 -> PV = 50,000, let's make PV != cashNow
+                const altFuturePay = 62920; // 52,000 * 1.21 = 62,920 -> PV = 52,000
+                const pvFuture = 52000;
+                const diff = pvFuture - cashNow;
+                questions.push({
+                    section: 2,
+                    prompt: `ร้านค้าเสนอทางเลือกซื้อเครื่องใช้ไฟฟ้า $2$ แบบ คือ <strong>แบบที่ 1</strong> จ่ายเงินสดวันนี้ $${formatNumber(cashNow)}$ บาท หรือ <strong>แบบที่ 2</strong> จ่ายครั้งเดียวในอีก $2$ ปีข้างหน้าจำนวน $${formatNumber(altFuturePay)}$ บาท หากอัตราดอกเบี้ยในตลาดเท่ากับ $10\\%$ ต่อปี (ทบต้นปีละครั้ง) มูลค่าปัจจุบันของทั้งสองแบบต่างกันกี่บาท`,
+                    choices: buildChoices(
+                        `$${formatNumber(diff)}$ บาท`,
+                        [
+                            `$${formatNumber(altFuturePay - cashNow)}$ บาท`,
+                            `$${formatNumber(diff + 1000)}$ บาท`,
+                            `$${formatNumber(Math.round(altFuturePay * 0.8) - cashNow)}$ บาท`,
+                            `$0$ บาท (เท่ากันพอดี)`
+                        ]
+                    ),
+                    solution: `แปลงแบบที่ 2 กลับมาเป็นมูลค่าปัจจุบัน: $P_2 = \\frac{${formatNumber(altFuturePay)}}{(1.1)^2} = \\frac{${formatNumber(altFuturePay)}}{1.21} = ${formatNumber(pvFuture)}$ บาท ต่างจากแบบที่ 1 อยู่ $${formatNumber(pvFuture)} - ${formatNumber(cashNow)} = ${formatNumber(diff)}$ บาท`
+                });
+            }
+
+            // Q13: รวมหนี้ 2 ก้อนที่ครบกำหนดต่างปีกัน ให้มาชำระครั้งเดียวในวันนี้ (Present Value Sum)
+            {
+                const S1 = randInt(2, 4) * 10000;
+                const S2 = randInt(3, 6) * 10000;
+                const rPct = pickRandom([4, 5, 6]);
+                const r = (1 + rPct / 100).toFixed(2);
+                const t1 = 2;
+                const t2 = 5;
+                questions.push({
+                    section: 2,
+                    prompt: `นาย ก มีหนี้ที่จะต้องชำระในอีก $2$ ปีข้างหน้าจำนวน $${formatNumber(S1)}$ บาท และในอีก $5$ ปีข้างหน้าจำนวน $${formatNumber(S2)}$ บาท หากต้องการปิดหนี้ทั้งหมดในวันนี้ โดยมีอัตราดอกเบี้ยทบต้น $${rPct}\\%$ ต่อปี ต้องจ่ายเงินรวมเท่ากับข้อใด`,
+                    choices: buildChoices(
+                        `$${formatNumber(S1)}(${r})^{-2} + ${formatNumber(S2)}(${r})^{-5}$ บาท`,
+                        [
+                            `$${formatNumber(S1)}(${r})^2 + ${formatNumber(S2)}(${r})^5$ บาท`,
+                            `$${formatNumber(S1 + S2)}(${r})^{-7}$ บาท`,
+                            `$${formatNumber(S1)}(${r})^{-5} + ${formatNumber(S2)}(${r})^{-2}$ บาท`,
+                            `$${formatNumber(S1 + S2)}(${r})^{-5}$ บาท`
+                        ]
+                    ),
+                    solution: `แปลงหนี้ทั้งสองก้อนกลับมา ณ ปัจจุบัน ($t = 0$) แล้วนำมาบวกกัน: $P = ${formatNumber(S1)}(${r})^{-2} + ${formatNumber(S2)}(${r})^{-5}$ บาท`
+                });
+            }
+
+            // Q14: ย้ายจุดเวลาไปชำระรวมกันในอนาคต ณ ปีที่ T (Future Value Equivalence)
+            {
+                const P1 = randInt(2, 5) * 10000;
+                const P2 = randInt(3, 6) * 10000;
+                const rPct = pickRandom([5, 6, 8]);
+                const r = (1 + rPct / 100).toFixed(2);
+                // Debt 1 due at year 1, Debt 2 due at year 4 -> consolidate all at year 6
+                questions.push({
+                    section: 2,
+                    prompt: `หนี้ก้อนแรก $${formatNumber(P1)}$ บาท ครบกำหนดชำระสิ้นปีที่ $1$ และหนี้ก้อนที่สอง $${formatNumber(P2)}$ บาท ครบกำหนดชำระสิ้นปีที่ $4$ หากขอเลื่อนไปชำระรวมกันครั้งเดียว ณ <strong>สิ้นปีที่ $6$</strong> ด้วยอัตราดอกเบี้ยทบต้น $${rPct}\\%$ ต่อปี จะต้องจ่ายเงินรวมตรงกับข้อใด`,
+                    choices: buildChoices(
+                        `$${formatNumber(P1)}(${r})^5 + ${formatNumber(P2)}(${r})^2$ บาท`,
+                        [
+                            `$${formatNumber(P1)}(${r})^1 + ${formatNumber(P2)}(${r})^4$ บาท`,
+                            `$${formatNumber(P1)}(${r})^6 + ${formatNumber(P2)}(${r})^6$ บาท`,
+                            `$${formatNumber(P1 + P2)}(${r})^6$ บาท`,
+                            `$${formatNumber(P1)}(${r})^{-5} + ${formatNumber(P2)}(${r})^{-2}$ บาท`
+                        ]
+                    ),
+                    solution: `เลื่อนจุดเวลาไปสิ้นปีที่ $6$: ก้อนแรกเลื่อนไป $6 - 1 = 5$ ปี และก้อนที่สองเลื่อนไป $6 - 4 = 2$ ปี ได้ยอดรวม $${formatNumber(P1)}(${r})^5 + ${formatNumber(P2)}(${r})^2$ บาท`
+                });
+            }
+
+            // Q15: การคิดลดมูลค่าสินค้า/การลงทุนสุทธิ (NPV Concept)
+            {
+                const cost = 40000;
+                const futureRev = 48400; // 40,000 * 1.21 = 48,400 -> PV = 40,000 -> NPV = 0; let's use 54,450 -> PV = 45,000 -> NPV = +5,000
+                const rev = 54450;
+                const pvRev = 45000;
+                const npv = pvRev - cost;
+                questions.push({
+                    section: 2,
+                    prompt: `โครงการลงทุนหนึ่งต้องใช้เงินลงทุนเริ่มต้นวันนี้ $${formatNumber(cost)}$ บาท และจะได้รับเงินตอบแทนครั้งเดียวในอีก $2$ ปีข้างหน้าจำนวน $${formatNumber(rev)}$ บาท หากอัตราคิดลดทบต้นเท่ากับ $10\\%$ ต่อปี มูลค่าปัจจุบันสุทธิ (กำไรสุทธิ ณ ปัจจุบัน) ของโครงการนี้คือข้อใด`,
+                    choices: buildChoices(
+                        `กำไรสุทธิ $${formatNumber(npv)}$ บาท`,
+                        [
+                            `กำไรสุทธิ $${formatNumber(rev - cost)}$ บาท`,
+                            `กำไรสุทธิ $${formatNumber(npv + 1000)}$ บาท`,
+                            `ขาดทุนสุทธิ $${formatNumber(npv)}$ บาท`,
+                            `เท่าทุนพอดี ($0$ บาท)`
+                        ]
+                    ),
+                    solution: `มูลค่าปัจจุบันของผลตอบแทนคือ $PV = \\frac{${formatNumber(rev)}}{(1.1)^2} = \\frac{${formatNumber(rev)}}{1.21} = ${formatNumber(pvRev)}$ บาท หักเงินลงทุนเริ่มต้นได้กำไรสุทธิ $${formatNumber(pvRev)} - ${formatNumber(cost)} = ${formatNumber(npv)}$ บาท`
+                });
+            }
+
+            // =========================================================================
+            // PART 3 (Q16 - Q22): ค่างวดรับ/จ่ายเท่ากันทุกงวด (Annuity Due vs Ordinary Annuity)
+            // =========================================================================
+
+            // Q16: ฝากเงินเท่ากันทุก "ต้นปี" (Annuity Due) — เงินรวมอนาคต S
+            {
+                const R = randInt(2, 6) * 10000;
+                const rPct = pickRandom([3, 4, 5]);
+                const r = (rPct / 100).toFixed(2);
+                const base = (1 + rPct / 100).toFixed(2);
+                const k = randInt(5, 10);
+                questions.push({
+                    section: 3,
+                    prompt: `ฝากเงินจำนวนเท่ากันทุก<strong>ต้นปี</strong> ปีละ $${formatNumber(R)}$ บาท ติดต่อกันเป็นเวลา $${k}$ ปี ในธนาคารที่ให้อัตราดอกเบี้ย $${rPct}\\%$ ต่อปี ทบต้นปีละครั้ง เมื่อสิ้นปีที่ $${k}$ จะมีเงินรวมทั้งหมดตรงกับข้อใด`,
+                    choices: buildChoices(
+                        `$\\dfrac{${formatNumber(R)}(${base})[(${base})^{${k}} - 1]}{${r}}$ บาท`,
+                        [
+                            `$\\dfrac{${formatNumber(R)}[(${base})^{${k}} - 1]}{${r}}$ บาท`,
+                            `$\\dfrac{${formatNumber(R)}(${base})[1 - (${base})^{-${k}}]}{${r}}$ บาท`,
+                            `$\\dfrac{${formatNumber(R)}[(${base})^{${k + 1}} - 1]}{${r}}$ บาท`,
+                            `$${formatNumber(R)}(${base})^{${k}}$ บาท`
+                        ]
+                    ),
+                    solution: `ฝากทุก<strong>ต้นปี</strong> (Annuity Due) งวดแรกทบต้น $k = ${k}$ ปี และงวดสุดท้ายทบต้น $1$ ปี ได้อนุกรมเรขาคณิต $a_1 = ${formatNumber(R)}(${base})$ จึงได้ $S = \\dfrac{${formatNumber(R)}(${base})[(${base})^{${k}} - 1]}{${r}}$ บาท`
+                });
+            }
+
+            // Q17: ฝากเงินเท่ากันทุก "สิ้นปี" (Ordinary Annuity) — เงินรวมอนาคต S
+            {
+                const R = randInt(3, 8) * 10000;
+                const rPct = pickRandom([2, 4, 5]);
+                const r = (rPct / 100).toFixed(2);
+                const base = (1 + rPct / 100).toFixed(2);
+                const k = randInt(6, 12);
+                questions.push({
+                    section: 3,
+                    prompt: `ฝากเงินจำนวนเท่ากันทุก<strong>สิ้นปี</strong> ปีละ $${formatNumber(R)}$ บาท ติดต่อกันเป็นเวลา $${k}$ ปี อัตราดอกเบี้ย $${rPct}\\%$ ต่อปี ทบต้นปีละครั้ง เงินรวมในบัญชีทันทีหลังจากฝากงวดสุดท้ายตรงกับข้อใด`,
+                    choices: buildChoices(
+                        `$\\dfrac{${formatNumber(R)}[(${base})^{${k}} - 1]}{${r}}$ บาท`,
+                        [
+                            `$\\dfrac{${formatNumber(R)}(${base})[(${base})^{${k}} - 1]}{${r}}$ บาท`,
+                            `$\\dfrac{${formatNumber(R)}[1 - (${base})^{-${k}}]}{${r}}$ บาท`,
+                            `$\\dfrac{${formatNumber(R)}[(${base})^{${k - 1}} - 1]}{${r}}$ บาท`,
+                            `$${formatNumber(R * k)}(${base})$ บาท`
+                        ]
+                    ),
+                    solution: `ฝากทุก<strong>สิ้นปี</strong> (Ordinary Annuity) งวดสุดท้ายเพิ่งฝากจึงยังไม่ได้รับดอกเบี้ย ($a_1 = ${formatNumber(R)}$) และมีทั้งหมด $${k}$ งวด ได้ $S = \\dfrac{${formatNumber(R)}[(${base})^{${k}} - 1]}{${r}}$ บาท`
+                });
+            }
+
+            // Q18: คำนวณตัวเลขเงินรวมจากการฝากเงินประจำ 3 งวด (Annuity Due vs Ordinary Annuity)
+            {
+                const isDue = pickRandom([true, false]);
+                const R = 10000;
+                const r = 0.1;
+                // 3 years at 10%:
+                // Ordinary: 10000 + 11000 + 12100 = 33,100
+                // Due: 11000 + 12100 + 13310 = 36,410
+                const ans = isDue ? 36410 : 33100;
+                const timing = isDue ? "ต้นปี" : "สิ้นปี";
+                questions.push({
+                    section: 3,
+                    prompt: `ฝากเงินปีละ $10,000$ บาท ทุก<strong>${timing}</strong> ติดต่อกันเป็นเวลา $3$ ปี อัตราดอกเบี้ย $10\\%$ ต่อปี ทบต้นปีละครั้ง เมื่อสิ้นปีที่ $3$ จะมีเงินรวมทั้งหมดกี่บาท`,
+                    choices: buildChoices(
+                        `$${formatNumber(ans)}$ บาท`,
+                        [
+                            `$${formatNumber(isDue ? 33100 : 36410)}$ บาท`,
+                            `$30,000$ บาท`,
+                            `$33,000$ บาท`,
+                            `$39,930$ บาท`
+                        ]
+                    ),
+                    solution: isDue
+                        ? `ฝากทุกต้นปี: งวดที่ 1 ทบ 3 ปี ($13,310$), งวดที่ 2 ทบ 2 ปี ($12,100$), งวดที่ 3 ทบ 1 ปี ($11,000$) รวมเป็น $13,310 + 12,100 + 11,000 = 36,410$ บาท`
+                        : `ฝากทุกสิ้นปี: งวดที่ 1 ทบ 2 ปี ($12,100$), งวดที่ 2 ทบ 1 ปี ($11,000$), งวดที่ 3 ทบ 0 ปี ($10,000$) รวมเป็น $12,100 + 11,000 + 10,000 = 33,100$ บาท`
+                });
+            }
+
+            // Q19: มูลค่าปัจจุบันของค่างวดจ่ายสิ้นงวด (Ordinary Annuity PV)
+            {
+                const R = randInt(2, 6) * 5000;
+                const rPct = pickRandom([3, 4, 5]);
+                const r = (rPct / 100).toFixed(2);
+                const base = (1 + rPct / 100).toFixed(2);
+                const k = randInt(8, 15);
+                questions.push({
+                    section: 3,
+                    prompt: `กู้เงินจากสถาบันการเงินแห่งหนึ่ง โดยตกลงผ่อนชำระคืนเป็นรายปี ปีละ $${formatNumber(R)}$ บาท ทุก<strong>สิ้นปี</strong> เป็นเวลา $${k}$ ปี อัตราดอกเบี้ย $${rPct}\\%$ ต่อปี ทบต้นปีละครั้ง เงินต้นที่กู้มาตรงกับข้อใด`,
+                    choices: buildChoices(
+                        `$\\dfrac{${formatNumber(R)}[1 - (${base})^{-${k}}]}{${r}}$ บาท`,
+                        [
+                            `$\\dfrac{${formatNumber(R)}[(${base})^{${k}} - 1]}{${r}}$ บาท`,
+                            `$\\dfrac{${formatNumber(R)}(${base})[1 - (${base})^{-${k}}]}{${r}}$ บาท`,
+                            `$\\dfrac{${formatNumber(R)}[1 - (${base})^{-${k - 1}}]}{${r}}$ บาท`,
+                            `$${formatNumber(R)}(${base})^{-${k}}$ บาท`
+                        ]
+                    ),
+                    solution: `เงินต้นกู้คือผลรวมมูลค่าปัจจุบันของค่างวดจ่ายสิ้นงวดทั้ง $${k}$ งวด: $P = ${formatNumber(R)}(${base})^{-1} + \\dots + ${formatNumber(R)}(${base})^{-${k}} = \\dfrac{${formatNumber(R)}[1 - (${base})^{-${k}}]}{${r}}$ บาท`
+                });
+            }
+
+            // Q20: มูลค่าปัจจุบันของค่างวดจ่ายต้นงวด (Annuity Due PV — เช่น สัญญาเช่าระยะยาว)
+            {
+                const R = randInt(3, 9) * 10000;
+                const rPct = pickRandom([4, 5, 6]);
+                const r = (rPct / 100).toFixed(2);
+                const base = (1 + rPct / 100).toFixed(2);
+                const k = randInt(5, 10);
+                questions.push({
+                    section: 3,
+                    prompt: `ทำสัญญาเช่าอาคารพาณิชย์ระยะเวลา $${k}$ ปี โดยต้องจ่ายค่าเช่าปีละ $${formatNumber(R)}$ บาท ทุก<strong>ต้นปี</strong> (เริ่มจ่ายงวดแรกทันทีในวันทำสัญญา) หากอัตราดอกเบี้ยเท่ากับ $${rPct}\\%$ ต่อปี ทบต้นปีละครั้ง มูลค่าปัจจุบันของค่าเช่าทั้งหมดตรงกับข้อใด`,
+                    choices: buildChoices(
+                        `$\\dfrac{${formatNumber(R)}(${base})[1 - (${base})^{-${k}}]}{${r}}$ บาท`,
+                        [
+                            `$\\dfrac{${formatNumber(R)}[1 - (${base})^{-${k}}]}{${r}}$ บาท`,
+                            `$\\dfrac{${formatNumber(R)}(${base})[(${base})^{${k}} - 1]}{${r}}$ บาท`,
+                            `$\\dfrac{${formatNumber(R)}[1 - (${base})^{-${k + 1}}]}{${r}}$ บาท`,
+                            `$${formatNumber(R * k)}$ บาท`
+                        ]
+                    ),
+                    solution: `จ่ายทุกต้นปี: งวดแรกจ่ายทันที ($PV = R$) และอีก $k - 1$ งวดคิดลดกลับมา รวมได้ $P = \\dfrac{${formatNumber(R)}(${base})[1 - (${base})^{-${k}}]}{${r}}$ บาท`
+                });
+            }
+
+            // Q21: หาค่างวดรายงวด R เมื่อกำหนดเป้าหมายเงินออมในอนาคต S (Sinking Fund)
+            {
+                const targetS = randInt(2, 6) * 100000;
+                const rPct = 1; // 12% per year / 12 = 1% per month
+                const k = pickRandom([24, 36, 48]);
+                questions.push({
+                    section: 3,
+                    prompt: `ต้องการเก็บเงินให้ครบ $${formatNumber(targetS)}$ บาท ในอีก $${k}$ เดือนข้างหน้า โดยนำเงินไปฝากธนาคารทุก<strong>สิ้นเดือน</strong> เดือนละ $R$ บาท ธนาคารคิดดอกเบี้ย $12\\%$ ต่อปี ทบต้นทุกเดือน จะต้องฝากเงินเดือนละกี่บาท`,
+                    choices: buildChoices(
+                        `$\\dfrac{${formatNumber(targetS)} \\times 0.01}{(1.01)^{${k}} - 1}$ บาท`,
+                        [
+                            `$\\dfrac{${formatNumber(targetS)} \\times 0.01}{1.01[(1.01)^{${k}} - 1]}$ บาท`,
+                            `$\\dfrac{${formatNumber(targetS)} \\times 0.01}{1 - (1.01)^{-${k}}}$ บาท`,
+                            `$\\dfrac{${formatNumber(targetS)} \\times 0.12}{(1.12)^{${k}} - 1}$ บาท`,
+                            `$\\dfrac{${formatNumber(targetS)}}{(1.01)^{${k}}}$ บาท`
+                        ]
+                    ),
+                    solution: `ดอกเบี้ยต่อเดือน $r = \\frac{12\\%}{12} = 1\\% = 0.01$ จากสูตรฝากสิ้นงวด $S = \\frac{R[(1.01)^{${k}} - 1]}{0.01} = ${formatNumber(targetS)}$ ย้ายข้างได้ $R = \\dfrac{${formatNumber(targetS)} \\times 0.01}{(1.01)^{${k}} - 1}$ บาท`
+                });
+            }
+
+            // Q22: หาค่างวดผ่อนชำระหนี้รายเดือน R เมื่อกำหนดยอดกู้ P (Amortization Formula)
+            {
+                const loanP = randInt(3, 9) * 100000;
+                const annualPct = pickRandom([6, 12]);
+                const r = annualPct / 1200; // 0.005 or 0.01
+                const rStr = r === 0.01 ? "0.01" : "0.005";
+                const baseStr = r === 0.01 ? "1.01" : "1.005";
+                const months = pickRandom([36, 48, 60]);
+                questions.push({
+                    section: 3,
+                    prompt: `กู้เงินซื้อรถยนต์เป็นเงินต้น $${formatNumber(loanP)}$ บาท อัตราดอกเบี้ย $${annualPct}\\%$ ต่อปี ทบต้นทุกเดือน ผ่อนชำระเท่ากันทุก<strong>สิ้นเดือน</strong> เป็นเวลา $${months}$ เดือน จะต้องผ่อนชำระเดือนละกี่บาท`,
+                    choices: buildChoices(
+                        `$\\dfrac{${formatNumber(loanP)} \\times ${rStr}}{1 - (${baseStr})^{-${months}}}$ บาท`,
+                        [
+                            `$\\dfrac{${formatNumber(loanP)} \\times ${rStr}}{(${baseStr})^{${months}} - 1}$ บาท`,
+                            `$\\dfrac{${formatNumber(loanP)} \\times ${rStr}}{${baseStr}[1 - (${baseStr})^{-${months}}]}$ บาท`,
+                            `$\\dfrac{${formatNumber(loanP)}(${baseStr})^{${months}}}{${months}}$ บาท`,
+                            `$\\dfrac{${formatNumber(loanP)} \\times ${rStr}}{1 - (${baseStr})^{${months}}}$ บาท`
+                        ]
+                    ),
+                    solution: `ดอกเบี้ยต่อเดือน $r = \\frac{${annualPct}\\%}{12} = ${rStr}$ จากสูตรผ่อนสิ้นเดือน $P = \\frac{R[1 - (${baseStr})^{-${months}}]}{${rStr}}$ ย้ายข้างหาค่างวดได้ $R = \\dfrac{${formatNumber(loanP)} \\times ${rStr}}{1 - (${baseStr})^{-${months}}}$ บาท`
+                });
+            }
+
+            // =========================================================================
+            // PART 4 (Q23 - Q30): แนวข้อสอบ A-Level (ผ่อนบ้าน ผ่อนรถ เงินดาวน์ และฝากประจำ)
+            // =========================================================================
+
+            // Q23: แนวข้อสอบ A-Level — ซื้อสินค้าเงินผ่อนแบบวางเงินดาวน์ (Down Payment + Annuity PV)
+            {
+                const cashPrice = randInt(4, 8) * 10000;
+                const downPay = 10000;
+                const principal = cashPrice - downPay;
+                const months = pickRandom([12, 24, 36]);
+                questions.push({
+                    section: 4,
+                    prompt: `<strong>(แนวข้อสอบ A-Level)</strong> โทรศัพท์มือถือราคาเงินสด $${formatNumber(cashPrice)}$ บาท ลูกค้าวางเงินดาวน์ทันที $${formatNumber(downPay)}$ บาท ส่วนที่เหลือผ่อนชำระเท่ากันทุก<strong>สิ้นเดือน</strong> เดือนละ $R$ บาท เป็นเวลา $${months}$ เดือน ถ้าคิดดอกเบี้ย $12\\%$ ต่อปี ทบต้นทุกเดือน ข้อใดคือสมการหาค่า $R$`,
+                    choices: buildChoices(
+                        `$${formatNumber(principal)} = \\dfrac{R[1 - (1.01)^{-${months}}]}{0.01}$`,
+                        [
+                            `$${formatNumber(cashPrice)} = \\dfrac{R[1 - (1.01)^{-${months}}]}{0.01}$`,
+                            `$${formatNumber(principal)} = \\dfrac{R[(1.01)^{${months}} - 1]}{0.01}$`,
+                            `$${formatNumber(principal)} = \\dfrac{R(1.01)[1 - (1.01)^{-${months}}]}{0.01}$`,
+                            `$${formatNumber(cashPrice)} = \\dfrac{R[(1.01)^{${months}} - 1]}{0.01}$`
+                        ]
+                    ),
+                    solution: `ยอดจัดผ่อนคงเหลือหลังหักเงินดาวน์คือ $P = ${formatNumber(cashPrice)} - ${formatNumber(downPay)} = ${formatNumber(principal)}$ บาท และ $r = \\frac{12\\%}{12} = 0.01$ จึงได้ $${formatNumber(principal)} = \\dfrac{R[1 - (1.01)^{-${months}}]}{0.01}$`
+                });
+            }
+
+            // Q24: แนวข้อสอบ A-Level — ฝากเงินทุก "ต้นเดือน" และถอนเมื่อ "สิ้นเดือนสุดท้าย" พร้อมค่าประมาณตัวเลข
+            {
+                const R = randInt(2, 5) * 1000;
+                const k = 12;
+                // r = 0.01, (1.01)^12 ≈ 1.1268 => S = R * 1.01 * (1.1268 - 1) / 0.01 = R * 101 * 0.1268 = R * 12.8068
+                const approxFactor = 1.1268;
+                const exactVal = Math.round(R * 1.01 * (approxFactor - 1) / 0.01);
+                const ordinaryVal = Math.round(R * (approxFactor - 1) / 0.01);
+                questions.push({
+                    section: 4,
+                    prompt: `<strong>(แนวข้อสอบ A-Level)</strong> ฝากเงินธนาคารทุก<strong>ต้นเดือน</strong> เดือนละ $${formatNumber(R)}$ บาท ติดต่อกัน $12$ เดือน อัตราดอกเบี้ย $12\\%$ ต่อปี ทบต้นทุกเดือน เมื่อสิ้นเดือนที่ $12$ จะมีเงินรวมกี่บาท (กำหนด $(1.01)^{12} \\approx 1.1268$)`,
+                    choices: buildChoices(
+                        `$${formatNumber(exactVal)}$ บาท`,
+                        [
+                            `$${formatNumber(ordinaryVal)}$ บาท`,
+                            `$${formatNumber(R * 12)}$ บาท`,
+                            `$${formatNumber(Math.round(R * 12 * approxFactor))}$ บาท`,
+                            `$${formatNumber(exactVal + R)}$ บาท`
+                        ]
+                    ),
+                    solution: `ฝากทุกต้นเดือน ($r = 0.01, k = 12$): $S = \\frac{${formatNumber(R)}(1.01)[(1.01)^{12} - 1]}{0.01} \\approx ${formatNumber(R)}(101)(1.1268 - 1) = ${formatNumber(R)}(12.8068) = ${formatNumber(exactVal)}$ บาท`
+                });
+            }
+
+            // Q25: แนวข้อสอบ A-Level — ผ่อนชำระสินค้าโดยใช้ค่าประมาณทศนิยมของ (1.01)^{-k}
+            {
+                // Suppose P = 20,000, k = 12, r = 0.01, (1.01)^{-12} ≈ 0.8874
+                // P = R * (1 - 0.8874) / 0.01 = R * 11.26 => let's pick R so P is clean!
+                // Pick R = 2,000 => P = 2000 * 11.26 = 22,520! Or give P = 22,520 and ask for R = 2,000!
+                const R = randInt(2, 5) * 1000;
+                const P = Math.round(R * 11.26);
+                questions.push({
+                    section: 4,
+                    prompt: `<strong>(แนวข้อสอบ A-Level)</strong> ซื้อสินค้าเงินผ่อนราคา $${formatNumber(P)}$ บาท ผ่อนชำระเท่ากันทุก<strong>สิ้นเดือน</strong> เป็นเวลา $1$ ปี ($12$ งวด) อัตราดอกเบี้ย $12\\%$ ต่อปี ทบต้นทุกเดือน จะต้องผ่อนชำระเดือนละกี่บาท (กำหนด $(1.01)^{-12} \\approx 0.8874$)`,
+                    choices: buildChoices(
+                        `$${formatNumber(R)}$ บาท`,
+                        [
+                            `$${formatNumber(Math.round(P / 12))}$ บาท`,
+                            `$${formatNumber(R + 100)}$ บาท`,
+                            `$${formatNumber(R - 100)}$ บาท`,
+                            `$${formatNumber(Math.round(P * 0.09))}$ บาท`
+                        ]
+                    ),
+                    solution: `จาก $P = \\frac{R[1 - (1.01)^{-12}]}{0.01} \\Rightarrow ${formatNumber(P)} = \\frac{R(1 - 0.8874)}{0.01} = 11.26 R \\Rightarrow R = \\frac{${formatNumber(P)}}{11.26} = ${formatNumber(R)}$ บาท`
+                });
+            }
+
+            // Q26: แนวข้อสอบ A-Level — ฝากเงินทุกต้นเดือน แล้วหยุดฝากปล่อยทิ้งไว้ให้ดอกเบี้ยงอกต่อ!
+            {
+                const R = randInt(2, 5) * 1000;
+                const depositMonths = 12;
+                const totalMonths = 18;
+                const idleMonths = totalMonths - depositMonths; // 6 months
+                questions.push({
+                    section: 4,
+                    prompt: `<strong>(แนวข้อสอบ A-Level)</strong> ฝากเงินทุก<strong>ต้นเดือน</strong> เดือนละ $${formatNumber(R)}$ บาท เป็นเวลา $12$ เดือน แล้ว<strong>หยุดฝาก</strong> แต่ยังคงทิ้งเงินทั้งหมดไว้ในบัญชีต่อจนครบ $18$ เดือน ธนาคารคิดดอกเบี้ย $6\\%$ ต่อปี ทบต้นทุกเดือน เมื่อสิ้นเดือนที่ $18$ จะมีเงินรวมตรงกับข้อใด`,
+                    choices: buildChoices(
+                        `$\\dfrac{${formatNumber(R)}(1.005)^{7}[(1.005)^{12} - 1]}{0.005}$ บาท`,
+                        [
+                            `$\\dfrac{${formatNumber(R)}(1.005)[(1.005)^{12} - 1]}{0.005}$ บาท`,
+                            `$\\dfrac{${formatNumber(R)}(1.005)[(1.005)^{18} - 1]}{0.005}$ บาท`,
+                            `$\\dfrac{${formatNumber(R)}(1.005)^{6}[(1.005)^{12} - 1]}{0.005}$ บาท`,
+                            `$\\dfrac{${formatNumber(R)}[(1.005)^{12} - 1]}{0.005}$ บาท`
+                        ]
+                    ),
+                    solution: `เมื่อสิ้นเดือนที่ $12$ มีเงินรวม $S_{12} = \\frac{${formatNumber(R)}(1.005)[(1.005)^{12} - 1]}{0.005}$ จากนั้นทบต้นต่ออีก $6$ เดือน คูณด้วย $(1.005)^6$ ได้ $\\dfrac{${formatNumber(R)}(1.005)^{7}[(1.005)^{12} - 1]}{0.005}$ บาท`
+                });
+            }
+
+            // Q27: แนวข้อสอบ A-Level — หาจำนวนงวด n ที่ผ่อนชำระหนี้หมด (ใช้ลอการิทึมหรือค่าประมาณ)
+            {
+                // Suppose P = 40,000, R = 10,000 per year, r = 5% (0.05)
+                // 40,000 = 10,000 * (1 - 1.05^{-n}) / 0.05 => 0.2 = 1 - 1.05^{-n} => 1.05^{-n} = 0.8 => 1.05^n = 1.25
+                // Given 1.05^5 ≈ 1.276 => takes 5 years
+                questions.push({
+                    section: 4,
+                    prompt: `<strong>(แนวข้อสอบ A-Level)</strong> กู้เงินจำนวน $40,000$ บาท อัตราดอกเบี้ย $5\\%$ ต่อปี ทบต้นปีละครั้ง ตกลงผ่อนชำระทุกสิ้นปี ปีละ $10,000$ บาท จะต้องผ่อนชำระอย่างน้อยกี่ปีเต็มจึงจะหมดหนี้พอดี (กำหนด $(1.05)^4 \\approx 1.2155$ และ $(1.05)^5 \\approx 1.2763$)`,
+                    choices: buildChoices(
+                        `$5$ ปี`,
+                        [`$4$ ปี`, `$6$ ปี`, `$3$ ปี`, `$7$ ปี`]
+                    ),
+                    solution: `ตั้งสมการ $40,000 = \\frac{10,000[1 - (1.05)^{-n}]}{0.05} \\Rightarrow 0.20 = 1 - (1.05)^{-n} \\Rightarrow (1.05)^n = 1.25$ เนื่องจาก $(1.05)^4 < 1.25 < (1.05)^5$ จึงต้องผ่อนทั้งหมด $5$ ปี (งวดสุดท้ายจ่ายไม่เต็มหมื่น)`
+                });
+            }
+
+            // Q28: แนวข้อสอบ A-Level — ยอดหนี้คงเหลือ (Outstanding Loan Balance) หลังผ่อนไปได้ m งวด
+            {
+                // Loan for 36 months, paid 12 months -> remaining 24 months of payments!
+                const R = randInt(5, 9) * 1000;
+                const totalM = 36;
+                const paidM = 12;
+                const remM = totalM - paidM; // 24
+                questions.push({
+                    section: 4,
+                    prompt: `<strong>(แนวข้อสอบ A-Level)</strong> นาย ข ผ่อนชำระค่าบ้านเดือนละ $${formatNumber(R)}$ บาท ทุกสิ้นเดือน เป็นเวลา $36$ เดือน (ดอกเบี้ย $12\\%$ ต่อปี ทบต้นทุกเดือน) เมื่อผ่อนครบ $12$ เดือนแล้ว นาย ข ต้องการ<strong>ปิดบัญชีหนี้ที่เหลือทั้งหมดทันที</strong> จะต้องจ่ายเงินปิดบัญชีตรงกับข้อใด`,
+                    choices: buildChoices(
+                        `$\\dfrac{${formatNumber(R)}[1 - (1.01)^{-${remM}}]}{0.01}$ บาท`,
+                        [
+                            `$\\dfrac{${formatNumber(R)}[1 - (1.01)^{-${paidM}}]}{0.01}$ บาท`,
+                            `$\\dfrac{${formatNumber(R)}[1 - (1.01)^{-${totalM}}]}{0.01}$ บาท`,
+                            `$${formatNumber(R * remM)}$ บาท`,
+                            `$\\dfrac{${formatNumber(R)}[(1.01)^{${remM}} - 1]}{0.01}$ บาท`
+                        ]
+                    ),
+                    solution: `ยอดหนี้คงเหลือ ณ สิ้นเดือนที่ $12$ คือมูลค่าปัจจุบันของค่างวดที่เหลืออีก $36 - 12 = 24$ งวด จึงเท่ากับ $\\dfrac{${formatNumber(R)}[1 - (1.01)^{-${remM}}]}{0.01}$ บาท`
+                });
+            }
+
+            // Q29: แนวข้อสอบ A-Level — กองทุนรับเงินบำนาญรายปีต่อเนื่อง (Present Value of Retirement Fund)
+            {
+                const R = randInt(2, 5) * 100000; // 200,000 - 500,000 per year
+                const years = 15;
+                const rPct = 4;
+                questions.push({
+                    section: 4,
+                    prompt: `<strong>(แนวข้อสอบ A-Level)</strong> ผู้เกษียณอายุต้องการมีเงินใช้ปีละ $${formatNumber(R)}$ บาท ทุก<strong>สิ้นปี</strong> เป็นเวลา $15$ ปีหลังเกษียณ หากกองทุนให้ผลตอบแทน $4\\%$ ต่อปี ทบต้นปีละครั้ง ในวันเกษียณอายุจะต้องมีเงินในกองทุนอย่างน้อยตรงกับข้อใด`,
+                    choices: buildChoices(
+                        `$\\dfrac{${formatNumber(R)}[1 - (1.04)^{-15}]}{0.04}$ บาท`,
+                        [
+                            `$\\dfrac{${formatNumber(R)}[(1.04)^{15} - 1]}{0.04}$ บาท`,
+                            `$\\dfrac{${formatNumber(R)}(1.04)[1 - (1.04)^{-15}]}{0.04}$ บาท`,
+                            `$${formatNumber(R * 15)}$ บาท`,
+                            `$${formatNumber(R)}(1.04)^{-15}$ บาท`
+                        ]
+                    ),
+                    solution: `เป็นการหามูลค่าปัจจุบันของเงินบำนาญที่รับทุกสิ้นปีจำนวน $15$ งวด ($r = 0.04$) ได้ $P = \\dfrac{${formatNumber(R)}[1 - (1.04)^{-15}]}{0.04}$ บาท`
+                });
+            }
+
+            // Q30: โจทย์ท้าทายท้ายบท A-Level — เงินกู้ที่มีช่วงปลอดชำระเงินต้นและดอกเบี้ย (Deferred Annuity)
+            {
+                const R = randInt(4, 8) * 1000;
+                const graceMonths = 3; // first payment at end of month 4
+                const payMonths = 24;
+                questions.push({
+                    section: 4,
+                    prompt: `<strong>(ข้อสอบประยุกต์ A-Level)</strong> กู้เงินซื้ออุปกรณ์การเรียนโดยมีระยะเวลาปลอดการชำระเงิน $3$ เดือนแรก และเริ่มผ่อนชำระงวดแรก ณ <strong>สิ้นเดือนที่ $4$</strong> เดือนละ $${formatNumber(R)}$ บาท ติดต่อกัน $24$ งวด อัตราดอกเบี้ย $12\\%$ ต่อปี ทบต้นทุกเดือน เงินต้นที่กู้มาตรงกับข้อใด`,
+                    choices: buildChoices(
+                        `$\\dfrac{${formatNumber(R)}(1.01)^{-3}[1 - (1.01)^{-24}]}{0.01}$ บาท`,
+                        [
+                            `$\\dfrac{${formatNumber(R)}[1 - (1.01)^{-24}]}{0.01}$ บาท`,
+                            `$\\dfrac{${formatNumber(R)}[1 - (1.01)^{-27}]}{0.01}$ บาท`,
+                            `$\\dfrac{${formatNumber(R)}(1.01)^{-4}[1 - (1.01)^{-24}]}{0.01}$ บาท`,
+                            `$\\dfrac{${formatNumber(R)}(1.01)^{3}[1 - (1.01)^{-24}]}{0.01}$ บาท`
+                        ]
+                    ),
+                    solution: `มูลค่าของค่างวด $24$ งวด ณ สิ้นเดือนที่ $3$ คือ $P_3 = \\frac{${formatNumber(R)}[1 - (1.01)^{-24}]}{0.01}$ จากนั้นคิดลดกลับมา ณ วันกู้ ($t = 0$) อีก $3$ เดือน โดยคูณด้วย $(1.01)^{-3}$ ได้ $\\dfrac{${formatNumber(R)}(1.01)^{-3}[1 - (1.01)^{-24}]}{0.01}$ บาท`
+                });
+            }
+
+            return questions;
+        }
+
+        /**
+         * Section Metadata for Grouping Visual Headers
+         */
+        const sectionInfo = {
+            1: {
+                title: "ตอนที่ 1: ดอกเบี้ยทบต้น S = P(1 + r)ᵏ และกรณีคิดทบต้นปีละหลายครั้ง k = n·m (ข้อ 1 – 8)",
+                badge: "ดอกเบี้ยทบต้น"
+            },
+            2: {
+                title: "ตอนที่ 2: มูลค่าปัจจุบัน (Present Value) และมูลค่าอนาคต P = S(1 + r)⁻ᵏ (ข้อ 9 – 15)",
+                badge: "มูลค่าของเงินตามเวลา"
+            },
+            3: {
+                title: "ตอนที่ 3: ค่างวดรับ/จ่ายเท่ากันทุกงวด — ต้นงวด (Annuity Due) และปลายงวด (Ordinary Annuity) (ข้อ 16 – 22)",
+                badge: "ค่างวด (Annuity)"
+            },
+            4: {
+                title: "ตอนที่ 4: แนวข้อสอบ A-Level — การผ่อนชำระหนี้ การฝากเงินประจำ และอนุกรมเรขาคณิตประยุกต์ (ข้อ 23 – 30)",
+                badge: "แนวข้อสอบ A-Level"
+            }
+        };
+
+        const thaiChoiceLabels = ["ก.", "ข.", "ค.", "ง."];
+        const thaiChoiceShort = ["ก", "ข", "ค", "ง"];
+
+        /**
+         * Render All 30 Questions & Teacher Summary Grid into the DOM
+         */
+        function renderWorksheet() {
+            const root = document.getElementById("questions-root");
+            let html = "";
+            let lastSection = 0;
+            const summaryItems = [];
+
+            currentQuestions.forEach((q, idx) => {
+                const qNum = idx + 1;
+
+                // Track correct choice letter for teacher summary grid
+                const correctIdx = q.choices.findIndex(c => c.isCorrect);
+                summaryItems.push({
+                    num: qNum,
+                    letter: thaiChoiceShort[correctIdx] || "-"
+                });
+
+                // Insert Section Divider Header when section changes
+                if (q.section !== lastSection) {
+                    lastSection = q.section;
+                    const sec = sectionInfo[q.section];
+                    html += `
+                        <div class="section-header-block pt-3 pb-1">
+                            <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-800 text-white px-4 py-2 rounded-lg shadow-xs">
+                                <h3 class="font-heading font-semibold text-sm sm:text-base">${sec.title}</h3>
+                                <span class="text-xs bg-white/15 px-2.5 py-0.5 rounded-full text-slate-100">${sec.badge}</span>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                // Build Choices Grid (2x2 on tablet/desktop)
+                const choicesHtml = q.choices.map((choice, cIdx) => {
+                    const highlightClass = (isTeacherMode && choice.isCorrect)
+                        ? "teacher-correct-choice bg-emerald-100 border-emerald-600 text-emerald-950 font-bold ring-1 ring-emerald-500"
+                        : "bg-slate-50/60 border-slate-200 text-slate-800 hover:bg-slate-100/70";
+
+                    const checkIcon = (isTeacherMode && choice.isCorrect)
+                        ? `<i class="fa-solid fa-circle-check text-emerald-600 ml-auto"></i>`
+                        : "";
+
+                    return `
+                        <div class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg border transition-colors ${highlightClass}">
+                            <span class="font-heading font-bold text-slate-700 min-w-[24px]">${thaiChoiceLabels[cIdx]}</span>
+                            <span class="text-sm sm:text-[15px]">${choice.text}</span>
+                            ${checkIcon}
+                        </div>
+                    `;
+                }).join("");
+
+                // Student Work Space vs Teacher Detailed Solution Box
+                const workOrSolutionHtml = isTeacherMode
+                    ? `
+                        <div class="teacher-solution-box mt-3 bg-emerald-50/90 border border-emerald-300 rounded-lg px-3.5 py-2.5 text-sm text-emerald-950">
+                            <div class="font-heading font-bold text-emerald-800 text-xs uppercase tracking-wide mb-1 flex items-center gap-1.5">
+                                <i class="fa-solid fa-chalkboard-user"></i> แนวคิดและวิธีทำเฉลย:
+                            </div>
+                            <div class="leading-relaxed">${q.solution}</div>
+                        </div>
+                    `
+                    : `
+                        <div class="mt-3 pt-1">
+                            <div class="text-[11px] font-medium text-slate-400 uppercase tracking-wider mb-0.5 flex items-center gap-1">
+                                <i class="fa-solid fa-pen-nib text-[10px]"></i> พื้นที่วาดเส้นเวลา (Timeline) / แสดงวิธีทำ:
+                            </div>
+                            <div class="writing-lines w-full rounded-md border border-dashed border-slate-300/80 px-2"></div>
+                        </div>
+                    `;
+
+                // Individual Question Card (Strictly marked with no-break for A4 print safety)
+                html += `
+                    <article class="question-card no-break bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-xs transition-all">
+                        <div class="flex items-start gap-3 mb-3">
+                            <span class="flex-shrink-0 w-7 h-7 rounded-lg bg-primary-50 border border-primary-200 text-primary-800 font-heading font-bold text-sm flex items-center justify-center mt-0.5">
+                                ${qNum}
+                            </span>
+                            <div class="text-slate-900 font-medium text-base leading-relaxed flex-1">
+                                ${q.prompt}
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pl-0 sm:pl-10">
+                            ${choicesHtml}
+                        </div>
+
+                        <div class="pl-0 sm:pl-10">
+                            ${workOrSolutionHtml}
+                        </div>
+                    </article>
+                `;
+            });
+
+            root.innerHTML = html;
+
+            // Populate Teacher Summary Table
+            const summarySection = document.getElementById("teacher-summary-section");
+            const summaryGrid = document.getElementById("teacher-summary-grid");
+            if (isTeacherMode) {
+                summarySection.classList.remove("hidden");
+                summaryGrid.innerHTML = summaryItems.map(item => `
+                    <div class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200">
+                        <span class="font-heading font-semibold text-slate-700">ข้อ ${item.num}</span>
+                        <span class="font-heading font-bold text-emerald-800 bg-white px-2 py-0.5 rounded border border-emerald-300">${item.letter}</span>
+                    </div>
+                `).join("");
+            } else {
+                summarySection.classList.add("hidden");
+            }
+
+            // Trigger KaTeX math auto-rendering
+            renderMath();
+        }
+
+        /**
+         * KaTeX Rendering Helper
+         */
+        function renderMath() {
+            if (typeof renderMathInElement === "function") {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        { left: "$$", right: "$$", display: true },
+                        { left: "$", right: "$", display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        /**
+         * Show Non-blocking Toast Notification
+         */
+        let toastTimeout;
+        function showToast(message, iconClass = "fa-solid fa-circle-check text-emerald-400") {
+            const toast = document.getElementById("toast-notification");
+            const msgEl = document.getElementById("toast-message");
+            const iconEl = document.getElementById("toast-icon");
+
+            msgEl.textContent = message;
+            iconEl.className = `${iconClass} text-lg`;
+
+            toast.classList.remove("translate-y-20", "opacity-0");
+            toast.classList.add("translate-y-0", "opacity-100");
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove("translate-y-0", "opacity-100");
+                toast.classList.add("translate-y-20", "opacity-0");
+            }, 2800);
+        }
+
+        /**
+         * Update Seed Codes across UI
+         */
+        function updateSeedBadges(code) {
+            currentSeedCode = code;
+            document.getElementById("exam-seed-badge").textContent = `#FIN-${code}`;
+            document.getElementById("header-seed-code").textContent = code;
+            document.getElementById("table-seed-code").textContent = code;
+            document.getElementById("footer-seed-code").textContent = code;
+        }
+
+        /**
+         * Button 1 Handler: Generate Brand New 30-Question Worksheet
+         */
+        function generateNewWorksheet() {
+            currentQuestions = createAllQuestions();
+            const randomNum = randInt(100, 999);
+            const randomChar = String.fromCharCode(65 + randInt(0, 25));
+            updateSeedBadges(`${randomChar}${randomNum}`);
+
+            renderWorksheet();
+            showToast(`สุ่มสร้างแบบทดสอบใหม่ 30 ข้อเรียบร้อยแล้ว (รหัสชุด ${currentSeedCode})`);
+        }
+
+        /**
+         * Button 2 Handler: Toggle Teacher Answer Key Mode
+         */
+        function toggleTeacherMode() {
+            isTeacherMode = !isTeacherMode;
+
+            const btn = document.getElementById("btn-toggle-key");
+            const btnText = document.getElementById("key-btn-text");
+            const btnIcon = document.getElementById("key-btn-icon");
+            const headerBadge = document.getElementById("teacher-mode-badge");
+
+            if (isTeacherMode) {
+                btn.classList.remove("bg-amber-500", "hover:bg-amber-600");
+                btn.classList.add("bg-emerald-600", "hover:bg-emerald-700");
+                btnText.textContent = "ปิดเฉลย (โหมดนักเรียน)";
+                btnIcon.className = "fa-solid fa-eye-slash";
+                headerBadge.classList.remove("hidden");
+                showToast("เปิดโหมดเฉลยสำหรับครูแล้ว — แสดงคำตอบ วิธีทำ และตารางสรุปท้ายชุด", "fa-solid fa-chalkboard-user text-emerald-400");
+            } else {
+                btn.classList.remove("bg-emerald-600", "hover:bg-emerald-700");
+                btn.classList.add("bg-amber-500", "hover:bg-amber-600");
+                btnText.textContent = "เฉลยสำหรับครู";
+                btnIcon.className = "fa-solid fa-eye";
+                headerBadge.classList.add("hidden");
+                showToast("สลับกลับสู่โหมดใบงานนักเรียน (เว้นบรรทัดเขียนวิธีทำ)", "fa-solid fa-file-pen text-amber-400");
+            }
+
+            renderWorksheet();
+        }
+
+        /**
+         * Button 3 Handler: Print / Save as PDF
+         */
+        function printWorksheet() {
+            renderMath();
+            setTimeout(() => {
+                window.print();
+            }, 150);
+        }
+
+        /**
+         * Initialize on Window Load
+         */
+        window.addEventListener("DOMContentLoaded", () => {
+            currentQuestions = createAllQuestions();
+            const randomNum = randInt(100, 999);
+            updateSeedBadges(`F${randomNum}`);
+            renderWorksheet();
+        });
+
+        window.addEventListener("load", () => {
+            renderMath();
+        });
+    </script>
+</body>
+</html>

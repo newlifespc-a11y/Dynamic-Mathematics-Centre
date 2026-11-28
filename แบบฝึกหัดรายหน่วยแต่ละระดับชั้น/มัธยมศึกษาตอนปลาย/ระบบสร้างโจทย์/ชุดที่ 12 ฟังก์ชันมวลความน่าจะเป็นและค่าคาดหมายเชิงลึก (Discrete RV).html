@@ -1,0 +1,1799 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ชุดที่ 12: ฟังก์ชันมวลความน่าจะเป็นและค่าคาดหมายเชิงลึก (Discrete RV)</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Prompt & Sarabun for Thai readability -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <!-- MathJax 3 Configuration -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        packages: {'[+]': ['ams']}
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+        ignoreHtmlClass: 'tex2jax_ignore',
+        processHtmlClass: 'tex2jax_process'
+      },
+      startup: {
+        pageReady: () => {
+          return MathJax.startup.defaultPageReady();
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+
+  <style>
+    :root {
+      --bg-canvas: #f1f5f9;
+      --surface-card: #ffffff;
+      --ink-primary: #0f172a;
+      --ink-secondary: #334155;
+      --ink-muted: #64748b;
+      --brand-primary: #1d4ed8;
+      --brand-accent: #0f766e;
+      --border-soft: #cbd5e1;
+      --line-writing: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Sarabun', 'Prompt', sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      margin: 0;
+      padding: 20px 12px 48px 12px;
+      font-size: 16.5px;
+      line-height: 1.65;
+    }
+
+    h1, h2, h3, .font-heading {
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+    }
+
+    /* Main 1200px Frame */
+    .main-frame {
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Lined writing space for student calculation/work */
+    .writing-lines {
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 31px,
+        var(--line-writing) 31px,
+        var(--line-writing) 32.5px
+      );
+      min-height: 100px;
+      padding-top: 4px;
+      border-radius: 10px;
+    }
+
+    /* Option button circle badge */
+    .choice-badge {
+      width: 30px;
+      height: 30px;
+      min-width: 30px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Prompt', sans-serif;
+      font-weight: 600;
+      font-size: 14px;
+      border: 1.5px solid #94a3b8;
+      background-color: #ffffff;
+      color: #1e293b;
+      transition: all 0.15s ease;
+    }
+
+    .choice-card {
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 14px;
+      background-color: #f8fafc;
+      transition: all 0.15s ease;
+      cursor: pointer;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .choice-card:hover {
+      border-color: #93c5fd;
+      background-color: #eff6ff;
+    }
+
+    .choice-card.selected {
+      border-color: #2563eb;
+      background-color: #eff6ff;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+    }
+
+    .choice-card.selected .choice-badge {
+      background-color: #2563eb;
+      border-color: #2563eb;
+      color: #ffffff;
+    }
+
+    .choice-card.teacher-correct {
+      border-color: #059669 !important;
+      background-color: #ecfdf5 !important;
+      box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.2) !important;
+    }
+
+    .choice-card.teacher-correct .choice-badge {
+      background-color: #059669 !important;
+      border-color: #059669 !important;
+      color: #ffffff !important;
+    }
+
+    /* Strict pagination protection for each question item */
+    .question-card {
+      break-inside: avoid;
+      page-break-inside: avoid;
+      margin-bottom: 22px;
+    }
+
+    .question-meta-bar,
+    .question-stem,
+    .choices-grid,
+    .student-work-box,
+    .solution-box {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Print styling */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm 12mm 14mm 12mm;
+      }
+
+      body {
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        font-size: 14.5px;
+        line-height: 1.52;
+        color: #000000 !important;
+      }
+
+      .main-frame {
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .print-only-header {
+        display: block !important;
+      }
+
+      .question-card {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+        box-shadow: none !important;
+        border: 1.25px solid #64748b !important;
+        margin-bottom: 14px !important;
+        padding: 14px 16px !important;
+        background: #ffffff !important;
+      }
+
+      .choice-card {
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        padding: 7px 10px !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+
+      .choice-card.teacher-correct {
+        border: 1.5px solid #047857 !important;
+        background: #ecfdf5 !important;
+      }
+
+      .writing-lines {
+        min-height: 76px !important;
+        background-image: repeating-linear-gradient(
+          to bottom,
+          transparent 0px,
+          transparent 25px,
+          #94a3b8 25px,
+          #94a3b8 26px
+        ) !important;
+      }
+
+      .solution-box.hidden-solution {
+        display: none !important;
+      }
+
+      .solution-box.visible-solution {
+        display: block !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+        background: #f8fafc !important;
+        border: 1px solid #94a3b8 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="main-frame">
+    <!-- Top Header & Concept Summary Card -->
+    <header class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-7 mb-5">
+      <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4 border-b border-slate-100 pb-5">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs md:text-sm font-semibold bg-blue-50 text-blue-700 border border-blue-200 mb-2">
+            <span>รายวิชาคณิตศาสตร์เพิ่มเติม (สถิติและตัวแปรสุ่ม)</span>
+            <span>•</span>
+            <span>แบบฝึกทักษะและแบบทดสอบปรนัย 30 ข้อ</span>
+          </div>
+          <h1 class="text-2xl md:text-3xl font-bold text-slate-900 leading-snug">
+            ชุดที่ 12: ฟังก์ชันมวลความน่าจะเป็นและค่าคาดหมายเชิงลึก (Discrete RV)
+          </h1>
+          <p class="text-slate-600 mt-1.5 text-sm md:text-base">
+            สร้างชุดข้อสอบสุ่มใหม่ได้ไม่จำกัด พร้อมเฉลยละเอียดสำหรับครู พื้นที่ทดเลข/แสดงวิธีทำ และระบบจัดหน้าพิมพ์ PDF ไม่ตัดข้อข้ามหน้า
+          </p>
+        </div>
+
+        <!-- Student Info Box (Visible on screen & print) -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-sm min-w-full lg:min-w-[310px] lg:w-auto">
+          <div class="font-semibold text-slate-700 mb-2 flex items-center justify-between">
+            <span>ข้อมูลผู้ทำแบบทดสอบ / ใบงาน</span>
+            <span id="quiz-set-badge" class="text-xs font-mono bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-md">SET #001</span>
+          </div>
+          <div class="space-y-2 text-slate-700">
+            <div>ชื่อ-นามสกุล: <span class="inline-block border-b border-dotted border-slate-400 w-44"></span></div>
+            <div class="flex items-center gap-4">
+              <span>ชั้น: <span class="inline-block border-b border-dotted border-slate-400 w-14"></span></span>
+              <span>เลขที่: <span class="inline-block border-b border-dotted border-slate-400 w-14"></span></span>
+              <span>คะแนน: <span class="inline-block border-b border-dotted border-slate-400 w-14"></span> / 30</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Core Mathematical Formulas Strip -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 mt-5">
+        <div class="bg-blue-50/70 border border-blue-200/80 rounded-xl p-3.5">
+          <div class="text-xs font-bold uppercase tracking-wide text-blue-800 mb-1">1. คุณสมบัติฟังก์ชันมวล (PMF)</div>
+          <div class="text-sm md:text-[15px] text-slate-800 space-y-1">
+            <div>$0 \le P(X = x) \le 1$ ทุกค่า $x$</div>
+            <div>$\displaystyle \sum_{x} P(X = x) = 1$</div>
+          </div>
+        </div>
+
+        <div class="bg-teal-50/70 border border-teal-200/80 rounded-xl p-3.5">
+          <div class="text-xs font-bold uppercase tracking-wide text-teal-800 mb-1">2. ค่าคาดหมายเชิงเส้น</div>
+          <div class="text-sm md:text-[15px] text-slate-800 space-y-1">
+            <div>$E(X) = \displaystyle \sum_{x} x P(X = x)$</div>
+            <div>$E(aX + b) = aE(X) + b$</div>
+          </div>
+        </div>
+
+        <div class="bg-amber-50/70 border border-amber-200/80 rounded-xl p-3.5">
+          <div class="text-xs font-bold uppercase tracking-wide text-amber-800 mb-1">3. ความแปรปรวนตัวแปรสุ่ม</div>
+          <div class="text-sm md:text-[15px] text-slate-800 space-y-1">
+            <div>$\text{Var}(X) = E(X^2) - [E(X)]^2$</div>
+            <div>$\text{Var}(aX + b) = a^2\text{Var}(X)$</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Sticky Control Bar with the 3 Mandatory Command Buttons -->
+    <div id="control-bar" class="no-print sticky top-3 z-30 bg-white/95 backdrop-blur border border-slate-300 rounded-2xl shadow-md p-3.5 mb-5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <!-- Button 1: สร้างแบบทดสอบใหม่ -->
+          <button
+            id="btn-new-quiz"
+            type="button"
+            onclick="regenerateQuiz()"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-heading font-semibold text-sm md:text-base bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white shadow-sm transition cursor-pointer"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>สร้างแบบทดสอบใหม่</span>
+          </button>
+
+          <!-- Button 2: เฉลยสำหรับครู -->
+          <button
+            id="btn-teacher-key"
+            type="button"
+            onclick="toggleAllTeacherAnswers()"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-heading font-semibold text-sm md:text-base bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white shadow-sm transition cursor-pointer"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span id="btn-teacher-key-label">เฉลยสำหรับครู</span>
+          </button>
+
+          <!-- Button 3: พิมพ์/บันทึกเป็น pdf -->
+          <button
+            id="btn-print-pdf"
+            type="button"
+            onclick="handlePrintPdf()"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-heading font-semibold text-sm md:text-base bg-slate-800 hover:bg-slate-900 active:bg-black text-white shadow-sm transition cursor-pointer"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            <span>พิมพ์/บันทึกเป็น pdf</span>
+          </button>
+        </div>
+
+        <!-- Live Progress & Status Info -->
+        <div class="flex flex-wrap items-center gap-3 text-xs md:text-sm text-slate-600">
+          <span class="bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-lg">
+            เลือกคำตอบแล้ว: <strong id="answered-count" class="text-blue-700">0</strong> / 30 ข้อ
+          </span>
+          <span id="teacher-mode-pill" class="hidden bg-emerald-100 text-emerald-800 border border-emerald-300 px-3 py-1.5 rounded-lg font-semibold">
+            โหมดเฉลยสำหรับครู: เปิดอยู่
+          </span>
+        </div>
+      </div>
+
+      <!-- Inline Notification Banner (replaces alert()) -->
+      <div id="status-banner" class="hidden mt-3 px-4 py-2.5 rounded-xl text-sm font-medium border flex items-center justify-between">
+        <span id="status-banner-text"></span>
+        <button type="button" onclick="hideBanner()" class="text-xs underline ml-4 cursor-pointer">ปิด</button>
+      </div>
+    </div>
+
+    <!-- Teacher Answer Summary Table (Shown when เฉลยสำหรับครู is active) -->
+    <section id="teacher-summary-panel" class="hidden bg-emerald-50/80 border-2 border-emerald-300 rounded-2xl p-5 mb-6 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+        <h2 class="text-lg font-bold text-emerald-900 flex items-center gap-2">
+          <span>ตารางสรุปเฉลยคำตอบทั้ง 30 ข้อ (สำหรับครูผู้สอน)</span>
+        </h2>
+        <span class="text-xs font-medium text-emerald-800 bg-emerald-100 px-3 py-1 rounded-full">
+          แสดงคำตอบตรงกับชุดสุ่มปัจจุบัน
+        </span>
+      </div>
+      <div id="teacher-summary-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-2.5"></div>
+    </section>
+
+    <!-- Questions Container -->
+    <main id="questions-container" aria-live="polite"></main>
+
+    <!-- Footer -->
+    <footer class="mt-8 text-center text-xs md:text-sm text-slate-500 pb-6">
+      ชุดที่ 12: ฟังก์ชันมวลความน่าจะเป็นและค่าคาดหมายเชิงลึก (Discrete RV) • สร้างด้วยระบบสุ่มแบบทดสอบและใบงานอัตโนมัติ
+    </footer>
+  </div>
+
+  <script>
+    /**
+     * State management for the 30-question worksheet & test generator.
+     */
+    const quizState = {
+      setNumber: 1,
+      questions: [],
+      studentAnswers: {}, // { questionId: 'ก' | 'ข' | 'ค' | 'ง' }
+      allTeacherRevealed: false,
+      individualRevealed: {} // { questionId: boolean }
+    };
+
+    const THAI_CHOICES = ['ก', 'ข', 'ค', 'ง'];
+
+    // Utility helpers
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function pickRandom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function gcd(a, b) {
+      let x = Math.abs(Math.round(a));
+      let y = Math.abs(Math.round(b));
+      while (y !== 0) {
+        const t = y;
+        y = x % y;
+        x = t;
+      }
+      return x || 1;
+    }
+
+    /**
+     * Format fraction or integer cleanly in LaTeX.
+     * Supports exact rational values { num, den }.
+     */
+    function rat(num, den = 1) {
+      if (den === 0) return { num: 0, den: 1 };
+      let n = Math.round(num);
+      let d = Math.round(den);
+      if (d < 0) {
+        n = -n;
+        d = -d;
+      }
+      if (n === 0) return { num: 0, den: 1 };
+      const g = gcd(n, d);
+      return { num: n / g, den: d / g };
+    }
+
+    function addRat(r1, r2) {
+      return rat(r1.num * r2.den + r2.num * r1.den, r1.den * r2.den);
+    }
+
+    function subRat(r1, r2) {
+      return rat(r1.num * r2.den - r2.num * r1.den, r1.den * r2.den);
+    }
+
+    function mulRat(r1, r2) {
+      return rat(r1.num * r2.num, r1.den * r2.den);
+    }
+
+    function fmtRat(r, signed = false) {
+      const val = r.num / r.den;
+      if (r.den === 1) {
+        if (signed && val > 0) return `+${r.num}`;
+        return `${r.num}`;
+      }
+      if (val < 0) {
+        return `-\\frac{${Math.abs(r.num)}}{${r.den}}`;
+      }
+      if (signed) {
+        return `+\\frac{${r.num}}{${r.den}}`;
+      }
+      return `\\frac{${r.num}}{${r.den}}`;
+    }
+
+    function fmtNumSigned(n) {
+      if (n > 0) return `+ ${n}`;
+      if (n < 0) return `- ${Math.abs(n)}`;
+      return `+ 0`;
+    }
+
+    function showBanner(msg, type = 'info') {
+      const banner = document.getElementById('status-banner');
+      const text = document.getElementById('status-banner-text');
+      if (!banner || !text) return;
+      banner.classList.remove('hidden', 'bg-blue-50', 'text-blue-900', 'border-blue-300', 'bg-emerald-50', 'text-emerald-900', 'border-emerald-300');
+      if (type === 'success') {
+        banner.classList.add('bg-emerald-50', 'text-emerald-900', 'border-emerald-300');
+      } else {
+        banner.classList.add('bg-blue-50', 'text-blue-900', 'border-blue-300');
+      }
+      text.textContent = msg;
+    }
+
+    function hideBanner() {
+      const banner = document.getElementById('status-banner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    /**
+     * Builds a question object with shuffled ก, ข, ค, ง choices and tracks which Thai letter is correct.
+     */
+    function buildQuestion(spec) {
+      // Ensure 4 unique choices
+      const uniqueChoices = [];
+      const seen = new Set();
+      for (const c of spec.choices) {
+        const key = c.trim();
+        if (!seen.has(key)) {
+          seen.add(key);
+          uniqueChoices.push(key);
+        }
+      }
+      // Fallback distractors if needed
+      let padIdx = 1;
+      while (uniqueChoices.length < 4) {
+        const fallback = `$${spec.fallbackBase || 10} + ${padIdx}$`;
+        if (!seen.has(fallback)) {
+          seen.add(fallback);
+          uniqueChoices.push(fallback);
+        }
+        padIdx++;
+      }
+
+      const shuffled = shuffleArray(uniqueChoices.slice(0, 4));
+      const correctLetter = THAI_CHOICES[shuffled.indexOf(spec.correctAnswer)];
+
+      return {
+        id: spec.id,
+        difficulty: spec.difficulty, // 'ง่าย' | 'ปานกลาง' | 'ยาก'
+        domain: spec.domain,         // 'K' | 'P' | 'A'
+        indicator: spec.indicator,
+        topicTag: spec.topicTag,
+        stem: spec.stem,
+        options: shuffled.map((latexText, idx) => ({
+          letter: THAI_CHOICES[idx],
+          text: latexText
+        })),
+        correctLetter: correctLetter,
+        correctText: spec.correctAnswer,
+        solutionSteps: spec.solutionSteps
+      };
+    }
+
+    /* =========================================================================
+       QUESTION GENERATORS (10 Easy, 10 Medium, 10 Hard = 30 Questions total)
+       ========================================================================= */
+
+    // --- EASY (10 Generators) ---
+
+    function genEasy1(id) {
+      // PMF property: sum of probabilities = 1, find missing p(x_k)
+      const xVals = [0, 1, 2, 3];
+      const den = pickRandom([10, 20, 25]);
+      const p1 = rat(randInt(1, Math.floor(den / 4)), den);
+      const p2 = rat(randInt(2, Math.floor(den / 3)), den);
+      const p3 = rat(randInt(1, Math.floor(den / 5)), den);
+      const sumKnown = addRat(addRat(p1, p2), p3);
+      const p4 = subRat(rat(1, 1), sumKnown);
+
+      const ans = `$${fmtRat(p4)}$`;
+      const d1 = `$${fmtRat(addRat(p4, rat(1, den)))}$`;
+      const d2 = `$${fmtRat(sumKnown)}$`;
+      const d3 = `$${fmtRat(subRat(rat(1, 1), p2))}$`;
+
+      return buildQuestion({
+        id,
+        difficulty: 'ง่าย',
+        domain: 'K',
+        indicator: 'ตรวจสอบและคำนวณค่าความน่าจะเป็นตามคุณสมบัติ $\\sum P(X = x) = 1$',
+        topicTag: 'สมบัติ PMF',
+        stem: `กำหนดฟังก์ชันมวลความน่าจะเป็นของตัวแปรสุ่มไม่ต่อเนื่อง $X$ ดังตารางต่อไปนี้<br>
+               <div class="overflow-x-auto my-2">
+                 <table class="border-collapse border border-slate-300 text-center text-sm md:text-base mx-auto min-w-[320px]">
+                   <tr class="bg-slate-100">
+                     <th class="border border-slate-300 px-4 py-1.5">$x$</th>
+                     <th class="border border-slate-300 px-4 py-1.5">$${xVals[0]}$</th>
+                     <th class="border border-slate-300 px-4 py-1.5">$${xVals[1]}$</th>
+                     <th class="border border-slate-300 px-4 py-1.5">$${xVals[2]}$</th>
+                     <th class="border border-slate-300 px-4 py-1.5">$${xVals[3]}$</th>
+                   </tr>
+                   <tr>
+                     <td class="border border-slate-300 px-4 py-1.5 font-semibold">$P(X=x)$</td>
+                     <td class="border border-slate-300 px-4 py-1.5">$${fmtRat(p1)}$</td>
+                     <td class="border border-slate-300 px-4 py-1.5">$${fmtRat(p2)}$</td>
+                     <td class="border border-slate-300 px-4 py-1.5">$${fmtRat(p3)}$</td>
+                     <td class="border border-slate-300 px-4 py-1.5">$k$</td>
+                   </tr>
+                 </table>
+               </div>
+               จงหาค่า $k$ ที่ทำให้ฟังก์ชันนี้เป็นฟังก์ชันมวลความน่าจะเป็นที่ถูกต้อง`,
+        choices: [ans, d1, d2, d3],
+        correctAnswer: ans,
+        solutionSteps: [
+          `จากคุณสมบัติฟังก์ชันมวลความน่าจะเป็น $\\displaystyle \\sum_{x} P(X = x) = 1$`,
+          `จะได้ $${fmtRat(p1)} + ${fmtRat(p2)} + ${fmtRat(p3)} + k = 1$`,
+          `รวมพจน์ที่ทราบค่า: $${fmtRat(sumKnown)} + k = 1$`,
+          `ดังนั้น $k = 1 - ${fmtRat(sumKnown)} = ${fmtRat(p4)}$`
+        ]
+      });
+    }
+
+    function genEasy2(id) {
+      // Check non-negativity 0 <= P(X=x) <= 1 and sum = 1
+      const c = randInt(2, 5);
+      const validCase = Math.random() < 0.5;
+      let stem, ans, d1, d2, d3, steps;
+
+      if (validCase) {
+        const denom = c * (1 + 2 + 3); // 6c
+        stem = `พิจารณาฟังก์ชัน $P(X = x) = \\dfrac{x}{${denom}}$ สำหรับ $x \\in \\{1, 2, 3\\}$ ข้อใดกล่าวถูกต้องเกี่ยวกับคุณสมบัติของฟังก์ชันมวลความน่าจะเป็น`;
+        ans = `เป็นฟังก์ชันมวลความน่าจะเป็น เพราะ $0 \\le P(X = x) \\le 1$ และ $\\sum P(X = x) = 1$`;
+        d1 = `ไม่เป็นฟังก์ชันมวลความน่าจะเป็น เพราะ $\\sum P(X = x) \\neq 1$`;
+        d2 = `ไม่เป็นฟังก์ชันมวลความน่าจะเป็น เพราะมีบางค่าที่ $P(X = x) < 0$`;
+        d3 = `เป็นฟังก์ชันมวลความน่าจะเป็น แต่มีบางค่าที่ $P(X = x) > 1$`;
+        steps = [
+          `ตรวจสอบความไม่เป็นลบและขอบเขตบน: สำหรับ $x \\in \\{1, 2, 3\\}$ จะได้ $P(X=1) = \\frac{1}{${denom}}, P(X=2) = \\frac{2}{${denom}}, P(X=3) = \\frac{3}{${denom}}$ ซึ่งทุกค่าอยู่ระหว่าง $0$ ถึง $1$`,
+          `ตรวจสอบผลรวมความน่าจะเป็น: $\\sum_{x=1}^{3} P(X=x) = \\frac{1 + 2 + 3}{${denom}} = \\frac{6}{${denom}} = \\frac{1}{${c}}$ — รอสักครู่: ตัวส่วนที่กำหนดคือ $${denom}$ ดังนั้นผลรวมคือ $\\frac{6}{${denom}}$`
+        ];
+        // Make sum strictly 1 by setting denom = 6 or adjusting formula cleanly
+        const sumNum = 1 + 2 + 3; // 6
+        const mult = randInt(2, 4);
+        const totalDen = sumNum * mult;
+        stem = `พิจารณาฟังก์ชัน $P(X = x) = \\dfrac{${mult}x}{${totalDen}}$ สำหรับ $x \\in \\{1, 2, 3\\}$ ข้อใดกล่าวถูกต้อง`;
+        ans = `เป็นฟังก์ชันมวลความน่าจะเป็น เพราะ $0 \\le P(X = x) \\le 1$ และ $\\sum P(X = x) = 1$`;
+        d1 = `ไม่เป็นฟังก์ชันมวลความน่าจะเป็น เพราะผลรวมความน่าจะเป็นมากกว่า $1$`;
+        d2 = `ไม่เป็นฟังก์ชันมวลความน่าจะเป็น เพราะ $P(X = 1) < 0$`;
+        d3 = `ไม่เป็นฟังก์ชันมวลความน่าจะเป็น เพราะ $P(X = 3) > 1$`;
+        steps = [
+          `คำนวณค่า $P(X=x)$ แต่ละตัว: $P(X=1) = \\frac{${mult}}{${totalDen}}, P(X=2) = \\frac{${2 * mult}}{${totalDen}}, P(X=3) = \\frac{${3 * mult}}{${totalDen}}$`,
+          `ทุกค่ามีค่ามากกว่าหรือเท่ากับ $0$ และน้อยกว่าหรือเท่ากับ $1$`,
+          `ผลรวมความน่าจะเป็น: $\\frac{${mult} + ${2 * mult} + ${3 * mult}}{${totalDen}} = \\frac{${6 * mult}}{${totalDen}} = 1$ จึงเป็น PMF ที่สมบูรณ์`
+        ];
+      } else {
+        const badDen = randInt(5, 9);
+        stem = `พิจารณาฟังก์ชัน $P(X = x) = \\dfrac{x}{${badDen}}$ สำหรับ $x \\in \\{1, 2, 3\\}$ ข้อใดสรุปได้ถูกต้อง`;
+        const actualSum = rat(6, badDen);
+        ans = `ไม่เป็นฟังก์ชันมวลความน่าจะเป็น เพราะ $\\sum P(X = x) = ${fmtRat(actualSum)} \\neq 1$`;
+        d1 = `เป็นฟังก์ชันมวลความน่าจะเป็น เพราะค่าความน่าจะเป็นเป็นบวกทั้งหมด`;
+        d2 = `ไม่เป็นฟังก์ชันมวลความน่าจะเป็น เพราะมีค่าความน่าจะเป็นติดลบ`;
+        d3 = `ไม่เป็นฟังก์ชันมวลความน่าจะเป็น เพราะ $P(X = 2) > 1$`;
+        steps = [
+          `หาผลรวมความน่าจะเป็นทั้งหมด: $\\sum_{x=1}^{3} P(X=x) = \\frac{1}{${badDen}} + \\frac{2}{${badDen}} + \\frac{3}{${badDen}} = \\frac{6}{${badDen}} = ${fmtRat(actualSum)}$`,
+          `เนื่องจากผลรวมไม่เท่ากับ $1$ จึงไม่เป็นฟังก์ชันมวลความน่าจะเป็น`
+        ];
+      }
+
+      return buildQuestion({
+        id,
+        difficulty: 'ง่าย',
+        domain: 'K',
+        indicator: 'วิเคราะห์เงื่อนไข $0 \\le P(X = x) \\le 1$ และ $\\sum P(X = x) = 1$ ของ PMF',
+        topicTag: 'ตรวจสอบ PMF',
+        stem,
+        choices: [ans, d1, d2, d3],
+        correctAnswer: ans,
+        solutionSteps: steps
+      });
+    }
+
+    function genEasy3(id) {
+      // Compute E(X) directly from table
+      const x0 = randInt(0, 2);
+      const x1 = x0 + 2;
+      const x2 = x1 + 2;
+      const p0 = rat(1, 4);
+      const p1 = rat(1, 2);
+      const p2 = rat(1, 4);
+
+      const ex = addRat(addRat(mulRat(rat(x0), p0), mulRat(rat(x1), p1)), mulRat(rat(x2), p2));
+      const ans = `$${fmtRat(ex)}$`;
+      const d1 = `$${fmtRat(addRat(ex, rat(1, 2)))}$`;
+      const d2 = `$${fmtRat(subRat(ex, rat(1, 1)))}$`;
+      const d3 = `$${(x0 + x1 + x2) / 3}$`;
+
+      return buildQuestion({
+        id,
+        difficulty: 'ง่าย',
+        domain: 'P',
+        indicator: 'คำนวณค่าคาดหมาย $E(X) = \\sum x P(X = x)$ จากตารางแจกแจงความน่าจะเป็น',
+        topicTag: 'คำนวณ $E(X)$',
+        stem: `ตัวแปรสุ่ม $X$ มีการแจกแจงความน่าจะเป็นดังนี้ $P(X = ${x0}) = \\frac{1}{4}$, $P(X = ${x1}) = \\frac{1}{2}$ และ $P(X = ${x2}) = \\frac{1}{4}$ จงหาค่าคาดหมาย $E(X)$`,
+        choices: [ans, d1, d2, d3],
+        correctAnswer: ans,
+        solutionSteps: [
+          `ใช้สูตร $E(X) = \\sum x P(X = x)$`,
+          `$E(X) = (${x0})\\left(\\frac{1}{4}\\right) + (${x1})\\left(\\frac{1}{2}\\right) + (${x2})\\left(\\frac{1}{4}\\right)$`,
+          `$E(X) = ${fmtRat(mulRat(rat(x0), p0))} + ${fmtRat(mulRat(rat(x1), p1))} + ${fmtRat(mulRat(rat(x2), p2))} = ${fmtRat(ex)}$`
+        ]
+      });
+    }
+
+    function genEasy4(id) {
+      // Direct application of E(aX + b) = aE(X) + b given E(X)
+      const ex = randInt(2, 8);
+      const a = pickRandom([2, 3, 4, 5]);
+      const b = pickRandom([-6, -4, -3, 3, 5, 7]);
+      const eAxb = a * ex + b;
+
+      const ans = `$${eAxb}$`;
+      const d1 = `$${a * ex - b}$`;
+      const d2 = `$${ex + b}$`;
+      const d3 = `$${a * (ex + b)}$`;
+
+      return buildQuestion({
+        id,
+        difficulty: 'ง่าย',
+        domain: 'K',
+        indicator: 'ใช้สมบัติเชิงเส้นของค่าคาดหมาย $E(aX + b) = aE(X) + b$',
+        topicTag: 'สมบัติ $E(aX+b)$',
+        stem: `กำหนดให้ตัวแปรสุ่มไม่ต่อเนื่อง $X$ มีค่าคาดหมาย $E(X) = ${ex}$ จงหาค่าของ $E(${a}X ${fmtNumSigned(b)})$`,
+        choices: [ans, d1, d2, d3],
+        correctAnswer: ans,
+        solutionSteps: [
+          `จากสมบัติความเป็นเชิงเส้นของค่าคาดหมาย: $E(aX + b) = aE(X) + b$`,
+          `แทนค่า $E(X) = ${ex}$, $a = ${a}$ และ $b = ${b}$`,
+          `$E(${a}X ${fmtNumSigned(b)}) = ${a}(${ex}) ${fmtNumSigned(b)} = ${a * ex} ${fmtNumSigned(b)} = ${eAxb}$`
+        ]
+      });
+    }
+
+    function genEasy5(id) {
+      // Direct application of Var(aX + b) = a^2 Var(X) given Var(X)
+      const vx = randInt(2, 6);
+      const a = pickRandom([2, 3, 4]);
+      const b = pickRandom([5, 8, 10, -4]);
+      const vAxb = a * a * vx;
+
+      const ans = `$${vAxb}$`;
+      const d1 = `$${a * vx + b}$`;
+      const d2 = `$${a * vx}$`;
+      const d3 = `$${vAxb + Math.abs(b)}$`;
+
+      return buildQuestion({
+        id,
+        difficulty: 'ง่าย',
+        domain: 'K',
+        indicator: 'ใช้สมบัติความแปรปรวนของฟังก์ชันเชิงเส้น $\\text{Var}(aX + b) = a^2\\text{Var}(X)$',
+        topicTag: 'สมบัติ $\\text{Var}(aX+b)$',
+        stem: `กำหนดให้ $\\text{Var}(X) = ${vx}$ จงหาค่าของ $\\text{Var}(${a}X ${fmtNumSigned(b)})$`,
+        choices: [ans, d1, d2, d3],
+        correctAnswer: ans,
+        solutionSteps: [
+          `จากสมบัติความแปรปรวน: $\\text{Var}(aX + b) = a^2\\text{Var}(X)$ (ค่าคงที่ $b$ ที่บวกเพิ่มไม่ทำให้การกระจายเปลี่ยน)`,
+          `$\\text{Var}(${a}X ${fmtNumSigned(b)}) = (${a})^2 \\times ${vx} = ${a * a} \\times ${vx} = ${vAxb}$`
+        ]
+      });
+    }
+
+    function genEasy6(id) {
+      // Shift only: E(X + c) and Var(X + c)
+      const ex = randInt(10, 25);
+      const vx = randInt(3, 9);
+      const c = randInt(4, 12);
+
+      const ans = `$E(X + ${c}) = ${ex + c}$ และ $\\text{Var}(X + ${c}) = ${vx}$`;
+      const d1 = `$E(X + ${c}) = ${ex + c}$ และ $\\text{Var}(X + ${c}) = ${vx + c}$`;
+      const d2 = `$E(X + ${c}) = ${ex}$ และ $\\text{Var}(X + ${c}) = ${vx}$`;
+      const d3 = `$E(X + ${c}) = ${ex + c}$ และ $\\text{Var}(X + ${c}) = ${vx + c * c}$`;
+
+      return buildQuestion({
+        id,
+        difficulty: 'ง่าย',
+        domain: 'K',
+        indicator: 'เปรียบเทียบผลของการบวกค่าคงที่ต่อค่าคาดหมายและความแปรปรวน',
+        topicTag: 'เลื่อนข้อมูล $+c$',
+        stem: `ถ้า $E(X) = ${ex}$ และ $\\text{Var}(X) = ${vx}$ เมื่อเลื่อนค่าตัวแปรสุ่มเป็น $Y = X + ${c}$ ข้อใดถูกต้อง`,
+        choices: [ans, d1, d2, d3],
+        correctAnswer: ans,
+        solutionSteps: [
+          `ค่าคาดหมายเลื่อนตามค่าคงที่: $E(X + ${c}) = E(X) + ${c} = ${ex} + ${c} = ${ex + c}$`,
+          `ความแปรปรวนวัดการกระจายรอบค่าเฉลี่ย จึงไม่เปลี่ยนเมื่อบวกค่าคงที่: $\\text{Var}(X + ${c}) = \\text{Var}(X) = ${vx}$`
+        ]
+      });
+    }
+
+    function genEasy7(id) {
+      // Find probability of a range P(a <= X <= b) from PMF table
+      const xs = [1, 2, 3, 4];
+      const ps = [rat(1, 10), rat(2, 10), rat(3, 10), rat(4, 10)];
+      const cut = randInt(2, 3);
+      let sumRange = rat(0, 1);
+      for (let i = 0; i < xs.length; i++) {
+        if (xs[i] >= cut) sumRange = addRat(sumRange, ps[i]);
+      }
+
+      const ans = `$${fmtRat(sumRange)}$`;
+      const d1 = `$${fmtRat(subRat(rat(1, 1), sumRange))}$`;
+      const d2 = `$${fmtRat(addRat(sumRange, rat(1, 10)))}$`;
+      const d3 = `$${fmtRat(ps[cut - 1])}$`;
+
+      return buildQuestion({
+        id,
+        difficulty: 'ง่าย',
+        domain: 'P',
+        indicator: 'หาความน่าจะเป็นของเหตุการณ์จากฟังก์ชันมวลความน่าจะเป็น',
+        topicTag: 'ความน่าจะเป็นช่วง',
+        stem: `ตัวแปรสุ่ม $X$ มี PMF คือ $P(X = 1) = 0.1$, $P(X = 2) = 0.2$, $P(X = 3) = 0.3$ และ $P(X = 4) = 0.4$ จงหา $P(X \\ge ${cut})$`,
+        choices: [ans, d1, d2, d3],
+        correctAnswer: ans,
+        solutionSteps: [
+          `$P(X \\ge ${cut}) = \\sum_{x \\ge ${cut}} P(X = x)$`,
+          `บวกค่าความน่าจะเป็นของ $x$ ที่มากกว่าหรือเท่ากับ $${cut}$ จะได้ผลลัพธ์เท่ากับ $${fmtRat(sumRange)}$`
+        ]
+      });
+    }
+
+    function genEasy8(id) {
+      // Constant random variable expectation & variance
+      const c = randInt(5, 15);
+      const ans = `$E(${c}) = ${c}$ และ $\\text{Var}(${c}) = 0$`;
+      const d1 = `$E(${c}) = 0$ และ $\\text{Var}(${c}) = ${c}$`;
+      const d2 = `$E(${c}) = ${c}$ และ $\\text{Var}(${c}) = ${c}$`;
+      const d3 = `$E(${c}) = ${c}$ และ $\\text{Var}(${c}) = ${c * c}$`;
+
+      return buildQuestion({
+        id,
+        difficulty: 'ง่าย',
+        domain: 'K',
+        indicator: 'ระบุค่าคาดหมายและความแปรปรวนของตัวแปรสุ่มคงที่',
+        topicTag: 'ค่าคงที่',
+        stem: `สำหรับค่าคงที่ $c = ${c}$ ข้อใดระบุค่า $E(${c})$ และ $\\text{Var}(${c})$ ได้ถูกต้อง`,
+        choices: [ans, d1, d2, d3],
+        correctAnswer: ans,
+        solutionSteps: [
+          `ค่าคาดหมายของค่าคงที่ได้ค่าคงที่นั้น: $E(${c}) = ${c}$`,
+          `ค่าคงที่ไม่เกิดการกระจาย จึงมีความแปรปรวนเป็นศูนย์: $\\text{Var}(${c}) = 0$`
+        ]
+      });
+    }
+
+    function genEasy9(id) {
+      // Using Var(X) = E(X^2) - [E(X)]^2 directly
+      const ex = randInt(2, 5);
+      const vx = randInt(2, 6);
+      const ex2 = vx + ex * ex;
+
+      const ans = `$${ex2}$`;
+      const d1 = `$${ex * ex}$`;
+      const d2 = `$${vx + ex}$`;
+      const d3 = `$${Math.max(1, ex * ex - vx)}$`;
+
+      return buildQuestion({
+        id,
+        difficulty: 'ง่าย',
+        domain: 'P',
+        indicator: 'ประยุกต์ความสัมพันธ์ $\\text{Var}(X) = E(X^2) - [E(X)]^2$ เพื่อหา $E(X^2)$',
+        topicTag: 'หา $E(X^2)$',
+        stem: `กำหนดให้ $E(X) = ${ex}$ และ $\\text{Var}(X) = ${vx}$ จงหาค่าของ $E(X^2)$`,
+        choices: [ans, d1, d2, d3],
+        correctAnswer: ans,
+        solutionSteps: [
+          `จากสูตร $\\text{Var}(X) = E(X^2) - [E(X)]^2$`,
+          `แทนค่าจะได้ $${vx} = E(X^2) - (${ex})^2 = E(X^2) - ${ex * ex}$`,
+          `ย้ายข้างจะได้ $E(X^2) = ${vx} + ${ex * ex} = ${ex2}$`
+        ]
+      });
+    }
+
+    function genEasy10(id) {
+      // Attitude / conceptual check on why PMF & expectation matter
+      const scenarios = [
+        {
+          stem: `ในการตัดสินใจเลือกแผนการลงทุนหรือเกมสุ่ม นักเรียนควรใช้ค่าใดประกอบการพิจารณาความเสี่ยงและความคุ้มค่าเฉลี่ยร่วมกัน`,
+          ans: `ค่าคาดหมาย $E(X)$ เพื่อดูผลตอบแทนเฉลี่ย และความแปรปรวน $\\text{Var}(X)$ เพื่อดูความผันผวนหรือความเสี่ยง`,
+          d1: `ใช้เฉพาะค่าความน่าจะเป็นสูงสุดเพียงค่าเดียวโดยไม่คำนึงถึงผลลัพธ์อื่น`,
+          d2: `ใช้ผลรวมของค่าตัวแปรสุ่ม $x$ ทุกค่าโดยไม่ถ่วงน้ำหนักด้วยความน่าจะเป็น`,
+          d3: `ใช้ค่าความแปรปรวนเพียงอย่างเดียวเพราะบอกทิศทางกำไรขาดทุนได้ครบถ้วน`,
+          steps: [
+            `ค่าคาดหมาย $E(X)$ แสดงค่าเฉลี่ยระยะยาวที่ถ่วงน้ำหนักด้วยความน่าจะเป็น`,
+            `ความแปรปรวน $\\text{Var}(X)$ แสดงระดับการกระจายหรือความผันผวนของผลลัพธ์ จึงช่วยประเมินความเสี่ยงควบคู่กับค่าเฉลี่ย`
+          ]
+        },
+        {
+          stem: `เหตุใดค่าความน่าจะเป็นของแต่ละค่า $x$ ในฟังก์ชันมวลความน่าจะเป็นต้องมีค่าไม่น้อยกว่า $0$`,
+          ans: `เพราะความน่าจะเป็นของเหตุการณ์ใดๆ ไม่สามารถติดลบได้ตามสัจพจน์ความน่าจะเป็น`,
+          d1: `เพราะค่าตัวแปรสุ่ม $X$ ห้ามเป็นจำนวนลบเสมอ`,
+          d2: `เพื่อให้ค่าคาดหมาย $E(X)$ มีค่ามากกว่า $1$ เสมอ`,
+          d3: `เพราะผลรวมของความน่าจะเป็นต้องเท่ากับ $0$`,
+          steps: [
+            `ตามคุณสมบัติพื้นฐานของความน่าจะเป็น เหตุการณ์ที่เป็นไปไม่ได้มีความน่าจะเป็น $0$ และเหตุการณ์อื่นๆ มีค่า $\\ge 0$`,
+            `ตัวแปรสุ่ม $X$ เองอาจมีค่าเป็นลบได้ แต่ค่า $P(X = x)$ ต้องอยู่ระหว่าง $0$ ถึง $1$`
+          ]
+        }
+      ];
+      const chosen = pickRandom(scenarios);
+      return buildQuestion({
+        id,
+        difficulty: 'ง่าย',
+        domain: 'A',
+        indicator: 'ตระหนักถึงความหมายและการนำค่าคาดหมายและความแปรปรวนไปใช้วิเคราะห์สถานการณ์',
+        topicTag: 'เจตคติทางสถิติ',
+        stem: chosen.stem,
+        choices: [chosen.ans, chosen.d1, chosen.d2, chosen.d3],
+        correctAnswer: chosen.ans,
+        solutionSteps: chosen.steps
+      });
+    }
+
+    // --- MEDIUM (10 Generators) ---
+
+    function genMedium1(id) {
+      // Find normalizing constant c in P(X = x) = c * x for x = 1, 2, 3, 4
+      const maxX = pickRandom([3, 4, 5]);
+      const sumX = (maxX * (maxX + 1)) / 2;
+      const c = rat(1, sumX);
+
+      const ans = `$${fmtRat(c)}$`;
+      const d1 = `$${fmtRat(rat(1, sumX + maxX))}$`;
+      const d2 = `$${fmtRat(rat(maxX, sumX))}$`;
+      const d3 = `$${fmtRat(rat(1, maxX))}$`;
+
+      const xList = Array.from({ length: maxX }, (_, i) => i + 1).join(', ');
+      return buildQuestion({
+        id,
+        difficulty: 'ปานกลาง',
+        domain: 'P',
+        indicator: 'หาค่าคงตัวปรับมาตรฐานใน PMF โดยใช้เงื่อนไข $\\sum P(X = x) = 1$',
+        topicTag: 'หาค่าคงตัว $c$',
+        stem: `กำหนดฟังก์ชันมวลความน่าจะเป็น $P(X = x) = cx$ สำหรับ $x \\in \\{${xList}\\}$ จงหาค่าคงตัว $c$`,
+        choices: [ans, d1, d2, d3],
+        correctAnswer: ans,
+        solutionSteps: [
+          `ใช้เงื่อนไข $\\displaystyle \\sum_{x=1}^{${maxX}} cx = 1$`,
+          `ดึงตัวร่วม $c$ ออกมา: $c(1 + 2 + \\dots + ${maxX}) = 1$`,
+          `ผลรวม $1 + 2 + \\dots + ${maxX} = ${sumX}$ ดังนั้น $${sumX}c = 1 \\Rightarrow c = ${fmtRat(c)}$`
+        ]
+      });
+    }
+
+    function genMedium2(id) {
+      // Proof step identification for E(aX + b) = aE(X) + b
+      const ans = `กระจายผลรวม $\\sum (ax + b)P(X=x) = a\\sum xP(X=x) + b\\sum P(X=x)$ แล้วแทน $\\sum P(X=x) = 1$`;
+      const d1 = `ยกกำลังสองแต่ละพจน์ก่อนหาผลรวมแล้วคูณด้วย $a^2$`;
+      const d2 = `แทนค่า $P(X=x) = \\frac{1}{n}$ ทุกกรณีแล้วบวกค่า $b$ เพียงครั้งเดียว`;
+      const d3 = `นำค่าเฉลี่ยของ $x$ มาบวกกับ $b$ โดยไม่คูณ $P(X=x)$`;
+
+      return buildQuestion({
+        id,
+        difficulty: 'ปานกลาง',
+        domain: 'K',
+        indicator: 'เข้าใจขั้นตอนการพิสูจน์สมบัติเชิงเส้น $E(aX + b) = aE(X) + b$',
+        topicTag: 'พิสูจน์ $E(aX+b)$',
+        stem: `ในการพิสูจน์ว่า $E(aX + b) = aE(X) + b$ สำหรับตัวแปรสุ่มไม่ต่อเนื่อง $X$ ขั้นตอนหลักที่ถูกต้องคือข้อใด`,
+        choices: [ans, d1, d2, d3],
+        correctAnswer: ans,
+        solutionSteps: [
+          `เริ่มต้นจากนิยาม: $E(aX + b) = \\sum_{x} (ax + b)P(X = x)$`,
+          `แยกผลรวม: $= a\\sum_{x} xP(X = x) + b\\sum_{x} P(X = x)$`,
+          `เนื่องจาก $\\sum_{x} xP(X = x) = E(X)$ และ $\\sum_{x} P(X = x) = 1$ จึงได้ $aE(X) + b$`
+        ]
+      });
+    }
+
+    function genMedium3(id) {
+      // Compute E(X) and Var(X) from a 3-point discrete distribution
+      const x0 = 0, x1 = 1, x2 = 2;
+      const p0 = rat(1, 4), p1 = rat(1, 2), p2 = rat(1, 4);
+      // E(X) = 1, E(X^2) = 0*(1/4) + 1*(1/2) + 4*(1/4) = 1.5 = 3/2, Var(X) = 1/2
+      // Let's scale x by step s = pickRandom([1, 2, 3]) and shift by b0 = pickRandom([0, 1, 2])
+      const s = pickRandom([1, 2, 3]);
+      const b0 = pickRandom([0, 1, 2]);
+      const v0 = b0;
+      const v1 = b0 + s;
+      const v2 = b0 + 2 * s;
+
+      // For X taking v0, v1, v2 with probs 1/4, 1/2, 1/4:
+      // E(X) = v1, Var(X) = s^2 * (1/2)
+      const ex = v1;
+      const vx = rat(s * s, 2);
+
+      const ans = `$E(X) = ${ex}$ และ $\\text{Var}(X) = ${fmtRat(vx)}$`;
+      const d1 = `$E(X) = ${ex}$ และ $\\text{Var}(X) = ${fmtRat(addRat(vx, rat(1, 2)))}$`;
+      const d2 = `$E(X) = ${v2}$ และ $\\text{Var}(X) = ${fmtRat(vx)}$`;
+      const d3 = `$E(X) = ${ex}$ และ $\\text{Var}(X) = ${s * s}$`;
+
+      return buildQuestion({
+        id,
+        difficulty: 'ปานกลาง',
+        domain: 'P',
+        indicator: 'คำนวณค่าคาดหมายและความแปรปรวนของตัวแปรสุ่มไม่ต่อเนื่องจาก PMF',
+        topicTag: 'หา $E(X)$ และ $\\text{Var}(X)$',
+        stem: `ตัวแปรสุ่ม $X$ มีค่าที่เป็นไปได้เป็น $${v0}, ${v1}, ${v2}$ ที่มีความน่าจะเป็น $\\frac{1}{4}, \\frac{1}{2}, \\frac{1}{4}$ ตามลำดับ จงหา $E(X)$ และ $\\text{Var}(X)$`,
+        choices: [ans, d1, d2, d3],
+        correctAnswer: ans,
+        solutionSteps: [
+          `$E(X) = (${v0})\\left(\\frac{1}{4}\\right) + (${v1})\\left(\\frac{1}{2}\\right) + (${v2})\\left(\\frac{1}{4}\\right) = ${ex}$`,
+          `$E(X^2) = (${v0}^2)\\left(\\frac{1}{4}\\right) + (${v1}^2)\\left(\\frac{1}{2}\\right) + (${v2}^2)\\left(\\frac{1}{4}\\right) = ${fmtRat(addRat(vx, rat(ex * ex, 1)))}$`,
+          `$\\text{Var}(X) = E(X^2) - [E(X)]^2 = ${fmtRat(vx)}$`
+        ]
+      });
+    }
+
+    function genMedium4(id) {
+      // Combine E(aX + b) and Var(aX + b) from given E(X) and Var(X)
+      const ex = randInt(3, 7);
+      const vx = randInt(2, 5);
+      const a = pickRandom([2, 3]);
+      const b = pickRandom([-5, 4, 6]);
+
+      const eNew = a * ex + b;
+      const vNew = a * a * vx;
+
+      const ans = `$E(Y) = ${eNew}$ และ $\\text{Var}(Y) = ${vNew}$`;
+      const d1 = `$E(Y) = ${eNew}$ และ $\\text{Var}(Y) = ${a * vx + b}$`;
+      const d2 = `$E(Y) = ${a * ex}$ และ $\\text{Var}(Y) = ${vNew}$`;
+      const d3 = `$E(Y) = ${eNew}$ และ $\\text{Var}(Y) = ${a * vx}$`;
+
+      return buildQuestion({
+        id,
+        difficulty: 'ปานกลาง',
+        domain: 'P',
+        indicator: 'คำนวณค่าคาดหมายและความแปรปรวนของตัวแปรสุ่มแปลงเชิงเส้น $Y = aX + b$',
+        topicTag: 'แปลงเชิงเส้น $Y=aX+b$',
+        stem: `กำหนด $E(X) = ${ex}$ และ $\\text{Var}(X) = ${vx}$ หากกำหนด $Y = ${a}X ${fmtNumSigned(b)}$ จงหา $E(Y)$ และ $\\text{Var}(Y)$`,
+        choices: [ans, d1, d2, d3],
+        correctAnswer: ans,
+        solutionSteps: [
+          `$E(Y) = E(${a}X ${fmtNumSigned(b)}) = ${a}(${ex}) ${fmtNumSigned(b)} = ${eNew}$`,
+          `$\\text{Var}(Y) = \\text{Var}(${a}X ${fmtNumSigned(b)}) = (${a})^2(${vx}) = ${vNew}$`
+        ]
+      });
+    }
+
+    function genMedium5(id) {
+      // Find a when Var(aX + b) is given along with Var(X)
+      const vx = randInt(2, 5);
+      const a = pickRandom([2, 3, 4, 5]);
+      const vTarget = a * a * vx;
+      const b = randInt(1, 10);
+
+      const ans = `$${a}$`;
+      const d1 = `$${vTarget}$`;
+      const d2 = `$${Math.max(1, a - 1)}$`;
+      const d3 = `$${a * 2}$`;
+
+      return buildQuestion({
+        id,
+        difficulty: 'ปานกลาง',
+        domain: 'P',
+        indicator: 'แก้สมการหาสัมประสิทธิ์ $a$ ($a > 0$) จากความสัมพันธ์ $\\text{Var}(aX + b) = a^2\\text{Var}(X)$',
+        topicTag: 'ย้ายข้างหา $a$',
+        stem: `กำหนดให้ $\\text{Var}(X) = ${vx}$ และ $\\text{Var}(aX + ${b}) = ${vTarget}$ เมื่อ $a > 0$ จงหาค่าของ $a$`,
+        choices: [ans, d1, d2, d3],
+        correctAnswer: ans,
+        solutionSteps: [
+          `จาก $\\text{Var}(aX + ${b}) = a^2\\text{Var}(X)$`,
+          `แทนค่าจะได้ $${vTarget} = a^2 \\times ${vx} \\Rightarrow a^2 = \\frac{${vTarget}}{${vx}} = ${a * a}$`,
+          `เนื่องจาก $a > 0$ จึงได้ $a = ${a}$`
+        ]
+      });
+    }
+
+    function genMedium6(id) {
+      // Find b when E(aX + b) is given along with E(X) and a
+      const ex = randInt(4, 9);
+      const a = pickRandom([2, 3]);
+      const b = pickRandom([-7, -4, 5, 8, 11]);
+      const eTarget = a * ex + b;
+
+      const ans = `$${b}$`;
+      const d1 = `$${-b}$`;
+      const d2 = `$${eTarget - ex}$`;
+      const d3 = `$${b + a}$`;
+
+      return buildQuestion({
+        id,
+        difficulty: 'ปานกลาง',
+        domain: 'P',
+        indicator: 'แก้สมการหาค่าคงที่ $b$ จากสมบัติเชิงเส้น $E(aX + b) = aE(X) + b$',
+        topicTag: 'ย้ายข้างหา $b$',
+        stem: `กำหนดให้ $E(X) = ${ex}$ และ $E(${a}X + b) = ${eTarget}$ จงหาค่าของ $b$`,
+        choices: [ans, d1, d2, d3],
+        correctAnswer: ans,
+        solutionSteps: [
+          `จากสูตร $E(${a}X + b) = ${a}E(X) + b$`,
+          `แทนค่าจะได้ $${eTarget} = ${a}(${ex}) + b = ${a * ex} + b$`,
+          `ดังนั้น $b = ${eTarget} - ${a * ex} = ${b}$`
+        ]
+      });
+    }
+
+    function genMedium7(id) {
+      // Standard deviation SD(aX + b) = |a| SD(X)
+      const sdX = randInt(2, 6);
+      const a = pickRandom([2, 3, 4, 5]);
+      const b = randInt(3, 12);
+      const sdNew = a * sdX;
+
+      const ans = `$${sdNew}$`;
+      const d1 = `$${a * a * sdX}$`;
+      const d2 = `$${sdNew + b}$`;
+      const d3 = `$${sdX + b}$`;
+
+      return buildQuestion({
+        id,
+        difficulty: 'ปานกลาง',
+        domain: 'K',
+        indicator: 'เชื่อมโยงความแปรปรวนและส่วนเบี่ยงเบนมาตรฐานของการแปลงเชิงเส้น',
+        topicTag: 'ส่วนเบี่ยงเบนมาตรฐาน',
+        stem: `ตัวแปรสุ่ม $X$ มีส่วนเบี่ยงเบนมาตรฐานเท่ากับ $${sdX}$ จงหาส่วนเบี่ยงเบนมาตรฐานของตัวแปรสุ่ม $W = ${a}X + ${b}$`,
+        choices: [ans, d1, d2, d3],
+        correctAnswer: ans,
+        solutionSteps: [
+          `$\\text{Var}(W) = \\text{Var}(${a}X + ${b}) = (${a})^2\\text{Var}(X) = ${a * a}(${sdX}^2)$`,
+          `ส่วนเบี่ยงเบนมาตรฐานคือรากที่สองที่เป็นบวกของความแปรปรวน: $\\text{SD}(W) = \\sqrt{${a * a}(${sdX}^2)} = ${a} \\times ${sdX} = ${sdNew}$`
+        ]
+      });
+    }
+
+    function genMedium8(id) {
+      // Two unknown probabilities with known sum = 1 and E(X)
+      // X in {0, 1, 2}, P(X=2) = 1/5, let P(X=0) = p0, P(X=1) = p1
+      // p0 + p1 = 4/5; E(X) = 0*p0 + 1*p1 + 2*(1/5) = p1 + 2/5.
+      // Choose p1 = 2/5 => p0 = 2/5, E(X) = 4/5.
+      const p2 = rat(1, 5);
+      const p1 = rat(2, 5);
+      const p0 = subRat(subRat(rat(1, 1), p2), p1);
+      const ex = addRat(p1, mulRat(rat(2, 1), p2));
+
+      const ans = `$P(X=0) = ${fmtRat(p0)}$ และ $P(X=1) = ${fmtRat(p1)}$`;
+      const d1 = `$P(X=0) = ${fmtRat(p1)}$ และ $P(X=1) = ${fmtRat(p0)}$`;
+      const d2 = `$P(X=0) = \\frac{1}{5}$ และ $P(X=1) = \\frac{3}{5}$`;
+      const d3 = `$P(X=0) = \\frac{3}{5}$ และ $P(X=1) = \\frac{1}{5}$`;
+
+      return buildQuestion({
+        id,
+        difficulty: 'ปานกลาง',
+        domain: 'P',
+        indicator: 'แก้ระบบสมการจาก $\\sum P(X = x) = 1$ และ $E(X) = \\sum x P(X = x)$',
+        topicTag: 'ระบบสมการ PMF',
+        stem: `ตัวแปรสุ่ม $X$ มีค่าที่เป็นไปได้ $0, 1, 2$ โดย $P(X = 2) = ${fmtRat(p2)}$ และ $E(X) = ${fmtRat(ex)}$ จงหา $P(X = 0)$ และ $P(X = 1)$`,
+        choices: [ans, d1, d2, d3],
+        correctAnswer: ans,
+        solutionSteps: [
+          `จาก $\\sum P(X=x) = 1$: $P(X=0) + P(X=1) + ${fmtRat(p2)} = 1 \\Rightarrow P(X=0) + P(X=1) = ${fmtRat(subRat(rat(1, 1), p2))}$`,
+          `จาก $E(X) = ${fmtRat(ex)}$: $0\\cdot P(X=0) + 1\\cdot P(X=1) + 2(${fmtRat(p2)}) = ${fmtRat(ex)}$`,
+          `จะได้ $P(X=1) = ${fmtRat(p1)}$ และเมื่อแทนกลับจะได้ $P(X=0) = ${fmtRat(p0)}$`
+        ]
+      });
+    }
+
+    function genMedium9(id) {
+      // Applied problem: weekly bonus / salary transformation
+      const baseWage = pickRandom([500, 600, 800, 1000]);
+      const bonusPerUnit = pickRandom([50, 100, 150, 200]);
+      const avgUnits = randInt(4, 9);
+      const totalE = baseWage + bonusPerUnit * avgUnits;
+
+      const ans = `$${totalE.toLocaleString()}$ บาท`;
+      const d1 = `$${(baseWage + bonusPerUnit) * avgUnits}$ บาท`;
+      const d2 = `$${(baseWage * avgUnits + bonusPerUnit).toLocaleString()}$ บาท`;
+      const d3 = `$${(bonusPerUnit * avgUnits).toLocaleString()}$ บาท`;
+
+      return buildQuestion({
+        id,
+        difficulty: 'ปานกลาง',
+        domain: 'P',
+        indicator: 'สร้างตัวแบบเชิงเส้น $aX + b$ และคำนวณค่าคาดหมายในบริบทจริง',
+        topicTag: 'ประยุกต์รายได้',
+        stem: `พนักงานขายได้ค่าจ้างคงที่วันละ $${baseWage}$ บาท และได้ค่าคอมมิชชันชิ้นละ $${bonusPerUnit}$ บาท ถ้าจำนวนชิ้น $X$ ที่ขายได้ต่อวันมีค่าคาดหมาย $E(X) = ${avgUnits}$ จงหารายได้คาดหมายต่อวัน`,
+        choices: [ans, d1, d2, d3],
+        correctAnswer: ans,
+        solutionSteps: [
+          `กำหนดตัวแปรสุ่มรายได้ต่อวันเป็น $Y = ${bonusPerUnit}X + ${baseWage}$`,
+          `ใช้สมบัติ $E(Y) = ${bonusPerUnit}E(X) + ${baseWage} = ${bonusPerUnit}(${avgUnits}) + ${baseWage}$`,
+          `คำนวณได้ $${bonusPerUnit * avgUnits} + ${baseWage} = ${totalE}$ บาท`
+        ]
+      });
+    }
+
+    function genMedium10(id) {
+      // Evaluating seriousness/precision in checking PMF & variance formulas
+      const ans = `ต้องตรวจสอบครบทั้งสองเงื่อนไขคือ $P(X = x) \\ge 0$ ทุกค่า $x$ และ $\\sum P(X = x) = 1$`;
+      const d1 = `ตรวจสอบเฉพาะ $\\sum P(X = x) = 1$ ก็เพียงพอแล้ว`;
+      const d2 = `ตรวจสอบเฉพาะว่าค่าตัวแปรสุ่ม $x$ เป็นจำนวนเต็มบวก`;
+      const d3 = `ตรวจสอบเฉพาะว่าค่าสูงสุดของ $P(X = x)$ ไม่เกิน $0.5$`;
+
+      return buildQuestion({
+        id,
+        difficulty: 'ปานกลาง',
+        domain: 'A',
+        indicator: 'ประเมินความครบถ้วนของการตรวจสอบคุณสมบัติฟังก์ชันมวลความน่าจะเป็นอย่างรอบคอบ',
+        topicTag: 'ความรอบคอบเชิงนิยาม',
+        stem: `ในการตรวจงานเพื่อนที่สร้างฟังก์ชันมวลความน่าจะเป็นของตัวแปรสุ่มไม่ต่อเนื่อง วิธีตรวจสอบที่รอบคอบและถูกต้องที่สุดคือข้อใด`,
+        choices: [ans, d1, d2, d3],
+        correctAnswer: ans,
+        solutionSteps: [
+          `หากมีค่าความน่าจะเป็นติดลบ เช่น $-0.2$ และอีกค่าเป็น $1.2$ ผลรวมอาจเท่ากับ $1$ ได้ แต่ขัดต่อนิยามความน่าจะเป็น`,
+          `จึงต้องตรวจสอบควบคู่กันทั้ง $0 \\le P(X = x) \\le 1$ ทุกค่า $x$ และ $\\sum P(X = x) = 1$`
+        ]
+      });
+    }
+
+    // --- HARD (10 Generators) ---
+
+    function genHard1(id) {
+      // Quadratic PMF normalization: P(X = x) = c * x^2 for x = 1, 2, 3
+      // 1^2 + 2^2 + 3^2 = 14 => c = 1/14
+      const c = rat(1, 14);
+      const ex = addRat(addRat(mulRat(rat(1), mulRat(rat(1), c)), mulRat(rat(2), mulRat(rat(4), c))), mulRat(rat(3), mulRat(rat(9), c)));
+      // (1 + 8 + 27)/14 = 36/14 = 18/7
+      const ans = `$c = \\frac{1}{14}$ และ $E(X) = ${fmtRat(ex)}$`;
+      const d1 = `$c = \\frac{1}{6}$ และ $E(X) = \\frac{14}{6}$`;
+      const d2 = `$c = \\frac{1}{14}$ และ $E(X) = \\frac{14}{36}$`;
+      const d3 = `$c = \\frac{1}{9}$ และ $E(X) = ${fmtRat(ex)}$`;
+
+      return buildQuestion({
+        id,
+        difficulty: 'ยาก',
+        domain: 'P',
+        indicator: 'หาค่าคงตัว PMF แบบกำลังสองและคำนวณค่าคาดหมาย $E(X)$',
+        topicTag: 'PMF กำลังสอง',
+        stem: `กำหนดฟังก์ชันมวลความน่าจะเป็น $P(X = x) = cx^2$ สำหรับ $x \\in \\{1, 2, 3\\}$ จงหาค่า $c$ และค่าคาดหมาย $E(X)$`,
+        choices: [ans, d1, d2, d3],
+        correctAnswer: ans,
+        solutionSteps: [
+          `หาค่า $c$ จาก $\\sum_{x=1}^{3} cx^2 = c(1^2 + 2^2 + 3^2) = c(1 + 4 + 9) = 14c = 1 \\Rightarrow c = \\frac{1}{14}$`,
+          `หาค่าคาดหมาย: $E(X) = 1\\left(\\frac{1}{14}\\right) + 2\\left(\\frac{4}{14}\\right) + 3\\left(\\frac{9}{14}\\right) = \\frac{1 + 8 + 27}{14} = \\frac{36}{14} = ${fmtRat(ex)}$`
+        ]
+      });
+    }
+
+    function genHard2(id) {
+      // Full variance calculation from table: X in {-1, 0, 1, 2} with probs 1/4, 1/4, 1/4, 1/4
+      // E(X) = (-1+0+1+2)/4 = 2/4 = 1/2
+      // E(X^2) = (1+0+1+4)/4 = 6/4 = 3/2
+      // Var(X) = 3/2 - (1/2)^2 = 3/2 - 1/4 = 5/4
+      // Then Y = 2X + 3 => Var(Y) = 4 * (5/4) = 5
+      const a = randInt(2, 4);
+      const b = randInt(1, 6);
+      const vx = rat(5, 4);
+      const vy = mulRat(rat(a * a), vx);
+
+      const ans = `$${fmtRat(vy)}$`;
+      const d1 = `$${fmtRat(vx)}$`;
+      const d2 = `$${fmtRat(addRat(mulRat(rat(a), vx), rat(b)))}$`;
+      const d3 = `$${fmtRat(mulRat(rat(a), vx))}$`;
+
+      return buildQuestion({
+        id,
+        difficulty: 'ยาก',
+        domain: 'P',
+        indicator: 'คำนวณ $\\text{Var}(X)$ จากตารางแล้วหา $\\text{Var}(aX + b)$ แบบครบขั้นตอน',
+        topicTag: 'ตารางสู่ $\\text{Var}(aX+b)$',
+        stem: `ตัวแปรสุ่ม $X$ มีค่าที่เป็นไปได้ $-1, 0, 1, 2$ แต่ละค่ามีความน่าจะเป็นเท่ากันคือ $\\frac{1}{4}$ หากกำหนด $Y = ${a}X + ${b}$ จงหาค่า $\\text{Var}(Y)$`,
+        choices: [ans, d1, d2, d3],
+        correctAnswer: ans,
+        solutionSteps: [
+          `คำนวณ $E(X) = \\frac{-1 + 0 + 1 + 2}{4} = \\frac{1}{2}$`,
+          `คำนวณ $E(X^2) = \\frac{(-1)^2 + 0^2 + 1^2 + 2^2}{4} = \\frac{6}{4} = \\frac{3}{2}$`,
+          `หา $\\text{Var}(X) = E(X^2) - [E(X)]^2 = \\frac{3}{2} - \\left(\\frac{1}{2}\\right)^2 = \\frac{5}{4}$`,
+          `ใช้สมบัติ $\\text{Var}(Y) = \\text{Var}(${a}X + ${b}) = (${a})^2 \\times \\frac{5}{4} = ${fmtRat(vy)}$`
+        ]
+      });
+    }
+
+    function genHard3(id) {
+      // Expecting E((aX + b)^2) using E(Y^2) = Var(Y) + [E(Y)]^2
+      const ex = randInt(1, 3);
+      const vx = randInt(1, 3);
+      const a = 2;
+      const b = 1;
+      // Y = 2X + 1 => E(Y) = 2*ex + 1, Var(Y) = 4*vx
+      // E(Y^2) = Var(Y) + [E(Y)]^2
+      const ey = a * ex + b;
+      const vy = a * a * vx;
+      const ey2 = vy + ey * ey;
+
+      const ans = `$${ey2}$`;
+      const d1 = `$${ey * ey}$`;
+      const d2 = `$${vy + ex * ex}$`;
+      const d3 = `$${a * a * (vx + ex * ex)}$`;
+
+      return buildQuestion({
+        id,
+        difficulty: 'ยาก',
+        domain: 'P',
+        indicator: 'เชื่อมโยง $\\text{Var}(Y) = E(Y^2) - [E(Y)]^2$ กับการแปลงเชิงเส้น $Y = aX + b$',
+        topicTag: 'หา $E[(aX+b)^2]$',
+        stem: `กำหนดให้ $E(X) = ${ex}$ และ $\\text{Var}(X) = ${vx}$ จงหาค่าของ $E[(${a}X + ${b})^2]$`,
+        choices: [ans, d1, d2, d3],
+        correctAnswer: ans,
+        solutionSteps: [
+          `ให้ $Y = ${a}X + ${b}$ จะได้ $E(Y) = ${a}(${ex}) + ${b} = ${ey}$ และ $\\text{Var}(Y) = ${a}^2(${vx}) = ${vy}$`,
+          `จากความสัมพันธ์ $\\text{Var}(Y) = E(Y^2) - [E(Y)]^2$`,
+          `จะได้ $E(Y^2) = \\text{Var}(Y) + [E(Y)]^2 = ${vy} + ${ey}^2 = ${vy} + ${ey * ey} = ${ey2}$`
+        ]
+      });
+    }
+
+    function genHard4(id) {
+      // Proof step / mathematical identity for Var(aX + b) = a^2 Var(X)
+      const ans = `$\\text{Var}(aX + b) = E[(aX + b - (aE(X) + b))^2] = E[a^2(X - E(X))^2] = a^2\\text{Var}(X)$`;
+      const d1 = `$\\text{Var}(aX + b) = a\\text{Var}(X) + b$`;
+      const d2 = `$\\text{Var}(aX + b) = a^2\\text{Var}(X) + b^2$`;
+      const d3 = `$\\text{Var}(aX + b) = (a + b)^2\\text{Var}(X)$`;
+
+      return buildQuestion({
+        id,
+        difficulty: 'ยาก',
+        domain: 'K',
+        indicator: 'เข้าใจการพิสูจน์สมบัติ $\\text{Var}(aX + b) = a^2\\text{Var}(X)$ จากนิยามความแปรปรวน',
+        topicTag: 'พิสูจน์ $\\text{Var}(aX+b)$',
+        stem: `ข้อใดแสดงการพิสูจน์สมบัติความแปรปรวนของตัวแปรสุ่มแปลงเชิงเส้นได้ถูกต้องตามนิยาม`,
+        choices: [ans, d1, d2, d3],
+        correctAnswer: ans,
+        solutionSteps: [
+          `ค่าคงที่ $b$ หักล้างกันในผลต่างระหว่าง $aX + b$ กับค่าคาดหมาย $aE(X) + b$`,
+          `เหลือเพียงส่วนเบี่ยงเบน $a(X - E(X))$ เมื่อยกกำลังสองจะได้ $a^2(X - E(X))^2$ และหาค่าคาดหมายได้ $a^2\\text{Var}(X)$`
+        ]
+      });
+    }
+
+    function genHard5(id) {
+      // Two-stage transformation: first Z = cX + d, then W = mZ + k
+      const ex = randInt(2, 5);
+      const vx = randInt(1, 4);
+      const c = 2, d = 3;
+      const m = 3, k = -2;
+      // W = m(cX + d) + k = mcX + (md + k)
+      const totalA = m * c;
+      const totalB = m * d + k;
+      const ew = totalA * ex + totalB;
+      const vw = totalA * totalA * vx;
+
+      const ans = `$E(W) = ${ew}$ และ $\\text{Var}(W) = ${vw}$`;
+      const d1 = `$E(W) = ${ew}$ และ $\\text{Var}(W) = ${totalA * vx}$`;
+      const d2 = `$E(W) = ${m * ex + k}$ และ $\\text{Var}(W) = ${vw}$`;
+      const d3 = `$E(W) = ${ew}$ และ $\\text{Var}(W) = ${vw + Math.abs(totalB)}$`;
+
+      return buildQuestion({
+        id,
+        difficulty: 'ยาก',
+        domain: 'P',
+        indicator: 'ประยุกต์การแปลงเชิงเส้นซ้อนกันหลายขั้นตอนสำหรับค่าคาดหมายและความแปรปรวน',
+        topicTag: 'แปลงเชิงเส้นซ้อน',
+        stem: `กำหนด $E(X) = ${ex}$ และ $\\text{Var}(X) = ${vx}$ โดย $Z = ${c}X + ${d}$ และ $W = ${m}Z ${fmtNumSigned(k)}$ จงหา $E(W)$ และ $\\text{Var}(W)$`,
+        choices: [ans, d1, d2, d3],
+        correctAnswer: ans,
+        solutionSteps: [
+          `แทนค่า $Z$ ลงใน $W$: $W = ${m}(${c}X + ${d}) ${fmtNumSigned(k)} = ${totalA}X ${fmtNumSigned(totalB)}$`,
+          `$E(W) = ${totalA}(${ex}) ${fmtNumSigned(totalB)} = ${ew}$`,
+          `$\\text{Var}(W) = (${totalA})^2(${vx}) = ${totalA * totalA} \\times ${vx} = ${vw}$`
+        ]
+      });
+    }
+
+    function genHard6(id) {
+      // Standardized-like score or grading curve transformation: S_new = a * S_old + b
+      // Suppose original test score X has E(X) = 60, Var(X) = 25 (SD = 5).
+      // Curve S = 0.8X + 20 => E(S) = 68, Var(S) = 0.64 * 25 = 16
+      const ex = pickRandom([50, 60, 70]);
+      const sd = pickRandom([5, 10]);
+      const vx = sd * sd;
+      const aNum = 4, aDen = 5; // 0.8
+      const b = 20;
+      const eNew = (aNum * ex) / aDen + b;
+      const vNew = ((aNum * aNum) / (aDen * aDen)) * vx;
+
+      const ans = `ค่าเฉลี่ยใหม่ $= ${eNew}$ และความแปรปรวนใหม่ $= ${vNew}$`;
+      const d1 = `ค่าเฉลี่ยใหม่ $= ${eNew}$ และความแปรปรวนใหม่ $= ${vNew + b}$`;
+      const d2 = `ค่าเฉลี่ยใหม่ $= ${ex + b}$ และความแปรปรวนใหม่ $= ${vNew}$`;
+      const d3 = `ค่าเฉลี่ยใหม่ $= ${eNew}$ และความแปรปรวนใหม่ $= ${vx}$`;
+
+      return buildQuestion({
+        id,
+        difficulty: 'ยาก',
+        domain: 'P',
+        indicator: 'วิเคราะห์การปรับคะแนนสอบด้วยสมการเชิงเส้นต่อค่าเฉลี่ยและความแปรปรวน',
+        topicTag: 'ปรับคะแนนสอบ',
+        stem: `คะแนนสอบ $X$ ของนักเรียนมีค่าคาดหมาย $E(X) = ${ex}$ และส่วนเบี่ยงเบนมาตรฐาน $\\text{SD}(X) = ${sd}$ ครูปรับคะแนนใหม่เป็น $S = \\frac{4}{5}X + ${b}$ จงหาค่าคาดหมายและความแปรปรวนของคะแนนใหม่`,
+        choices: [ans, d1, d2, d3],
+        correctAnswer: ans,
+        solutionSteps: [
+          `ความแปรปรวนเดิมคือ $\\text{Var}(X) = (${sd})^2 = ${vx}$`,
+          `ค่าคาดหมายใหม่: $E(S) = \\frac{4}{5}(${ex}) + ${b} = ${eNew}$`,
+          `ความแปรปรวนใหม่: $\\text{Var}(S) = \\left(\\frac{4}{5}\\right)^2 \\times ${vx} = \\frac{16}{25} \\times ${vx} = ${vNew}$`
+        ]
+      });
+    }
+
+    function genHard7(id) {
+      // Parameter k in PMF P(X = x) = k(x + 1) for x = 0, 1, 2, 3
+      // Sum (x+1) for x=0..3 is 1 + 2 + 3 + 4 = 10 => k = 1/10
+      // E(X) = 0*(1/10) + 1*(2/10) + 2*(3/10) + 3*(4/10) = (0 + 2 + 6 + 12)/10 = 20/10 = 2
+      const ans = `$k = \\frac{1}{10}$ และ $E(X) = 2$`;
+      const d1 = `$k = \\frac{1}{6}$ และ $E(X) = 2$`;
+      const d2 = `$k = \\frac{1}{10}$ และ $E(X) = \\frac{14}{10}$`;
+      const d3 = `$k = \\frac{1}{10}$ และ $E(X) = 3$`;
+
+      return buildQuestion({
+        id,
+        difficulty: 'ยาก',
+        domain: 'P',
+        indicator: 'หาค่าคงตัวและค่าคาดหมายจาก PMF รูปแบบเชิงเส้นของตัวแปรสุ่ม',
+        topicTag: 'PMF เชิงเส้น',
+        stem: `กำหนดฟังก์ชันมวลความน่าจะเป็น $P(X = x) = k(x + 1)$ สำหรับ $x \\in \\{0, 1, 2, 3\\}$ จงหาค่า $k$ และค่าคาดหมาย $E(X)$`,
+        choices: [ans, d1, d2, d3],
+        correctAnswer: ans,
+        solutionSteps: [
+          `หาค่า $k$ จาก $\\sum_{x=0}^{3} k(x + 1) = k(1 + 2 + 3 + 4) = 10k = 1 \\Rightarrow k = \\frac{1}{10}$`,
+          `หาค่าคาดหมาย: $E(X) = 0\\left(\\frac{1}{10}\\right) + 1\\left(\\frac{2}{10}\\right) + 2\\left(\\frac{3}{10}\\right) + 3\\left(\\frac{4}{10}\\right) = \\frac{20}{10} = 2$`
+        ]
+      });
+    }
+
+    function genHard8(id) {
+      // Compare two linear transformations for minimum variance
+      const vx = 4;
+      // Option A: 3X + 10 => Var = 9*4 = 36
+      // Option B: 2X + 50 => Var = 4*4 = 16
+      const ans = `แบบที่ 2 มีความแปรปรวนน้อยกว่า ($16 < 36$) เพราะสัมประสิทธิ์หน้า $X$ น้อยกว่าแม้บวกค่าคงที่มากกว่า`;
+      const d1 = `แบบที่ 1 มีความแปรปรวนน้อยกว่าเพราะบวกค่าคงที่ $10$ น้อยกว่า $50$`;
+      const d2 = `ทั้งสองแบบมีความแปรปรวนเท่ากันเพราะเกิดจากตัวแปรสุ่ม $X$ ตัวเดียวกัน`;
+      const d3 = `แบบที่ 2 มีความแปรปรวนมากกว่าเพราะบวกเพิ่มถึง $50$`;
+
+      return buildQuestion({
+        id,
+        difficulty: 'ยาก',
+        domain: 'K',
+        indicator: 'วิเคราะห์ผลกระทบของตัวคูณ $a$ และค่าเลื่อน $b$ ต่อความแปรปรวนเชิงเปรียบเทียบ',
+        topicTag: 'เปรียบเทียบการกระจาย',
+        stem: `กำหนดให้ $\\text{Var}(X) = 4$ พิจารณาตัวแปรสุ่มแปลง 2 แบบ คือ แบบที่ 1: $Y_1 = 3X + 10$ และ แบบที่ 2: $Y_2 = 2X + 50$ ข้อใดถูกต้อง`,
+        choices: [ans, d1, d2, d3],
+        correctAnswer: ans,
+        solutionSteps: [
+          `$\\text{Var}(Y_1) = 3^2 \\times 4 = 36$`,
+          `$\\text{Var}(Y_2) = 2^2 \\times 4 = 16$`,
+          `ค่าคงที่ที่บวกเพิ่มไม่มีผลต่อความแปรปรวน แต่ตัวคูณ $a$ ถูกยกกำลังสองจึงกำหนดขนาดความแปรปรวน`
+        ]
+      });
+    }
+
+    function genHard9(id) {
+      // Given E(aX + b) and Var(aX + b), find E(X) and Var(X) working backward
+      // Suppose Y = 2X - 4 has E(Y) = 10 => 2E(X) - 4 = 10 => E(X) = 7
+      // and Var(Y) = 36 => 4Var(X) = 36 => Var(X) = 9
+      const a = 2;
+      const b = -4;
+      const ex = randInt(5, 9);
+      const vx = randInt(4, 9);
+      const ey = a * ex + b;
+      const vy = a * a * vx;
+
+      const ans = `$E(X) = ${ex}$ และ $\\text{Var}(X) = ${vx}$`;
+      const d1 = `$E(X) = ${ey}$ และ $\\text{Var}(X) = ${vy}$`;
+      const d2 = `$E(X) = ${ex}$ และ $\\text{Var}(X) = ${vy}$`;
+      const d3 = `$E(X) = ${ey - b}$ และ $\\text{Var}(X) = ${vx}$`;
+
+      return buildQuestion({
+        id,
+        difficulty: 'ยาก',
+        domain: 'P',
+        indicator: 'แก้สมการย้อนกลับจากค่าคาดหมายและความแปรปรวนของ $Y = aX + b$ เพื่อหาของ $X$',
+        topicTag: 'ย้อนกลับหา $E(X), \\text{Var}(X)$',
+        stem: `หากตัวแปรสุ่ม $Y = ${a}X ${fmtNumSigned(b)}$ มีค่าคาดหมาย $E(Y) = ${ey}$ และความแปรปรวน $\\text{Var}(Y) = ${vy}$ จงหา $E(X)$ และ $\\text{Var}(X)$`,
+        choices: [ans, d1, d2, d3],
+        correctAnswer: ans,
+        solutionSteps: [
+          `จาก $E(Y) = ${a}E(X) ${fmtNumSigned(b)} = ${ey} \\Rightarrow ${a}E(X) = ${ey - b} \\Rightarrow E(X) = ${ex}$`,
+          `จาก $\\text{Var}(Y) = (${a})^2\\text{Var}(X) = ${vy} \\Rightarrow ${a * a}\\text{Var}(X) = ${vy} \\Rightarrow \\text{Var}(X) = ${vx}$`
+        ]
+      });
+    }
+
+    function genHard10(id) {
+      // Synthesis problem: choosing between two random variables / lotteries
+      const ans = `ต้องคำนวณทั้งค่าคาดหมาย $E(X)$ และความแปรปรวน $\\text{Var}(X)$ เพื่อเปรียบเทียบผลตอบแทนเฉลี่ยและความเสี่ยงร่วมกันอย่างเป็นระบบ`;
+      const d1 = `เลือกตัวแปรสุ่มที่มีค่า $x$ สูงสุดเพียงค่าเดียวโดยไม่ดูความน่าจะเป็น`;
+      const d2 = `ใช้สูตร $\\text{Var}(aX + b) = a\\text{Var}(X) + b$ เพื่อให้คำนวณเร็วขึ้น`;
+      const d3 = `ตัดค่าความน่าจะเป็นออกแล้วหาค่าเฉลี่ยเลขคณิตของค่า $x$ ทั้งหมด`;
+
+      return buildQuestion({
+        id,
+        difficulty: 'ยาก',
+        domain: 'A',
+        indicator: 'สังเคราะห์แนวคิดเรื่อง PMF ค่าคาดหมาย และความแปรปรวนในการแก้ปัญหาเชิงวิเคราะห์',
+        topicTag: 'สังเคราะห์แนวคิด',
+        stem: `ในการวิเคราะห์ตัวแปรสุ่มไม่ต่อเนื่องหลายรูปแบบเพื่อเปรียบเทียบประสิทธิภาพและความเสถียร ข้อใดแสดงการบูรณาการความรู้ได้ถูกต้องที่สุด`,
+        choices: [ans, d1, d2, d3],
+        correctAnswer: ans,
+        solutionSteps: [
+          `การวิเคราะห์ตัวแปรสุ่มไม่ต่อเนื่องอย่างสมบูรณ์ต้องเริ่มจากความถูกต้องของ PMF ($0 \\le P(X=x) \\le 1$ และ $\\sum P(X=x) = 1$)`,
+          `จากนั้นใช้ $E(aX + b) = aE(X) + b$ และ $\\text{Var}(aX + b) = a^2\\text{Var}(X)$ เพื่อประเมินทั้งค่าเฉลี่ยและการกระจาย`
+        ]
+      });
+    }
+
+    /**
+     * Generates a fresh 30-question set (10 Easy, 10 Medium, 10 Hard).
+     * Shuffles question presentation order while renumbering 1..30 cleanly.
+     */
+    function generateThirtyQuestions() {
+      const easyGens = [
+        genEasy1, genEasy2, genEasy3, genEasy4, genEasy5,
+        genEasy6, genEasy7, genEasy8, genEasy9, genEasy10
+      ];
+      const mediumGens = [
+        genMedium1, genMedium2, genMedium3, genMedium4, genMedium5,
+        genMedium6, genMedium7, genMedium8, genMedium9, genMedium10
+      ];
+      const hardGens = [
+        genHard1, genHard2, genHard3, genHard4, genHard5,
+        genHard6, genHard7, genHard8, genHard9, genHard10
+      ];
+
+      const rawPool = [
+        ...easyGens.map((fn, idx) => fn(`E-${idx + 1}`)),
+        ...mediumGens.map((fn, idx) => fn(`M-${idx + 1}`)),
+        ...hardGens.map((fn, idx) => fn(`H-${idx + 1}`))
+      ];
+
+      // Shuffle questions and assign sequential display number 1..30
+      const shuffled = shuffleArray(rawPool).map((q, index) => ({
+        ...q,
+        displayNumber: index + 1
+      }));
+
+      return shuffled;
+    }
+
+    function getDifficultyBadgeClass(diff) {
+      if (diff === 'ง่าย') {
+        return 'bg-sky-100 text-sky-800 border-sky-200';
+      }
+      if (diff === 'ปานกลาง') {
+        return 'bg-amber-100 text-amber-800 border-amber-200';
+      }
+      return 'bg-rose-100 text-rose-800 border-rose-200';
+    }
+
+    function getDomainBadgeClass(domain) {
+      if (domain === 'K') {
+        return 'bg-indigo-100 text-indigo-800 border-indigo-200';
+      }
+      if (domain === 'P') {
+        return 'bg-teal-100 text-teal-800 border-teal-200';
+      }
+      return 'bg-purple-100 text-purple-800 border-purple-200';
+    }
+
+    function getDomainLabel(domain) {
+      if (domain === 'K') return 'ด้าน K (ความรู้ความเข้าใจ)';
+      if (domain === 'P') return 'ด้าน P (ทักษะ/กระบวนการ)';
+      return 'ด้าน A (เจตคติ/การประยุกต์)';
+    }
+
+    /**
+     * Renders the 30 question cards, teacher answer summary panel, and updates counters.
+     */
+    function renderQuiz() {
+      const container = document.getElementById('questions-container');
+      const setBadge = document.getElementById('quiz-set-badge');
+      if (setBadge) {
+        setBadge.textContent = `SET #${String(quizState.setNumber).padStart(3, '0')}`;
+      }
+
+      renderTeacherSummaryPanel();
+
+      const cardsHtml = quizState.questions.map((q) => {
+        const selectedLetter = quizState.studentAnswers[q.id] || null;
+        const showSolution = Boolean(quizState.allTeacherRevealed || quizState.individualRevealed[q.id]);
+
+        const optionsHtml = q.options.map((opt) => {
+          const isSelected = selectedLetter === opt.letter;
+          const isTeacherCorrect = quizState.allTeacherRevealed && opt.letter === q.correctLetter;
+
+          const cardClasses = [
+            'choice-card',
+            'flex',
+            'items-start',
+            'gap-3',
+            isSelected ? 'selected' : '',
+            isTeacherCorrect ? 'teacher-correct' : ''
+          ].filter(Boolean).join(' ');
+
+          return `
+            <div
+              class="${cardClasses}"
+              role="button"
+              tabindex="0"
+              onclick="selectChoice('${q.id}', '${opt.letter}')"
+              onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectChoice('${q.id}','${opt.letter}');}"
+            >
+              <span class="choice-badge mt-0.5">${opt.letter}</span>
+              <div class="text-sm md:text-[15.5px] text-slate-800 flex-1">
+                ${opt.text}
+                ${isTeacherCorrect ? '<span class="ml-2 inline-block text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md">เฉลย</span>' : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const stepsHtml = q.solutionSteps.map((step, idx) => `
+          <li class="text-sm md:text-[15px] text-slate-700">
+            <span class="font-semibold text-slate-900">ขั้นที่ ${idx + 1}:</span> ${step}
+          </li>
+        `).join('');
+
+        return `
+          <article id="q-card-${q.id}" class="question-card bg-white rounded-2xl shadow-sm border border-slate-200 p-5 md:p-6">
+            <!-- Metadata Bar Above Question -->
+            <div class="question-meta-bar flex flex-wrap items-center justify-between gap-2 pb-3 mb-3.5 border-b border-slate-100">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center px-3 py-1 rounded-lg text-sm font-heading font-bold bg-slate-900 text-white">
+                  ข้อที่ ${q.displayNumber}
+                </span>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${getDifficultyBadgeClass(q.difficulty)}">
+                  ระดับ: ${q.difficulty}
+                </span>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${getDomainBadgeClass(q.domain)}">
+                  ${getDomainLabel(q.domain)}
+                </span>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">
+                  ${q.topicTag}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onclick="toggleSingleSolution('${q.id}')"
+                class="no-print text-xs md:text-sm font-semibold text-blue-700 hover:text-blue-900 bg-blue-50 hover:bg-blue-100 border border-blue-200 px-3 py-1 rounded-lg transition cursor-pointer"
+              >
+                ${showSolution ? 'ซ่อนวิธีทำ' : 'ดูวิธีทำข้อนี้'}
+              </button>
+            </div>
+
+            <!-- Learning Indicator Line -->
+            <div class="text-xs md:text-sm text-slate-500 mb-3 flex items-start gap-1.5">
+              <span class="font-semibold text-slate-600 shrink-0">ตัวชี้วัด/จุดประสงค์:</span>
+              <span>${q.indicator}</span>
+            </div>
+
+            <!-- Question Stem -->
+            <div class="question-stem text-base md:text-[17px] font-medium text-slate-900 mb-4 leading-relaxed">
+              ${q.stem}
+            </div>
+
+            <!-- 4 Multiple Choice Options (ก, ข, ค, ง) -->
+            <div class="choices-grid grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
+              ${optionsHtml}
+            </div>
+
+            <!-- Blank Lined Writing Space for Student Work -->
+            <div class="student-work-box mt-3 pt-2">
+              <div class="text-xs font-semibold text-slate-500 mb-1.5 flex items-center justify-between">
+                <span>พื้นที่ทดเลข / แสดงวิธีทำของนักเรียน</span>
+                <span class="text-[11px] text-slate-400">เขียนคำตอบที่เลือก: ${selectedLetter ? `<strong>${selectedLetter}</strong>` : '........'}</span>
+              </div>
+              <div class="writing-lines border border-slate-200 px-3 py-1"></div>
+            </div>
+
+            <!-- Collapsible Step-by-Step Solution Box -->
+            <div class="solution-box ${showSolution ? 'visible-solution block' : 'hidden-solution hidden'} mt-4 p-4 rounded-xl bg-emerald-50/70 border border-emerald-200">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <span class="font-heading font-bold text-sm md:text-base text-emerald-900">
+                  เฉลยคำตอบที่ถูกต้อง: ข้อ <span class="underline">${q.correctLetter}</span> (${q.correctText})
+                </span>
+                <span class="text-xs font-semibold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-md">
+                  วิธีทำอย่างละเอียด
+                </span>
+              </div>
+              <ul class="list-disc pl-5 space-y-1.5">
+                ${stepsHtml}
+              </ul>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      container.innerHTML = cardsHtml;
+      updateAnsweredCount();
+      updateTeacherToggleUI();
+      typesetMath();
+    }
+
+    function renderTeacherSummaryPanel() {
+      const panel = document.getElementById('teacher-summary-panel');
+      const grid = document.getElementById('teacher-summary-grid');
+      if (!panel || !grid) return;
+
+      if (!quizState.allTeacherRevealed) {
+        panel.classList.add('hidden');
+        return;
+      }
+
+      panel.classList.remove('hidden');
+      grid.innerHTML = quizState.questions.map((q) => `
+        <div class="bg-white border border-emerald-200 rounded-xl px-3 py-2 flex items-center justify-between text-sm">
+          <span class="font-semibold text-slate-700">ข้อ ${q.displayNumber}</span>
+          <span class="font-heading font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-lg">
+            ${q.correctLetter}
+          </span>
+        </div>
+      `).join('');
+    }
+
+    function updateAnsweredCount() {
+      const countEl = document.getElementById('answered-count');
+      if (!countEl) return;
+      const answered = Object.keys(quizState.studentAnswers).filter((k) => Boolean(quizState.studentAnswers[k])).length;
+      countEl.textContent = String(answered);
+    }
+
+    function updateTeacherToggleUI() {
+      const labelEl = document.getElementById('btn-teacher-key-label');
+      const pillEl = document.getElementById('teacher-mode-pill');
+      if (labelEl) {
+        labelEl.textContent = quizState.allTeacherRevealed ? 'ซ่อนเฉลยสำหรับครู' : 'เฉลยสำหรับครู';
+      }
+      if (pillEl) {
+        if (quizState.allTeacherRevealed) {
+          pillEl.classList.remove('hidden');
+        } else {
+          pillEl.classList.add('hidden');
+        }
+      }
+    }
+
+    /**
+     * Triggers MathJax typesetting safely after DOM updates.
+     */
+    function typesetMath() {
+      if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+        window.MathJax.typesetPromise().catch((err) => {
+          console.error('MathJax typeset error:', err);
+        });
+      }
+    }
+
+    /* =========================================================================
+       COMMAND BUTTON HANDLERS (1. สร้างแบบทดสอบใหม่, 2. เฉลยสำหรับครู, 3. พิมพ์/บันทึกเป็น pdf)
+       ========================================================================= */
+
+    // Command 1: สร้างแบบทดสอบใหม่
+    function regenerateQuiz() {
+      quizState.setNumber += 1;
+      quizState.questions = generateThirtyQuestions();
+      quizState.studentAnswers = {};
+      quizState.individualRevealed = {};
+      renderQuiz();
+      showBanner(
+        `สร้างแบบทดสอบชุดใหม่ (SET #${String(quizState.setNumber).padStart(3, '0')}) จำนวน 30 ข้อเรียบร้อยแล้ว ทั้งลำดับข้อและตัวเลือก ก-ง ถูกสุ่มใหม่ทั้งหมด`,
+        'info'
+      );
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Command 2: เฉลยสำหรับครู
+    function toggleAllTeacherAnswers() {
+      quizState.allTeacherRevealed = !quizState.allTeacherRevealed;
+      if (!quizState.allTeacherRevealed) {
+        quizState.individualRevealed = {};
+      }
+      renderQuiz();
+      showBanner(
+        quizState.allTeacherRevealed
+          ? 'เปิดเฉลยคำตอบและวิธีทำอย่างละเอียดสำหรับครูครบทั้ง 30 ข้อแล้ว'
+          : 'ซ่อนเฉลยสำหรับครูเรียบร้อยแล้ว',
+        'success'
+      );
+    }
+
+    // Command 3: พิมพ์/บันทึกเป็น pdf
+    function handlePrintPdf() {
+      showBanner('กำลังเตรียมหน้าเอกสารสำหรับพิมพ์หรือบันทึกเป็น PDF (จัดหน้าไม่ให้ตัดข้อข้ามหน้า)...', 'info');
+      typesetMath();
+      setTimeout(() => {
+        window.print();
+      }, 220);
+    }
+
+    // Per-question choice selection
+    function selectChoice(questionId, letter) {
+      if (quizState.studentAnswers[questionId] === letter) {
+        delete quizState.studentAnswers[questionId];
+      } else {
+        quizState.studentAnswers[questionId] = letter;
+      }
+      renderQuiz();
+    }
+
+    // Per-question solution toggle
+    function toggleSingleSolution(questionId) {
+      quizState.individualRevealed[questionId] = !quizState.individualRevealed[questionId];
+      renderQuiz();
+    }
+
+    // Initial load
+    document.addEventListener('DOMContentLoaded', () => {
+      quizState.questions = generateThirtyQuestions();
+      renderQuiz();
+    });
+  </script>
+</body>
+</html>

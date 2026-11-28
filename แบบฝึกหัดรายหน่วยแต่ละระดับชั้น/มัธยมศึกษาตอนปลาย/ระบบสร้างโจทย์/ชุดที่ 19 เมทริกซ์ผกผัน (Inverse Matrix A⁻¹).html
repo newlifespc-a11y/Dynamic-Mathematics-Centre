@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ชุดที่ 19: เมทริกซ์ผกผัน (Inverse Matrix: A⁻¹)</title>
+
+    <!-- Google Fonts: Sarabun & Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- MathJax 3 Configuration (รองรับ bmatrix, dfrac และรอพร้อมก่อนเรนเดอร์) -->
+    <script>
+        window.MathJax = {
+            loader: { load: ['[tex]/ams'] },
+            tex: {
+                packages: { '[+]': ['ams'] },
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true,
+                processEnvironments: true
+            },
+            svg: {
+                fontCache: 'none' // ป้องกันตัวอักษรสมการหายเวลาสั่งพิมพ์ PDF
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre']
+            },
+            startup: {
+                pageReady: () => {
+                    return MathJax.startup.defaultPageReady();
+                }
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+    <style>
+        :root {
+            --primary-color: #1e3a8a;
+            --accent-color: #2563eb;
+            --bg-page: #f1f5f9;
+            --text-main: #1e293b;
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            line-height: 1.65;
+            font-size: 16px;
+            margin: 0;
+            padding: 0;
+        }
+
+        h1, h2, h3, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+
+        /* เฟรมหลักกว้าง 1200px */
+        .main-frame {
+            width: 100%;
+            max-width: 1200px;
+            margin: 24px auto;
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(15, 23, 42, 0.04);
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+        }
+
+        /* เส้นบรรทัดเว้นว่างสำหรับนักเรียนเขียน */
+        .writing-line {
+            height: 32px;
+            border-bottom: 1px dashed #94a3b8;
+            width: 100%;
+            margin-bottom: 2px;
+        }
+
+        /* ป้องกันการตัดข้อคำถามข้ามหน้า */
+        .question-card {
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .summary-box {
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .section-header {
+            break-after: avoid;
+            page-break-after: avoid;
+        }
+
+        /* จัดแต่งสมการ MathJax ให้พอดีบรรทัด */
+        mjx-container {
+            display: inline-grid !important;
+            vertical-align: middle;
+            margin: 1px 2px;
+        }
+
+        mjx-container[display="true"] {
+            display: block !important;
+            margin: 8px 0 !important;
+        }
+
+        /* สไตล์โหมดเฉลยสำหรับครู */
+        body.teacher-mode .teacher-only {
+            display: block !important;
+        }
+
+        body.teacher-mode .student-lines {
+            display: none;
+        }
+
+        body.teacher-mode .choice-correct {
+            background-color: #dcfce7 !important;
+            border-color: #16a34a !important;
+            color: #14532d !important;
+            font-weight: 600;
+            box-shadow: 0 0 0 1px #16a34a;
+        }
+
+        body.teacher-mode .choice-correct .choice-badge {
+            background-color: #16a34a !important;
+            color: #ffffff !important;
+            border-color: #16a34a !important;
+        }
+
+        /* การเลือกตัวเลือกของนักเรียนบนหน้าเว็บ */
+        .choice-option {
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .choice-option:hover {
+            border-color: #93c5fd;
+            background-color: #eff6ff;
+        }
+
+        body:not(.teacher-mode) .choice-option.selected {
+            background-color: #dbeafe;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 1px #2563eb;
+        }
+
+        body:not(.teacher-mode) .choice-option.selected .choice-badge {
+            background-color: #2563eb;
+            color: #ffffff;
+            border-color: #2563eb;
+        }
+
+        /* การตั้งค่าสำหรับการพิมพ์ / บันทึกเป็น PDF */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 12mm 12mm 14mm 12mm;
+            }
+
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            body {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+                font-size: 13.5pt;
+                line-height: 1.5;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .main-frame {
+                max-width: 100% !important;
+                width: 100% !important;
+                margin: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+                border-radius: 0 !important;
+            }
+
+            .print-content {
+                padding: 0 !important;
+            }
+
+            .sheet-header {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+
+            .question-card {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+                border: 1px solid #cbd5e1 !important;
+                box-shadow: none !important;
+                margin-bottom: 12px !important;
+                padding: 12px 14px !important;
+            }
+
+            .summary-box {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+                border: 1.5px solid #475569 !important;
+                background-color: #f8fafc !important;
+                margin-bottom: 16px !important;
+                padding: 12px 14px !important;
+            }
+
+            .section-header {
+                break-after: avoid !important;
+                page-break-after: avoid !important;
+            }
+
+            .page-break-before {
+                break-before: page;
+                page-break-before: always;
+            }
+
+            .writing-line {
+                height: 27px;
+                border-bottom: 1px dashed #64748b !important;
+            }
+
+            .mcq-grid {
+                display: grid !important;
+                grid-template-columns: repeat(2, 1fr) !important;
+                gap: 10px !important;
+            }
+
+            mjx-container svg {
+                max-width: 100% !important;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- แถบควบคุมด้านบน 3 ปุ่ม (ซ่อนอัตโนมัติเมื่อพิมพ์) -->
+    <div class="no-print sticky top-0 z-50 bg-slate-900/95 backdrop-blur-md text-white shadow-lg border-b border-slate-700">
+        <div class="max-w-[1200px] mx-auto px-4 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center font-heading font-bold text-lg shadow-inner">
+                    19
+                </div>
+                <div>
+                    <div class="font-heading font-semibold text-base sm:text-lg leading-tight">ระบบสร้างใบงานและแบบทดสอบคณิตศาสตร์</div>
+                    <div class="text-xs text-slate-300">ชุดที่ 19: เมทริกซ์ผกผัน (Inverse Matrix: A⁻¹)</div>
+                </div>
+            </div>
+
+            <!-- ปุ่มสั่งการ 3 ปุ่ม -->
+            <div class="flex flex-wrap items-center justify-center gap-2.5">
+                <button id="btn-regenerate" onclick="generateAll()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-95 text-white font-heading font-medium text-sm transition shadow-md cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                    <span>สร้างแบบทดสอบใหม่</span>
+                </button>
+
+                <button id="btn-teacher-toggle" onclick="toggleTeacherMode()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-heading font-medium text-sm transition shadow-md cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span id="teacher-btn-text">เฉลยสำหรับครู: ปิด</span>
+                </button>
+
+                <button onclick="printSheet()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-heading font-semibold text-sm transition shadow-md cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                    </svg>
+                    <span>พิมพ์/บันทึกเป็น pdf</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- เฟรมเอกสารหลักความกว้าง 1200px -->
+    <div class="main-frame">
+        <div class="print-content p-6 sm:p-10">
+
+            <!-- ส่วนหัวเอกสาร -->
+            <header class="sheet-header border-b-2 border-slate-800 pb-5 mb-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+                    <div>
+                        <span class="inline-block px-3 py-1 rounded-full bg-blue-100 text-blue-800 font-heading font-semibold text-xs tracking-wide mb-2">
+                            รายวิชาคณิตศาสตร์เพิ่มเติม • เรื่อง เมทริกซ์ (Matrices)
+                        </span>
+                        <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 leading-snug">
+                            ชุดที่ 19: เมทริกซ์ผกผัน (Inverse Matrix: $A^{-1}$)
+                        </h1>
+                        <p class="text-slate-600 text-sm sm:text-base mt-1">
+                            เมทริกซ์ผูกพัน ($\text{adj}(A) = [C_{ij}]^t$) • สูตรหาอินเวอร์ส $A^{-1} = \frac{1}{\det(A)}\text{adj}(A)$ • เมทริกซ์เอกฐานและไม่เอกฐาน
+                        </p>
+                    </div>
+                    <div class="flex-shrink-0 bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-right">
+                        <div class="text-xs text-slate-500">รหัสชุดแบบฝึกหัด</div>
+                        <div id="sheet-seed-code" class="font-mono font-bold text-slate-800 text-base">SET19-0000</div>
+                        <div class="text-xs text-slate-500 mt-0.5">คะแนนเต็ม: 55 คะแนน (ตอนที่ 1: 25 | ตอนที่ 2: 30)</div>
+                    </div>
+                </div>
+
+                <!-- ช่องกรอกข้อมูลนักเรียน -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200 text-sm sm:text-base">
+                    <div class="sm:col-span-5 flex items-end gap-2">
+                        <span class="font-semibold whitespace-nowrap text-slate-700">ชื่อ - สกุล:</span>
+                        <div class="flex-1 border-b border-dotted border-slate-500 h-6"></div>
+                    </div>
+                    <div class="sm:col-span-3 flex items-end gap-2">
+                        <span class="font-semibold whitespace-nowrap text-slate-700">ชั้น:</span>
+                        <div class="flex-1 border-b border-dotted border-slate-500 h-6 text-center text-slate-500 text-xs">ม.5 / .......</div>
+                    </div>
+                    <div class="sm:col-span-2 flex items-end gap-2">
+                        <span class="font-semibold whitespace-nowrap text-slate-700">เลขที่:</span>
+                        <div class="flex-1 border-b border-dotted border-slate-500 h-6"></div>
+                    </div>
+                    <div class="sm:col-span-2 flex items-end gap-2">
+                        <span class="font-semibold whitespace-nowrap text-slate-700">คะแนน:</span>
+                        <div class="flex-1 border-b border-dotted border-slate-500 h-6"></div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- กรอบสรุปสูตรและสาระสำคัญ -->
+            <section class="summary-box bg-gradient-to-br from-blue-50/90 to-indigo-50/70 border border-blue-200 rounded-2xl p-5 sm:p-6 mb-8">
+                <div class="flex items-center gap-2.5 mb-3">
+                    <div class="w-7 h-7 rounded-lg bg-blue-700 text-white flex items-center justify-center font-heading font-bold text-sm">
+                        A⁻¹
+                    </div>
+                    <h2 class="text-lg sm:text-xl font-bold text-blue-950">สรุปสาระสำคัญและสูตรหลักของเมทริกซ์ผกผัน ($A^{-1}$)</h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm sm:text-[15px] text-slate-800">
+                    <div class="bg-white/95 p-4 rounded-xl border border-blue-100 shadow-sm">
+                        <div class="font-heading font-semibold text-blue-900 mb-1">1. เมทริกซ์ไม่เอกฐาน vs เมทริกซ์เอกฐาน</div>
+                        <p>• <strong>เมทริกซ์ไม่เอกฐาน (Non-singular Matrix):</strong> เมทริกซ์จัตุรัส $A$ ที่ $\det(A) \neq 0$ จะ<strong>สามารถหาเมทริกซ์ผกผัน $A^{-1}$ ได้</strong>เสมอ<br>
+                        • <strong>เมทริกซ์เอกฐาน (Singular Matrix):</strong> เมทริกซ์จัตุรัส $A$ ที่ $\det(A) = 0$ จะ<strong>ไม่มีเมทริกซ์ผกผัน $A^{-1}$</strong></p>
+                    </div>
+
+                    <div class="bg-white/95 p-4 rounded-xl border border-blue-100 shadow-sm">
+                        <div class="font-heading font-semibold text-blue-900 mb-1">2. เมทริกซ์ผูกพัน (Adjugate Matrix: $\text{adj}(A)$)</div>
+                        <p>• นิยามทั่วไป: $\text{adj}(A) = [C_{ij}]^t$ (ทรานสโพสของเมทริกซ์โคแฟกเตอร์)<br>
+                        • <strong>สูตรลัดมิติ $2 \times 2$:</strong> ถ้า $A = \begin{bmatrix} a & b \\ c & d \end{bmatrix}$ แล้ว $\text{adj}(A) = \begin{bmatrix} d & -b \\ -c & a \end{bmatrix}$<br>
+                        &nbsp;&nbsp;(สลับที่แนวทแยงหลัก $a \leftrightarrow d$ และเปลี่ยนเครื่องหมายแนวทแยงรอง)</p>
+                    </div>
+
+                    <div class="bg-white/95 p-4 rounded-xl border border-blue-100 shadow-sm">
+                        <div class="font-heading font-semibold text-blue-900 mb-1">3. สูตรการหาเมทริกซ์ผกผัน ($A^{-1}$)</div>
+                        <p>เมื่อ $A$ เป็นเมทริกซ์จัตุรัสที่ $\det(A) \neq 0$:<br>
+                        $$A^{-1} = \dfrac{1}{\det(A)} \text{adj}(A)$$
+                        สำหรับมิติ $2 \times 2$: $A^{-1} = \dfrac{1}{ad - bc} \begin{bmatrix} d & -b \\ -c & a \end{bmatrix}$</p>
+                    </div>
+
+                    <div class="bg-white/95 p-4 rounded-xl border border-blue-100 shadow-sm">
+                        <div class="font-heading font-semibold text-blue-900 mb-1">4. สมบัติสำคัญของเมทริกซ์ผกผัน</div>
+                        <p>• $AA^{-1} = A^{-1}A = I_n$ &nbsp;และ&nbsp; $(A^{-1})^{-1} = A$<br>
+                        • $(AB)^{-1} = B^{-1}A^{-1}$ (สลับลำดับการคูณ)<br>
+                        • $(A^t)^{-1} = (A^{-1})^t$ &nbsp;และ&nbsp; $(kA)^{-1} = \dfrac{1}{k}A^{-1}$ ($k \neq 0$)<br>
+                        • $\det(A^{-1}) = \dfrac{1}{\det(A)}$ &nbsp;และ&nbsp; $\det(\text{adj}(A)) = (\det(A))^{n-1}$</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ตอนที่ 1: ใบงานฝึกทักษะ (แสดงวิธีทำ 5 ข้อ) -->
+            <section class="mb-10">
+                <div class="section-header flex items-center justify-between border-b-2 border-indigo-900 pb-2.5 mb-5">
+                    <div class="flex items-center gap-3">
+                        <span class="px-3 py-1 rounded-lg bg-indigo-900 text-white font-heading font-semibold text-sm">ตอนที่ 1</span>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">ใบงานฝึกทักษะการแสดงวิธีทำ (5 ข้อ • 25 คะแนน)</h2>
+                    </div>
+                    <span class="text-xs sm:text-sm text-slate-500 hidden sm:inline">คำชี้แจง: จงแสดงวิธีทำอย่างละเอียดลงในช่องว่างที่กำหนดให้</span>
+                </div>
+
+                <div id="worksheet-container" class="space-y-5">
+                    <!-- โจทย์ตอนที่ 1 จะถูกสร้างผ่าน JavaScript -->
+                </div>
+            </section>
+
+            <!-- ตอนที่ 2: แบบทดสอบปรนัย 30 ข้อ -->
+            <section class="page-break-before">
+                <div class="section-header flex items-center justify-between border-b-2 border-blue-900 pb-2.5 mb-5">
+                    <div class="flex items-center gap-3">
+                        <span class="px-3 py-1 rounded-lg bg-blue-900 text-white font-heading font-semibold text-sm">ตอนที่ 2</span>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">แบบทดสอบวัดผลสัมฤทธิ์ 4 ตัวเลือก (30 ข้อ • 30 คะแนน)</h2>
+                    </div>
+                    <span class="text-xs sm:text-sm text-slate-500 hidden sm:inline">คำชี้แจง: จงเลือกคำตอบที่ถูกต้องที่สุดเพียงข้อเดียว (ก, ข, ค หรือ ง)</span>
+                </div>
+
+                <div id="mcq-container" class="mcq-grid grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <!-- โจทย์ปรนัย 30 ข้อจะถูกสร้างผ่าน JavaScript -->
+                </div>
+            </section>
+
+            <!-- ท้ายกระดาษ -->
+            <footer class="mt-10 pt-4 border-t border-slate-200 text-center text-xs text-slate-500">
+                เอกสารประกอบการเรียนการสอนคณิตศาสตร์เพิ่มเติม • ชุดที่ 19: เมทริกซ์ผกผัน (Inverse Matrix: $A^{-1}$)
+            </footer>
+        </div>
+    </div>
+
+    <script>
+        // สถานะโหมดเฉลยสำหรับครู
+        let isTeacherMode = false;
+
+        // ฟังก์ชันสั่งแปลงสมการ MathJax อย่างปลอดภัย (รอให้โหลดเสร็จก่อนเสมอ)
+        function typesetMath(elements = null) {
+            if (window.MathJax) {
+                if (MathJax.startup && MathJax.startup.promise) {
+                    MathJax.startup.promise.then(() => {
+                        if (elements) {
+                            MathJax.typesetClear(elements);
+                            return MathJax.typesetPromise(elements);
+                        } else {
+                            MathJax.typesetClear();
+                            return MathJax.typesetPromise();
+                        }
+                    }).catch(err => console.error("MathJax Typeset Error:", err));
+                } else if (MathJax.typesetPromise) {
+                    MathJax.typesetPromise().catch(err => console.error("MathJax Error:", err));
+                }
+            }
+        }
+
+        // ฟังก์ชันพิมพ์ PDF ที่รอให้สมการแปลงครบ 100% ก่อนเปิดหน้าต่างพิมพ์
+        function printSheet() {
+            if (window.MathJax && MathJax.startup && MathJax.startup.promise) {
+                MathJax.startup.promise.then(() => {
+                    window.print();
+                });
+            } else {
+                window.print();
+            }
+        }
+
+        // ฟังก์ชันสุ่มตัวเลขจำนวนเต็มในช่วง [min, max]
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        // ฟังก์ชันสุ่มตัวเลขที่ไม่เป็นศูนย์
+        function randNonZero(min, max) {
+            let val = 0;
+            while (val === 0) {
+                val = randInt(min, max);
+            }
+            return val;
+        }
+
+        // ฟังก์ชันสุ่มเลือกสมาชิก 1 ตัวจากอาเรย์
+        function pick(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        // ฟังก์ชันสลับลำดับสมาชิกในอาเรย์ (Fisher-Yates Shuffle)
+        function shuffle(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // หา ห.ร.ม. และจัดรูปเศษส่วนอย่างต่ำในรูป LaTeX
+        function gcd(a, b) {
+            a = Math.abs(a);
+            b = Math.abs(b);
+            while (b !== 0) {
+                const t = b;
+                b = a % b;
+                a = t;
+            }
+            return a;
+        }
+
+        function formatFrac(num, den) {
+            if (den < 0) {
+                num = -num;
+                den = -den;
+            }
+            if (num === 0) return "0";
+            const g = gcd(num, den);
+            const n = num / g;
+            const d = den / g;
+            if (d === 1) return `${n}`;
+            if (n < 0) return `-\\frac{${Math.abs(n)}}{${d}}`;
+            return `\\frac{${n}}{${d}}`;
+        }
+
+        // Helper จัดรูปแบบเมทริกซ์ LaTeX bmatrix
+        function mat2x2(a, b, c, d) {
+            return `\\begin{bmatrix} ${a} & ${b} \\\\ ${c} & ${d} \\end{bmatrix}`;
+        }
+
+        function matCol2(x, y) {
+            return `\\begin{bmatrix} ${x} \\\\ ${y} \\end{bmatrix}`;
+        }
+
+        function mat3x3(m) {
+            return `\\begin{bmatrix} ${m[0][0]} & ${m[0][1]} & ${m[0][2]} \\\\ ${m[1][0]} & ${m[1][1]} & ${m[1][2]} \\\\ ${m[2][0]} & ${m[2][1]} & ${m[2][2]} \\end{bmatrix}`;
+        }
+
+        // คำนวณ det ของเมทริกซ์ 3x3
+        function calcDet3x3(m) {
+            const down = m[0][0] * m[1][1] * m[2][2]
+                       + m[0][1] * m[1][2] * m[2][0]
+                       + m[0][2] * m[1][0] * m[2][1];
+            const up   = m[2][0] * m[1][1] * m[0][2]
+                       + m[2][1] * m[1][2] * m[0][0]
+                       + m[2][2] * m[1][0] * m[0][1];
+            return down - up;
+        }
+
+        // คำนวณ Cofactor C_{ij} (1-indexed) ของเมทริกซ์ 3x3
+        function calcCofactor3x3(m, row1, col1) {
+            const sub = [];
+            for (let r = 0; r < 3; r++) {
+                if (r === row1 - 1) continue;
+                const rowVals = [];
+                for (let c = 0; c < 3; c++) {
+                    if (c === col1 - 1) continue;
+                    rowVals.push(m[r][c]);
+                }
+                sub.push(rowVals);
+            }
+            const minor = sub[0][0] * sub[1][1] - sub[0][1] * sub[1][0];
+            const sign = ((row1 + col1) % 2 === 0) ? 1 : -1;
+            return sign * minor;
+        }
+
+        // คำนวณ Adjugate Matrix adj(A) ของเมทริกซ์ 3x3
+        function calcAdj3x3(m) {
+            const c = [
+                [calcCofactor3x3(m, 1, 1), calcCofactor3x3(m, 1, 2), calcCofactor3x3(m, 1, 3)],
+                [calcCofactor3x3(m, 2, 1), calcCofactor3x3(m, 2, 2), calcCofactor3x3(m, 2, 3)],
+                [calcCofactor3x3(m, 3, 1), calcCofactor3x3(m, 3, 2), calcCofactor3x3(m, 3, 3)]
+            ];
+            return [
+                [c[0][0], c[1][0], c[2][0]],
+                [c[0][1], c[1][1], c[2][1]],
+                [c[0][2], c[1][2], c[2][2]]
+            ];
+        }
+
+        // สุ่มเมทริกซ์ 2x2 ที่มี det ไม่เป็นศูนย์ และได้ค่า det ที่เหมาะสม
+        function genInvertible2x2(preferUnitDet = false) {
+            while (true) {
+                const a = randNonZero(-4, 5);
+                const b = randNonZero(-4, 5);
+                const c = randNonZero(-4, 5);
+                const d = randNonZero(-4, 5);
+                const det = a * d - b * c;
+                if (preferUnitDet) {
+                    if (det === 1 || det === -1) return { a, b, c, d, det };
+                } else {
+                    if (det !== 0 && Math.abs(det) <= 8) return { a, b, c, d, det };
+                }
+            }
+        }
+
+        // สุ่มเมทริกซ์ 3x3 ที่มี det = 1, -1, 2 หรือ -2 เพื่อให้คำนวณ adj(A) และ A^{-1} ได้สวยงาม
+        function genNice3x3() {
+            const bases = [
+                [
+                    [1, 2, 0],
+                    [0, 1, 3],
+                    [0, 0, 1]
+                ],
+                [
+                    [1, 0, 2],
+                    [2, 1, 5],
+                    [0, 1, 2]
+                ],
+                [
+                    [2, 1, 0],
+                    [1, 1, 0],
+                    [3, 2, 1]
+                ],
+                [
+                    [1, 1, 1],
+                    [0, 1, 2],
+                    [0, 0, 2]
+                ],
+                [
+                    [1, -1, 0],
+                    [2, -1, 1],
+                    [0, 1, 1]
+                ]
+            ];
+            const template = pick(bases);
+            const signFlip = pick([1, -1]);
+            const m = template.map((row, idx) => idx === 0 ? row.map(v => v * signFlip) : [...row]);
+            const det = calcDet3x3(m);
+            const adj = calcAdj3x3(m);
+            return { m, det, adj };
+        }
+
+        // สลับโหมดเฉลยสำหรับครู
+        function toggleTeacherMode() {
+            isTeacherMode = !isTeacherMode;
+            const body = document.body;
+            const btnText = document.getElementById("teacher-btn-text");
+            const btn = document.getElementById("btn-teacher-toggle");
+
+            if (isTeacherMode) {
+                body.classList.add("teacher-mode");
+                btnText.textContent = "เฉลยสำหรับครู: เปิด";
+                btn.classList.remove("bg-emerald-600", "hover:bg-emerald-500");
+                btn.classList.add("bg-rose-600", "hover:bg-rose-500");
+            } else {
+                body.classList.remove("teacher-mode");
+                btnText.textContent = "เฉลยสำหรับครู: ปิด";
+                btn.classList.remove("bg-rose-600", "hover:bg-rose-500");
+                btn.classList.add("bg-emerald-600", "hover:bg-emerald-500");
+            }
+            typesetMath();
+        }
+
+        // =========================================================================
+        // ตอนที่ 1: สร้างใบงานแสดงวิธีทำ 5 ข้อ
+        // =========================================================================
+        function generateWorksheetQuestions() {
+            const questions = [];
+
+            // ข้อ 1: ตรวจสอบเมทริกซ์เอกฐาน (Singular) และไม่เอกฐาน (Non-singular) พร้อมหาค่าตัวแปร
+            {
+                const k = randInt(2, 4);
+                const xSol = randNonZero(-4, 5);
+                const bVal = k * xSol;
+
+                questions.push({
+                    num: 1,
+                    score: 5,
+                    prompt: `กำหนดให้เมทริกซ์ $A = ${mat2x2(k, bVal, 1, 'x')}$ จงแสดงวิธีหาค่าของ $x$ ที่ทำให้เมทริกซ์ $A$ เป็น<strong>เมทริกซ์เอกฐาน (Singular Matrix)</strong> และระบุว่าถ้า $x = ${xSol + 2}$ เมทริกซ์ $A$ จะมีอินเวอร์สหรือไม่ เพราะเหตุใด`,
+                    lines: 4,
+                    solution: `
+                        <strong>แนวคิดและวิธีทำ:</strong><br>
+                        1. เมทริกซ์ $A$ จะเป็นเมทริกซ์เอกฐาน ก็ต่อเมื่อ $\\det(A) = 0$:<br>
+                        &nbsp;&nbsp;&nbsp;$\\det(A) = (${k})(x) - (${bVal})(1) = 0 \\implies ${k}x = ${bVal} \\implies x = ${xSol}$<br>
+                        2. ถ้า $x = ${xSol + 2}$ จะได้ $\\det(A) = (${k})(${xSol + 2}) - (${bVal}) = ${2 * k} \\neq 0$ เป็นเมทริกซ์ไม่เอกฐาน จึง<strong>มีเมทริกซ์ผกผัน $A^{-1}$</strong><br>
+                        <strong>ตอบ:</strong> $x = ${xSol}$ และเมื่อ $x = ${xSol + 2}$ เมทริกซ์ $A$ มีอินเวอร์สเพราะ $\\det(A) = ${2 * k} \\neq 0$
+                    `
+                });
+            }
+
+            // ข้อ 2: หาเมทริกซ์ผกผัน A^{-1} มิติ 2x2 โดยใช้สูตร A^{-1} = (1/det A) adj(A)
+            {
+                const { a, b, c, d, det } = genInvertible2x2(false);
+                const invMat = mat2x2(formatFrac(d, det), formatFrac(-b, det), formatFrac(-c, det), formatFrac(a, det));
+
+                questions.push({
+                    num: 2,
+                    score: 5,
+                    prompt: `กำหนดให้ $A = ${mat2x2(a, b, c, d)}$ จงแสดงวิธีหา $\\det(A)$, $\\text{adj}(A)$ และเมทริกซ์ผกผัน $A^{-1}$`,
+                    lines: 5,
+                    solution: `
+                        <strong>แนวคิดและวิธีทำ:</strong><br>
+                        1. หาดีเทอร์มิแนนต์: $\\det(A) = (${a})(${d}) - (${b})(${c}) = ${a * d} - (${b * c}) = ${det}$<br>
+                        2. หาเมทริกซ์ผูกพัน: $\\text{adj}(A) = ${mat2x2(d, -b, -c, a)}$<br>
+                        3. หาเมทริกซ์ผกผัน: $A^{-1} = \\dfrac{1}{\\det(A)}\\text{adj}(A) = \\dfrac{1}{${det}} ${mat2x2(d, -b, -c, a)} = ${invMat}$<br>
+                        <strong>ตอบ:</strong> $A^{-1} = ${invMat}$
+                    `
+                });
+            }
+
+            // ข้อ 3: หา adj(A) และ A^{-1} ของเมทริกซ์มิติ 3x3
+            {
+                const { m, det, adj } = genNice3x3();
+                const inv3 = adj.map(row => row.map(v => formatFrac(v, det)));
+                const invTex = `\\begin{bmatrix} ${inv3[0].join(' & ')} \\\\ ${inv3[1].join(' & ')} \\\\ ${inv3[2].join(' & ')} \\end{bmatrix}`;
+
+                questions.push({
+                    num: 3,
+                    score: 5,
+                    prompt: `กำหนดให้ $B = ${mat3x3(m)}$ จงแสดงวิธีหา $\\det(B)$, เมทริกซ์ผูกพัน $\\text{adj}(B)$ และเมทริกซ์ผกผัน $B^{-1}$`,
+                    lines: 6,
+                    solution: `
+                        <strong>แนวคิดและวิธีทำ:</strong><br>
+                        1. คำนวณดีเทอร์มิแนนต์: $\\det(B) = ${det} \\neq 0$<br>
+                        2. หาโคแฟกเตอร์ทุกตำแหน่ง $C_{ij} = (-1)^{i+j}M_{ij}$ แล้วนำมาทรานสโพสจะได้:<br>
+                        &nbsp;&nbsp;&nbsp;$\\text{adj}(B) = [C_{ij}]^t = ${mat3x3(adj)}$<br>
+                        3. คำนวณ $B^{-1} = \\dfrac{1}{${det}} \\text{adj}(B) = ${invTex}$<br>
+                        <strong>ตอบ:</strong> $\\text{adj}(B) = ${mat3x3(adj)}$ และ $B^{-1} = ${invTex}$
+                    `
+                });
+            }
+
+            // ข้อ 4: แก้สมการเมทริกซ์ AX = B โดยใช้เมทริกซ์ผกผัน X = A^{-1}B
+            {
+                const { a, b, c, d, det } = genInvertible2x2(true);
+                const x1 = randNonZero(-3, 4);
+                const x2 = randNonZero(-3, 4);
+                const rhs1 = a * x1 + b * x2;
+                const rhs2 = c * x1 + d * x2;
+
+                questions.push({
+                    num: 4,
+                    score: 5,
+                    prompt: `จงแก้สมการเมทริกซ์ $${mat2x2(a, b, c, d)} X = ${matCol2(rhs1, rhs2)}$ โดยใช้วิธีหาเมทริกซ์ผกผัน ($X = A^{-1}B$)`,
+                    lines: 5,
+                    solution: `
+                        <strong>แนวคิดและวิธีทำ:</strong><br>
+                        1. ให้ $A = ${mat2x2(a, b, c, d)}$ จะได้ $\\det(A) = ${det}$ และ $\\text{adj}(A) = ${mat2x2(d, -b, -c, a)}$<br>
+                        2. ดังนั้น $A^{-1} = \\dfrac{1}{${det}}${mat2x2(d, -b, -c, a)} = ${mat2x2(d / det, -b / det, -c / det, a / det)}$<br>
+                        3. คูณหาคำตอบ $X = A^{-1}B = ${mat2x2(d / det, -b / det, -c / det, a / det)}${matCol2(rhs1, rhs2)} = ${matCol2(x1, x2)}$<br>
+                        <strong>ตอบ:</strong> $X = ${matCol2(x1, x2)}$
+                    `
+                });
+            }
+
+            // ข้อ 5: การประยุกต์สมบัติ (AB)^{-1} = B^{-1}A^{-1}
+            {
+                const a1 = randInt(1, 3), a2 = randInt(-2, 2), a3 = 0, a4 = randInt(1, 2);
+                const b1 = randInt(1, 2), b2 = 0, b3 = randInt(-2, 2), b4 = randInt(1, 3);
+                const p1 = b1*a1 + b2*a3, p2 = b1*a2 + b2*a4, p3 = b3*a1 + b4*a3, p4 = b3*a2 + b4*a4;
+
+                questions.push({
+                    num: 5,
+                    score: 5,
+                    prompt: `กำหนดให้ $A^{-1} = ${mat2x2(a1, a2, a3, a4)}$ และ $B^{-1} = ${mat2x2(b1, b2, b3, b4)}$ จงใช้สมบัติของเมทริกซ์ผกผันหาค่าของ $(AB)^{-1}$ และ $((AB)^{-1})^{-1}$ (เขียนแสดงความสัมพันธ์)`,
+                    lines: 4,
+                    solution: `
+                        <strong>แนวคิดและวิธีทำ:</strong><br>
+                        1. จากสมบัติ $(AB)^{-1} = B^{-1}A^{-1}$:<br>
+                        &nbsp;&nbsp;&nbsp;$(AB)^{-1} = ${mat2x2(b1, b2, b3, b4)}${mat2x2(a1, a2, a3, a4)} = ${mat2x2(p1, p2, p3, p4)}$<br>
+                        2. และจากสมบัติ $((AB)^{-1})^{-1} = AB$<br>
+                        <strong>ตอบ:</strong> $(AB)^{-1} = ${mat2x2(p1, p2, p3, p4)}$ และ $((AB)^{-1})^{-1} = AB$
+                    `
+                });
+            }
+
+            return questions;
+        }
+
+        // =========================================================================
+        // ตอนที่ 2: สร้างข้อสอบปรนัย 4 ตัวเลือก 30 ข้อ
+        // =========================================================================
+        function generateMCQQuestions() {
+            const mcqs = [];
+
+            function makeItem(topic, level, questionText, correctAns, distractors, explanation) {
+                const uniqueSet = new Set([correctAns]);
+                for (const d of distractors) {
+                    if (uniqueSet.size < 4 && d !== correctAns) {
+                        uniqueSet.add(d);
+                    }
+                }
+                let pad = 1;
+                while (uniqueSet.size < 4) {
+                    uniqueSet.add(`$${pad * 17 + 9}$`);
+                    pad++;
+                }
+
+                const options = shuffle(Array.from(uniqueSet));
+                const correctIndex = options.indexOf(correctAns);
+                return {
+                    topic,
+                    level,
+                    question: questionText,
+                    options,
+                    correctIndex,
+                    explanation
+                };
+            }
+
+            // หมวด 1: เมทริกซ์เอกฐาน (Singular) และไม่เอกฐาน (Non-singular) (ข้อ 1 - 7)
+            {
+                mcqs.push(makeItem(
+                    "นิยามเมทริกซ์ผกผัน", "พื้นฐาน",
+                    `กำหนดให้ $A$ เป็นเมทริกซ์จัตุรัสขนาด $n \\times n$ เงื่อนไขใดที่ทำให้ $A$ เป็น<strong>เมทริกซ์ไม่เอกฐาน (Non-singular Matrix)</strong> และมีเมทริกซ์ผกผัน $A^{-1}$`,
+                    `$\\det(A) \\neq 0$`,
+                    [`$\\det(A) = 0$`, `$A = A^t$`, `$A = I_n$`],
+                    `เมทริกซ์จัตุรัส $A$ จะมีเมทริกซ์ผกผัน $A^{-1}$ (เป็นเมทริกซ์ไม่เอกฐาน) ก็ต่อเมื่อ $\\det(A) \\neq 0$`
+                ));
+            }
+
+            {
+                const k = randInt(2, 4);
+                const a = randInt(1, 3), b = randInt(2, 5);
+                const singMat = `$${mat2x2(a, b, k * a, k * b)}$`;
+                const non1 = `$${mat2x2(a, b, k * a, k * b + 1)}$`;
+                const non2 = `$${mat2x2(a + 1, b, k * a, k * b)}$`;
+                const non3 = `$${mat2x2(1, 0, 0, 1)}$`;
+                mcqs.push(makeItem(
+                    "เมทริกซ์เอกฐาน", "พื้นฐาน",
+                    `เมทริกซ์ในข้อใดต่อไปนี้เป็น<strong>เมทริกซ์เอกฐาน (Singular Matrix)</strong> หรือไม่มีอินเวอร์สการคูณ`,
+                    singMat,
+                    [non1, non2, non3],
+                    `เมทริกซ์ ${singMat} มีค่า $\\det = (${a})(${k * b}) - (${b})(${k * a}) = 0$ จึงเป็นเมทริกซ์เอกฐานและไม่มีอินเวอร์ส`
+                ));
+            }
+
+            {
+                const k = randInt(2, 4);
+                const sol = randNonZero(-4, 5);
+                const topRight = k * sol;
+                mcqs.push(makeItem(
+                    "เงื่อนไขการไม่มี A⁻¹", "ปานกลาง",
+                    `กำหนดให้ $A = ${mat2x2(k, topRight, 1, 'x')}$ ค่าของ $x$ ที่ทำให้เมทริกซ์ $A$ <strong>ไม่มีเมทริกซ์ผกผัน</strong> ตรงกับข้อใด`,
+                    `$${sol}$`,
+                    [`$${-sol}$`, `$${topRight}$`, `$0$`],
+                    `ไม่มี $A^{-1}$ เมื่อ $\\det(A) = 0 \\implies ${k}x - ${topRight} = 0 \\implies x = ${sol}$`
+                ));
+            }
+
+            {
+                const r = randInt(2, 5);
+                mcqs.push(makeItem(
+                    "เมทริกซ์ไม่เอกฐาน", "ปานกลาง",
+                    `กำหนดให้ $M = ${mat2x2('x', r, r, 'x')}$ เมทริกซ์ $M$ จะเป็น<strong>เมทริกซ์ไม่เอกฐาน</strong>เมื่อ $x$ สอดคล้องกับเงื่อนไขใด`,
+                    `$x \\neq ${r}$ และ $x \\neq -${r}$`,
+                    [`$x = ${r}$ หรือ $x = -${r}$`, `$x \\neq ${r * r}$`, `$x > 0$`],
+                    `ไม่เอกฐานเมื่อ $\\det(M) \\neq 0 \\implies x^2 - ${r * r} \\neq 0 \\implies x \\neq \\pm ${r}$`
+                ));
+            }
+
+            {
+                const k = randInt(2, 3);
+                const mSing = [
+                    [1, 2, 3],
+                    [k, 2 * k, 3 * k],
+                    [2, 1, 4]
+                ];
+                mcqs.push(makeItem(
+                    "เมทริกซ์เอกฐาน 3×3", "ปานกลาง",
+                    `กำหนดให้ $A = ${mat3x3(mSing)}$ ข้อใดสรุปเกี่ยวกับเมทริกซ์ $A$ ได้<strong>ถูกต้อง</strong>`,
+                    `$A$ เป็นเมทริกซ์เอกฐาน และไม่มี $A^{-1}$`,
+                    [
+                        `$A$ เป็นเมทริกซ์ไม่เอกฐาน และมี $A^{-1}$`,
+                        `$\\det(A) = ${k}$ และหา $A^{-1}$ ได้`,
+                        `$A^{-1} = A^t$`
+                    ],
+                    `สังเกตว่าแถวที่ 2 เป็น $${k}$ เท่าของแถวที่ 1 ทำให้ $\\det(A) = 0$ ดังนั้น $A$ เป็นเมทริกซ์เอกฐานและไม่มี $A^{-1}$`
+                ));
+            }
+
+            {
+                const xSol = randNonZero(-4, 5);
+                const diagTerm = xSol > 0 ? `x - ${xSol}` : `x + ${Math.abs(xSol)}`;
+                const m = [
+                    [2, 3, -1],
+                    [0, diagTerm, 4],
+                    [0, 0, 5]
+                ];
+                mcqs.push(makeItem(
+                    "เงื่อนไขการไม่มี A⁻¹ (3×3)", "ปานกลาง",
+                    `กำหนดให้ $B = ${mat3x3(m)}$ ถ้า $B$ เป็นเมทริกซ์เอกฐาน แล้ว $x$ มีค่าเท่าใด`,
+                    `$${xSol}$`,
+                    [`$${-xSol}$`, `$0$`, `$${xSol + 2}$`],
+                    `$\\det(B) = 2(${diagTerm})(5) = 0 \\implies x = ${xSol}$`
+                ));
+            }
+
+            {
+                mcqs.push(makeItem(
+                    "สมบัติเมทริกซ์ไม่เอกฐาน", "พื้นฐาน",
+                    `กำหนดให้ $A$ และ $B$ เป็นเมทริกซ์ไม่เอกฐานขนาด $3 \\times 3$ ข้อใดกล่าว<strong>ถูกต้อง</strong>`,
+                    `$AB$ เป็นเมทริกซ์ไม่เอกฐาน และมี $(AB)^{-1}$`,
+                    [
+                        `$AB$ เป็นเมทริกซ์เอกฐานเสมอ`,
+                        `$A + B$ เป็นเมทริกซ์ไม่เอกฐานเสมอ`,
+                        `$\\det(AB) = 0$`
+                    ],
+                    `เพราะ $\\det(A) \\neq 0$ และ $\\det(B) \\neq 0$ จะได้ $\\det(AB) = \\det(A)\\det(B) \\neq 0$ ดังนั้น $AB$ จึงมีอินเวอร์สเสมอ`
+                ));
+            }
+
+            // หมวด 2: เมทริกซ์ผูกพัน (Adjugate Matrix: adj(A) = [C_ij]^t) (ข้อ 8 - 14)
+            {
+                mcqs.push(makeItem(
+                    "นิยามเมทริกซ์ผูกพัน", "พื้นฐาน",
+                    `กำหนดให้ $A = [a_{ij}]_{n \\times n}$ และ $C_{ij}$ คือโคแฟกเตอร์ของสมาชิก $a_{ij}$ เมทริกซ์ผูกพัน $\\text{adj}(A)$ ตรงกับข้อใด`,
+                    `$[C_{ij}]^t$`,
+                    [`$[C_{ij}]$`, `$[M_{ij}]^t$`, `$\\dfrac{1}{\\det(A)}[C_{ij}]$`],
+                    `เมทริกซ์ผูกพัน (Adjugate Matrix) คือทรานสโพสของเมทริกซ์โคแฟกเตอร์: $\\text{adj}(A) = [C_{ij}]^t$`
+                ));
+            }
+
+            {
+                const a = randNonZero(-4, 5), b = randNonZero(-4, 5), c = randNonZero(-4, 5), d = randNonZero(-4, 5);
+                mcqs.push(makeItem(
+                    "adj(A) มิติ 2×2", "พื้นฐาน",
+                    `กำหนดให้ $A = ${mat2x2(a, b, c, d)}$ เมทริกซ์ผูกพัน $\\text{adj}(A)$ ตรงกับข้อใด`,
+                    `$${mat2x2(d, -b, -c, a)}$`,
+                    [
+                        `$${mat2x2(d, b, c, a)}$`,
+                        `$${mat2x2(a, -b, -c, d)}$`,
+                        `$${mat2x2(-d, b, c, -a)}$`
+                    ],
+                    `สูตรลัดมิติ $2 \\times 2$: สลับที่ตำแหน่งหลัก ($a \\leftrightarrow d$) และเปลี่ยนเครื่องหมายตำแหน่งรอง ($b, c$) ได้ $${mat2x2(d, -b, -c, a)}$`
+                ));
+            }
+
+            {
+                const a = randInt(-5, -1), b = randInt(2, 6), c = 0, d = randInt(2, 6);
+                mcqs.push(makeItem(
+                    "adj(A) มิติ 2×2", "พื้นฐาน",
+                    `กำหนดให้ $B = ${mat2x2(a, b, c, d)}$ ค่าของ $\\text{adj}(B)$ เท่ากับข้อใด`,
+                    `$${mat2x2(d, -b, 0, a)}$`,
+                    [
+                        `$${mat2x2(d, 0, -b, a)}$`,
+                        `$${mat2x2(a, -b, 0, d)}$`,
+                        `$${mat2x2(-d, b, 0, -a)}$`
+                    ],
+                    `สลับแนวทแยงหลักได้ $${d}$ กับ $${a}$ และเปลี่ยนเครื่องหมายแนวทแยงรองได้ $-${b}$ กับ $0$ จึงได้ $${mat2x2(d, -b, 0, a)}$`
+                ));
+            }
+
+            {
+                const c12 = randNonZero(-7, 8);
+                const c21 = randNonZero(-7, 8);
+                const c21Safe = (c21 === c12) ? c12 + 3 : c21;
+                mcqs.push(makeItem(
+                    "ความสัมพันธ์ adj(A) และ C_ij", "ปานกลาง",
+                    `กำหนดให้ $A$ เป็นเมทริกซ์มิติ $3 \\times 3$ โดยมีโคแฟกเตอร์ $C_{12} = ${c12}$ และ $C_{21} = ${c21Safe}$ สมาชิกใน<strong>แถวที่ $1$ หลักที่ $2$</strong> ของ $\\text{adj}(A)$ มีค่าเท่าใด`,
+                    `$${c21Safe}$`,
+                    [`$${c12}$`, `$${-c21Safe}$`, `$${-c12}$`],
+                    `เพราะ $\\text{adj}(A) = [C_{ij}]^t$ สมาชิกแถวที่ $1$ หลักที่ $2$ ของ $\\text{adj}(A)$ จึงเท่ากับ $C_{21} = ${c21Safe}$`
+                ));
+            }
+
+            {
+                const m = [
+                    [1, randNonZero(-2, 3), 2],
+                    [randNonZero(-2, 3), 2, 1],
+                    [3, 1, randNonZero(-2, 3)]
+                ];
+                const c32 = calcCofactor3x3(m, 3, 2);
+                const c23 = calcCofactor3x3(m, 2, 3);
+                mcqs.push(makeItem(
+                    "สมาชิกของ adj(A) มิติ 3×3", "ท้าทาย",
+                    `กำหนดให้ $A = ${mat3x3(m)}$ สมาชิกใน<strong>แถวที่ $2$ หลักที่ $3$</strong> ของ $\\text{adj}(A)$ มีค่าเท่าใด`,
+                    `$${c32}$`,
+                    [`$${-c32}$`, `$${c23}$`, `$${-c23}$`],
+                    `สมาชิกแถวที่ 2 หลักที่ 3 ของ $\\text{adj}(A)$ คือ $C_{32} = (-1)^{3+2} M_{32} = -\\begin{vmatrix} ${m[0][0]} & ${m[0][2]} \\\\ ${m[1][0]} & ${m[1][2]} \\end{vmatrix} = ${c32}$`
+                ));
+            }
+
+            // ข้อ 13: แก้เครื่องหมาย $ ซ้อนกันออกเรียบร้อยแล้ว
+            {
+                const { m, adj } = genNice3x3();
+                const wrongNoTranspose = [
+                    [adj[0][0], adj[1][0], adj[2][0]],
+                    [adj[0][1], adj[1][1], adj[2][1]],
+                    [adj[0][2], adj[1][2], adj[2][2]]
+                ];
+                const wrongSign = adj.map(r => r.map(v => -v));
+                const wrongDiag = [
+                    [adj[2][2], adj[0][1], adj[0][2]],
+                    [adj[1][0], adj[1][1], adj[1][2]],
+                    [adj[2][0], adj[2][1], adj[0][0]]
+                ];
+
+                mcqs.push(makeItem(
+                    "adj(A) มิติ 3×3", "ท้าทาย",
+                    `กำหนดให้ $A = ${mat3x3(m)}$ เมทริกซ์ผูกพัน $\\text{adj}(A)$ ตรงกับข้อใด`,
+                    `$${mat3x3(adj)}$`,
+                    [`$${mat3x3(wrongNoTranspose)}$`, `$${mat3x3(wrongSign)}$`, `$${mat3x3(wrongDiag)}$`],
+                    `คำนวณเมทริกซ์โคแฟกเตอร์ $[C_{ij}]$ แล้วทำการทรานสโพสจะได้ $\\text{adj}(A) = ${mat3x3(adj)}$`
+                ));
+            }
+
+            {
+                const detA = randNonZero(-6, 8);
+                mcqs.push(makeItem(
+                    "เอกลักษณ์ของ adj(A)", "ปานกลาง",
+                    `กำหนดให้ $A$ เป็นเมทริกซ์มิติ $3 \\times 3$ โดยที่ $\\det(A) = ${detA}$ ผลคูณของ $A \\cdot \\text{adj}(A)$ ตรงกับข้อใด`,
+                    `$${detA}I_3$`,
+                    [`$I_3$`, `$\\frac{1}{${detA}}I_3$`, `$\\mathbf{0}$`],
+                    `จากสูตร $A^{-1} = \\frac{1}{\\det(A)}\\text{adj}(A)$ เมื่อคูณ $A$ ทั้งสองข้างจะได้ $A \\cdot \\text{adj}(A) = \\det(A)I_3 = ${detA}I_3$`
+                ));
+            }
+
+            // หมวด 3: สูตรหาอินเวอร์ส A^{-1} = (1/det A) adj(A) (ข้อ 15 - 22)
+            {
+                const { a, b, c, d, det } = genInvertible2x2(true);
+                const invMat = `$${mat2x2(d / det, -b / det, -c / det, a / det)}$`;
+                const dists = [
+                    `$${mat2x2(d, b, c, a)}$`,
+                    `$${mat2x2(-d / det, b / det, c / det, -a / det)}$`,
+                    `$${mat2x2(a, -b, -c, d)}$`
+                ];
+                mcqs.push(makeItem(
+                    "การหา A⁻¹ มิติ 2×2", "พื้นฐาน",
+                    `กำหนดให้ $A = ${mat2x2(a, b, c, d)}$ เมทริกซ์ผกผัน $A^{-1}$ ตรงกับข้อใด`,
+                    invMat,
+                    dists,
+                    `$\\det(A) = ${det}$ และ $\\text{adj}(A) = ${mat2x2(d, -b, -c, a)}$ ดังนั้น $A^{-1} = \\frac{1}{${det}}\\text{adj}(A) = ${mat2x2(d / det, -b / det, -c / det, a / det)}$`
+                ));
+            }
+
+            {
+                const { a, b, c, d, det } = genInvertible2x2(false);
+                const matUse = Math.abs(det) < 2 ? { a: 2, b: 1, c: 1, d: 2, det: 3 } : { a, b, c, d, det };
+                const ans = `$${mat2x2(formatFrac(matUse.d, matUse.det), formatFrac(-matUse.b, matUse.det), formatFrac(-matUse.c, matUse.det), formatFrac(matUse.a, matUse.det))}$`;
+                const d1 = `$${mat2x2(formatFrac(-matUse.d, matUse.det), formatFrac(matUse.b, matUse.det), formatFrac(matUse.c, matUse.det), formatFrac(-matUse.a, matUse.det))}$`;
+                const d2 = `$${mat2x2(matUse.d, -matUse.b, -matUse.c, matUse.a)}$`;
+                const d3 = `$${mat2x2(formatFrac(matUse.a, matUse.det), formatFrac(-matUse.b, matUse.det), formatFrac(-matUse.c, matUse.det), formatFrac(matUse.d, matUse.det))}$`;
+
+                mcqs.push(makeItem(
+                    "การหา A⁻¹ มิติ 2×2", "ปานกลาง",
+                    `กำหนดให้ $A = ${mat2x2(matUse.a, matUse.b, matUse.c, matUse.d)}$ เมทริกซ์ผกผัน $A^{-1}$ ตรงกับข้อใด`,
+                    ans,
+                    [d1, d2, d3],
+                    `$\\det(A) = ${matUse.det}$ นำ $\\frac{1}{${matUse.det}}$ คูณเข้าใน $\\text{adj}(A) = ${mat2x2(matUse.d, -matUse.b, -matUse.c, matUse.a)}$ จะได้ ${ans}`
+                ));
+            }
+
+            {
+                const { a, b, c, d, det } = genInvertible2x2(false);
+                const ans = `$${formatFrac(-b, det)}$`;
+                mcqs.push(makeItem(
+                    "สมาชิกของ A⁻¹", "ปานกลาง",
+                    `กำหนดให้ $A = ${mat2x2(a, b, c, d)}$ สมาชิกใน<strong>แถวที่ $1$ หลักที่ $2$</strong> ของ $A^{-1}$ มีค่าเท่าใด`,
+                    ans,
+                    [`$${formatFrac(b, det)}$`, `$${formatFrac(-c, det)}$`, `$${formatFrac(d, det)}$`],
+                    `$\\det(A) = ${det}$ และ $\\text{adj}(A) = ${mat2x2(d, -b, -c, a)}$ สมาชิกแถวที่ 1 หลักที่ 2 ของ $A^{-1}$ คือ $\\frac{-b}{\\det(A)} = ${formatFrac(-b, det)}$`
+                ));
+            }
+
+            {
+                const d1 = pick([2, -2, 3]);
+                const d2 = pick([4, -3, 5]);
+                const d3 = pick([2, -4, 3]);
+                const m = [
+                    [d1, 0, 0],
+                    [0, d2, 0],
+                    [0, 0, d3]
+                ];
+                const inv = [
+                    [formatFrac(1, d1), 0, 0],
+                    [0, formatFrac(1, d2), 0],
+                    [0, 0, formatFrac(1, d3)]
+                ];
+                const wrong1 = [
+                    [-d1, 0, 0],
+                    [0, -d2, 0],
+                    [0, 0, -d3]
+                ];
+                const wrong2 = [
+                    [formatFrac(1, d3), 0, 0],
+                    [0, formatFrac(1, d2), 0],
+                    [0, 0, formatFrac(1, d1)]
+                ];
+                mcqs.push(makeItem(
+                    "A⁻¹ เมทริกซ์ทแยงมุม", "พื้นฐาน",
+                    `กำหนดให้ $D = ${mat3x3(m)}$ เมทริกซ์ผกผัน $D^{-1}$ ตรงกับข้อใด`,
+                    `$${mat3x3(inv)}$`,
+                    [`$${mat3x3(wrong1)}$`, `$${mat3x3(wrong2)}$`, `$${mat3x3(m)}$`],
+                    `เมทริกซ์ผกผันของเมทริกซ์ทแยงมุมหาได้จากการกลับเศษเป็นส่วนของสมาชิกบนแนวทแยงหลักแต่ละตัว`
+                ));
+            }
+
+            {
+                const { m, det, adj } = genNice3x3();
+                const inv3 = adj.map(row => row.map(v => formatFrac(v, det)));
+                const ans = `$${mat3x3(inv3)}$`;
+                const w1 = `$${mat3x3(adj.map(row => row.map(v => formatFrac(-v, det))))}$`;
+                const w2 = `$${mat3x3(m)}$`;
+                const w3 = `$${mat3x3([
+                    [inv3[0][0], inv3[1][0], inv3[2][0]],
+                    [inv3[0][1], inv3[1][1], inv3[2][1]],
+                    [inv3[0][2], inv3[1][2], inv3[2][2]]
+                ])}$`;
+
+                mcqs.push(makeItem(
+                    "การหา A⁻¹ มิติ 3×3", "ท้าทาย",
+                    `กำหนดให้ $A = ${mat3x3(m)}$ เมทริกซ์ผกผัน $A^{-1}$ ตรงกับข้อใด`,
+                    ans,
+                    [w1, w2, w3],
+                    `$\\det(A) = ${det}$ และ $\\text{adj}(A) = ${mat3x3(adj)}$ จะได้ $A^{-1} = \\frac{1}{${det}}\\text{adj}(A) = ${mat3x3(inv3)}$`
+                ));
+            }
+
+            {
+                const { m, det, adj } = genNice3x3();
+                const val = formatFrac(adj[0][2], det);
+                const wrongSign = formatFrac(-adj[0][2], det);
+                const wrongNoTranspose = formatFrac(adj[2][0], det);
+                mcqs.push(makeItem(
+                    "สมาชิกของ A⁻¹ (3×3)", "ท้าทาย",
+                    `กำหนดให้ $A = ${mat3x3(m)}$ สมาชิกใน<strong>แถวที่ $1$ หลักที่ $3$</strong> ของ $A^{-1}$ มีค่าเท่าใด`,
+                    `$${val}$`,
+                    [`$${wrongSign}$`, `$${wrongNoTranspose}$`, `$${det}$`],
+                    `$\\det(A) = ${det}$ และสมาชิกแถวที่ 1 หลักที่ 3 ของ $\\text{adj}(A)$ คือ $C_{31} = ${adj[0][2]}$ ดังนั้นคำตอบคือ $\\frac{${adj[0][2]}}{${det}} = ${val}$`
+                ));
+            }
+
+            {
+                const { a, b, c, d, det } = genInvertible2x2(true);
+                const invA = mat2x2(a, b, c, d);
+                const origA = `$${mat2x2(d / det, -b / det, -c / det, a / det)}$`;
+                mcqs.push(makeItem(
+                    "สมบัติ (A⁻¹)⁻¹ = A", "ปานกลาง",
+                    `กำหนดให้ $A^{-1} = ${invA}$ แล้วเมทริกซ์ $A$ ตรงกับข้อใด`,
+                    origA,
+                    [
+                        `$${invA}$`,
+                        `$${mat2x2(d, b, c, a)}$`,
+                        `$${mat2x2(-d / det, b / det, c / det, -a / det)}$`
+                    ],
+                    `จากสมบัติ $(A^{-1})^{-1} = A$ จึงหาอินเวอร์สของ $A^{-1}$ อีกครั้งจะได้ $A = ${mat2x2(d / det, -b / det, -c / det, a / det)}$`
+                ));
+            }
+
+            {
+                const { a, b, c, d, det } = genInvertible2x2(true);
+                const sumInv = (d - b - c + a) / det;
+                mcqs.push(makeItem(
+                    "การประยุกต์หา A⁻¹", "ปานกลาง",
+                    `กำหนดให้ $A = ${mat2x2(a, b, c, d)}$ ผลบวกของสมาชิกทุกตัวในเมทริกซ์ $A^{-1}$ มีค่าเท่าใด`,
+                    `$${sumInv}$`,
+                    [`$${-sumInv}$`, `$${a + b + c + d}$`, `$${det}$`],
+                    `$A^{-1} = ${mat2x2(d / det, -b / det, -c / det, a / det)}$ นำสมาชิกทั้ง 4 ตัวมารวมกันได้ $${sumInv}$`
+                ));
+            }
+
+            // หมวด 4: สมบัติของเมทริกซ์ผกผันและการแก้สมการเมทริกซ์ (ข้อ 23 - 30)
+            {
+                mcqs.push(makeItem(
+                    "สมบัติ (AB)⁻¹ = B⁻¹A⁻¹", "พื้นฐาน",
+                    `กำหนดให้ $A, B$ และ $C$ เป็นเมทริกซ์ไม่เอกฐานขนาด $n \\times n$ ข้อใดเท่ากับ $(ABC)^{-1}$ เสมอ`,
+                    `$C^{-1} B^{-1} A^{-1}$`,
+                    [`$A^{-1} B^{-1} C^{-1}$`, `$B^{-1} A^{-1} C^{-1}$`, `$C^{-1} A^{-1} B^{-1}$`],
+                    `จากสมบัติอินเวอร์สของผลคูณ $(XY)^{-1} = Y^{-1}X^{-1}$ เมื่อขยายเป็น $3$ เมทริกซ์จะได้ $(ABC)^{-1} = C^{-1}B^{-1}A^{-1}$`
+                ));
+            }
+
+            {
+                const a1 = randInt(1, 2), a2 = randInt(-2, 2), a3 = 0, a4 = randInt(1, 3);
+                const b1 = randInt(1, 3), b2 = 0, b3 = randInt(-2, 2), b4 = randInt(1, 2);
+                const ba1 = b1*a1 + b2*a3, ba2 = b1*a2 + b2*a4, ba3 = b3*a1 + b4*a3, ba4 = b3*a2 + b4*a4;
+                const ab1 = a1*b1 + a2*b3, ab2 = a1*b2 + a2*b4, ab3 = a3*b1 + a4*b3, ab4 = a3*b2 + a4*b4;
+                mcqs.push(makeItem(
+                    "สมบัติ (AB)⁻¹ = B⁻¹A⁻¹", "ปานกลาง",
+                    `กำหนดให้ $A^{-1} = ${mat2x2(a1, a2, a3, a4)}$ และ $B^{-1} = ${mat2x2(b1, b2, b3, b4)}$ จงหาค่าของ $(AB)^{-1}$`,
+                    `$${mat2x2(ba1, ba2, ba3, ba4)}$`,
+                    [
+                        `$${mat2x2(ab1, ab2, ab3, ab4)}$`,
+                        `$${mat2x2(ba1 + 1, ba2, ba3, ba4 - 1)}$`,
+                        `$${mat2x2(a1 + b1, a2 + b2, a3 + b3, a4 + b4)}$`
+                    ],
+                    `ใช้สมบัติ $(AB)^{-1} = B^{-1}A^{-1} = ${mat2x2(b1, b2, b3, b4)}${mat2x2(a1, a2, a3, a4)} = ${mat2x2(ba1, ba2, ba3, ba4)}$`
+                ));
+            }
+
+            {
+                const k = pick([2, 3, 4, -2]);
+                mcqs.push(makeItem(
+                    "สมบัติ (kA)⁻¹", "ปานกลาง",
+                    `กำหนดให้ $A$ เป็นเมทริกซ์ไม่เอกฐานขนาด $3 \\times 3$ เมทริกซ์ $(${k}A)^{-1}$ เท่ากับข้อใดเสมอ`,
+                    `$${formatFrac(1, k)} A^{-1}$`,
+                    [`$${k} A^{-1}$`, `$${formatFrac(1, k * k * k)} A^{-1}$`, `$-${k} A^{-1}$`],
+                    `จากสมบัติ $(kA)^{-1} = \\frac{1}{k}A^{-1}$ จะได้ $(${k}A)^{-1} = ${formatFrac(1, k)}A^{-1}$ (ระวัง: สเกลาร์ยกกำลัง $-1$ ไม่ใช่ยกกำลังมิติ $n$)`
+                ));
+            }
+
+            {
+                const n = pick([3, 4]);
+                const detA = pick([-3, -2, 2, 3, 4]);
+                const ans = Math.pow(detA, n - 1);
+                mcqs.push(makeItem(
+                    "สมบัติ det(adj(A))", "ท้าทาย",
+                    `กำหนดให้ $A$ เป็นเมทริกซ์มิติ $${n} \\times ${n}$ โดยที่ $\\det(A) = ${detA}$ ค่าของ $\\det(\\text{adj}(A))$ เท่ากับข้อใด`,
+                    `$${ans}$`,
+                    [`$${Math.pow(detA, n)}$`, `$${formatFrac(1, detA)}$`, `$${(n - 1) * detA}$`],
+                    `จากเอกลักษณ์ $A \\cdot \\text{adj}(A) = \\det(A)I_n$ หา $\\det$ ทั้งสองข้างจะได้ $\\det(\\text{adj}(A)) = (\\det(A))^{n-1} = (${detA})^{${n - 1}} = ${ans}$`
+                ));
+            }
+
+            {
+                const a = randInt(2, 5), b = randInt(1, 4), c = randInt(1, 3), d = randInt(2, 5);
+                const detA = a * d - b * c;
+                const detSafe = detA === 0 ? 5 : detA;
+                const dSafe = detA === 0 ? d + 1 : d;
+                mcqs.push(makeItem(
+                    "สมบัติ det(A⁻¹)", "ปานกลาง",
+                    `กำหนดให้ $A = ${mat2x2(a, b, c, dSafe)}$ ค่าของ $\\det(A^{-1})$ ตรงกับข้อใด`,
+                    `$${formatFrac(1, detSafe)}$`,
+                    [`$${detSafe}$`, `$${formatFrac(-1, detSafe)}$`, `$${-detSafe}$`],
+                    `$\\det(A) = (${a})(${dSafe}) - (${b})(${c}) = ${detSafe}$ ดังนั้น $\\det(A^{-1}) = \\frac{1}{\\det(A)} = ${formatFrac(1, detSafe)}$`
+                ));
+            }
+
+            {
+                mcqs.push(makeItem(
+                    "สมการเมทริกซ์", "พื้นฐาน",
+                    `กำหนดให้ $A$ และ $B$ เป็นเมทริกซ์ไม่เอกฐานขนาด $n \\times n$ ถ้า $AX = B$ แล้วเมทริกซ์ $X$ ตรงกับข้อใด`,
+                    `$A^{-1}B$`,
+                    [`$BA^{-1}$`, `$\\dfrac{B}{A}$`, `$B^{-1}A$`],
+                    `นำ $A^{-1}$ คูณเข้าทาง<strong>ด้านซ้าย</strong>ของทั้งสองข้างสมการ: $A^{-1}(AX) = A^{-1}B \\implies IX = A^{-1}B \\implies X = A^{-1}B$`
+                ));
+            }
+
+            {
+                const { a, b, c, d, det } = genInvertible2x2(true);
+                const x1 = randNonZero(-3, 4);
+                const x2 = randNonZero(-3, 4);
+                const rhs1 = a * x1 + b * x2;
+                const rhs2 = c * x1 + d * x2;
+                mcqs.push(makeItem(
+                    "การแก้สมการ AX = B", "ปานกลาง",
+                    `กำหนดให้ $${mat2x2(a, b, c, d)} X = ${matCol2(rhs1, rhs2)}$ เมทริกซ์ $X$ ตรงกับข้อใด`,
+                    `$${matCol2(x1, x2)}$`,
+                    [
+                        `$${matCol2(x2, x1)}$`,
+                        `$${matCol2(-x1, -x2)}$`,
+                        `$${matCol2(x1 + 1, x2 - 1)}$`
+                    ],
+                    `หา $A^{-1} = ${mat2x2(d / det, -b / det, -c / det, a / det)}$ แล้วคูณกับ ${matCol2(rhs1, rhs2)} จะได้ $X = ${matCol2(x1, x2)}$`
+                ));
+            }
+
+            {
+                mcqs.push(makeItem(
+                    "สรุปสมบัติของ A⁻¹", "ปานกลาง",
+                    `กำหนดให้ $A$ และ $B$ เป็นเมทริกซ์ไม่เอกฐานขนาด $n \\times n$ ข้อใดกล่าว<strong>ไม่ถูกต้อง</strong>`,
+                    `$(A + B)^{-1} = A^{-1} + B^{-1}$`,
+                    [
+                        `$(A^{-1})^{-1} = A$`,
+                        `$(AB)^{-1} = B^{-1}A^{-1}$`,
+                        `$(A^t)^{-1} = (A^{-1})^t$`
+                    ],
+                    `โดยทั่วไปอินเวอร์สของผลบวกไม่เท่ากับผลบวกของอินเวอร์ส นั่นคือ $(A + B)^{-1} \\neq A^{-1} + B^{-1}$`
+                ));
+            }
+
+            return shuffle(mcqs);
+        }
+
+        // =========================================================================
+        // ฟังก์ชันเรนเดอร์เนื้อหาทั้งหมดลงหน้าเว็บ
+        // =========================================================================
+        function generateAll() {
+            const seedCode = "SET19-" + Math.floor(1000 + Math.random() * 9000);
+            document.getElementById("sheet-seed-code").textContent = seedCode;
+
+            // 1. เรนเดอร์ใบงานตอนที่ 1 (5 ข้อ)
+            const worksheetContainer = document.getElementById("worksheet-container");
+            const worksheetData = generateWorksheetQuestions();
+            worksheetContainer.innerHTML = worksheetData.map(q => {
+                let linesHtml = "";
+                for (let i = 0; i < q.lines; i++) {
+                    linesHtml += `<div class="writing-line"></div>`;
+                }
+
+                return `
+                    <div class="question-card bg-white border border-slate-300 rounded-2xl p-5 shadow-sm">
+                        <div class="flex items-start justify-between gap-3 mb-3">
+                            <div class="font-medium text-slate-900 text-base sm:text-[17px]">
+                                <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-indigo-100 text-indigo-900 font-heading font-bold text-sm mr-2">${q.num}</span>
+                                ${q.prompt}
+                            </div>
+                            <span class="text-xs font-heading font-medium text-slate-500 whitespace-nowrap bg-slate-100 px-2.5 py-1 rounded-md">(${q.score} คะแนน)</span>
+                        </div>
+
+                        <div class="student-lines mt-2 pl-2 pr-1">
+                            <div class="text-xs font-heading text-slate-400 mb-1">วิธีทำ:</div>
+                            ${linesHtml}
+                        </div>
+
+                        <div class="teacher-only hidden mt-3 p-4 rounded-xl bg-emerald-50/90 border border-emerald-300 text-emerald-950 text-sm sm:text-[15px] leading-relaxed">
+                            ${q.solution}
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            // 2. เรนเดอร์แบบทดสอบปรนัยตอนที่ 2 (30 ข้อ)
+            const mcqContainer = document.getElementById("mcq-container");
+            const mcqData = generateMCQQuestions();
+            const choiceLabels = ["ก", "ข", "ค", "ง"];
+
+            mcqContainer.innerHTML = mcqData.map((item, idx) => {
+                const levelColors = {
+                    "พื้นฐาน": "bg-sky-50 text-sky-700 border-sky-200",
+                    "ปานกลาง": "bg-amber-50 text-amber-700 border-amber-200",
+                    "ท้าทาย": "bg-purple-50 text-purple-700 border-purple-200"
+                };
+                const badgeClass = levelColors[item.level] || "bg-slate-100 text-slate-600 border-slate-200";
+
+                const choicesHtml = item.options.map((opt, optIdx) => {
+                    const isCorrect = optIdx === item.correctIndex;
+                    return `
+                        <div onclick="selectChoice(this)" class="choice-option flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 bg-slate-50/60 ${isCorrect ? 'choice-correct' : ''}">
+                            <span class="choice-badge flex-shrink-0 w-6 h-6 rounded-full border border-slate-400 bg-white text-slate-700 font-heading font-semibold text-xs flex items-center justify-center">
+                                ${choiceLabels[optIdx]}
+                            </span>
+                            <span class="text-sm sm:text-[15px] text-slate-800 overflow-x-auto">${opt}</span>
+                        </div>
+                    `;
+                }).join("");
+
+                return `
+                    <div class="question-card bg-white border border-slate-300 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-2.5">
+                                <span class="px-2.5 py-0.5 rounded-md bg-blue-50 text-blue-900 border border-blue-200 font-heading font-bold text-xs">
+                                    ข้อที่ ${idx + 1}
+                                </span>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-heading">
+                                        ${item.topic}
+                                    </span>
+                                    <span class="px-2 py-0.5 rounded-md border text-[11px] font-heading font-medium ${badgeClass}">
+                                        ${item.level}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="font-medium text-slate-900 text-sm sm:text-[16px] mb-3 leading-relaxed">
+                                ${item.question}
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                ${choicesHtml}
+                            </div>
+                        </div>
+
+                        <div class="teacher-only hidden mt-3 pt-2.5 border-t border-emerald-200 text-xs sm:text-sm text-emerald-900 bg-emerald-50/80 p-3 rounded-xl">
+                            <span class="font-heading font-bold text-emerald-800">เฉลยข้อ ${choiceLabels[item.correctIndex]}:</span> ${item.explanation}
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            // สั่งให้ MathJax ประมวลผลสมการใหม่ทั้งหมด (รอให้โหลดพร้อมก่อน)
+            typesetMath();
+        }
+
+        // ฟังก์ชันคลิกเลือกตัวเลือกสำหรับนักเรียน
+        function selectChoice(el) {
+            if (isTeacherMode) return;
+            const parent = el.parentElement;
+            const siblings = parent.querySelectorAll('.choice-option');
+            siblings.forEach(sib => sib.classList.remove('selected'));
+            el.classList.add('selected');
+        }
+
+        // เริ่มสร้างเอกสารเมื่อโหลดหน้าเว็บเสร็จสมบูรณ์
+        window.addEventListener("DOMContentLoaded", () => {
+            generateAll();
+        });
+    </script>
+</body>
+</html>

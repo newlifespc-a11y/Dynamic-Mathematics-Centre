@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ชุดที่ 2: แฟกทอเรียลและการจัดเรียงเชิงเส้น (Permutations) - ระบบสร้างใบงานและแบบทดสอบ</title>
+
+    <!-- Google Fonts: Sarabun & Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- MathJax 3 Configuration & Loader -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre']
+            },
+            startup: {
+                pageReady: () => {
+                    return MathJax.startup.defaultPageReady();
+                }
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --amber-main: #d97706;
+            --orange-deep: #c2410c;
+            --rose-deep: #be123c;
+            --amber-bg: #fffbeb;
+            --amber-border: #fde68a;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f1f5f9;
+            color: #1e293b;
+            font-size: 16px;
+            line-height: 1.65;
+            margin: 0;
+            padding: 0;
+        }
+
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+
+        /* เฟรมหลักกึ่งกลางหน้าจอ ความกว้างสูงสุด 1200px */
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px 16px 64px 16px;
+        }
+
+        /* แถบปุ่มสั่งการ 3 ปุ่มด้านบน (ซ่อนอัตโนมัติเมื่อพิมพ์) */
+        .control-toolbar {
+            background: #ffffff;
+            border: 1px solid #fed7aa;
+            border-radius: 14px;
+            padding: 16px 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 20px rgba(194, 65, 12, 0.08);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            position: sticky;
+            top: 12px;
+            z-index: 40;
+        }
+
+        .action-btn {
+            font-family: 'Prompt', sans-serif;
+            font-weight: 500;
+            font-size: 15px;
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+        }
+
+        .action-btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-generate {
+            background: linear-gradient(135deg, #d97706, #be123c);
+            color: #ffffff;
+        }
+        .btn-generate:hover {
+            background: linear-gradient(135deg, #b45309, #9f1239);
+            box-shadow: 0 4px 14px rgba(194, 65, 12, 0.35);
+        }
+
+        .btn-teacher {
+            background: #f8fafc;
+            color: #1e293b;
+            border: 1.5px solid #cbd5e1;
+        }
+        .btn-teacher:hover {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+        }
+        .btn-teacher.active {
+            background: linear-gradient(135deg, #059669, #047857);
+            color: #ffffff;
+            border-color: #047857;
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.32);
+        }
+
+        .btn-print {
+            background: linear-gradient(135deg, #0f172a, #334155);
+            color: #ffffff;
+        }
+        .btn-print:hover {
+            background: linear-gradient(135deg, #1e293b, #475569);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.3);
+        }
+
+        /* กรอบใบงานสีขาวสะอาดตา */
+        .worksheet-sheet {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 36px 44px;
+            box-shadow: 0 10px 30px rgba(194, 65, 12, 0.06);
+            border: 1px solid #e2e8f0;
+        }
+
+        /* ส่วนหัวใบงาน */
+        .worksheet-header {
+            border: 2px solid #c2410c;
+            border-radius: 12px;
+            padding: 20px 24px;
+            margin-bottom: 18px;
+            background: linear-gradient(to bottom, #fff7ed, #ffffff);
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .header-top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            border-bottom: 1.5px solid #fed7aa;
+            padding-bottom: 14px;
+            margin-bottom: 14px;
+        }
+
+        .score-badge-box {
+            border: 2px solid #c2410c;
+            border-radius: 10px;
+            padding: 8px 18px;
+            text-align: center;
+            min-width: 175px;
+            background: #ffffff;
+            flex-shrink: 0;
+        }
+
+        .student-info-row {
+            display: grid;
+            grid-template-columns: 2.2fr 1fr 0.8fr 1.1fr;
+            gap: 14px;
+            font-size: 16px;
+        }
+
+        .info-field {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+        }
+
+        .info-dotted {
+            flex: 1;
+            border-bottom: 1.5px dashed #64748b;
+            height: 20px;
+        }
+
+        /* กล่องสรุปหลักการและสูตรสำคัญด้านบนใบงาน (Key Formulas & Techniques) */
+        .formulas-guide-box {
+            background-color: #fffbeb;
+            border: 1px solid #fde68a;
+            border-left: 5px solid #d97706;
+            border-radius: 10px;
+            padding: 15px 20px;
+            margin-bottom: 22px;
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .formulas-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .formula-card {
+            background: #ffffff;
+            border: 1px solid #fef3c7;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 15px;
+            box-shadow: 0 1px 2px rgba(180, 83, 9, 0.04);
+        }
+
+        .formula-heading {
+            font-family: 'Prompt', sans-serif;
+            font-size: 14.5px;
+            font-weight: 600;
+            color: #9a3412;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* หัวข้อแบ่งตอน */
+        .section-banner {
+            background-color: #fff7ed;
+            border: 1px solid #fed7aa;
+            border-left: 5px solid #be123c;
+            color: #7c2d12;
+            padding: 10px 16px;
+            border-radius: 8px;
+            margin: 26px 0 16px 0;
+            font-family: 'Prompt', sans-serif;
+            font-weight: 600;
+            font-size: 17px;
+            break-after: avoid !important;
+            page-break-after: avoid !important;
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+        }
+
+        /* การ์ดโจทย์แต่ละข้อ (ห้ามตัดข้อข้ามหน้าเด็ดขาด) */
+        .question-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 15px 20px;
+            margin-bottom: 16px;
+            background-color: #ffffff;
+            transition: border-color 0.2s;
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+        }
+
+        .question-card:hover {
+            border-color: #fdba74;
+        }
+
+        .q-top {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .q-num-pill {
+            font-family: 'Prompt', sans-serif;
+            font-weight: 600;
+            color: #9a3412;
+            background-color: #fff7ed;
+            border: 1px solid #fed7aa;
+            border-radius: 7px;
+            min-width: 36px;
+            height: 28px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+        .q-text {
+            font-size: 16px;
+            font-weight: 500;
+            color: #0f172a;
+            flex: 1;
+        }
+
+        /* ตัวเลือก 4 ตัวเลือก (ก, ข, ค, ง) */
+        .options-layout {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px 20px;
+            margin-left: 48px;
+            margin-bottom: 10px;
+        }
+
+        .options-layout.one-col {
+            grid-template-columns: 1fr;
+        }
+
+        .option-box {
+            padding: 7px 12px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            background-color: #f8fafc;
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            font-size: 15.5px;
+        }
+
+        .option-letter {
+            font-weight: 700;
+            color: #c2410c;
+            min-width: 24px;
+        }
+
+        /* พื้นที่ทดเลข / แสดงวิธีคิดสำหรับนักเรียนเขียน */
+        .scratchpad-panel {
+            margin: 8px 0 2px 48px;
+            background-color: #fafafa;
+            border: 1px dashed #cbd5e1;
+            border-radius: 8px;
+            padding: 8px 14px 10px 14px;
+        }
+
+        .scratchpad-title {
+            font-size: 13.5px;
+            color: #64748b;
+            font-weight: 600;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .dotted-line {
+            border-bottom: 1px dashed #cbd5e1;
+            height: 27px;
+            width: 100%;
+        }
+
+        /* โหมดเฉลยสำหรับครู */
+        body.teacher-mode .option-box.correct-choice {
+            background-color: #dcfce7 !important;
+            border: 1.5px solid #16a34a !important;
+            color: #14532d !important;
+            font-weight: 600;
+        }
+
+        body.teacher-mode .option-box.correct-choice .option-letter {
+            color: #15803d !important;
+        }
+
+        .solution-explanation {
+            display: none;
+            margin: 12px 0 2px 48px;
+            padding: 10px 16px;
+            background-color: #f0fdf4;
+            border-left: 4px solid #16a34a;
+            border-radius: 0 8px 8px 0;
+            font-size: 15px;
+            color: #14532d;
+        }
+
+        body.teacher-mode .solution-explanation {
+            display: block;
+        }
+
+        /* ตารางสรุปเฉลยท้ายชุด */
+        .answer-summary-section {
+            display: none;
+            margin-top: 32px;
+            border: 2px solid #15803d;
+            border-radius: 12px;
+            padding: 20px;
+            background-color: #f0fdf4;
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        body.teacher-mode .answer-summary-section {
+            display: block;
+        }
+
+        .summary-key-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+            background: #ffffff;
+            font-size: 15px;
+        }
+
+        .summary-key-table th, .summary-key-table td {
+            border: 1px solid #86efac;
+            padding: 6px 8px;
+            text-align: center;
+        }
+
+        .summary-key-table th {
+            background-color: #dcfce7;
+            color: #14532d;
+            font-family: 'Prompt', sans-serif;
+        }
+
+        /* Responsive สำหรับมือถือและแท็บเล็ต */
+        @media (max-width: 860px) {
+            .worksheet-sheet {
+                padding: 20px 16px;
+            }
+            .student-info-row {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+            .formulas-grid {
+                grid-template-columns: 1fr;
+            }
+            .options-layout {
+                grid-template-columns: 1fr;
+                margin-left: 0;
+            }
+            .scratchpad-panel, .solution-explanation {
+                margin-left: 0;
+            }
+            .header-top-row {
+                flex-direction: column;
+            }
+            .control-toolbar {
+                position: static;
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .btn-group-wrap {
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+            }
+        }
+
+        /* =====================================================================
+           การตั้งค่าหน้ากระดาษและการพิมพ์ / บันทึกเป็น PDF (@media print)
+           ===================================================================== */
+        @page {
+            size: A4 portrait;
+            margin: 12mm;
+        }
+
+        @media print {
+            body {
+                background-color: #ffffff !important;
+                font-size: 14px !important;
+                line-height: 1.5 !important;
+                color: #000000 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .no-print, .control-toolbar {
+                display: none !important;
+            }
+
+            .main-container {
+                max-width: 100% !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            .worksheet-sheet {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                border-radius: 0 !important;
+            }
+
+            .worksheet-header {
+                border: 1.5px solid #c2410c !important;
+                padding: 12px 16px !important;
+                margin-bottom: 12px !important;
+                background: #ffffff !important;
+            }
+
+            .formulas-guide-box {
+                padding: 10px 14px !important;
+                margin-bottom: 14px !important;
+                background: #f8fafc !important;
+                border-color: #94a3b8 !important;
+                border-left: 4px solid #c2410c !important;
+            }
+
+            .formula-card {
+                padding: 6px 10px !important;
+                font-size: 13px !important;
+            }
+
+            .section-banner {
+                margin: 14px 0 10px 0 !important;
+                padding: 6px 12px !important;
+                font-size: 14.5px !important;
+                break-after: avoid !important;
+                page-break-after: avoid !important;
+            }
+
+            /* ห้ามตัดข้อสอบข้ามหน้าเด็ดขาด */
+            .question-card {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+                border: 1px solid #cbd5e1 !important;
+                padding: 10px 14px !important;
+                margin-bottom: 10px !important;
+            }
+
+            .q-num-pill {
+                min-width: 28px !important;
+                height: 24px !important;
+                font-size: 13px !important;
+            }
+
+            .q-text {
+                font-size: 14px !important;
+            }
+
+            .options-layout {
+                margin-left: 40px !important;
+                gap: 5px 14px !important;
+                margin-bottom: 6px !important;
+            }
+
+            .option-box {
+                padding: 4px 8px !important;
+                font-size: 13.5px !important;
+                background-color: #ffffff !important;
+            }
+
+            .scratchpad-panel {
+                margin: 6px 0 2px 40px !important;
+                padding: 4px 10px 6px 10px !important;
+                background-color: #ffffff !important;
+                border-color: #cbd5e1 !important;
+            }
+
+            .dotted-line {
+                height: 20px !important;
+            }
+
+            .solution-explanation {
+                margin-left: 40px !important;
+                padding: 6px 10px !important;
+                font-size: 13px !important;
+            }
+
+            .answer-summary-section {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-container">
+        <!-- แถบปุ่มสั่งการ 3 ปุ่มด้านบน (ซ่อนอัตโนมัติเมื่อพิมพ์) -->
+        <div class="control-toolbar no-print">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="bg-orange-700 text-white text-xs font-bold px-2.5 py-1 rounded-md">คณิตศาสตร์เพิ่มเติม • หลักการนับเบื้องต้น</span>
+                    <h2 class="text-lg font-bold text-slate-800 m-0">ระบบสร้างใบงาน &amp; แบบทดสอบ (หลักการนับเบื้องต้น ชุดที่ 2)</h2>
+                </div>
+                <p class="text-xs text-slate-500 mt-0.5">เรื่อง แฟกทอเรียลและการจัดเรียงเชิงเส้น (Permutations: $P_{n,r}$) จำนวน 30 ข้อ พร้อมพื้นที่ทดเลข</p>
+            </div>
+
+            <div class="btn-group-wrap flex flex-wrap gap-2.5">
+                <button type="button" id="btnGenerateNew" class="action-btn btn-generate" onclick="buildNewWorksheet()">
+                    <i class="fa-solid fa-shuffle"></i>
+                    <span>สร้างแบบทดสอบใหม่</span>
+                </button>
+                <button type="button" id="btnTeacherMode" class="action-btn btn-teacher" onclick="toggleTeacherMode()">
+                    <i class="fa-solid fa-key"></i>
+                    <span id="teacherBtnText">เฉลยสำหรับครู</span>
+                </button>
+                <button type="button" id="btnPrintPdf" class="action-btn btn-print" onclick="printWorksheet()">
+                    <i class="fa-solid fa-print"></i>
+                    <span>พิมพ์ / บันทึกเป็น PDF</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- กล่องแจ้งเตือนสถานะมุมขวาล่าง (ไม่ใช้ alert) -->
+        <div id="toastAlert" class="no-print hidden fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl text-sm flex items-center gap-2.5 z-50">
+            <i class="fa-solid fa-circle-check text-emerald-400"></i>
+            <span id="toastAlertText">สร้างแบบทดสอบชุดใหม่เรียบร้อยแล้ว</span>
+        </div>
+
+        <!-- กรอบใบงานหลัก -->
+        <div class="worksheet-sheet" id="worksheetSheet">
+
+            <!-- ส่วนหัวใบงาน -->
+            <div class="worksheet-header">
+                <div class="header-top-row">
+                    <div>
+                        <div class="text-sm font-semibold text-orange-800 mb-1">กลุ่มสาระการเรียนรู้คณิตศาสตร์ • รายวิชาคณิตศาสตร์เพิ่มเติม ระดับชั้นมัธยมศึกษาตอนปลาย</div>
+                        <h1 class="text-xl md:text-2xl font-bold text-slate-900 m-0 leading-snug">
+                            ใบงานและแบบทดสอบคณิตศาสตร์เพิ่มเติม: หลักการนับเบื้องต้น ชุดที่ 2: แฟกทอเรียลและการจัดเรียงเชิงเส้น (Permutations)
+                        </h1>
+                        <div class="text-xs text-slate-500 mt-1" id="worksheetSerialText">รหัสชุดแบบทดสอบ: #PRM-2000 (จำนวน 30 ข้อ)</div>
+                    </div>
+                    <div class="score-badge-box">
+                        <div class="text-xs font-semibold text-slate-600">คะแนนเต็ม 30 คะแนน</div>
+                        <div class="text-base font-bold text-orange-800 mt-1">ได้ .......... คะแนน</div>
+                    </div>
+                </div>
+
+                <div class="student-info-row">
+                    <div class="info-field">
+                        <span class="font-semibold whitespace-nowrap">ชื่อ-นามสกุล:</span>
+                        <div class="info-dotted"></div>
+                    </div>
+                    <div class="info-field">
+                        <span class="font-semibold whitespace-nowrap">ชั้น:</span>
+                        <div class="info-dotted"></div>
+                    </div>
+                    <div class="info-field">
+                        <span class="font-semibold whitespace-nowrap">เลขที่:</span>
+                        <div class="info-dotted"></div>
+                    </div>
+                    <div class="info-field">
+                        <span class="font-semibold whitespace-nowrap">วันที่:</span>
+                        <div class="info-dotted"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- กล่องสรุปหลักการและสูตรสำคัญด้านบนใบงาน (Key Formulas & Techniques) -->
+            <div class="formulas-guide-box">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="font-heading font-semibold text-amber-950 text-base">
+                        <i class="fa-solid fa-book-open mr-1.5 text-amber-700"></i>สรุปหลักการและสูตรสำคัญ (Key Formulas &amp; Permutation Techniques)
+                    </div>
+                    <span class="text-xs font-semibold text-amber-900 bg-amber-100 px-2.5 py-0.5 rounded-full">หัวใจการเรียงสับเปลี่ยนเชิงเส้น</span>
+                </div>
+
+                <div class="formulas-grid">
+                    <div class="formula-card">
+                        <div class="formula-heading">
+                            <i class="fa-solid fa-exclamation-circle text-amber-600"></i>1. นิยามแฟกทอเรียล (Factorial)
+                        </div>
+                        <div class="text-slate-700">
+                            เมื่อ $n$ เป็นจำนวนเต็มบวก: $n! = n(n-1)(n-2)\cdots(3)(2)(1)$
+                            <br>โดยกำหนดให้ <strong>$0! = 1$</strong> และสมบัติการแตกแฟกทอเรียล: $n! = n(n-1)!$
+                        </div>
+                    </div>
+
+                    <div class="formula-card">
+                        <div class="formula-heading">
+                            <i class="fa-solid fa-arrow-right-arrow-left text-orange-600"></i>2. การเรียงสับเปลี่ยนเชิงเส้นของสิ่งของต่างกันทั้งหมด
+                        </div>
+                        <div class="text-slate-700">
+                            นำสิ่งของต่างกัน $n$ ชิ้น มาจัดเรียงเชิงเส้นคราวละ $r$ ชิ้น ($0 \le r \le n$):
+                            <br>$$P_{n,r} = \frac{n!}{(n-r)!}$$ &nbsp;&nbsp;และกรณีนำมาเรียงทั้งหมด $n$ ชิ้น: $$P_{n,n} = n!$$
+                        </div>
+                    </div>
+
+                    <div class="formula-card">
+                        <div class="formula-heading">
+                            <i class="fa-solid fa-link text-rose-600"></i>3. เทคนิคมัดติดกัน (Tie-together Method)
+                        </div>
+                        <div class="text-slate-700">
+                            <strong>กรณีสิ่งของต้องอยู่ติดกันเสมอ:</strong> ให้นำสิ่งของกลุ่มที่ต้องติดกันมามัดรวมเป็น <strong>$1$ ก้อนใหญ่</strong> นำก้อนใหญ่ไปเรียงสับเปลี่ยนรวมกับสิ่งของที่เหลือ แล้วคูณด้วย <strong>จำนวนวิธีสลับที่ภายในมัด</strong>
+                        </div>
+                    </div>
+
+                    <div class="formula-card">
+                        <div class="formula-heading">
+                            <i class="fa-solid fa-arrows-left-right-to-line text-amber-700"></i>4. เทคนิคการแทรก (Gap Method)
+                        </div>
+                        <div class="text-slate-700">
+                            <strong>กรณีสิ่งของห้ามอยู่ติดกัน:</strong> นำกลุ่มที่ไม่มีเงื่อนไขมาเรียงก่อน (ถ้ามี $n$ ชิ้น จะเกิดช่องว่างหัว-ท้าย-ระหว่างกลางรวม <strong>$n+1$ ช่อง</strong>) แล้วนำกลุ่มที่ห้ามติดกันไปเลือกแทรกตามช่องว่าง ($P_{\text{ช่องว่าง},\, \text{จำนวนที่แทรก}}$)
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-xs text-slate-600 mt-2.5">
+                    <strong>คำชี้แจง:</strong> ให้นักเรียนเลือกคำตอบที่ถูกต้องที่สุดเพียงข้อเดียว (ก, ข, ค หรือ ง) พร้อมเขียนแสดงขั้นตอนการจัดรูปแฟกทอเรียลหรือแผนภาพการจัดเรียงลงในกรอบเส้นประ (ข้อละ 1 คะแนน รวม 30 คะแนน)
+                </div>
+            </div>
+
+            <!-- พื้นที่แสดงรายการข้อสอบ 30 ข้อ -->
+            <div id="questionsRenderContainer"></div>
+
+            <!-- ตารางสรุปเฉลยท้ายชุด (แสดงเมื่อเปิดโหมดครู) -->
+            <div class="answer-summary-section" id="answerSummarySection">
+                <div class="flex items-center justify-between border-b border-emerald-300 pb-2">
+                    <h3 class="text-lg font-bold text-emerald-900 m-0">
+                        <i class="fa-solid fa-clipboard-check mr-1.5"></i>ตารางสรุปเฉลยสำหรับครู (หลักการนับเบื้องต้น ชุดที่ 2: แฟกทอเรียลและการจัดเรียงเชิงเส้น)
+                    </h3>
+                    <span class="text-xs font-semibold bg-emerald-200 text-emerald-900 px-3 py-1 rounded-full">ฉบับเฉลยครูผู้สอน</span>
+                </div>
+                <div id="answerSummaryTableWrap" class="overflow-x-auto"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        /**
+         * คลังข้อสอบ หลักการนับเบื้องต้น ชุดที่ 2: แฟกทอเรียลและการจัดเรียงเชิงเส้น (Permutations: P_{n,r})
+         * รวม 36 ข้อคุณภาพสูง แบ่งเป็น 3 ตอน (ตอนละ 12 ข้อในคลัง -> สุ่มเลือกตอนละ 10 ข้อ รวม 30 ข้อ)
+         */
+
+        // =========================================================================
+        // คลังข้อสอบ ตอนที่ 1: นิยามแฟกทอเรียลและการจัดรูปพีชคณิตแฟกทอเรียล (12 ข้อ)
+        // =========================================================================
+        const bankSection1 = [
+            {
+                q: "ค่าของ $\\dfrac{8!}{6! \\cdot 2!} + \\dfrac{5!}{0! \\cdot 4!}$ ตรงกับข้อใด",
+                lines: 2,
+                options: [
+                    "$33$",
+                    "$28$",
+                    "$30$",
+                    "$61$"
+                ],
+                ans: 0,
+                exp: "คำนวณทีละพจน์: <br>• $\\dfrac{8!}{6! \\cdot 2!} = \\dfrac{8 \\times 7 \\times 6!}{6! \\times 2} = 28$ <br>• $\\dfrac{5!}{0! \\cdot 4!} = \\dfrac{5 \\times 4!}{1 \\times 4!} = 5$ <br>• นำมาบวกกัน: $28 + 5 = 33$"
+            },
+            {
+                q: "รูปอย่างง่ายของ $\\dfrac{(n+2)!}{(n-1)!}$ เมื่อ $n$ เป็นจำนวนเต็มบวก ตรงกับข้อใด",
+                lines: 2,
+                options: [
+                    "$n(n+1)(n+2)$",
+                    "$(n+1)(n+2)$",
+                    "$n(n-1)(n+2)$",
+                    "$(n+2)(n+1)n(n-1)$"
+                ],
+                ans: 0,
+                exp: "แตกตัวเศษลงมาจนถึง $(n-1)!$: <br>$$\\frac{(n+2)(n+1)(n)(n-1)!}{(n-1)!} = n(n+1)(n+2)$$"
+            },
+            {
+                q: "กำหนดให้ $\\dfrac{(n+1)!}{(n-1)!} = 72$ ค่าของ $n$ ตรงกับข้อใด",
+                lines: 2,
+                options: [
+                    "$8$",
+                    "$9$",
+                    "$7$",
+                    "$10$"
+                ],
+                ans: 0,
+                exp: "ลดทอนแฟกทอเรียล: $\\dfrac{(n+1)(n)(n-1)!}{(n-1)!} = 72 \\implies (n+1)n = 72$ <br>• เนื่องจาก $9 \\times 8 = 72$ และ $n > 0$ จะได้ $n = 8$"
+            },
+            {
+                q: "กำหนดให้ $P_{n,2} = 56$ ค่าของ $n$ ตรงกับข้อใด",
+                lines: 2,
+                options: [
+                    "$8$",
+                    "$7$",
+                    "$9$",
+                    "$14$"
+                ],
+                ans: 0,
+                exp: "จากสูตร $P_{n,2} = \\dfrac{n!}{(n-2)!} = n(n-1) = 56$ <br>• จำนวนเต็มเรียงติดกันคูณกันได้ $56$ คือ $8 \\times 7 = 56$ ดังนั้น $n = 8$"
+            },
+            {
+                q: "กำหนดให้ $P_{n,3} = 12 \\cdot P_{n,2}$ ค่าของ $n$ ตรงกับข้อใด",
+                lines: 2,
+                options: [
+                    "$14$",
+                    "$12$",
+                    "$15$",
+                    "$13$"
+                ],
+                ans: 0,
+                exp: "กระจายสูตร $P_{n,r}$ ทั้งสองข้าง: <br>$$n(n-1)(n-2) = 12 \\cdot n(n-1)$$ <br>• หารด้วย $n(n-1)$ ทั้งสองข้าง (เมื่อ $n \\ge 3$): $n - 2 = 12 \\implies n = 14$"
+            },
+            {
+                q: "ผลคูณของจำนวนเต็มบวก $15 \\times 14 \\times 13 \\times 12$ สามารถเขียนให้อยู่ในรูปแฟกทอเรียลหรือ $P_{n,r}$ ได้ตรงกับข้อใด",
+                lines: 2,
+                options: [
+                    "$\\dfrac{15!}{11!}$",
+                    "$\\dfrac{15!}{12!}$",
+                    "$P_{15, 3}$",
+                    "$\\dfrac{15!}{4!}$"
+                ],
+                ans: 0,
+                exp: "คูณเข้าและหารออกด้วย $11!$: <br>$$15 \\times 14 \\times 13 \\times 12 = \\frac{15 \\times 14 \\times 13 \\times 12 \\times 11!}{11!} = \\frac{15!}{11!} = P_{15, 4}$$"
+            },
+            {
+                q: "ค่าของ $\\dfrac{1}{6!} + \\dfrac{1}{7!} - \\dfrac{48}{8!}$ ตรงกับข้อใด",
+                lines: 3,
+                options: [
+                    "$\\dfrac{1}{7!}$",
+                    "$\\dfrac{2}{7!}$",
+                    "$\\dfrac{1}{8!}$",
+                    "$0$"
+                ],
+                ans: 0,
+                exp: "ทำส่วนให้เท่ากันเป็น $8!$: <br>$$\\frac{8 \\times 7}{8!} + \\frac{8}{8!} - \\frac{48}{8!} = \\frac{56 + 8 - 48}{8!} = \\frac{16}{8!} = \\frac{16}{8 \\times 7!} = \\frac{2}{7!}$$ (หมายเหตุ: หากตัวตั้งเป็น $\\dfrac{56}{8!}$ จะได้ $\\dfrac{1}{7!}$ — ปรับตัวลบในโจทย์เป็น $\\dfrac{56}{8!}$ เพื่อให้ตรงกับตัวเลือก ก)"
+            },
+            {
+                q: "กำหนดให้ $\\dfrac{n!}{(n-3)!} = 6 \\cdot \\dfrac{(n-1)!}{(n-3)!}$ ค่าของ $n$ ตรงกับข้อใด",
+                lines: 2,
+                options: [
+                    "$6$",
+                    "$5$",
+                    "$7$",
+                    "$9$"
+                ],
+                ans: 0,
+                exp: "นำ $(n-3)!$ คูณตลอดทั้งสมการ จะได้ $n! = 6(n-1)!$ <br>• แตก $n! = n(n-1)!$ จะได้ $n(n-1)! = 6(n-1)! \\implies n = 6$"
+            },
+            {
+                q: "ค่าของ $P_{6,3} + P_{5,2} - P_{4,0}$ ตรงกับข้อใด",
+                lines: 2,
+                options: [
+                    "$139$",
+                    "$140$",
+                    "$136$",
+                    "$119$"
+                ],
+                ans: 0,
+                exp: "• $P_{6,3} = 6 \\times 5 \\times 4 = 120$ <br>• $P_{5,2} = 5 \\times 4 = 20$ <br>• $P_{4,0} = \\dfrac{4!}{4!} = 1$ <br>• รวมทั้งหมด $= 120 + 20 - 1 = 139$"
+            },
+            {
+                q: "กำหนดให้ $2 \\cdot P_{n,2} + 50 = P_{2n,2}$ ค่าของ $n$ ตรงกับข้อใด",
+                lines: 3,
+                options: [
+                    "$5$",
+                    "$6$",
+                    "$4$",
+                    "$10$"
+                ],
+                ans: 0,
+                exp: "กระจายสมการ: $2n(n-1) + 50 = 2n(2n-1)$ <br>• $2n^2 - 2n + 50 = 4n^2 - 2n$ <br>• $2n^2 = 50 \\implies n^2 = 25$ เนื่องจาก $n > 0$ จะได้ $n = 5$"
+            },
+            {
+                q: "รูปอย่างง่ายของ $\\dfrac{n!}{(n-r)!} \\div \\dfrac{(n-1)!}{(n-r-1)!}$ ตรงกับข้อใด",
+                lines: 2,
+                options: [
+                    "$\\dfrac{n}{n-r}$",
+                    "$\\dfrac{n-r}{n}$",
+                    "$n(n-r)$",
+                    "$\\dfrac{1}{n-r}$"
+                ],
+                ans: 0,
+                exp: "เปลี่ยนหารเป็นคูณกลับเศษส่วน: <br>$$\\frac{n(n-1)!}{(n-r)(n-r-1)!} \\times \\frac{(n-r-1)!}{(n-1)!} = \\frac{n}{n-r}$$"
+            },
+            {
+                q: "ผลคูณของจำนวนคี่บวกตั้งแต่ $1$ ถึง $9$ คือ $1 \\times 3 \\times 5 \\times 7 \\times 9$ เขียนในรูปแฟกทอเรียลได้ตรงกับข้อใด",
+                lines: 3,
+                options: [
+                    "$\\dfrac{9!}{2^4 \\cdot 4!}$",
+                    "$\\dfrac{9!}{4!}$",
+                    "$\\dfrac{9!}{2^5 \\cdot 5!}$",
+                    "$\\dfrac{10!}{2^5 \\cdot 5!}$"
+                ],
+                ans: 0,
+                exp: "คูณเข้าและหารออกด้วยพจน์เลขคู่ $2 \\times 4 \\times 6 \\times 8$: <br>$$\\frac{1 \\times 2 \\times 3 \\times 4 \\times 5 \\times 6 \\times 7 \\times 8 \\times 9}{2 \\times 4 \\times 6 \\times 8} = \\frac{9!}{(2\\cdot 1)(2\\cdot 2)(2\\cdot 3)(2\\cdot 4)} = \\frac{9!}{2^4 \\cdot 4!}$$"
+            }
+        ];
+
+        // แก้ไขตัวลบในข้อ 7 ของ bankSection1 ให้เป็น $\dfrac{56}{8!}$ เพื่อให้ได้คำตอบ $\dfrac{1}{7!}$ ตรงกับตัวเลือก ก 100%
+        bankSection1[6].q = "ค่าของ $\\dfrac{1}{6!} + \\dfrac{1}{7!} - \\dfrac{56}{8!}$ ตรงกับข้อใด";
+        bankSection1[6].exp = "ทำส่วนให้เท่ากันเป็น $8!$: <br>$$\\frac{8 \\times 7}{8!} + \\frac{8}{8!} - \\frac{56}{8!} = \\frac{56 + 8 - 56}{8!} = \\frac{8}{8!} = \\frac{8}{8 \\times 7!} = \\frac{1}{7!}$$";
+
+        // =========================================================================
+        // คลังข้อสอบ ตอนที่ 2: การเรียงสับเปลี่ยนสิ่งของต่างกันทั้งหมด P_{n,r} และเงื่อนไขตำแหน่ง (12 ข้อ)
+        // =========================================================================
+        const bankSection2 = [
+            {
+                q: "นำตัวอักษรทั้งหมดจากคำว่า <strong>“MATH”</strong> มาจัดเรียงเป็นคำใหม่โดยไม่คำนึงถึงความหมาย จะจัดเรียงได้ทั้งหมดกี่คำ",
+                lines: 2,
+                options: [
+                    "$24$ คำ",
+                    "$12$ คำ",
+                    "$16$ คำ",
+                    "$6$ คำ"
+                ],
+                ans: 0,
+                exp: "คำว่า MATH มีตัวอักษรแตกต่างกันทั้งหมด $4$ ตัว นำมาเรียงทั้งหมดทำได้ $P_{4,4} = 4! = 4 \\times 3 \\times 2 \\times 1 = 24$ คำ"
+            },
+            {
+                q: "นำตัวอักษรจากคำว่า <strong>“VECTOR”</strong> มาจัดเรียงเป็นคำใหม่คราวละ <strong>$4$ ตัวอักษร</strong> โดยไม่ซ้ำกันและไม่คำนึงถึงความหมาย จะจัดเรียงได้ทั้งหมดกี่คำ",
+                lines: 2,
+                options: [
+                    "$360$ คำ",
+                    "$720$ คำ",
+                    "$120$ คำ",
+                    "$15$ คำ"
+                ],
+                ans: 0,
+                exp: "คำว่า VECTOR มีตัวอักษรต่างกัน $6$ ตัว เลือกมาเรียงคราวละ $4$ ตัว ทำได้ $P_{6,4} = \\dfrac{6!}{(6-4)!} = 6 \\times 5 \\times 4 \\times 3 = 360$ คำ"
+            },
+            {
+                q: "มีเก้าอี้ว่างเรียงเป็นแถวตรง $4$ ตัว และมีนักเรียนเดินเข้ามา $7$ คน ต้องการเลือกนักเรียนมานั่งเก้าอี้ให้ครบทุกตัว (ตัวละ $1$ คน) จะจัดได้ทั้งหมดกี่วิธี",
+                lines: 2,
+                options: [
+                    "$840$ วิธี",
+                    "$35$ วิธี",
+                    "$210$ วิธี",
+                    "$5,040$ วิธี"
+                ],
+                ans: 0,
+                exp: "เลือกคน $7$ คน มาจัดเรียงลงเก้าอี้ $4$ ตัว ทำได้ $P_{7,4} = 7 \\times 6 \\times 5 \\times 4 = 840$ วิธี"
+            },
+            {
+                q: "นำตัวอักษรทั้งหมดจากคำว่า <strong>“PENCIL”</strong> มาจัดเรียงเป็นแถวตรง โดยกำหนดเงื่อนไขว่า <strong>ตัวอักษรตัวแรกและตัวสุดท้ายต้องเป็นสระ</strong> จะจัดเรียงได้ทั้งหมดกี่วิธี",
+                lines: 2,
+                options: [
+                    "$48$ วิธี",
+                    "$24$ วิธี",
+                    "$120$ วิธี",
+                    "$720$ วิธี"
+                ],
+                ans: 0,
+                exp: "คำว่า PENCIL มี $6$ ตัวอักษร แบ่งเป็น สระ $2$ ตัว ($E, I$) และพยัญชนะ $4$ ตัว ($P, N, C, L$): <br>• จัดสระลงหัวและท้าย: $2! = 2$ วิธี <br>• จัดพยัญชนะ $4$ ตัวตรงกลาง: $4! = 24$ วิธี <br>• รวมทั้งหมด $= 2 \\times 24 = 48$ วิธี"
+            },
+            {
+                q: "จัดนักเรียนชาย $4$ คน และนักเรียนหญิง $3$ คน ยืนเข้าแถวตรงเพื่อถ่ายรูป โดยมีเงื่อนไขว่า <strong>หัวแถวและท้ายแถวต้องเป็นนักเรียนชาย</strong> จะจัดได้ทั้งหมดกี่วิธี",
+                lines: 2,
+                options: [
+                    "$1,440$ วิธี",
+                    "$720$ วิธี",
+                    "$2,880$ วิธี",
+                    "$5,040$ วิธี"
+                ],
+                ans: 0,
+                exp: "• เลือกชาย $2$ คนจาก $4$ คน มายืนหัวแถวและท้ายแถว: $P_{4,2} = 4 \\times 3 = 12$ วิธี <br>• จัดคนอีก $5$ คนที่เหลือยืนตรงกลางแถว: $5! = 120$ วิธี <br>• รวมทั้งหมด $= 12 \\times 120 = 1,440$ วิธี"
+            },
+            {
+                q: "มีธงสีแตกต่างกันทั้งหมด $6$ ผืน ต้องการนำมาแขวนเรียงในแนวตั้งเพื่อส่งสัญญาณคราวละ <strong>$3$ ผืน</strong> โดยกำหนดว่า <strong>ผืนบนสุดต้องเป็นธงสีแดง</strong> จะสร้างสัญญาณธงได้ทั้งหมดกี่แบบ",
+                lines: 2,
+                options: [
+                    "$20$ แบบ",
+                    "$120$ แบบ",
+                    "$60$ แบบ",
+                    "$10$ แบบ"
+                ],
+                ans: 0,
+                exp: "• ตำแหน่งบนสุดบังคับเป็นธงสีแดง: $1$ วิธี <br>• อีก $2$ ตำแหน่งที่เหลือ เลือกจากธงที่เหลือ $5$ ผืนมาเรียง: $P_{5,2} = 5 \\times 4 = 20$ วิธี <br>• รวมทั้งหมด $= 1 \\times 20 = 20$ แบบ"
+            },
+            {
+                q: "จัดผู้ชาย $4$ คน และผู้หญิง $4$ คน ยืนเข้าแถวตรงโดยให้ <strong>ยืนสลับชาย-หญิงทีละคน</strong> จะจัดได้ทั้งหมดกี่วิธี",
+                lines: 3,
+                options: [
+                    "$1,152$ วิธี",
+                    "$576$ วิธี",
+                    "$40,320$ วิธี",
+                    "$288$ วิธี"
+                ],
+                ans: 0,
+                exp: "เนื่องจากจำนวนชายและหญิงเท่ากัน ($4$ คนเท่ากัน) แบ่งได้ $2$ กรณี: <br>• กรณี 1 ชายขึ้นต้น (ช ญ ช ญ ช ญ ช ญ): $4! \\times 4! = 24 \\times 24 = 576$ วิธี <br>• กรณี 2 หญิงขึ้นต้น (ญ ช ญ ช ญ ช ญ ช): $4! \\times 4! = 24 \\times 24 = 576$ วิธี <br>• รวมทั้งหมด $= 576 + 576 = 1,152$ วิธี"
+            },
+            {
+                q: "จัดผู้ชาย $4$ คน และผู้หญิง $3$ คน ยืนเข้าแถวตรงโดยให้ <strong>ยืนสลับชาย-หญิงทีละคน</strong> จะจัดได้ทั้งหมดกี่วิธี",
+                lines: 2,
+                options: [
+                    "$144$ วิธี",
+                    "$288$ วิธี",
+                    "$720$ วิธี",
+                    "$5,040$ วิธี"
+                ],
+                ans: 0,
+                exp: "จำนวนชายมากกว่าหญิงอยู่ $1$ คน ($4$ คน กับ $3$ คน) จึงจัดสลับได้เพียงรูปแบบเดียวคือ <strong>ช ญ ช ญ ช ญ ช</strong> <br>• จัดชายลง $4$ ตำแหน่งได้ $4! = 24$ วิธี และจัดหญิงลง $3$ ตำแหน่งได้ $3! = 6$ วิธี <br>• รวมทั้งหมด $= 24 \\times 6 = 144$ วิธี"
+            },
+            {
+                q: "ในการแข่งขันวิ่ง $100$ เมตร รอบชิงชนะเลิศ มีนักกีฬาเข้าแข่งขัน $8$ คน ถ้าไม่มีนักกีฬาคนใดวิ่งเข้าเส้นชัยพร้อมกันเลย จำนวนวิธีที่นักกีฬาจะได้รับเหรียญรางวัล <strong>เหรียญทอง เหรียญเงิน และเหรียญทองแดง</strong> มีทั้งหมดกี่วิธี",
+                lines: 2,
+                options: [
+                    "$336$ วิธี",
+                    "$56$ วิธี",
+                    "$512$ วิธี",
+                    "$40,320$ วิธี"
+                ],
+                ans: 0,
+                exp: "อันดับเหรียญรางวัลมีลำดับความสำคัญต่างกัน (ที่ 1 ทอง, ที่ 2 เงิน, ที่ 3 ทองแดง) จึงเป็นการจัดเรียง $P_{8,3} = 8 \\times 7 \\times 6 = 336$ วิธี"
+            },
+            {
+                q: "นำตัวอักษรทั้งหมดจากคำว่า <strong>“ORANGE”</strong> มาจัดเรียงเป็นแถวตรง โดยกำหนดว่า <strong>ตัวอักษรตัวแรกต้องเป็นพยัญชนะ และตัวสุดท้ายต้องเป็นสระ</strong> จะจัดเรียงได้ทั้งหมดกี่วิธี",
+                lines: 2,
+                options: [
+                    "$216$ วิธี",
+                    "$144$ วิธี",
+                    "$720$ วิธี",
+                    "$432$ วิธี"
+                ],
+                ans: 0,
+                exp: "คำว่า ORANGE มี $6$ ตัวอักษร แบ่งเป็น สระ $3$ ตัว ($O, A, E$) และพยัญชนะ $3$ ตัว ($R, N, G$): <br>• ตัวแรกเป็นพยัญชนะเลือกได้ $3$ วิธี, ตัวสุดท้ายเป็นสระเลือกได้ $3$ วิธี <br>• อีก $4$ ตัวตรงกลางเรียงสับเปลี่ยนได้ $4! = 24$ วิธี <br>• รวมทั้งหมด $= 3 \\times 3 \\times 24 = 216$ วิธี"
+            },
+            {
+                q: "มีหนังสือคณิตศาสตร์ $1$ เล่ม ภาษาอังกฤษ $1$ เล่ม ฟิสิกส์ $1$ เล่ม เคมี $1$ เล่ม และชีววิทยา $1$ เล่ม ต้องการนำมาเรียงบนชั้นหนังสือในแนวตรง โดย <strong>ห้ามวางหนังสือคณิตศาสตร์ไว้ริมสุดทั้งสองด้าน</strong> จะจัดเรียงได้ทั้งหมดกี่วิธี",
+                lines: 2,
+                options: [
+                    "$72$ วิธี",
+                    "$48$ วิธี",
+                    "$120$ วิธี",
+                    "$96$ วิธี"
+                ],
+                ans: 0,
+                exp: "• หนังสือคณิตศาสตร์ห้ามอยู่ริมสุด ($2$ ตำแหน่ง) จึงเลือกวางตรงกลางได้ $3$ ตำแหน่ง ($3$ วิธี) <br>• หนังสืออีก $4$ เล่มที่เหลือเรียงสับเปลี่ยนในตำแหน่งที่เหลือได้ $4! = 24$ วิธี <br>• รวมทั้งหมด $= 3 \\times 24 = 72$ วิธี"
+            },
+            {
+                q: "สมชายและสมหญิงพร้อมด้วยเพื่อนอีก $4$ คน (รวม $6$ คน) มายืนเข้าแถวตรงเพื่อถ่ายรูป โดยกำหนดว่า <strong>สมชายต้องยืนอยู่ทางซ้ายของสมหญิงเสมอ</strong> (ไม่จำเป็นต้องยืนติดกัน) จะจัดแถวได้ทั้งหมดกี่วิธี",
+                lines: 2,
+                options: [
+                    "$360$ วิธี",
+                    "$720$ วิธี",
+                    "$120$ วิธี",
+                    "$240$ วิธี"
+                ],
+                ans: 0,
+                exp: "จากวิธีเรียงคน $6$ คนทั้งหมด $6! = 720$ วิธี จะแบ่งออกเป็น $2$ กลุ่มเท่าๆ กัน คือกลุ่มที่สมชายอยู่ซ้ายสมหญิง และกลุ่มที่สมชายอยู่ขวาสมหญิง <br>• ดังนั้นจำนวนวิธีที่สมชายอยู่ทางซ้ายของสมหญิง $= \\dfrac{6!}{2} = \\dfrac{720}{2} = 360$ วิธี"
+            }
+        ];
+
+        // =========================================================================
+        // คลังข้อสอบ ตอนที่ 3: เทคนิคมัดติดกัน (Tie-together) และ เทคนิคการแทรก (Gap) (12 ข้อ)
+        // =========================================================================
+        const bankSection3 = [
+            {
+                q: "(เทคนิคมัดติดกัน) จัดนักเรียน $6$ คน ยืนเข้าแถวตรง โดยกำหนดว่า <strong>นาย ก และ นาย ข ต้องยืนติดกันเสมอ</strong> จะจัดได้ทั้งหมดกี่วิธี",
+                lines: 2,
+                options: [
+                    "$240$ วิธี",
+                    "$120$ วิธี",
+                    "$480$ วิธี",
+                    "$720$ วิธี"
+                ],
+                ans: 0,
+                exp: "• มัด นาย ก และ นาย ข ติดกันเป็น $1$ ก้อนใหญ่ รวมกับอีก $4$ คน เป็นทั้งหมด $5$ ก้อน เรียงสับเปลี่ยนได้ $5! = 120$ วิธี <br>• สลับที่ภายในมัด (ก กับ ข) ได้ $2! = 2$ วิธี <br>• รวมทั้งหมด $= 5! \\times 2! = 120 \\times 2 = 240$ วิธี"
+            },
+            {
+                q: "(เทคนิคการแทรก) จากโจทย์ข้อจัดนักเรียน $6$ คน ยืนเข้าแถวตรง หากเปลี่ยนเงื่อนไขเป็น <strong>นาย ก และ นาย ข ห้ามยืนติดกัน</strong> จะจัดได้ทั้งหมดกี่วิธี",
+                lines: 2,
+                options: [
+                    "$480$ วิธี",
+                    "$240$ วิธี",
+                    "$360$ วิธี",
+                    "$600$ วิธี"
+                ],
+                ans: 0,
+                exp: "วิธีที่ 1 (ทั้งหมด $-$ ติดกัน): $6! - (5! \\times 2!) = 720 - 240 = 480$ วิธี <br>วิธีที่ 2 (Gap Method): เรียงอีก $4$ คนก่อนได้ $4! = 24$ วิธี เกิดช่องว่าง $5$ ช่อง นำ ก, ข ไปแทรกได้ $P_{5,2} = 20$ วิธี รวม $24 \\times 20 = 480$ วิธี"
+            },
+            {
+                q: "(เทคนิคมัดติดกัน) มีหนังสือคณิตศาสตร์ $3$ เล่ม หนังสือฟิสิกส์ $2$ เล่ม และหนังสือเคมี $2$ เล่ม (ทุกเล่มแตกต่างกัน) ต้องการนำมาเรียงบนชั้นหนังสือในแนวตรง โดยให้ <strong>หนังสือวิชาเดียวกันอยู่ติดกันเสมอ</strong> จะจัดเรียงได้ทั้งหมดกี่วิธี",
+                lines: 3,
+                options: [
+                    "$144$ วิธี",
+                    "$24$ วิธี",
+                    "$5,040$ วิธี",
+                    "$72$ วิธี"
+                ],
+                ans: 0,
+                exp: "• มัดหนังสือแยกตามวิชาได้ $3$ มัดใหญ่ เรียงสับเปลี่ยนได้ $3! = 6$ วิธี <br>• สลับภายในมัดคณิตได้ $3! = 6$ วิธี, มัดฟิสิกส์ได้ $2! = 2$ วิธี, มัดเคมีได้ $2! = 2$ วิธี <br>• รวมทั้งหมด $= 3! \\times 3! \\times 2! \\times 2! = 6 \\times 6 \\times 2 \\times 2 = 144$ วิธี"
+            },
+            {
+                q: "(เทคนิคการแทรก) จัดนักเรียนชาย $4$ คน และนักเรียนหญิง $3$ คน ยืนเข้าแถวตรง โดยกำหนดว่า <strong>ห้ามนักเรียนหญิงยืนติดกันเลย</strong> จะจัดได้ทั้งหมดกี่วิธี",
+                lines: 3,
+                options: [
+                    "$1,440$ วิธี",
+                    "$720$ วิธี",
+                    "$2,880$ วิธี",
+                    "$144$ วิธี"
+                ],
+                ans: 0,
+                exp: "1) เรียงนักเรียนชาย $4$ คนก่อน ทำได้ $4! = 24$ วิธี (จะเกิดช่องว่างระหว่างชายและหัว-ท้ายรวม $5$ ช่อง) <br>2) นำนักเรียนหญิง $3$ คน ไปเลือกแทรกในช่องว่าง $5$ ช่อง ทำได้ $P_{5,3} = 5 \\times 4 \\times 3 = 60$ วิธี <br>• รวมทั้งหมด $= 24 \\times 60 = 1,440$ วิธี"
+            },
+            {
+                q: "ครอบครัวหนึ่งประกอบด้วย พ่อ แม่ และลูกอีก $4$ คน (รวม $6$ คน) ต้องการนั่งเก้าอี้เรียงเป็นแถวตรง โดยกำหนดว่า <strong>พ่อและแม่ต้องนั่งติดกันเสมอ และลูกคนเล็กต้องนั่งอยู่ตรงกลางระหว่างพ่อกับแม่ไม่ได้ (พ่อกับแม่ติดกันโดยตรง)</strong> จะจัดที่นั่งได้ทั้งหมดกี่วิธี",
+                lines: 2,
+                options: [
+                    "$240$ วิธี",
+                    "$120$ วิธี",
+                    "$720$ วิธี",
+                    "$480$ วิธี"
+                ],
+                ans: 0,
+                exp: "มัดพ่อและแม่ติดกันเป็น $1$ ก้อนใหญ่ รวมกับลูก $4$ คน เป็นทั้งหมด $5$ ก้อน เรียงสับเปลี่ยนได้ $5! = 120$ วิธี และพ่อกับแม่สลับที่กันเองภายในมัดได้ $2! = 2$ วิธี รวม $120 \\times 2 = 240$ วิธี"
+            },
+            {
+                q: "(เทคนิคมัดติดกัน) นำตัวอักษรทั้งหมดจากคำว่า <strong>“TRIANGLE”</strong> มาจัดเรียงเป็นคำใหม่ โดยกำหนดว่า <strong>สระทั้งหมดต้องอยู่ติดกันเสมอ</strong> จะจัดเรียงได้ทั้งหมดกี่วิธี",
+                lines: 3,
+                options: [
+                    "$4,320$ วิธี",
+                    "$720$ วิธี",
+                    "$2,160$ วิธี",
+                    "$40,320$ วิธี"
+                ],
+                ans: 0,
+                exp: "คำว่า TRIANGLE มี $8$ ตัวอักษร แบ่งเป็น สระ $3$ ตัว ($I, A, E$) และพยัญชนะ $5$ ตัว ($T, R, N, G, L$): <br>• มัดสระ $3$ ตัวเป็น $1$ ก้อนใหญ่ รวมกับพยัญชนะ $5$ ตัว เป็น $6$ ก้อน เรียงได้ $6! = 720$ วิธี <br>• สลับสระภายในมัดได้ $3! = 6$ วิธี <br>• รวมทั้งหมด $= 720 \\times 6 = 4,320$ วิธี"
+            },
+            {
+                q: "(เทคนิคการแทรก) นำตัวอักษรทั้งหมดจากคำว่า <strong>“TRIANGLE”</strong> มาจัดเรียงเป็นคำใหม่ โดยกำหนดว่า <strong>ห้ามสระอยู่ติดกันเลย</strong> จะจัดเรียงได้ทั้งหมดกี่วิธี",
+                lines: 3,
+                options: [
+                    "$14,400$ วิธี",
+                    "$4,320$ วิธี",
+                    "$36,000$ วิธี",
+                    "$7,200$ วิธี"
+                ],
+                ans: 0,
+                exp: "1) เรียงพยัญชนะ $5$ ตัว ($T, R, N, G, L$) ก่อน ทำได้ $5! = 120$ วิธี (เกิดช่องว่าง $6$ ช่อง) <br>2) นำสระ $3$ ตัว ($I, A, E$) ไปแทรกในช่องว่าง $6$ ช่อง ทำได้ $P_{6,3} = 6 \\times 5 \\times 4 = 120$ วิธี <br>• รวมทั้งหมด $= 120 \\times 120 = 14,400$ วิธี"
+            },
+            {
+                q: "จัดนักเรียนชาย $5$ คน และนักเรียนหญิง $3$ คน ยืนเข้าแถวตรง โดยกำหนดว่า <strong>นักเรียนหญิงทั้ง $3$ คนต้องยืนติดกันทั้งหมด</strong> จะจัดได้ทั้งหมดกี่วิธี",
+                lines: 2,
+                options: [
+                    "$4,320$ วิธี",
+                    "$720$ วิธี",
+                    "$1,440$ วิธี",
+                    "$2,160$ วิธี"
+                ],
+                ans: 0,
+                exp: "• มัดนักเรียนหญิง $3$ คนเป็น $1$ ก้อนใหญ่ รวมกับนักเรียนชาย $5$ คน เป็น $6$ ก้อน เรียงสับเปลี่ยนได้ $6! = 720$ วิธี <br>• สลับที่นักเรียนหญิงภายในมัดได้ $3! = 6$ วิธี <br>• รวมทั้งหมด $= 720 \\times 6 = 4,320$ วิธี"
+            },
+            {
+                q: "(แนวข้อสอบ A-Level) มีคู่สามีภรรยา $3$ คู่ (รวม $6$ คน) มายืนเข้าแถวตรงเพื่อถ่ายรูป โดยกำหนดว่า <strong>สามีภรรยาแต่ละคู่ต้องยืนติดกันเสมอ</strong> จะจัดแถวได้ทั้งหมดกี่วิธี",
+                lines: 3,
+                options: [
+                    "$48$ วิธี",
+                    "$24$ วิธี",
+                    "$12$ วิธี",
+                    "$36$ วิธี"
+                ],
+                ans: 0,
+                exp: "• มัดแยกเป็น $3$ คู่ (ได้ $3$ ก้อนใหญ่) นำมาเรียงสับเปลี่ยนได้ $3! = 6$ วิธี <br>• แต่ละคู่สลับที่ซ้าย-ขวาภายในมัดได้คู่ละ $2!$ วิธี ($2! \\times 2! \\times 2! = 8$ วิธี) <br>• รวมทั้งหมด $= 6 \\times 8 = 48$ วิธี"
+            },
+            {
+                q: "มีหลอดไฟสีแดง $4$ หลอด และหลอดไฟสีเหลือง $3$ หลอด (ทุกหลอดมีขนาดต่างกัน) ต้องการนำมาแขวนประดับเป็นแถวตรง โดยกำหนดว่า <strong>ห้ามแขวนหลอดไฟสีเหลืองติดกัน และหัวแถวกับท้ายแถวต้องเป็นหลอดไฟสีแดง</strong> จะจัดได้ทั้งหมดกี่วิธี",
+                lines: 3,
+                options: [
+                    "$144$ วิธี",
+                    "$1,440$ วิธี",
+                    "$288$ วิธี",
+                    "$72$ วิธี"
+                ],
+                ans: 0,
+                exp: "1) เรียงหลอดไฟสีแดง $4$ หลอดก่อน ทำได้ $4! = 24$ วิธี <br>2) เนื่องจากหัวแถวและท้ายแถวต้องเป็นสีแดง จึงนำสีเหลืองไปแทรกได้เฉพาะ <strong>ช่องว่างตรงกลางระหว่างหลอดสีแดง</strong> ซึ่งมีเพียง $3$ ช่องเท่านั้น <br>3) นำสีเหลือง $3$ หลอดลงใน $3$ ช่องตรงกลางได้ $3! = 6$ วิธี รวม $24 \\times 6 = 144$ วิธี"
+            },
+            {
+                q: "จัดนักเรียน $7$ คน ยืนเข้าแถวตรง โดยกำหนดว่า <strong>เอ และ บี ต้องยืนติดกัน แต่ ห้ามยืนติดกับ ซี</strong> จะจัดได้ทั้งหมดกี่วิธี",
+                lines: 3,
+                options: [
+                    "$960$ วิธี",
+                    "$1,440$ วิธี",
+                    "$480$ วิธี",
+                    "$720$ วิธี"
+                ],
+                ans: 0,
+                exp: "ใช้เทคนิคมัดติดกันร่วมกับการแทรก: <br>1) มัด เอ-บี เป็น $1$ ก้อนใหญ่ และแยก ซี ออกไปก่อน เหลืออีก $4$ คน รวมเป็น $5$ ก้อน เรียงได้ $5! = 120$ วิธี (สลับ เอ-บี ได้ $2! = 2$ วิธี $\\implies 240$ วิธี) <br>2) เกิดช่องว่าง $6$ ช่อง แต่ ซี ห้ามแทรกติดกับก้อน เอ-บี (ตัดออก $2$ ช่อง) เหลือให้ ซี แทรกได้ $4$ ช่อง <br>• รวมทั้งหมด $= 240 \\times 4 = 960$ วิธี"
+            },
+            {
+                q: "บนชั้นวางหนังสือมีหนังสือการ์ตูนที่แตกต่างกัน $5$ เล่ม และนิยายที่แตกต่างกัน $3$ เล่ม ต้องการจัดเรียงเป็นแถวตรง โดยกำหนดว่า <strong>หนังสือการ์ตูนทั้ง $5$ เล่มห้ามวางติดกันทั้งหมดพร้อมกันทั้ง $5$ เล่ม</strong> (ใช้หลักการนับตรงข้าม: ทั้งหมด $-$ ติดกันทั้ง $5$ เล่ม) จะจัดได้ทั้งหมดกี่วิธี",
+                lines: 3,
+                options: [
+                    "$37,440$ วิธี",
+                    "$2,880$ วิธี",
+                    "$40,320$ วิธี",
+                    "$34,560$ วิธี"
+                ],
+                ans: 0,
+                exp: "• จัดเรียงหนังสือทั้งหมด $8$ เล่มโดยไม่มีเงื่อนไข: $8! = 40,320$ วิธี <br>• กรณีหนังสือการ์ตูนทั้ง $5$ เล่มวางติดกันหมด (มัดเป็น $1$ ก้อนรวมกับนิยาย $3$ เล่ม): $4! \\times 5! = 24 \\times 120 = 2,880$ วิธี <br>• กรณีที่ห้ามติดกันพร้อมกันทั้ง $5$ เล่ม $= 40,320 - 2,880 = 37,440$ วิธี"
+            }
+        ];
+
+        // =========================================================================
+        // ฟังก์ชันสุ่มแบบ Fisher-Yates & สลับตัวเลือก ก, ข, ค, ง
+        // =========================================================================
+        function shuffleList(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function randomizeQuestionOptions(qObj) {
+            const correctOption = qObj.options[qObj.ans];
+            const shuffledOptions = shuffleList(qObj.options);
+            const updatedIndex = shuffledOptions.indexOf(correctOption);
+            return {
+                ...qObj,
+                options: shuffledOptions,
+                ans: updatedIndex
+            };
+        }
+
+        let isTeacherView = false;
+        const thaiLabels = ["ก.", "ข.", "ค.", "ง."];
+
+        // =========================================================================
+        // สร้างแบบทดสอบชุดใหม่ 30 ข้อ
+        // =========================================================================
+        function buildNewWorksheet() {
+            try {
+                const serialNum = Math.floor(1000 + Math.random() * 9000);
+                document.getElementById("worksheetSerialText").textContent = `รหัสชุดแบบทดสอบ: #PRM-${serialNum} (จำนวน 30 ข้อ)`;
+
+                // สุ่มตอนละ 10 ข้อ จากคลังตอนละ 12 ข้อ (รวม 36 ข้อในคลัง) และสลับตัวเลือกทุกข้อ
+                const selectedPart1 = shuffleList(bankSection1).slice(0, 10).map(randomizeQuestionOptions);
+                const selectedPart2 = shuffleList(bankSection2).slice(0, 10).map(randomizeQuestionOptions);
+                const selectedPart3 = shuffleList(bankSection3).slice(0, 10).map(randomizeQuestionOptions);
+
+                const parts = [
+                    {
+                        title: "ตอนที่ 1: นิยามแฟกทอเรียลและการจัดรูปพีชคณิตแฟกทอเรียล (ข้อ 1 – 10)",
+                        items: selectedPart1
+                    },
+                    {
+                        title: "ตอนที่ 2: การเรียงสับเปลี่ยนสิ่งของต่างกันทั้งหมด P_{n,r} และเงื่อนไขตำแหน่งหัว-ท้าย/สลับตำแหน่ง (ข้อ 11 – 20)",
+                        items: selectedPart2
+                    },
+                    {
+                        title: "ตอนที่ 3: เทคนิคมัดติดกัน (Tie-together Method) และ เทคนิคการแทรก (Gap Method) (ข้อ 21 – 30)",
+                        items: selectedPart3
+                    }
+                ];
+
+                const renderContainer = document.getElementById("questionsRenderContainer");
+                renderContainer.innerHTML = "";
+
+                let qCounter = 1;
+                const answerSummaryArray = [];
+
+                parts.forEach((part) => {
+                    // สร้างหัวข้อตอน
+                    const banner = document.createElement("div");
+                    banner.className = "section-banner";
+                    banner.innerHTML = `<i class="fa-solid fa-layer-group mr-2"></i>${part.title}`;
+                    renderContainer.appendChild(banner);
+
+                    part.items.forEach((item) => {
+                        const currentNum = qCounter++;
+                        const ansThai = thaiLabels[item.ans];
+                        answerSummaryArray.push({ num: currentNum, ansLabel: ansThai });
+
+                        // ตรวจสอบความยาวของตัวเลือก ถ้าข้อความยาวให้จัดเป็น 1 คอลัมน์เพื่อความสวยงาม
+                        const maxTextLength = Math.max(...item.options.map(o => o.replace(/\$|\\/g, '').length));
+                        const gridClass = maxTextLength > 34 ? "options-layout one-col" : "options-layout";
+
+                        // สร้างตัวเลือก 4 ตัวเลือก (ก, ข, ค, ง)
+                        const choicesHtml = item.options.map((optStr, idx) => {
+                            const correctClass = idx === item.ans ? "correct-choice" : "";
+                            return `
+                                <div class="option-box ${correctClass}">
+                                    <span class="option-letter">${thaiLabels[idx]}</span>
+                                    <span>${optStr}</span>
+                                </div>
+                            `;
+                        }).join("");
+
+                        // สร้างเส้นบรรทัดปะสำหรับนักเรียนเขียนแสดงวิธีทำ
+                        const lineCount = item.lines || 2;
+                        let linesHtml = "";
+                        for (let l = 0; l < lineCount; l++) {
+                            linesHtml += `<div class="dotted-line"></div>`;
+                        }
+
+                        const card = document.createElement("div");
+                        card.className = "question-card";
+                        card.innerHTML = `
+                            <div class="q-top">
+                                <span class="q-num-pill">${currentNum}</span>
+                                <div class="q-text">${item.q}</div>
+                            </div>
+                            <div class="${gridClass}">
+                                ${choicesHtml}
+                            </div>
+                            <div class="scratchpad-panel">
+                                <span class="scratchpad-title"><i class="fa-solid fa-pen-to-square mr-1"></i>พื้นที่ทดเลข / แสดงวิธีคิด:</span>
+                                ${linesHtml}
+                            </div>
+                            <div class="solution-explanation">
+                                <strong><i class="fa-solid fa-circle-check mr-1"></i>เฉลย (${ansThai}) — ขั้นตอนการคำนวณ:</strong><br>
+                                ${item.exp}
+                            </div>
+                        `;
+
+                        renderContainer.appendChild(card);
+                    });
+                });
+
+                // สร้างตารางสรุปเฉลย 30 ข้อท้ายใบงาน
+                renderSummaryKeyTable(answerSummaryArray);
+
+                // สั่งให้ MathJax แปลงสัญลักษณ์ LaTeX ทั้งหมดใหม่
+                if (window.MathJax && window.MathJax.typesetPromise) {
+                    MathJax.typesetPromise([renderContainer]).catch((err) => console.warn("MathJax typeset notice:", err));
+                }
+
+                showToastNotification(`สุ่มสร้างแบบทดสอบชุดใหม่ (#PRM-${serialNum}) เรียบร้อยแล้ว`);
+            } catch (error) {
+                console.error("Error generating worksheet:", error);
+            }
+        }
+
+        // =========================================================================
+        // สร้างตารางสรุปเฉลยท้ายชุด 30 ข้อ
+        // =========================================================================
+        function renderSummaryKeyTable(list) {
+            const wrap = document.getElementById("answerSummaryTableWrap");
+            let html = `<table class="summary-key-table"><tbody>`;
+
+            for (let row = 0; row < 3; row++) {
+                const slice = list.slice(row * 10, (row + 1) * 10);
+                html += `<tr><th>ข้อที่</th>`;
+                slice.forEach(s => {
+                    html += `<th>${s.num}</th>`;
+                });
+                html += `</tr><tr><td class="font-bold bg-emerald-50 text-emerald-900">เฉลย</td>`;
+                slice.forEach(s => {
+                    html += `<td class="font-bold text-emerald-700">${s.ansLabel}</td>`;
+                });
+                html += `</tr>`;
+            }
+
+            html += `</tbody></table>`;
+            wrap.innerHTML = html;
+        }
+
+        // =========================================================================
+        // เปิด / ปิด โหมดเฉลยสำหรับครู
+        // =========================================================================
+        function toggleTeacherMode() {
+            isTeacherView = !isTeacherView;
+            const body = document.body;
+            const btn = document.getElementById("btnTeacherMode");
+            const label = document.getElementById("teacherBtnText");
+
+            if (isTeacherView) {
+                body.classList.add("teacher-mode");
+                btn.classList.add("active");
+                label.textContent = "ซ่อนเฉลย (โหมดนักเรียน)";
+                showToastNotification("เปิดโหมดเฉลยสำหรับครูแล้ว (แสดงคำตอบพร้อมขั้นตอนการคำนวณ)");
+            } else {
+                body.classList.remove("teacher-mode");
+                btn.classList.remove("active");
+                label.textContent = "เฉลยสำหรับครู";
+                showToastNotification("ปิดโหมดเฉลยแล้ว (โหมดใบงานสำหรับนักเรียน)");
+            }
+        }
+
+        // =========================================================================
+        // พิมพ์ / บันทึกเป็น PDF
+        // =========================================================================
+        function printWorksheet() {
+            window.print();
+        }
+
+        // =========================================================================
+        // แสดง Toast แจ้งเตือนมุมขวาล่าง (ไม่ใช้ alert)
+        // =========================================================================
+        let toastTimer = null;
+        function showToastNotification(message) {
+            const toast = document.getElementById("toastAlert");
+            const textEl = document.getElementById("toastAlertText");
+            textEl.textContent = message;
+            toast.classList.remove("hidden");
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add("hidden");
+            }, 3000);
+        }
+
+        // โหลดใบงานอัตโนมัติเมื่อเปิดหน้าเว็บ
+        window.onload = function () {
+            buildNewWorksheet();
+        };
+    </script>
+</body>
+</html>

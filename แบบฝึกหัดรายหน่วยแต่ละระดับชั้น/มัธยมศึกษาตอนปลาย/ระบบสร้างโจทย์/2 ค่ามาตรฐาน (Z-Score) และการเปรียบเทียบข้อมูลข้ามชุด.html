@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ชุดที่ 2: ค่ามาตรฐาน (Z-Score) และการเปรียบเทียบข้อมูลข้ามชุด</title>
+    <!-- โหลด Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- โหลดฟอนต์ภาษาไทย Sarabun และ Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- ตั้งค่าและโหลด MathJax 3 (tex-mml-chtml) สำหรับแสดงสมการคณิตศาสตร์ -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            chtml: {
+                scale: 1.02
+            },
+            startup: {
+                typeset: false
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        /* ตั้งค่าฟอนต์และขนาดอักษรมาตรฐาน */
+        body {
+            font-family: 'Sarabun', sans-serif;
+            font-size: 16px;
+            line-height: 1.65;
+            background-color: #f1f5f9;
+            color: #1e293b;
+            margin: 0;
+            padding: 0;
+        }
+
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Prompt', 'Sarabun', sans-serif;
+        }
+
+        /* เฟรมหลักกึ่งกลางหน้าจอ ความกว้างสูงสุด 1200px */
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+        }
+
+        /* เส้นบรรทัดประสำหรับนักเรียนเขียนในส่วนใบงาน */
+        .writing-line {
+            border-bottom: 1.5px dotted #94a3b8;
+            height: 2.15rem;
+            width: 100%;
+            display: block;
+        }
+
+        /* เส้นกรอกข้อมูลหัวกระดาษ */
+        .header-input-line {
+            border-bottom: 1px solid #334155;
+            display: inline-block;
+            min-width: 130px;
+            height: 1.4rem;
+        }
+
+        /* กฎป้องกันการตัดข้อสอบ ใบงาน หรือตารางข้ามหน้ากระดาษ */
+        .question-card, .worksheet-item, .theory-box, .section-header-block, table {
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .keep-with-next {
+            break-after: avoid;
+            page-break-after: avoid;
+        }
+
+        /* ระบบแสดง/ซ่อนเฉลยสำหรับครู */
+        .teacher-answer-box {
+            display: none;
+        }
+        body.show-answers .teacher-answer-box {
+            display: block;
+        }
+        body.show-answers .choice-item.is-correct {
+            background-color: #dcfce7 !important;
+            border-color: #16a34a !important;
+            color: #14532d !important;
+            font-weight: 600;
+        }
+        body.show-answers .choice-item.is-correct .choice-badge {
+            background-color: #16a34a !important;
+            color: #ffffff !important;
+            border-color: #16a34a !important;
+        }
+
+        /* กล่องข้อความแจ้งเตือนแบบลอย */
+        #toast-notification {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        /* การจัดรูปแบบสำหรับการพิมพ์ / บันทึกเป็น PDF (A4) */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 12mm 14mm 12mm 14mm;
+            }
+
+            body {
+                background-color: #ffffff !important;
+                font-size: 13.5px !important;
+                line-height: 1.5 !important;
+                color: #000000 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .main-container {
+                max-width: 100% !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+            }
+
+            .doc-padding {
+                padding: 0 !important;
+            }
+
+            /* ป้องกันการแบ่งข้อข้ามหน้าอย่างเคร่งครัด */
+            .question-card, .worksheet-item, .theory-box, table {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+                margin-bottom: 10px !important;
+            }
+
+            .writing-line {
+                height: 1.85rem !important;
+                border-bottom: 1px dotted #64748b !important;
+            }
+
+            /* เริ่มส่วนแบบทดสอบขึ้นหน้าใหม่เมื่อพิมพ์ */
+            .page-break-before {
+                break-before: page !important;
+                page-break-before: always !important;
+            }
+
+            .choices-grid {
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 6px 12px !important;
+            }
+
+            .choice-item {
+                padding: 4px 8px !important;
+                border: 1px solid #cbd5e1 !important;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- แถบปุ่มสั่งการด้านบน (Sticky Control Bar - ซ่อนอัตโนมัติเมื่อพิมพ์) -->
+    <header class="no-print sticky top-0 z-50 bg-slate-900/95 backdrop-blur-md text-white border-b border-slate-700 shadow-lg">
+        <div class="max-w-[1200px] mx-auto px-4 py-3 flex flex-col md:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-sky-600 flex items-center justify-center font-bold text-lg shadow-inner text-white">
+                    $z$
+                </div>
+                <div>
+                    <h1 class="font-bold text-base sm:text-lg leading-tight text-white">ระบบสร้างใบงานและแบบทดสอบคณิตศาสตร์</h1>
+                    <p class="text-xs text-slate-300">ชุดที่ 2: ค่ามาตรฐาน (Z-Score) และการเปรียบเทียบข้อมูลข้ามชุด</p>
+                </div>
+            </div>
+
+            <!-- ปุ่มสั่งการ 3 ปุ่มหลัก -->
+            <div class="flex flex-wrap items-center justify-center gap-2.5">
+                <button id="btn-regenerate" onclick="generateAllContent(true)" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-95 text-white font-medium text-sm transition shadow-md cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    <span>สร้างแบบทดสอบใหม่</span>
+                </button>
+
+                <button id="btn-toggle-answer" onclick="toggleAnswers()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-medium text-sm transition shadow-md cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span id="btn-answer-text">เฉลยสำหรับครู: ปิด</span>
+                </button>
+
+                <button onclick="printDocument()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-semibold text-sm transition shadow-md cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                    <span>พิมพ์ / บันทึกเป็น PDF</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- กล่องข้อความแจ้งเตือนแบบลอย -->
+    <div id="toast-notification" class="no-print fixed bottom-5 right-5 z-50 opacity-0 pointer-events-none translate-y-3 bg-slate-800 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 text-sm flex items-center gap-2.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+        <span id="toast-message">สุ่มสร้างโจทย์และตัวเลือกใหม่เรียบร้อยแล้ว</span>
+    </div>
+
+    <!-- เฟรมหลักความกว้างสูงสุด 1200px -->
+    <main class="main-container my-0 md:my-6 rounded-none md:rounded-2xl overflow-hidden border border-slate-200">
+        <div class="doc-padding p-6 sm:p-10">
+
+            <!-- ===================================================================== -->
+            <!-- ส่วนหัวเอกสาร (Header Banner) -->
+            <!-- ===================================================================== -->
+            <div class="section-header-block border-2 border-slate-800 rounded-2xl p-5 sm:p-6 mb-6 bg-slate-50/70">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-300 pb-4 mb-4">
+                    <div>
+                        <div class="inline-block px-3 py-1 rounded-lg bg-sky-100 text-sky-900 font-semibold text-xs mb-1.5 border border-sky-200">
+                            รายวิชาคณิตศาสตร์พื้นฐานและเพิ่มเติม • สถิติและการวิเคราะห์ข้อมูล (แนวข้อสอบ A-Level / TGAT)
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">
+                            ชุดที่ 2: ค่ามาตรฐาน (Z-Score) และการเปรียบเทียบข้อมูลข้ามชุด
+                        </h2>
+                        <p class="text-sm text-slate-600 mt-0.5">
+                            ครอบคลุมสูตรแปลงค่ามาตรฐาน ($z = \frac{x-\mu}{\sigma}, z = \frac{x-\bar{x}}{s}$) สมบัติสำคัญ ($\sum z_i = 0, \bar{z} = 0, s_z = 1$) และการเปรียบเทียบคะแนนข้ามวิชา
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-3 self-end md:self-center">
+                        <div class="border-2 border-slate-800 rounded-xl px-4 py-2 text-center bg-white min-w-[110px]">
+                            <div class="text-xs text-slate-500 font-medium">รหัสชุดฝึก</div>
+                            <div id="set-code" class="font-bold text-base text-sky-700">#ST2-000</div>
+                        </div>
+                        <div class="border-2 border-slate-800 rounded-xl px-4 py-2 text-center bg-white min-w-[110px]">
+                            <div class="text-xs text-slate-500 font-medium">คะแนนรวม</div>
+                            <div class="font-bold text-base text-slate-800">........ / 40</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ช่องกรอกข้อมูลนักเรียน -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm sm:text-base text-slate-800">
+                    <div class="sm:col-span-2 flex items-end gap-2">
+                        <span class="font-semibold whitespace-nowrap">ชื่อ - นามสกุล:</span>
+                        <span class="header-input-line flex-1"></span>
+                    </div>
+                    <div class="flex items-end gap-2">
+                        <span class="font-semibold whitespace-nowrap">ชั้น:</span>
+                        <span class="header-input-line flex-1"></span>
+                    </div>
+                    <div class="flex items-end gap-2">
+                        <span class="font-semibold whitespace-nowrap">เลขที่:</span>
+                        <span class="header-input-line w-16"></span>
+                        <span class="font-semibold whitespace-nowrap ml-1">วันที่:</span>
+                        <span class="header-input-line flex-1"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===================================================================== -->
+            <!-- กรอบที่ 1: ใบความรู้และสรุปหลักการสำคัญ (Knowledge Summary) -->
+            <!-- ===================================================================== -->
+            <section class="theory-box mb-8 border border-slate-300 rounded-2xl p-5 bg-white">
+                <h3 class="font-bold text-base sm:text-lg text-slate-900 mb-3 flex items-center gap-2">
+                    <span class="w-2 h-6 bg-sky-600 rounded-full inline-block"></span>
+                    ใบความรู้และสรุปหลักการสำคัญของค่ามาตรฐาน (Z-Score)
+                </h3>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm mb-4">
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                        <div class="font-bold text-sky-950 mb-1.5">1. นิยามและสูตรการแปลงค่ามาตรฐาน</div>
+                        <ul class="space-y-1.5 text-slate-700 list-disc list-inside">
+                            <li><strong>กรณีประชากร:</strong> $z = \frac{x - \mu}{\sigma}$ &nbsp;หรือย้อนกลับ&nbsp; $x = \mu + z\sigma$</li>
+                            <li><strong>กรณีกลุ่มตัวอย่าง:</strong> $z = \frac{x - \bar{x}}{s}$ &nbsp;หรือย้อนกลับ&nbsp; $x = \bar{x} + zs$</li>
+                            <li><strong>ความหมายของเครื่องหมายค่า $z$:</strong>
+                                <span class="block pl-4 text-xs sm:text-sm text-slate-800 mt-0.5">
+                                    • $z > 0$: ข้อมูลมีค่า<strong>สูงกว่า</strong>ค่าเฉลี่ยอยู่ $z$ เท่าของส่วนเบี่ยงเบนมาตรฐาน<br>
+                                    • $z = 0$: ข้อมูลมีค่า<strong>เท่ากับ</strong>ค่าเฉลี่ย ($x = \bar{x}$)<br>
+                                    • $z < 0$: ข้อมูลมีค่า<strong>ต่ำกว่า</strong>ค่าเฉลี่ยอยู่ $|z|$ เท่าของส่วนเบี่ยงเบนมาตรฐาน
+                                </span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                        <div class="font-bold text-sky-950 mb-1.5">2. สมบัติสำคัญและการเปรียบเทียบข้ามชุดข้อมูล</div>
+                        <ul class="space-y-1.5 text-slate-700 list-disc list-inside">
+                            <li><strong>ผลรวมของค่ามาตรฐานทุกตัว:</strong> $\sum_{i=1}^{n} z_i = 0$</li>
+                            <li><strong>ค่าเฉลี่ยของค่ามาตรฐาน:</strong> $\bar{z} = 0$ (หรือ $\mu_z = 0$) เสมอ</li>
+                            <li><strong>ส่วนเบี่ยงเบนมาตรฐานและความแปรปรวนของ $z$:</strong> $s_z = 1$ และ $s_z^2 = 1$ เสมอ</li>
+                            <li><strong>การแปลงเชิงเส้น $y_i = a x_i + b$:</strong>
+                                <span class="block pl-4 text-xs sm:text-sm text-slate-800 mt-0.5">
+                                    • ถ้า $a > 0$: จะได้ $z_y = z_x$ (ค่ามาตรฐานเท่าเดิม)<br>
+                                    • ถ้า $a < 0$: จะได้ $z_y = -z_x$ (เครื่องหมายตรงข้าม)
+                                </span>
+                            </li>
+                            <li><strong>แนวข้อสอบเข้ามหาวิทยาลัย:</strong> วิชาใดมีค่า $z$ สูงกว่า แสดงว่าทำผลงานได้ดีกว่าในเชิงสัมพัทธ์เมื่อเทียบกับกลุ่มผู้เข้าสอบทั้งหมด</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- แผนภาพ SVG แสดงเส้นโค้งมาตรฐานและเปรียบเทียบข้ามวิชา -->
+                <div class="border border-slate-200 rounded-xl p-3.5 bg-sky-50/30">
+                    <div class="font-bold text-sm text-sky-950 text-center mb-1">
+                        แผนภาพแสดงตำแหน่งสัมพัทธ์บนสเกลค่ามาตรฐาน ($z$) เปรียบเทียบคะแนนสอบ 2 รายวิชา
+                    </div>
+                    <svg viewBox="0 0 760 155" class="w-full max-w-[740px] mx-auto h-auto">
+                        <!-- เส้นโค้งระฆังคว่ำมาตรฐาน -->
+                        <path d="M 80 88 C 180 88, 250 18, 380 18 C 510 18, 580 88, 680 88" fill="rgba(2, 132, 199, 0.12)" stroke="#0284c7" stroke-width="2.2"/>
+                        <!-- เส้นแกน Z-Score -->
+                        <line x1="60" y1="88" x2="700" y2="88" stroke="#334155" stroke-width="1.5"/>
+                        
+                        <!-- ขีดแบ่งระดับ z = -3 ถึง +3 -->
+                        <!-- z = -3 (110), -2 (200), -1 (290), 0 (380), +1 (470), +2 (560), +3 (650) -->
+                        <line x1="110" y1="83" x2="110" y2="93" stroke="#334155" stroke-width="1.5"/>
+                        <text x="110" y="106" font-size="11" font-weight="bold" text-anchor="middle" fill="#475569">z = -3</text>
+
+                        <line x1="200" y1="83" x2="200" y2="93" stroke="#334155" stroke-width="1.5"/>
+                        <text x="200" y="106" font-size="11" font-weight="bold" text-anchor="middle" fill="#475569">z = -2</text>
+
+                        <line x1="290" y1="83" x2="290" y2="93" stroke="#334155" stroke-width="1.5"/>
+                        <text x="290" y="106" font-size="11" font-weight="bold" text-anchor="middle" fill="#475569">z = -1</text>
+
+                        <line x1="380" y1="18" x2="380" y2="93" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="3,2"/>
+                        <text x="380" y="106" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#0f172a">z = 0 (ค่าเฉลี่ย)</text>
+
+                        <line x1="470" y1="83" x2="470" y2="93" stroke="#334155" stroke-width="1.5"/>
+                        <text x="470" y="106" font-size="11" font-weight="bold" text-anchor="middle" fill="#475569">z = +1</text>
+
+                        <line x1="560" y1="83" x2="560" y2="93" stroke="#334155" stroke-width="1.5"/>
+                        <text x="560" y="106" font-size="11" font-weight="bold" text-anchor="middle" fill="#475569">z = +2</text>
+
+                        <line x1="650" y1="83" x2="650" y2="93" stroke="#334155" stroke-width="1.5"/>
+                        <text x="650" y="106" font-size="11" font-weight="bold" text-anchor="middle" fill="#475569">z = +3</text>
+
+                        <!-- ตัวอย่างเปรียบเทียบจุด A (วิชาอังกฤษ ได้ 75 คะแนน แต่ z = +1.0) -->
+                        <line x1="470" y1="42" x2="470" y2="88" stroke="#d97706" stroke-width="2" stroke-dasharray="3,2"/>
+                        <circle cx="470" cy="88" r="5" fill="#d97706"/>
+                        <rect x="415" y="114" width="110" height="34" rx="5" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+                        <text x="470" y="128" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#92400e">วิชาอังกฤษ: 75 คะแนน</text>
+                        <text x="470" y="142" font-size="10" text-anchor="middle" fill="#b45309">(x̄=65, s=10 ⇒ z = +1.0)</text>
+
+                        <!-- ตัวอย่างเปรียบเทียบจุด B (วิชาคณิต ได้ 70 คะแนน แต่ z = +2.0) -->
+                        <line x1="560" y1="68" x2="560" y2="88" stroke="#059669" stroke-width="2" stroke-dasharray="3,2"/>
+                        <circle cx="560" cy="88" r="5" fill="#059669"/>
+                        <rect x="540" y="114" width="135" height="34" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1.2"/>
+                        <text x="607" y="128" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#065f46">วิชาคณิตฯ: 70 คะแนน (ดีกว่า!)</text>
+                        <text x="607" y="142" font-size="10" text-anchor="middle" fill="#047857">(x̄=50, s=10 ⇒ z = +2.0)</text>
+
+                        <!-- ป้ายอธิบายด้านซ้าย -->
+                        <text x="195" y="132" font-size="11" font-weight="bold" text-anchor="middle" fill="#0369a1">
+                            แม้คะแนนดิบคณิตฯ น้อยกว่า (70 &lt; 75) แต่ z สูงกว่า (+2.0 &gt; +1.0)
+                        </text>
+                    </svg>
+                </div>
+            </section>
+
+            <!-- ===================================================================== -->
+            <!-- กรอบที่ 2: ตอนที่ 1 ใบงานฝึกทักษะ (5 ข้อใหญ่ พร้อมเส้นบรรทัดประ) -->
+            <!-- ===================================================================== -->
+            <section class="mb-8">
+                <div class="keep-with-next flex items-center justify-between bg-slate-800 text-white px-5 py-3 rounded-xl mb-5">
+                    <h3 class="font-bold text-base sm:text-lg">
+                        ตอนที่ 1: ใบงานฝึกทักษะเรื่องค่ามาตรฐานและการเปรียบเทียบข้อมูลข้ามชุด (10 คะแนน)
+                    </h3>
+                    <span class="text-xs sm:text-sm bg-slate-700 px-3 py-1 rounded-lg">แสดงวิธีทำอย่างละเอียด</span>
+                </div>
+
+                <!-- คอนเทนเนอร์บรรจุใบงาน 5 ข้อใหญ่ -->
+                <div id="worksheet-container" class="space-y-5"></div>
+            </section>
+
+            <!-- ===================================================================== -->
+            <!-- กรอบที่ 3: ตอนที่ 2 แบบทดสอบปรนัย 4 ตัวเลือก จำนวน 30 ข้อ -->
+            <!-- ===================================================================== -->
+            <section class="page-break-before">
+                <div class="keep-with-next flex flex-col sm:flex-row sm:items-center justify-between bg-sky-900 text-white px-5 py-3.5 rounded-xl mb-5 gap-2">
+                    <div>
+                        <h3 class="font-bold text-base sm:text-lg">
+                            ตอนที่ 2: แบบทดสอบวัดผลสัมฤทธิ์ 4 ตัวเลือก จำนวน 30 ข้อ (30 คะแนน)
+                        </h3>
+                        <p class="text-xs text-sky-200">คำชี้แจง: จงเลือกคำตอบที่ถูกต้องที่สุดเพียงข้อเดียว (ก, ข, ค หรือ ง)</p>
+                    </div>
+                    <span class="text-xs bg-sky-800 border border-sky-600 px-3 py-1 rounded-lg self-start sm:self-center">
+                        เวลา 60 นาที
+                    </span>
+                </div>
+
+                <!-- คอนเทนเนอร์บรรจุข้อสอบ 30 ข้อ -->
+                <div id="quiz-container" class="space-y-4"></div>
+            </section>
+
+            <!-- ท้ายกระดาษ -->
+            <footer class="mt-10 pt-4 border-t border-slate-300 text-center text-xs text-slate-500 flex flex-col sm:flex-row justify-between items-center gap-2">
+                <span>เอกสารประกอบการเรียนการสอนคณิตศาสตร์ • ชุดที่ 2: ค่ามาตรฐาน (Z-Score) และการเปรียบเทียบข้อมูลข้ามชุด</span>
+                <span id="footer-timestamp">สร้างเมื่อ: -</span>
+            </footer>
+
+        </div>
+    </main>
+
+    <script>
+        // =========================================================================
+        // ฟังก์ชันช่วยเหลือทางคณิตศาสตร์และการสุ่มตัวเลขที่ลงตัว
+        // =========================================================================
+        let isAnswerVisible = false;
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function randChoice(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function fmtNum(num, decimals = 2) {
+            const rounded = Number(Math.round(num + 'e' + decimals) + 'e-' + decimals);
+            return Number.isInteger(rounded) ? rounded.toString() : rounded.toFixed(decimals).replace(/\.?0+$/, '');
+        }
+
+        // สร้างตัวเลือกตัวเลข 4 ตัวเลือกที่ไม่ซ้ำกัน (รองรับทั้งค่าบวกและค่าลบสำหรับ Z-Score)
+        function generateNumericChoices(correctVal, step = 0.5, decimals = 2, suffix = '', allowNegative = false) {
+            const correctStr = fmtNum(correctVal, decimals) + suffix;
+            const distractors = new Set();
+            const offsets = [-3 * step, -2 * step, -step, step, 2 * step, 3 * step, 0.5 * step, -0.5 * step];
+            if (allowNegative && correctVal !== 0) {
+                offsets.push(-2 * correctVal); // ใส่ค่าเครื่องหมายตรงข้ามเป็นตัวลวง
+            }
+
+            let safety = 0;
+            while (distractors.size < 3 && safety < 60) {
+                safety++;
+                const offset = randChoice(offsets);
+                const candidate = correctVal + offset;
+                if (allowNegative || candidate >= 0) {
+                    const candStr = fmtNum(candidate, decimals) + suffix;
+                    if (candStr !== correctStr) {
+                        distractors.add(candStr);
+                    }
+                }
+            }
+
+            let fallbackStep = step;
+            while (distractors.size < 3) {
+                const candStr = fmtNum(correctVal + fallbackStep, decimals) + suffix;
+                if (candStr !== correctStr) distractors.add(candStr);
+                fallbackStep += step;
+            }
+
+            return shuffleArray([
+                { text: correctStr, isCorrect: true },
+                ...Array.from(distractors).map(d => ({ text: d, isCorrect: false }))
+            ]);
+        }
+
+        // =========================================================================
+        // ส่วนที่ 2: สร้างเนื้อหา "ตอนที่ 1: ใบงานฝึกทักษะ (5 ข้อใหญ่)"
+        // =========================================================================
+        function buildWorksheetItems() {
+            // --- ข้อ 1: คำนวณค่ามาตรฐาน z ทั้ง 3 กรณี (z > 0, z = 0, z < 0) พร้อมแปลความหมาย ---
+            const mu1 = randChoice([60, 65, 70]);
+            const sd1 = randChoice([4, 5, 8, 10]);
+            const zHigh = randChoice([1.5, 2, 2.5]);
+            const zLow = randChoice([-1.5, -2, -1.25]);
+            const scoreHigh = mu1 + zHigh * sd1;
+            const scoreMid = mu1;
+            const scoreLow = mu1 + zLow * sd1;
+
+            // --- ข้อ 2: ย้อนกลับหาค่าข้อมูลดิบ (x) และหาค่าเฉลี่ย/ส่วนเบี่ยงเบนมาตรฐานเมื่อทราบ z ---
+            const xbar2 = randChoice([55, 62, 68]);
+            const s2 = randChoice([4, 5, 6]);
+            const z2_a = randChoice([1.5, 2.25, -1.5]);
+            const x2_a = xbar2 + z2_a * s2;
+            // ส่วนย่อยที่ 2: ทราบ x_1, z_1 และ x_2, z_2 หา \bar{x} และ s
+            const trueMean2b = randChoice([50, 60, 70]);
+            const trueSd2b = randChoice([4, 5, 8]);
+            const x2_b1 = trueMean2b + 2 * trueSd2b; // z = +2
+            const x2_b2 = trueMean2b - 1 * trueSd2b; // z = -1
+
+            // --- ข้อ 3: ประยุกต์ใช้สมบัติ \sum z_i = 0 หาค่ามาตรฐานตัวที่หายไปและย้อนกลับหาคะแนนจริง ---
+            const zList3 = [-1.5, -0.5, 0.25, 1.0]; // ผลรวม 4 คนแรก = -0.75 -> คนที่ 5 ต้องได้ z_5 = +0.75
+            const zMissing3 = 0.75;
+            const xbar3 = randChoice([64, 72, 80]);
+            const s3 = randChoice([4, 8]);
+            const xMissing3 = xbar3 + zMissing3 * s3;
+
+            // --- ข้อ 4: แนวข้อสอบเข้ามหาวิทยาลัย (เปรียบเทียบผลงานข้าม 2 รายวิชา) ---
+            // วิชาคณิตศาสตร์: คะแนนดิบต่ำกว่า แต่ค่า z สูงกว่า
+            const mathMean = randChoice([45, 50]);
+            const mathSd = randChoice([8, 10]);
+            const mathZ = 1.75;
+            const mathScore = mathMean + mathZ * mathSd;
+
+            // วิชาภาษาอังกฤษ: คะแนนดิบสูงกว่า แต่ค่า z ต่ำกว่า
+            const engMean = randChoice([65, 70]);
+            const engSd = randChoice([10, 12]);
+            const engZ = 1.25;
+            const engScore = engMean + engZ * engSd;
+
+            // --- ข้อ 5: วิเคราะห์เมื่อมีการปรับคะแนนทั้งห้อง (y_i = a x_i + b) ---
+            const xbar5 = randChoice([40, 45]);
+            const s5 = randChoice([5, 6]);
+            const studentScore5 = xbar5 + 2 * s5; // z_x = +2.0
+            const mult5 = 2;
+            const add5 = 10;
+            const newMean5 = mult5 * xbar5 + add5;
+            const newSd5 = mult5 * s5;
+            const newStudentScore5 = mult5 * studentScore5 + add5;
+
+            return [
+                {
+                    num: 1,
+                    title: 'การคำนวณค่ามาตรฐาน ($z$) และการแปลความหมายของเครื่องหมายค่ามาตรฐาน',
+                    prompt: `ในการสอบคัดเลือกของประชากรกลุ่มหนึ่ง พบว่าคะแนนสอบมีค่าเฉลี่ยเลขคณิต $\\mu = ${mu1}$ คะแนน และส่วนเบี่ยงเบนมาตรฐาน $\\sigma = ${sd1}$ คะแนน จงหาค่ามาตรฐาน ($z$) และแปลความหมายของนักเรียน 3 คน ได้แก่:<br>
+                    (1) นาย ก สอบได้ <strong>${fmtNum(scoreHigh)}</strong> คะแนน &emsp; (2) นางสาว ข สอบได้ <strong>${fmtNum(scoreMid)}</strong> คะแนน &emsp; (3) นาย ค สอบได้ <strong>${fmtNum(scoreLow)}</strong> คะแนน`,
+                    lines: 4,
+                    solution: `
+                        <strong>วิธีทำ:</strong> ใช้สูตร $z = \\frac{x - \\mu}{\\sigma} = \\frac{x - ${mu1}}{${sd1}}$<br>
+                        1) <strong>นาย ก:</strong> $z = \\frac{${fmtNum(scoreHigh)} - ${mu1}}{${sd1}} = \\mathbf{${fmtNum(zHigh, 2)}}$ (สอบได้สูงกว่าค่าเฉลี่ยอยู่ ${fmtNum(zHigh, 2)} เท่าของส่วนเบี่ยงเบนมาตรฐาน)<br>
+                        2) <strong>นางสาว ข:</strong> $z = \\frac{${fmtNum(scoreMid)} - ${mu1}}{${sd1}} = \\mathbf{0}$ (สอบได้คะแนนเท่ากับค่าเฉลี่ยของประชากรพอดี)<br>
+                        3) <strong>นาย ค:</strong> $z = \\frac{${fmtNum(scoreLow)} - ${mu1}}{${sd1}} = \\mathbf{${fmtNum(zLow, 2)}}$ (สอบได้ต่ำกว่าค่าเฉลี่ยอยู่ ${fmtNum(Math.abs(zLow), 2)} เท่าของส่วนเบี่ยงเบนมาตรฐาน)
+                    `
+                },
+                {
+                    num: 2,
+                    title: 'การคำนวณย้อนกลับหาค่าข้อมูลดิบ ($x$) ค่าเฉลี่ย ($\\bar{x}$) และส่วนเบี่ยงเบนมาตรฐาน ($s$)',
+                    prompt: `<strong>ตอนย่อย ก:</strong> ข้อมูลกลุ่มตัวอย่างชุดหนึ่งมี $\\bar{x} = ${xbar2}$ และ $s = ${s2}$ ถ้านายเอกมีค่ามาตรฐาน $z = ${fmtNum(z2_a, 2)}$ จงหาคะแนนดิบ ($x$) ของนายเอก<br>
+                    <strong>ตอนย่อย ข:</strong> ในการสอบอีกวิชาหนึ่ง พบว่านักเรียนที่ได้ ${x2_b1} คะแนน มีค่ามาตรฐาน $z = 2$ และนักเรียนที่ได้ ${x2_b2} คะแนน มีค่ามาตรฐาน $z = -1$ จงหาค่าเฉลี่ยเลขคณิต ($\\bar{x}$) และส่วนเบี่ยงเบนมาตรฐาน ($s$) ของวิชานี้`,
+                    lines: 5,
+                    solution: `
+                        <strong>วิธีทำ ตอนย่อย ก:</strong> จากสูตร $x = \\bar{x} + zs \\Rightarrow x = ${xbar2} + (${fmtNum(z2_a, 2)})(${s2}) = \\mathbf{${fmtNum(x2_a)}}$ คะแนน<br>
+                        <strong>วิธีทำ ตอนย่อย ข:</strong> ตั้งสมการจาก $x = \\bar{x} + zs$:<br>
+                        สมการที่ (1): $${x2_b1} = \\bar{x} + 2s$ &nbsp;และ&nbsp; สมการที่ (2): $${x2_b2} = \\bar{x} - s$<br>
+                        นำ (1) ลบ (2) จะได้ $3s = ${x2_b1 - x2_b2} \\Rightarrow s = \\mathbf{${trueSd2b}}$ และแทนค่ากลับได้ $\\bar{x} = ${x2_b2} + ${trueSd2b} = \\mathbf{${trueMean2b}}$ คะแนน
+                    `
+                },
+                {
+                    num: 3,
+                    title: 'การประยุกต์ใช้สมบัติผลรวมค่ามาตรฐาน ($\\sum z_i = 0$)',
+                    prompt: `นักเรียนกลุ่มตัวอย่าง 5 คน เข้าสอบวิชาสถิติ ซึ่งมีค่าเฉลี่ยเลขคณิต $\\bar{x} = ${xbar3}$ คะแนน และส่วนเบี่ยงเบนมาตรฐาน $s = ${s3}$ คะแนน หากทราบค่ามาตรฐานของนักเรียน 4 คนแรก คือ <strong>${zList3.join(', ')}</strong> จงหาค่ามาตรฐานของนักเรียนคนที่ 5 และคะแนนสอบจริงของนักเรียนคนที่ 5`,
+                    lines: 4,
+                    solution: `
+                        <strong>วิธีทำ:</strong> จากสมบัติของค่ามาตรฐาน $\\sum_{i=1}^{5} z_i = 0$<br>
+                        จะได้ $(-1.5) + (-0.5) + 0.25 + 1.0 + z_5 = 0 \\Rightarrow -0.75 + z_5 = 0 \\Rightarrow z_5 = \\mathbf{+0.75}$<br>
+                        ย้อนกลับหาคะแนนจริงของคนที่ 5: $x_5 = \\bar{x} + z_5 s = ${xbar3} + (0.75)(${s3}) = ${xbar3} + ${0.75 * s3} = \\mathbf{${fmtNum(xMissing3)}}$ คะแนน
+                    `
+                },
+                {
+                    num: 4,
+                    title: 'แนวข้อสอบเข้ามหาวิทยาลัย: การเปรียบเทียบผลการสอบข้ามรายวิชา',
+                    prompt: `นางสาวปณิดาสอบวิชาคณิตศาสตร์ประยุกต์ได้ <strong>${fmtNum(mathScore)}</strong> คะแนน (จากค่าเฉลี่ย $\\mu = ${mathMean}$, $\\sigma = ${mathSd}$) และสอบวิชาภาษาอังกฤษได้ <strong>${fmtNum(engScore)}</strong> คะแนน (จากค่าเฉลี่ย $\\mu = ${engMean}$, $\\sigma = ${engSd}$) จงเปรียบเทียบว่านางสาวปณิดาทำผลงานในวิชาใดได้ดีกว่ากันในเชิงสัมพัทธ์ เพราะเหตุใด`,
+                    lines: 4,
+                    solution: `
+                        <strong>วิธีทำ:</strong> แปลงคะแนนทั้งสองวิชาเป็นค่ามาตรฐาน ($z = \\frac{x - \\mu}{\\sigma}$) เพื่อเปรียบเทียบ:<br>
+                        1) <strong>วิชาคณิตศาสตร์ประยุกต์:</strong> $z_{\\text{คณิต}} = \\frac{${fmtNum(mathScore)} - ${mathMean}}{${mathSd}} = \\mathbf{+${fmtNum(mathZ, 2)}}$<br>
+                        2) <strong>วิชาภาษาอังกฤษ:</strong> $z_{\\text{อังกฤษ}} = \\frac{${fmtNum(engScore)} - ${engMean}}{${engSd}} = \\mathbf{+${fmtNum(engZ, 2)}}$<br>
+                        <strong>สรุป:</strong> นางสาวปณิดาทำผลงานใน <strong>วิชาคณิตศาสตร์ประยุกต์</strong> ได้ดีกว่าในเชิงสัมพัทธ์ เนื่องจากมีค่ามาตรฐานสูงกว่า ($+1.75 > +1.25$) แม้คะแนนดิบจะน้อยกว่าก็ตาม
+                    `
+                },
+                {
+                    num: 5,
+                    title: 'ผลกระทบต่อค่ามาตรฐานเมื่อมีการปรับคะแนนทั้งห้อง ($y_i = a x_i + b$)',
+                    prompt: `ในการสอบวิชาฟิสิกส์ซึ่งมีค่าเฉลี่ยเลขคณิต $\\bar{x} = ${xbar5}$ คะแนน และส่วนเบี่ยงเบนมาตรฐาน $s = ${s5}$ คะแนน นายธนากรสอบได้ ${studentScore5} คะแนน ต่อมาอาจารย์ปรับคะแนนใหม่ทั้งห้องโดยนำคะแนนเดิมของทุกคนคูณด้วย ${mult5} แล้วบวกเพิ่มอีก ${add5} คะแนน จงหาค่ามาตรฐานของนายธนากรก่อนปรับคะแนนและหลังปรับคะแนน พร้อมอธิบายข้อสรุปที่ได้`,
+                    lines: 4,
+                    solution: `
+                        <strong>วิธีทำ:</strong> 1) <strong>ก่อนปรับคะแนน:</strong> $z_x = \\frac{${studentScore5} - ${xbar5}}{${s5}} = \\mathbf{+2.0}$<br>
+                        2) <strong>หลังปรับคะแนน ($y_i = 2x_i + 10$):</strong> คะแนนใหม่ของนายธนากรคือ $y = 2(${studentScore5}) + 10 = ${newStudentScore5}$ คะแนน, ค่าเฉลี่ยใหม่ $\\bar{y} = 2(${xbar5}) + 10 = ${newMean5}$ และส่วนเบี่ยงเบนใหม่ $s_y = 2(${s5}) = ${newSd5}$<br>
+                        จะได้ $z_y = \\frac{${newStudentScore5} - ${newMean5}}{${newSd5}} = \\frac{${newStudentScore5 - newMean5}}{${newSd5}} = \\mathbf{+2.0}$<br>
+                        <strong>สรุป:</strong> ค่ามาตรฐานยังคงเท่าเดิม ($z_y = z_x = +2.0$) เพราะการแปลงเชิงเส้นด้วยค่า $a > 0$ ไม่เปลี่ยนตำแหน่งสัมพัทธ์ของข้อมูล
+                    `
+                }
+            ];
+        }
+
+        // =========================================================================
+        // ส่วนที่ 3: สร้างเนื้อหา "ตอนที่ 2: แบบทดสอบปรนัย 4 ตัวเลือก จำนวน 30 ข้อ"
+        // =========================================================================
+        function buildQuizQuestions() {
+            const questions = [];
+
+            // =====================================================================
+            // หมวด 1 (ข้อ 1 - 8): นิยาม สูตรแปลงค่ามาตรฐาน (z) และการแปลความหมายของค่า z
+            // =====================================================================
+
+            // ข้อ 1: คำนวณ z จากประชากร (\mu, \sigma) กรณี z > 0
+            {
+                const mu = randChoice([50, 60, 70]);
+                const sigma = randChoice([4, 5, 8]);
+                const zAns = randChoice([1.25, 1.5, 2.5]);
+                const x = mu + zAns * sigma;
+                questions.push({
+                    category: 'การคำนวณค่ามาตรฐาน (z)',
+                    question: `ข้อมูลประชากรชุดหนึ่งมีค่าเฉลี่ยเลขคณิต $\\mu = ${mu}$ และส่วนเบี่ยงเบนมาตรฐาน $\\sigma = ${sigma}$ ค่ามาตรฐานของข้อมูล $x = ${fmtNum(x)}$ ตรงกับข้อใด`,
+                    choices: generateNumericChoices(zAns, 0.5, 2, '', true),
+                    explanation: `$z = \\frac{x - \\mu}{\\sigma} = \\frac{${fmtNum(x)} - ${mu}}{${sigma}} = ${fmtNum(zAns, 2)}$`
+                });
+            }
+
+            // ข้อ 2: คำนวณ z จากกลุ่มตัวอย่าง (\bar{x}, s) กรณี z < 0
+            {
+                const xbar = randChoice([64, 72, 80]);
+                const s = randChoice([4, 5, 8]);
+                const zAns = randChoice([-1.25, -1.5, -2.25]);
+                const x = xbar + zAns * s;
+                questions.push({
+                    category: 'การคำนวณค่ามาตรฐาน (z)',
+                    question: `กลุ่มตัวอย่างชุดหนึ่งมีค่าเฉลี่ยเลขคณิต $\\bar{x} = ${xbar}$ และส่วนเบี่ยงเบนมาตรฐาน $s = ${s}$ ค่ามาตรฐานของข้อมูล $x = ${fmtNum(x)}$ เท่ากับข้อใด`,
+                    choices: generateNumericChoices(zAns, 0.5, 2, '', true),
+                    explanation: `$z = \\frac{x - \\bar{x}}{s} = \\frac{${fmtNum(x)} - ${xbar}}{${s}} = ${fmtNum(zAns, 2)}$`
+                });
+            }
+
+            // ข้อ 3: กรณี x = \bar{x} -> z = 0
+            {
+                const xbar = randInt(55, 85);
+                const s = randInt(4, 12);
+                questions.push({
+                    category: 'ความหมายของค่ามาตรฐาน',
+                    question: `ในการสอบวิชาเคมีซึ่งมีคะแนนเฉลี่ย ${xbar} คะแนน และส่วนเบี่ยงเบนมาตรฐาน ${s} คะแนน ถ้านักเรียนคนหนึ่งสอบได้ ${xbar} คะแนน ค่ามาตรฐานของนักเรียนคนนี้เท่ากับข้อใด`,
+                    choices: shuffleArray([
+                        { text: '$0$', isCorrect: true },
+                        { text: '$1$', isCorrect: false },
+                        { text: `$-1$`, isCorrect: false },
+                        { text: `${xbar}`, isCorrect: false }
+                    ]),
+                    explanation: `เมื่อคะแนนเท่ากับค่าเฉลี่ย ($x = \\bar{x} = ${xbar}$) จะได้ $z = \\frac{${xbar} - ${xbar}}{${s}} = 0$`
+                });
+            }
+
+            // ข้อ 4: แปลความหมายของค่ามาตรฐานที่เป็นบวก (z = +1.8)
+            questions.push({
+                category: 'การแปลความหมายค่า z',
+                question: `ในการสอบคัดเลือกครั้งหนึ่ง นักเรียนคนหนึ่งได้คะแนนคิดเป็นค่ามาตรฐาน $z = +1.8$ ข้อใดอธิบายความหมายของค่ามาตรฐานนี้ได้ถูกต้องที่สุด`,
+                choices: shuffleArray([
+                    { text: 'นักเรียนคนนี้สอบได้คะแนนสูงกว่าค่าเฉลี่ยอยู่ $1.8$ เท่าของส่วนเบี่ยงเบนมาตรฐาน', isCorrect: true },
+                    { text: 'นักเรียนคนนี้สอบได้คะแนนสูงกว่าค่าเฉลี่ยอยู่ $1.8$ คะแนน', isCorrect: false },
+                    { text: 'นักเรียนคนนี้สอบได้คะแนนคิดเป็นร้อยละ $1.8$ ของคะแนนเต็มทั้งหมด', isCorrect: false },
+                    { text: 'มีนักเรียนอีก $1.8\\%$ ที่สอบได้คะแนนสูงกว่านักเรียนคนนี้', isCorrect: false }
+                ]),
+                explanation: `ค่า $z = +1.8$ หมายถึงค่าของข้อมูลอยู่เหนือค่าเฉลี่ยเป็นระยะทาง $1.8\\sigma$ (หรือ $1.8s$)`
+            });
+
+            // ข้อ 5: แปลความหมายของค่ามาตรฐานที่เป็นลบ (z = -2.4)
+            questions.push({
+                category: 'การแปลความหมายค่า z',
+                question: `ถ้าข้อมูลตัวหนึ่งมีค่ามาตรฐาน $z = -2.4$ ข้อใดสรุปเกี่ยวกับข้อมูลตัวนี้ได้ถูกต้อง`,
+                choices: shuffleArray([
+                    { text: 'ข้อมูลตัวนี้มีค่าน้อยกว่าค่าเฉลี่ยเลขคณิตอยู่ $2.4$ เท่าของส่วนเบี่ยงเบนมาตรฐาน', isCorrect: true },
+                    { text: 'ข้อมูลตัวนี้มีค่าติดลบเท่ากับ $-2.4$', isCorrect: false },
+                    { text: 'ข้อมูลตัวนี้มีค่าน้อยกว่าค่าเฉลี่ยเลขคณิตอยู่ $2.4$ หน่วย', isCorrect: false },
+                    { text: 'การคำนวณค่ามาตรฐานผิดพลาดเพราะค่า $z$ ไม่สามารถติดลบได้', isCorrect: false }
+                ]),
+                explanation: `เครื่องหมายลบใน $z = -2.4$ บอกว่าข้อมูลมีค่าต่ำกว่าค่าเฉลี่ยอยู่ $2.4$ เท่าของส่วนเบี่ยงเบนมาตรฐาน`
+            });
+
+            // ข้อ 6: คำนวณ z เมื่อโจทย์ให้ "ความแปรปรวน" มาแทนส่วนเบี่ยงเบนมาตรฐาน (จุดหลอกยอดฮิต!)
+            {
+                const mu = randChoice([40, 50, 60]);
+                const sd = randChoice([3, 4, 5]);
+                const variance = sd * sd;
+                const zAns = randChoice([1.5, 2, -2]);
+                const x = mu + zAns * sd;
+                questions.push({
+                    category: 'จุดระวัง: ความแปรปรวน vs SD',
+                    question: `ข้อมูลประชากรชุดหนึ่งมีค่าเฉลี่ยเลขคณิตเท่ากับ ${mu} และมี <strong>ความแปรปรวน</strong> เท่ากับ ${variance} ค่ามาตรฐานของข้อมูล $x = ${fmtNum(x)}$ เท่ากับข้อใด`,
+                    choices: generateNumericChoices(zAns, 0.5, 2, '', true),
+                    explanation: `ต้องถอดรากที่สองของความแปรปรวนก่อน: $\\sigma = \\sqrt{${variance}} = ${sd}$ จากนั้น $z = \\frac{${fmtNum(x)} - ${mu}}{${sd}} = ${fmtNum(zAns, 2)}$`
+                });
+            }
+
+            // ข้อ 7: คำนวณ z จากชุดข้อมูลดิบ 5 จำนวนโดยตรง
+            {
+                // x = [10, 12, 14, 16, 18] -> mu = 14, sum(x-mu)^2 = 16+4+0+4+16 = 40 -> sigma^2 = 8 (ไม่ลงตัว)
+                // ใช้ x = [6, 8, 10, 12, 14] -> mu = 10, sigma^2 = 8
+                // ใช้ x = [2, 6, 8, 10, 14] -> mu = 8, diffs = [-6, -2, 0, 2, 6] -> sumSq = 80 -> sigma^2 = 16 -> sigma = 4!
+                const base = randInt(10, 20);
+                const nums = [base - 6, base - 2, base, base + 2, base + 6];
+                // ถามค่า z ของข้อมูลตัวสูงสุด (base + 6) -> z = +6 / 4 = +1.5
+                questions.push({
+                    category: 'คำนวณ z จากข้อมูลดิบ',
+                    question: `ข้อมูลประชากรชุดหนึ่งประกอบด้วย ${nums.join(', ')} ค่ามาตรฐานของข้อมูลที่มีค่ามากที่สุดในชุดนี้เท่ากับข้อใด`,
+                    choices: generateNumericChoices(1.5, 0.5, 2, '', true),
+                    explanation: `$\\mu = ${base}$ และ $\\sigma = \\sqrt{\\frac{(-6)^2+(-2)^2+0^2+2^2+6^2}{5}} = \\sqrt{16} = 4$ ดังนั้นตัวสูงสุด (${base+6}) มี $z = \\frac{6}{4} = 1.5$`
+                });
+            }
+
+            // ข้อ 8: เปรียบเทียบค่า z ของข้อมูล 2 ตัวในชุดเดียวกัน
+            {
+                const mu = 50, sd = 5;
+                questions.push({
+                    category: 'ความสัมพันธ์ของค่า z',
+                    question: `ในชุดข้อมูลเดียวกันที่มีส่วนเบี่ยงเบนมาตรฐานเท่ากับ ${sd} ถ้าข้อมูลตัวแรกมีค่ามากกว่าข้อมูลตัวที่สองอยู่ ${2 * sd} หน่วย แล้วค่ามาตรฐานของข้อมูลตัวแรกจะมากกว่าข้อมูลตัวที่สองอยู่เท่าใด`,
+                    choices: generateNumericChoices(2, 0.5, 1),
+                    explanation: `$z_1 - z_2 = \\frac{x_1 - \\mu}{\\sigma} - \\frac{x_2 - \\mu}{\\sigma} = \\frac{x_1 - x_2}{\\sigma} = \\frac{${2*sd}}{${sd}} = 2$`
+                });
+            }
+
+            // =====================================================================
+            // หมวด 2 (ข้อ 9 - 15): การหาค่าข้อมูลดิบ (x), ค่าเฉลี่ย (\bar{x}) และส่วนเบี่ยงเบนมาตรฐาน (s)
+            // =====================================================================
+
+            // ข้อ 9: หาคะแนนดิบ x เมื่อทราบ \bar{x}, s และ z (z > 0)
+            {
+                const xbar = randChoice([55, 62, 70]);
+                const s = randChoice([4, 6, 8]);
+                const z = randChoice([1.5, 2.25, 2.5]);
+                const ans = xbar + z * s;
+                questions.push({
+                    category: 'การหาข้อมูลดิบ (x)',
+                    question: `การสอบวิชาชีววิทยามีคะแนนเฉลี่ย $\\bar{x} = ${xbar}$ คะแนน และส่วนเบี่ยงเบนมาตรฐาน $s = ${s}$ คะแนน ถ้านักเรียนคนหนึ่งได้คะแนนคิดเป็นค่ามาตรฐาน $z = ${fmtNum(z, 2)}$ เขาได้คะแนนดิบเท่าใด`,
+                    choices: generateNumericChoices(ans, 3, 1, ' คะแนน'),
+                    explanation: `$x = \\bar{x} + zs = ${xbar} + (${fmtNum(z, 2)})(${s}) = ${fmtNum(ans, 1)}$ คะแนน`
+                });
+            }
+
+            // ข้อ 10: หาคะแนนดิบ x เมื่อทราบ \mu, \sigma และ z (z < 0)
+            {
+                const mu = randChoice([65, 75, 80]);
+                const sigma = randChoice([4, 5, 10]);
+                const z = randChoice([-1.2, -1.5, -1.8]);
+                const ans = mu + z * sigma;
+                questions.push({
+                    category: 'การหาข้อมูลดิบ (x)',
+                    question: `ข้อมูลประชากรชุดหนึ่งมี $\\mu = ${mu}$ และ $\\sigma = ${sigma}$ ถ้าข้อมูลตัวหนึ่งมีค่ามาตรฐาน $z = ${fmtNum(z, 1)}$ แล้วข้อมูลตัวนั้นมีค่าเท่ากับข้อใด`,
+                    choices: generateNumericChoices(ans, 3, 1),
+                    explanation: `$x = \\mu + z\\sigma = ${mu} + (${fmtNum(z, 1)})(${sigma}) = ${fmtNum(ans, 1)}$`
+                });
+            }
+
+            // ข้อ 11: หาค่าเฉลี่ยเลขคณิต (\bar{x}) เมื่อทราบ x, s และ z
+            {
+                const trueMean = randChoice([54, 62, 68]);
+                const s = randChoice([4, 5, 6]);
+                const z = randChoice([1.5, 2, -1.5]);
+                const x = trueMean + z * s;
+                questions.push({
+                    category: 'การหาค่าเฉลี่ยจาก z',
+                    question: `ในการสอบครั้งหนึ่งมีส่วนเบี่ยงเบนมาตรฐานเท่ากับ ${s} คะแนน ถ้านักเรียนที่สอบได้ ${fmtNum(x)} คะแนน มีค่ามาตรฐานเท่ากับ ${fmtNum(z, 1)} แล้วค่าเฉลี่ยเลขคณิตของการสอบครั้งนี้เท่ากับกี่คะแนน`,
+                    choices: generateNumericChoices(trueMean, 3, 0, ' คะแนน'),
+                    explanation: `จาก $x = \\bar{x} + zs \\Rightarrow ${fmtNum(x)} = \\bar{x} + (${fmtNum(z, 1)})(${s}) \\Rightarrow \\bar{x} = ${trueMean}$ คะแนน`
+                });
+            }
+
+            // ข้อ 12: หาส่วนเบี่ยงเบนมาตรฐาน (s) เมื่อทราบ x, \bar{x} และ z
+            {
+                const xbar = randChoice([50, 60, 70]);
+                const trueS = randChoice([4, 5, 6, 8]);
+                const z = randChoice([1.5, 2.5, -2]);
+                const x = xbar + z * trueS;
+                questions.push({
+                    category: 'การหาส่วนเบี่ยงเบนจาก z',
+                    question: `ข้อมูลกลุ่มตัวอย่างชุดหนึ่งมีค่าเฉลี่ยเลขคณิตเท่ากับ ${xbar} ถ้าข้อมูลที่มีค่า ${fmtNum(x)} มีค่ามาตรฐานเท่ากับ ${fmtNum(z, 1)} แล้วส่วนเบี่ยงเบนมาตรฐาน ($s$) ของข้อมูลชุดนี้เท่ากับเท่าใด`,
+                    choices: generateNumericChoices(trueS, 1, 0),
+                    explanation: `$s = \\frac{x - \\bar{x}}{z} = \\frac{${fmtNum(x)} - ${xbar}}{${fmtNum(z, 1)}} = ${trueS}$`
+                });
+            }
+
+            // ข้อ 13: ระบบสมการ 2 ตัวแปร (กำหนด x_1, z_1 และ x_2, z_2 หาส่วนเบี่ยงเบนมาตรฐาน)
+            {
+                const mu = 60;
+                const sd = randChoice([4, 5, 6]);
+                const x1 = mu + 2 * sd; // z1 = 2
+                const x2 = mu - 1 * sd; // z2 = -1
+                questions.push({
+                    category: 'ระบบสมการค่ามาตรฐาน',
+                    question: `ในการสอบวิชาประวัติศาสตร์ นักเรียนที่สอบได้ ${x1} คะแนน มีค่ามาตรฐาน $z = 2$ และนักเรียนที่สอบได้ ${x2} คะแนน มีค่ามาตรฐาน $z = -1$ ส่วนเบี่ยงเบนมาตรฐานของการสอบครั้งนี้เท่ากับกี่คะแนน`,
+                    choices: generateNumericChoices(sd, 1, 0, ' คะแนน'),
+                    explanation: `$x_1 - x_2 = (z_1 - z_2)\\sigma \\Rightarrow ${x1} - ${x2} = (2 - (-1))\\sigma \\Rightarrow 3\\sigma = ${3*sd} \\Rightarrow \\sigma = ${sd}$ คะแนน`
+                });
+            }
+
+            // ข้อ 14: ระบบสมการ 2 ตัวแปร (หาค่าเฉลี่ยเลขคณิต)
+            {
+                const mu = randChoice([55, 65, 75]);
+                const sd = 5;
+                const x1 = mu + 3 * sd; // z1 = 3
+                const x2 = mu + 1 * sd; // z2 = 1
+                questions.push({
+                    category: 'ระบบสมการค่ามาตรฐาน',
+                    question: `ในการสอบวิชาสังคมศึกษา นักเรียนที่ได้ ${x1} คะแนน มีค่ามาตรฐาน $z = 3$ และนักเรียนที่ได้ ${x2} คะแนน มีค่ามาตรฐาน $z = 1$ ค่าเฉลี่ยเลขคณิตของการสอบครั้งนี้ตรงกับข้อใด`,
+                    choices: generateNumericChoices(mu, 5, 0, ' คะแนน'),
+                    explanation: `จาก $x_1 - x_2 = (3-1)\\sigma \\Rightarrow 2\\sigma = 10 \\Rightarrow \\sigma = 5$ แทนกลับได้ $\\mu = ${x2} - 1(5) = ${mu}$ คะแนน`
+                });
+            }
+
+            // ข้อ 15: หาเกณฑ์คะแนนขั้นต่ำเมื่อกำหนดค่ามาตรฐานเป้าหมาย
+            {
+                const mu = 50, sd = 8;
+                const targetZ = 1.5;
+                const ans = mu + targetZ * sd; // 62
+                questions.push({
+                    category: 'การประยุกต์เกณฑ์มาตรฐาน',
+                    question: `บริษัทแห่งหนึ่งกำหนดเกณฑ์รับสมัครพนักงานว่าผู้สมัครต้องสอบวัดความถนัดได้ค่ามาตรฐานไม่ต่ำกว่า $z = 1.5$ หากผลการสอบมีค่าเฉลี่ย ${mu} คะแนน และส่วนเบี่ยงเบนมาตรฐาน ${sd} คะแนน ผู้สมัครต้องสอบได้อย่างน้อยกี่คะแนน`,
+                    choices: generateNumericChoices(ans, 4, 0, ' คะแนน'),
+                    explanation: `$x = \\mu + z\\sigma = ${mu} + 1.5(${sd}) = ${ans}$ คะแนน`
+                });
+            }
+
+            // =====================================================================
+            // หมวด 3 (ข้อ 16 - 22): สมบัติสำคัญของค่ามาตรฐาน (\sum z_i = 0, \bar{z} = 0, s_z = 1)
+            // =====================================================================
+
+            // ข้อ 16: สมบัติพื้นฐานของค่ามาตรฐาน
+            questions.push({
+                category: 'สมบัติของค่ามาตรฐาน',
+                question: `เมื่อแปลงข้อมูลเชิงปริมาณชุดหนึ่งที่มีจำนวน $n$ ตัว ($n \\ge 2$) ให้เป็นค่ามาตรฐาน $z_1, z_2, \\dots, z_n$ ข้อใดกล่าวถูกต้องเสมอ`,
+                choices: shuffleArray([
+                    { text: 'ค่าเฉลี่ยเลขคณิต $\\bar{z} = 0$ และส่วนเบี่ยงเบนมาตรฐาน $s_z = 1$', isCorrect: true },
+                    { text: 'ค่าเฉลี่ยเลขคณิต $\\bar{z} = 1$ และส่วนเบี่ยงเบนมาตรฐาน $s_z = 0$', isCorrect: false },
+                    { text: 'มัธยฐานของค่ามาตรฐานเท่ากับ $0$ และพิสัยของค่ามาตรฐานเท่ากับ $1$ เสมอ', isCorrect: false },
+                    { text: 'ค่ามาตรฐานทุกตัวต้องมีค่าอยู่ระหว่าง $-1$ ถึง $+1$ เท่านั้น', isCorrect: false }
+                ]),
+                explanation: `การแปลงเป็น Z-Score (Standardization) จะปรับให้ศูนย์กลางอยู่ที่ $\\bar{z} = 0$ และการกระจายมี $s_z = 1$ เสมอ`
+            });
+
+            // ข้อ 17: หาค่ามาตรฐานตัวที่หายไปจากสมบัติ \sum z_i = 0
+            {
+                const z1 = -1.4, z2 = -0.6, z3 = 0.3, z4 = 0.8;
+                // sum = -0.9 -> z5 = +0.9
+                const ans = 0.9;
+                questions.push({
+                    category: 'สมบัติผลรวม ∑zᵢ = 0',
+                    question: `ข้อมูลชุดหนึ่งมี 5 จำนวน เมื่อแปลงเป็นค่ามาตรฐานแล้วได้ 4 จำนวนแรกเป็น ${z1}, ${z2}, ${z3} และ ${z4} ค่ามาตรฐานของข้อมูลตัวที่ 5 เท่ากับข้อใด`,
+                    choices: generateNumericChoices(ans, 0.3, 1, '', true),
+                    explanation: `จาก $\\sum z_i = 0 \\Rightarrow (${z1}) + (${z2}) + ${z3} + ${z4} + z_5 = 0 \\Rightarrow -0.9 + z_5 = 0 \\Rightarrow z_5 = 0.9$`
+                });
+            }
+
+            // ข้อ 18: หาคะแนนจริงของคนที่หายไปโดยใช้ \sum z_i = 0
+            {
+                // 4 คน: z = [-1.2, -0.3, 0.5, 0.5] -> sum = -0.5 -> z5 = +0.5
+                const xbar = 60, s = 10;
+                const ans = xbar + 0.5 * s; // 65
+                questions.push({
+                    category: 'ประยุกต์ ∑zᵢ = 0 หาคะแนน',
+                    question: `นักเรียน 5 คน สอบวิชาคณิตศาสตร์ได้คะแนนเฉลี่ย ${xbar} คะแนน และส่วนเบี่ยงเบนมาตรฐาน ${s} คะแนน ถ้านักเรียน 4 คนแรกมีค่ามาตรฐานเป็น $-1.2, -0.3, 0.5$ และ $0.5$ แล้วนักเรียนคนที่ 5 สอบได้กี่คะแนน`,
+                    choices: generateNumericChoices(ans, 5, 0, ' คะแนน'),
+                    explanation: `ผลรวม 4 คนแรก $= -0.5 \\Rightarrow z_5 = +0.5$ ดังนั้น $x_5 = ${xbar} + 0.5(${s}) = ${ans}$ คะแนน`
+                });
+            }
+
+            // ข้อ 19: หาผลรวมกำลังสองของค่ามาตรฐาน \sum z_i^2
+            {
+                // ประชากร N = 10 -> \sigma_z^2 = 1 -> \sum z_i^2 / N = 1 -> \sum z_i^2 = N = 10
+                const N = randChoice([10, 15, 20]);
+                questions.push({
+                    category: 'สมบัติความแปรปรวนของ z',
+                    question: `ข้อมูลประชากรชุดหนึ่งมีจำนวน $N = ${N}$ จำนวน เมื่อแปลงข้อมูลทุกตัวเป็นค่ามาตรฐาน $z_1, z_2, \\dots, z_{${N}}$ แล้ว ค่าของ $\\sum_{i=1}^{${N}} z_i^2$ เท่ากับข้อใด`,
+                    choices: generateNumericChoices(N, 5, 0),
+                    explanation: `จาก $\\sigma_z^2 = \\frac{\\sum z_i^2}{N} - \\mu_z^2 = 1$ และ $\\mu_z = 0$ จะได้ $\\frac{\\sum z_i^2}{${N}} = 1 \\Rightarrow \\sum z_i^2 = ${N}$`
+                });
+            }
+
+            // ข้อ 20: ผลรวมกำลังสองของค่ามาตรฐานสำหรับกลุ่มตัวอย่าง (\sum z_i^2 = n - 1)
+            {
+                const n = randChoice([9, 11, 16]);
+                const ans = n - 1;
+                questions.push({
+                    category: 'สมบัติความแปรปรวนตัวอย่างของ z',
+                    question: `กลุ่มตัวอย่างขนาด $n = ${n}$ เมื่อคำนวณค่ามาตรฐาน $z_i = \\frac{x_i - \\bar{x}}{s}$ ของข้อมูลทุกตัวแล้ว ผลรวมของกำลังสองของค่ามาตรฐาน ($\\sum_{i=1}^{${n}} z_i^2$) เท่ากับเท่าใด`,
+                    choices: generateNumericChoices(ans, 1, 0),
+                    explanation: `จาก $s_z^2 = \\frac{\\sum z_i^2}{n - 1} = 1$ จะได้ว่า $\\sum z_i^2 = n - 1 = ${n} - 1 = ${ans}$`
+                });
+            }
+
+            // ข้อ 21: การแปลงเชิงเส้น y = ax + b เมื่อ a > 0 -> ค่ามาตรฐานเท่าเดิม
+            {
+                const oldZ = randChoice([1.35, -0.85, 1.75]);
+                const a = randChoice([2, 3, 5]);
+                const b = randInt(5, 20);
+                questions.push({
+                    category: 'การแปลงเชิงเส้นกับค่า z',
+                    question: `ข้อมูลตัวหนึ่งในชุดข้อมูล $X$ มีค่ามาตรฐานเท่ากับ ${oldZ} หากสร้างชุดข้อมูลใหม่ $Y$ โดยกำหนดให้ $y_i = ${a}x_i + ${b}$ สำหรับทุกข้อมูล ค่ามาตรฐานของข้อมูลตัวนั้นในชุดข้อมูล $Y$ จะเท่ากับข้อใด`,
+                    choices: generateNumericChoices(oldZ, 0.5, 2, '', true),
+                    explanation: `เมื่อคูณด้วยค่าบวก ($a = ${a} > 0$) และบวกค่าคงที่ ค่ามาตรฐานจะไม่เปลี่ยนแปลง ($z_y = z_x = ${oldZ}$)`
+                });
+            }
+
+            // ข้อ 22: การแปลงเชิงเส้น y = -ax + b เมื่อ a < 0 -> ค่ามาตรฐานเครื่องหมายตรงข้าม
+            {
+                const oldZ = 1.4;
+                questions.push({
+                    category: 'การแปลงเชิงเส้นกับค่า z',
+                    question: `ถ้าข้อมูล $y_i$ สัมพันธ์กับข้อมูล $x_i$ ตามสมการ $y_i = -2x_i + 100$ โดยที่ข้อมูลตัวหนึ่งในชุด $X$ มีค่ามาตรฐานเท่ากับ $+1.4$ แล้วค่ามาตรฐานของข้อมูลตัวนี้ในชุด $Y$ เท่ากับข้อใด`,
+                    choices: shuffleArray([
+                        { text: `$-1.4$`, isCorrect: true },
+                        { text: `$+1.4$`, isCorrect: false },
+                        { text: `$-2.8$`, isCorrect: false },
+                        { text: `$+2.8$`, isCorrect: false }
+                    ]),
+                    explanation: `เนื่องจากสัมประสิทธิ์หน้า $x_i$ ติดลบ ($a = -2 < 0$) ลำดับข้อมูลจะกลับด้าน ทำให้ $z_y = -z_x = -1.4$`
+                });
+            }
+
+            // =====================================================================
+            // หมวด 4 (ข้อ 23 - 30): แนวข้อสอบเข้ามหาวิทยาลัย (เปรียบเทียบข้อมูลข้ามชุด & การแจกแจงปกติ)
+            // =====================================================================
+
+            // ข้อ 23: แนวข้อสอบเข้ามหาวิทยาลัย - เปรียบเทียบ 2 วิชา (คะแนนดิบต่ำกว่าแต่ z สูงกว่า)
+            {
+                // วิชา A: x = 68, mu = 50, sigma = 9 -> z = +2.0
+                // วิชา B: x = 76, mu = 64, sigma = 8 -> z = +1.5
+                questions.push({
+                    category: 'แนวข้อสอบเข้ามหาวิทยาลัย',
+                    question: `นายภูมิสอบวิชาคณิตศาสตร์ได้ 68 คะแนน (จาก $\\mu = 50, \\sigma = 9$) และสอบวิชาภาษาอังกฤษได้ 76 คะแนน (จาก $\\mu = 64, \\sigma = 8$) ข้อใดสรุปผลการสอบของนายภูมิได้ถูกต้องที่สุด`,
+                    choices: shuffleArray([
+                        { text: 'นายภูมิทำวิชาคณิตศาสตร์ได้ดีกว่าภาษาอังกฤษ เพราะมีค่ามาตรฐานสูงกว่า ($2.0 > 1.5$)', isCorrect: true },
+                        { text: 'นายภูมิทำวิชาภาษาอังกฤษได้ดีกว่าคณิตศาสตร์ เพราะได้คะแนนดิบมากกว่า ($76 > 68$)', isCorrect: false },
+                        { text: 'นายภูมิทำทั้งสองวิชาได้ดีเท่ากัน เพราะได้คะแนนสูงกว่าค่าเฉลี่ยมากกว่า 10 คะแนนทั้งคู่', isCorrect: false },
+                        { text: 'ไม่สามารถเปรียบเทียบได้ เนื่องจากส่วนเบี่ยงเบนมาตรฐานของทั้งสองวิชาไม่เท่ากัน', isCorrect: false }
+                    ]),
+                    explanation: `$z_{\\text{คณิต}} = \\frac{68-50}{9} = 2.0$ ส่วน $z_{\\text{อังกฤษ}} = \\frac{76-64}{8} = 1.5$ ค่า $z$ ของคณิตศาสตร์สูงกว่าจึงทำได้ดีกว่า`
+                });
+            }
+
+            // ข้อ 24: แนวข้อสอบเข้ามหาวิทยาลัย - เปรียบเทียบนักเรียน 2 คนจากต่างห้อง/ต่างชุดข้อสอบ
+            {
+                // สมชาย: x = 74, mu = 62, sigma = 8 -> z = 12/8 = 1.5
+                // สมหญิง: x = 82, mu = 70, sigma = 6 -> z = 12/6 = 2.0
+                questions.push({
+                    category: 'แนวข้อสอบเข้ามหาวิทยาลัย',
+                    question: `สมชายสอบวิชาฟิสิกส์ได้ 74 คะแนน (กลุ่มของสมชายมี $\\mu = 62, \\sigma = 8$) ส่วนสมหญิงสอบวิชาเคมีได้ 82 คะแนน (กลุ่มของสมหญิงมี $\\mu = 70, \\sigma = 6$) ใครทำคะแนนได้ดีกว่าเมื่อเทียบกับกลุ่มของตนเอง`,
+                    choices: shuffleArray([
+                        { text: 'สมหญิงทำได้ดีกว่า เพราะมีค่ามาตรฐาน $z = 2.0$ ส่วนสมชายมี $z = 1.5$', isCorrect: true },
+                        { text: 'สมชายทำได้ดีกว่า เพราะกลุ่มของสมชายมีการกระจายของคะแนนมากกว่า', isCorrect: false },
+                        { text: 'ทั้งสองคนทำได้เท่ากัน เพราะสอบได้คะแนนมากกว่าค่าเฉลี่ยของกลุ่มอยู่ 12 คะแนนเท่ากัน', isCorrect: false },
+                        { text: 'สมชายทำได้ดีกว่า เพราะข้อสอบของสมชายมีค่าเฉลี่ยต่ำกว่าแสดงว่ายากกว่า', isCorrect: false }
+                    ]),
+                    explanation: `แม้ทั้งคู่จะเหนือค่าเฉลี่ยอยู่ 12 คะแนนเท่ากัน แต่สมหญิงมี $\\sigma$ น้อยกว่า จึงได้ $z = \\frac{12}{6} = 2.0 > 1.5$`
+                });
+            }
+
+            // ข้อ 25: แนวข้อสอบเข้ามหาวิทยาลัย - หาคะแนนที่ต้องทำได้ในวิชาที่ 2 เพื่อให้ผลงานสัมพัทธ์เท่ากับวิชาแรก
+            {
+                // วิชา 1: x = 72, mu = 60, sigma = 8 -> z = 1.5
+                // วิชา 2: mu = 55, sigma = 10 -> ต้องการ z = 1.5 -> x = 55 + 1.5(10) = 70
+                const ans = 70;
+                questions.push({
+                    category: 'แนวข้อสอบเข้ามหาวิทยาลัย',
+                    question: `ในการสอบ A-Level น้องฟ้าสอบวิชาชีววิทยาได้ 72 คะแนน (จาก $\\mu = 60, \\sigma = 8$) หากน้องฟ้าต้องการทำคะแนนวิชาฟิสิกส์ (ซึ่งมี $\\mu = 55, \\sigma = 10$) ให้มีระดับความสามารถสัมพัทธ์ <strong>เท่ากับ</strong> วิชาชีววิทยา น้องฟ้าต้องสอบวิชาฟิสิกส์ให้ได้กี่คะแนน`,
+                    choices: generateNumericChoices(ans, 5, 0, ' คะแนน'),
+                    explanation: `$z_{\\text{ชีวะ}} = \\frac{72-60}{8} = 1.5$ ดังนั้น $x_{\\text{ฟิสิกส์}} = 55 + 1.5(10) = 70$ คะแนน`
+                });
+            }
+
+            // ข้อ 26: แนวข้อสอบเข้ามหาวิทยาลัย - เปรียบเทียบ 4 รายวิชา หาวิชาที่ทำได้แย่ที่สุดในเชิงสัมพัทธ์
+            {
+                // วิชา 1 (ไทย): x = 70, mu = 75, sigma = 5 -> z = -1.0
+                // วิชา 2 (สังคม): x = 60, mu = 68, sigma = 4 -> z = -2.0 (แย่ที่สุด!)
+                // วิชา 3 (คณิต): x = 45, mu = 50, sigma = 10 -> z = -0.5
+                // วิชา 4 (วิทย์): x = 52, mu = 60, sigma = 8 -> z = -1.0
+                questions.push({
+                    category: 'แนวข้อสอบเข้ามหาวิทยาลัย',
+                    question: `ผลการสอบ 4 รายวิชาของนายก้องเป็นดังนี้:<br>
+                    • ภาษาไทย: ได้ 70 คะแนน ($\\mu = 75, \\sigma = 5$)<br>
+                    • สังคมศึกษา: ได้ 60 คะแนน ($\\mu = 68, \\sigma = 4$)<br>
+                    • คณิตศาสตร์: ได้ 45 คะแนน ($\\mu = 50, \\sigma = 10$)<br>
+                    • วิทยาศาสตร์: ได้ 52 คะแนน ($\\mu = 60, \\sigma = 8$)<br>
+                    นายก้องทำคะแนนในวิชาใดได้<strong>ต่ำที่สุด</strong>เมื่อเปรียบเทียบกับผู้เข้าสอบทั้งหมด`,
+                    choices: shuffleArray([
+                        { text: 'สังคมศึกษา ($z = -2.0$)', isCorrect: true },
+                        { text: 'คณิตศาสตร์ ($z = -0.5$)', isCorrect: false },
+                        { text: 'วิทยาศาสตร์ ($z = -1.0$)', isCorrect: false },
+                        { text: 'ภาษาไทย ($z = -1.0$)', isCorrect: false }
+                    ]),
+                    explanation: `คำนวณค่า $z$: ไทย $= -1.0$, สังคม $= \\frac{60-68}{4} = -2.0$, คณิต $= -0.5$, วิทย์ $= -1.0$ วิชาสังคมศึกษามีค่า $z$ ต่ำสุด`
+                });
+            }
+
+            // ข้อ 27: การเชื่อมโยง Z-Score กับกฎ 68-95-99.7 ของการแจกแจงปกติ
+            {
+                const mu = 100, sd = 15;
+                questions.push({
+                    category: 'ค่ามาตรฐานและการแจกแจงปกติ',
+                    question: `คะแนนทดสอบเชาวน์ปัญญา (IQ) มีการแจกแจงปกติ โดยมีค่าเฉลี่ย $\\mu = ${mu}$ และส่วนเบี่ยงเบนมาตรฐาน $\\sigma = ${sd}$ ช่วงคะแนนที่สอดคล้องกับค่ามาตรฐาน $-1 \\le z \\le +1$ (ซึ่งครอบคลุมประชากรประมาณ 68%) คือช่วงใด`,
+                    choices: shuffleArray([
+                        { text: `${mu - sd} ถึง ${mu + sd} คะแนน`, isCorrect: true },
+                        { text: `${mu - 2*sd} ถึง ${mu + 2*sd} คะแนน`, isCorrect: false },
+                        { text: `${mu} ถึง ${mu + sd} คะแนน`, isCorrect: false },
+                        { text: `${mu - 3*sd} ถึง ${mu + 3*sd} คะแนน`, isCorrect: false }
+                    ]),
+                    explanation: `$z = -1 \\Rightarrow x = 100 - 15 = 85$ และ $z = +1 \\Rightarrow x = 100 + 15 = 115$`
+                });
+            }
+
+            // ข้อ 28: การตีความตำแหน่งเปอร์เซ็นไทล์เมื่อ z = 0 ในการแจกแจงปกติ
+            questions.push({
+                category: 'ค่ามาตรฐานและการแจกแจงปกติ',
+                question: `ในการแจกแจงปกติมาตรฐาน (Standard Normal Distribution) ข้อมูลที่มีค่ามาตรฐาน $z = 0$ จะตรงกับตำแหน่งเปอร์เซ็นไทล์ที่เท่าใด`,
+                choices: shuffleArray([
+                    { text: 'เปอร์เซ็นไทล์ที่ 50 ($P_{50}$)', isCorrect: true },
+                    { text: 'เปอร์เซ็นไทล์ที่ 0 ($P_0$)', isCorrect: false },
+                    { text: 'เปอร์เซ็นไทล์ที่ 100 ($P_{100}$)', isCorrect: false },
+                    { text: 'เปอร์เซ็นไทล์ที่ 68 ($P_{68}$)', isCorrect: false }
+                ]),
+                explanation: `เส้นโค้งปกติสมมาตรรอบ $z = 0$ จึงแบ่งพื้นที่ใต้โค้งออกเป็นซ้าย 50% และขวา 50% พอดี ตรงกับ $P_{50}$`
+            });
+
+            // ข้อ 29: การคัดเลือกผู้สมัครเข้าทำงานด้วยคะแนนรวมของค่ามาตรฐาน
+            {
+                // ผู้สมัคร A: คณิต z = +1.2, อังกฤษ z = +0.8 -> ผลรวม z = +2.0
+                // ผู้สมัคร B: คณิต z = +0.5, อังกฤษ z = +1.8 -> ผลรวม z = +2.3 (ชนะ!)
+                questions.push({
+                    category: 'การประยุกต์ Z-Score ในการคัดเลือก',
+                    question: `ในการคัดเลือกทุนการศึกษา พิจารณาจากผลรวมของค่ามาตรฐาน 2 วิชา คือ คณิตศาสตร์และวิทยาศาสตร์<br>
+                    • ผู้สมัคร A ได้คะแนนคณิตศาสตร์ ($z = +1.2$) และวิทยาศาสตร์ ($z = +0.8$)<br>
+                    • ผู้สมัคร B ได้คะแนนคณิตศาสตร์ ($z = +0.5$) และวิทยาศาสตร์ ($z = +1.8$)<br>
+                    ข้อใดกล่าวถูกต้องเกี่ยวกับการคัดเลือกครั้งนี้`,
+                    choices: shuffleArray([
+                        { text: 'ผู้สมัคร B ได้รับการคัดเลือก เพราะมีผลรวมค่ามาตรฐานมากกว่า ($+2.3 > +2.0$)', isCorrect: true },
+                        { text: 'ผู้สมัคร A ได้รับการคัดเลือก เพราะทำคะแนนวิชาคณิตศาสตร์ได้สูงกว่าผู้สมัคร B', isCorrect: false },
+                        { text: 'ผู้สมัครทั้งสองคนมีคะแนนมาตรฐานรวมเท่ากัน จึงต้องตัดสินด้วยการจับสลาก', isCorrect: false },
+                        { text: 'ไม่สามารถนำค่ามาตรฐานของสองวิชามาบวกกันได้โดยเด็ดขาด', isCorrect: false }
+                    ]),
+                    explanation: `เนื่องจากค่ามาตรฐานไม่มีหน่วย (Unitless) จึงสามารถนำมาเปรียบเทียบหรือรวมคะแนนข้ามวิชาได้: B ได้ $0.5 + 1.8 = 2.3 > A$ ($1.2 + 0.8 = 2.0$)`
+                });
+            }
+
+            // ข้อ 30: วิเคราะห์ข้อจำกัดของการใช้ค่ามาตรฐาน (กรณี s = 0)
+            questions.push({
+                category: 'วิเคราะห์นิยามค่ามาตรฐาน',
+                question: `เหตุใดในการคำนวณค่ามาตรฐาน $z = \\frac{x - \\bar{x}}{s}$ จึงมีเงื่อนไขทางคณิตศาสตร์ว่าส่วนเบี่ยงเบนมาตรฐานต้องมากกว่าศูนย์ ($s > 0$)`,
+                choices: shuffleArray([
+                    { text: 'เพราะถ้า $s = 0$ แสดงว่าข้อมูลทุกตัวมีค่าเท่ากันหมด และจะเกิดการหารด้วย 0 ซึ่งไม่นิยาม', isCorrect: true },
+                    { text: 'เพราะถ้า $s = 0$ จะทำให้ค่ามาตรฐานของข้อมูลทุกตัวมีค่าเท่ากับ $1$ เสมอ', isCorrect: false },
+                    { text: 'เพราะค่าเฉลี่ยเลขคณิตของข้อมูลจะมีค่าเป็น $0$ เมื่อส่วนเบี่ยงเบนมาตรฐานเป็น $0$', isCorrect: false },
+                    { text: 'เพราะข้อมูลที่มีค่าติดลบไม่สามารถคำนวณส่วนเบี่ยงเบนมาตรฐานได้', isCorrect: false }
+                ]),
+                explanation: `ในสูตร $z = \\frac{x - \\bar{x}}{s}$ ตัวส่วนคือ $s$ หาก $s = 0$ (ข้อมูลเท่ากันทุกตัว) จะทำให้ตัวส่วนเป็นศูนย์ซึ่งไม่นิยามทางคณิตศาสตร์`
+            });
+
+            return questions;
+        }
+
+        // =========================================================================
+        // ฟังก์ชันเรนเดอร์เนื้อหาทั้งหมดและเรียก MathJax 3
+        // =========================================================================
+        function generateAllContent(showToast = false) {
+            const randomCode = Math.floor(100 + Math.random() * 900);
+            document.getElementById('set-code').textContent = `#ST2-${randomCode}`;
+
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('th-TH', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+            document.getElementById('footer-timestamp').textContent = `สร้างเอกสารเมื่อ: ${dateStr} น.`;
+
+            // 1. เรนเดอร์ใบงาน 5 ข้อใหญ่
+            const worksheetContainer = document.getElementById('worksheet-container');
+            const worksheetItems = buildWorksheetItems();
+            worksheetContainer.innerHTML = worksheetItems.map(item => {
+                let linesHtml = '';
+                for (let i = 0; i < item.lines; i++) {
+                    linesHtml += `<div class="writing-line"></div>`;
+                }
+                return `
+                    <div class="worksheet-item border border-slate-300 rounded-2xl p-4 sm:p-5 bg-white shadow-sm">
+                        <div class="flex items-start gap-2.5 mb-2">
+                            <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-800 text-white font-bold text-sm shrink-0 mt-0.5">
+                                ${item.num}
+                            </span>
+                            <div class="flex-1">
+                                <div class="text-xs font-semibold text-sky-700 mb-0.5">${item.title}</div>
+                                <div class="text-slate-900 font-medium leading-relaxed">${item.prompt}</div>
+                            </div>
+                        </div>
+
+                        <!-- บรรทัดเว้นว่างสำหรับนักเรียนเขียน -->
+                        <div class="mt-2 pl-0 sm:pl-9 space-y-0.5">
+                            ${linesHtml}
+                        </div>
+
+                        <!-- กล่องเฉลยสำหรับครู -->
+                        <div class="teacher-answer-box mt-3 ml-0 sm:ml-9 p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-950 text-sm leading-relaxed">
+                            ${item.solution}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // 2. เรนเดอร์แบบทดสอบปรนัย 30 ข้อ
+            const quizContainer = document.getElementById('quiz-container');
+            const quizQuestions = buildQuizQuestions();
+            const choiceLabels = ['ก', 'ข', 'ค', 'ง'];
+
+            quizContainer.innerHTML = quizQuestions.map((q, index) => {
+                const qNum = index + 1;
+                const choicesHtml = q.choices.map((ch, cIdx) => `
+                    <div class="choice-item ${ch.isCorrect ? 'is-correct' : ''} flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 bg-slate-50/60 transition">
+                        <span class="choice-badge inline-flex items-center justify-center w-6 h-6 rounded-full border border-slate-400 bg-white text-slate-800 font-bold text-xs shrink-0 mt-0.5">
+                            ${choiceLabels[cIdx]}
+                        </span>
+                        <span class="text-slate-800 text-sm sm:text-base leading-snug">${ch.text}</span>
+                    </div>
+                `).join('');
+
+                return `
+                    <div class="question-card border border-slate-300 rounded-2xl p-4 sm:p-5 bg-white">
+                        <div class="flex items-start justify-between gap-3 mb-3">
+                            <div class="flex items-start gap-2.5">
+                                <span class="font-bold text-sky-950 bg-sky-50 border border-sky-200 px-2.5 py-0.5 rounded-lg text-sm shrink-0 mt-0.5">
+                                    ข้อ ${qNum}
+                                </span>
+                                <div class="font-medium text-slate-900 leading-relaxed">
+                                    ${q.question}
+                                </div>
+                            </div>
+                            <span class="no-print hidden sm:inline-block text-[11px] font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-md shrink-0">
+                                ${q.category}
+                            </span>
+                        </div>
+
+                        <!-- ตัวเลือก 4 ตัวเลือก -->
+                        <div class="choices-grid grid grid-cols-1 sm:grid-cols-2 gap-2.5 pl-0 sm:pl-12">
+                            ${choicesHtml}
+                        </div>
+
+                        <!-- คำอธิบายวิธีคิดสำหรับครู -->
+                        <div class="teacher-answer-box mt-3 ml-0 sm:ml-12 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-sm">
+                            <span class="font-bold text-emerald-800">เฉลยและวิธีคิด:</span> ${q.explanation}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // สั่ง MathJax ประมวลผลสมการใหม่ทั้งหมด
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                window.MathJax.typesetPromise().catch((err) => console.error('MathJax error:', err));
+            }
+
+            if (showToast) {
+                displayToast(`สร้างชุดฝึกใหม่ (#ST2-${randomCode}) พร้อมสุ่มตัวเลขและสลับตัวเลือกแล้ว`);
+            }
+        }
+
+        // =========================================================================
+        // ฟังก์ชันสลับเปิด/ปิด เฉลยสำหรับครู
+        // =========================================================================
+        function toggleAnswers() {
+            isAnswerVisible = !isAnswerVisible;
+            const body = document.body;
+            const btnText = document.getElementById('btn-answer-text');
+            const btn = document.getElementById('btn-toggle-answer');
+
+            if (isAnswerVisible) {
+                body.classList.add('show-answers');
+                btnText.textContent = 'เฉลยสำหรับครู: เปิด';
+                btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
+                btn.classList.add('bg-rose-600', 'hover:bg-rose-500');
+                displayToast('เปิดโหมดเฉลยสำหรับครูเรียบร้อยแล้ว');
+            } else {
+                body.classList.remove('show-answers');
+                btnText.textContent = 'เฉลยสำหรับครู: ปิด';
+                btn.classList.remove('bg-rose-600', 'hover:bg-rose-500');
+                btn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+                displayToast('ปิดโหมดเฉลยแล้ว (โหมดสำหรับนักเรียน)');
+            }
+        }
+
+        // =========================================================================
+        // ฟังก์ชันพิมพ์ / บันทึกเป็น PDF
+        // =========================================================================
+        function printDocument() {
+            window.print();
+        }
+
+        // =========================================================================
+        // กล่องแจ้งเตือนแบบนุ่มนวล (แทนการใช้ alert)
+        // =========================================================================
+        let toastTimer = null;
+        function displayToast(msg) {
+            const toast = document.getElementById('toast-notification');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-3');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-3');
+            }, 3000);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            generateAllContent(false);
+        });
+    </script>
+</body>
+</html>

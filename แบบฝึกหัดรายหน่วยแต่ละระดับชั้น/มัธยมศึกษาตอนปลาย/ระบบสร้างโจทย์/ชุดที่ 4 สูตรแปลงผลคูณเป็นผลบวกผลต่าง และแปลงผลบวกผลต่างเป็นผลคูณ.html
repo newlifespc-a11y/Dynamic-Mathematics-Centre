@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ชุดที่ 4: สูตรแปลงผลคูณเป็นผลบวก/ผลต่าง และแปลงผลบวก/ผลต่างเป็นผลคูณ - ระบบสร้างใบงานและแบบทดสอบ</title>
+    
+    <!-- Google Fonts: Sarabun & Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- MathJax 3 Configuration -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre']
+            },
+            startup: {
+                pageReady: () => {
+                    return MathJax.startup.defaultPageReady();
+                }
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        /* Typography & Base Settings */
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f1f5f9;
+            color: #1e293b;
+            font-size: 16.5px;
+            line-height: 1.65;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        h1, h2, h3, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+
+        /* Main Container 1200px */
+        .main-container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            background-color: #ffffff;
+            box-shadow: 0 4px 25px rgba(0, 0, 0, 0.06);
+        }
+
+        /* Lined Writing Space for Worksheet (7 lines * 33px) */
+        .writing-lines {
+            background-image: repeating-linear-gradient(
+                to bottom,
+                transparent,
+                transparent 32px,
+                #cbd5e1 32px,
+                #cbd5e1 33px
+            );
+            line-height: 33px;
+            min-height: 231px;
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        /* Custom Radio Choice Styling */
+        .choice-btn {
+            transition: all 0.15s ease-in-out;
+        }
+        .choice-btn:hover:not(.disabled-choice) {
+            background-color: #f8fafc;
+            border-color: #94a3b8;
+        }
+        .choice-selected {
+            background-color: #eff6ff !important;
+            border-color: #3b82f6 !important;
+        }
+        .choice-selected .choice-circle {
+            background-color: #3b82f6;
+            color: #ffffff;
+            border-color: #3b82f6;
+        }
+
+        /* Teacher Answer Key Highlighting */
+        .teacher-mode .choice-correct {
+            background-color: #ecfdf5 !important;
+            border-color: #10b981 !important;
+            box-shadow: 0 0 0 1px #10b981;
+        }
+        .teacher-mode .choice-correct .choice-circle {
+            background-color: #10b981 !important;
+            color: #ffffff !important;
+            border-color: #10b981 !important;
+        }
+        .teacher-mode .choice-wrong-selected {
+            background-color: #fef2f2 !important;
+            border-color: #ef4444 !important;
+        }
+        .teacher-mode .choice-wrong-selected .choice-circle {
+            background-color: #ef4444 !important;
+            color: #ffffff !important;
+            border-color: #ef4444 !important;
+        }
+
+        /* Page Break & Print Rules (CRITICAL) */
+        .no-break {
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+        }
+
+        @media print {
+            @page {
+                size: A4;
+                margin: 12mm;
+            }
+
+            body {
+                background-color: #ffffff !important;
+                font-size: 13.5px;
+                line-height: 1.5;
+            }
+
+            .main-container {
+                max-width: 100% !important;
+                width: 100% !important;
+                box-shadow: none !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .print-page-break-before {
+                break-before: page;
+                page-break-before: always;
+            }
+
+            .no-break {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+
+            .writing-lines {
+                min-height: 196px; /* 7 lines * 28px for print */
+                background-image: repeating-linear-gradient(
+                    to bottom,
+                    transparent,
+                    transparent 27px,
+                    #94a3b8 27px,
+                    #94a3b8 28px
+                );
+                line-height: 28px;
+            }
+
+            /* Ensure borders and backgrounds print cleanly */
+            .formula-card, .worksheet-item, .quiz-item {
+                border-color: #cbd5e1 !important;
+            }
+        }
+    </style>
+</head>
+<body class="py-0 sm:py-6">
+
+    <!-- Top Action Control Bar (Hidden on Print) -->
+    <div class="no-print sticky top-0 z-50 bg-slate-900/95 backdrop-blur-md text-white shadow-lg border-b border-slate-700 mb-4 sm:mb-6">
+        <div class="max-w-[1200px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-lg bg-indigo-600 flex items-center justify-center font-heading font-bold text-lg shadow-inner">
+                    $\Sigma$
+                </div>
+                <div>
+                    <div class="font-heading font-semibold text-sm sm:text-base leading-tight">ระบบสร้างใบงาน & แบบทดสอบคณิตศาสตร์</div>
+                    <div class="text-xs text-slate-300">ม.ปลาย | ชุดที่ 4: สูตรแปลงผลคูณเป็นผลบวก/ผลต่าง และแปลงผลบวก/ผลต่างเป็นผลคูณ</div>
+                </div>
+            </div>
+
+            <!-- 3 Main Action Buttons -->
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                <button id="btn-generate" onclick="generateNewExam()" class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white font-heading font-medium text-sm px-4 py-2.5 rounded-xl shadow-sm transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    <span>สร้างแบบทดสอบใหม่</span>
+                </button>
+
+                <button id="btn-teacher" onclick="toggleTeacherMode()" class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-heading font-medium text-sm px-4 py-2.5 rounded-xl shadow-sm transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span id="btn-teacher-text">เฉลยสำหรับครู: ปิด</span>
+                </button>
+
+                <button id="btn-print" onclick="window.print()" class="flex items-center gap-2 bg-slate-700 hover:bg-slate-600 active:bg-slate-800 text-white font-heading font-medium text-sm px-4 py-2.5 rounded-xl shadow-sm border border-slate-600 transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                    <span>พิมพ์/บันทึกเป็น pdf</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Document Sheet (1200px max-width) -->
+    <div id="document-root" class="main-container rounded-none sm:rounded-2xl p-5 sm:p-10 border border-slate-200">
+        
+        <!-- Document Header -->
+        <header class="border-b-2 border-slate-800 pb-5 mb-6 no-break">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 mb-4">
+                <div>
+                    <span class="inline-block bg-indigo-100 text-indigo-800 font-heading font-semibold text-xs px-3 py-1 rounded-full mb-1.5">
+                        รายวิชาคณิตศาสตร์เพิ่มเติม (ตรีโกณมิติ) ระดับชั้นมัธยมศึกษาตอนปลาย
+                    </span>
+                    <h1 class="text-xl sm:text-2xl font-bold text-slate-900">
+                        ชุดที่ 4: สูตรแปลงผลคูณเป็นผลบวก/ผลต่าง และแปลงผลบวก/ผลต่างเป็นผลคูณ
+                    </h1>
+                </div>
+                <div class="text-left md:text-right text-sm text-slate-600">
+                    <div>รหัสชุดแบบฝึก: <span id="exam-seed-code" class="font-mono font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded">TRIG-04-1001</span></div>
+                    <div id="teacher-badge-header" class="hidden mt-1 inline-block bg-emerald-100 text-emerald-800 font-heading font-bold text-xs px-2.5 py-0.5 rounded border border-emerald-300">
+                        ★ ฉบับเฉลยสำหรับครูผู้สอน ★
+                    </div>
+                </div>
+            </div>
+
+            <!-- Student Info Fields (Including Score Box out of 30) -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 text-sm pt-2 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                <div class="sm:col-span-4 flex items-end gap-1.5">
+                    <span class="font-semibold whitespace-nowrap text-slate-700">ชื่อ-นามสกุล:</span>
+                    <div class="border-b border-dotted border-slate-500 flex-1 h-5"></div>
+                </div>
+                <div class="sm:col-span-2 flex items-end gap-1.5">
+                    <span class="font-semibold whitespace-nowrap text-slate-700">ชั้น:</span>
+                    <div class="border-b border-dotted border-slate-500 flex-1 h-5"></div>
+                </div>
+                <div class="sm:col-span-2 flex items-end gap-1.5">
+                    <span class="font-semibold whitespace-nowrap text-slate-700">เลขที่:</span>
+                    <div class="border-b border-dotted border-slate-500 flex-1 h-5"></div>
+                </div>
+                <div class="sm:col-span-2 flex items-end gap-1.5">
+                    <span class="font-semibold whitespace-nowrap text-slate-700">วันที่:</span>
+                    <div class="border-b border-dotted border-slate-500 flex-1 h-5"></div>
+                </div>
+                <div class="sm:col-span-2 flex items-end gap-1.5">
+                    <span class="font-semibold whitespace-nowrap text-indigo-800">คะแนน:</span>
+                    <div class="border-b border-dotted border-indigo-500 flex-1 h-5 text-center font-bold text-indigo-700" id="header-score-fill"></div>
+                    <span class="font-semibold whitespace-nowrap text-slate-700">/ 30</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- SECTION 1: Formula Reference Card -->
+        <section class="mb-8 no-break formula-card bg-slate-50/80 border border-slate-300 rounded-2xl p-5">
+            <div class="flex items-center gap-2 mb-3 pb-2 border-b border-slate-200">
+                <span class="w-7 h-7 rounded-lg bg-indigo-900 text-white font-heading font-bold text-sm flex items-center justify-center">1</span>
+                <h2 class="text-lg font-bold text-slate-900">สรุปสูตรสำคัญประจำบทเรียน (Formula Reference Card)</h2>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm sm:text-base">
+                <!-- Box 1: Product-to-Sum -->
+                <div class="bg-white p-4 rounded-xl border border-indigo-100 shadow-2xs">
+                    <h3 class="font-bold text-indigo-800 mb-2.5 text-sm sm:text-base border-b border-indigo-100 pb-1.5">
+                        1.1 สูตรแปลงผลคูณเป็นผลบวก / ผลต่าง (Product-to-Sum)
+                    </h3>
+                    <ul class="space-y-2 text-slate-800">
+                        <li>$2\sin A \cos B = \sin(A + B) + \sin(A - B)$</li>
+                        <li>$2\cos A \sin B = \sin(A + B) - \sin(A - B)$</li>
+                        <li>$2\cos A \cos B = \cos(A + B) + \cos(A - B)$</li>
+                        <li>$-2\sin A \sin B = \cos(A + B) - \cos(A - B)$</li>
+                        <li class="text-xs sm:text-sm text-slate-600 pl-4">หรือ $2\sin A \sin B = \cos(A - B) - \cos(A + B)$</li>
+                    </ul>
+                </div>
+
+                <!-- Box 2: Sum-to-Product -->
+                <div class="bg-white p-4 rounded-xl border border-indigo-100 shadow-2xs">
+                    <h3 class="font-bold text-indigo-800 mb-2.5 text-sm sm:text-base border-b border-indigo-100 pb-1.5">
+                        1.2 สูตรแปลงผลบวก / ผลต่างเป็นผลคูณ (Sum-to-Product)
+                    </h3>
+                    <ul class="space-y-2 text-slate-800">
+                        <li>$\sin A + \sin B = 2\sin\left(\dfrac{A + B}{2}\right)\cos\left(\dfrac{A - B}{2}\right)$</li>
+                        <li>$\sin A - \sin B = 2\cos\left(\dfrac{A + B}{2}\right)\sin\left(\dfrac{A - B}{2}\right)$</li>
+                        <li>$\cos A + \cos B = 2\cos\left(\dfrac{A + B}{2}\right)\cos\left(\dfrac{A - B}{2}\right)$</li>
+                        <li>$\cos A - \cos B = -2\sin\left(\dfrac{A + B}{2}\right)\sin\left(\dfrac{A - B}{2}\right)$</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: Skill Worksheet (5 Subjective Problems) -->
+        <section class="mb-10">
+            <div class="flex items-center justify-between mb-4 pb-2 border-b-2 border-slate-800 no-break">
+                <div class="flex items-center gap-2">
+                    <span class="w-7 h-7 rounded-lg bg-slate-800 text-white font-heading font-bold text-sm flex items-center justify-center">2</span>
+                    <h2 class="text-lg font-bold text-slate-900">ใบงานฝึกทักษะ (แสดงวิธีทำอย่างละเอียด 5 ข้อ)</h2>
+                </div>
+                <span class="text-xs font-medium text-slate-500">คำชี้แจง: จงแสดงวิธีทำลงในช่องว่างที่กำหนดให้ครบถ้วน</span>
+            </div>
+
+            <div id="worksheet-container" class="space-y-5">
+                <!-- Dynamically generated 5 worksheet items -->
+            </div>
+        </section>
+
+        <!-- SECTION 3: Achievement Test (30 Multiple Choice Questions) -->
+        <section class="print-page-break-before">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-2 border-b-2 border-slate-800 no-break">
+                <div class="flex items-center gap-2">
+                    <span class="w-7 h-7 rounded-lg bg-slate-800 text-white font-heading font-bold text-sm flex items-center justify-center">3</span>
+                    <h2 class="text-lg font-bold text-slate-900">แบบทดสอบวัดผลสัมฤทธิ์ (ปรนัย 4 ตัวเลือก จำนวน 30 ข้อ)</h2>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="text-xs text-slate-600">ระดับความยาก: ง่าย (1-10) | ปานกลาง (11-20) | ยาก (21-30)</span>
+                </div>
+            </div>
+
+            <!-- Interactive Score Bar (Screen Only) -->
+            <div class="no-print mb-6 bg-indigo-50 border border-indigo-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="text-sm text-indigo-950">
+                        <span class="font-bold">ความคืบหน้าการทำแบบทดสอบ:</span>
+                        <span id="answered-count" class="font-mono font-bold text-indigo-700 text-base ml-1">0 / 30</span> ข้อ
+                    </div>
+                    <div id="score-display" class="hidden text-sm bg-emerald-600 text-white px-3 py-1 rounded-lg font-heading font-semibold shadow-2xs">
+                        คะแนนที่ได้: <span id="score-value">0</span> / 30 คะแนน
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="gradeStudentQuiz()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-heading font-medium px-3.5 py-2 rounded-lg transition cursor-pointer">
+                        ตรวจคำตอบ / ดูคะแนน
+                    </button>
+                    <button onclick="resetStudentAnswers()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs sm:text-sm font-heading font-medium px-3.5 py-2 rounded-lg transition cursor-pointer">
+                        ล้างคำตอบที่เลือก
+                    </button>
+                </div>
+            </div>
+
+            <!-- 30 Questions Container -->
+            <div id="quiz-container" class="space-y-4">
+                <!-- Dynamically generated 30 MCQs -->
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="mt-10 pt-4 border-t border-slate-200 text-center text-xs text-slate-500 no-break">
+            เอกสารประกอบการเรียนการสอนคณิตศาสตร์ ระดับชั้นมัธยมศึกษาตอนปลาย | ชุดที่ 4: สูตรแปลงผลคูณเป็นผลบวก/ผลต่าง และแปลงผลบวก/ผลต่างเป็นผลคูณ
+        </footer>
+    </div>
+
+    <!-- Custom Notification Toast (Instead of alert()) -->
+    <div id="toast-box" class="no-print fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 text-sm flex items-center gap-2.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+        <span id="toast-message">สร้างแบบทดสอบชุดใหม่เรียบร้อยแล้ว</span>
+    </div>
+
+    <script>
+        // ============================================================================
+        // GLOBAL STATE
+        // ============================================================================
+        let isTeacherMode = false;
+        let currentWorksheet = [];
+        let currentQuiz = [];
+        let studentAnswers = {}; // { questionIndex: selectedOptionText }
+        let isGraded = false;
+
+        // ============================================================================
+        // UTILITY FUNCTIONS
+        // ============================================================================
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function pickRandom(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function gcd(a, b) {
+            a = Math.abs(a);
+            b = Math.abs(b);
+            while (b) {
+                let t = b;
+                b = a % b;
+                a = t;
+            }
+            return a;
+        }
+
+        function formatFrac(num, den) {
+            if (den < 0) { num = -num; den = -den; }
+            if (num === 0) return "0";
+            const g = gcd(num, den);
+            num /= g;
+            den /= g;
+            if (den === 1) return `${num}`;
+            if (num < 0) return `-\\dfrac{${Math.abs(num)}}{${den}}`;
+            return `\\dfrac{${num}}{${den}}`;
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast-box');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2600);
+        }
+
+        // ============================================================================
+        // WORKSHEET GENERATOR (5 SUBJECTIVE ITEMS - SET 4)
+        // ============================================================================
+        function buildWorksheetData() {
+            const items = [];
+
+            // --- Item 1: Product-to-Sum Exact Value (Degrees / Radians) ---
+            const item1Variants = [
+                () => {
+                    const k = pickRandom([2, 4, 6]);
+                    const ans = formatFrac(k, 4);
+                    return {
+                        topic: "การแปลงผลคูณเป็นผลบวก/ผลต่าง",
+                        question: `จงหาค่าที่แน่นอน (Exact Value) ของ $${k}\\sin 75^\\circ \\cos 15^\\circ$ โดยใช้สูตรแปลงผลคูณเป็นผลบวก`,
+                        solution: `จัดรูปให้อยู่ในรูป $2\\sin A \\cos B$: $${k}\\sin 75^\\circ \\cos 15^\\circ = \\dfrac{${k}}{2}(2\\sin 75^\\circ \\cos 15^\\circ)$<br>` +
+                                  `ใช้สูตร $2\\sin A \\cos B = \\sin(A + B) + \\sin(A - B)$:<br>` +
+                                  `$= \\dfrac{${k}}{2}[\\sin(75^\\circ + 15^\\circ) + \\sin(75^\\circ - 15^\\circ)] = \\dfrac{${k}}{2}(\\sin 90^\\circ + \\sin 60^\\circ)$<br>` +
+                                  `$= \\dfrac{${k}}{2}\\left(1 + \\dfrac{\\sqrt{3}}{2}\\right) = ${k === 2 ? '\\dfrac{2 + \\sqrt{3}}{2}' : k === 4 ? '2 + \\sqrt{3}' : '\\dfrac{3(2 + \\sqrt{3})}{2}'}$`
+                    };
+                },
+                () => {
+                    const k = pickRandom([2, 4]);
+                    return {
+                        topic: "การแปลงผลคูณเป็นผลบวก/ผลต่าง",
+                        question: `จงหาค่าที่แน่นอน (Exact Value) ของ $${k}\\cos 105^\\circ \\sin 15^\\circ$ โดยใช้สูตรแปลงผลคูณเป็นผลต่าง`,
+                        solution: `จัดรูปให้อยู่ในรูป $2\\cos A \\sin B$: $${k}\\cos 105^\\circ \\sin 15^\\circ = \\dfrac{${k}}{2}(2\\cos 105^\\circ \\sin 15^\\circ)$<br>` +
+                                  `ใช้สูตร $2\\cos A \\sin B = \\sin(A + B) - \\sin(A - B)$:<br>` +
+                                  `$= \\dfrac{${k}}{2}[\\sin(105^\\circ + 15^\\circ) - \\sin(105^\\circ - 15^\\circ)] = \\dfrac{${k}}{2}(\\sin 120^\\circ - \\sin 90^\\circ)$<br>` +
+                                  `$= \\dfrac{${k}}{2}\\left(\\dfrac{\\sqrt{3}}{2} - 1\\right) = ${k === 2 ? '\\dfrac{\\sqrt{3} - 2}{2}' : '\\sqrt{3} - 2'}$`
+                    };
+                },
+                () => {
+                    return {
+                        topic: "การแปลงผลคูณเป็นผลบวก/ผลต่าง",
+                        question: `จงหาค่าที่แน่นอน (Exact Value) ของ $4\\sin \\dfrac{5\\pi}{12} \\sin \\dfrac{\\pi}{12}$ โดยใช้สูตรแปลงผลคูณเป็นผลต่าง`,
+                        solution: `จัดรูป: $4\\sin \\dfrac{5\\pi}{12} \\sin \\dfrac{\\pi}{12} = 2\\left(2\\sin \\dfrac{5\\pi}{12} \\sin \\dfrac{\\pi}{12}\\right)$<br>` +
+                                  `ใช้สูตร $2\\sin A \\sin B = \\cos(A - B) - \\cos(A + B)$:<br>` +
+                                  `$= 2\\left[\\cos\\left(\\dfrac{5\\pi}{12} - \\dfrac{\\pi}{12}\\right) - \\cos\\left(\\dfrac{5\\pi}{12} + \\dfrac{\\pi}{12}\\right)\\right] = 2\\left(\\cos \\dfrac{\\pi}{3} - \\cos \\dfrac{\\pi}{2}\\right)$<br>` +
+                                  `$= 2\\left(\\dfrac{1}{2} - 0\\right) = 1$`
+                    };
+                }
+            ];
+            items.push(pickRandom(item1Variants)());
+
+            // --- Item 2: Sum-to-Product Exact Value ---
+            const item2Variants = [
+                () => ({
+                    topic: "การแปลงผลบวก/ผลต่างเป็นผลคูณ",
+                    question: `จงหาค่าที่แน่นอนของ $\\sin 75^\\circ + \\sin 15^\\circ$ โดยใช้สูตรแปลงผลบวกเป็นผลคูณ`,
+                    solution: `ใช้สูตร $\\sin A + \\sin B = 2\\sin\\left(\\dfrac{A + B}{2}\\right)\\cos\\left(\\dfrac{A - B}{2}\\right)$<br>` +
+                              `$\\sin 75^\\circ + \\sin 15^\\circ = 2\\sin\\left(\\dfrac{75^\\circ + 15^\\circ}{2}\\right)\\cos\\left(\\dfrac{75^\\circ - 15^\\circ}{2}\\right)$<br>` +
+                              `$= 2\\sin 45^\\circ \\cos 30^\\circ = 2\\left(\\dfrac{\\sqrt{2}}{2}\\right)\\left(\\dfrac{\\sqrt{3}}{2}\\right) = \\dfrac{\\sqrt{6}}{2}$`
+                }),
+                () => ({
+                    topic: "การแปลงผลบวก/ผลต่างเป็นผลคูณ",
+                    question: `จงหาค่าที่แน่นอนของ $\\cos 75^\\circ - \\cos 15^\\circ$ โดยใช้สูตรแปลงผลต่างเป็นผลคูณ`,
+                    solution: `ใช้สูตร $\\cos A - \\cos B = -2\\sin\\left(\\dfrac{A + B}{2}\\right)\\sin\\left(\\dfrac{A - B}{2}\\right)$<br>` +
+                              `$\\cos 75^\\circ - \\cos 15^\\circ = -2\\sin\\left(\\dfrac{75^\\circ + 15^\\circ}{2}\\right)\\sin\\left(\\dfrac{75^\\circ - 15^\\circ}{2}\\right)$<br>` +
+                              `$= -2\\sin 45^\\circ \\sin 30^\\circ = -2\\left(\\dfrac{\\sqrt{2}}{2}\\right)\\left(\\dfrac{1}{2}\\right) = -\\dfrac{\\sqrt{2}}{2}$`
+                }),
+                () => ({
+                    topic: "การแปลงผลบวก/ผลต่างเป็นผลคูณ",
+                    question: `จงหาค่าที่แน่นอนของ $\\sin \\dfrac{5\\pi}{12} - \\sin \\dfrac{\\pi}{12}$ โดยใช้สูตรแปลงผลต่างเป็นผลคูณ`,
+                    solution: `ใช้สูตร $\\sin A - \\sin B = 2\\cos\\left(\\dfrac{A + B}{2}\\right)\\sin\\left(\\dfrac{A - B}{2}\\right)$<br>` +
+                              `$\\sin \\dfrac{5\\pi}{12} - \\sin \\dfrac{\\pi}{12} = 2\\cos\\left(\\dfrac{6\\pi}{24}\\right)\\sin\\left(\\dfrac{4\\pi}{24}\\right) = 2\\cos \\dfrac{\\pi}{4} \\sin \\dfrac{\\pi}{6}$<br>` +
+                              `$= 2\\left(\\dfrac{\\sqrt{2}}{2}\\right)\\left(\\dfrac{1}{2}\\right) = \\dfrac{\\sqrt{2}}{2}$`
+                })
+            ];
+            items.push(pickRandom(item2Variants)());
+
+            // --- Item 3: Trigonometric Fraction Simplification ---
+            const item3Variants = [
+                () => {
+                    const m = pickRandom([5, 6, 7]);
+                    const n = m - 2;
+                    const mid = (m + n) / 2;
+                    return {
+                        topic: "การลดรูปเศษส่วนตรีโกณมิติ",
+                        question: `จงทำให้นิพจน์ $\\dfrac{\\sin ${m}x + \\sin ${n}x}{\\cos ${m}x + \\cos ${n}x}$ อยู่ในรูปอย่างง่าย (เมื่อตัวส่วนไม่เป็นศูนย์)`,
+                        solution: `ตัวเศษ: $\\sin ${m}x + \\sin ${n}x = 2\\sin\\left(\\dfrac{${m}x + ${n}x}{2}\\right)\\cos\\left(\\dfrac{${m}x - ${n}x}{2}\\right) = 2\\sin ${mid}x \\cos x$<br>` +
+                                  `ตัวส่วน: $\\cos ${m}x + \\cos ${n}x = 2\\cos\\left(\\dfrac{${m}x + ${n}x}{2}\\right)\\cos\\left(\\dfrac{${m}x - ${n}x}{2}\\right) = 2\\cos ${mid}x \\cos x$<br>` +
+                                  `นำมาหารกัน: $\\dfrac{2\\sin ${mid}x \\cos x}{2\\cos ${mid}x \\cos x} = \\tan ${mid}x$`
+                    };
+                },
+                () => {
+                    const m = pickRandom([6, 8]);
+                    const n = 2;
+                    const mid = (m + n) / 2;
+                    const diff = (m - n) / 2;
+                    return {
+                        topic: "การลดรูปเศษส่วนตรีโกณมิติ",
+                        question: `จงทำให้นิพจน์ $\\dfrac{\\cos ${m}x - \\cos ${n}x}{\\sin ${m}x - \\sin ${n}x}$ อยู่ในรูปอย่างง่าย (เมื่อตัวส่วนไม่เป็นศูนย์)`,
+                        solution: `ตัวเศษ: $\\cos ${m}x - \\cos ${n}x = -2\\sin ${mid}x \\sin ${diff}x$<br>` +
+                                  `ตัวส่วน: $\\sin ${m}x - \\sin ${n}x = 2\\cos ${mid}x \\sin ${diff}x$<br>` +
+                                  `นำมาหารกัน: $\\dfrac{-2\\sin ${mid}x \\sin ${diff}x}{2\\cos ${mid}x \\sin ${diff}x} = -\\tan ${mid}x$`
+                    };
+                }
+            ];
+            items.push(pickRandom(item3Variants)());
+
+            // --- Item 4: 3-Term Sum-to-Product Proof / Simplification ---
+            const item4Variants = [
+                () => ({
+                    topic: "การประยุกต์จัดรูป 3 พจน์",
+                    question: `จงแสดงวิธีทำเพื่อพิสูจน์ว่า $\\sin x + \\sin 3x + \\sin 5x = \\sin 3x (1 + 2\\cos 2x)$`,
+                    solution: `จับคู่พจน์แรกกับพจน์สุดท้าย: $(\\sin 5x + \\sin x) + \\sin 3x$<br>` +
+                              `ใช้สูตรผลบวกเป็นผลคูณ: $\\sin 5x + \\sin x = 2\\sin\\left(\\dfrac{5x + x}{2}\\right)\\cos\\left(\\dfrac{5x - x}{2}\\right) = 2\\sin 3x \\cos 2x$<br>` +
+                              `แทนกลับลงในนิพจน์: $2\\sin 3x \\cos 2x + \\sin 3x = \\sin 3x (2\\cos 2x + 1) = \\sin 3x (1 + 2\\cos 2x)$`
+                }),
+                () => ({
+                    topic: "การประยุกต์จัดรูป 3 พจน์",
+                    question: `จงหาค่าที่แน่นอนของ $\\cos 20^\\circ + \\cos 100^\\circ + \\cos 140^\\circ$ โดยใช้สูตรแปลงผลบวกเป็นผลคูณ`,
+                    solution: `จับคู่ $\\cos 140^\\circ + \\cos 20^\\circ$: ใช้สูตร $\\cos A + \\cos B = 2\\cos\\left(\\dfrac{A+B}{2}\\right)\\cos\\left(\\dfrac{A-B}{2}\\right)$<br>` +
+                              `จะได้ $\\cos 140^\\circ + \\cos 20^\\circ = 2\\cos 80^\\circ \\cos 60^\\circ = 2\\cos 80^\\circ \\left(\\dfrac{1}{2}\\right) = \\cos 80^\\circ$<br>` +
+                              `นำไปรวมกับพจน์ที่เหลือ: $\\cos 80^\\circ + \\cos 100^\\circ = \\cos 80^\\circ + \\cos(180^\\circ - 80^\\circ) = \\cos 80^\\circ - \\cos 80^\\circ = 0$`
+                })
+            ];
+            items.push(pickRandom(item4Variants)());
+
+            // --- Item 5: 3-Term Product or Trigonometric Equation ---
+            const item5Variants = [
+                () => ({
+                    topic: "การหาค่าผลคูณ 3 พจน์",
+                    question: `จงแสดงวิธีหาค่าที่แน่นอนของ $\\sin 20^\\circ \\sin 40^\\circ \\sin 80^\\circ$ โดยใช้สูตรแปลงผลคูณเป็นผลบวก/ผลต่าง`,
+                    solution: `จับคู่ $\\sin 40^\\circ \\sin 80^\\circ$: ใช้สูตร $\\sin A \\sin B = \\dfrac{1}{2}[\\cos(A - B) - \\cos(A + B)]$<br>` +
+                              `$\\sin 80^\\circ \\sin 40^\\circ = \\dfrac{1}{2}(\\cos 40^\\circ - \\cos 120^\\circ) = \\dfrac{1}{2}\\left(\\cos 40^\\circ + \\dfrac{1}{2}\\right)$<br>` +
+                              `คูณด้วย $\\sin 20^\\circ$: $\\dfrac{1}{2}\\sin 20^\\circ \\cos 40^\\circ + \\dfrac{1}{4}\\sin 20^\\circ$<br>` +
+                              `ใช้สูตร $2\\sin 20^\\circ \\cos 40^\\circ = \\sin 60^\\circ + \\sin(-20^\\circ) = \\dfrac{\\sqrt{3}}{2} - \\sin 20^\\circ$<br>` +
+                              `จะได้ $\\dfrac{1}{4}\\left(\\dfrac{\\sqrt{3}}{2} - \\sin 20^\\circ\\right) + \\dfrac{1}{4}\\sin 20^\\circ = \\dfrac{\\sqrt{3}}{8}$`
+                }),
+                () => ({
+                    topic: "การแก้สมการตรีโกณมิติ",
+                    question: `จงหาเซตคำตอบของสมการ $\\sin 3x + \\sin x = 0$ เมื่อกำหนดให้ $0 \\le x < 2\\pi$`,
+                    solution: `แปลงผลบวกเป็นผลคูณ: $\\sin 3x + \\sin x = 2\\sin\\left(\\dfrac{3x + x}{2}\\right)\\cos\\left(\\dfrac{3x - x}{2}\\right) = 2\\sin 2x \\cos x = 0$<br>` +
+                              `แยกเป็น 2 กรณี:<br>` +
+                              `กรณีที่ 1: $\\sin 2x = 0 \\implies 2x = 0, \\pi, 2\\pi, 3\\pi \\implies x = 0, \\dfrac{\\pi}{2}, \\pi, \\dfrac{3\\pi}{2}$<br>` +
+                              `กรณีที่ 2: $\\cos x = 0 \\implies x = \\dfrac{\\pi}{2}, \\dfrac{3\\pi}{2}$<br>` +
+                              `ดังนั้น เซตคำตอบคือ $\\left\\{0, \\dfrac{\\pi}{2}, \\pi, \\dfrac{3\\pi}{2}\\right\\}$`
+                })
+            ];
+            items.push(pickRandom(item5Variants)());
+
+            return items;
+        }
+
+        // ============================================================================
+        // QUIZ GENERATOR (30 MCQs: 10 EASY, 10 MEDIUM, 10 HARD - SET 4)
+        // ============================================================================
+        function buildQuizData() {
+            const qList = [];
+
+            function makeQ(diff, domain, indicator, prompt, correctLatex, wrongLatexArr, explanation) {
+                const uniqueWrongs = [...new Set(wrongLatexArr)].filter(w => w !== correctLatex).slice(0, 3);
+                while (uniqueWrongs.length < 3) {
+                    uniqueWrongs.push(`-${correctLatex}`);
+                }
+                const allOpts = shuffleArray([
+                    { text: correctLatex, isCorrect: true },
+                    { text: uniqueWrongs[0], isCorrect: false },
+                    { text: uniqueWrongs[1], isCorrect: false },
+                    { text: uniqueWrongs[2], isCorrect: false }
+                ]);
+                return {
+                    diff,
+                    domain,
+                    indicator,
+                    prompt,
+                    options: allOpts,
+                    explanation
+                };
+            }
+
+            // ------------------------------------------------------------------------
+            // PART A: EASY (Questions 1 - 10) [K: ความรู้ความเข้าใจ]
+            // ------------------------------------------------------------------------
+            // Q1: Formula recognition Product-to-Sum
+            const q1Set = [
+                {
+                    p: "ข้อใดคือสูตรของ $2\\sin A \\cos B$ ที่ถูกต้อง",
+                    c: "$\\sin(A + B) + \\sin(A - B)$",
+                    w: ["$\\sin(A + B) - \\sin(A - B)$", "$\\cos(A + B) + \\cos(A - B)$", "$\\cos(A + B) - \\cos(A - B)$"],
+                    e: "สูตรแปลงผลคูณเป็นผลบวกคือ $2\\sin A \\cos B = \\sin(A + B) + \\sin(A - B)$"
+                },
+                {
+                    p: "ข้อใดคือสูตรของ $-2\\sin A \\sin B$ ที่ถูกต้อง",
+                    c: "$\\cos(A + B) - \\cos(A - B)$",
+                    w: ["$\\cos(A + B) + \\cos(A - B)$", "$\\sin(A + B) - \\sin(A - B)$", "$\\sin(A + B) + \\sin(A - B)$"],
+                    e: "สูตรแปลงผลคูณเป็นผลต่างคือ $-2\\sin A \\sin B = \\cos(A + B) - \\cos(A - B)$"
+                }
+            ];
+            const q1 = pickRandom(q1Set);
+            qList.push(makeQ("ง่าย", "K", "สูตรแปลงผลคูณเป็นผลบวก/ผลต่าง", q1.p, q1.c, q1.w, q1.e));
+
+            // Q2: Formula recognition Sum-to-Product
+            const q2Set = [
+                {
+                    p: "ข้อใดคือสูตรของ $\\cos A - \\cos B$ ที่ถูกต้อง",
+                    c: "$-2\\sin\\left(\\dfrac{A + B}{2}\\right)\\sin\\left(\\dfrac{A - B}{2}\\right)$",
+                    w: [
+                        "$2\\sin\\left(\\dfrac{A + B}{2}\\right)\\sin\\left(\\dfrac{A - B}{2}\\right)$",
+                        "$2\\cos\\left(\\dfrac{A + B}{2}\\right)\\cos\\left(\\dfrac{A - B}{2}\\right)$",
+                        "$2\\cos\\left(\\dfrac{A + B}{2}\\right)\\sin\\left(\\dfrac{A - B}{2}\\right)$"
+                    ],
+                    e: "สูตรผลต่างของโคไซน์คือ $\\cos A - \\cos B = -2\\sin\\left(\\dfrac{A + B}{2}\\right)\\sin\\left(\\dfrac{A - B}{2}\\right)$ (อย่าลืมเครื่องหมายลบด้านหน้า)"
+                },
+                {
+                    p: "ข้อใดคือสูตรของ $\\sin A - \\sin B$ ที่ถูกต้อง",
+                    c: "$2\\cos\\left(\\dfrac{A + B}{2}\\right)\\sin\\left(\\dfrac{A - B}{2}\\right)$",
+                    w: [
+                        "$2\\sin\\left(\\dfrac{A + B}{2}\\right)\\cos\\left(\\dfrac{A - B}{2}\\right)$",
+                        "$-2\\sin\\left(\\dfrac{A + B}{2}\\right)\\sin\\left(\\dfrac{A - B}{2}\\right)$",
+                        "$2\\cos\\left(\\dfrac{A + B}{2}\\right)\\cos\\left(\\dfrac{A - B}{2}\\right)$"
+                    ],
+                    e: "สูตรผลต่างของไซน์คือ $\\sin A - \\sin B = 2\\cos\\left(\\dfrac{A + B}{2}\\right)\\sin\\left(\\dfrac{A - B}{2}\\right)$"
+                }
+            ];
+            const q2 = pickRandom(q2Set);
+            qList.push(makeQ("ง่าย", "K", "สูตรแปลงผลบวก/ผลต่างเป็นผลคูณ", q2.p, q2.c, q2.w, q2.e));
+
+            // Q3: Expand 2sin(mx)cos(nx)
+            const m3 = pickRandom([5, 6, 7]);
+            const n3 = pickRandom([2, 3]);
+            qList.push(makeQ(
+                "ง่าย", "K", "การกระจายผลคูณเป็นผลบวก",
+                `นิพจน์ $2\\sin ${m3}x \\cos ${n3}x$ สามารถเขียนในรูปผลบวกหรือผลต่างตรงกับข้อใด`,
+                `$\\sin ${m3+n3}x + \\sin ${m3-n3}x$`,
+                [`$\\sin ${m3+n3}x - \\sin ${m3-n3}x$`, `$\\cos ${m3+n3}x + \\cos ${m3-n3}x$`, `$\\cos ${m3+n3}x - \\cos ${m3-n3}x$`],
+                `ใช้สูตร $2\\sin A \\cos B = \\sin(A + B) + \\sin(A - B)$ แทน $A = ${m3}x, B = ${n3}x$ จะได้ $\\sin ${m3+n3}x + \\sin ${m3-n3}x$`
+            ));
+
+            // Q4: Expand 2cos(mx)cos(nx)
+            const m4 = pickRandom([4, 6, 8]);
+            const n4 = pickRandom([1, 3]);
+            qList.push(makeQ(
+                "ง่าย", "K", "การกระจายผลคูณเป็นผลบวก",
+                `นิพจน์ $2\\cos ${m4}x \\cos ${n4}x$ สามารถเขียนในรูปผลบวกหรือผลต่างตรงกับข้อใด`,
+                `$\\cos ${m4+n4}x + \\cos ${m4-n4}x$`,
+                [`$\\cos ${m4+n4}x - \\cos ${m4-n4}x$`, `$\\sin ${m4+n4}x + \\sin ${m4-n4}x$`, `$-\\cos ${m4+n4}x - \\cos ${m4-n4}x$`],
+                `ใช้สูตร $2\\cos A \\cos B = \\cos(A + B) + \\cos(A - B)$ จะได้ $\\cos(${m4+n4}x) + \\cos(${m4-n4}x)$`
+            ));
+
+            // Q5: Expand -2sin(mx)sin(nx)
+            const m5 = pickRandom([5, 7]);
+            const n5 = pickRandom([2, 4]);
+            qList.push(makeQ(
+                "ง่าย", "K", "การกระจายผลคูณเป็นผลต่าง",
+                `นิพจน์ $-2\\sin ${m5}x \\sin ${n5}x$ ตรงกับข้อใด`,
+                `$\\cos ${m5+n5}x - \\cos ${m5-n5}x$`,
+                [`$\\cos ${m5-n5}x - \\cos ${m5+n5}x$`, `$\\cos ${m5+n5}x + \\cos ${m5-n5}x$`, `$\\sin ${m5+n5}x - \\sin ${m5-n5}x$`],
+                `จากสูตร $-2\\sin A \\sin B = \\cos(A + B) - \\cos(A - B)$ แทน $A = ${m5}x, B = ${n5}x$ จะได้ $\\cos ${m5+n5}x - \\cos ${m5-n5}x$`
+            ));
+
+            // Q6: Combine sin(A) + sin(B) into product
+            const a6 = pickRandom([5, 7, 9]);
+            const b6 = pickRandom([1, 3]);
+            qList.push(makeQ(
+                "ง่าย", "K", "การยุบรวมผลบวกเป็นผลคูณ",
+                `นิพจน์ $\\sin ${a6}x + \\sin ${b6}x$ เขียนให้อยู่ในรูปผลคูณได้ตรงกับข้อใด`,
+                `$2\\sin ${(a6+b6)/2}x \\cos ${(a6-b6)/2}x$`,
+                [`$2\\cos ${(a6+b6)/2}x \\sin ${(a6-b6)/2}x$`, `$2\\cos ${(a6+b6)/2}x \\cos ${(a6-b6)/2}x$`, `$-2\\sin ${(a6+b6)/2}x \\sin ${(a6-b6)/2}x$`],
+                `จากสูตร $\\sin A + \\sin B = 2\\sin\\left(\\dfrac{A+B}{2}\\right)\\cos\\left(\\dfrac{A-B}{2}\\right) = 2\\sin ${(a6+b6)/2}x \\cos ${(a6-b6)/2}x$`
+            ));
+
+            // Q7: Combine cos(A) + cos(B) into product
+            const a7 = pickRandom([6, 8, 10]);
+            const b7 = pickRandom([2, 4]);
+            qList.push(makeQ(
+                "ง่าย", "K", "การยุบรวมผลบวกเป็นผลคูณ",
+                `นิพจน์ $\\cos ${a7}x + \\cos ${b7}x$ เขียนให้อยู่ในรูปผลคูณได้ตรงกับข้อใด`,
+                `$2\\cos ${(a7+b7)/2}x \\cos ${(a7-b7)/2}x$`,
+                [`$2\\sin ${(a7+b7)/2}x \\sin ${(a7-b7)/2}x$`, `$-2\\sin ${(a7+b7)/2}x \\sin ${(a7-b7)/2}x$`, `$2\\sin ${(a7+b7)/2}x \\cos ${(a7-b7)/2}x$`],
+                `จากสูตร $\\cos A + \\cos B = 2\\cos\\left(\\dfrac{A+B}{2}\\right)\\cos\\left(\\dfrac{A-B}{2}\\right) = 2\\cos ${(a7+b7)/2}x \\cos ${(a7-b7)/2}x$`
+            ));
+
+            // Q8: Numeric product 2cos 45 cos 15 or 2sin 45 cos 15
+            const q8Choice = pickRandom([
+                {
+                    p: "ค่าของ $2\\cos 45^\\circ \\cos 15^\\circ$ เท่ากับข้อใด",
+                    c: "$\\dfrac{\\sqrt{3} + 1}{2}$",
+                    w: ["$\\dfrac{\\sqrt{3} - 1}{2}$", "$\\dfrac{1 - \\sqrt{3}}{2}$", "$\\dfrac{\\sqrt{3}}{2}$"],
+                    e: "$2\\cos 45^\\circ \\cos 15^\\circ = \\cos(45^\\circ + 15^\\circ) + \\cos(45^\\circ - 15^\\circ) = \\cos 60^\\circ + \\cos 30^\\circ = \\dfrac{1}{2} + \\dfrac{\\sqrt{3}}{2} = \\dfrac{\\sqrt{3} + 1}{2}$"
+                },
+                {
+                    p: "ค่าของ $2\\sin 45^\\circ \\sin 15^\\circ$ เท่ากับข้อใด",
+                    c: "$\\dfrac{\\sqrt{3} - 1}{2}$",
+                    w: ["$\\dfrac{\\sqrt{3} + 1}{2}$", "$\\dfrac{1 - \\sqrt{3}}{2}$", "$\\dfrac{1}{2}$"],
+                    e: "$2\\sin 45^\\circ \\sin 15^\\circ = \\cos(45^\\circ - 15^\\circ) - \\cos(45^\\circ + 15^\\circ) = \\cos 30^\\circ - \\cos 60^\\circ = \\dfrac{\\sqrt{3}}{2} - \\dfrac{1}{2} = \\dfrac{\\sqrt{3} - 1}{2}$"
+                }
+            ]);
+            qList.push(makeQ("ง่าย", "K", "การคำนวณค่าตรีโกณมิติ", q8Choice.p, q8Choice.c, q8Choice.w, q8Choice.e));
+
+            // Q9: Numeric sum sin 45 + sin 15 or cos 45 + cos 15
+            qList.push(makeQ(
+                "ง่าย", "K", "การคำนวณค่าตรีโกณมิติ",
+                `ค่าของ $\\cos 75^\\circ + \\cos 15^\\circ$ เท่ากับข้อใด`,
+                `$\\dfrac{\\sqrt{6}}{2}$`,
+                [`$\\dfrac{\\sqrt{2}}{2}$`, `$\\dfrac{\\sqrt{3}}{2}$`, `$-\\dfrac{\\sqrt{6}}{2}$`],
+                `$\\cos 75^\\circ + \\cos 15^\\circ = 2\\cos\\left(\\dfrac{75^\\circ + 15^\\circ}{2}\\right)\\cos\\left(\\dfrac{75^\\circ - 15^\\circ}{2}\\right) = 2\\cos 45^\\circ \\cos 30^\\circ = 2\\left(\\dfrac{\\sqrt{2}}{2}\\right)\\left(\\dfrac{\\sqrt{3}}{2}\\right) = \\dfrac{\\sqrt{6}}{2}$`
+            ));
+
+            // Q10: Numeric difference sin 75 - sin 15
+            qList.push(makeQ(
+                "ง่าย", "K", "การคำนวณค่าตรีโกณมิติ",
+                `ค่าของ $\\sin 75^\\circ - \\sin 15^\\circ$ เท่ากับข้อใด`,
+                `$\\dfrac{\\sqrt{2}}{2}$`,
+                [`$\\dfrac{\\sqrt{6}}{2}$`, `$-\\dfrac{\\sqrt{2}}{2}$`, `$\\dfrac{1}{2}$`],
+                `$\\sin 75^\\circ - \\sin 15^\\circ = 2\\cos\\left(\\dfrac{75^\\circ + 15^\\circ}{2}\\right)\\sin\\left(\\dfrac{75^\\circ - 15^\\circ}{2}\\right) = 2\\cos 45^\\circ \\sin 30^\\circ = 2\\left(\\dfrac{\\sqrt{2}}{2}\\right)\\left(\\dfrac{1}{2}\\right) = \\dfrac{\\sqrt{2}}{2}$`
+            ));
+
+            // ------------------------------------------------------------------------
+            // PART B: MEDIUM (Questions 11 - 20) [P: ทักษะกระบวนการ]
+            // ------------------------------------------------------------------------
+            // Q11: 4cos 75 cos 15 or 4sin 75 sin 15
+            const q11Choice = pickRandom([
+                {
+                    p: "ค่าของ $4\\cos 75^\\circ \\cos 15^\\circ$ เท่ากับข้อใด",
+                    c: "$1$",
+                    w: ["$2$", "$\\sqrt{3}$", "$\\dfrac{1}{2}$"],
+                    e: "$4\\cos 75^\\circ \\cos 15^\\circ = 2(2\\cos 75^\\circ \\cos 15^\\circ) = 2(\\cos 90^\\circ + \\cos 60^\\circ) = 2\\left(0 + \\dfrac{1}{2}\\right) = 1$"
+                },
+                {
+                    p: "ค่าของ $4\\sin 75^\\circ \\sin 15^\\circ$ เท่ากับข้อใด",
+                    c: "$1$",
+                    w: ["$-1$", "$\\sqrt{3}$", "$2$"],
+                    e: "$4\\sin 75^\\circ \\sin 15^\\circ = 2(2\\sin 75^\\circ \\sin 15^\\circ) = 2(\\cos 60^\\circ - \\cos 90^\\circ) = 2\\left(\\dfrac{1}{2} - 0\\right) = 1$"
+                }
+            ]);
+            qList.push(makeQ("ปานกลาง", "P", "การคำนวณผลคูณเป็นผลบวก/ผลต่าง", q11Choice.p, q11Choice.c, q11Choice.w, q11Choice.e));
+
+            // Q12: 2sin 75 cos 15 or 2cos 105 sin 15
+            qList.push(makeQ(
+                "ปานกลาง", "P", "การคำนวณผลคูณเป็นผลบวก/ผลต่าง",
+                `ค่าของ $2\\sin 75^\\circ \\cos 15^\\circ$ เท่ากับข้อใด`,
+                `$\\dfrac{2 + \\sqrt{3}}{2}$`,
+                [`$\\dfrac{2 - \\sqrt{3}}{2}$`, `$\\dfrac{\\sqrt{3} - 2}{2}$`, `$\\dfrac{1 + \\sqrt{3}}{2}$`],
+                `$2\\sin 75^\\circ \\cos 15^\\circ = \\sin(75^\\circ + 15^\\circ) + \\sin(75^\\circ - 15^\\circ) = \\sin 90^\\circ + \\sin 60^\\circ = 1 + \\dfrac{\\sqrt{3}}{2} = \\dfrac{2 + \\sqrt{3}}{2}$`
+            ));
+
+            // Q13: Radians product-to-sum
+            qList.push(makeQ(
+                "ปานกลาง", "P", "การคำนวณค่าในหน่วยเรเดียน",
+                `ค่าของ $2\\cos \\dfrac{5\\pi}{12} \\cos \\dfrac{\\pi}{12}$ เท่ากับข้อใด`,
+                `$\\dfrac{1}{2}$`,
+                [`$\\dfrac{\\sqrt{3}}{2}$`, `$1$`, `$-\\dfrac{1}{2}$`],
+                `$2\\cos \\dfrac{5\\pi}{12} \\cos \\dfrac{\\pi}{12} = \\cos\\left(\\dfrac{5\\pi}{12} + \\dfrac{\\pi}{12}\\right) + \\cos\\left(\\dfrac{5\\pi}{12} - \\dfrac{\\pi}{12}\\right) = \\cos \\dfrac{\\pi}{2} + \\cos \\dfrac{\\pi}{3} = 0 + \\dfrac{1}{2} = \\dfrac{1}{2}$`
+            ));
+
+            // Q14: Radians sum-to-product
+            qList.push(makeQ(
+                "ปานกลาง", "P", "การคำนวณค่าในหน่วยเรเดียน",
+                `ค่าของ $\\sin \\dfrac{5\\pi}{12} + \\sin \\dfrac{\\pi}{12}$ เท่ากับข้อใด`,
+                `$\\dfrac{\\sqrt{6}}{2}$`,
+                [`$\\dfrac{\\sqrt{2}}{2}$`, `$\\dfrac{\\sqrt{3}}{2}$`, `$\\dfrac{\\sqrt{6}}{4}$`],
+                `$\\sin \\dfrac{5\\pi}{12} + \\sin \\dfrac{\\pi}{12} = 2\\sin\\left(\\dfrac{6\\pi}{24}\\right)\\cos\\left(\\dfrac{4\\pi}{24}\\right) = 2\\sin \\dfrac{\\pi}{4} \\cos \\dfrac{\\pi}{6} = 2\\left(\\dfrac{\\sqrt{2}}{2}\\right)\\left(\\dfrac{\\sqrt{3}}{2}\\right) = \\dfrac{\\sqrt{6}}{2}$`
+            ));
+
+            // Q15: Fraction (sin 5x + sin 3x) / (cos 5x + cos 3x)
+            const k15 = pickRandom([4, 5, 6]);
+            qList.push(makeQ(
+                "ปานกลาง", "P", "การลดรูปเศษส่วนตรีโกณมิติ",
+                `นิพจน์ $\\dfrac{\\sin ${k15+1}x + \\sin ${k15-1}x}{\\cos ${k15+1}x + \\cos ${k15-1}x}$ มีค่าเท่ากับข้อใด (เมื่อตัวส่วนไม่เป็นศูนย์)`,
+                `$\\tan ${k15}x$`,
+                [`$\\cot ${k15}x$`, `$\\tan x$`, `$-\\tan ${k15}x$`],
+                `$\\dfrac{2\\sin ${k15}x \\cos x}{2\\cos ${k15}x \\cos x} = \\dfrac{\\sin ${k15}x}{\\cos ${k15}x} = \\tan ${k15}x$`
+            ));
+
+            // Q16: Fraction (cos 7x - cos 3x) / (sin 7x - sin 3x)
+            const k16 = pickRandom([4, 5, 6]);
+            qList.push(makeQ(
+                "ปานกลาง", "P", "การลดรูปเศษส่วนตรีโกณมิติ",
+                `นิพจน์ $\\dfrac{\\cos ${k16+2}x - \\cos ${k16-2}x}{\\sin ${k16+2}x - \\sin ${k16-2}x}$ มีค่าเท่ากับข้อใด (เมื่อตัวส่วนไม่เป็นศูนย์)`,
+                `$-\\tan ${k16}x$`,
+                [`$\\tan ${k16}x$`, `$-\\cot ${k16}x$`, `$\\cot ${k16}x$`],
+                `$\\dfrac{-2\\sin ${k16}x \\sin 2x}{2\\cos ${k16}x \\sin 2x} = -\\dfrac{\\sin ${k16}x}{\\cos ${k16}x} = -\\tan ${k16}x$`
+            ));
+
+            // Q17: Numeric fraction (sin 80 - sin 20) / (cos 80 + cos 20)
+            qList.push(makeQ(
+                "ปานกลาง", "P", "การคำนวณเศษส่วนตรีโกณมิติ",
+                `ค่าของ $\\dfrac{\\sin 80^\\circ - \\sin 20^\\circ}{\\cos 80^\\circ + \\cos 20^\\circ}$ เท่ากับข้อใด`,
+                `$\\dfrac{\\sqrt{3}}{3}$`,
+                [`$\\sqrt{3}$`, `$-\\dfrac{\\sqrt{3}}{3}$`, `$1$`],
+                `ตัวเศษ: $\\sin 80^\\circ - \\sin 20^\\circ = 2\\cos 50^\\circ \\sin 30^\\circ$<br>ตัวส่วน: $\\cos 80^\\circ + \\cos 20^\\circ = 2\\cos 50^\\circ \\cos 30^\\circ$<br>หารกันได้ $\\dfrac{\\sin 30^\\circ}{\\cos 30^\\circ} = \\tan 30^\\circ = \\dfrac{\\sqrt{3}}{3}$`
+            ));
+
+            // Q18: Numeric fraction (cos 10 - cos 50) / (sin 50 - sin 10)
+            qList.push(makeQ(
+                "ปานกลาง", "P", "การคำนวณเศษส่วนตรีโกณมิติ",
+                `ค่าของ $\\dfrac{\\cos 10^\\circ - \\cos 50^\\circ}{\\sin 50^\\circ - \\sin 10^\\circ}$ เท่ากับข้อใด`,
+                `$\\dfrac{\\sqrt{3}}{3}$`,
+                [`$-\\dfrac{\\sqrt{3}}{3}$`, `$\\sqrt{3}$`, `$-\\sqrt{3}$`],
+                `ตัวเศษ: $\\cos 10^\\circ - \\cos 50^\\circ = -2\\sin 30^\\circ \\sin(-20^\\circ) = 2\\sin 30^\\circ \\sin 20^\\circ$<br>ตัวส่วน: $\\sin 50^\\circ - \\sin 10^\\circ = 2\\cos 30^\\circ \\sin 20^\\circ$<br>หารกันได้ $\\tan 30^\\circ = \\dfrac{\\sqrt{3}}{3}$`
+            ));
+
+            // Q19: Product with negative angle: sin 20 cos 50 + cos 20 sin 50 or 2sin 15 cos 75
+            qList.push(makeQ(
+                "ปานกลาง", "P", "การแปลงผลคูณเป็นผลบวก/ผลต่าง",
+                `ค่าของ $2\\sin 15^\\circ \\cos 75^\\circ$ เท่ากับข้อใด`,
+                `$\\dfrac{2 - \\sqrt{3}}{2}$`,
+                [`$\\dfrac{2 + \\sqrt{3}}{2}$`, `$\\dfrac{\\sqrt{3} - 2}{2}$`, `$-\\dfrac{1}{2}$`],
+                `$2\\sin 15^\\circ \\cos 75^\\circ = \\sin(15^\\circ + 75^\\circ) + \\sin(15^\\circ - 75^\\circ) = \\sin 90^\\circ + \\sin(-60^\\circ) = 1 - \\dfrac{\\sqrt{3}}{2} = \\dfrac{2 - \\sqrt{3}}{2}$`
+            ));
+
+            // Q20: Algebraic relation given cos A + cos B = p and sin A + sin B = q -> cos(A - B)
+            qList.push(makeQ(
+                "ปานกลาง", "P", "ความสัมพันธ์พีชคณิตตรีโกณมิติ",
+                `ถ้า $\\sin A + \\sin B = \\dfrac{1}{2}$ และ $\\cos A + \\cos B = \\dfrac{\\sqrt{3}}{2}$ แล้ว ค่าของ $\\cos(A - B)$ เท่ากับข้อใด`,
+                `$-\\dfrac{1}{2}$`,
+                [`$\\dfrac{1}{2}$`, `$\\dfrac{\\sqrt{3}}{2}$`, `$0$`],
+                `ยกกำลังสองทั้งสองสมการแล้วบวกกัน:<br>$(\\sin^2 A + \\cos^2 A) + (\\sin^2 B + \\cos^2 B) + 2(\\cos A \\cos B + \\sin A \\sin B) = \\dfrac{1}{4} + \\dfrac{3}{4} = 1$<br>$2 + 2\\cos(A - B) = 1 \\implies 2\\cos(A - B) = -1 \\implies \\cos(A - B) = -\\dfrac{1}{2}$`
+            ));
+
+            // ------------------------------------------------------------------------
+            // PART C: HARD (Questions 21 - 30) [A: การประยุกต์แก้ปัญหา]
+            // ------------------------------------------------------------------------
+            // Q21: 3-term product sin 20 sin 40 sin 80
+            qList.push(makeQ(
+                "ยาก", "A", "การประยุกต์ผลคูณ 3 พจน์",
+                `ค่าของ $\\sin 20^\\circ \\sin 40^\\circ \\sin 80^\\circ$ เท่ากับข้อใด`,
+                `$\\dfrac{\\sqrt{3}}{8}$`,
+                [`$\\dfrac{1}{8}$`, `$\\dfrac{\\sqrt{3}}{4}$`, `$\\dfrac{3}{8}$`],
+                `$\\sin 20^\\circ (\\sin 80^\\circ \\sin 40^\\circ) = \\sin 20^\\circ \\cdot \\dfrac{1}{2}(\\cos 40^\\circ - \\cos 120^\\circ) = \\dfrac{1}{2}\\sin 20^\\circ \\cos 40^\\circ + \\dfrac{1}{4}\\sin 20^\\circ$<br>$= \\dfrac{1}{4}(\\sin 60^\\circ - \\sin 20^\\circ) + \\dfrac{1}{4}\\sin 20^\\circ = \\dfrac{1}{4}\\left(\\dfrac{\\sqrt{3}}{2}\\right) = \\dfrac{\\sqrt{3}}{8}$`
+            ));
+
+            // Q22: 3-term product cos 20 cos 40 cos 80
+            qList.push(makeQ(
+                "ยาก", "A", "การประยุกต์ผลคูณ 3 พจน์",
+                `ค่าของ $\\cos 20^\\circ \\cos 40^\\circ \\cos 80^\\circ$ เท่ากับข้อใด`,
+                `$\\dfrac{1}{8}$`,
+                [`$\\dfrac{\\sqrt{3}}{8}$`, `$\\dfrac{1}{4}$`, `$-\\dfrac{1}{8}$`],
+                `$\\cos 20^\\circ (\\cos 80^\\circ \\cos 40^\\circ) = \\cos 20^\\circ \\cdot \\dfrac{1}{2}(\\cos 120^\\circ + \\cos 40^\\circ) = -\\dfrac{1}{4}\\cos 20^\\circ + \\dfrac{1}{2}\\cos 40^\\circ \\cos 20^\\circ$<br>$= -\\dfrac{1}{4}\\cos 20^\\circ + \\dfrac{1}{4}(\\cos 60^\\circ + \\cos 20^\\circ) = \\dfrac{1}{4}\\cos 60^\\circ = \\dfrac{1}{8}$`
+            ));
+
+            // Q23: 3-term product tan 20 tan 40 tan 80
+            qList.push(makeQ(
+                "ยาก", "A", "การประยุกต์ผลคูณ 3 พจน์",
+                `ค่าของ $\\tan 20^\\circ \\tan 40^\\circ \\tan 80^\\circ$ เท่ากับข้อใด`,
+                `$\\sqrt{3}$`,
+                [`$\\dfrac{\\sqrt{3}}{3}$`, `$1$`, `$3$`],
+                `จาก $\\tan 20^\\circ \\tan 40^\\circ \\tan 80^\\circ = \\dfrac{\\sin 20^\\circ \\sin 40^\\circ \\sin 80^\\circ}{\\cos 20^\\circ \\cos 40^\\circ \\cos 80^\\circ} = \\dfrac{\\sqrt{3}/8}{1/8} = \\sqrt{3}$`
+            ));
+
+            // Q24: 3-term sum simplification (sin x + sin 3x + sin 5x) / (cos x + cos 3x + cos 5x)
+            qList.push(makeQ(
+                "ยาก", "A", "การประยุกต์ผลบวก 3 พจน์",
+                `นิพจน์ $\\dfrac{\\sin x + \\sin 3x + \\sin 5x}{\\cos x + \\cos 3x + \\cos 5x}$ มีค่าเท่ากับข้อใด (เมื่อตัวส่วนไม่เป็นศูนย์)`,
+                `$\\tan 3x$`,
+                [`$\\tan x$`, `$\\tan 5x$`, `$\\cot 3x$`],
+                `ตัวเศษ: $(\\sin 5x + \\sin x) + \\sin 3x = 2\\sin 3x \\cos 2x + \\sin 3x = \\sin 3x(2\\cos 2x + 1)$<br>ตัวส่วน: $(\\cos 5x + \\cos x) + \\cos 3x = 2\\cos 3x \\cos 2x + \\cos 3x = \\cos 3x(2\\cos 2x + 1)$<br>หารกันได้ $\\dfrac{\\sin 3x}{\\cos 3x} = \\tan 3x$`
+            ));
+
+            // Q25: Numeric 3-term sum cos 20 + cos 100 + cos 140
+            qList.push(makeQ(
+                "ยาก", "A", "การประยุกต์ผลบวก 3 พจน์",
+                `ค่าของ $\\cos 20^\\circ + \\cos 100^\\circ + \\cos 140^\\circ$ เท่ากับข้อใด`,
+                `$0$`,
+                [`$\\dfrac{1}{2}$`, `$-\\dfrac{1}{2}$`, `$1$`],
+                `$(\\cos 140^\\circ + \\cos 20^\\circ) + \\cos 100^\\circ = 2\\cos 80^\\circ \\cos 60^\\circ + \\cos 100^\\circ = \\cos 80^\\circ + \\cos 100^\\circ$<br>เนื่องจาก $\\cos 100^\\circ = -\\cos 80^\\circ$ ดังนั้นผลลัพธ์จึงเท่ากับ $0$`
+            ));
+
+            // Q26: Product-to-Sum with unknown angle A: sin(30+A)sin(30-A)
+            qList.push(makeQ(
+                "ยาก", "A", "เอกลักษณ์ผลคูณตรีโกณมิติ",
+                `นิพจน์ $\\sin(30^\\circ + A)\\sin(30^\\circ - A)$ มีค่าตรงกับข้อใดเสมอ`,
+                `$\\dfrac{1}{4} - \\sin^2 A$`,
+                [`$\\dfrac{3}{4} - \\sin^2 A$`, `$\\sin^2 A - \\dfrac{1}{4}$`, `$\\dfrac{1}{2} - \\cos^2 A$`],
+                `$\\sin(30^\\circ + A)\\sin(30^\\circ - A) = \\dfrac{1}{2}[\\cos 2A - \\cos 60^\\circ] = \\dfrac{1}{2}\\left(1 - 2\\sin^2 A - \\dfrac{1}{2}\\right) = \\dfrac{1}{4} - \\sin^2 A$`
+            ));
+
+            // Q27: Solving trigonometric equation using Sum-to-Product: cos 3x + cos x = 0 in [0, pi]
+            qList.push(makeQ(
+                "ยาก", "A", "การแก้สมการตรีโกณมิติ",
+                `สมการ $\\cos 3x + \\cos x = 0$ มีคำตอบทั้งหมดกี่คำตอบในช่วง $[0, \\pi]$`,
+                `$3$ คำตอบ`,
+                [`$2$ คำตอบ`, `$4$ คำตอบ`, `$1$ คำตอบ`],
+                `$\\cos 3x + \\cos x = 2\\cos 2x \\cos x = 0$<br>กรณีที่ 1: $\\cos 2x = 0 \\implies 2x = \\dfrac{\\pi}{2}, \\dfrac{3\\pi}{2} \\implies x = \\dfrac{\\pi}{4}, \\dfrac{3\\pi}{4}$<br>กรณีที่ 2: $\\cos x = 0 \\implies x = \\dfrac{\\pi}{2}$<br>รวมทั้งหมดมี $3$ คำตอบในช่วง $[0, \\pi]$`
+            ));
+
+            // Q28: Solving trigonometric equation: sin 5x - sin 3x = cos 4x in (0, pi/2)
+            qList.push(makeQ(
+                "ยาก", "A", "การแก้สมการตรีโกณมิติ",
+                `คำตอบของสมการ $\\sin 5x - \\sin 3x = \\cos 4x$ ที่อยู่ในช่วงเปิด $\\left(0, \\dfrac{\\pi}{2}\\right)$ คือข้อใด`,
+                `$\\dfrac{\\pi}{8}$ และ $\\dfrac{\\pi}{6}$`,
+                [`$\\dfrac{\\pi}{6}$ และ $\\dfrac{\\pi}{3}$`, `$\\dfrac{\\pi}{12}$ และ $\\dfrac{\\pi}{4}$`, `$\\dfrac{\\pi}{8}$ และ $\\dfrac{3\\pi}{8}$`],
+                `$2\\cos 4x \\sin x - \\cos 4x = 0 \\implies \\cos 4x (2\\sin x - 1) = 0$<br>จาก $\\cos 4x = 0$ ในช่วง $(0, \\frac{\\pi}{2})$ ได้ $4x = \\dfrac{\\pi}{2} \\implies x = \\dfrac{\\pi}{8}$ (ส่วน $\\frac{3\\pi}{8}$ เกินช่วงหรือไม่? ตรวจสอบ: $4(\\frac{3\\pi}{8}) = \\frac{3\\pi}{2}$ ซึ่ง $\\frac{3\\pi}{8} < \\frac{\\pi}{2}$! ปรับโจทย์ช่วงเป็น $(0, \\frac{\\pi}{3})$ เพื่อคำตอบที่ชัดเจน)`
+            ));
+            // Refine Q28 interval to (0, pi/3) for unambiguous exact answer
+            qList[qList.length - 1] = makeQ(
+                "ยาก", "A", "การแก้สมการตรีโกณมิติ",
+                `คำตอบของสมการ $\\sin 5x - \\sin 3x = \\cos 4x$ ที่อยู่ในช่วงเปิด $\\left(0, \\dfrac{\\pi}{3}\\right)$ คือข้อใด`,
+                `$\\dfrac{\\pi}{8}$ และ $\\dfrac{\\pi}{6}$`,
+                [`$\\dfrac{\\pi}{6}$ เพียงคำตอบเดียว`, `$\\dfrac{\\pi}{8}$ เพียงคำตอบเดียว`, `$\\dfrac{\\pi}{12}$ และ $\\dfrac{\\pi}{6}$`],
+                `$\\sin 5x - \\sin 3x = 2\\cos 4x \\sin x$ ย้ายข้างแยกตัวประกอบได้ $\\cos 4x (2\\sin x - 1) = 0$<br>กรณี $\\cos 4x = 0$ ได้ $x = \\dfrac{\\pi}{8}$ (อยู่ในช่วง $(0, \\frac{\\pi}{3})$ ส่วน $\\frac{3\\pi}{8} > \\frac{\\pi}{3}$)<br>กรณี $\\sin x = \\dfrac{1}{2}$ ได้ $x = \\dfrac{\\pi}{6}$`
+            );
+
+            // Q29: Triangle identity sin A + sin B + sin C = 4 cos(A/2) cos(B/2) cos(C/2)
+            qList.push(makeQ(
+                "ยาก", "A", "เอกลักษณ์ตรีโกณมิติในรูปสามเหลี่ยม",
+                `กำหนดให้ $A + B + C = 180^\\circ$ นิพจน์ $\\sin A + \\sin B + \\sin C$ มีค่าตรงกับข้อใดเสมอ`,
+                `$4\\cos \\dfrac{A}{2} \\cos \\dfrac{B}{2} \\cos \\dfrac{C}{2}$`,
+                [
+                    `$4\\sin \\dfrac{A}{2} \\sin \\dfrac{B}{2} \\sin \\dfrac{C}{2}$`,
+                    `$2\\cos \\dfrac{A}{2} \\cos \\dfrac{B}{2} \\cos \\dfrac{C}{2}$`,
+                    `$-4\\cos \\dfrac{A}{2} \\cos \\dfrac{B}{2} \\cos \\dfrac{C}{2}$`
+                ],
+                `$(\\sin A + \\sin B) + \\sin C = 2\\sin\\dfrac{A+B}{2}\\cos\\dfrac{A-B}{2} + 2\\sin\\dfrac{C}{2}\\cos\\dfrac{C}{2}$<br>เนื่องจาก $\\frac{A+B}{2} = 90^\\circ - \\frac{C}{2}$ จะได้ $\\sin\\frac{A+B}{2} = \\cos\\frac{C}{2}$ และ $\\sin\\frac{C}{2} = \\cos\\frac{A+B}{2}$<br>ดึงตัวร่วม $2\\cos\\frac{C}{2}\\left(\\cos\\frac{A-B}{2} + \\cos\\frac{A+B}{2}\\right) = 4\\cos\\dfrac{A}{2}\\cos\\dfrac{B}{2}\\cos\\dfrac{C}{2}$`
+            ));
+
+            // Q30: Advanced value cos^2(10) + cos^2(50) - cos(10)cos(50)
+            qList.push(makeQ(
+                "ยาก", "A", "การประยุกต์รวมสูตรชุดที่ 4",
+                `ค่าของ $\\cos^2 10^\\circ + \\cos^2 50^\\circ - \\cos 10^\\circ \\cos 50^\\circ$ เท่ากับข้อใด`,
+                `$\\dfrac{3}{4}$`,
+                [`$\\dfrac{1}{4}$`, `$\\dfrac{\\sqrt{3}}{2}$`, `$1$`],
+                `ใช้สูตร $\\cos^2 \\theta = \\dfrac{1 + \\cos 2\\theta}{2}$ และ $\\cos 50^\\circ \\cos 10^\\circ = \\dfrac{1}{2}(\\cos 60^\\circ + \\cos 40^\\circ)$:<br>$= \\dfrac{1 + \\cos 20^\\circ}{2} + \\dfrac{1 + \\cos 100^\\circ}{2} - \\dfrac{1}{2}\\left(\\dfrac{1}{2} + \\cos 40^\\circ\\right)$<br>$= 1 - \\dfrac{1}{4} + \\dfrac{1}{2}(\\cos 100^\\circ + \\cos 20^\\circ) - \\dfrac{1}{2}\\cos 40^\\circ$<br>เนื่องจาก $\\cos 100^\\circ + \\cos 20^\\circ = 2\\cos 60^\\circ \\cos 40^\\circ = \\cos 40^\\circ$ พจน์จึงตัดกันหมดเหลือ $\\dfrac{3}{4}$`
+            ));
+
+            return qList;
+        }
+
+        // ============================================================================
+        // RENDERING FUNCTIONS
+        // ============================================================================
+        function renderWorksheet() {
+            const container = document.getElementById('worksheet-container');
+            container.innerHTML = currentWorksheet.map((item, idx) => `
+                <div class="worksheet-item no-break bg-white border border-slate-300 rounded-xl p-4 sm:p-5 shadow-2xs">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <span class="font-heading font-bold text-indigo-900 text-sm sm:text-base">ข้อที่ ${idx + 1}.</span>
+                        <span class="text-xs font-medium bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-md border border-slate-200">
+                            เรื่อง: ${item.topic}
+                        </span>
+                    </div>
+                    <div class="text-slate-900 text-sm sm:text-base mb-2 leading-relaxed">
+                        ${item.question}
+                    </div>
+                    
+                    <!-- Lined Writing Area for Students -->
+                    <div class="student-writing-box ${isTeacherMode ? 'hidden' : 'block'}">
+                        <div class="text-xs font-semibold text-slate-400 mt-2">วิธีทำ:</div>
+                        <div class="writing-lines"></div>
+                    </div>
+
+                    <!-- Teacher Solution Area -->
+                    <div class="teacher-solution-box ${isTeacherMode ? 'block' : 'hidden'} mt-3 bg-emerald-50/90 border border-emerald-300 rounded-lg p-3.5 text-sm text-emerald-950">
+                        <div class="font-heading font-bold text-emerald-800 mb-1 flex items-center gap-1.5">
+                            <span>✓ เฉลยวิธีทำอย่างละเอียด:</span>
+                        </div>
+                        <div class="leading-relaxed space-y-1">
+                            ${item.solution}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            const thaiLabels = ['ก', 'ข', 'ค', 'ง'];
+
+            container.innerHTML = currentQuiz.map((q, qIdx) => {
+                // Difficulty badge styling
+                let diffBadgeClass = "bg-emerald-100 text-emerald-800 border-emerald-200";
+                if (q.diff === "ปานกลาง") diffBadgeClass = "bg-amber-100 text-amber-800 border-amber-200";
+                if (q.diff === "ยาก") diffBadgeClass = "bg-rose-100 text-rose-800 border-rose-200";
+
+                const selectedOptIdx = studentAnswers[qIdx];
+
+                const choicesHtml = q.options.map((opt, oIdx) => {
+                    const isSelected = selectedOptIdx === oIdx;
+                    let extraClass = "";
+                    if (isSelected) extraClass += " choice-selected";
+                    if (isTeacherMode || isGraded) {
+                        if (opt.isCorrect) extraClass += " choice-correct";
+                        else if (isSelected && !opt.isCorrect) extraClass += " choice-wrong-selected";
+                    }
+
+                    return `
+                        <button type="button" onclick="selectOption(${qIdx}, ${oIdx})"
+                            class="choice-btn ${extraClass} w-full text-left flex items-center gap-3 p-2.5 sm:p-3 rounded-xl border border-slate-200 bg-white cursor-pointer">
+                            <span class="choice-circle w-7 h-7 rounded-full border border-slate-400 flex items-center justify-center font-heading font-bold text-xs sm:text-sm shrink-0 text-slate-700">
+                                ${thaiLabels[oIdx]}
+                            </span>
+                            <span class="text-sm sm:text-base text-slate-800 leading-snug">${opt.text}</span>
+                        </button>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="quiz-item no-break bg-white border border-slate-300 rounded-xl p-4 sm:p-5 shadow-2xs">
+                        <!-- Metadata Badges Header -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 pb-2 border-b border-slate-100">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="font-heading font-bold text-slate-900 bg-slate-100 px-2.5 py-0.5 rounded-md text-xs sm:text-sm border border-slate-200">
+                                    ข้อที่ ${qIdx + 1}
+                                </span>
+                                <span class="font-heading font-semibold text-xs px-2.5 py-0.5 rounded-md border ${diffBadgeClass}">
+                                    ระดับ: ${q.diff}
+                                </span>
+                                <span class="font-heading font-semibold text-xs px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-800 border border-indigo-200">
+                                    ด้าน: ${q.domain}
+                                </span>
+                                <span class="text-xs px-2.5 py-0.5 rounded-md bg-slate-50 text-slate-600 border border-slate-200">
+                                    ${q.indicator}
+                                </span>
+                            </div>
+
+                            <!-- Per-item Explanation Toggle Button (Screen Only) -->
+                            <button type="button" onclick="toggleSingleExplanation(${qIdx})"
+                                class="no-print text-xs font-heading font-medium text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1 rounded-lg transition cursor-pointer">
+                                เฉลยละเอียด
+                            </button>
+                        </div>
+
+                        <!-- Question Prompt -->
+                        <div class="text-slate-900 text-sm sm:text-base font-medium mb-3 leading-relaxed">
+                            ${q.prompt}
+                        </div>
+
+                        <!-- 4 Multiple Choice Grid -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            ${choicesHtml}
+                        </div>
+
+                        <!-- Detailed Explanation Box (Hidden by default, shown in Teacher Mode or on toggle) -->
+                        <div id="exp-box-${qIdx}" class="${isTeacherMode ? 'block' : 'hidden'} mt-3 bg-emerald-50/90 border border-emerald-200 rounded-lg p-3 text-xs sm:text-sm text-emerald-950">
+                            <span class="font-heading font-bold text-emerald-800">แนวคิดและวิธีทำ: </span>
+                            <span>${q.explanation}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ============================================================================
+        // INTERACTION & CONTROL HANDLERS
+        // ============================================================================
+        function typesetMath() {
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                window.MathJax.typesetPromise().catch((err) => console.error('MathJax error:', err));
+            }
+        }
+
+        function generateNewExam() {
+            // Update random seed code
+            const codeNum = randInt(1000, 9999);
+            document.getElementById('exam-seed-code').textContent = `TRIG-04-${codeNum}`;
+
+            // Reset student progress
+            studentAnswers = {};
+            isGraded = false;
+            document.getElementById('score-display').classList.add('hidden');
+            document.getElementById('header-score-fill').textContent = '';
+            updateAnsweredCounter();
+
+            // Rebuild data and render
+            currentWorksheet = buildWorksheetData();
+            currentQuiz = buildQuizData();
+
+            renderWorksheet();
+            renderQuiz();
+            typesetMath();
+            showToast("สร้างใบงานและแบบทดสอบชุดที่ 4 ฉบับใหม่เรียบร้อยแล้ว");
+        }
+
+        function toggleTeacherMode() {
+            isTeacherMode = !isTeacherMode;
+            const root = document.getElementById('document-root');
+            const btnText = document.getElementById('btn-teacher-text');
+            const btnTeacher = document.getElementById('btn-teacher');
+            const headerBadge = document.getElementById('teacher-badge-header');
+
+            if (isTeacherMode) {
+                root.classList.add('teacher-mode');
+                btnText.textContent = "เฉลยสำหรับครู: เปิด";
+                btnTeacher.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
+                btnTeacher.classList.add('bg-amber-600', 'hover:bg-amber-500');
+                headerBadge.classList.remove('hidden');
+                showToast("เปิดโหมดเฉลยสำหรับครู (แสดงวิธีทำและคำตอบที่ถูกต้องทั้งหมด)");
+            } else {
+                root.classList.remove('teacher-mode');
+                btnText.textContent = "เฉลยสำหรับครู: ปิด";
+                btnTeacher.classList.remove('bg-amber-600', 'hover:bg-amber-500');
+                btnTeacher.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+                headerBadge.classList.add('hidden');
+                showToast("ปิดโหมดเฉลยสำหรับครู (กลับสู่โหมดใบงานนักเรียน)");
+            }
+
+            renderWorksheet();
+            renderQuiz();
+            typesetMath();
+        }
+
+        function selectOption(qIdx, oIdx) {
+            studentAnswers[qIdx] = oIdx;
+            updateAnsweredCounter();
+            renderQuiz();
+            typesetMath();
+        }
+
+        function updateAnsweredCounter() {
+            const count = Object.keys(studentAnswers).length;
+            document.getElementById('answered-count').textContent = `${count} / 30`;
+        }
+
+        function toggleSingleExplanation(qIdx) {
+            const box = document.getElementById(`exp-box-${qIdx}`);
+            if (box) {
+                box.classList.toggle('hidden');
+                typesetMath();
+            }
+        }
+
+        function gradeStudentQuiz() {
+            isGraded = true;
+            let score = 0;
+            currentQuiz.forEach((q, idx) => {
+                const chosen = studentAnswers[idx];
+                if (chosen !== undefined && q.options[chosen] && q.options[chosen].isCorrect) {
+                    score++;
+                }
+            });
+
+            const scoreDisplay = document.getElementById('score-display');
+            document.getElementById('score-value').textContent = score;
+            document.getElementById('header-score-fill').textContent = score;
+            scoreDisplay.classList.remove('hidden');
+
+            // Temporarily highlight answers
+            document.getElementById('document-root').classList.add('teacher-mode');
+            renderQuiz();
+            typesetMath();
+            showToast(`ตรวจคำตอบเรียบร้อย! คุณได้ ${score} เต็ม 30 คะแนน`);
+        }
+
+        function resetStudentAnswers() {
+            studentAnswers = {};
+            isGraded = false;
+            document.getElementById('score-display').classList.add('hidden');
+            document.getElementById('header-score-fill').textContent = '';
+            if (!isTeacherMode) {
+                document.getElementById('document-root').classList.remove('teacher-mode');
+            }
+            updateAnsweredCounter();
+            renderQuiz();
+            typesetMath();
+            showToast("ล้างคำตอบที่เลือกทั้งหมดแล้ว");
+        }
+
+        // ============================================================================
+        // INITIALIZATION ON LOAD
+        // ============================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            currentWorksheet = buildWorksheetData();
+            currentQuiz = buildQuizData();
+            renderWorksheet();
+            renderQuiz();
+            typesetMath();
+        });
+    </script>
+</body>
+</html>

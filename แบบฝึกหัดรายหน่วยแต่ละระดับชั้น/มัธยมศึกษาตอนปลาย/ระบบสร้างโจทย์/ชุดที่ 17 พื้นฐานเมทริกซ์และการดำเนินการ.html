@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ชุดที่ 17: พื้นฐานเมทริกซ์และการดำเนินการ</title>
+
+    <!-- Google Fonts: Sarabun & Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- MathJax 3 Configuration -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true,
+                packages: { '[+]': ['ams'] }
+            },
+            chtml: {
+                scale: 1.03,
+                matchFontHeight: true
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+            },
+            startup: {
+                ready: () => {
+                    MathJax.startup.defaultReady();
+                    MathJax.startup.promise.then(() => {
+                        if (typeof window.onMathJaxReady === 'function') {
+                            window.onMathJaxReady();
+                        }
+                    });
+                }
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --primary-color: #1e3a8a;
+            --accent-color: #2563eb;
+            --bg-page: #f1f5f9;
+            --text-main: #1e293b;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            line-height: 1.72;
+            font-size: 16px;
+            margin: 0;
+            padding: 0;
+        }
+
+        h1, h2, h3, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+
+        /* บังคับให้สมการและเมทริกซ์แบบ Inline เรียงต่อในบรรทัดเดียวกันเสมอ */
+        mjx-container:not([display="true"]) {
+            display: inline-block !important;
+            margin: 0 2px !important;
+            vertical-align: middle;
+        }
+
+        mjx-container[display="true"] {
+            display: block !important;
+            margin: 10px 0 !important;
+            text-align: center;
+        }
+
+        mjx-container svg {
+            display: inline !important;
+        }
+
+        /* เฟรมหลักกว้าง 1200px */
+        .main-frame {
+            max-width: 1200px;
+            margin: 24px auto;
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(15, 23, 42, 0.04);
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+        }
+
+        /* เส้นบรรทัดเว้นว่างสำหรับนักเรียนเขียน */
+        .writing-line {
+            height: 32px;
+            border-bottom: 1px dashed #94a3b8;
+            width: 100%;
+            margin-bottom: 2px;
+        }
+
+        /* ป้องกันการตัดข้อคำถามข้ามหน้า */
+        .question-card {
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .summary-box {
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .section-header {
+            break-after: avoid;
+            page-break-after: avoid;
+        }
+
+        /* สไตล์โหมดเฉลยสำหรับครู */
+        body.teacher-mode .teacher-only {
+            display: block !important;
+        }
+
+        body.teacher-mode .student-lines {
+            display: none;
+        }
+
+        body.teacher-mode .choice-correct {
+            background-color: #dcfce7 !important;
+            border-color: #16a34a !important;
+            color: #14532d !important;
+            font-weight: 600;
+            box-shadow: 0 0 0 1px #16a34a;
+        }
+
+        body.teacher-mode .choice-correct .choice-badge {
+            background-color: #16a34a !important;
+            color: #ffffff !important;
+            border-color: #16a34a !important;
+        }
+
+        /* การเลือกตัวเลือกของนักเรียนบนหน้าเว็บ */
+        .choice-option {
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .choice-option:hover {
+            border-color: #93c5fd;
+            background-color: #eff6ff;
+        }
+
+        body:not(.teacher-mode) .choice-option.selected {
+            background-color: #dbeafe;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 1px #2563eb;
+        }
+
+        body:not(.teacher-mode) .choice-option.selected .choice-badge {
+            background-color: #2563eb;
+            color: #ffffff;
+            border-color: #2563eb;
+        }
+
+        /* การตั้งค่าสำหรับการพิมพ์ / บันทึกเป็น PDF */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 12mm 12mm 14mm 12mm;
+            }
+
+            body {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+                font-size: 13.5pt;
+                line-height: 1.5;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .main-frame {
+                max-width: 100% !important;
+                width: 100% !important;
+                margin: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+                border-radius: 0 !important;
+            }
+
+            .print-content {
+                padding: 0 !important;
+            }
+
+            .question-card {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+                border: 1px solid #cbd5e1 !important;
+                box-shadow: none !important;
+                margin-bottom: 12px !important;
+                padding: 12px 14px !important;
+            }
+
+            .summary-box {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+                border: 1.5px solid #475569 !important;
+                background-color: #f8fafc !important;
+                margin-bottom: 16px !important;
+                padding: 12px 14px !important;
+            }
+
+            .section-header {
+                break-after: avoid !important;
+                page-break-after: avoid !important;
+            }
+
+            .page-break-before {
+                break-before: page;
+                page-break-before: always;
+            }
+
+            .writing-line {
+                height: 27px;
+                border-bottom: 1px dashed #64748b !important;
+            }
+
+            .mcq-grid {
+                display: grid !important;
+                grid-template-columns: repeat(2, 1fr) !important;
+                gap: 10px !important;
+            }
+
+            /* บังคับให้สีไฮไลต์แสดงครบถ้วนตอนพิมพ์ PDF */
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- แถบควบคุมด้านบน 3 ปุ่ม (ซ่อนอัตโนมัติเมื่อพิมพ์) -->
+    <div class="no-print sticky top-0 z-50 bg-slate-900/95 backdrop-blur-md text-white shadow-lg border-b border-slate-700">
+        <div class="max-w-[1200px] mx-auto px-4 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center font-heading font-bold text-lg shadow-inner">
+                    17
+                </div>
+                <div>
+                    <div class="font-heading font-semibold text-base sm:text-lg leading-tight">ระบบสร้างใบงานและแบบทดสอบคณิตศาสตร์</div>
+                    <div class="text-xs text-slate-300">ชุดที่ 17: พื้นฐานเมทริกซ์และการดำเนินการ</div>
+                </div>
+            </div>
+
+            <!-- ปุ่มสั่งการ 3 ปุ่ม -->
+            <div class="flex flex-wrap items-center justify-center gap-2.5">
+                <button id="btn-regenerate" onclick="generateAll()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-95 text-white font-heading font-medium text-sm transition shadow-md cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                    <span>สร้างแบบทดสอบใหม่</span>
+                </button>
+
+                <button id="btn-teacher-toggle" onclick="toggleTeacherMode()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-heading font-medium text-sm transition shadow-md cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span id="teacher-btn-text">เฉลยสำหรับครู: ปิด</span>
+                </button>
+
+                <button onclick="window.print()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-heading font-semibold text-sm transition shadow-md cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                    </svg>
+                    <span>พิมพ์/บันทึกเป็น pdf</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- เฟรมเอกสารหลักความกว้าง 1200px -->
+    <div class="main-frame">
+        <div class="print-content p-6 sm:p-10">
+
+            <!-- ส่วนหัวเอกสาร -->
+            <header class="border-b-2 border-slate-800 pb-5 mb-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+                    <div>
+                        <span class="inline-block px-3 py-1 rounded-full bg-blue-100 text-blue-800 font-heading font-semibold text-xs tracking-wide mb-2">
+                            รายวิชาคณิตศาสตร์เพิ่มเติม • เรื่อง เมทริกซ์ (Matrices)
+                        </span>
+                        <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 leading-snug">
+                            ชุดที่ 17: พื้นฐานเมทริกซ์และการดำเนินการ
+                        </h1>
+                        <p class="text-slate-600 text-sm sm:text-base mt-1">
+                            มิติและชนิดของเมทริกซ์ • การบวก ลบ คูณด้วยสเกลาร์ • การคูณเมทริกซ์ ($AB \neq BA$) • ทรานสโพส ($(AB)^t = B^tA^t$)
+                        </p>
+                    </div>
+                    <div class="flex-shrink-0 bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-right">
+                        <div class="text-xs text-slate-500">รหัสชุดแบบฝึกหัด</div>
+                        <div id="sheet-seed-code" class="font-mono font-bold text-slate-800 text-base">SET17-0000</div>
+                        <div class="text-xs text-slate-500 mt-0.5">คะแนนเต็ม: 55 คะแนน (ตอนที่ 1: 25 | ตอนที่ 2: 30)</div>
+                    </div>
+                </div>
+
+                <!-- ช่องกรอกข้อมูลนักเรียน -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200 text-sm sm:text-base">
+                    <div class="sm:col-span-5 flex items-end gap-2">
+                        <span class="font-semibold whitespace-nowrap text-slate-700">ชื่อ - สกุล:</span>
+                        <div class="flex-1 border-b border-dotted border-slate-500 h-6"></div>
+                    </div>
+                    <div class="sm:col-span-3 flex items-end gap-2">
+                        <span class="font-semibold whitespace-nowrap text-slate-700">ชั้น:</span>
+                        <div class="flex-1 border-b border-dotted border-slate-500 h-6 text-center text-slate-500 text-xs">ม.5 / .......</div>
+                    </div>
+                    <div class="sm:col-span-2 flex items-end gap-2">
+                        <span class="font-semibold whitespace-nowrap text-slate-700">เลขที่:</span>
+                        <div class="flex-1 border-b border-dotted border-slate-500 h-6"></div>
+                    </div>
+                    <div class="sm:col-span-2 flex items-end gap-2">
+                        <span class="font-semibold whitespace-nowrap text-slate-700">คะแนน:</span>
+                        <div class="flex-1 border-b border-dotted border-slate-500 h-6"></div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- กรอบสรุปสูตรและสาระสำคัญ -->
+            <section class="summary-box bg-gradient-to-br from-blue-50/90 to-indigo-50/70 border border-blue-200 rounded-2xl p-5 sm:p-6 mb-8">
+                <div class="flex items-center gap-2.5 mb-3">
+                    <div class="w-7 h-7 rounded-lg bg-blue-700 text-white flex items-center justify-center font-heading font-bold text-sm">
+                        M
+                    </div>
+                    <h2 class="text-lg sm:text-xl font-bold text-blue-950">สรุปสาระสำคัญและสมบัติการดำเนินการของเมทริกซ์</h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm sm:text-[15px] text-slate-800">
+                    <div class="bg-white/95 p-4 rounded-xl border border-blue-100 shadow-sm">
+                        <div class="font-heading font-semibold text-blue-900 mb-1.5">1. มิติ ชนิด และการเท่ากันของเมทริกซ์</div>
+                        <div class="space-y-1 leading-relaxed">
+                            <div>• เมทริกซ์ $A = [a_{ij}]_{m \times n}$ มี $m$ แถว $n$ หลัก โดย $a_{ij}$ คือสมาชิกแถวที่ $i$ หลักที่ $j$</div>
+                            <div>• <strong>เมทริกซ์จัตุรัส:</strong> จำนวนแถวเท่ากับจำนวนหลัก ($n \times n$)</div>
+                            <div>• <strong>เมทริกซ์เอกลักษณ์ ($I_n$):</strong> สมาชิกแนวทแยงหลักเป็น $1$ นอกนั้นเป็น $0$</div>
+                            <div>• <strong>เมทริกซ์ศูนย์ ($\mathbf{0}$):</strong> สมาชิกทุกตัวเป็น $0$ • $A = B \iff$ มิติเท่ากันและ $a_{ij} = b_{ij}$</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white/95 p-4 rounded-xl border border-blue-100 shadow-sm">
+                        <div class="font-heading font-semibold text-blue-900 mb-1.5">2. การบวก ลบ และการคูณด้วยสเกลาร์</div>
+                        <div class="space-y-1 leading-relaxed">
+                            <div>• $A \pm B$ หาค่าได้เมื่อ $A$ และ $B$ มีมิติเท่ากัน โดยนำสมาชิกตำแหน่งเดียวกันมาบวกหรือลบกัน: $(A \pm B)_{ij} = a_{ij} \pm b_{ij}$</div>
+                            <div>• การคูณด้วยสเกลาร์ $c$: $(cA)_{ij} = c \cdot a_{ij}$ (คูณ $c$ กับสมาชิกทุกตัวใน $A$)</div>
+                            <div>• สมบัติ: $A + B = B + A$, $A + \mathbf{0} = A$, $c(A + B) = cA + cB$</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white/95 p-4 rounded-xl border border-blue-100 shadow-sm">
+                        <div class="font-heading font-semibold text-blue-900 mb-1.5">3. การคูณเมทริกซ์ด้วยเมทริกซ์ ($AB$)</div>
+                        <div class="space-y-1 leading-relaxed">
+                            <div>• เงื่อนไข: $A_{m \times p} \cdot B_{p \times n} = C_{m \times n}$ (หลักของตัวหน้า $=$ แถวของตัวหลัง)</div>
+                            <div>• สมาชิก $c_{ij} = \sum_{k=1}^{p} a_{ik}b_{kj}$ (นำแถวที่ $i$ ของ $A$ คูณกับหลักที่ $j$ ของ $B$)</div>
+                            <div>• <strong>ข้อควรระวัง:</strong> โดยทั่วไป <strong>$AB \neq BA$</strong> (ไม่มีสมบัติการสลับที่)</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white/95 p-4 rounded-xl border border-blue-100 shadow-sm">
+                        <div class="font-heading font-semibold text-blue-900 mb-1.5">4. ทรานสโพส (Transpose: $A^t$) และสมบัติสำคัญ</div>
+                        <div class="space-y-1 leading-relaxed">
+                            <div>• ถ้า $A$ มีมิติ $m \times n$ แล้ว $A^t$ มีมิติ $n \times m$ โดย $(A^t)_{ij} = a_{ji}$ (สลับแถวเป็นหลัก)</div>
+                            <div>• $(A^t)^t = A$, $(A \pm B)^t = A^t \pm B^t$, $(cA)^t = cA^t$</div>
+                            <div>• <strong>สมบัติการคูณ:</strong> <strong>$(AB)^t = B^tA^t$</strong> (สลับลำดับเมทริกซ์เสมอ)</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ตอนที่ 1: ใบงานฝึกทักษะ (แสดงวิธีทำ 5 ข้อ) -->
+            <section class="mb-10">
+                <div class="section-header flex items-center justify-between border-b-2 border-indigo-900 pb-2.5 mb-5">
+                    <div class="flex items-center gap-3">
+                        <span class="px-3 py-1 rounded-lg bg-indigo-900 text-white font-heading font-semibold text-sm">ตอนที่ 1</span>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">ใบงานฝึกทักษะการแสดงวิธีทำ (5 ข้อ • 25 คะแนน)</h2>
+                    </div>
+                    <span class="text-xs sm:text-sm text-slate-500 hidden sm:inline">คำชี้แจง: จงแสดงวิธีทำอย่างละเอียดลงในช่องว่างที่กำหนดให้</span>
+                </div>
+
+                <div id="worksheet-container" class="space-y-5">
+                    <!-- โจทย์ตอนที่ 1 จะถูกสร้างผ่าน JavaScript -->
+                </div>
+            </section>
+
+            <!-- ตอนที่ 2: แบบทดสอบปรนัย 30 ข้อ -->
+            <section class="page-break-before">
+                <div class="section-header flex items-center justify-between border-b-2 border-blue-900 pb-2.5 mb-5">
+                    <div class="flex items-center gap-3">
+                        <span class="px-3 py-1 rounded-lg bg-blue-900 text-white font-heading font-semibold text-sm">ตอนที่ 2</span>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">แบบทดสอบวัดผลสัมฤทธิ์ 4 ตัวเลือก (30 ข้อ • 30 คะแนน)</h2>
+                    </div>
+                    <span class="text-xs sm:text-sm text-slate-500 hidden sm:inline">คำชี้แจง: จงเลือกคำตอบที่ถูกต้องที่สุดเพียงข้อเดียว (ก, ข, ค หรือ ง)</span>
+                </div>
+
+                <div id="mcq-container" class="mcq-grid grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <!-- โจทย์ปรนัย 30 ข้อจะถูกสร้างผ่าน JavaScript -->
+                </div>
+            </section>
+
+            <!-- ท้ายกระดาษ -->
+            <footer class="mt-10 pt-4 border-t border-slate-200 text-center text-xs text-slate-500">
+                เอกสารประกอบการเรียนการสอนคณิตศาสตร์เพิ่มเติม • ชุดที่ 17: พื้นฐานเมทริกซ์และการดำเนินการ
+            </footer>
+        </div>
+    </div>
+
+    <script>
+        let isTeacherMode = false;
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function randNonZero(min, max) {
+            let val = 0;
+            while (val === 0) {
+                val = randInt(min, max);
+            }
+            return val;
+        }
+
+        function pick(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function shuffle(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function mat2x2(a, b, c, d) {
+            return `\\begin{bmatrix} ${a} & ${b} \\\\ ${c} & ${d} \\end{bmatrix}`;
+        }
+
+        function mat2x3(r1, r2) {
+            return `\\begin{bmatrix} ${r1[0]} & ${r1[1]} & ${r1[2]} \\\\ ${r2[0]} & ${r2[1]} & ${r2[2]} \\end{bmatrix}`;
+        }
+
+        function mat3x2(r1, r2, r3) {
+            return `\\begin{bmatrix} ${r1[0]} & ${r1[1]} \\\\ ${r2[0]} & ${r2[1]} \\\\ ${r3[0]} & ${r3[1]} \\end{bmatrix}`;
+        }
+
+        function matRow(arr) {
+            return `\\begin{bmatrix} ${arr.join(' & ')} \\end{bmatrix}`;
+        }
+
+        function matCol(arr) {
+            return `\\begin{bmatrix} ${arr.join(' \\\\ ')} \\end{bmatrix}`;
+        }
+
+        async function typesetMath() {
+            try {
+                if (!window.MathJax) return;
+                if (window.MathJax.startup && window.MathJax.startup.promise) {
+                    await window.MathJax.startup.promise;
+                }
+                if (typeof window.MathJax.typesetClear === "function") {
+                    window.MathJax.typesetClear();
+                }
+                if (typeof window.MathJax.typesetPromise === "function") {
+                    await window.MathJax.typesetPromise();
+                }
+            } catch (err) {
+                console.warn("MathJax typeset warning:", err);
+            }
+        }
+
+        window.onMathJaxReady = () => {
+            typesetMath();
+        };
+
+        function toggleTeacherMode() {
+            isTeacherMode = !isTeacherMode;
+            const body = document.body;
+            const btnText = document.getElementById("teacher-btn-text");
+            const btn = document.getElementById("btn-teacher-toggle");
+
+            if (isTeacherMode) {
+                body.classList.add("teacher-mode");
+                btnText.textContent = "เฉลยสำหรับครู: เปิด";
+                btn.classList.remove("bg-emerald-600", "hover:bg-emerald-500");
+                btn.classList.add("bg-rose-600", "hover:bg-rose-500");
+            } else {
+                body.classList.remove("teacher-mode");
+                btnText.textContent = "เฉลยสำหรับครู: ปิด";
+                btn.classList.remove("bg-rose-600", "hover:bg-rose-500");
+                btn.classList.add("bg-emerald-600", "hover:bg-emerald-500");
+            }
+        }
+
+        // =========================================================================
+        // ตอนที่ 1: สร้างใบงานแสดงวิธีทำ 5 ข้อ
+        // =========================================================================
+        function generateWorksheetQuestions() {
+            const questions = [];
+
+            // ข้อ 1
+            {
+                const p = randInt(2, 4);
+                const q = randInt(1, 3);
+                const op = pick(['+', '-']);
+                const calc = (i, j) => (op === '+' ? p * i + q * j : p * i - q * j);
+                const qStr = q === 1 ? 'j' : `${q}j`;
+
+                questions.push({
+                    num: 1,
+                    score: 5,
+                    prompt: `กำหนดให้เมทริกซ์ $A = [a_{ij}]_{2 \\times 3}$ โดยที่ $a_{ij} = ${p}i ${op} ${qStr}$ จงเขียนแสดงเมทริกซ์ $A$ และเมทริกซ์ทรานสโพส $A^t$`,
+                    lines: 5,
+                    solution: `
+                        <strong>แนวคิดและวิธีทำ:</strong><br>
+                        1. คำนวณสมาชิกแต่ละตำแหน่งของ $A$ (มิติ $2 \\times 3$):<br>
+                        &nbsp;&nbsp;&nbsp;$a_{11} = ${calc(1,1)},\\; a_{12} = ${calc(1,2)},\\; a_{13} = ${calc(1,3)}$ และ $a_{21} = ${calc(2,1)},\\; a_{22} = ${calc(2,2)},\\; a_{23} = ${calc(2,3)}$<br>
+                        2. เขียนในรูปเมทริกซ์ $A = ${mat2x3([calc(1,1), calc(1,2), calc(1,3)], [calc(2,1), calc(2,2), calc(2,3)])}$<br>
+                        3. สลับแถวเป็นหลักเพื่อหาทรานสโพส $A^t$ (มิติ $3 \\times 2$):<br>
+                        <strong>ตอบ:</strong> $A = ${mat2x3([calc(1,1), calc(1,2), calc(1,3)], [calc(2,1), calc(2,2), calc(2,3)])}$ และ $A^t = ${mat3x2([calc(1,1), calc(2,1)], [calc(1,2), calc(2,2)], [calc(1,3), calc(2,3)])}$
+                    `
+                });
+            }
+
+            // ข้อ 2
+            {
+                const a1 = randNonZero(-3, 4), a2 = randNonZero(-3, 4), a3 = randNonZero(-3, 4), a4 = randNonZero(-3, 4);
+                const b1 = randNonZero(-3, 4), b2 = randNonZero(-3, 4), b3 = randNonZero(-3, 4), b4 = randNonZero(-3, 4);
+                const k1 = randInt(2, 3), k2 = randInt(2, 4);
+                const r1 = k1 * a1 - b1 + k2;
+                const r2 = k1 * a2 - b2;
+                const r3 = k1 * a3 - b3;
+                const r4 = k1 * a4 - b4 + k2;
+
+                questions.push({
+                    num: 2,
+                    score: 5,
+                    prompt: `กำหนดให้ $A = ${mat2x2(a1, a2, a3, a4)}$, $B = ${mat2x2(b1, b2, b3, b4)}$ และ $I_2$ เป็นเมทริกซ์เอกลักษณ์มิติ $2 \\times 2$ จงหาผลลัพธ์ของ $${k1}A - B + ${k2}I_2$`,
+                    lines: 5,
+                    solution: `
+                        <strong>แนวคิดและวิธีทำ:</strong><br>
+                        1. คูณด้วยสเกลาร์: $${k1}A = ${mat2x2(k1*a1, k1*a2, k1*a3, k1*a4)}$ และ $${k2}I_2 = ${mat2x2(k2, 0, 0, k2)}$<br>
+                        2. นำมาบวกและลบตามตำแหน่งเดียวกัน:<br>
+                        &nbsp;&nbsp;&nbsp;$${k1}A - B + ${k2}I_2 = ${mat2x2(k1*a1, k1*a2, k1*a3, k1*a4)} - ${mat2x2(b1, b2, b3, b4)} + ${mat2x2(k2, 0, 0, k2)}$<br>
+                        <strong>ตอบ:</strong> $${mat2x2(r1, r2, r3, r4)}$
+                    `
+                });
+            }
+
+            // ข้อ 3
+            {
+                const a1 = randNonZero(-2, 3), a2 = randNonZero(-2, 3), a3 = randNonZero(-2, 3), a4 = randNonZero(-2, 3);
+                const b1 = randNonZero(-2, 3), b2 = randNonZero(-2, 3), b3 = randNonZero(-2, 3), b4 = randNonZero(-2, 3);
+                const ab1 = a1*b1 + a2*b3, ab2 = a1*b2 + a2*b4, ab3 = a3*b1 + a4*b3, ab4 = a3*b2 + a4*b4;
+                const ba1 = b1*a1 + b2*a3, ba2 = b1*a2 + b2*a4, ba3 = b3*a1 + b4*a3, ba4 = b3*a2 + b4*a4;
+                const equal = (ab1 === ba1 && ab2 === ba2 && ab3 === ba3 && ab4 === ba4);
+
+                questions.push({
+                    num: 3,
+                    score: 5,
+                    prompt: `กำหนดให้ $A = ${mat2x2(a1, a2, a3, a4)}$ และ $B = ${mat2x2(b1, b2, b3, b4)}$ จงหาผลคูณ $AB$ และ $BA$ พร้อมสรุปว่า $AB = BA$ หรือไม่`,
+                    lines: 6,
+                    solution: `
+                        <strong>แนวคิดและวิธีทำ:</strong><br>
+                        1. หาผลคูณ $AB = ${mat2x2(a1, a2, a3, a4)}${mat2x2(b1, b2, b3, b4)} = ${mat2x2(ab1, ab2, ab3, ab4)}$<br>
+                        2. หาผลคูณ $BA = ${mat2x2(b1, b2, b3, b4)}${mat2x2(a1, a2, a3, a4)} = ${mat2x2(ba1, ba2, ba3, ba4)}$<br>
+                        <strong>ตอบ:</strong> $AB = ${mat2x2(ab1, ab2, ab3, ab4)}$, $BA = ${mat2x2(ba1, ba2, ba3, ba4)}$ และสรุปได้ว่า <strong>${equal ? '$AB = BA$' : '$AB \\neq BA$'}</strong>
+                    `
+                });
+            }
+
+            // ข้อ 4
+            {
+                const a1 = randNonZero(-2, 3), a2 = randNonZero(-2, 3), a3 = randNonZero(-2, 3), a4 = randNonZero(-2, 3);
+                const b1 = randNonZero(-2, 3), b2 = randNonZero(-2, 3), b3 = randNonZero(-2, 3), b4 = randNonZero(-2, 3);
+                const p1 = a1*b1 + a2*b3, p2 = a1*b2 + a2*b4, p3 = a3*b1 + a4*b3, p4 = a3*b2 + a4*b4;
+
+                questions.push({
+                    num: 4,
+                    score: 5,
+                    prompt: `กำหนดให้ $A = ${mat2x2(a1, a2, a3, a4)}$ และ $B = ${mat2x2(b1, b2, b3, b4)}$ จงคำนวณค่าของ $(AB)^t$ และ $B^tA^t$ เพื่อแสดงให้เห็นว่า $(AB)^t = B^tA^t$`,
+                    lines: 6,
+                    solution: `
+                        <strong>แนวคิดและวิธีทำ:</strong><br>
+                        1. ฝั่งซ้าย: $AB = ${mat2x2(p1, p2, p3, p4)} \\implies (AB)^t = ${mat2x2(p1, p3, p2, p4)}$<br>
+                        2. ฝั่งขวา: $B^t = ${mat2x2(b1, b3, b2, b4)}$ และ $A^t = ${mat2x2(a1, a3, a2, a4)}$<br>
+                        &nbsp;&nbsp;&nbsp;จะได้ $B^tA^t = ${mat2x2(b1, b3, b2, b4)}${mat2x2(a1, a3, a2, a4)} = ${mat2x2(p1, p3, p2, p4)}$<br>
+                        <strong>ตอบ:</strong> ทั้งสองฝั่งมีค่าเท่ากับ $${mat2x2(p1, p3, p2, p4)}$ ดังนั้น $(AB)^t = B^tA^t$ เป็นจริง
+                    `
+                });
+            }
+
+            // ข้อ 5
+            {
+                const a1 = randNonZero(-3, 3), a2 = randNonZero(-3, 3), a3 = randNonZero(-3, 3), a4 = randNonZero(-3, 3);
+                const xVal = randNonZero(-3, 4), yVal = randNonZero(-3, 4);
+                const rhs1 = a1 * xVal + a2 * yVal;
+                const rhs2 = a3 * xVal + a4 * yVal;
+
+                questions.push({
+                    num: 5,
+                    score: 5,
+                    prompt: `จงหาค่าของ $x$ และ $y$ ที่สอดคล้องกับสมการเมทริกซ์ $${mat2x2(a1, a2, a3, a4)} ${matCol(['x', 'y'])} = ${matCol([rhs1, rhs2])}$`,
+                    lines: 6,
+                    solution: `
+                        <strong>แนวคิดและวิธีทำ:</strong><br>
+                        1. คูณเมทริกซ์ทางซ้ายมือจะได้: $${matCol([`${a1}x + (${a2})y`, `${a3}x + (${a4})y`])} = ${matCol([rhs1, rhs2])}$<br>
+                        2. จากการเท่ากันของเมทริกซ์ จะได้ระบบสมการเชิงเส้น:<br>
+                        &nbsp;&nbsp;&nbsp;(1) $${a1}x + (${a2})y = ${rhs1}$ และ (2) $${a3}x + (${a4})y = ${rhs2}$<br>
+                        3. แก้ระบบสมการจะได้ $x = ${xVal}$ และ $y = ${yVal}$<br>
+                        <strong>ตอบ:</strong> $x = ${xVal}$ และ $y = ${yVal}$
+                    `
+                });
+            }
+
+            return questions;
+        }
+
+        // =========================================================================
+        // ตอนที่ 2: สร้างข้อสอบปรนัย 4 ตัวเลือก 30 ข้อ
+        // =========================================================================
+        function generateMCQQuestions() {
+            const mcqs = [];
+
+            function makeItem(topic, level, questionText, correctAns, distractors, explanation) {
+                const uniqueSet = new Set([correctAns]);
+                for (const d of distractors) {
+                    if (uniqueSet.size < 4 && d !== correctAns) {
+                        uniqueSet.add(d);
+                    }
+                }
+                let pad = 1;
+                while (uniqueSet.size < 4) {
+                    uniqueSet.add(`$${pad * 13 + 7}$`);
+                    pad++;
+                }
+
+                const options = shuffle(Array.from(uniqueSet));
+                const correctIndex = options.indexOf(correctAns);
+                return {
+                    topic,
+                    level,
+                    question: questionText,
+                    options,
+                    correctIndex,
+                    explanation
+                };
+            }
+
+            // หมวด 1 (ข้อ 1 - 7)
+            {
+                const rows = randInt(2, 4);
+                const cols = rows + randInt(1, 3);
+                const rowTex = [];
+                for (let r = 0; r < rows; r++) {
+                    const rowVals = [];
+                    for (let c = 0; c < cols; c++) rowVals.push(randInt(-4, 9));
+                    rowTex.push(rowVals.join(' & '));
+                }
+                mcqs.push(makeItem(
+                    "มิติของเมทริกซ์", "พื้นฐาน",
+                    `เมทริกซ์ $A = \\begin{bmatrix} ${rowTex.join(' \\\\ ')} \\end{bmatrix}$ มีมิติตรงกับข้อใด`,
+                    `$${rows} \\times ${cols}$`,
+                    [`$${cols} \\times ${rows}$`, `$${rows} \\times ${rows}$`, `$${cols} \\times ${cols}$`],
+                    `เมทริกซ์ $A$ มีจำนวน $${rows}$ แถว (แนวนอน) และ $${cols}$ หลัก (แนวตั้ง) จึงมีมิติเท่ากับ $${rows} \\times ${cols}$`
+                ));
+            }
+
+            {
+                const m = [
+                    [randInt(-5, 9), randInt(-5, 9), randInt(-5, 9)],
+                    [randInt(-5, 9), randInt(-5, 9), randInt(-5, 9)],
+                    [randInt(-5, 9), randInt(-5, 9), randInt(-5, 9)]
+                ];
+                const i = randInt(1, 3), j = randInt(1, 3);
+                const ans = m[i - 1][j - 1];
+                const swapVal = m[j - 1][i - 1] !== ans ? m[j - 1][i - 1] : ans + 4;
+                const tex = `\\begin{bmatrix} ${m[0].join(' & ')} \\\\ ${m[1].join(' & ')} \\\\ ${m[2].join(' & ')} \\end{bmatrix}`;
+                mcqs.push(makeItem(
+                    "สมาชิกของเมทริกซ์", "พื้นฐาน",
+                    `กำหนดให้ $B = ${tex}$ สมาชิก $b_{${i}${j}}$ มีค่าเท่ากับข้อใด`,
+                    `$${ans}$`,
+                    [`$${swapVal}$`, `$${ans - 3}$`, `$${ans + 5}$`],
+                    `$b_{${i}${j}}$ คือสมาชิกในแถวที่ $${i}$ หลักที่ $${j}$ ซึ่งมีค่าเท่ากับ $${ans}$`
+                ));
+            }
+
+            {
+                const c1 = randInt(2, 4), c2 = randInt(1, 3);
+                const a21 = c1 * 2 - c2 * 1;
+                const a13 = c1 * 1 - c2 * 3;
+                const ans = a21 + a13;
+                mcqs.push(makeItem(
+                    "สมาชิกของเมทริกซ์", "ปานกลาง",
+                    `ถ้า $A = [a_{ij}]_{2 \\times 3}$ โดยที่ $a_{ij} = ${c1}i - ${c2}j$ แล้ว $a_{21} + a_{13}$ มีค่าเท่าใด`,
+                    `$${ans}$`,
+                    [`$${ans + 3}$`, `$${ans - 2}$`, `$${a21 - a13}$`],
+                    `$a_{21} = ${c1}(2) - ${c2}(1) = ${a21}$ และ $a_{13} = ${c1}(1) - ${c2}(3) = ${a13}$ รวมเป็น $${ans}$`
+                ));
+            }
+
+            {
+                const k = randInt(3, 6);
+                mcqs.push(makeItem(
+                    "ชนิดของเมทริกซ์", "พื้นฐาน",
+                    `กำหนดให้เมทริกซ์ $M$ มีมิติ $(3x - 2) \\times (x + ${2 * k - 2})$ ถ้า $M$ เป็น<strong>เมทริกซ์จัตุรัส</strong> แล้ว $x$ มีค่าเท่าใด`,
+                    `$${k}$`,
+                    [`$${k + 1}$`, `$${k - 1}$`, `$${2 * k}$`],
+                    `เมทริกซ์จัตุรัสมีจำนวนแถวเท่ากับจำนวนหลัก: $3x - 2 = x + ${2 * k - 2} \\implies 2x = ${2 * k} \\implies x = ${k}$`
+                ));
+            }
+
+            {
+                const x = randNonZero(-4, 5), y = randNonZero(-4, 5);
+                mcqs.push(makeItem(
+                    "เมทริกซ์เอกลักษณ์", "ปานกลาง",
+                    `กำหนดให้ $\\begin{bmatrix} x - ${x - 1} & 0 \\\\ 0 & y + ${1 - y} \\end{bmatrix} = I_2$ เมื่อ $I_2$ คือเมทริกซ์เอกลักษณ์ ค่าของ $x + y$ เท่ากับข้อใด`,
+                    `$${x + y}$`,
+                    [`$${x + y + 2}$`, `$${x - y}$`, `$0$`],
+                    `จาก $I_2 = ${mat2x2(1, 0, 0, 1)}$ จะได้ $x - ${x - 1} = 1 \\implies x = ${x}$ และ $y + ${1 - y} = 1 \\implies y = ${y}$ ดังนั้น $x + y = ${x + y}$`
+                ));
+            }
+
+            {
+                const a = randInt(2, 6), b = randInt(-5, -2);
+                mcqs.push(makeItem(
+                    "เมทริกซ์ศูนย์", "พื้นฐาน",
+                    `ถ้า $\\begin{bmatrix} a - ${a} & 0 \\\\ 0 & b - (${b}) \\end{bmatrix} = \\mathbf{0}$ (เมทริกซ์ศูนย์) แล้ว $a - b$ มีค่าเท่าใด`,
+                    `$${a - b}$`,
+                    [`$${a + b}$`, `$${b - a}$`, `$0$`],
+                    `สมาชิกทุกตัวของเมทริกซ์ศูนย์เป็น $0$ จะได้ $a = ${a}$ และ $b = ${b}$ ดังนั้น $a - b = ${a} - (${b}) = ${a - b}$`
+                ));
+            }
+
+            {
+                const x = randNonZero(-4, 4), y = randNonZero(-4, 4);
+                const v1 = 2 * x + 3, v2 = 3 * y - 1;
+                mcqs.push(makeItem(
+                    "การเท่ากันของเมทริกซ์", "ปานกลาง",
+                    `กำหนดให้ $\\begin{bmatrix} 2x + 3 & -2 \\\\ 5 & 3y - 1 \\end{bmatrix} = \\begin{bmatrix} ${v1} & -2 \\\\ 5 & ${v2} \\end{bmatrix}$ ค่าของ $xy$ เท่ากับข้อใด`,
+                    `$${x * y}$`,
+                    [`$${-x * y}$`, `$${x + y}$`, `$${x * y + 2}$`],
+                    `$2x + 3 = ${v1} \\implies x = ${x}$ และ $3y - 1 = ${v2} \\implies y = ${y}$ ดังนั้น $xy = ${x * y}$`
+                ));
+            }
+
+            // หมวด 2 (ข้อ 8 - 14)
+            {
+                const m = randInt(2, 5), n = randInt(3, 6);
+                mcqs.push(makeItem(
+                    "การบวกและลบเมทริกซ์", "พื้นฐาน",
+                    `กำหนดให้ $A$ เป็นเมทริกซ์มิติ $${m} \\times ${n}$ หากสามารถหาผลลัพธ์ของ $2A - 3B$ ได้ เมทริกซ์ $B$ ต้องมีมิติตรงกับข้อใด`,
+                    `$${m} \\times ${n}$`,
+                    [`$${n} \\times ${m}$`, `$${m} \\times ${m}$`, `$${n} \\times ${n}$`],
+                    `การบวกหรือลบเมทริกซ์ทำได้เฉพาะเมื่อทั้งสองเมทริกซ์มีมิติเท่ากันทุกประการ คือ $${m} \\times ${n}$`
+                ));
+            }
+
+            {
+                const a1 = randInt(-4, 5), a2 = randInt(-4, 5), a3 = randInt(-4, 5), a4 = randInt(-4, 5);
+                const b1 = randInt(-4, 5), b2 = randInt(-4, 5), b3 = randInt(-4, 5), b4 = randInt(-4, 5);
+                mcqs.push(makeItem(
+                    "การบวกเมทริกซ์", "พื้นฐาน",
+                    `กำหนดให้ $A = ${mat2x2(a1, a2, a3, a4)}$ และ $B = ${mat2x2(b1, b2, b3, b4)}$ จงหาค่าของ $A + B$`,
+                    `$${mat2x2(a1+b1, a2+b2, a3+b3, a4+b4)}$`,
+                    [
+                        `$${mat2x2(a1-b1, a2-b2, a3-b3, a4-b4)}$`,
+                        `$${mat2x2(a1+b1, a2+b3, a3+b2, a4+b4)}$`,
+                        `$${mat2x2(a1+b2, a2+b1, a3+b4, a4+b3)}$`
+                    ],
+                    `นำสมาชิกตำแหน่งเดียวกันมาบวกกัน: $${mat2x2(a1+b1, a2+b2, a3+b3, a4+b4)}$`
+                ));
+            }
+
+            {
+                const a1 = randInt(-3, 6), a2 = randInt(-3, 6), a3 = randInt(-3, 6), a4 = randInt(-3, 6);
+                const b1 = randInt(-4, 4), b2 = randInt(-4, 4), b3 = randInt(-4, 4), b4 = randInt(-4, 4);
+                mcqs.push(makeItem(
+                    "การลบเมทริกซ์", "พื้นฐาน",
+                    `กำหนดให้ $A = ${mat2x2(a1, a2, a3, a4)}$ และ $B = ${mat2x2(b1, b2, b3, b4)}$ จงหาค่าของ $A - B$`,
+                    `$${mat2x2(a1-b1, a2-b2, a3-b3, a4-b4)}$`,
+                    [
+                        `$${mat2x2(b1-a1, b2-a2, b3-a3, b4-a4)}$`,
+                        `$${mat2x2(a1+b1, a2+b2, a3+b3, a4+b4)}$`,
+                        `$${mat2x2(a1-b1, a2+b2, a3-b3, a4+b4)}$`
+                    ],
+                    `นำสมาชิกตำแหน่งเดียวกันมาลบกัน ($a_{ij} - b_{ij}$): $${mat2x2(a1-b1, a2-b2, a3-b3, a4-b4)}$`
+                ));
+            }
+
+            {
+                const k = pick([-3, -2, 3, 4]);
+                const a1 = randNonZero(-3, 4), a2 = randNonZero(-3, 4), a3 = randNonZero(-3, 4), a4 = randNonZero(-3, 4);
+                mcqs.push(makeItem(
+                    "การคูณด้วยสเกลาร์", "พื้นฐาน",
+                    `กำหนดให้ $A = ${mat2x2(a1, a2, a3, a4)}$ เมทริกซ์ $${k}A$ ตรงกับข้อใด`,
+                    `$${mat2x2(k*a1, k*a2, k*a3, k*a4)}$`,
+                    [
+                        `$${mat2x2(k*a1, a2, a3, k*a4)}$`,
+                        `$${mat2x2(k+a1, k+a2, k+a3, k+a4)}$`,
+                        `$${mat2x2(-k*a1, -k*a2, -k*a3, -k*a4)}$`
+                    ],
+                    `นำสเกลาร์ $${k}$ คูณสมาชิกทุกตัวในเมทริกซ์ $A$ จะได้ $${mat2x2(k*a1, k*a2, k*a3, k*a4)}$`
+                ));
+            }
+
+            {
+                const a1 = randInt(-2, 4), a2 = randInt(-2, 4), b1 = randInt(-2, 4), b2 = randInt(-2, 4);
+                const r1 = 3 * a1 - 2 * b1, r2 = 3 * a2 - 2 * b2;
+                mcqs.push(makeItem(
+                    "การดำเนินการเชิงเส้น", "ปานกลาง",
+                    `กำหนดให้ $A = ${matRow([a1, a2])}$ และ $B = ${matRow([b1, b2])}$ จงหา $3A - 2B$`,
+                    `$${matRow([r1, r2])}$`,
+                    [
+                        `$${matRow([2*a1 - 3*b1, 2*a2 - 3*b2])}$`,
+                        `$${matRow([3*a1 + 2*b1, 3*a2 + 2*b2])}$`,
+                        `$${matRow([a1 - b1, a2 - b2])}$`
+                    ],
+                    `$3${matRow([a1, a2])} - 2${matRow([b1, b2])} = ${matRow([3*a1, 3*a2])} - ${matRow([2*b1, 2*b2])} = ${matRow([r1, r2])}$`
+                ));
+            }
+
+            {
+                const a1 = randInt(-4, 4), a2 = randInt(-4, 4), b1 = randInt(-4, 4), b2 = randInt(-4, 4);
+                const x1 = b1 + a1, x2 = b2 + a2;
+                mcqs.push(makeItem(
+                    "สมการการบวกเมทริกซ์", "ปานกลาง",
+                    `ถ้า $X - ${matCol([a1, a2])} = ${matCol([b1, b2])}$ แล้วเมทริกซ์ $X$ ตรงกับข้อใด`,
+                    `$${matCol([x1, x2])}$`,
+                    [
+                        `$${matCol([b1 - a1, b2 - a2])}$`,
+                        `$${matCol([a1 - b1, a2 - b2])}$`,
+                        `$${matCol([x2, x1])}$`
+                    ],
+                    `$X = ${matCol([b1, b2])} + ${matCol([a1, a2])} = ${matCol([x1, x2])}$`
+                ));
+            }
+
+            {
+                const x1 = randInt(-2, 4), x2 = randInt(-2, 4), x3 = randInt(-2, 4), x4 = randInt(-2, 4);
+                const a1 = 2 * x1 + 1, a2 = 2 * x2, a3 = 2 * x3, a4 = 2 * x4 + 1;
+                mcqs.push(makeItem(
+                    "สมการเมทริกซ์และเอกลักษณ์", "ท้าทาย",
+                    `กำหนดให้ $2X + I_2 = ${mat2x2(a1, a2, a3, a4)}$ เมื่อ $I_2$ คือเมทริกซ์เอกลักษณ์ เมทริกซ์ $X$ คือข้อใด`,
+                    `$${mat2x2(x1, x2, x3, x4)}$`,
+                    [
+                        `$${mat2x2(x1 + 1, x2, x3, x4 + 1)}$`,
+                        `$${mat2x2(2*x1, 2*x2, 2*x3, 2*x4)}$`,
+                        `$${mat2x2(x1 - 1, x2, x3, x4 - 1)}$`
+                    ],
+                    `$2X = ${mat2x2(a1, a2, a3, a4)} - ${mat2x2(1, 0, 0, 1)} = ${mat2x2(2*x1, 2*x2, 2*x3, 2*x4)} \\implies X = ${mat2x2(x1, x2, x3, x4)}$`
+                ));
+            }
+
+            // หมวด 3 (ข้อ 15 - 23)
+            {
+                const m = randInt(2, 4), p = randInt(3, 5), n = randInt(2, 6);
+                mcqs.push(makeItem(
+                    "เงื่อนไขการคูณเมทริกซ์", "พื้นฐาน",
+                    `กำหนดให้ $A$ มีมิติ $${m} \\times ${p}$ และ $B$ มีมิติ $${p} \\times ${n}$ ผลคูณ $AB$ จะมีมิติตรงกับข้อใด`,
+                    `$${m} \\times ${n}$`,
+                    [`$${p} \\times ${p}$`, `$${n} \\times ${m}$`, `$${m} \\times ${p}$`],
+                    `จำนวนหลักของ $A$ เท่ากับจำนวนแถวของ $B$ (คือ $${p}$) ดังนั้นผลคูณ $AB$ จึงมีมิติ $${m} \\times ${n}$`
+                ));
+            }
+
+            {
+                mcqs.push(makeItem(
+                    "เงื่อนไขการคูณเมทริกซ์", "ปานกลาง",
+                    `กำหนดให้ $A_{2 \\times 3},\\; B_{3 \\times 2},\\; C_{2 \\times 2}$ และ $D_{3 \\times 4}$ ผลคูณในข้อใด<strong>ไม่สามารถหาค่าได้</strong>`,
+                    `$CD$`,
+                    [`$AB$`, `$BA$`, `$AD$`],
+                    `$C$ มีมิติ $2 \\times 2$ (มี $2$ หลัก) ส่วน $D$ มีมิติ $3 \\times 4$ (มี $3$ แถว) เนื่องจาก $2 \\neq 3$ จึงไม่สามารถคูณกันได้`
+                ));
+            }
+
+            {
+                const a1 = randNonZero(-3, 4), a2 = randNonZero(-3, 4), a3 = randNonZero(-3, 4);
+                const b1 = randNonZero(-3, 4), b2 = randNonZero(-3, 4), b3 = randNonZero(-3, 4);
+                const val = a1 * b1 + a2 * b2 + a3 * b3;
+                mcqs.push(makeItem(
+                    "การคูณเมทริกซ์", "พื้นฐาน",
+                    `ผลคูณของ $${matRow([a1, a2, a3])} ${matCol([b1, b2, b3])}$ ตรงกับข้อใด`,
+                    `$\\begin{bmatrix} ${val} \\end{bmatrix}$`,
+                    [
+                        `$\\begin{bmatrix} ${a1*b1} & ${a2*b2} & ${a3*b3} \\end{bmatrix}$`,
+                        `$\\begin{bmatrix} ${val + 3} \\end{bmatrix}$`,
+                        `$\\begin{bmatrix} ${a1*b1 - a2*b2 + a3*b3} \\end{bmatrix}$`
+                    ],
+                    `มิติ $(1 \\times 3)(3 \\times 1) = 1 \\times 1$ โดยสมาชิกคือ $(${a1})(${b1}) + (${a2})(${b2}) + (${a3})(${b3}) = ${val}$`
+                ));
+            }
+
+            {
+                const a1 = randNonZero(-3, 4), a2 = randNonZero(-3, 4);
+                const b1 = randNonZero(-3, 4), b2 = randNonZero(-3, 4);
+                mcqs.push(makeItem(
+                    "การคูณเมทริกซ์", "ปานกลาง",
+                    `ผลคูณของ $${matCol([a1, a2])} ${matRow([b1, b2])}$ ตรงกับข้อใด`,
+                    `$${mat2x2(a1*b1, a1*b2, a2*b1, a2*b2)}$`,
+                    [
+                        `$\\begin{bmatrix} ${a1*b1 + a2*b2} \\end{bmatrix}$`,
+                        `$${mat2x2(a1*b1, a2*b1, a1*b2, a2*b2)}$`,
+                        `$${mat2x2(a1+b1, a1+b2, a2+b1, a2+b2)}$`
+                    ],
+                    `มิติ $(2 \\times 1)(1 \\times 2) = 2 \\times 2$ จะได้สมาชิกคือ $${mat2x2(a1*b1, a1*b2, a2*b1, a2*b2)}$`
+                ));
+            }
+
+            {
+                const a1 = randInt(-2, 3), a2 = randInt(-2, 3), a3 = randInt(-2, 3), a4 = randInt(-2, 3);
+                const b1 = randInt(-2, 3), b2 = randInt(-2, 3), b3 = randInt(-2, 3), b4 = randInt(-2, 3);
+                const c1 = a1*b1 + a2*b3, c2 = a1*b2 + a2*b4, c3 = a3*b1 + a4*b3, c4 = a3*b2 + a4*b4;
+                mcqs.push(makeItem(
+                    "การคูณเมทริกซ์ 2×2", "ปานกลาง",
+                    `กำหนดให้ $A = ${mat2x2(a1, a2, a3, a4)}$ และ $B = ${mat2x2(b1, b2, b3, b4)}$ จงหา $AB$`,
+                    `$${mat2x2(c1, c2, c3, c4)}$`,
+                    [
+                        `$${mat2x2(a1*b1, a2*b2, a3*b3, a4*b4)}$`,
+                        `$${mat2x2(b1*a1 + b2*a3, b1*a2 + b2*a4, b3*a1 + b4*a3, b3*a2 + b4*a4)}$`,
+                        `$${mat2x2(c1 + 2, c2, c3, c4 - 2)}$`
+                    ],
+                    `นำแถวของ $A$ คูณหลักของ $B$: $AB = ${mat2x2(c1, c2, c3, c4)}$`
+                ));
+            }
+
+            {
+                const a1 = randNonZero(-3, 4), a2 = randNonZero(-3, 4), a3 = randNonZero(-3, 4), a4 = randNonZero(-3, 4);
+                const b1 = randNonZero(-3, 4), b2 = randNonZero(-3, 4), b3 = randNonZero(-3, 4), b4 = randNonZero(-3, 4);
+                const ab21 = a3 * b1 + a4 * b3;
+                const ab11 = a1 * b1 + a2 * b3;
+                const ab12 = a1 * b2 + a2 * b4;
+                const ab22 = a3 * b2 + a4 * b4;
+                mcqs.push(makeItem(
+                    "สมาชิกผลคูณเมทริกซ์", "ปานกลาง",
+                    `กำหนดให้ $A = ${mat2x2(a1, a2, a3, a4)}$ และ $B = ${mat2x2(b1, b2, b3, b4)}$ สมาชิกในแถวที่ $2$ หลักที่ $1$ ของ $AB$ มีค่าเท่าใด`,
+                    `$${ab21}$`,
+                    [`$${ab11}$`, `$${ab12}$`, `$${ab22}$`],
+                    `แถวที่ $2$ ของ $A$ คูณ หลักที่ $1$ ของ $B$: $(${a3})(${b1}) + (${a4})(${b3}) = ${ab21}$`
+                ));
+            }
+
+            {
+                const a = randInt(1, 3), b = randInt(-2, 2), c = randInt(-2, 2), d = randInt(0, 3);
+                const s1 = a*a + b*c, s2 = a*b + b*d, s3 = c*a + d*c, s4 = c*b + d*d;
+                mcqs.push(makeItem(
+                    "เลขยกกำลังของเมทริกซ์", "ปานกลาง",
+                    `กำหนดให้ $A = ${mat2x2(a, b, c, d)}$ จงหาค่าของ $A^2$`,
+                    `$${mat2x2(s1, s2, s3, s4)}$`,
+                    [
+                        `$${mat2x2(a*a, b*b, c*c, d*d)}$`,
+                        `$${mat2x2(2*a, 2*b, 2*c, 2*d)}$`,
+                        `$${mat2x2(s1 + 1, s2, s3, s4 + 1)}$`
+                    ],
+                    `$A^2 = A \\cdot A = ${mat2x2(a, b, c, d)}${mat2x2(a, b, c, d)} = ${mat2x2(s1, s2, s3, s4)}$`
+                ));
+            }
+
+            {
+                const A = [1, 2, 0, 1];
+                const B = [randInt(1, 3), 0, randInt(1, 3), 2];
+                const ab = [A[0]*B[0]+A[1]*B[2], A[0]*B[1]+A[1]*B[3], A[2]*B[0]+A[3]*B[2], A[2]*B[1]+A[3]*B[3]];
+                const ba = [B[0]*A[0]+B[1]*A[2], B[0]*A[1]+B[1]*A[3], B[2]*A[0]+B[3]*A[2], B[2]*A[1]+B[3]*A[3]];
+                const diff = [ab[0]-ba[0], ab[1]-ba[1], ab[2]-ba[2], ab[3]-ba[3]];
+                mcqs.push(makeItem(
+                    "สมบัติการสลับที่ของการคูณ", "ท้าทาย",
+                    `กำหนดให้ $A = ${mat2x2(A[0], A[1], A[2], A[3])}$ และ $B = ${mat2x2(B[0], B[1], B[2], B[3])}$ จงหาค่าของ $AB - BA$`,
+                    `$${mat2x2(diff[0], diff[1], diff[2], diff[3])}$`,
+                    [
+                        `$${mat2x2(0, 0, 0, 0)}$`,
+                        `$${mat2x2(-diff[0], -diff[1], -diff[2], -diff[3])}$`,
+                        `$${mat2x2(ab[0], ab[1], ab[2], ab[3])}$`
+                    ],
+                    `$AB = ${mat2x2(ab[0], ab[1], ab[2], ab[3])}$ และ $BA = ${mat2x2(ba[0], ba[1], ba[2], ba[3])}$ ดังนั้น $AB - BA = ${mat2x2(diff[0], diff[1], diff[2], diff[3])}$`
+                ));
+            }
+
+            {
+                mcqs.push(makeItem(
+                    "สมบัติการคูณเมทริกซ์", "ปานกลาง",
+                    `กำหนดให้ $A, B$ และ $C$ เป็นเมทริกซ์จัตุรัสขนาด $n \\times n$ ข้อใดกล่าว<strong>ถูกต้อง</strong>เสมอ`,
+                    `$A(B + C) = AB + AC$`,
+                    [
+                        `$AB = BA$`,
+                        `$(A + B)(A - B) = A^2 - B^2$`,
+                        `ถ้า $AB = \\mathbf{0}$ แล้ว $A = \\mathbf{0}$ หรือ $B = \\mathbf{0}$`
+                    ],
+                    `การคูณเมทริกซ์มีสมบัติการแจกแจงทางซ้าย $A(B+C)=AB+AC$ แต่ไม่มีสมบัติการสลับที่ ($AB \\neq BA$) จึงทำให้ $(A+B)(A-B) = A^2 - AB + BA - B^2$`
+                ));
+            }
+
+            // หมวด 4 (ข้อ 24 - 30)
+            {
+                const m = randInt(2, 5), n = randInt(6, 9);
+                mcqs.push(makeItem(
+                    "ทรานสโพส (Transpose)", "พื้นฐาน",
+                    `ถ้าเมทริกซ์ $A$ มีมิติ $${m} \\times ${n}$ แล้ว $A^t$ จะมีมิติตรงกับข้อใด`,
+                    `$${n} \\times ${m}$`,
+                    [`$${m} \\times ${n}$`, `$${m} \\times ${m}$`, `$${n} \\times ${n}$`],
+                    `ทรานสโพสคือการสลับแถวเป็นหลัก จากมิติ $${m} \\times ${n}$ จะเปลี่ยนเป็น $${n} \\times ${m}$`
+                ));
+            }
+
+            {
+                const r1 = [randInt(-4, 5), randInt(-4, 5), randInt(-4, 5)];
+                const r2 = [randInt(-4, 5), randInt(-4, 5), randInt(-4, 5)];
+                mcqs.push(makeItem(
+                    "การหาทรานสโพส", "พื้นฐาน",
+                    `กำหนดให้ $A = ${mat2x3(r1, r2)}$ เมทริกซ์ $A^t$ ตรงกับข้อใด`,
+                    `$${mat3x2([r1[0], r2[0]], [r1[1], r2[1]], [r1[2], r2[2]])}$`,
+                    [
+                        `$${mat3x2([r2[0], r1[0]], [r2[1], r1[1]], [r2[2], r1[2]])}$`,
+                        `$${mat2x3(r2, r1)}$`,
+                        `$${mat2x3([-r1[0], -r1[1], -r1[2]], [-r2[0], -r2[1], -r2[2]])}$`
+                    ],
+                    `เปลี่ยนแถวที่ 1 เป็นหลักที่ 1 และแถวที่ 2 เป็นหลักที่ 2 จะได้ $${mat3x2([r1[0], r2[0]], [r1[1], r2[1]], [r1[2], r2[2]])}$`
+                ));
+            }
+
+            {
+                const a1 = randInt(-3, 4), a2 = randInt(-3, 4), a3 = randInt(-3, 4), a4 = randInt(-3, 4);
+                const b1 = randInt(-3, 4), b2 = randInt(-3, 4), b3 = randInt(-3, 4), b4 = randInt(-3, 4);
+                const s1 = a1 + b1, s2 = a2 + b2, s3 = a3 + b3, s4 = a4 + b4;
+                mcqs.push(makeItem(
+                    "สมบัติของทรานสโพส", "ปานกลาง",
+                    `กำหนดให้ $A = ${mat2x2(a1, a2, a3, a4)}$ และ $B = ${mat2x2(b1, b2, b3, b4)}$ จงหาค่าของ $(A + B)^t$`,
+                    `$${mat2x2(s1, s3, s2, s4)}$`,
+                    [
+                        `$${mat2x2(s1, s2, s3, s4)}$`,
+                        `$${mat2x2(s4, s2, s3, s1)}$`,
+                        `$${mat2x2(-s1, -s3, -s2, -s4)}$`
+                    ],
+                    `$A + B = ${mat2x2(s1, s2, s3, s4)}$ เมื่อหาทรานสโพสจะได้ $(A + B)^t = ${mat2x2(s1, s3, s2, s4)}$`
+                ));
+            }
+
+            {
+                mcqs.push(makeItem(
+                    "สมบัติของทรานสโพส", "ปานกลาง",
+                    `กำหนดให้ $A, B$ และ $C$ เป็นเมทริกซ์ที่สามารถคูณกันได้ $(ABC)^t$ เท่ากับข้อใดเสมอ`,
+                    `$C^t B^t A^t$`,
+                    [`$A^t B^t C^t$`, `$B^t A^t C^t$`, `$C^t A^t B^t$`],
+                    `จากสมบัติ $(XY)^t = Y^t X^t$ เมื่อขยายเป็น $3$ เมทริกซ์จะได้ $(ABC)^t = C^t B^t A^t$ (เรียงย้อนกลับเสมอ)`
+                ));
+            }
+
+            {
+                const a1 = randInt(1, 3), a2 = randInt(-2, 2), a3 = randInt(0, 2), a4 = randInt(1, 3);
+                const b1 = randInt(1, 3), b2 = randInt(0, 2), b3 = randInt(-2, 2), b4 = randInt(1, 3);
+                const ab11 = a1*b1 + a2*b3, ab12 = a1*b2 + a2*b4, ab21 = a3*b1 + a4*b3, ab22 = a3*b2 + a4*b4;
+                mcqs.push(makeItem(
+                    "สมบัติ (AB)^t = B^t A^t", "ท้าทาย",
+                    `กำหนดให้ $A = ${mat2x2(a1, a2, a3, a4)}$ และ $B = ${mat2x2(b1, b2, b3, b4)}$ จงหาค่าของ $B^t A^t$`,
+                    `$${mat2x2(ab11, ab21, ab12, ab22)}$`,
+                    [
+                        `$${mat2x2(ab11, ab12, ab21, ab22)}$`,
+                        `$${mat2x2(ab22, ab12, ab21, ab11)}$`,
+                        `$${mat2x2(ab11 + 1, ab21, ab12, ab22 - 1)}$`
+                    ],
+                    `ใช้สมบัติ $B^t A^t = (AB)^t$ โดย $AB = ${mat2x2(ab11, ab12, ab21, ab22)}$ จึงได้ $B^t A^t = ${mat2x2(ab11, ab21, ab12, ab22)}$`
+                ));
+            }
+
+            {
+                const k = randNonZero(-5, 6);
+                const offset = randInt(1, 4);
+                mcqs.push(makeItem(
+                    "เมทริกซ์สมมาตร (A = A^t)", "ปานกลาง",
+                    `กำหนดให้ $A = \\begin{bmatrix} 4 & x + ${offset} \\\\ ${k + offset} & -1 \\end{bmatrix}$ ถ้า $A = A^t$ แล้ว $x$ มีค่าเท่าใด`,
+                    `$${k}$`,
+                    [`$${k + offset}$`, `$${k - offset}$`, `$${-k}$`],
+                    `จาก $A = A^t$ จะได้ $a_{12} = a_{21} \\implies x + ${offset} = ${k + offset} \\implies x = ${k}$`
+                ));
+            }
+
+            {
+                const a1 = randInt(-2, 4), a2 = randInt(-2, 4), a3 = randInt(-2, 4), a4 = randInt(-2, 4);
+                const b1 = randInt(-2, 4), b2 = randInt(-2, 4), b3 = randInt(-2, 4), b4 = randInt(-2, 4);
+                const r1 = 2*a1 - b1, r2 = 2*a2 - b3, r3 = 2*a3 - b2, r4 = 2*a4 - b4;
+                mcqs.push(makeItem(
+                    "การประยุกต์สมบัติทรานสโพส", "ท้าทาย",
+                    `กำหนดให้ $A = ${mat2x2(a1, a2, a3, a4)}$ และ $B = ${mat2x2(b1, b2, b3, b4)}$ จงหาค่าของ $(2A^t - B)^t$`,
+                    `$${mat2x2(r1, r2, r3, r4)}$`,
+                    [
+                        `$${mat2x2(2*a1 - b1, 2*a2 - b2, 2*a3 - b3, 2*a4 - b4)}$`,
+                        `$${mat2x2(r1, r3, r2, r4)}$`,
+                        `$${mat2x2(2*a1 + b1, 2*a2 + b3, 2*a3 + b2, 2*a4 + b4)}$`
+                    ],
+                    `กระจายทรานสโพส: $(2A^t - B)^t = 2(A^t)^t - B^t = 2A - B^t = ${mat2x2(2*a1, 2*a2, 2*a3, 2*a4)} - ${mat2x2(b1, b3, b2, b4)} = ${mat2x2(r1, r2, r3, r4)}$`
+                ));
+            }
+
+            return shuffle(mcqs);
+        }
+
+        // =========================================================================
+        // ฟังก์ชันเรนเดอร์เนื้อหาทั้งหมดลงหน้าเว็บ
+        // =========================================================================
+        async function generateAll() {
+            const seedCode = "SET17-" + Math.floor(1000 + Math.random() * 9000);
+            document.getElementById("sheet-seed-code").textContent = seedCode;
+
+            // 1. เรนเดอร์ใบงานตอนที่ 1 (5 ข้อ)
+            const worksheetContainer = document.getElementById("worksheet-container");
+            const worksheetData = generateWorksheetQuestions();
+            worksheetContainer.innerHTML = worksheetData.map(q => {
+                let linesHtml = "";
+                for (let i = 0; i < q.lines; i++) {
+                    linesHtml += `<div class="writing-line"></div>`;
+                }
+
+                return `
+                    <div class="question-card bg-white border border-slate-300 rounded-2xl p-5 shadow-sm">
+                        <div class="flex items-start justify-between gap-3 mb-3">
+                            <div class="font-medium text-slate-900 text-base sm:text-[17px] leading-relaxed">
+                                <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-indigo-100 text-indigo-900 font-heading font-bold text-sm mr-2">${q.num}</span>
+                                ${q.prompt}
+                            </div>
+                            <span class="text-xs font-heading font-medium text-slate-500 whitespace-nowrap bg-slate-100 px-2.5 py-1 rounded-md">(${q.score} คะแนน)</span>
+                        </div>
+
+                        <div class="student-lines mt-2 pl-2 pr-1">
+                            <div class="text-xs font-heading text-slate-400 mb-1">วิธีทำ:</div>
+                            ${linesHtml}
+                        </div>
+
+                        <div class="teacher-only hidden mt-3 p-4 rounded-xl bg-emerald-50/90 border border-emerald-300 text-emerald-950 text-sm sm:text-[15px] leading-relaxed">
+                            ${q.solution}
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            // 2. เรนเดอร์แบบทดสอบปรนัยตอนที่ 2 (30 ข้อ)
+            const mcqContainer = document.getElementById("mcq-container");
+            const mcqData = generateMCQQuestions();
+            const choiceLabels = ["ก", "ข", "ค", "ง"];
+
+            mcqContainer.innerHTML = mcqData.map((item, idx) => {
+                const levelColors = {
+                    "พื้นฐาน": "bg-sky-50 text-sky-700 border-sky-200",
+                    "ปานกลาง": "bg-amber-50 text-amber-700 border-amber-200",
+                    "ท้าทาย": "bg-purple-50 text-purple-700 border-purple-200"
+                };
+                const badgeClass = levelColors[item.level] || "bg-slate-100 text-slate-600 border-slate-200";
+
+                const choicesHtml = item.options.map((opt, optIdx) => {
+                    const isCorrect = optIdx === item.correctIndex;
+                    return `
+                        <div onclick="selectChoice(this)" class="choice-option flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 bg-slate-50/60 ${isCorrect ? 'choice-correct' : ''}">
+                            <span class="choice-badge flex-shrink-0 w-6 h-6 rounded-full border border-slate-400 bg-white text-slate-700 font-heading font-semibold text-xs flex items-center justify-center">
+                                ${choiceLabels[optIdx]}
+                            </span>
+                            <span class="text-sm sm:text-[15px] text-slate-800 overflow-x-auto">${opt}</span>
+                        </div>
+                    `;
+                }).join("");
+
+                return `
+                    <div class="question-card bg-white border border-slate-300 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-2.5">
+                                <span class="px-2.5 py-0.5 rounded-md bg-blue-50 text-blue-900 border border-blue-200 font-heading font-bold text-xs">
+                                    ข้อที่ ${idx + 1}
+                                </span>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-heading">
+                                        ${item.topic}
+                                    </span>
+                                    <span class="px-2 py-0.5 rounded-md border text-[11px] font-heading font-medium ${badgeClass}">
+                                        ${item.level}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="font-medium text-slate-900 text-sm sm:text-[16px] mb-3 leading-relaxed">
+                                ${item.question}
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                ${choicesHtml}
+                            </div>
+                        </div>
+
+                        <div class="teacher-only hidden mt-3 pt-2.5 border-t border-emerald-200 text-xs sm:text-sm text-emerald-900 bg-emerald-50/80 p-3 rounded-xl leading-relaxed">
+                            <span class="font-heading font-bold text-emerald-800">เฉลยข้อ ${choiceLabels[item.correctIndex]}:</span> ${item.explanation}
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            await typesetMath();
+        }
+
+        function selectChoice(el) {
+            if (isTeacherMode) return;
+            const parent = el.parentElement;
+            const siblings = parent.querySelectorAll('.choice-option');
+            siblings.forEach(sib => sib.classList.remove('selected'));
+            el.classList.add('selected');
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            generateAll();
+        });
+    </script>
+</body>
+</html>

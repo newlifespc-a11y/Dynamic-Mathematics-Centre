@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ชุดที่ 9: การคูณเวกเตอร์ด้วยสเกลาร์ และผลคูณเชิงสเกลาร์ (Dot Product)</title>
+    
+    <!-- Google Fonts: Sarabun & Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- MathJax 3 Configuration -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre']
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --font-heading: 'Prompt', sans-serif;
+            --font-body: 'Sarabun', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-body);
+            font-size: 16px;
+            line-height: 1.65;
+            background-color: #f1f5f9;
+            color: #1e293b;
+            margin: 0;
+            padding: 0;
+        }
+
+        h1, h2, h3, h4, .font-heading {
+            font-family: var(--font-heading);
+        }
+
+        /* เฟรมหลักกว้าง 1200px */
+        .main-frame {
+            width: 100%;
+            max-width: 1200px;
+            margin: 24px auto;
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(15, 23, 42, 0.04);
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+        }
+
+        /* เส้นบรรทัดสำหรับเขียนวิธีทำ */
+        .writing-lines {
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+            margin-top: 20px;
+            margin-bottom: 12px;
+        }
+
+        .writing-line {
+            border-bottom: 1px dashed #94a3b8;
+            height: 8px;
+            width: 100%;
+        }
+
+        /* ป้องกันการตัดข้อข้ามหน้า */
+        .no-break {
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        /* สไตล์ตัวเลือกแบบทดสอบ */
+        .option-btn {
+            transition: all 0.15s ease-in-out;
+            cursor: pointer;
+        }
+
+        .option-btn:hover {
+            background-color: #f8fafc;
+            border-color: #3b82f6;
+        }
+
+        .option-selected {
+            background-color: #eff6ff !important;
+            border-color: #2563eb !important;
+            color: #1e40af;
+            font-weight: 600;
+        }
+
+        .option-correct {
+            background-color: #ecfdf5 !important;
+            border-color: #10b981 !important;
+            color: #065f46 !important;
+            font-weight: 600;
+        }
+
+        .option-wrong {
+            background-color: #fef2f2 !important;
+            border-color: #ef4444 !important;
+            color: #991b1b !important;
+        }
+
+        /* การตั้งค่าสำหรับการพิมพ์ PDF */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 14mm 14mm 14mm 14mm;
+            }
+
+            body {
+                background: #ffffff !important;
+                font-size: 14.5px;
+                line-height: 1.55;
+                color: #000000 !important;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .main-frame {
+                max-width: 100% !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+                border-radius: 0 !important;
+            }
+
+            .print-padding {
+                padding: 0 !important;
+            }
+
+            .writing-lines {
+                gap: 26px;
+            }
+
+            .writing-line {
+                border-bottom: 1px solid #94a3b8 !important;
+            }
+
+            /* บังคับขึ้นหน้าใหม่ก่อนเริ่มส่วนแบบทดสอบปรนัย 30 ข้อ เพื่อความเป็นระเบียบ */
+            .page-break-before {
+                break-before: page;
+                page-break-before: always;
+            }
+
+            .no-break {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+
+            /* ปรับกริดแบบทดสอบตอนพิมพ์ให้สวยงามและประหยัดพื้นที่ */
+            .quiz-grid {
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 14px !important;
+            }
+
+            .quiz-card {
+                border: 1px solid #cbd5e1 !important;
+                padding: 10px 12px !important;
+                background: #ffffff !important;
+            }
+
+            .formula-box {
+                background-color: #f8fafc !important;
+                border: 1px solid #cbd5e1 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .teacher-solution {
+                background-color: #f0fdf4 !important;
+                border: 1px solid #86efac !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .option-correct {
+                background-color: #dcfce7 !important;
+                border-color: #16a34a !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- แถบควบคุมด้านบน (ซ่อนเวลาพิมพ์) -->
+    <div class="no-print sticky top-0 z-50 bg-slate-900/95 backdrop-blur-md text-white shadow-lg border-b border-slate-700">
+        <div class="max-w-[1200px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-500 flex items-center justify-center font-heading font-bold text-lg shadow-inner">
+                    $\vec{u}\cdot\vec{v}$
+                </div>
+                <div>
+                    <div class="font-heading font-semibold text-base text-white leading-tight">ระบบสร้างใบงาน & แบบทดสอบคณิตศาสตร์</div>
+                    <div class="text-xs text-slate-300">ชุดที่ 9: การคูณเวกเตอร์ด้วยสเกลาร์ และผลคูณเชิงสเกลาร์ (Dot Product)</div>
+                </div>
+            </div>
+
+            <!-- ปุ่มสั่งการหลัก 3 ปุ่ม -->
+            <div class="flex flex-wrap items-center gap-2.5">
+                <button id="btn-generate" onclick="generateAll()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-95 text-white font-heading font-medium text-sm shadow-md transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    <span>สร้างแบบทดสอบใหม่</span>
+                </button>
+
+                <button id="btn-teacher" onclick="toggleTeacherMode()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-heading font-medium text-sm shadow-md transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span id="teacher-btn-text">เฉลยสำหรับครู: ปิด</span>
+                </button>
+
+                <button onclick="printDocument()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-heading font-semibold text-sm shadow-md transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                    <span>พิมพ์ / บันทึกเป็น PDF</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- กล่องแจ้งเตือนสถานะ (แทน alert) -->
+    <div id="toast-box" class="no-print fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-800 text-white px-5 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-3 text-sm font-medium">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <span id="toast-message">สร้างชุดแบบทดสอบใหม่เรียบร้อยแล้ว</span>
+        </div>
+    </div>
+
+    <!-- เฟรมหลัก 1200px -->
+    <main class="main-frame">
+        <div class="p-6 sm:p-10 print-padding">
+
+            <!-- ส่วนหัวกระดาษ (Header) -->
+            <header class="border-b-2 border-slate-800 pb-5 mb-6 no-break">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <div class="inline-block px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-heading font-semibold mb-2">
+                            รายวิชาคณิตศาสตร์เพิ่มเติม • เรื่อง เวกเตอร์ในสามมิติ
+                        </div>
+                        <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+                            ชุดที่ 9: การคูณเวกเตอร์ด้วยสเกลาร์ และผลคูณเชิงสเกลาร์ (Dot Product)
+                        </h1>
+                    </div>
+                    <div class="text-left md:text-right shrink-0">
+                        <div class="text-xs text-slate-500 font-medium">รหัสชุดแบบฝึกหัด</div>
+                        <div id="sheet-code" class="font-heading font-bold text-lg text-indigo-700">#VEC-09-1024</div>
+                    </div>
+                </div>
+
+                <!-- ช่องกรอกข้อมูลนักเรียน -->
+                <div class="mt-5 grid grid-cols-1 sm:grid-cols-12 gap-3 text-sm bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    <div class="sm:col-span-5 flex items-baseline gap-2">
+                        <span class="font-semibold text-slate-700 shrink-0">ชื่อ-นามสกุล:</span>
+                        <div class="border-b border-dotted border-slate-400 flex-1 h-5"></div>
+                    </div>
+                    <div class="sm:col-span-2 flex items-baseline gap-2">
+                        <span class="font-semibold text-slate-700 shrink-0">ชั้น:</span>
+                        <div class="border-b border-dotted border-slate-400 flex-1 h-5"></div>
+                    </div>
+                    <div class="sm:col-span-2 flex items-baseline gap-2">
+                        <span class="font-semibold text-slate-700 shrink-0">เลขที่:</span>
+                        <div class="border-b border-dotted border-slate-400 flex-1 h-5"></div>
+                    </div>
+                    <div class="sm:col-span-3 flex items-baseline gap-2">
+                        <span class="font-semibold text-slate-700 shrink-0">วันที่:</span>
+                        <div class="border-b border-dotted border-slate-400 flex-1 h-5"></div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- กล่องสรุปสูตรและนิยามสำคัญ -->
+            <section class="mb-8 no-break">
+                <div class="formula-box bg-gradient-to-br from-indigo-50/80 via-blue-50/50 to-slate-50 border border-indigo-200 rounded-2xl p-5">
+                    <div class="flex items-center gap-2 mb-3">
+                        <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-heading font-bold text-sm">∑</span>
+                        <h2 class="font-heading font-bold text-lg text-indigo-950">สรุปนิยามและสมบัติสำคัญที่ต้องรู้</h2>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-[15px]">
+                        <div class="bg-white/90 p-3.5 rounded-xl border border-indigo-100 shadow-sm">
+                            <div class="font-heading font-semibold text-indigo-800 mb-1">1. นิยามเชิงพีชคณิต & การคูณด้วยสเกลาร์</div>
+                            <div class="text-slate-700">
+                                กำหนด $\vec{u} = \begin{bmatrix} u_1 \\ u_2 \\ u_3 \end{bmatrix}, \vec{v} = \begin{bmatrix} v_1 \\ v_2 \\ v_3 \end{bmatrix}$ และ $k \in \mathbb{R}$ จะได้:
+                                <div class="mt-1 font-medium text-slate-900">
+                                    • $k\vec{u} = \begin{bmatrix} ku_1 \\ ku_2 \\ ku_3 \end{bmatrix}$ &nbsp;และ&nbsp; $\vec{u} \cdot \vec{v} = u_1v_1 + u_2v_2 + u_3v_3$
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white/90 p-3.5 rounded-xl border border-indigo-100 shadow-sm">
+                            <div class="font-heading font-semibold text-indigo-800 mb-1">2. นิยามเชิงเรขาคณิต</div>
+                            <div class="text-slate-700">
+                                เมื่อ $\theta$ เป็นมุมระหว่าง $\vec{u}$ และ $\vec{v}$ โดยที่ $0^\circ \le \theta \le 180^\circ$:
+                                <div class="mt-1 font-medium text-slate-900">
+                                    • $\vec{u} \cdot \vec{v} = |\vec{u}||\vec{v}|\cos\theta$ &nbsp;และ&nbsp; $\vec{u} \cdot \vec{u} = |\vec{u}|^2$
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white/90 p-3.5 rounded-xl border border-indigo-100 shadow-sm">
+                            <div class="font-heading font-semibold text-indigo-800 mb-1">3. เงื่อนไขเวกเตอร์ตั้งฉากกัน</div>
+                            <div class="text-slate-700">
+                                สำหรับเวกเตอร์ $\vec{u} \neq \vec{0}$ และ $\vec{v} \neq \vec{0}$:
+                                <div class="mt-1 font-medium text-slate-900">
+                                    • $\vec{u}$ ตั้งฉากกับ $\vec{v}$ ($\vec{u} \perp \vec{v}$) ก็ต่อเมื่อ $\vec{u} \cdot \vec{v} = 0$
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white/90 p-3.5 rounded-xl border border-indigo-100 shadow-sm">
+                            <div class="font-heading font-semibold text-indigo-800 mb-1">4. การหาขนาดผลบวกและผลต่าง</div>
+                            <div class="text-slate-700">
+                                ความสัมพันธ์ระหว่างขนาดและผลคูณเชิงสเกลาร์:
+                                <div class="mt-1 font-medium text-slate-900">
+                                    • $|\vec{u} \pm \vec{v}|^2 = |\vec{u}|^2 + |\vec{v}|^2 \pm 2(\vec{u} \cdot \vec{v})$
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ส่วนที่ 1: ใบงานฝึกทักษะ (แสดงวิธีทำ 5 ข้อ) -->
+            <section class="mb-10">
+                <div class="flex items-center justify-between border-b-2 border-slate-200 pb-2.5 mb-5 no-break">
+                    <div class="flex items-center gap-2.5">
+                        <span class="px-3 py-1 rounded-lg bg-slate-800 text-white font-heading font-semibold text-sm">ตอนที่ 1</span>
+                        <h2 class="font-heading font-bold text-xl text-slate-900">ใบงานฝึกทักษะการแสดงวิธีทำ (5 ข้อ)</h2>
+                    </div>
+                    <span class="text-sm text-slate-500 font-medium">คำชี้แจง: จงแสดงวิธีทำอย่างละเอียดลงในช่องว่างที่กำหนด</span>
+                </div>
+
+                <div id="worksheet-container" class="space-y-6">
+                    <!-- โจทย์ใบงาน 5 ข้อจะถูกสร้างผ่าน JavaScript -->
+                </div>
+            </section>
+
+            <!-- ส่วนที่ 2: แบบทดสอบปรนัย 4 ตัวเลือก (30 ข้อ) -->
+            <section class="page-break-before">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-slate-200 pb-3 mb-5 no-break">
+                    <div class="flex items-center gap-2.5">
+                        <span class="px-3 py-1 rounded-lg bg-indigo-600 text-white font-heading font-semibold text-sm">ตอนที่ 2</span>
+                        <h2 class="font-heading font-bold text-xl text-slate-900">แบบทดสอบวัดผลสัมฤทธิ์ 4 ตัวเลือก (30 ข้อ)</h2>
+                    </div>
+                    
+                    <!-- แถบคะแนนโต้ตอบบนหน้าจอ -->
+                    <div class="no-print flex items-center gap-3 bg-slate-100 px-4 py-1.5 rounded-xl border border-slate-200">
+                        <span class="text-sm font-medium text-slate-700">ตอบแล้ว: <strong id="answered-count" class="text-indigo-600">0</strong>/30 ข้อ</span>
+                        <span class="text-slate-300">|</span>
+                        <span class="text-sm font-medium text-slate-700">คะแนน: <strong id="score-count" class="text-emerald-600">0</strong>/30</span>
+                    </div>
+                </div>
+
+                <p class="text-sm text-slate-600 mb-5 no-break">
+                    <strong>คำชี้แจง:</strong> จงเลือกคำตอบที่ถูกต้องที่สุดเพียงข้อเดียว (ระดับความยาก: ข้อ 1–10 พื้นฐาน, ข้อ 11–20 ปานกลาง, ข้อ 21–30 ประยุกต์และท้าทาย)
+                </p>
+
+                <!-- ตารางข้อสอบ 2 คอลัมน์ -->
+                <div id="quiz-container" class="quiz-grid grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <!-- โจทย์ปรนัย 30 ข้อจะถูกสร้างผ่าน JavaScript -->
+                </div>
+            </section>
+
+            <!-- ส่วนท้ายกระดาษ -->
+            <footer class="mt-10 pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 no-break">
+                <div>เอกสารประกอบการเรียนรายวิชาคณิตศาสตร์ • ชุดที่ 9: การคูณเวกเตอร์ด้วยสเกลาร์ และผลคูณเชิงสเกลาร์</div>
+                <div id="footer-timestamp">สร้างเมื่อ: 20 พฤศจิกายน 2569</div>
+            </footer>
+
+        </div>
+    </main>
+
+    <script>
+        // สถานะของแอปพลิเคชัน
+        let isTeacherMode = false;
+        let worksheetItems = [];
+        let quizItems = [];
+        let userAnswers = {}; // เก็บคำตอบที่นักเรียนคลิกเลือก { questionIndex: optionIndex }
+
+        // ฟังก์ชันช่วยเหลือสำหรับสุ่มตัวเลข
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function randNonZero(min, max) {
+            let val = 0;
+            while (val === 0) {
+                val = randInt(min, max);
+            }
+            return val;
+        }
+
+        function pickRandom(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // ฟังก์ชันช่วยจัดรูปแบบเครื่องหมายบวกลบในสมการ เช่น "+ -3" -> "- 3"
+        function fmtSign(num, variable = '') {
+            if (num === 0) return '';
+            if (variable === '') {
+                return num > 0 ? `+ ${num}` : `- ${Math.abs(num)}`;
+            }
+            if (num === 1) return `+ ${variable}`;
+            if (num === -1) return `- ${variable}`;
+            return num > 0 ? `+ ${num}${variable}` : `- ${Math.abs(num)}${variable}`;
+        }
+
+        function fmtLead(num, variable = '') {
+            if (variable === '') return `${num}`;
+            if (num === 1) return `${variable}`;
+            if (num === -1) return `-${variable}`;
+            return `${num}${variable}`;
+        }
+
+        // สร้างตัวเลือกหลอก 4 ตัวเลือกที่ไม่ซ้ำกัน
+        function makeOptions(correctStr, distractors) {
+            const uniqueSet = new Set([correctStr]);
+            for (const d of distractors) {
+                if (d !== correctStr && uniqueSet.size < 4) {
+                    uniqueSet.add(d);
+                }
+            }
+            // กรณีตัวเลือกยังไม่ครบ 4 ให้เติมเพิ่มอัตโนมัติ
+            let fallbackCounter = 1;
+            while (uniqueSet.size < 4) {
+                uniqueSet.add(`$${fallbackCounter * 7 + 3}$`);
+                fallbackCounter++;
+            }
+            const shuffled = shuffleArray(Array.from(uniqueSet));
+            return {
+                options: shuffled,
+                correctIndex: shuffled.indexOf(correctStr)
+            };
+        }
+
+        // =========================================================================
+        // 1. สร้างโจทย์ใบงานแสดงวิธีทำ 5 ข้อ
+        // =========================================================================
+        function generateWorksheetData() {
+            const items = [];
+
+            // ข้อ 1: การคูณเวกเตอร์ด้วยสเกลาร์ และผลคูณเชิงสเกลาร์ใน 3 มิติ
+            const u1 = randNonZero(-4, 5), u2 = randNonZero(-4, 5), u3 = randNonZero(-4, 5);
+            const v1 = randNonZero(-4, 5), v2 = randNonZero(-4, 5), v3 = randNonZero(-4, 5);
+            const k1 = pickRandom([2, 3]);
+            const k2 = pickRandom([-2, 2, 3]);
+            const a1 = k1 * u1 + k2 * v1;
+            const a2 = k1 * u2 + k2 * v2;
+            const a3 = k1 * u3 + k2 * v3;
+            const dot1 = a1 * v1 + a2 * v2 + a3 * v3;
+
+            items.push({
+                topic: 'การคูณเวกเตอร์ด้วยสเกลาร์และนิยามเชิงพีชคณิต',
+                question: `กำหนดให้ $\\vec{u} = \\begin{bmatrix} ${u1} \\\\ ${u2} \\\\ ${u3} \\end{bmatrix}$ และ $\\vec{v} = \\begin{bmatrix} ${v1} \\\\ ${v2} \\\\ ${v3} \\end{bmatrix}$ จงหาเวกเตอร์ $\\vec{w} = ${k1}\\vec{u} ${fmtSign(k2, '\\vec{v}')}$ และหาค่าของ $\\vec{w} \\cdot \\vec{v}$`,
+                lines: 5,
+                solution: `
+                    <div><strong>วิธีทำ:</strong></div>
+                    <div>1) หาเวกเตอร์ $\\vec{w} = ${k1}\\vec{u} ${fmtSign(k2, '\\vec{v}')}$:</div>
+                    <div class="ml-4">$\\vec{w} = ${k1}\\begin{bmatrix} ${u1} \\\\ ${u2} \\\\ ${u3} \\end{bmatrix} ${k2 > 0 ? '+' : '-'} ${Math.abs(k2)}\\begin{bmatrix} ${v1} \\\\ ${v2} \\\\ ${v3} \\end{bmatrix} = \\begin{bmatrix} ${k1*u1} ${fmtSign(k2*v1)} \\\\ ${k1*u2} ${fmtSign(k2*v2)} \\\\ ${k1*u3} ${fmtSign(k2*v3)} \\end{bmatrix} = \\begin{bmatrix} ${a1} \\\\ ${a2} \\\\ ${a3} \\end{bmatrix}$</div>
+                    <div>2) หาผลคูณเชิงสเกลาร์ $\\vec{w} \\cdot \\vec{v}$:</div>
+                    <div class="ml-4">$\\vec{w} \\cdot \\vec{v} = (${a1})(${v1}) + (${a2})(${v2}) + (${a3})(${v3}) = ${a1*v1} ${fmtSign(a2*v2)} ${fmtSign(a3*v3)} = \\mathbf{${dot1}}$</div>
+                `
+            });
+
+            // ข้อ 2: นิยามเชิงเรขาคณิต และการหามุมระหว่างเวกเตอร์
+            const angleChoices = [
+                { deg: 60, cosStr: '\\frac{1}{2}', cosVal: 0.5 },
+                { deg: 120, cosStr: '-\\frac{1}{2}', cosVal: -0.5 },
+                { deg: 45, cosStr: '\\frac{\\sqrt{2}}{2}', cosVal: Math.SQRT2 / 2 },
+                { deg: 135, cosStr: '-\\frac{\\sqrt{2}}{2}', cosVal: -Math.SQRT2 / 2 }
+            ];
+            const ang = pickRandom(angleChoices);
+            const magU = pickRandom([4, 6, 8]);
+            const magV = pickRandom([3, 5, 6]);
+            let dotGeoStr = '';
+            if (ang.deg === 60 || ang.deg === 120) {
+                dotGeoStr = `${magU * magV * ang.cosVal}`;
+            } else {
+                const coeff = (magU * magV) / 2;
+                dotGeoStr = ang.deg === 45 ? `${coeff}\\sqrt{2}` : `-${coeff}\\sqrt{2}`;
+            }
+
+            items.push({
+                topic: 'นิยามเชิงเรขาคณิตของผลคูณเชิงสเกลาร์',
+                question: `กำหนดให้ $|\\vec{u}| = ${magU}$ หน่วย, $|\\vec{v}| = ${magV}$ หน่วย และมุมระหว่าง $\\vec{u}$ กับ $\\vec{v}$ เท่ากับ $${ang.deg}^\\circ$ จงหาค่าของ $\\vec{u} \\cdot \\vec{v}$ และ $(2\\vec{u}) \\cdot (-3\\vec{v})$`,
+                lines: 5,
+                solution: `
+                    <div><strong>วิธีทำ:</strong></div>
+                    <div>1) จากนิยามเชิงเรขาคณิต $\\vec{u} \\cdot \\vec{v} = |\\vec{u}||\\vec{v}|\\cos\\theta$:</div>
+                    <div class="ml-4">$\\vec{u} \\cdot \\vec{v} = (${magU})(${magV})\\cos ${ang.deg}^\\circ = ${magU * magV} \\left(${ang.cosStr}\\right) = \\mathbf{${dotGeoStr}}$</div>
+                    <div>2) จากสมบัติการคูณด้วยสเกลาร์ $(2\\vec{u}) \\cdot (-3\\vec{v}) = -6(\\vec{u} \\cdot \\vec{v})$:</div>
+                    <div class="ml-4">$(2\\vec{u}) \\cdot (-3\\vec{v}) = -6(${dotGeoStr}) = \\mathbf{${ang.deg === 60 || ang.deg === 120 ? -6 * (magU * magV * ang.cosVal) : (ang.deg === 45 ? `-${3 * magU * magV}\\sqrt{2}` : `${3 * magU * magV}\\sqrt{2}`)}}$</div>
+                `
+            });
+
+            // ข้อ 3: เงื่อนไขเวกเตอร์ตั้งฉากกัน (หาค่าตัวแปร x)
+            const p1 = randNonZero(-3, 4), p2 = randNonZero(-3, 4);
+            const q1 = randNonZero(-4, 4), q3 = randNonZero(-3, 3);
+            // ให้ p1*q1 + p2*x + 2*q3 = 0 => หาค่าให้ลงตัว
+            const xSol = randNonZero(-5, 5);
+            const p3 = 2;
+            const rhs = -(p1 * q1 + p2 * xSol);
+            // ปรับให้ p3 * q3 = rhs โดยเลือก p3=1, q3=rhs
+            const q3Clean = rhs;
+
+            items.push({
+                topic: 'เงื่อนไขเวกเตอร์ตั้งฉากกัน',
+                question: `กำหนดให้ $\\vec{a} = ${fmtLead(p1, '\\vec{i}')} ${fmtSign(p2, '\\vec{j}')} + \\vec{k}$ และ $\\vec{b} = ${fmtLead(q1, '\\vec{i}')} + x\\vec{j} ${fmtSign(q3Clean, '\\vec{k}')}$ ถ้า $\\vec{a}$ ตั้งฉากกับ $\\vec{b}$ จงหาค่าของ $x$`,
+                lines: 5,
+                solution: `
+                    <div><strong>วิธีทำ:</strong></div>
+                    <div>เนื่องจาก $\\vec{a} \\perp \\vec{b}$ จะได้ว่า $\\vec{a} \\cdot \\vec{b} = 0$</div>
+                    <div class="ml-4">$(${p1})(${q1}) + (${p2})(x) + (1)(${q3Clean}) = 0$</div>
+                    <div class="ml-4">$${p1 * q1} ${fmtSign(p2, 'x')} ${fmtSign(q3Clean)} = 0$</div>
+                    <div class="ml-4">$${p2}x ${fmtSign(p1 * q1 + q3Clean)} = 0 \\implies ${p2}x = ${-(p1 * q1 + q3Clean)} \\implies x = \\mathbf{${xSol}}$</div>
+                `
+            });
+
+            // ข้อ 4: การหาขนาดผลบวกและผลต่างของเวกเตอร์ (กำหนดขนาดและมุม)
+            const mU = pickRandom([3, 4, 5]);
+            const mV = pickRandom([4, 6, 8]);
+            const dotVal = pickRandom([-6, -4, 4, 6, 10]);
+            const sumSq = mU * mU + mV * mV + 2 * dotVal;
+            const diffSq = mU * mU + mV * mV - 2 * dotVal;
+
+            items.push({
+                topic: 'การหาขนาดผลบวกและผลต่างของเวกเตอร์',
+                question: `กำหนดให้ $|\\vec{u}| = ${mU}$, $|\\vec{v}| = ${mV}$ และ $\\vec{u} \\cdot \\vec{v} = ${dotVal}$ จงหาค่าของ $|\\vec{u} + \\vec{v}|$ และ $|\\vec{u} - \\vec{v}|$`,
+                lines: 6,
+                solution: `
+                    <div><strong>วิธีทำ:</strong></div>
+                    <div>1) หา $|\\vec{u} + \\vec{v}|$ จากสูตร $|\\vec{u} + \\vec{v}|^2 = |\\vec{u}|^2 + |\\vec{v}|^2 + 2(\\vec{u} \\cdot \\vec{v})$:</div>
+                    <div class="ml-4">$|\\vec{u} + \\vec{v}|^2 = ${mU}^2 + ${mV}^2 + 2(${dotVal}) = ${mU*mU} + ${mV*mV} ${fmtSign(2*dotVal)} = ${sumSq} \\implies |\\vec{u} + \\vec{v}| = \\mathbf{\\sqrt{${sumSq}}}$</div>
+                    <div>2) หา $|\\vec{u} - \\vec{v}|$ จากสูตร $|\\vec{u} - \\vec{v}|^2 = |\\vec{u}|^2 + |\\vec{v}|^2 - 2(\\vec{u} \\cdot \\vec{v})$:</div>
+                    <div class="ml-4">$|\\vec{u} - \\vec{v}|^2 = ${mU}^2 + ${mV}^2 - 2(${dotVal}) = ${mU*mU} + ${mV*mV} ${fmtSign(-2*dotVal)} = ${diffSq} \\implies |\\vec{u} - \\vec{v}| = \\mathbf{\\sqrt{${diffSq}}}$</div>
+                `
+            });
+
+            // ข้อ 5: โจทย์ประยุกต์หาค่า u.v เมื่อกำหนด |u+v| และ |u-v|
+            const uDotV = pickRandom([3, 5, 6, 8, 9]);
+            const baseSum = pickRandom([36, 49, 64]); // |u|^2 + |v|^2
+            const sPlusSq = baseSum + 2 * uDotV;
+            const sMinusSq = baseSum - 2 * uDotV;
+
+            items.push({
+                topic: 'โจทย์ประยุกต์ความสัมพันธ์ขนาดผลบวกและผลต่าง',
+                question: `กำหนดให้ $|\\vec{u} + \\vec{v}| = \\sqrt{${sPlusSq}}$ และ $|\\vec{u} - \\vec{v}| = \\sqrt{${sMinusSq}}$ จงหาค่าของ $\\vec{u} \\cdot \\vec{v}$ และ $|\\vec{u}|^2 + |\\vec{v}|^2$`,
+                lines: 6,
+                solution: `
+                    <div><strong>วิธีทำ:</strong></div>
+                    <div>จากสูตร $|\\vec{u} + \\vec{v}|^2 = |\\vec{u}|^2 + |\\vec{v}|^2 + 2(\\vec{u} \\cdot \\vec{v}) = ${sPlusSq}$ &nbsp;--- (1)</div>
+                    <div>และ $|\\vec{u} - \\vec{v}|^2 = |\\vec{u}|^2 + |\\vec{v}|^2 - 2(\\vec{u} \\cdot \\vec{v}) = ${sMinusSq}$ &nbsp;--- (2)</div>
+                    <div>นำสมการ (1) - (2): $4(\\vec{u} \\cdot \\vec{v}) = ${sPlusSq} - ${sMinusSq} = ${4 * uDotV} \\implies \\vec{u} \\cdot \\vec{v} = \\mathbf{${uDotV}}$</div>
+                    <div>นำสมการ (1) + (2): $2(|\\vec{u}|^2 + |\\vec{v}|^2) = ${sPlusSq} + ${sMinusSq} = ${2 * baseSum} \\implies |\\vec{u}|^2 + |\\vec{v}|^2 = \\mathbf{${baseSum}}$</div>
+                `
+            });
+
+            return items;
+        }
+
+        // =========================================================================
+        // 2. สร้างแบบทดสอบปรนัย 4 ตัวเลือก จำนวน 30 ข้อ (แบ่งระดับง่าย 10, กลาง 10, ยาก 10)
+        // =========================================================================
+        function generateQuizData() {
+            const q = [];
+
+            // --- ระดับง่าย (ข้อ 1 - 10): พื้นฐานการคูณสเกลาร์และนิยามเชิงพีชคณิต ---
+            // ข้อ 1: การคูณเวกเตอร์ 2 มิติด้วยสเกลาร์
+            {
+                const k = pickRandom([-3, -2, 3, 4]);
+                const x = randNonZero(-5, 6), y = randNonZero(-5, 6);
+                const ans = `$\\begin{bmatrix} ${k*x} \\\\ ${k*y} \\end{bmatrix}$`;
+                const opt = makeOptions(ans, [
+                    `$\\begin{bmatrix} ${k+x} \\\\ ${k+y} \\end{bmatrix}$`,
+                    `$\\begin{bmatrix} ${-k*x} \\\\ ${k*y} \\end{bmatrix}$`,
+                    `$\\begin{bmatrix} ${k*x} \\\\ ${-k*y} \\end{bmatrix}$`
+                ]);
+                q.push({
+                    level: 'พื้นฐาน',
+                    question: `กำหนดให้ $\\vec{u} = \\begin{bmatrix} ${x} \\\\ ${y} \\end{bmatrix}$ แล้ว $${k}\\vec{u}$ เท่ากับข้อใด`,
+                    ...opt,
+                    explanation: `$${k}\\vec{u} = \\begin{bmatrix} ${k}(${x}) \\\\ ${k}(${y}) \\end{bmatrix} = \\begin{bmatrix} ${k*x} \\\\ ${k*y} \\end{bmatrix}$`
+                });
+            }
+
+            // ข้อ 2: Dot Product ใน 2 มิติ
+            {
+                const u1 = randNonZero(-5, 6), u2 = randNonZero(-5, 6);
+                const v1 = randNonZero(-5, 6), v2 = randNonZero(-5, 6);
+                const ansVal = u1 * v1 + u2 * v2;
+                const opt = makeOptions(`$${ansVal}$`, [
+                    `$${u1 * v1 - u2 * v2}$`,
+                    `$${u1 * v2 + u2 * v1}$`,
+                    `$${ansVal + 4}$`
+                ]);
+                q.push({
+                    level: 'พื้นฐาน',
+                    question: `กำหนด $\\vec{u} = \\begin{bmatrix} ${u1} \\\\ ${u2} \\end{bmatrix}$ และ $\\vec{v} = \\begin{bmatrix} ${v1} \\\\ ${v2} \\end{bmatrix}$ ค่าของ $\\vec{u} \\cdot \\vec{v}$ คือข้อใด`,
+                    ...opt,
+                    explanation: `$\\vec{u} \\cdot \\vec{v} = (${u1})(${v1}) + (${u2})(${v2}) = ${u1*v1} ${fmtSign(u2*v2)} = ${ansVal}$`
+                });
+            }
+
+            // ข้อ 3: Dot Product ใน 3 มิติ (แบบเมทริกซ์คอลัมน์)
+            {
+                const a = randNonZero(-4, 5), b = randNonZero(-4, 5), c = randNonZero(-4, 5);
+                const d = randNonZero(-4, 5), e = randNonZero(-4, 5), f = randNonZero(-4, 5);
+                const ansVal = a * d + b * e + c * f;
+                const opt = makeOptions(`$${ansVal}$`, [
+                    `$${a * d + b * e - c * f}$`,
+                    `$${a + d + b + e + c + f}$`,
+                    `$${-ansVal}$`
+                ]);
+                q.push({
+                    level: 'พื้นฐาน',
+                    question: `กำหนด $\\vec{u} = \\begin{bmatrix} ${a} \\\\ ${b} \\\\ ${c} \\end{bmatrix}$ และ $\\vec{v} = \\begin{bmatrix} ${d} \\\\ ${e} \\\\ ${f} \\end{bmatrix}$ ค่าของ $\\vec{u} \\cdot \\vec{v}$ เท่ากับเท่าใด`,
+                    ...opt,
+                    explanation: `$\\vec{u} \\cdot \\vec{v} = (${a})(${d}) + (${b})(${e}) + (${c})(${f}) = ${ansVal}$`
+                });
+            }
+
+            // ข้อ 4: Dot Product ในรูป i, j, k
+            {
+                const a = randNonZero(-4, 4), b = randNonZero(-4, 4), c = randNonZero(-4, 4);
+                const d = randNonZero(-4, 4), e = randNonZero(-4, 4), f = randNonZero(-4, 4);
+                const ansVal = a * d + b * e + c * f;
+                const opt = makeOptions(`$${ansVal}$`, [
+                    `$${ansVal + 5}$`,
+                    `$${ansVal - 3}$`,
+                    `$${a * d - b * e + c * f}$`
+                ]);
+                q.push({
+                    level: 'พื้นฐาน',
+                    question: `ให้ $\\vec{u} = ${fmtLead(a, '\\vec{i}')} ${fmtSign(b, '\\vec{j}')} ${fmtSign(c, '\\vec{k}')}$ และ $\\vec{v} = ${fmtLead(d, '\\vec{i}')} ${fmtSign(e, '\\vec{j}')} ${fmtSign(f, '\\vec{k}')}$ ค่าของ $\\vec{u} \\cdot \\vec{v}$ คือข้อใด`,
+                    ...opt,
+                    explanation: `$\\vec{u} \\cdot \\vec{v} = (${a})(${d}) + (${b})(${e}) + (${c})(${f}) = ${ansVal}$`
+                });
+            }
+
+            // ข้อ 5: สมบัติของผลคูณเชิงสเกลาร์ u . u = |u|^2
+            {
+                const a = randNonZero(-4, 4), b = randNonZero(-4, 4), c = randNonZero(-4, 4);
+                const ansVal = a * a + b * b + c * c;
+                const opt = makeOptions(`$${ansVal}$`, [
+                    `$\\sqrt{${ansVal}}$`,
+                    `$${Math.abs(a) + Math.abs(b) + Math.abs(c)}$`,
+                    `$${ansVal * 2}$`
+                ]);
+                q.push({
+                    level: 'พื้นฐาน',
+                    question: `กำหนด $\\vec{u} = ${fmtLead(a, '\\vec{i}')} ${fmtSign(b, '\\vec{j}')} ${fmtSign(c, '\\vec{k}')}$ ค่าของ $\\vec{u} \\cdot \\vec{u}$ เท่ากับเท่าใด`,
+                    ...opt,
+                    explanation: `$\\vec{u} \\cdot \\vec{u} = |\\vec{u}|^2 = (${a})^2 + (${b})^2 + (${c})^2 = ${ansVal}$`
+                });
+            }
+
+            // ข้อ 6: นิยามเชิงเรขาคณิต มุม 0 องศา หรือ 180 องศา
+            {
+                const m1 = randInt(3, 8), m2 = randInt(2, 7);
+                const isSameDir = Math.random() > 0.5;
+                const ansVal = isSameDir ? m1 * m2 : -m1 * m2;
+                const desc = isSameDir ? 'มีทิศทางเดียวกัน' : 'มีทิศทางตรงข้ามกัน';
+                const opt = makeOptions(`$${ansVal}$`, [
+                    `$${-ansVal}$`,
+                    `$0$`,
+                    `$${m1 + m2}$`
+                ]);
+                q.push({
+                    level: 'พื้นฐาน',
+                    question: `เวกเตอร์ $\\vec{u}$ และ $\\vec{v}$ ${desc} โดยที่ $|\\vec{u}| = ${m1}$ และ $|\\vec{v}| = ${m2}$ ค่าของ $\\vec{u} \\cdot \\vec{v}$ คือข้อใด`,
+                    ...opt,
+                    explanation: `${desc} หมายถึงมุม $\\theta = ${isSameDir ? '0^\\circ' : '180^\\circ'}$ ดังนั้น $\\vec{u}\\cdot\\vec{v} = (${m1})(${m2})(${isSameDir ? '1' : '-1'}) = ${ansVal}$`
+                });
+            }
+
+            // ข้อ 7: นิยามเชิงเรขาคณิต มุม 60 องศา
+            {
+                const m1 = pickRandom([4, 6, 8, 10]), m2 = pickRandom([3, 5, 7]);
+                const ansVal = (m1 * m2) / 2;
+                const opt = makeOptions(`$${ansVal}$`, [
+                    `$${m1 * m2}$`,
+                    `$${ansVal}\\sqrt{3}$`,
+                    `$${-ansVal}$`
+                ]);
+                q.push({
+                    level: 'พื้นฐาน',
+                    question: `ถ้า $|\\vec{u}| = ${m1}$, $|\\vec{v}| = ${m2}$ และมุมระหว่าง $\\vec{u}$ กับ $\\vec{v}$ เท่ากับ $60^\\circ$ แล้ว $\\vec{u} \\cdot \\vec{v}$ เท่ากับเท่าใด`,
+                    ...opt,
+                    explanation: `$\\vec{u} \\cdot \\vec{v} = |\\vec{u}||\\vec{v}|\\cos 60^\\circ = (${m1})(${m2})\\left(\\frac{1}{2}\\right) = ${ansVal}$`
+                });
+            }
+
+            // ข้อ 8: เวกเตอร์ตั้งฉากกัน (นิยามพื้นฐาน)
+            {
+                const m1 = randInt(4, 12), m2 = randInt(5, 15);
+                const opt = makeOptions(`$0$`, [
+                    `$${m1 * m2}$`,
+                    `$1$`,
+                    `$-1$`
+                ]);
+                q.push({
+                    level: 'พื้นฐาน',
+                    question: `กำหนด $|\\vec{u}| = ${m1}$ และ $|\\vec{v}| = ${m2}$ ถ้า $\\vec{u}$ ตั้งฉากกับ $\\vec{v}$ แล้ว $\\vec{u} \\cdot \\vec{v}$ มีค่าเท่าใด`,
+                    ...opt,
+                    explanation: `เวกเตอร์ที่ไม่ใช่เวกเตอร์ศูนย์ตั้งฉากกัน จะมีผลคูณเชิงสเกลาร์เท่ากับ $0$ เสมอ`
+                });
+            }
+
+            // ข้อ 9: ตรวจสอบเวกเตอร์ตั้งฉากใน 2 มิติ
+            {
+                const a = randNonZero(-4, 5), b = randNonZero(-4, 5);
+                // เวกเตอร์ตั้งฉากคือ [-b, a]
+                const ans = `$\\begin{bmatrix} ${-b} \\\\ ${a} \\end{bmatrix}$`;
+                const opt = makeOptions(ans, [
+                    `$\\begin{bmatrix} ${b} \\\\ ${a} \\end{bmatrix}$`,
+                    `$\\begin{bmatrix} ${a} \\\\ ${-b} \\end{bmatrix}$`,
+                    `$\\begin{bmatrix} ${-a} \\\\ ${-b} \\end{bmatrix}$`
+                ]);
+                q.push({
+                    level: 'พื้นฐาน',
+                    question: `เวกเตอร์ในข้อใดตั้งฉากกับเวกเตอร์ $\\vec{u} = \\begin{bmatrix} ${a} \\\\ ${b} \\end{bmatrix}$`,
+                    ...opt,
+                    explanation: `ตรวจสอบผลคูณเชิงสเกลาร์: $(${a})(${-b}) + (${b})(${a}) = ${-a*b} + ${a*b} = 0$`
+                });
+            }
+
+            // ข้อ 10: การคูณเวกเตอร์ด้วยสเกลาร์แล้วบวกกัน
+            {
+                const u1 = randInt(1, 5), u2 = randInt(-3, 4);
+                const v1 = randInt(-3, 4), v2 = randInt(1, 5);
+                const r1 = 2 * u1 - v1, r2 = 2 * u2 - v2;
+                const ans = `$\\begin{bmatrix} ${r1} \\\\ ${r2} \\end{bmatrix}$`;
+                const opt = makeOptions(ans, [
+                    `$\\begin{bmatrix} ${2*u1 + v1} \\\\ ${2*u2 + v2} \\end{bmatrix}$`,
+                    `$\\begin{bmatrix} ${u1 - 2*v1} \\\\ ${u2 - 2*v2} \\end{bmatrix}$`,
+                    `$\\begin{bmatrix} ${r1 + 2} \\\\ ${r2 - 1} \\end{bmatrix}$`
+                ]);
+                q.push({
+                    level: 'พื้นฐาน',
+                    question: `กำหนด $\\vec{u} = \\begin{bmatrix} ${u1} \\\\ ${u2} \\end{bmatrix}$ และ $\\vec{v} = \\begin{bmatrix} ${v1} \\\\ ${v2} \\end{bmatrix}$ เวกเตอร์ $2\\vec{u} - \\vec{v}$ คือข้อใด`,
+                    ...opt,
+                    explanation: `$2\\vec{u} - \\vec{v} = \\begin{bmatrix} ${2*u1} \\\\ ${2*u2} \\end{bmatrix} - \\begin{bmatrix} ${v1} \\\\ ${v2} \\end{bmatrix} = \\begin{bmatrix} ${r1} \\\\ ${r2} \\end{bmatrix}$`
+                });
+            }
+
+            // --- ระดับปานกลาง (ข้อ 11 - 20): หามุม หาค่าตัวแปรตั้งฉาก และขนาดเบื้องต้น ---
+            // ข้อ 11: มุมป้าน 120 องศา
+            {
+                const m1 = pickRandom([4, 6, 8]), m2 = pickRandom([5, 7, 9]);
+                const ansVal = -(m1 * m2) / 2;
+                const opt = makeOptions(`$${ansVal}$`, [
+                    `$${-ansVal}$`,
+                    `$${ansVal}\\sqrt{3}$`,
+                    `$${-m1 * m2}$`
+                ]);
+                q.push({
+                    level: 'ปานกลาง',
+                    question: `กำหนด $|\\vec{u}| = ${m1}$, $|\\vec{v}| = ${m2}$ และมุมระหว่าง $\\vec{u}$ กับ $\\vec{v}$ เท่ากับ $120^\\circ$ ค่าของ $\\vec{u} \\cdot \\vec{v}$ คือข้อใด`,
+                    ...opt,
+                    explanation: `$\\vec{u} \\cdot \\vec{v} = (${m1})(${m2})\\cos 120^\\circ = (${m1})(${m2})\\left(-\\frac{1}{2}\\right) = ${ansVal}$`
+                });
+            }
+
+            // ข้อ 12: มุม 135 องศา
+            {
+                const m1 = pickRandom([4, 6, 8]), m2 = pickRandom([3, 5, 7]);
+                const coeff = (m1 * m2) / 2;
+                const opt = makeOptions(`$-${coeff}\\sqrt{2}$`, [
+                    `$${coeff}\\sqrt{2}$`,
+                    `$-${coeff}$`,
+                    `$-${m1 * m2}\\sqrt{2}$`
+                ]);
+                q.push({
+                    level: 'ปานกลาง',
+                    question: `กำหนด $|\\vec{u}| = ${m1}$, $|\\vec{v}| = ${m2}$ และมุมระหว่าง $\\vec{u}$ กับ $\\vec{v}$ เท่ากับ $135^\\circ$ ค่าของ $\\vec{u} \\cdot \\vec{v}$ คือข้อใด`,
+                    ...opt,
+                    explanation: `$\\vec{u} \\cdot \\vec{v} = (${m1})(${m2})\\cos 135^\\circ = (${m1*m2})\\left(-\\frac{\\sqrt{2}}{2}\\right) = -${coeff}\\sqrt{2}$`
+                });
+            }
+
+            // ข้อ 13: หาค่า k เมื่อเวกเตอร์ตั้งฉากกัน (2 มิติ)
+            {
+                const a = pickRandom([2, 3, 4]), b = pickRandom([-3, -2, 2, 3]);
+                const kAns = randNonZero(-6, 6);
+                const c = -a * kAns; // a*k + b*c_fix = 0 -> ให้ c_fix = b, a*k + b^2 = 0 ไม่ลงตัว ใช้ a*k + c = 0 ดีกว่า
+                // ตั้งสมการ: a*k + b*y = 0 => ให้ y = a, ดังนั้น k = -b
+                const yVal = a * pickRandom([1, 2]);
+                const ansK = -(b * yVal) / a;
+                const opt = makeOptions(`$${ansK}$`, [
+                    `$${-ansK}$`,
+                    `$${ansK + 2}$`,
+                    `$${ansK - 3}$`
+                ]);
+                q.push({
+                    level: 'ปานกลาง',
+                    question: `กำหนดให้ $\\vec{u} = \\begin{bmatrix} ${a} \\\\ ${b} \\end{bmatrix}$ และ $\\vec{v} = \\begin{bmatrix} k \\\\ ${yVal} \\end{bmatrix}$ ถ้า $\\vec{u} \\perp \\vec{v}$ แล้ว $k$ มีค่าเท่าใด`,
+                    ...opt,
+                    explanation: `$\\vec{u} \\cdot \\vec{v} = 0 \\implies ${a}k + (${b})(${yVal}) = 0 \\implies ${a}k = ${-b*yVal} \\implies k = ${ansK}$`
+                });
+            }
+
+            // ข้อ 14: หาค่า k เมื่อเวกเตอร์ตั้งฉากกัน (3 มิติ)
+            {
+                const kAns = randNonZero(-5, 5);
+                const u1 = 2, u2 = -3, u3 = 1;
+                const v1 = kAns, v2 = 2, v3 = 6 - 2 * kAns;
+                const opt = makeOptions(`$${kAns}$`, [
+                    `$${-kAns}$`,
+                    `$${kAns + 1}$`,
+                    `$${kAns - 2}$`
+                ]);
+                q.push({
+                    level: 'ปานกลาง',
+                    question: `ให้ $\\vec{u} = 2\\vec{i} - 3\\vec{j} + \\vec{k}$ และ $\\vec{v} = k\\vec{i} + 2\\vec{j} ${fmtSign(v3, '\\vec{k}')}$ ถ้า $\\vec{u}$ ตั้งฉากกับ $\\vec{v}$ ค่าของ $k$ คือข้อใด`,
+                    ...opt,
+                    explanation: `$2k + (-3)(2) + 1(${v3}) = 0 \\implies 2k ${fmtSign(v3 - 6)} = 0 \\implies k = ${kAns}$`
+                });
+            }
+
+            // ข้อ 15: หามุมระหว่างเวกเตอร์จากพิกัด (60 องศา หรือ 120 องศา)
+            {
+                const isAcute = Math.random() > 0.5;
+                // คู่เวกเตอร์ที่ทำมุม 60 หรือ 120 องศา: u = [1, 1, 0], v = [1, 0, 1] -> dot=1, |u|=sqrt(2), |v|=sqrt(2) -> cos=1/2 (60 deg)
+                const vText = isAcute ? '\\vec{i} + \\vec{k}' : '-\\vec{i} + \\vec{k}';
+                const ansDeg = isAcute ? '$60^\\circ$' : '$120^\\circ$';
+                const opt = makeOptions(ansDeg, [
+                    isAcute ? '$120^\\circ$' : '$60^\\circ$',
+                    '$45^\\circ$',
+                    '$90^\\circ$'
+                ]);
+                q.push({
+                    level: 'ปานกลาง',
+                    question: `มุมระหว่างเวกเตอร์ $\\vec{u} = \\vec{i} + \\vec{j}$ และ $\\vec{v} = ${vText}$ มีขนาดเท่ากับข้อใด`,
+                    ...opt,
+                    explanation: `$\\cos\\theta = \\frac{\\vec{u}\\cdot\\vec{v}}{|\\vec{u}||\\vec{v}|} = \\frac{${isAcute ? '1' : '-1'}}{\\sqrt{2}\\cdot\\sqrt{2}} = ${isAcute ? '\\frac{1}{2}' : '-\\frac{1}{2}'} \\implies \\theta = ${isAcute ? '60^\\circ' : '120^\\circ'}$`
+                });
+            }
+
+            // ข้อ 16: หาขนาด |u + v| เมื่อกำหนด |u|, |v| และ u.v
+            {
+                const mu = pickRandom([3, 4, 5]), mv = pickRandom([2, 3, 6]);
+                const dot = pickRandom([2, 4, 6]);
+                const ansSq = mu * mu + mv * mv + 2 * dot;
+                const opt = makeOptions(`$\\sqrt{${ansSq}}$`, [
+                    `$${ansSq}$`,
+                    `$\\sqrt{${mu * mu + mv * mv + dot}}$`,
+                    `$${mu + mv}$`
+                ]);
+                q.push({
+                    level: 'ปานกลาง',
+                    question: `กำหนด $|\\vec{u}| = ${mu}$, $|\\vec{v}| = ${mv}$ และ $\\vec{u} \\cdot \\vec{v} = ${dot}$ ค่าของ $|\\vec{u} + \\vec{v}|$ คือข้อใด`,
+                    ...opt,
+                    explanation: `$|\\vec{u} + \\vec{v}|^2 = ${mu}^2 + ${mv}^2 + 2(${dot}) = ${ansSq} \\implies |\\vec{u} + \\vec{v}| = \\sqrt{${ansSq}}$`
+                });
+            }
+
+            // ข้อ 17: หาขนาด |u - v| เมื่อกำหนด |u|, |v| และ u.v
+            {
+                const mu = pickRandom([4, 5, 6]), mv = pickRandom([3, 4, 5]);
+                const dot = pickRandom([3, 5, 6]);
+                const ansSq = mu * mu + mv * mv - 2 * dot;
+                const opt = makeOptions(`$\\sqrt{${ansSq}}$`, [
+                    `$${ansSq}$`,
+                    `$\\sqrt{${mu * mu + mv * mv + 2 * dot}}$`,
+                    `$\\sqrt{${mu * mu + mv * mv - dot}}$`
+                ]);
+                q.push({
+                    level: 'ปานกลาง',
+                    question: `กำหนด $|\\vec{u}| = ${mu}$, $|\\vec{v}| = ${mv}$ และ $\\vec{u} \\cdot \\vec{v} = ${dot}$ ค่าของ $|\\vec{u} - \\vec{v}|$ คือข้อใด`,
+                    ...opt,
+                    explanation: `$|\\vec{u} - \\vec{v}|^2 = ${mu}^2 + ${mv}^2 - 2(${dot}) = ${ansSq} \\implies |\\vec{u} - \\vec{v}| = \\sqrt{${ansSq}}$`
+                });
+            }
+
+            // ข้อ 18: หา (2u) . (3v) เมื่อทราบ u . v
+            {
+                const dot = randNonZero(-8, 9);
+                const c1 = pickRandom([-3, -2, 2, 4]), c2 = pickRandom([2, 3, 5]);
+                const ansVal = c1 * c2 * dot;
+                const opt = makeOptions(`$${ansVal}$`, [
+                    `$${(c1 + c2) * dot}$`,
+                    `$${-ansVal}$`,
+                    `$${dot + c1 * c2}$`
+                ]);
+                q.push({
+                    level: 'ปานกลาง',
+                    question: `กำหนดให้ $\\vec{u} \\cdot \\vec{v} = ${dot}$ ค่าของ $(${c1}\\vec{u}) \\cdot (${c2}\\vec{v})$ เท่ากับเท่าใด`,
+                    ...opt,
+                    explanation: `$(${c1}\\vec{u}) \\cdot (${c2}\\vec{v}) = (${c1})(${c2})(\\vec{u} \\cdot \\vec{v}) = ${c1*c2}(${dot}) = ${ansVal}$`
+                });
+            }
+
+            // ข้อ 19: การกระจายผลคูณเชิงสเกลาร์ (u + v) . (u - v)
+            {
+                const mu = pickRandom([5, 6, 7, 8]), mv = pickRandom([2, 3, 4]);
+                const ansVal = mu * mu - mv * mv;
+                const opt = makeOptions(`$${ansVal}$`, [
+                    `$${mu * mu + mv * mv}$`,
+                    `$${mu - mv}$`,
+                    `$${-ansVal}$`
+                ]);
+                q.push({
+                    level: 'ปานกลาง',
+                    question: `ถ้า $|\\vec{u}| = ${mu}$ และ $|\\vec{v}| = ${mv}$ แล้ว $(\\vec{u} + \\vec{v}) \\cdot (\\vec{u} - \\vec{v})$ มีค่าเท่าใด`,
+                    ...opt,
+                    explanation: `$(\\vec{u} + \\vec{v}) \\cdot (\\vec{u} - \\vec{v}) = |\\vec{u}|^2 - |\\vec{v}|^2 = ${mu}^2 - ${mv}^2 = ${ansVal}$`
+                });
+            }
+
+            // ข้อ 20: ขนาดของผลบวกเมื่อเวกเตอร์ตั้งฉากกัน (พีทาโกรัส)
+            {
+                const triples = [[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17]];
+                const [a, b, c] = pickRandom(triples);
+                const opt = makeOptions(`$${c}$`, [
+                    `$${a + b}$`,
+                    `$${c * c}$`,
+                    `$\\sqrt{${a + b}}$`
+                ]);
+                q.push({
+                    level: 'ปานกลาง',
+                    question: `เวกเตอร์ $\\vec{u}$ และ $\\vec{v}$ ตั้งฉากกัน โดยที่ $|\\vec{u}| = ${a}$ และ $|\\vec{v}| = ${b}$ ค่าของ $|\\vec{u} + \\vec{v}|$ คือข้อใด`,
+                    ...opt,
+                    explanation: `เมื่อ $\\vec{u} \\perp \\vec{v}$ จะได้ $\\vec{u}\\cdot\\vec{v} = 0$ ดังนั้น $|\\vec{u}+\\vec{v}| = \\sqrt{${a}^2 + ${b}^2} = \\sqrt{${c*c}} = ${c}$`
+                });
+            }
+
+            // --- ระดับยาก / ประยุกต์ (ข้อ 21 - 30) ---
+            // ข้อ 21: หา u . v เมื่อกำหนด |u|, |v| และ |u + v|
+            {
+                const mu = pickRandom([3, 4, 5]), mv = pickRandom([4, 5, 6]);
+                const dot = pickRandom([4, 6, 8, 10]);
+                const sumSq = mu * mu + mv * mv + 2 * dot;
+                const opt = makeOptions(`$${dot}$`, [
+                    `$${2 * dot}$`,
+                    `$${-dot}$`,
+                    `$${dot + 3}$`
+                ]);
+                q.push({
+                    level: 'ประยุกต์',
+                    question: `กำหนด $|\\vec{u}| = ${mu}$, $|\\vec{v}| = ${mv}$ และ $|\\vec{u} + \\vec{v}| = \\sqrt{${sumSq}}$ ค่าของ $\\vec{u} \\cdot \\vec{v}$ คือข้อใด`,
+                    ...opt,
+                    explanation: `$${sumSq} = ${mu}^2 + ${mv}^2 + 2(\\vec{u}\\cdot\\vec{v}) \\implies 2(\\vec{u}\\cdot\\vec{v}) = ${2*dot} \\implies \\vec{u}\\cdot\\vec{v} = ${dot}$`
+                });
+            }
+
+            // ข้อ 22: หา u . v เมื่อกำหนด |u + v| และ |u - v|
+            {
+                const dot = pickRandom([4, 5, 7, 9]);
+                const base = pickRandom([30, 40, 50]);
+                const s1 = base + 2 * dot, s2 = base - 2 * dot;
+                const opt = makeOptions(`$${dot}$`, [
+                    `$${4 * dot}$`,
+                    `$${2 * dot}$`,
+                    `$${base}$`
+                ]);
+                q.push({
+                    level: 'ประยุกต์',
+                    question: `ถ้า $|\\vec{u} + \\vec{v}| = \\sqrt{${s1}}$ และ $|\\vec{u} - \\vec{v}| = \\sqrt{${s2}}$ แล้ว $\\vec{u} \\cdot \\vec{v}$ เท่ากับเท่าใด`,
+                    ...opt,
+                    explanation: `$\\vec{u} \\cdot \\vec{v} = \\frac{|\\vec{u}+\\vec{v}|^2 - |\\vec{u}-\\vec{v}|^2}{4} = \\frac{${s1} - ${s2}}{4} = ${dot}$`
+                });
+            }
+
+            // ข้อ 23: หาขนาด |2u - v| เมื่อทราบขนาดและผลคูณเชิงสเกลาร์
+            {
+                const mu = pickRandom([2, 3]), mv = pickRandom([3, 4, 5]);
+                const dot = pickRandom([2, 3, 4]);
+                // |2u - v|^2 = 4|u|^2 + |v|^2 - 4(u.v)
+                const ansSq = 4 * mu * mu + mv * mv - 4 * dot;
+                const opt = makeOptions(`$\\sqrt{${ansSq}}$`, [
+                    `$\\sqrt{${2 * mu * mu + mv * mv - 2 * dot}}$`,
+                    `$${ansSq}$`,
+                    `$\\sqrt{${4 * mu * mu + mv * mv + 4 * dot}}$`
+                ]);
+                q.push({
+                    level: 'ประยุกต์',
+                    question: `กำหนด $|\\vec{u}| = ${mu}$, $|\\vec{v}| = ${mv}$ และ $\\vec{u} \\cdot \\vec{v} = ${dot}$ ค่าของ $|2\\vec{u} - \\vec{v}|$ คือข้อใด`,
+                    ...opt,
+                    explanation: `$|2\\vec{u} - \\vec{v}|^2 = 4|\\vec{u}|^2 + |\\vec{v}|^2 - 4(\\vec{u}\\cdot\\vec{v}) = ${4*mu*mu} + ${mv*mv} - ${4*dot} = ${ansSq}$`
+                });
+            }
+
+            // ข้อ 24: หาขนาด |u + 2v| เมื่อทราบขนาดและมุม 60 องศา
+            {
+                const mu = pickRandom([3, 4, 5]), mv = pickRandom([2, 3, 4]);
+                // u.v = mu * mv * 0.5
+                const twoDot = mu * mv; // 2(u.v)
+                // |u + 2v|^2 = |u|^2 + 4|v|^2 + 4(u.v) = mu^2 + 4*mv^2 + 2*mu*mv
+                const ansSq = mu * mu + 4 * mv * mv + 2 * mu * mv;
+                const opt = makeOptions(`$\\sqrt{${ansSq}}$`, [
+                    `$\\sqrt{${mu * mu + 4 * mv * mv + mu * mv}}$`,
+                    `$${ansSq}$`,
+                    `$\\sqrt{${mu * mu + 2 * mv * mv + 2 * mu * mv}}$`
+                ]);
+                q.push({
+                    level: 'ประยุกต์',
+                    question: `เวกเตอร์ $\\vec{u}$ และ $\\vec{v}$ ทำมุมกัน $60^\\circ$ โดยที่ $|\\vec{u}| = ${mu}$ และ $|\\vec{v}| = ${mv}$ ค่าของ $|\\vec{u} + 2\\vec{v}|$ คือข้อใด`,
+                    ...opt,
+                    explanation: `$|\\vec{u} + 2\\vec{v}|^2 = |\\vec{u}|^2 + 4|\\vec{v}|^2 + 4|\\vec{u}||\\vec{v}|\\cos 60^\\circ = ${mu*mu} + ${4*mv*mv} + ${2*mu*mv} = ${ansSq}$`
+                });
+            }
+
+            // ข้อ 25: หาค่าสเกลาร์ k ที่ทำให้ (u + kv) ตั้งฉากกับ (u - kv)
+            {
+                const mu = pickRandom([6, 8, 9, 12]), mv = pickRandom([2, 3, 4]);
+                // (u + kv).(u - kv) = |u|^2 - k^2|v|^2 = 0 => k = +- |u|/|v|
+                // เลือกให้หารลงตัว
+                const ratio = pickRandom([2, 3, 4]);
+                const uMag = mv * ratio;
+                const opt = makeOptions(`$\\pm ${ratio}$`, [
+                    `$${ratio}$`,
+                    `$\\pm ${ratio * ratio}$`,
+                    `$\\pm \\frac{1}{${ratio}}$`
+                ]);
+                q.push({
+                    level: 'ประยุกต์',
+                    question: `กำหนด $|\\vec{u}| = ${uMag}$ และ $|\\vec{v}| = ${mv}$ ค่าของ $k$ ที่ทำให้ $\\vec{u} + k\\vec{v}$ ตั้งฉากกับ $\\vec{u} - k\\vec{v}$ คือข้อใด`,
+                    ...opt,
+                    explanation: `$(\\vec{u} + k\\vec{v}) \\cdot (\\vec{u} - k\\vec{v}) = 0 \\implies |\\vec{u}|^2 - k^2|\\vec{v}|^2 = 0 \\implies k^2 = \\frac{${uMag}^2}{${mv}^2} = ${ratio*ratio} \\implies k = \\pm ${ratio}$`
+                });
+            }
+
+            // ข้อ 26: ผลรวมของเวกเตอร์ 3 เวกเตอร์ u + v + w = 0
+            {
+                // ให้ |u| = 3, |v| = 4, |w| = 5 => u.v + v.w + w.u = -1/2 (9 + 16 + 25) = -25
+                const triples = [[3, 4, 5], [2, 3, 5], [4, 5, 7]];
+                const [a, b, c] = pickRandom(triples);
+                const sumSq = a * a + b * b + c * c;
+                const ansStr = sumSq % 2 === 0 ? `$-${sumSq / 2}$` : `$-\\frac{${sumSq}}{2}$`;
+                const opt = makeOptions(ansStr, [
+                    `$${sumSq % 2 === 0 ? sumSq / 2 : `\\frac{${sumSq}}{2}`}$`,
+                    `$-${sumSq}$`,
+                    `$0$`
+                ]);
+                q.push({
+                    level: 'ประยุกต์',
+                    question: `ถ้า $\\vec{u} + \\vec{v} + \\vec{w} = \\vec{0}$ โดยที่ $|\\vec{u}| = ${a}$, $|\\vec{v}| = ${b}$ และ $|\\vec{w}| = ${c}$ แล้ว $\\vec{u}\\cdot\\vec{v} + \\vec{v}\\cdot\\vec{w} + \\vec{w}\\cdot\\vec{u}$ เท่ากับเท่าใด`,
+                    ...opt,
+                    explanation: `จาก $|\\vec{u}+\\vec{v}+\\vec{w}|^2 = 0 \\implies |\\vec{u}|^2+|\\vec{v}|^2+|\\vec{w}|^2 + 2(\\vec{u}\\cdot\\vec{v}+\\vec{v}\\cdot\\vec{w}+\\vec{w}\\cdot\\vec{u}) = 0 \\implies ${ansStr}$`
+                });
+            }
+
+            // ข้อ 27: การกระจายผลคูณเชิงสเกลาร์เชิงเส้น (2u + v) . (u - 3v)
+            {
+                const mu = pickRandom([2, 3]), mv = pickRandom([2, 3]);
+                const dot = pickRandom([1, 2, 4]);
+                // (2u + v).(u - 3v) = 2|u|^2 - 5(u.v) - 3|v|^2
+                const ansVal = 2 * mu * mu - 5 * dot - 3 * mv * mv;
+                const opt = makeOptions(`$${ansVal}$`, [
+                    `$${2 * mu * mu + 5 * dot - 3 * mv * mv}$`,
+                    `$${2 * mu * mu - 5 * dot + 3 * mv * mv}$`,
+                    `$${ansVal + 6}$`
+                ]);
+                q.push({
+                    level: 'ประยุกต์',
+                    question: `กำหนด $|\\vec{u}| = ${mu}$, $|\\vec{v}| = ${mv}$ และ $\\vec{u} \\cdot \\vec{v} = ${dot}$ ค่าของ $(2\\vec{u} + \\vec{v}) \\cdot (\\vec{u} - 3\\vec{v})$ คือข้อใด`,
+                    ...opt,
+                    explanation: `กระจายผลคูณ: $2|\\vec{u}|^2 - 5(\\vec{u}\\cdot\\vec{v}) - 3|\\vec{v}|^2 = 2(${mu*mu}) - 5(${dot}) - 3(${mv*mv}) = ${ansVal}$`
+                });
+            }
+
+            // ข้อ 28: หามุมระหว่าง u และ v เมื่อ |u| = |v| = |u - v| (สามเหลี่ยมด้านเท่า)
+            {
+                const side = pickRandom([4, 5, 7, 9]);
+                const opt = makeOptions(`$60^\\circ$`, [
+                    `$120^\\circ$`,
+                    `$90^\\circ$`,
+                    `$45^\\circ$`
+                ]);
+                q.push({
+                    level: 'ประยุกต์',
+                    question: `กำหนด $|\\vec{u}| = |\\vec{v}| = |\\vec{u} - \\vec{v}| = ${side}$ แล้วมุมระหว่าง $\\vec{u}$ และ $\\vec{v}$ มีขนาดเท่าใด`,
+                    ...opt,
+                    explanation: `$|\\vec{u}-\\vec{v}|^2 = |\\vec{u}|^2 + |\\vec{v}|^2 - 2|\\vec{u}||\\vec{v}|\\cos\\theta \\implies ${side}^2 = 2(${side}^2) - 2(${side}^2)\\cos\\theta \\implies \\cos\\theta = \\frac{1}{2} \\implies \\theta = 60^\\circ$`
+                });
+            }
+
+            // ข้อ 29: หามุมระหว่าง u และ v เมื่อ |u| = |v| = |u + v| (120 องศา)
+            {
+                const side = pickRandom([3, 6, 8, 10]);
+                const opt = makeOptions(`$120^\\circ$`, [
+                    `$60^\\circ$`,
+                    `$150^\\circ$`,
+                    `$90^\\circ$`
+                ]);
+                q.push({
+                    level: 'ประยุกต์',
+                    question: `กำหนด $|\\vec{u}| = |\\vec{v}| = |\\vec{u} + \\vec{v}| = ${side}$ แล้วมุมระหว่าง $\\vec{u}$ และ $\\vec{v}$ มีขนาดเท่าใด`,
+                    ...opt,
+                    explanation: `$|\\vec{u}+\\vec{v}|^2 = |\\vec{u}|^2 + |\\vec{v}|^2 + 2|\\vec{u}||\\vec{v}|\\cos\\theta \\implies \\cos\\theta = -\\frac{1}{2} \\implies \\theta = 120^\\circ$`
+                });
+            }
+
+            // ข้อ 30: โจทย์ฟิสิกส์/เรขาคณิตประยุกต์ งานของแรง W = F . d
+            {
+                const f1 = randInt(2, 6), f2 = randInt(1, 5), f3 = randInt(-3, 4);
+                const d1 = randInt(1, 5), d2 = randInt(2, 6), d3 = randInt(1, 4);
+                const work = f1 * d1 + f2 * d2 + f3 * d3;
+                const opt = makeOptions(`$${work}$ จูล`, [
+                    `$${work + 8}$ จูล`,
+                    `$${f1 * d1 + f2 * d2 - f3 * d3}$ จูล`,
+                    `$${Math.abs(work - 5)}$ จูล`
+                ]);
+                q.push({
+                    level: 'ประยุกต์',
+                    question: `แรง $\\vec{F} = ${fmtLead(f1, '\\vec{i}')} ${fmtSign(f2, '\\vec{j}')} ${fmtSign(f3, '\\vec{k}')}$ นิวตัน กระทำต่อวัตถุให้เคลื่อนที่ไปตามการกระจัด $\\vec{s} = ${fmtLead(d1, '\\vec{i}')} ${fmtSign(d2, '\\vec{j}')} ${fmtSign(d3, '\\vec{k}')}$ เมตร งานที่เกิดจากแรงนี้ ($W = \\vec{F} \\cdot \\vec{s}$) เท่ากับข้อใด`,
+                    ...opt,
+                    explanation: `$W = \\vec{F} \\cdot \\vec{s} = (${f1})(${d1}) + (${f2})(${d2}) + (${f3})(${d3}) = ${work}$ จูล`
+                });
+            }
+
+            return q;
+        }
+
+        // =========================================================================
+        // 3. ฟังก์ชันเรนเดอร์หน้าจอ
+        // =========================================================================
+        function renderWorksheet() {
+            const container = document.getElementById('worksheet-container');
+            container.innerHTML = worksheetItems.map((item, idx) => {
+                let linesHtml = '';
+                for (let i = 0; i < item.lines; i++) {
+                    linesHtml += '<div class="writing-line"></div>';
+                }
+
+                return `
+                    <div class="no-break bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="text-slate-900 font-medium text-[16.5px]">
+                                <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-indigo-100 text-indigo-800 font-heading font-bold text-sm mr-2">${idx + 1}</span>
+                                ${item.question}
+                            </div>
+                            <span class="hidden sm:inline-block shrink-0 text-xs px-2.5 py-1 rounded-md bg-slate-100 text-slate-600 font-medium">
+                                ${item.topic}
+                            </span>
+                        </div>
+
+                        <!-- บรรทัดว่างสำหรับนักเรียนเขียน (ซ่อนเมื่อเปิดเฉลยครูหรือแสดงควบคู่) -->
+                        <div class="writing-lines ${isTeacherMode ? 'hidden' : ''}">
+                            ${linesHtml}
+                        </div>
+
+                        <!-- กล่องเฉลยละเอียดสำหรับครู -->
+                        <div class="teacher-solution mt-4 p-4 rounded-xl bg-emerald-50/90 border border-emerald-200 text-emerald-950 text-[15px] space-y-1.5 ${isTeacherMode ? '' : 'hidden'}">
+                            ${item.solution}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            const thaiLetters = ['ก', 'ข', 'ค', 'ง'];
+
+            container.innerHTML = quizItems.map((item, qIdx) => {
+                const selectedIdx = userAnswers[qIdx];
+                
+                // สีป้ายระดับความยาก
+                let badgeClass = 'bg-sky-50 text-sky-700 border-sky-200';
+                if (item.level === 'ปานกลาง') badgeClass = 'bg-amber-50 text-amber-700 border-amber-200';
+                if (item.level === 'ประยุกต์') badgeClass = 'bg-purple-50 text-purple-700 border-purple-200';
+
+                const optionsHtml = item.options.map((optText, oIdx) => {
+                    let stateClass = 'border-slate-200 bg-white text-slate-800';
+                    
+                    if (isTeacherMode) {
+                        if (oIdx === item.correctIndex) {
+                            stateClass = 'option-correct';
+                        } else if (selectedIdx === oIdx && oIdx !== item.correctIndex) {
+                            stateClass = 'option-wrong';
+                        }
+                    } else if (selectedIdx === oIdx) {
+                        stateClass = 'option-selected';
+                    }
+
+                    return `
+                        <button type="button" onclick="selectOption(${qIdx}, ${oIdx})" class="option-btn w-full text-left px-3 py-2 rounded-xl border text-[15px] flex items-center gap-2.5 ${stateClass}">
+                            <span class="w-6 h-6 rounded-full border border-current flex items-center justify-center text-xs font-heading font-bold shrink-0">
+                                ${thaiLetters[oIdx]}
+                            </span>
+                            <span class="leading-snug">${optText}</span>
+                        </button>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="quiz-card no-break bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-3">
+                                <div class="font-medium text-slate-900 text-[15.5px] leading-relaxed">
+                                    <span class="font-heading font-bold text-indigo-700 mr-1.5">${qIdx + 1}.</span>
+                                    ${item.question}
+                                </div>
+                                <span class="no-print shrink-0 text-[11px] px-2 py-0.5 rounded-full border font-medium ${badgeClass}">
+                                    ${item.level}
+                                </span>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                ${optionsHtml}
+                            </div>
+                        </div>
+
+                        <!-- คำอธิบายเฉลยสั้นๆ เมื่อเปิดโหมดครู -->
+                        <div class="teacher-solution mt-3 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 ${isTeacherMode ? '' : 'hidden'}">
+                            <strong>เฉลยข้อ ${thaiLetters[item.correctIndex]}:</strong> ${item.explanation}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            updateScoreBoard();
+        }
+
+        function selectOption(qIdx, oIdx) {
+            userAnswers[qIdx] = oIdx;
+            renderQuiz();
+            typesetMath();
+        }
+
+        function updateScoreBoard() {
+            const answered = Object.keys(userAnswers).length;
+            let score = 0;
+            for (const [qIdx, oIdx] of Object.entries(userAnswers)) {
+                if (quizItems[qIdx] && quizItems[qIdx].correctIndex === oIdx) {
+                    score++;
+                }
+            }
+            document.getElementById('answered-count').textContent = answered;
+            document.getElementById('score-count').textContent = score;
+        }
+
+        function typesetMath() {
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                window.MathJax.typesetPromise().catch((err) => console.warn('MathJax typeset warning:', err));
+            }
+        }
+
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            const msgEl = document.getElementById('toast-message');
+            msgEl.textContent = msg;
+            box.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                box.classList.add('translate-y-20', 'opacity-0');
+            }, 2600);
+        }
+
+        // =========================================================================
+        // 4. ฟังก์ชันปุ่มสั่งการหลักทั้ง 3 ปุ่ม
+        // =========================================================================
+        function generateAll() {
+            userAnswers = {};
+            worksheetItems = generateWorksheetData();
+            quizItems = generateQuizData();
+
+            // สุ่มรหัสชุดแบบฝึกหัดใหม่
+            const randomCode = Math.floor(1000 + Math.random() * 9000);
+            document.getElementById('sheet-code').textContent = `#VEC-09-${randomCode}`;
+
+            renderWorksheet();
+            renderQuiz();
+            typesetMath();
+            showToast(`สร้างแบบทดสอบชุดใหม่ (#VEC-09-${randomCode}) เรียบร้อยแล้ว`);
+        }
+
+        function toggleTeacherMode() {
+            isTeacherMode = !isTeacherMode;
+            const btn = document.getElementById('btn-teacher');
+            const btnText = document.getElementById('teacher-btn-text');
+
+            if (isTeacherMode) {
+                btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
+                btn.classList.add('bg-rose-600', 'hover:bg-rose-500');
+                btnText.textContent = 'เฉลยสำหรับครู: เปิดอยู่';
+                showToast('เปิดโหมดเฉลยสำหรับครูแล้ว');
+            } else {
+                btn.classList.remove('bg-rose-600', 'hover:bg-rose-500');
+                btn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+                btnText.textContent = 'เฉลยสำหรับครู: ปิด';
+                showToast('ซ่อนเฉลยสำหรับครูแล้ว');
+            }
+
+            renderWorksheet();
+            renderQuiz();
+            typesetMath();
+        }
+
+        function printDocument() {
+            typesetMath();
+            setTimeout(() => {
+                window.print();
+            }, 200);
+        }
+
+        // เริ่มต้นทำงานเมื่อโหลดหน้าเว็บเสร็จสมบูรณ์
+        window.onload = function() {
+            generateAll();
+        };
+    </script>
+</body>
+</html>

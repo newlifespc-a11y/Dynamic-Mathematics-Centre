@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ชุดที่ 7: ฟังก์ชันเพิ่ม-ฟังก์ชันลด และค่าสุดขีดสัมพัทธ์/สัมบูรณ์</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Sarabun & Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- MathJax 3 Configuration -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                packages: {'[+]': ['ams']}
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre']
+            },
+            startup: {
+                typeset: false
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f1f5f9;
+            color: #1e293b;
+            line-height: 1.65;
+        }
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+
+        /* เส้นบรรทัดสำหรับเขียนแสดงวิธีทำในใบงาน */
+        .writing-lines {
+            background-image: repeating-linear-gradient(
+                to bottom,
+                transparent,
+                transparent 31px,
+                #cbd5e1 31px,
+                #cbd5e1 32px
+            );
+            line-height: 32px;
+        }
+
+        /* เอฟเฟกต์ปุ่มกด */
+        .btn-action {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-action:active {
+            transform: scale(0.97);
+        }
+
+        /* กฎการจัดหน้าสำหรับการพิมพ์ PDF / เครื่องพิมพ์อย่างเข้มงวด */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 12mm 13mm 14mm 13mm;
+            }
+            body {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+                font-size: 13.5px;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .main-container {
+                max-width: 100% !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+            }
+            /* ป้องกันการตัดขาดข้ามหน้าอย่างเด็ดขาด */
+            .avoid-break {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+            .page-break-before {
+                break-before: page !important;
+                page-break-before: always !important;
+            }
+            .writing-lines {
+                background-image: repeating-linear-gradient(
+                    to bottom,
+                    transparent,
+                    transparent 27px,
+                    #94a3b8 27px,
+                    #94a3b8 28px
+                ) !important;
+            }
+            .option-label {
+                border-color: #cbd5e1 !important;
+                background-color: transparent !important;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- แถบเครื่องมือควบคุมด้านบน (ซ่อนอัตโนมัติเมื่อพิมพ์) -->
+    <div class="no-print sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-[1200px] w-full mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-heading font-bold text-lg shadow-sm">
+                    07
+                </div>
+                <div>
+                    <h2 class="font-heading font-semibold text-slate-800 text-sm sm:text-base leading-tight">ระบบสร้างใบงานและแบบทดสอบคณิตศาสตร์</h2>
+                    <p class="text-xs text-slate-500">ชุดที่ 7: ฟังก์ชันเพิ่ม-ฟังก์ชันลด และค่าสุดขีดสัมพัทธ์/สัมบูรณ์</p>
+                </div>
+            </div>
+
+            <!-- ปุ่มสั่งการหลัก 3 ปุ่ม -->
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                <button id="btn-regenerate" onclick="regenerateAll()" class="btn-action flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-heading font-medium text-sm shadow-sm cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    <span>สร้างแบบทดสอบใหม่</span>
+                </button>
+
+                <button id="btn-toggle-key" onclick="toggleTeacherKey()" class="btn-action flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-heading font-medium text-sm shadow-sm cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                    <span id="text-toggle-key">เฉลยสำหรับครู: ปิด</span>
+                </button>
+
+                <button id="btn-print" onclick="printDocument()" class="btn-action flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-heading font-medium text-sm shadow-sm cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                    <span>พิมพ์/บันทึกเป็น pdf</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast (แทน alert) -->
+    <div id="toast-box" class="no-print fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white px-5 py-3 rounded-xl shadow-lg flex items-center gap-3 text-sm font-heading">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <span id="toast-message">สร้างโจทย์ชุดใหม่เรียบร้อยแล้ว</span>
+        </div>
+    </div>
+
+    <!-- เฟรมหลักความกว้าง 1200px -->
+    <main class="main-container max-w-[1200px] w-full mx-auto my-6 sm:my-8 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-10">
+
+        <!-- ส่วนหัวกระดาษ (Header) -->
+        <header class="avoid-break border-b-2 border-slate-800 pb-6 mb-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-heading font-semibold mb-2">
+                        <span>รายวิชาคณิตศาสตร์เพิ่มเติม (การประยุกต์ของอนุพันธ์)</span>
+                        <span>•</span>
+                        <span id="sheet-code-badge">รหัสชุดสุ่ม: #07-001</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-heading font-bold text-slate-900">
+                        ชุดที่ 7: ฟังก์ชันเพิ่ม-ฟังก์ชันลด และค่าสุดขีดสัมพัทธ์/สัมบูรณ์
+                    </h1>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-1">
+                        ครอบคลุมฟังก์ชันเพิ่ม ($f'(x) > 0$) และฟังก์ชันลด ($f'(x) < 0$) • จุดวิกฤต • การทดสอบด้วย $f'$ และ $f''$ • และค่าสูงสุด-ต่ำสุดสัมบูรณ์บนช่วงปิด $[a, b]$
+                    </p>
+                </div>
+                <div class="text-left md:text-right shrink-0">
+                    <div class="inline-block bg-slate-100 border border-slate-300 rounded-xl px-4 py-2 text-center">
+                        <div class="text-xs text-slate-500 font-heading">คะแนนรวม</div>
+                        <div class="text-lg font-heading font-bold text-slate-800">50 คะแนน</div>
+                        <div class="text-[11px] text-slate-500">(ใบงาน 20 / แบบทดสอบ 30)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ช่องกรอกข้อมูลนักเรียน -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200 text-sm">
+                <div class="sm:col-span-5 flex items-end gap-2">
+                    <span class="font-semibold text-slate-700 whitespace-nowrap">ชื่อ - นามสกุล:</span>
+                    <div class="flex-1 border-b border-dotted border-slate-400 h-5"></div>
+                </div>
+                <div class="sm:col-span-2 flex items-end gap-2">
+                    <span class="font-semibold text-slate-700 whitespace-nowrap">ชั้น:</span>
+                    <div class="flex-1 border-b border-dotted border-slate-400 h-5"></div>
+                </div>
+                <div class="sm:col-span-2 flex items-end gap-2">
+                    <span class="font-semibold text-slate-700 whitespace-nowrap">เลขที่:</span>
+                    <div class="flex-1 border-b border-dotted border-slate-400 h-5"></div>
+                </div>
+                <div class="sm:col-span-3 flex items-end gap-2">
+                    <span class="font-semibold text-slate-700 whitespace-nowrap">วันที่:</span>
+                    <div class="flex-1 border-b border-dotted border-slate-400 h-5"></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- กล่องสรุปสูตรและหลักการสำคัญ -->
+        <section class="avoid-break mb-8 bg-gradient-to-br from-indigo-50/80 via-slate-50 to-sky-50/80 border border-indigo-200 rounded-2xl p-5">
+            <div class="flex items-center gap-2 mb-3">
+                <span class="w-6 h-6 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs font-bold">∑</span>
+                <h2 class="font-heading font-bold text-indigo-950 text-base sm:text-lg">สรุปหลักการและสูตรสำคัญ ชุดที่ 7</h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-slate-700">
+                <!-- หลักการที่ 1 -->
+                <div class="bg-white/95 p-4 rounded-xl border border-indigo-100 shadow-2xs flex flex-col justify-between">
+                    <div>
+                        <div class="font-heading font-semibold text-indigo-800 mb-1">1. ฟังก์ชันเพิ่ม-ลด และจุดวิกฤต</div>
+                        <p class="text-xs sm:text-sm text-slate-600 mb-2">ให้ $f$ ต่อเนื่องบน $[a,b]$ และหาอนุพันธ์ได้บน $(a,b)$:</p>
+                    </div>
+                    <div>
+                        <div class="bg-slate-50 py-1.5 px-2.5 rounded-lg text-slate-900 border border-slate-200 text-xs space-y-1">
+                            <div>• <strong>ฟังก์ชันเพิ่ม:</strong> เมื่อ $f'(x) > 0$ ทุก $x \in (a,b)$</div>
+                            <div>• <strong>ฟังก์ชันลด:</strong> เมื่อ $f'(x) < 0$ ทุก $x \in (a,b)$</div>
+                            <div>• <strong>จุดวิกฤต ($c$):</strong> $f'(c) = 0$ หรือ $f'(c)$ หาค่าไม่ได้</div>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-1.5">*จุดวิกฤต $x = c$ ต้องอยู่ในโดเมนของฟังก์ชัน $f$ เสมอ</p>
+                    </div>
+                </div>
+                <!-- หลักการที่ 2 -->
+                <div class="bg-white/95 p-4 rounded-xl border border-indigo-100 shadow-2xs flex flex-col justify-between">
+                    <div>
+                        <div class="font-heading font-semibold text-indigo-800 mb-1">2. การทดสอบค่าสุดขีดสัมพัทธ์ ($f'$ และ $f''$)</div>
+                        <p class="text-xs sm:text-sm text-slate-600 mb-2">เมื่อ $f'(c) = 0$ ตรวจสอบด้วยอนุพันธ์อันดับที่ 2 ($f''$):</p>
+                    </div>
+                    <div>
+                        <div class="bg-slate-50 py-1.5 px-2.5 rounded-lg text-slate-900 border border-slate-200 text-xs space-y-1">
+                            <div>• $f''(c) < 0 \rightarrow$ <strong>จุดสูงสุดสัมพัทธ์</strong> (กราฟเว้าคว่ำ)</div>
+                            <div>• $f''(c) > 0 \rightarrow$ <strong>จุดต่ำสุดสัมพัทธ์</strong> (กราฟเว้าหงาย)</div>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-1.5">*หาก $f''(c) = 0$ ให้ย้อนกลับไปทดสอบเครื่องหมายของ $f'(x)$ รอบจุด $c$</p>
+                    </div>
+                </div>
+                <!-- หลักการที่ 3 -->
+                <div class="bg-white/95 p-4 rounded-xl border border-indigo-100 shadow-2xs flex flex-col justify-between">
+                    <div>
+                        <div class="font-heading font-semibold text-indigo-800 mb-1">3. ค่าสุดขีดสัมบูรณ์บนช่วงปิด $[a, b]$</div>
+                        <p class="text-xs sm:text-sm text-slate-600 mb-2">ขั้นตอนการหาค่าสูงสุดสัมบูรณ์และต่ำสุดสัมบูรณ์บน $[a,b]$:</p>
+                    </div>
+                    <div>
+                        <div class="bg-slate-50 py-1.5 px-2.5 rounded-lg text-slate-900 border border-slate-200 text-xs space-y-1">
+                            <div>1. หาจุดวิกฤต $c \in (a, b)$ ที่ทำให้ $f'(c) = 0$</div>
+                            <div>2. คำนวณค่า $f(c)$ และจุดปลายช่วง $f(a), f(b)$</div>
+                            <div>3. ค่ามากสุดคือ<strong>สูงสุดสัมบูรณ์</strong> ค่าน้อยสุดคือ<strong>ต่ำสุดสัมบูรณ์</strong></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ส่วนที่ 1: ใบงานฝึกทักษะ (4 ข้อ ครอบคลุมครบทุกเนื้อหา) -->
+        <!-- ========================================================= -->
+        <section class="mb-10">
+            <div class="avoid-break flex flex-col sm:flex-row sm:items-center justify-between border-b-2 border-indigo-600 pb-2 mb-5 gap-2">
+                <h2 class="font-heading font-bold text-xl text-slate-900 flex items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-lg bg-indigo-600 text-white text-sm">ส่วนที่ 1</span>
+                    <span>ใบงานฝึกทักษะการแสดงวิธีทำ (20 คะแนน)</span>
+                </h2>
+                <span class="text-xs sm:text-sm text-slate-500 font-medium">คำชี้แจง: จงแสดงวิธีทำอย่างละเอียดในช่องว่างที่กำหนดให้</span>
+            </div>
+
+            <div id="worksheet-container" class="space-y-6">
+                <!-- โจทย์ใบงานจะถูกสร้างด้วย JavaScript -->
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ส่วนที่ 2: แบบทดสอบปรนัย 4 ตัวเลือก จำนวน 30 ข้อ -->
+        <!-- ========================================================= -->
+        <section class="page-break-before pt-4">
+            <div class="avoid-break flex flex-col sm:flex-row sm:items-center justify-between border-b-2 border-emerald-600 pb-3 mb-5 gap-3">
+                <div>
+                    <h2 class="font-heading font-bold text-xl text-slate-900 flex items-center gap-2">
+                        <span class="px-2.5 py-0.5 rounded-lg bg-emerald-600 text-white text-sm">ส่วนที่ 2</span>
+                        <span>แบบทดสอบวัดผลสัมฤทธิ์ 4 ตัวเลือก จำนวน 30 ข้อ (30 คะแนน)</span>
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-1">
+                        ครอบคลุมระดับง่าย (ข้อ 1–10), ปานกลาง (ข้อ 11–20) และยาก/ประยุกต์ (ข้อ 21–30) • คลิกเลือกคำตอบบนหน้าจอเพื่อฝึกทำและตรวจคะแนนได้ทันที
+                    </p>
+                </div>
+
+                <!-- แถบตรวจคะแนนบนหน้าจอ (ซ่อนเมื่อพิมพ์) -->
+                <div class="no-print flex items-center gap-2 shrink-0">
+                    <div id="score-display" class="hidden px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 font-heading font-bold text-sm">
+                        คะแนนที่ได้: <span id="score-value">0</span> / 30
+                    </div>
+                    <button onclick="gradeQuiz()" class="btn-action px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-heading font-semibold text-sm shadow-sm cursor-pointer">
+                        ตรวจคำตอบ (30 ข้อ)
+                    </button>
+                </div>
+            </div>
+
+            <div id="quiz-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- ข้อสอบ 30 ข้อจะถูกสร้างด้วย JavaScript -->
+            </div>
+        </section>
+
+        <!-- ส่วนท้ายกระดาษ -->
+        <footer class="avoid-break mt-10 pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-2">
+            <div>ชุดที่ 7: ฟังก์ชันเพิ่ม-ฟังก์ชันลด และค่าสุดขีดสัมพัทธ์/สัมบูรณ์</div>
+            <div>จัดทำเพื่อการเรียนการสอนคณิตศาสตร์ระดับมัธยมศึกษาตอนปลาย</div>
+        </footer>
+
+    </main>
+
+    <script>
+        // ============================================================================
+        // ตัวแปรสถานะของระบบ
+        // ============================================================================
+        let isTeacherMode = false;
+        let currentWorksheetData = [];
+        let currentQuizData = [];
+        let userAnswers = {};
+        let individualExplanations = {};
+        let isGraded = false;
+
+        // ============================================================================
+        // ฟังก์ชันช่วยเหลือทางคณิตศาสตร์ (Math Helpers)
+        // ============================================================================
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function randNonZero(min, max) {
+            let v = 0;
+            while (v === 0) v = randInt(min, max);
+            return v;
+        }
+
+        function choice(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function gcd(a, b) {
+            a = Math.abs(a);
+            b = Math.abs(b);
+            while (b) {
+                let t = b;
+                b = a % b;
+                a = t;
+            }
+            return a;
+        }
+
+        function formatNum(num) {
+            return num.toLocaleString('en-US');
+        }
+
+        function formatFrac(num, den) {
+            if (den < 0) { num = -num; den = -den; }
+            if (num === 0) return "0";
+            const g = gcd(num, den);
+            num /= g;
+            den /= g;
+            if (den === 1) return formatNum(num);
+            if (num < 0) return `-\\frac{${formatNum(Math.abs(num))}}{${formatNum(den)}}`;
+            return `\\frac{${formatNum(num)}}{${formatNum(den)}}`;
+        }
+
+        // จัดรูปแบบพหุนามกำลังสาม a*x^3 + b*x^2 + c*x + d
+        function formatPoly3(a, b, c, d) {
+            const coeffs = [
+                { val: a, sym: "x^3" },
+                { val: b, sym: "x^2" },
+                { val: c, sym: "x" },
+                { val: d, sym: "" }
+            ];
+            let parts = [];
+            coeffs.forEach(item => {
+                const v = item.val;
+                if (v === 0) return;
+                const absV = Math.abs(v);
+                const numStr = (absV === 1 && item.sym !== "") ? "" : `${absV}`;
+                if (parts.length === 0) {
+                    parts.push(v < 0 ? `-${numStr}${item.sym}` : `${numStr}${item.sym}`);
+                } else {
+                    parts.push(v < 0 ? `- ${numStr}${item.sym}` : `+ ${numStr}${item.sym}`);
+                }
+            });
+            return parts.length > 0 ? parts.join(" ") : "0";
+        }
+
+        function formatPoly2(b, c, d) {
+            return formatPoly3(0, b, c, d);
+        }
+
+        function formatPoly1(c, d) {
+            return formatPoly3(0, 0, c, d);
+        }
+
+        function formatFactor(root) {
+            if (root === 0) return "x";
+            return root > 0 ? `(x - ${root})` : `(x + ${Math.abs(root)})`;
+        }
+
+        // สร้างพหุนามกำลังสามที่มีจุดวิกฤตเป็นจำนวนเต็ม r1 < r2 และสัมประสิทธิ์เป็นจำนวนเต็มสวยงาม
+        // f'(x) = 3 * lead * (x - r1)(x - r2) = 3*lead*x^2 - 3*lead*(r1+r2)*x + 3*lead*r1*r2
+        // f(x)  = lead * x^3 - (3*lead*(r1+r2)/2)*x^2 + 3*lead*r1*r2*x + d
+        // เพื่อให้สัมประสิทธิ์ของ x^2 เป็นจำนวนเต็ม เลือก lead = 2 หรือให้ (r1 + r2) เป็นเลขคู่
+        function genNiceCubic(leadSign = 1) {
+            let r1, r2;
+            do {
+                r1 = randInt(-3, 2);
+                r2 = r1 + choice([2, 4]); // ผลต่างเป็นเลขคู่ ทำให้ r1 + r2 เป็นเลขคู่เสมอ!
+            } while (r1 === 0 && r2 === 0);
+
+            const a = leadSign; // 1 หรือ -1
+            const b = -1.5 * a * (r1 + r2);
+            const c = 3 * a * r1 * r2;
+            const d = randNonZero(-6, 6);
+
+            const evalF = (x) => a * x * x * x + b * x * x + c * x + d;
+            const evalF1 = (x) => 3 * a * x * x + 2 * b * x + c;
+            const evalF2 = (x) => 6 * a * x + 2 * b;
+
+            return {
+                r1, r2, a, b, c, d,
+                fStr: formatPoly3(a, b, c, d),
+                f1Str: formatPoly2(3 * a, 2 * b, c),
+                f2Str: formatPoly1(6 * a, 2 * b),
+                evalF, evalF1, evalF2
+            };
+        }
+
+        // ============================================================================
+        // 1. สร้างโจทย์ใบงานแสดงวิธีทำ (4 ข้อ ครอบคลุมครบทุกเนื้อหา)
+        // ============================================================================
+        function generateWorksheet() {
+            const items = [];
+
+            // ข้อที่ 1: การหาช่วงที่ฟังก์ชันเพิ่มและช่วงที่ฟังก์ชันลด
+            {
+                const sign = choice([1, -1]);
+                const cub = genNiceCubic(sign);
+                const incText = sign === 1
+                    ? `$(-\\infty, ${cub.r1}) \\cup (${cub.r2}, \\infty)$`
+                    : `$(${cub.r1}, ${cub.r2})$`;
+                const decText = sign === 1
+                    ? `$(${cub.r1}, ${cub.r2})$`
+                    : `$(-\\infty, ${cub.r1}) \\cup (${cub.r2}, \\infty)$`;
+
+                items.push({
+                    num: 1,
+                    topic: "การหาช่วงที่ฟังก์ชันเพิ่มและช่วงที่ฟังก์ชันลด",
+                    score: 5,
+                    lines: 6,
+                    prompt: `กำหนดฟังก์ชัน $f(x) = ${cub.fStr}$ จงหาช่วงที่ $f$ เป็นฟังก์ชันเพิ่ม และช่วงที่ $f$ เป็นฟังก์ชันลด`,
+                    solution: `
+                        <div class="space-y-1.5">
+                            <div><strong>วิธีทำ:</strong> หาอนุพันธ์อันดับที่ 1 ของ $f(x)$ จะได้</div>
+                            <div>$$f'(x) = ${cub.f1Str} = ${3 * cub.a}${formatFactor(cub.r1)}${formatFactor(cub.r2)}$$</div>
+                            <div>หาจุดวิกฤตจาก $f'(x) = 0$ จะได้ $x = ${cub.r1}$ และ $x = ${cub.r2}$</div>
+                            <div>พิจารณาเครื่องหมายของ $f'(x)$ บนเส้นจำนวนแบ่งออกเป็น 3 ช่วง คือ $(-\\infty, ${cub.r1})$, $(${cub.r1}, ${cub.r2})$ และ $(${cub.r2}, \\infty)$:</div>
+                            <div class="font-semibold text-emerald-800">
+                                • $f$ เป็น<strong>ฟังก์ชันเพิ่ม</strong> ($f'(x) > 0$) บนช่วง ${incText}<br>
+                                • $f$ เป็น<strong>ฟังก์ชันลด</strong> ($f'(x) < 0$) บนช่วง ${decText}
+                            </div>
+                        </div>
+                    `
+                });
+            }
+
+            // ข้อที่ 2: การหาค่าสูงสุดสัมพัทธ์และค่าต่ำสุดสัมพัทธ์ด้วยอนุพันธ์อันดับที่ 2 (f'')
+            {
+                const cub = genNiceCubic(1);
+                const valR1 = cub.evalF(cub.r1);
+                const valR2 = cub.evalF(cub.r2);
+                const f2R1 = cub.evalF2(cub.r1);
+                const f2R2 = cub.evalF2(cub.r2);
+
+                items.push({
+                    num: 2,
+                    topic: "การหาจุดวิกฤตและค่าสุดขีดสัมพัทธ์โดยใช้อนุพันธ์อันดับที่ 2 (f'')",
+                    score: 5,
+                    lines: 7,
+                    prompt: `กำหนดฟังก์ชัน $f(x) = ${cub.fStr}$ จงหาจุดวิกฤตทั้งหมด พร้อมทั้งทดสอบหาค่าสูงสุดสัมพัทธ์และค่าต่ำสุดสัมพัทธ์โดยใช้อนุพันธ์อันดับที่ 2 ($f''$)`,
+                    solution: `
+                        <div class="space-y-1.5">
+                            <div><strong>วิธีทำ:</strong> หา $f'(x)$ และ $f''(x)$:</div>
+                            <div>$$f'(x) = ${cub.f1Str} = 3${formatFactor(cub.r1)}${formatFactor(cub.r2)} \\quad \\text{และ} \\quad f''(x) = ${cub.f2Str}$$</div>
+                            <div>ตั้ง $f'(x) = 0$ จะได้จุดวิกฤตคือ $x = ${cub.r1}$ และ $x = ${cub.r2}$</div>
+                            <div><strong>ทดสอบด้วย $f''(x)$:</strong></div>
+                            <div>• ที่ $x = ${cub.r1}$: $f''(${cub.r1}) = ${f2R1} < 0$ (เว้าคว่ำ) $\\rightarrow$ ให้<strong>ค่าสูงสุดสัมพัทธ์</strong>เท่ากับ $f(${cub.r1}) = \\mathbf{${valR1}}$ (ที่จุด $(${cub.r1}, ${valR1})$)</div>
+                            <div>• ที่ $x = ${cub.r2}$: $f''(${cub.r2}) = ${f2R2} > 0$ (เว้าหงาย) $\\rightarrow$ ให้<strong>ค่าต่ำสุดสัมพัทธ์</strong>เท่ากับ $f(${cub.r2}) = \\mathbf{${valR2}}$ (ที่จุด $(${cub.r2}, ${valR2})$)</div>
+                        </div>
+                    `
+                });
+            }
+
+            // ข้อที่ 3: การหาค่าสูงสุดสัมบูรณ์และค่าต่ำสุดสัมบูรณ์บนช่วงปิด [a, b]
+            {
+                const cub = genNiceCubic(1);
+                const leftEnd = cub.r1 - 1;
+                const rightEnd = cub.r2 + 1;
+
+                const vLeft = cub.evalF(leftEnd);
+                const vR1 = cub.evalF(cub.r1);
+                const vR2 = cub.evalF(cub.r2);
+                const vRight = cub.evalF(rightEnd);
+
+                const allVals = [vLeft, vR1, vR2, vRight];
+                const absMax = Math.max(...allVals);
+                const absMin = Math.min(...allVals);
+
+                items.push({
+                    num: 3,
+                    topic: "การหาค่าสูงสุดสัมบูรณ์และค่าต่ำสุดสัมบูรณ์บนช่วงปิด [a, b]",
+                    score: 5,
+                    lines: 7,
+                    prompt: `จงหาค่าสูงสุดสัมบูรณ์และค่าต่ำสุดสัมบูรณ์ของฟังก์ชัน $f(x) = ${cub.fStr}$ บนช่วงปิด $[${leftEnd}, ${rightEnd}]$`,
+                    solution: `
+                        <div class="space-y-1.5">
+                            <div><strong>วิธีทำ:</strong> หาจุดวิกฤตในช่วงเปิด $(${leftEnd}, ${rightEnd})$ จาก $f'(x) = ${cub.f1Str} = 0$ จะได้ $x = ${cub.r1}$ และ $x = ${cub.r2}$</div>
+                            <div>คำนวณค่าของฟังก์ชัน $f(x)$ ที่จุดวิกฤตและจุดปลายช่วงทั้งสอง:</div>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-white p-2 rounded-lg border border-emerald-200 text-center text-xs sm:text-sm">
+                                <div>$f(${leftEnd}) = ${vLeft}$</div>
+                                <div>$f(${cub.r1}) = ${vR1}$</div>
+                                <div>$f(${cub.r2}) = ${vR2}$</div>
+                                <div>$f(${rightEnd}) = ${vRight}$</div>
+                            </div>
+                            <div class="font-semibold text-emerald-800">
+                                ดังนั้น <strong>ค่าสูงสุดสัมบูรณ์</strong>บนช่วง $[${leftEnd}, ${rightEnd}]$ เท่ากับ $\\mathbf{${absMax}}$ และ <strong>ค่าต่ำสุดสัมบูรณ์</strong>เท่ากับ $\\mathbf{${absMin}}$
+                            </div>
+                        </div>
+                    `
+                });
+            }
+
+            // ข้อที่ 4: โจทย์ประยุกต์การหาค่าสุดขีด (กำไรสูงสุด หรือ พื้นที่สี่เหลี่ยมผืนผ้ามากที่สุด)
+            {
+                const mode = choice(["profit", "area"]);
+                if (mode === "profit") {
+                    const price = choice([120, 150, 180]);
+                    const aCost = choice([2, 3]);
+                    const bCost = choice([20, 30, 40]);
+                    const fixedCost = choice([500, 800, 1000]);
+                    // R(x) = price * x, C(x) = aCost * x^2 + bCost * x + fixedCost
+                    // P(x) = -aCost * x^2 + (price - bCost) * x - fixedCost
+                    const linProfit = price - bCost;
+                    const xOpt = linProfit / (2 * aCost);
+                    const maxProfit = -aCost * xOpt * xOpt + linProfit * xOpt - fixedCost;
+
+                    items.push({
+                        num: 4,
+                        topic: "โจทย์ประยุกต์ค่าสุดขีดทางเศรษฐศาสตร์ (กำไรสูงสุด)",
+                        score: 5,
+                        lines: 7,
+                        prompt: `บริษัทแห่งหนึ่งผลิตสินค้าได้วันละ $x$ ชิ้น ขายได้ราคาชิ้นละ $${price}$ บาท โดยมีต้นทุนการผลิตรวมต่อวันคือ $C(x) = ${aCost}x^2 + ${bCost}x + ${fixedCost}$ บาท บริษัทจะต้องผลิตสินค้าวันละกี่ชิ้นจึงจะได้<strong>กำไรสูงสุด</strong> และได้กำไรสูงสุดวันละกี่บาท`,
+                        solution: `
+                            <div class="space-y-1.5">
+                                <div><strong>วิธีทำ:</strong> รายรับรวม $R(x) = ${price}x$ บาท จะได้ฟังก์ชันกำไร $P(x) = R(x) - C(x)$ คือ</div>
+                                <div>$$P(x) = ${price}x - (${aCost}x^2 + ${bCost}x + ${fixedCost}) = -${aCost}x^2 + ${linProfit}x - ${fixedCost}$$</div>
+                                <div>หาอนุพันธ์: $P'(x) = -${2 * aCost}x + ${linProfit}$ และ $P''(x) = -${2 * aCost} < 0$ (ยืนยันว่าให้กำไรสูงสุด)</div>
+                                <div>ตั้ง $P'(x) = 0 \\implies -${2 * aCost}x + ${linProfit} = 0 \\implies x = ${xOpt}$ ชิ้น</div>
+                                <div class="font-semibold text-emerald-800">
+                                    ดังนั้น ต้องผลิตสินค้าวันละ $\\mathbf{${xOpt}}$ ชิ้น จึงจะได้กำไรสูงสุดเท่ากับ $P(${xOpt}) = \\mathbf{${formatNum(maxProfit)}}$ บาท
+                                </div>
+                            </div>
+                        `
+                    });
+                } else {
+                    const perimeter = choice([40, 60, 80, 100]);
+                    const halfP = perimeter / 2;
+                    const xOpt = halfP / 2;
+                    const maxArea = xOpt * xOpt;
+
+                    items.push({
+                        num: 4,
+                        topic: "โจทย์ประยุกต์ค่าสุดขีดทางเรขาคณิต (พื้นที่มากที่สุด)",
+                        score: 5,
+                        lines: 7,
+                        prompt: `ต้องการล้อมรั้วแปลงผักรูปสี่เหลี่ยมผืนผ้าให้มีความยาวรอบรูปเท่ากับ $${perimeter}$ เมตร จงหาความกว้างและความยาวของแปลงผักที่จะทำให้ได้<strong>พื้นที่มากที่สุด</strong> พร้อมทั้งหาพื้นที่มากที่สุดนั้น`,
+                        solution: `
+                            <div class="space-y-1.5">
+                                <div><strong>วิธีทำ:</strong> ให้แปลงผักกว้าง $x$ เมตร เนื่องจากความยาวรอบรูปเท่ากับ $${perimeter}$ เมตร จะได้ความยาวเท่ากับ $${halfP} - x$ เมตร (โดย $0 < x < ${halfP}$)</div>
+                                <div>ฟังก์ชันพื้นที่คือ $A(x) = x(${halfP} - x) = ${halfP}x - x^2$</div>
+                                <div>หาอนุพันธ์: $A'(x) = ${halfP} - 2x$ และ $A''(x) = -2 < 0$ (ยืนยันว่าให้พื้นที่มากที่สุด)</div>
+                                <div>ตั้ง $A'(x) = 0 \\implies ${halfP} - 2x = 0 \\implies x = ${xOpt}$ เมตร และความยาว $= ${halfP} - ${xOpt} = ${xOpt}$ เมตร</div>
+                                <div class="font-semibold text-emerald-800">
+                                    ดังนั้น แปลงผักต้องกว้าง $\\mathbf{${xOpt}}$ เมตร ยาว $\\mathbf{${xOpt}}$ เมตร และมีพื้นที่มากที่สุดเท่ากับ $\\mathbf{${formatNum(maxArea)}}$ ตารางเมตร
+                                </div>
+                            </div>
+                        `
+                    });
+                }
+            }
+
+            currentWorksheetData = items;
+            renderWorksheet();
+        }
+
+        function renderWorksheet() {
+            const container = document.getElementById("worksheet-container");
+            container.innerHTML = currentWorksheetData.map(item => `
+                <div class="avoid-break border border-slate-300 rounded-2xl p-5 bg-white shadow-2xs">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-md bg-slate-800 text-white font-heading font-bold text-xs">ข้อที่ ${item.num}</span>
+                            <span class="font-heading font-semibold text-indigo-700 text-sm">${item.topic}</span>
+                        </div>
+                        <span class="text-xs font-heading font-medium text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full">(${item.score} คะแนน)</span>
+                    </div>
+
+                    <div class="text-slate-900 text-sm sm:text-base mb-3 leading-relaxed">
+                        ${item.prompt}
+                    </div>
+
+                    <!-- พื้นที่เว้นว่างบรรทัดสำหรับนักเรียนเขียน -->
+                    <div class="mt-2 pt-1">
+                        <div class="text-xs font-semibold text-slate-500 mb-1">วิธีทำ:</div>
+                        <div class="writing-lines w-full rounded-lg border border-slate-200 px-3" style="height: ${item.lines * 32}px;"></div>
+                    </div>
+
+                    <!-- กล่องเฉลยสำหรับครู -->
+                    <div class="teacher-solution ${isTeacherMode ? '' : 'hidden'} mt-4 p-4 rounded-xl bg-emerald-50/95 border border-emerald-300 text-sm text-slate-800">
+                        <div class="flex items-center gap-1.5 font-heading font-bold text-emerald-800 mb-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <span>เฉลยแนวทางแสดงวิธีทำ (ข้อที่ ${item.num})</span>
+                        </div>
+                        ${item.solution}
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        // ============================================================================
+        // 2. สร้างแบบทดสอบปรนัย 4 ตัวเลือก จำนวน 30 ข้อ (ง่าย 10, ปานกลาง 10, ยาก 10)
+        // ============================================================================
+        function generateQuiz30() {
+            const questions = [];
+            const choiceLabels = ['ก', 'ข', 'ค', 'ง'];
+
+            function createMC(level, kpa, topicTag, questionHtml, correctAns, distractors, explanationHtml) {
+                const uniqueDistractors = [];
+                for (let d of distractors) {
+                    if (d !== correctAns && !uniqueDistractors.includes(d)) {
+                        uniqueDistractors.push(d);
+                    }
+                    if (uniqueDistractors.length === 3) break;
+                }
+                let fallbackCounter = 2;
+                while (uniqueDistractors.length < 3) {
+                    const candidate = `$x = ${randNonZero(-12, 12) + fallbackCounter}$`;
+                    if (candidate !== correctAns && !uniqueDistractors.includes(candidate)) {
+                        uniqueDistractors.push(candidate);
+                    }
+                    fallbackCounter++;
+                }
+                const allOptions = shuffle([correctAns, ...uniqueDistractors]);
+                const correctIndex = allOptions.indexOf(correctAns);
+                return {
+                    level,
+                    kpa,
+                    topicTag,
+                    questionHtml,
+                    options: allOptions,
+                    correctIndex,
+                    correctLabel: choiceLabels[correctIndex],
+                    explanationHtml
+                };
+            }
+
+            // ------------------------------------------------------------------------
+            // ระดับที่ 1: ระดับง่าย (ข้อที่ 1 - 10) - ความเข้าใจนิยาม, จุดวิกฤต, ทดสอบ f'' เบื้องต้น
+            // ------------------------------------------------------------------------
+
+            // ข้อ 1: เงื่อนไขฟังก์ชันเพิ่มและฟังก์ชันลด
+            {
+                questions.push(createMC(
+                    "ง่าย", "K", "นิยามฟังก์ชันเพิ่ม-ลด",
+                    `กำหนดให้ $f$ เป็นฟังก์ชันที่หาอนุพันธ์ได้บนช่วงเปิด $(a, b)$ ข้อใดกล่าวได้ถูกต้อง`,
+                    `ถ้า $f'(x) > 0$ สำหรับทุก $x \\in (a, b)$ แล้ว $f$ เป็นฟังก์ชันเพิ่มบน $(a, b)$`,
+                    [
+                        `ถ้า $f'(x) > 0$ สำหรับทุก $x \\in (a, b)$ แล้ว $f$ เป็นฟังก์ชันลดบน $(a, b)$`,
+                        `ถ้า $f''(x) > 0$ สำหรับทุก $x \\in (a, b)$ แล้ว $f$ เป็นฟังก์ชันเพิ่มบน $(a, b)$`,
+                        `ถ้า $f'(x) = 0$ สำหรับทุก $x \\in (a, b)$ แล้ว $f$ เป็นฟังก์ชันเพิ่มบน $(a, b)$`
+                    ],
+                    `ความชันของเส้นสัมผัส $f'(x) > 0$ แสดงว่ากราฟมีทิศทางพุ่งขึ้นจากซ้ายไปขวา จึงเป็นฟังก์ชันเพิ่ม`
+                ));
+            }
+
+            // ข้อ 2: การทดสอบค่าสูงสุดสัมพัทธ์ด้วยอนุพันธ์อันดับที่ 2
+            {
+                const c = randNonZero(-4, 5);
+                questions.push(createMC(
+                    "ง่าย", "K", "การทดสอบด้วย f''",
+                    `กำหนดให้ $f'(${c}) = 0$ และ $f''(${c}) = -5$ ข้อใดสรุปเกี่ยวกับกราฟของ $f$ ที่จุด $x = ${c}$ ได้ถูกต้อง`,
+                    `ให้จุดสูงสุดสัมพัทธ์ และกราฟมีลักษณะเว้าคว่ำรอบจุด $x = ${c}$`,
+                    [
+                        `ให้จุดต่ำสุดสัมพัทธ์ และกราฟมีลักษณะเว้าหงายรอบจุด $x = ${c}$`,
+                        `ให้จุดสูงสุดสัมพัทธ์ และกราฟมีลักษณะเว้าหงายรอบจุด $x = ${c}$`,
+                        `เป็นจุดเปลี่ยนเว้าและไม่ให้ค่าสุดขีดสัมพัทธ์`
+                    ],
+                    `เมื่อ $f'(c) = 0$ และ $f''(c) < 0$ กราฟจะมีลักษณะเว้าคว่ำ ทำให้จุด $x = ${c}$ เป็นจุดสูงสุดสัมพัทธ์`
+                ));
+            }
+
+            // ข้อ 3: การทดสอบค่าต่ำสุดสัมพัทธ์ด้วยอนุพันธ์อันดับที่ 2
+            {
+                const c = randNonZero(-4, 5);
+                questions.push(createMC(
+                    "ง่าย", "K", "การทดสอบด้วย f''",
+                    `กำหนดให้ $f'(${c}) = 0$ และ $f''(${c}) = 4$ ข้อใดสรุปได้ถูกต้อง`,
+                    `ฟังก์ชัน $f$ มีค่าต่ำสุดสัมพัทธ์ที่ $x = ${c}$`,
+                    [
+                        `ฟังก์ชัน $f$ มีค่าสูงสุดสัมพัทธ์ที่ $x = ${c}$`,
+                        `ฟังก์ชัน $f$ เป็นฟังก์ชันลดที่ $x = ${c}$`,
+                        `ไม่สามารถสรุปค่าสุดขีดสัมพัทธ์ที่ $x = ${c}$ ได้`
+                    ],
+                    `เมื่อ $f'(${c}) = 0$ และ $f''(${c}) = 4 > 0$ กราฟเว้าหงาย จึงให้ค่าต่ำสุดสัมพัทธ์ที่ $x = ${c}$`
+                ));
+            }
+
+            // ข้อ 4: หาค่าวิกฤตของพหุนามกำลังสอง f(x) = a*x^2 + b*x + c
+            {
+                const a = choice([1, 2, 3]);
+                const crit = randNonZero(-5, 5);
+                const b = -2 * a * crit;
+                const c = randNonZero(-8, 8);
+                questions.push(createMC(
+                    "ง่าย", "P", "การหาค่าวิกฤต",
+                    `ค่าวิกฤตของฟังก์ชัน $f(x) = ${formatPoly2(a, b, c)}$ เท่ากับข้อใด`,
+                    `$x = ${crit}$`,
+                    [`$x = ${-crit}$`, `$x = ${2 * crit}$`, `$x = 0$`],
+                    `$f'(x) = ${2 * a}x ${b >= 0 ? `+ ${b}` : `- ${Math.abs(b)}`} = 0 \\implies x = ${crit}$`
+                ));
+            }
+
+            // ข้อ 5: ช่วงฟังก์ชันเพิ่มของพหุนามกำลังสองหงาย
+            {
+                const crit = randNonZero(-4, 4);
+                const b = -2 * crit;
+                const c = randInt(-5, 5);
+                questions.push(createMC(
+                    "ง่าย", "P", "ช่วงฟังก์ชันเพิ่ม-ลด",
+                    `ฟังก์ชัน $f(x) = ${formatPoly2(1, b, c)}$ เป็นฟังก์ชันเพิ่มบนช่วงใด`,
+                    `$(${crit}, \\infty)$`,
+                    [`$(-\\infty, ${crit})$`, `$(-${crit}, \\infty)$`, `$(-\\infty, -${crit})$`],
+                    `$f'(x) = 2x ${b >= 0 ? `+ ${b}` : `- ${Math.abs(b)}`} > 0 \\implies x > ${crit}$ นั่นคือช่วง $(${crit}, \\infty)$`
+                ));
+            }
+
+            // ข้อ 6: ช่วงฟังก์ชันลดของพหุนามกำลังสองคว่ำ
+            {
+                const crit = randNonZero(-4, 4);
+                const b = 2 * crit; // -x^2 + 2*crit*x + c => f'(x) = -2x + 2*crit < 0 => x > crit
+                const c = randInt(-5, 5);
+                questions.push(createMC(
+                    "ง่าย", "P", "ช่วงฟังก์ชันเพิ่ม-ลด",
+                    `ฟังก์ชัน $f(x) = ${formatPoly2(-1, b, c)}$ เป็นฟังก์ชันลดบนช่วงใด`,
+                    `$(${crit}, \\infty)$`,
+                    [`$(-\\infty, ${crit})$`, `$(-${crit}, \\infty)$`, `$(0, ${crit})$`],
+                    `$f'(x) = -2x ${b >= 0 ? `+ ${b}` : `- ${Math.abs(b)}`} < 0 \\implies 2x > ${2 * crit} \\implies x > ${crit}$`
+                ));
+            }
+
+            // ข้อ 7: ค่าต่ำสุดสัมพัทธ์ของฟังก์ชันกำลังสอง
+            {
+                const crit = randNonZero(-3, 3);
+                const minVal = randNonZero(-6, 6);
+                // f(x) = (x - crit)^2 + minVal = x^2 - 2*crit*x + (crit^2 + minVal)
+                const b = -2 * crit;
+                const c = crit * crit + minVal;
+                questions.push(createMC(
+                    "ง่าย", "P", "ค่าสุดขีดสัมพัทธ์",
+                    `ค่าต่ำสุดสัมพัทธ์ของฟังก์ชัน $f(x) = ${formatPoly2(1, b, c)}$ เท่ากับข้อใด`,
+                    `$${minVal}$`,
+                    [`$${crit}$`, `$${-minVal}$`, `$${c}$`],
+                    `$f'(x) = 2x ${b >= 0 ? `+ ${b}` : `- ${Math.abs(b)}`} = 0 \\implies x = ${crit}$ แทนค่าได้ $f(${crit}) = ${minVal}$`
+                ));
+            }
+
+            // ข้อ 8: นิยามจุดวิกฤตเมื่อ f'(c) หาค่าไม่ได้
+            {
+                const c = randInt(1, 5);
+                questions.push(createMC(
+                    "ง่าย", "K", "นิยามจุดวิกฤต",
+                    `กำหนด $f(x) = |x - ${c}|$ ข้อใดกล่าวถูกต้องเกี่ยวกับจุด $x = ${c}$`,
+                    `$x = ${c}$ เป็นค่าวิกฤตของ $f$ เพราะ $f(${c})$ หาค่าได้ แต่ $f'(${c})$ หาค่าไม่ได้`,
+                    [
+                        `$x = ${c}$ ไม่เป็นค่าวิกฤต เพราะ $f'(${c}) \\neq 0$`,
+                        `$x = ${c}$ เป็นจุดสูงสุดสัมพัทธ์ของฟังก์ชัน $f$`,
+                        `$x = ${c}$ เป็นจุดเปลี่ยนเว้าของฟังก์ชัน $f$`
+                    ],
+                    `ค่าวิกฤต $c$ คือค่าในโดเมนที่ทำให้ $f'(c) = 0$ หรือ $f'(c)$ หาค่าไม่ได้ กราฟ $f(x) = |x - ${c}|$ มีมุมแหลมที่ $x = ${c}$ จึงหาอนุพันธ์ไม่ได้`
+                ));
+            }
+
+            // ข้อ 9: ตรวจสอบความเข้าใจเรื่องจุดปลายช่วงปิด [a, b]
+            {
+                questions.push(createMC(
+                    "ง่าย", "K", "ค่าสุดขีดสัมบูรณ์บน [a, b]",
+                    `ในการหาค่าสูงสุดสัมบูรณ์และค่าต่ำสุดสัมบูรณ์ของฟังก์ชันต่อเนื่อง $f$ บนช่วงปิด $[a, b]$ จะต้องนำค่าของ $f(x)$ ที่จุดใดมาเปรียบเทียบกัน`,
+                    `ค่าของ $f$ ที่จุดวิกฤตทุกจุดใน $(a, b)$ และจุดปลายช่วง $f(a), f(b)$`,
+                    [
+                        `ค่าของ $f$ ที่จุดวิกฤตใน $(a, b)$ เท่านั้น โดยไม่ต้องพิจารณาจุดปลายช่วง`,
+                        `ค่าของ $f'(a)$ และ $f'(b)$ ที่จุดปลายช่วงเท่านั้น`,
+                        `ค่าของ $f''(x)$ ที่จุดวิกฤตทั้งหมดใน $(a, b)$`
+                    ],
+                    `ทฤษฎีบทค่าสุดขีดระบุว่าค่าสุดขีดสัมบูรณ์บนช่วงปิด $[a, b]$ จะเกิดขึ้นที่จุดวิกฤตภายใน $(a, b)$ หรือที่จุดปลายช่วง $x = a$ หรือ $x = b$`
+                ));
+            }
+
+            // ข้อ 10: อ่านค่าวิกฤตจากรูปแยกตัวประกอบของ f'(x)
+            {
+                const r1 = randInt(-3, 0);
+                const r2 = randInt(1, 4);
+                questions.push(createMC(
+                    "ง่าย", "K", "การหาค่าวิกฤต",
+                    `กำหนดให้ฟังก์ชันพหุนาม $f$ มีอนุพันธ์คือ $f'(x) = 3${formatFactor(r1)}${formatFactor(r2)}$ ค่าวิกฤตของ $f$ คือข้อใด`,
+                    `$x = ${r1}$ และ $x = ${r2}$`,
+                    [
+                        `$x = ${-r1}$ และ $x = ${-r2}$`,
+                        `$x = 3, ${r1}$ และ $${r2}$`,
+                        `$x = ${r1 + r2}$ เท่านั้น`
+                    ],
+                    `ตั้ง $f'(x) = 0 \\implies 3${formatFactor(r1)}${formatFactor(r2)} = 0 \\implies x = ${r1}$ หรือ $x = ${r2}$`
+                ));
+            }
+
+            // ------------------------------------------------------------------------
+            // ระดับที่ 2: ระดับปานกลาง (ข้อที่ 11 - 20) - พหุนามกำลังสาม, ทดสอบ f' และ f'', ช่วงปิด [a,b]
+            // ------------------------------------------------------------------------
+
+            // ข้อ 11: ช่วงฟังก์ชันลดของพหุนามกำลังสาม
+            {
+                const cub = genNiceCubic(1);
+                questions.push(createMC(
+                    "ปานกลาง", "P", "ช่วงฟังก์ชันเพิ่ม-ลด",
+                    `ฟังก์ชัน $f(x) = ${cub.fStr}$ เป็นฟังก์ชันลดบนช่วงใด`,
+                    `$(${cub.r1}, ${cub.r2})$`,
+                    [
+                        `$(-\\infty, ${cub.r1}) \\cup (${cub.r2}, \\infty)$`,
+                        `$(-${cub.r2}, -${cub.r1})$`,
+                        `$(${cub.r1}, \\infty)$`
+                    ],
+                    `$f'(x) = 3${formatFactor(cub.r1)}${formatFactor(cub.r2)} < 0$ จะได้ช่วงคำตอบอยู่ระหว่างรากทั้งสอง คือ $(${cub.r1}, ${cub.r2})$`
+                ));
+            }
+
+            // ข้อ 12: ช่วงฟังก์ชันเพิ่มของพหุนามกำลังสามสัมประสิทธิ์นำติดลบ
+            {
+                const cub = genNiceCubic(-1);
+                questions.push(createMC(
+                    "ปานกลาง", "P", "ช่วงฟังก์ชันเพิ่ม-ลด",
+                    `ฟังก์ชัน $f(x) = ${cub.fStr}$ เป็นฟังก์ชันเพิ่มบนช่วงใด`,
+                    `$(${cub.r1}, ${cub.r2})$`,
+                    [
+                        `$(-\\infty, ${cub.r1}) \\cup (${cub.r2}, \\infty)$`,
+                        `$(-\\infty, ${cub.r1})$`,
+                        `$(${cub.r2}, \\infty)$`
+                    ],
+                    `$f'(x) = -3${formatFactor(cub.r1)}${formatFactor(cub.r2)} > 0 \\implies ${formatFactor(cub.r1)}${formatFactor(cub.r2)} < 0$ จึงได้ช่วง $(${cub.r1}, ${cub.r2})$`
+                ));
+            }
+
+            // ข้อ 13: หาค่าสูงสุดสัมพัทธ์ของพหุนามกำลังสาม
+            {
+                const cub = genNiceCubic(1);
+                const maxVal = cub.evalF(cub.r1);
+                const minVal = cub.evalF(cub.r2);
+                questions.push(createMC(
+                    "ปานกลาง", "P", "ค่าสูงสุดสัมพัทธ์",
+                    `ค่าสูงสุดสัมพัทธ์ของฟังก์ชัน $f(x) = ${cub.fStr}$ เท่ากับข้อใด`,
+                    `$${maxVal}$`,
+                    [`$${minVal}$`, `$${cub.r1}$`, `$${cub.r2}$`],
+                    `$f'(x) = 0$ ที่ $x = ${cub.r1}, ${cub.r2}$ โดย $f''(${cub.r1}) = ${cub.evalF2(cub.r1)} < 0$ จึงเกิดค่าสูงสุดสัมพัทธ์ที่ $x = ${cub.r1}$ มีค่า $f(${cub.r1}) = ${maxVal}$`
+                ));
+            }
+
+            // ข้อ 14: หาค่าต่ำสุดสัมพัทธ์ของพหุนามกำลังสาม
+            {
+                const cub = genNiceCubic(1);
+                const maxVal = cub.evalF(cub.r1);
+                const minVal = cub.evalF(cub.r2);
+                questions.push(createMC(
+                    "ปานกลาง", "P", "ค่าต่ำสุดสัมพัทธ์",
+                    `ค่าต่ำสุดสัมพัทธ์ของฟังก์ชัน $f(x) = ${cub.fStr}$ เท่ากับข้อใด`,
+                    `$${minVal}$`,
+                    [`$${maxVal}$`, `$${cub.r2}$`, `$${cub.d}$`],
+                    `$f''(${cub.r2}) = ${cub.evalF2(cub.r2)} > 0$ จึงเกิดค่าต่ำสุดสัมพัทธ์ที่ $x = ${cub.r2}$ มีค่า $f(${cub.r2}) = ${minVal}$`
+                ));
+            }
+
+            // ข้อ 15: การทดสอบด้วยอนุพันธ์อันดับที่ 1 (First Derivative Test)
+            {
+                const c = randInt(-2, 4);
+                questions.push(createMC(
+                    "ปานกลาง", "K", "การทดสอบด้วยอนุพันธ์อันดับ 1",
+                    `ในการทดสอบด้วยอนุพันธ์อันดับที่ 1 ถ้า $f'(x)$ เปลี่ยนเครื่องหมายจาก <strong>ลบเป็นบวก</strong> เมื่อ $x$ เคลื่อนผ่านจุดวิกฤต $c = ${c}$ จากซ้ายไปขวา ข้อใดสรุปถูกต้อง`,
+                    `ฟังก์ชัน $f$ มีค่าต่ำสุดสัมพัทธ์ที่ $x = ${c}$`,
+                    [
+                        `ฟังก์ชัน $f$ มีค่าสูงสุดสัมพัทธ์ที่ $x = ${c}$`,
+                        `ฟังก์ชัน $f$ ไม่มีค่าสุดขีดสัมพัทธ์ที่ $x = ${c}$`,
+                        `ฟังก์ชัน $f$ มีจุดเปลี่ยนเว้าที่ $x = ${c}$`
+                    ],
+                    `ทางซ้าย $f'(x) < 0$ (กราฟลดลง) และทางขวา $f'(x) > 0$ (กราฟเพิ่มขึ้น) กราฟจึงหักขึ้นเป็นจุดต่ำสุดสัมพัทธ์ที่ $x = ${c}$`
+                ));
+            }
+
+            // ข้อ 16: หาค่าสูงสุดสัมบูรณ์บนช่วงปิด [a, b] ของพหุนามกำลังสอง
+            {
+                const crit = 2;
+                // f(x) = x^2 - 4x + 5 บนช่วง [0, 5] -> f(0)=5, f(2)=1, f(5)=10 -> สูงสุดสัมบูรณ์ = 10
+                const k = randInt(1, 5);
+                const f0 = k;
+                const f2 = 4 - 8 + k;
+                const f5 = 25 - 20 + k;
+                questions.push(createMC(
+                    "ปานกลาง", "P", "ค่าสูงสุดสัมบูรณ์บน [a, b]",
+                    `ค่าสูงสุดสัมบูรณ์ของฟังก์ชัน $f(x) = x^2 - 4x + ${k}$ บนช่วงปิด $[0, 5]$ เท่ากับข้อใด`,
+                    `$${f5}$`,
+                    [`$${f0}$`, `$${f2}$`, `$5$`],
+                    `จุดวิกฤตคือ $x = 2 \\in (0, 5)$ เปรียบเทียบค่า $f(0) = ${f0}$, $f(2) = ${f2}$ และ $f(5) = ${f5}$ จะได้ค่าสูงสุดสัมบูรณ์เท่ากับ $${f5}$`
+                ));
+            }
+
+            // ข้อ 17: หาค่าต่ำสุดสัมบูรณ์บนช่วงปิด [a, b] ของพหุนามกำลังสาม
+            {
+                // f(x) = x^3 - 3x + 2 บนช่วง [-2, 2]
+                // f'(x) = 3x^2 - 3 = 0 => x = -1, 1
+                // f(-2) = -8 + 6 + 2 = 0; f(-1) = -1 + 3 + 2 = 4; f(1) = 1 - 3 + 2 = 0; f(2) = 8 - 6 + 2 = 4
+                const c = randInt(1, 4);
+                const minVal = -2 + c; // ที่ x = -2 และ x = 1 ได้ c - 2
+                const maxVal = 2 + c;  // ที่ x = -1 และ x = 2 ได้ c + 2
+                questions.push(createMC(
+                    "ปานกลาง", "P", "ค่าต่ำสุดสัมบูรณ์บน [a, b]",
+                    `ค่าต่ำสุดสัมบูรณ์ของฟังก์ชัน $f(x) = x^3 - 3x + ${c}$ บนช่วงปิด $[-2, 2]$ เท่ากับข้อใด`,
+                    `$${minVal}$`,
+                    [`$${maxVal}$`, `$${c}$`, `$-1$`],
+                    `จุดวิกฤตคือ $x = -1, 1$ คำนวณ $f(-2) = ${minVal}$, $f(-1) = ${maxVal}$, $f(1) = ${minVal}$ และ $f(2) = ${maxVal}$ ดังนั้นค่าต่ำสุดสัมบูรณ์คือ $${minVal}$`
+                ));
+            }
+
+            // ข้อ 18: หาจุดเปลี่ยนเว้า (Inflection Point) ของพหุนามกำลังสาม
+            {
+                const cub = genNiceCubic(1);
+                const xInf = (cub.r1 + cub.r2) / 2;
+                const yInf = cub.evalF(xInf);
+                questions.push(createMC(
+                    "ปานกลาง", "P", "จุดเปลี่ยนเว้าและความเว้า",
+                    `จุดเปลี่ยนเว้า (Point of Inflection) ของกราฟ $f(x) = ${cub.fStr}$ คือจุดในข้อใด`,
+                    `$(${xInf}, ${yInf})$`,
+                    [
+                        `$(${cub.r1}, ${cub.evalF(cub.r1)})$`,
+                        `$(${cub.r2}, ${cub.evalF(cub.r2)})$`,
+                        `$(${-xInf}, ${yInf})$`
+                    ],
+                    `ตั้ง $f''(x) = ${cub.f2Str} = 0 \\implies x = ${xInf}$ แทนค่าได้ $f(${xInf}) = ${yInf}$ จุดเปลี่ยนเว้าคือ $(${xInf}, ${yInf})$`
+                ));
+            }
+
+            // ข้อ 19: ฟังก์ชันที่มีจุดวิกฤตแต่ไม่ให้ค่าสุดขีดสัมพัทธ์ (เช่น f(x) = x^3 + c)
+            {
+                const k = randNonZero(-5, 5);
+                questions.push(createMC(
+                    "ปานกลาง", "K", "วิเคราะห์จุดวิกฤต",
+                    `พิจารณาฟังก์ชัน $f(x) = x^3 + ${k >= 0 ? k : `(${k})`}$ ที่จุด $x = 0$ ข้อใดกล่าวถูกต้อง`,
+                    `$x = 0$ เป็นจุดวิกฤต แต่ไม่ให้ทั้งค่าสูงสุดสัมพัทธ์และค่าต่ำสุดสัมพัทธ์`,
+                    [
+                        `$x = 0$ ให้ค่าต่ำสุดสัมพัทธ์เท่ากับ $${k}$`,
+                        `$x = 0$ ให้ค่าสูงสุดสัมพัทธ์เท่ากับ $${k}$`,
+                        `$x = 0$ ไม่เป็นจุดวิกฤตของฟังก์ชัน $f$`
+                    ],
+                    `$f'(x) = 3x^2 = 0 \\implies x = 0$ เป็นจุดวิกฤต แต่ $f'(x) > 0$ ทั้งทางซ้ายและขวาของ $0$ จึงไม่เปลี่ยนทิศทางและไม่ให้ค่าสุดขีด`
+                ));
+            }
+
+            // ข้อ 20: ผลต่างระหว่างค่าสูงสุดสัมพัทธ์และค่าต่ำสุดสัมพัทธ์
+            {
+                const cub = genNiceCubic(1);
+                const maxVal = cub.evalF(cub.r1);
+                const minVal = cub.evalF(cub.r2);
+                const diff = maxVal - minVal;
+                questions.push(createMC(
+                    "ปานกลาง", "P", "ค่าสุดขีดสัมพัทธ์",
+                    `ผลต่างระหว่างค่าสูงสุดสัมพัทธ์กับค่าต่ำสุดสัมพัทธ์ของฟังก์ชัน $f(x) = ${cub.fStr}$ เท่ากับเท่าใด`,
+                    `$${diff}$`,
+                    [`$${maxVal + minVal}$`, `$${cub.r2 - cub.r1}$`, `$${diff / 2}$`],
+                    `ค่าสูงสุดสัมพัทธ์คือ $f(${cub.r1}) = ${maxVal}$ และค่าต่ำสุดสัมพัทธ์คือ $f(${cub.r2}) = ${minVal}$ ผลต่างเท่ากับ $${maxVal} - (${minVal}) = ${diff}$`
+                ));
+            }
+
+            // ------------------------------------------------------------------------
+            // ระดับที่ 3: ระดับยาก/ประยุกต์ (ข้อที่ 21 - 30) - หาตัวแปร a,b, ฟังก์ชันกำลังสี่, ตรรกยะ, โจทย์ปัญหา
+            // ------------------------------------------------------------------------
+
+            // ข้อ 21: หาค่าคงตัว a และ b เมื่อกำหนดจุดสุดขีดสัมพัทธ์ของพหุนามกำลังสาม
+            {
+                // f(x) = x^3 + a*x^2 + b*x + 1 มีจุดวิกฤตที่ x = -1 และ x = 3
+                // f'(x) = 3(x + 1)(x - 3) = 3x^2 - 6x - 9 => 2a = -6 => a = -3, b = -9
+                const r1 = -1, r2 = 3;
+                const a = -3, b = -9;
+                questions.push(createMC(
+                    "ยาก", "A", "หาค่าคงตัวจากเงื่อนไขจุดวิกฤต",
+                    `กำหนดให้ฟังก์ชัน $f(x) = x^3 + ax^2 + bx + 5$ มีจุดวิกฤตที่ $x = -1$ และ $x = 3$ แล้วค่าของ $a + b$ เท่ากับเท่าใด`,
+                    `$-12$`,
+                    [`$-6$`, `$6$`, `$12$`],
+                    `เนื่องจาก $f'(-1) = 0$ และ $f'(3) = 0$ จะได้ $f'(x) = 3(x+1)(x-3) = 3x^2 - 6x - 9$ เทียบกับ $3x^2 + 2ax + b$ ได้ $a = -3, b = -9$ ดังนั้น $a + b = -12$`
+                ));
+            }
+
+            // ข้อ 22: หาค่าคงตัวเมื่อกำหนดค่าสูงสุดสัมพัทธ์เท่ากับค่าที่กำหนด
+            {
+                // f(x) = -x^3 + 3x + k มีค่าสูงสุดสัมพัทธ์เท่ากับ 10
+                // f'(x) = -3x^2 + 3 = 0 => x = -1, 1 -> f''(1) = -6 < 0 (สูงสุดที่ x=1)
+                // f(1) = -1 + 3 + k = 2 + k = 10 => k = 8
+                const targetMax = randInt(8, 15);
+                const k = targetMax - 2;
+                questions.push(createMC(
+                    "ยาก", "A", "หาค่าคงตัวจากค่าสูงสุดสัมพัทธ์",
+                    `ถ้าฟังก์ชัน $f(x) = -x^3 + 3x + k$ มีค่าสูงสุดสัมพัทธ์เท่ากับ $${targetMax}$ แล้วค่าของ $k$ เท่ากับเท่าใด`,
+                    `$${k}$`,
+                    [`$${targetMax + 2}$`, `$${targetMax - 4}$`, `$${targetMax}$`],
+                    `$f'(x) = -3x^2 + 3 = 0 \\implies x = \\pm 1$ โดย $f''(1) = -6 < 0$ จึงสูงสุดสัมพัทธ์ที่ $x = 1$ จะได้ $f(1) = 2 + k = ${targetMax} \\implies k = ${k}$`
+                ));
+            }
+
+            // ข้อ 23: ฟังก์ชันพหุนามกำลังสี่ f(x) = x^4 - 2a^2 x^2 + c
+            {
+                const a = choice([1, 2]);
+                const c = randInt(2, 6);
+                // f(x) = x^4 - 2*a^2*x^2 + c => f'(x) = 4x(x^2 - a^2) = 0 => x = -a, 0, a
+                // ค่าต่ำสุดสัมพัทธ์เกิดที่ x = ±a มีค่าเท่ากับ a^4 - 2a^4 + c = c - a^4
+                const minVal = c - Math.pow(a, 4);
+                questions.push(createMC(
+                    "ยาก", "P", "ค่าสุดขีดพหุนามกำลังสี่",
+                    `ค่าต่ำสุดสัมพัทธ์ของฟังก์ชัน $f(x) = x^4 - ${2 * a * a}x^2 + ${c}$ เท่ากับข้อใด`,
+                    `$${minVal}$`,
+                    [`$${c}$`, `$${c + Math.pow(a, 4)}$`, `$0$`],
+                    `$f'(x) = 4x^3 - ${4 * a * a}x = 4x(x - ${a})(x + ${a}) = 0 \\implies x = 0, \\pm ${a}$ โดย $f''(\\pm ${a}) > 0$ ให้ค่าต่ำสุดสัมพัทธ์ $f(\\pm ${a}) = ${minVal}$`
+                ));
+            }
+
+            // ข้อ 24: ฟังก์ชันตรรกยะ f(x) = x + a^2 / x (สำหรับ x > 0)
+            {
+                const a = choice([2, 3, 4, 5]);
+                const minVal = 2 * a;
+                questions.push(createMC(
+                    "ยาก", "A", "ค่าสุดขีดฟังก์ชันตรรกยะ",
+                    `กำหนด $f(x) = x + \\frac{${a * a}}{x}$ สำหรับทุก $x > 0$ ค่าต่ำสุดสัมพัทธ์ของ $f$ เท่ากับข้อใด`,
+                    `$${minVal}$`,
+                    [`$${a}$`, `$${a * a}$`, `$${minVal + 1}$`],
+                    `$f'(x) = 1 - \\frac{${a * a}}{x^2} = 0 \\implies x^2 = ${a * a} \\implies x = ${a}$ (เพราะ $x > 0$) และ $f''(${a}) = \\frac{${2 * a * a}}{${a}^3} > 0$ ได้ค่าต่ำสุด $f(${a}) = ${a} + ${a} = ${minVal}$`
+                ));
+            }
+
+            // ข้อ 25: โจทย์ปัญหาผลคูณของสองจำนวนที่ผลบวกคงที่
+            {
+                const S = choice([16, 20, 24, 30]);
+                const x = S / 2;
+                const maxProd = x * x;
+                questions.push(createMC(
+                    "ยาก", "A", "โจทย์ประยุกต์ผลคูณสูงสุด",
+                    `ผลบวกของจำนวนจริงบวกสองจำนวนเท่ากับ $${S}$ ค่ามากที่สุดที่เป็นไปได้ของผลคูณของจำนวนทั้งสองเท่ากับข้อใด`,
+                    `$${maxProd}$`,
+                    [`$${maxProd - 4}$`, `$${S * 2}$`, `$${maxProd + 4}$`],
+                    `ให้สองจำนวนคือ $x$ และ $${S} - x$ ฟังก์ชันผลคูณ $P(x) = ${S}x - x^2$ จะได้ $P'(x) = ${S} - 2x = 0 \\implies x = ${x}$ ผลคูณมากที่สุดคือ $${x} \\times ${x} = ${maxProd}$`
+                ));
+            }
+
+            // ข้อ 26: โจทย์ปัญหาการตัดมุมกระดาษทำกล่องเปิดฝาให้ได้ปริมาตรมากที่สุด
+            {
+                // กระดาษสี่เหลี่ยมจัตุรัสยาวด้านละ 12 ซม. ตัดมุมทั้งสี่เป็นจัตุรัสยาวด้านละ x ซม.
+                // V(x) = x(12 - 2x)^2 = 4x^3 - 48x^2 + 144x
+                // V'(x) = 12x^2 - 96x + 144 = 12(x - 2)(x - 6) = 0 => x = 2 (เพราะ 0 < x < 6)
+                // V(2) = 2 * (8)^2 = 128 ลบ.ซม.
+                const side = choice([12, 18]);
+                const xCut = side / 6;
+                const maxVol = xCut * Math.pow(side - 2 * xCut, 2);
+                questions.push(createMC(
+                    "ยาก", "A", "โจทย์ประยุกต์ปริมาตรสูงสุด",
+                    `แผ่นกระดาษรูปสี่เหลี่ยมจัตุรัสยาวด้านละ $${side}$ เซนติเมตร ต้องการตัดมุมทั้งสี่ออกเป็นรูปสี่เหลี่ยมจัตุรัสยาวด้านละ $x$ เซนติเมตร แล้วพับขึ้นเป็นกล่องทรงสี่เหลี่ยมมุมฉากไม่มีฝา จะต้องตัดมุมยาวด้านละกี่เซนติเมตรจึงจะได้กล่องที่มีปริมาตรมากที่สุด`,
+                    `$${xCut}$ เซนติเมตร`,
+                    [
+                        `$${side / 4}$ เซนติเมตร`,
+                        `$${side / 3}$ เซนติเมตร`,
+                        `$${xCut + 1}$ เซนติเมตร`
+                    ],
+                    `ปริมาตร $V(x) = x(${side} - 2x)^2$ หาอนุพันธ์ $V'(x) = (${side} - 2x)(${side} - 6x) = 0$ เนื่องจาก $0 < x < ${side / 2}$ จะได้ $x = \\frac{${side}}{6} = ${xCut}$ เซนติเมตร`
+                ));
+            }
+
+            // ข้อ 27: การหาช่วงที่ฟังก์ชันเพิ่มและเว้าหงายพร้อมกัน (f'(x) > 0 และ f''(x) > 0)
+            {
+                // f(x) = x^3 - 3x^2 - 9x + 5 -> f'(x) = 3(x+1)(x-3) > 0 => x < -1 หรือ x > 3
+                // f''(x) = 6x - 6 > 0 => x > 1
+                // อินเตอร์เซกชัน: x > 3 -> ช่วง (3, inf)
+                questions.push(createMC(
+                    "ยาก", "A", "วิเคราะห์ f' และ f'' ร่วมกัน",
+                    `กำหนด $f(x) = x^3 - 3x^2 - 9x + 5$ ช่วงของค่า $x$ ที่ทำให้ $f$ เป็น<strong>ฟังก์ชันเพิ่ม</strong>และกราฟมีลักษณะ<strong>เว้าหงาย</strong>พร้อมกันคือช่วงใด`,
+                    `$(3, \\infty)$`,
+                    [`$(1, \\infty)$`, `$(-1, 3)$`, `$(-\\infty, -1)$`],
+                    `ฟังก์ชันเพิ่มเมื่อ $f'(x) = 3(x+1)(x-3) > 0 \\implies x \\in (-\\infty, -1) \\cup (3, \\infty)$ และเว้าหงายเมื่อ $f''(x) = 6x - 6 > 0 \\implies x > 1$ นำมาอินเตอร์เซกกันได้ $(3, \\infty)$`
+                ));
+            }
+
+            // ข้อ 28: ค่าสุดขีดสัมบูรณ์บนช่วงปิด [a, b] ที่จุดปลายช่วงชนะจุดวิกฤต
+            {
+                // f(x) = x^3 - 3x^2 + 4 บนช่วง [-1, 4]
+                // f'(x) = 3x(x - 2) = 0 => x = 0, 2
+                // f(-1) = 0, f(0) = 4, f(2) = 0, f(4) = 64 - 48 + 4 = 20 -> สูงสุดสัมบูรณ์ = 20 (เกิดที่จุดปลาย x=4)
+                questions.push(createMC(
+                    "ยาก", "P", "ค่าสุดขีดสัมบูรณ์บน [a, b]",
+                    `ค่าสูงสุดสัมบูรณ์ของฟังก์ชัน $f(x) = x^3 - 3x^2 + 4$ บนช่วงปิด $[-1, 4]$ เท่ากับข้อใด`,
+                    `$20$`,
+                    [`$4$`, `$0$`, `$16$`],
+                    `จุดวิกฤตคือ $x = 0, 2$ คำนวณ $f(-1) = 0$, $f(0) = 4$, $f(2) = 0$ และจุดปลายช่วง $f(4) = 20$ ดังนั้นค่าสูงสุดสัมบูรณ์คือ $20$`
+                ));
+            }
+
+            // ข้อ 29: ฟังก์ชันที่มีรากที่สอง f(x) = x * sqrt(8 - x^2) หรือคล้ายกัน
+            {
+                // f(x) = x^2 * e^(-x) หรือ f(x) = x / (x^2 + 4)
+                // ใช้ f(x) = x / (x^2 + 4) -> f'(x) = (4 - x^2) / (x^2 + 4)^2 = 0 => x = -2, 2
+                // ค่าสูงสุดสัมพัทธ์ที่ x = 2 คือ 2 / 8 = 1/4
+                const a = choice([2, 3, 4]);
+                const ans = formatFrac(1, 2 * a);
+                questions.push(createMC(
+                    "ยาก", "A", "ค่าสุดขีดฟังก์ชันตรรกยะ",
+                    `ค่าสูงสุดสัมพัทธ์ของฟังก์ชัน $f(x) = \\frac{x}{x^2 + ${a * a}}$ เท่ากับข้อใด`,
+                    `$${ans}$`,
+                    [`$${formatFrac(-1, 2 * a)}$`, `$${formatFrac(1, a)}$`, `$0$`],
+                    `$f'(x) = \\frac{(x^2 + ${a*a})(1) - x(2x)}{(x^2 + ${a*a})^2} = \\frac{${a*a} - x^2}{(x^2 + ${a*a})^2} = 0 \\implies x = \\pm ${a}$ โดยให้ค่าสูงสุดสัมพัทธ์ที่ $x = ${a}$ เท่ากับ $\\frac{${a}}{${2*a*a}} = ${ans}$`
+                ));
+            }
+
+            // ข้อ 30: สังเคราะห์กราฟอนุพันธ์ f'(x) เพื่อระบุจำนวนจุดสูงสุด/ต่ำสุดสัมพัทธ์
+            {
+                // กำหนด f'(x) = x(x - 1)^2 (x - 3)
+                // ที่ x = 0: f' เปลี่ยนจาก + เป็น - -> จุดสูงสุดสัมพัทธ์
+                // ที่ x = 1: f' เป็น - ทั้งซ้ายและขวา (กำลังสอง) -> ไม่เกิดค่าสุดขีด
+                // ที่ x = 3: f' เปลี่ยนจาก - เป็น + -> จุดต่ำสุดสัมพัทธ์
+                questions.push(createMC(
+                    "ยาก", "A", "สังเคราะห์กราฟของอนุพันธ์ f'(x)",
+                    `กำหนดให้ฟังก์ชันพหุนาม $f$ มีอนุพันธ์คือ $f'(x) = x(x - 1)^2(x - 3)$ ข้อใดสรุปเกี่ยวกับค่าสุดขีดสัมพัทธ์ของ $f$ ได้ถูกต้อง`,
+                    `มีจุดสูงสุดสัมพัทธ์ที่ $x = 0$ และมีจุดต่ำสุดสัมพัทธ์ที่ $x = 3$ (ที่ $x = 1$ ไม่เกิดค่าสุดขีด)`,
+                    [
+                        `มีจุดสูงสุดสัมพัทธ์ 2 จุด และมีจุดต่ำสุดสัมพัทธ์ 1 จุด`,
+                        `มีจุดต่ำสุดสัมพัทธ์ที่ $x = 0$ และมีจุดสูงสุดสัมพัทธ์ที่ $x = 3$`,
+                        `มีจุดวิกฤต 3 จุด และทุกจุดต่างให้ค่าสูงสุดหรือต่ำสุดสัมพัทธ์`
+                    ],
+                    `พิจารณาเครื่องหมายของ $f'(x) = x(x-1)^2(x-3)$: บน $(-\\infty, 0)$ เป็น $+$, บน $(0, 1)$ เป็น $-$, บน $(1, 3)$ เป็น $-$ และบน $(3, \\infty)$ เป็น $+$ จึงสูงสุดสัมพัทธ์ที่ $x=0$ และต่ำสุดสัมพัทธ์ที่ $x=3$`
+                ));
+            }
+
+            currentQuizData = questions;
+            userAnswers = {};
+            individualExplanations = {};
+            isGraded = false;
+            document.getElementById("score-display").classList.add("hidden");
+            renderQuiz30();
+        }
+
+        function renderQuiz30() {
+            const container = document.getElementById("quiz-container");
+            const choiceLabels = ['ก', 'ข', 'ค', 'ง'];
+
+            container.innerHTML = currentQuizData.map((q, idx) => {
+                let badgeColor = "bg-sky-100 text-sky-800 border-sky-200";
+                if (q.level === "ปานกลาง") badgeColor = "bg-amber-100 text-amber-800 border-amber-200";
+                if (q.level === "ยาก") badgeColor = "bg-rose-100 text-rose-800 border-rose-200";
+
+                const showExp = isTeacherMode || individualExplanations[idx];
+
+                const optionsHtml = q.options.map((opt, optIdx) => {
+                    const isSelected = userAnswers[idx] === optIdx;
+                    const isCorrectOpt = optIdx === q.correctIndex;
+
+                    let optStyle = "border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40";
+                    let circleStyle = "bg-slate-100 text-slate-700 border-slate-300";
+
+                    if ((isTeacherMode || individualExplanations[idx]) && isCorrectOpt) {
+                        optStyle = "border-emerald-500 bg-emerald-50/90 ring-1 ring-emerald-500";
+                        circleStyle = "bg-emerald-600 text-white border-emerald-600";
+                    } else if (isGraded) {
+                        if (isCorrectOpt) {
+                            optStyle = "border-emerald-500 bg-emerald-50/90";
+                            circleStyle = "bg-emerald-600 text-white border-emerald-600";
+                        } else if (isSelected && !isCorrectOpt) {
+                            optStyle = "border-rose-500 bg-rose-50/90";
+                            circleStyle = "bg-rose-600 text-white border-rose-600";
+                        }
+                    } else if (isSelected) {
+                        optStyle = "border-indigo-600 bg-indigo-50/80 ring-1 ring-indigo-600";
+                        circleStyle = "bg-indigo-600 text-white border-indigo-600";
+                    }
+
+                    return `
+                        <button type="button" onclick="selectAnswer(${idx}, ${optIdx})" class="option-label w-full text-left p-2.5 rounded-xl border ${optStyle} transition-all flex items-center gap-2.5 cursor-pointer">
+                            <span class="w-6 h-6 rounded-full border ${circleStyle} flex items-center justify-center text-xs font-heading font-bold shrink-0">
+                                ${choiceLabels[optIdx]}
+                            </span>
+                            <span class="text-sm text-slate-800 overflow-x-auto">${opt}</span>
+                        </button>
+                    `;
+                }).join("");
+
+                return `
+                    <div class="avoid-break border border-slate-200 rounded-2xl p-4 bg-white shadow-2xs flex flex-col justify-between">
+                        <div>
+                            <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="font-heading font-bold text-slate-800 text-sm">ข้อที่ ${idx + 1}.</span>
+                                    <span class="no-print text-[10px] font-heading font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">${q.kpa}</span>
+                                    <span class="no-print text-[10px] font-heading text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded">${q.topicTag}</span>
+                                </div>
+                                <div class="no-print flex items-center gap-1.5">
+                                    <span class="text-[11px] font-heading font-medium px-2 py-0.5 rounded-full border ${badgeColor}">ระดับ${q.level}</span>
+                                    <button type="button" onclick="toggleSingleExplanation(${idx})" title="ดูเฉลยเฉพาะข้อนี้" class="text-[11px] font-heading px-2 py-0.5 rounded-md border border-slate-300 hover:bg-slate-100 text-slate-600 cursor-pointer">
+                                        ${showExp ? 'ซ่อนเฉลย' : 'เฉลย'}
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="text-sm text-slate-900 mb-3 leading-relaxed">
+                                ${q.questionHtml}
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-auto">
+                            ${optionsHtml}
+                        </div>
+
+                        <!-- เฉลยรายข้อ -->
+                        <div class="teacher-solution ${showExp ? '' : 'hidden'} mt-3 pt-2.5 border-t border-emerald-200 text-xs text-emerald-950 bg-emerald-50/90 p-2.5 rounded-xl">
+                            <div class="font-heading font-bold text-emerald-800 mb-0.5">เฉลย: ข้อ ${q.correctLabel}</div>
+                            <div class="text-slate-700 leading-relaxed">${q.explanationHtml}</div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        // ============================================================================
+        // 3. การโต้ตอบของผู้ใช้ (เลือกคำตอบ, ตรวจคะแนน, สลับโหมดครู, สุ่มใหม่, พิมพ์)
+        // ============================================================================
+        function selectAnswer(qIdx, optIdx) {
+            if (isGraded) return;
+            userAnswers[qIdx] = optIdx;
+            renderQuiz30();
+            typesetMath();
+        }
+
+        function toggleSingleExplanation(qIdx) {
+            individualExplanations[qIdx] = !individualExplanations[qIdx];
+            renderQuiz30();
+            typesetMath();
+        }
+
+        function gradeQuiz() {
+            isGraded = true;
+            let score = 0;
+            currentQuizData.forEach((q, idx) => {
+                if (userAnswers[idx] === q.correctIndex) {
+                    score++;
+                }
+            });
+            document.getElementById("score-value").textContent = score;
+            document.getElementById("score-display").classList.remove("hidden");
+            renderQuiz30();
+            typesetMath();
+            showToast(`ตรวจคำตอบเรียบร้อย! คุณได้ ${score} จาก 30 คะแนน`);
+        }
+
+        function toggleTeacherKey() {
+            isTeacherMode = !isTeacherMode;
+            const btn = document.getElementById("btn-toggle-key");
+            const txt = document.getElementById("text-toggle-key");
+
+            if (isTeacherMode) {
+                btn.classList.remove("bg-emerald-600", "hover:bg-emerald-700");
+                btn.classList.add("bg-amber-600", "hover:bg-amber-700");
+                txt.textContent = "เฉลยสำหรับครู: เปิด";
+                showToast("เปิดแสดงเฉลยและวิธีทำสำหรับครูแล้ว");
+            } else {
+                btn.classList.remove("bg-amber-600", "hover:bg-amber-700");
+                btn.classList.add("bg-emerald-600", "hover:bg-emerald-700");
+                txt.textContent = "เฉลยสำหรับครู: ปิด";
+                showToast("ปิดการแสดงเฉลยสำหรับครูแล้ว");
+            }
+
+            renderWorksheet();
+            renderQuiz30();
+            typesetMath();
+        }
+
+        function regenerateAll() {
+            const randomCode = String(randInt(100, 999));
+            document.getElementById("sheet-code-badge").textContent = `รหัสชุดสุ่ม: #07-${randomCode}`;
+            generateWorksheet();
+            generateQuiz30();
+            typesetMath();
+            showToast(`สร้างใบงานและแบบทดสอบชุดใหม่ (#07-${randomCode}) เรียบร้อยแล้ว`);
+        }
+
+        function printDocument() {
+            window.print();
+        }
+
+        function typesetMath() {
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                window.MathJax.typesetPromise().catch(err => console.error("MathJax error:", err));
+            }
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const box = document.getElementById("toast-box");
+            const text = document.getElementById("toast-message");
+            text.textContent = msg;
+            box.classList.remove("translate-y-20", "opacity-0");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.add("translate-y-20", "opacity-0");
+            }, 3000);
+        }
+
+        // เริ่มต้นทำงานเมื่อโหลดหน้าเว็บเสร็จสมบูรณ์
+        window.addEventListener("DOMContentLoaded", () => {
+            const initCode = String(randInt(100, 999));
+            document.getElementById("sheet-code-badge").textContent = `รหัสชุดสุ่ม: #07-${initCode}`;
+            generateWorksheet();
+            generateQuiz30();
+            const checkMJ = setInterval(() => {
+                if (window.MathJax && window.MathJax.typesetPromise) {
+                    clearInterval(checkMJ);
+                    typesetMath();
+                }
+            }, 100);
+        });
+    </script>
+</body>
+</html>

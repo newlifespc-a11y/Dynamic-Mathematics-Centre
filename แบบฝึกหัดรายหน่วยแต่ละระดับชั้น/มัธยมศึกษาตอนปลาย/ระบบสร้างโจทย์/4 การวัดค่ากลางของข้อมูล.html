@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ชุดที่ 4: การวัดค่ากลางของข้อมูล (Measures of Central Tendency)</title>
+    <!-- โหลด Tailwind CSS สำหรับการจัดเลย์เอาต์ -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- โหลดฟอนต์ Sarabun จาก Google Fonts เพื่อความคมชัดและเป็นทางการเหมาะกับเอกสารวิชาการ -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- ตั้งค่าและโหลด MathJax 3 สำหรับแสดงผลสัญลักษณ์ทางคณิตศาสตร์ -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true,
+                packages: {'[+]': ['ams']}
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+            },
+            startup: {
+                typeset: false
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        /* แก้ปัญหา Tailwind บังคับให้ SVG / MathJax ขึ้นบรรทัดใหม่ */
+        mjx-container {
+            display: inline-grid !important;
+            vertical-align: middle;
+        }
+        mjx-container[display="true"] {
+            display: block !important;
+            margin: 0.75em 0 !important;
+        }
+        mjx-container svg {
+            display: inline !important;
+        }
+
+        /* ตั้งค่าพื้นฐานของฟอนต์และพื้นหลัง */
+        body {
+            font-family: 'Sarabun', sans-serif;
+            font-size: 16px;
+            line-height: 1.65;
+            background-color: #f1f5f9;
+            color: #1e293b;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* เฟรมหลักความกว้างสูงสุด 1200px */
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+        }
+
+        /* เส้นบรรทัดสำหรับให้นักเรียนเขียนในใบงาน */
+        .writing-line {
+            border-bottom: 1.5px dotted #94a3b8;
+            height: 2.15rem;
+            width: 100%;
+            display: block;
+        }
+
+        /* ช่องกรอกข้อมูลส่วนหัวกระดาษ */
+        .header-input-line {
+            border-bottom: 1px solid #334155;
+            display: inline-block;
+            min-width: 140px;
+            height: 1.4rem;
+        }
+
+        /* กล่องข้อคำถามใบงานและข้อสอบ - ป้องกันการตัดแบ่งข้ามหน้า */
+        .question-card, .worksheet-item, .theory-box, .section-header-block {
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        /* ป้องกันไม่ให้หัวข้ออยู่ท้ายหน้าโดยไม่มีเนื้อหาตามมา */
+        .keep-with-next {
+            break-after: avoid;
+            page-break-after: avoid;
+        }
+
+        /* สไตล์โหมดเฉลยสำหรับครู */
+        .teacher-answer-box {
+            display: none;
+        }
+        body.show-answers .teacher-answer-box {
+            display: block;
+        }
+        body.show-answers .choice-item.is-correct {
+            background-color: #dcfce7 !important;
+            border-color: #16a34a !important;
+            color: #14532d !important;
+            font-weight: 600;
+        }
+        body.show-answers .choice-item.is-correct .choice-badge {
+            background-color: #16a34a !important;
+            color: #ffffff !important;
+            border-color: #16a34a !important;
+        }
+
+        /* ข้อความแจ้งเตือนแบบลอย (แทน alert) */
+        #toast-notification {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        /* การตั้งค่าเฉพาะสำหรับการพิมพ์ / บันทึกเป็น PDF */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 12mm 14mm 12mm 14mm;
+            }
+
+            body {
+                background-color: #ffffff !important;
+                font-size: 13.5px !important;
+                line-height: 1.5 !important;
+                color: #000000 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .main-container {
+                max-width: 100% !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+            }
+
+            .doc-padding {
+                padding: 0 !important;
+            }
+
+            /* บังคับไม่ให้ข้อสอบและใบงานแต่ละข้อขาดข้ามหน้า */
+            .question-card, .worksheet-item, .theory-box {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+                margin-bottom: 10px !important;
+            }
+
+            .writing-line {
+                height: 1.85rem !important;
+                border-bottom: 1px dotted #64748b !important;
+            }
+
+            /* เริ่มส่วนแบบทดสอบขึ้นหน้าใหม่เพื่อให้จัดชุดข้อสอบได้สวยงาม */
+            .page-break-before {
+                break-before: page !important;
+                page-break-before: always !important;
+            }
+
+            /* ปรับกริดตัวเลือกตอนพิมพ์ให้ประหยัดพื้นที่และอ่านง่าย */
+            .choices-grid {
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 6px 12px !important;
+            }
+
+            .choice-item {
+                padding: 4px 8px !important;
+                border: 1px solid #cbd5e1 !important;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- แถบเครื่องมือควบคุมด้านบน (ซ่อนอัตโนมัติเมื่อพิมพ์) -->
+    <header class="no-print sticky top-0 z-50 bg-slate-900/95 backdrop-blur-md text-white border-b border-slate-700 shadow-lg">
+        <div class="max-w-[1200px] mx-auto px-4 py-3 flex flex-col md:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center font-bold text-lg shadow-inner">
+                    $\bar{x}$
+                </div>
+                <div>
+                    <h1 class="font-bold text-base sm:text-lg leading-tight text-white">ระบบสร้างใบงานและแบบทดสอบคณิตศาสตร์</h1>
+                    <p class="text-xs text-slate-300">ชุดที่ 4: การวัดค่ากลางของข้อมูล (Measures of Central Tendency)</p>
+                </div>
+            </div>
+
+            <!-- ปุ่มสั่งการหลัก 3 ปุ่ม -->
+            <div class="flex flex-wrap items-center justify-center gap-2.5">
+                <button id="btn-regenerate" onclick="generateAllContent(true)" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-medium text-sm transition shadow-md cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    <span>สร้างแบบทดสอบใหม่</span>
+                </button>
+
+                <button id="btn-toggle-answer" onclick="toggleAnswers()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-medium text-sm transition shadow-md cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span id="btn-answer-text">เฉลยสำหรับครู: ปิด</span>
+                </button>
+
+                <button onclick="printDocument()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-semibold text-sm transition shadow-md cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                    <span>พิมพ์ / บันทึกเป็น PDF</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- กล่องแจ้งเตือนสถานะ (แทนการใช้ alert) -->
+    <div id="toast-notification" class="no-print fixed bottom-5 right-5 z-50 opacity-0 pointer-events-none translate-y-3 bg-slate-800 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 text-sm flex items-center gap-2.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+        <span id="toast-message">สุ่มสร้างโจทย์และตัวเลือกใหม่เรียบร้อยแล้ว</span>
+    </div>
+
+    <!-- พื้นที่เอกสารหลักความกว้าง 1200px -->
+    <main class="main-container my-0 md:my-6 rounded-none md:rounded-2xl overflow-hidden border border-slate-200">
+        <div class="doc-padding p-6 sm:p-10">
+
+            <!-- ส่วนหัวเอกสารทางการ -->
+            <div class="section-header-block border-2 border-slate-800 rounded-2xl p-5 sm:p-6 mb-6 bg-slate-50/70">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-300 pb-4 mb-4">
+                    <div>
+                        <div class="inline-block px-3 py-1 rounded-lg bg-indigo-100 text-indigo-800 font-semibold text-xs mb-1.5 border border-indigo-200">
+                            รายวิชาคณิตศาสตร์พื้นฐาน (สถิติและการวิเคราะห์ข้อมูล)
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">
+                            ชุดที่ 4: การวัดค่ากลางของข้อมูล (Measures of Central Tendency)
+                        </h2>
+                        <p class="text-sm text-slate-600 mt-0.5">
+                            ครอบคลุมค่าเฉลี่ยเลขคณิต ($\bar{x}, \mu, \bar{x}_w, \bar{x}_{\text{รวม}}$) มัธยฐาน ($Me$) ฐานนิยม ($Mo$) การเลือกใช้ค่ากลาง และความสัมพันธ์ในโค้งการแจกแจง
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-3 self-end md:self-center">
+                        <div class="border-2 border-slate-800 rounded-xl px-4 py-2 text-center bg-white min-w-[110px]">
+                            <div class="text-xs text-slate-500 font-medium">รหัสชุดฝึก</div>
+                            <div id="set-code" class="font-bold text-base text-indigo-700">#ST4-000</div>
+                        </div>
+                        <div class="border-2 border-slate-800 rounded-xl px-4 py-2 text-center bg-white min-w-[110px]">
+                            <div class="text-xs text-slate-500 font-medium">คะแนนรวม</div>
+                            <div class="font-bold text-base text-slate-800">........ / 40</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ช่องกรอกข้อมูลนักเรียน -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm sm:text-base text-slate-800">
+                    <div class="sm:col-span-2 flex items-end gap-2">
+                        <span class="font-semibold whitespace-nowrap">ชื่อ - นามสกุล:</span>
+                        <span class="header-input-line flex-1"></span>
+                    </div>
+                    <div class="flex items-end gap-2">
+                        <span class="font-semibold whitespace-nowrap">ชั้น:</span>
+                        <span class="header-input-line flex-1"></span>
+                    </div>
+                    <div class="flex items-end gap-2">
+                        <span class="font-semibold whitespace-nowrap">เลขที่:</span>
+                        <span class="header-input-line w-16"></span>
+                        <span class="font-semibold whitespace-nowrap ml-1">วันที่:</span>
+                        <span class="header-input-line flex-1"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- กรอบสรุปสาระสำคัญและกราฟความสัมพันธ์ของค่ากลางในโค้งการแจกแจง -->
+            <section class="theory-box mb-8 border border-slate-300 rounded-2xl p-5 bg-white">
+                <h3 class="font-bold text-base sm:text-lg text-slate-900 mb-3 flex items-center gap-2">
+                    <span class="w-2 h-6 bg-indigo-600 rounded-full inline-block"></span>
+                    สรุปหลักการสำคัญและความสัมพันธ์ของค่ากลางในโค้งการแจกแจงข้อมูล
+                </h3>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm mb-4">
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                        <div class="font-bold text-indigo-900 mb-1">1. สูตรค่าเฉลี่ยเลขคณิต (Arithmetic Mean)</div>
+                        <ul class="space-y-1 text-slate-700 list-disc list-inside">
+                            <li><strong>ข้อมูลทั่วไป:</strong> $\bar{x} = \frac{\sum_{i=1}^{n} x_i}{n}$ (ตัวอย่าง) หรือ $\mu = \frac{\sum_{i=1}^{N} x_i}{N}$ (ประชากร)</li>
+                            <li><strong>ค่าเฉลี่ยถ่วงน้ำหนัก:</strong> $\bar{x}_w = \frac{\sum_{i=1}^{k} w_i x_i}{\sum_{i=1}^{k} w_i}$ (เช่น เกรดเฉลี่ย GPA)</li>
+                            <li><strong>ค่าเฉลี่ยรวม:</strong> $\bar{x}_{\text{รวม}} = \frac{n_1 \bar{x}_1 + n_2 \bar{x}_2 + \dots + n_k \bar{x}_k}{n_1 + n_2 + \dots + n_k}$</li>
+                        </ul>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                        <div class="font-bold text-indigo-900 mb-1">2. มัธยฐาน ($Me$) ฐานนิยม ($Mo$) และการเลือกใช้</div>
+                        <ul class="space-y-1 text-slate-700 list-disc list-inside">
+                            <li><strong>มัธยฐาน ($Me$):</strong> ค่ากึ่งกลางเมื่อเรียงข้อมูลแล้ว (ตำแหน่งที่ $\frac{n+1}{2}$) เหมาะกับข้อมูลที่มี<strong>ค่าผิดปกติสุดโต่ง (Outlier)</strong> หรือข้อมูลเบ้</li>
+                            <li><strong>ฐานนิยม ($Mo$):</strong> ข้อมูลที่ซ้ำกันมากที่สุด เหมาะกับ<strong>ข้อมูลเชิงคุณภาพ</strong>หรือความนิยม</li>
+                            <li><strong>ค่าเฉลี่ย ($\bar{x}$):</strong> เหมาะกับข้อมูลเชิงปริมาณที่มีการแจกแจงใกล้เคียงปกติและไม่มีค่าสุดโต่ง</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- ภาพประกอบ SVG แสดงโค้งการแจกแจง 3 ลักษณะ -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+                    <!-- โค้งเบ้ขวา -->
+                    <div class="border border-slate-200 rounded-xl p-3 text-center bg-rose-50/40">
+                        <div class="font-bold text-sm text-rose-900 mb-1">โค้งเบ้ขวา (Positively Skewed)</div>
+                        <svg viewBox="0 0 260 115" class="w-full max-w-[240px] mx-auto h-auto">
+                            <line x1="15" y1="95" x2="245" y2="95" stroke="#475569" stroke-width="1.5"/>
+                            <!-- เส้นโค้งเบ้ขวา: ยอดอยู่ซ้าย หางยาวไปทางขวา -->
+                            <path d="M 20 95 C 40 95, 52 18, 75 18 C 105 18, 130 85, 235 94" fill="rgba(225, 29, 72, 0.12)" stroke="#e11d48" stroke-width="2.2"/>
+                            <!-- Mo -->
+                            <line x1="75" y1="18" x2="75" y2="95" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="3,2"/>
+                            <text x="75" y="109" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a">Mo</text>
+                            <!-- Me -->
+                            <line x1="103" y1="45" x2="103" y2="95" stroke="#0369a1" stroke-width="1.5" stroke-dasharray="3,2"/>
+                            <text x="103" y="109" font-size="11" font-weight="bold" text-anchor="middle" fill="#0369a1">Me</text>
+                            <!-- x-bar -->
+                            <line x1="135" y1="70" x2="135" y2="95" stroke="#e11d48" stroke-width="1.5" stroke-dasharray="3,2"/>
+                            <text x="135" y="109" font-size="11" font-weight="bold" text-anchor="middle" fill="#e11d48">x̄</text>
+                        </svg>
+                        <div class="text-xs font-semibold text-rose-800 mt-1">ความสัมพันธ์: $\bar{x} > Me > Mo$</div>
+                    </div>
+
+                    <!-- โค้งสมมาตร / ปกติ -->
+                    <div class="border border-slate-200 rounded-xl p-3 text-center bg-emerald-50/40">
+                        <div class="font-bold text-sm text-emerald-900 mb-1">โค้งปกติ / สมมาตร (Symmetrical)</div>
+                        <svg viewBox="0 0 260 115" class="w-full max-w-[240px] mx-auto h-auto">
+                            <line x1="15" y1="95" x2="245" y2="95" stroke="#475569" stroke-width="1.5"/>
+                            <!-- เส้นโค้งระฆังคว่ำสมมาตร -->
+                            <path d="M 20 94 C 75 92, 95 18, 130 18 C 165 18, 185 92, 240 94" fill="rgba(5, 150, 105, 0.12)" stroke="#059669" stroke-width="2.2"/>
+                            <!-- เส้นกึ่งกลางร่วม -->
+                            <line x1="130" y1="18" x2="130" y2="95" stroke="#059669" stroke-width="1.8" stroke-dasharray="3,2"/>
+                            <text x="130" y="109" font-size="11" font-weight="bold" text-anchor="middle" fill="#065f46">x̄ = Me = Mo</text>
+                        </svg>
+                        <div class="text-xs font-semibold text-emerald-800 mt-1">ความสัมพันธ์: $\bar{x} = Me = Mo$</div>
+                    </div>
+
+                    <!-- โค้งเบ้ซ้าย -->
+                    <div class="border border-slate-200 rounded-xl p-3 text-center bg-indigo-50/40">
+                        <div class="font-bold text-sm text-indigo-900 mb-1">โค้งเบ้ซ้าย (Negatively Skewed)</div>
+                        <svg viewBox="0 0 260 115" class="w-full max-w-[240px] mx-auto h-auto">
+                            <line x1="15" y1="95" x2="245" y2="95" stroke="#475569" stroke-width="1.5"/>
+                            <!-- เส้นโค้งเบ้ซ้าย: หางยาวไปทางซ้าย ยอดอยู่ขวา -->
+                            <path d="M 25 94 C 130 85, 155 18, 185 18 C 208 18, 220 95, 240 95" fill="rgba(79, 70, 229, 0.12)" stroke="#4f46e5" stroke-width="2.2"/>
+                            <!-- x-bar -->
+                            <line x1="125" y1="70" x2="125" y2="95" stroke="#4f46e5" stroke-width="1.5" stroke-dasharray="3,2"/>
+                            <text x="125" y="109" font-size="11" font-weight="bold" text-anchor="middle" fill="#4f46e5">x̄</text>
+                            <!-- Me -->
+                            <line x1="157" y1="45" x2="157" y2="95" stroke="#0369a1" stroke-width="1.5" stroke-dasharray="3,2"/>
+                            <text x="157" y="109" font-size="11" font-weight="bold" text-anchor="middle" fill="#0369a1">Me</text>
+                            <!-- Mo -->
+                            <line x1="185" y1="18" x2="185" y2="95" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="3,2"/>
+                            <text x="185" y="109" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a">Mo</text>
+                        </svg>
+                        <div class="text-xs font-semibold text-indigo-800 mt-1">ความสัมพันธ์: $Mo > Me > \bar{x}$</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================================== -->
+            <!-- ส่วนที่ 1: ใบงานฝึกทักษะ (แสดงวิธีทำและตอบคำถามพร้อมบรรทัดเว้นว่าง) -->
+            <!-- ===================================================================== -->
+            <section class="mb-8">
+                <div class="keep-with-next flex items-center justify-between bg-slate-800 text-white px-5 py-3 rounded-xl mb-5">
+                    <h3 class="font-bold text-base sm:text-lg">
+                        ตอนที่ 1: ใบงานฝึกทักษะการคำนวณและวิเคราะห์ค่ากลางของข้อมูล (10 คะแนน)
+                    </h3>
+                    <span class="text-xs sm:text-sm bg-slate-700 px-3 py-1 rounded-lg">แสดงวิธีทำอย่างละเอียด</span>
+                </div>
+
+                <!-- คอนเทนเนอร์บรรจุโจทย์ใบงาน 5 ข้อ -->
+                <div id="worksheet-container" class="space-y-5"></div>
+            </section>
+
+            <!-- ===================================================================== -->
+            <!-- ส่วนที่ 2: แบบทดสอบปรนัย 4 ตัวเลือก จำนวน 30 ข้อ -->
+            <!-- ===================================================================== -->
+            <section class="page-break-before">
+                <div class="keep-with-next flex flex-col sm:flex-row sm:items-center justify-between bg-indigo-900 text-white px-5 py-3.5 rounded-xl mb-5 gap-2">
+                    <div>
+                        <h3 class="font-bold text-base sm:text-lg">
+                            ตอนที่ 2: แบบทดสอบปรนัย 4 ตัวเลือก จำนวน 30 ข้อ (30 คะแนน)
+                        </h3>
+                        <p class="text-xs text-indigo-200">คำชี้แจง: จงเลือกคำตอบที่ถูกต้องที่สุดเพียงข้อเดียว (ก, ข, ค หรือ ง)</p>
+                    </div>
+                    <span class="text-xs bg-indigo-800 border border-indigo-600 px-3 py-1 rounded-lg self-start sm:self-center">
+                        เวลา 60 นาที
+                    </span>
+                </div>
+
+                <!-- คอนเทนเนอร์บรรจุข้อสอบ 30 ข้อ -->
+                <div id="quiz-container" class="space-y-4"></div>
+            </section>
+
+            <!-- ท้ายกระดาษ -->
+            <footer class="mt-10 pt-4 border-t border-slate-300 text-center text-xs text-slate-500 flex flex-col sm:flex-row justify-between items-center gap-2">
+                <span>เอกสารประกอบการเรียนการสอนคณิตศาสตร์ • ชุดที่ 4: การวัดค่ากลางของข้อมูล</span>
+                <span id="footer-timestamp">สร้างเมื่อ: -</span>
+            </footer>
+
+        </div>
+    </main>
+
+    <script>
+        // =========================================================================
+        // ระบบจัดการสุ่มตัวเลข ฟังก์ชันช่วยเหลือทางคณิตศาสตร์ และตัวแปรสถานะ
+        // =========================================================================
+        let isAnswerVisible = false;
+
+        // ฟังก์ชันสุ่มจำนวนเต็มในช่วง [min, max]
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        // ฟังก์ชันสุ่มเลือกสมาชิกจากอาร์เรย์
+        function randChoice(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        // ฟังก์ชันสลับลำดับสมาชิกในอาร์เรย์ (Fisher-Yates Shuffle)
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // ฟังก์ชันจัดรูปแบบทศนิยมให้สวยงาม (ตัด .00 ทิ้งถ้าลงตัว)
+        function fmtNum(num, decimals = 2) {
+            const rounded = Number(Math.round(num + 'e' + decimals) + 'e-' + decimals);
+            return Number.isInteger(rounded) ? rounded.toString() : rounded.toFixed(decimals).replace(/\.?0+$/, '');
+        }
+
+        // ฟังก์ชันคำนวณค่าเฉลี่ย
+        function calcMean(arr) {
+            return arr.reduce((sum, val) => sum + val, 0) / arr.length;
+        }
+
+        // ฟังก์ชันคำนวณมัธยฐาน
+        function calcMedian(arr) {
+            const sorted = [...arr].sort((a, b) => a - b);
+            const mid = Math.floor(sorted.length / 2);
+            return sorted.length % 2 !== 0 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+        }
+
+        // ฟังก์ชันสร้างตัวเลือกหลอก 3 ตัวเลือกที่ไม่ซ้ำกับคำตอบที่ถูกต้อง
+        function generateNumericChoices(correctVal, step = 1, decimals = 2, suffix = '') {
+            const correctStr = fmtNum(correctVal, decimals) + suffix;
+            const distractors = new Set();
+            const offsets = [-3 * step, -2 * step, -step, step, 2 * step, 3 * step, 4 * step, 0.5 * step, -0.5 * step];
+
+            let safety = 0;
+            while (distractors.size < 3 && safety < 50) {
+                safety++;
+                const offset = randChoice(offsets);
+                const candidate = correctVal + offset;
+                if (candidate > 0) {
+                    const candStr = fmtNum(candidate, decimals) + suffix;
+                    if (candStr !== correctStr) {
+                        distractors.add(candStr);
+                    }
+                }
+            }
+
+            // กรณีสำรองหากสุ่มไม่ครบ
+            let fallbackStep = step;
+            while (distractors.size < 3) {
+                const candStr = fmtNum(correctVal + fallbackStep, decimals) + suffix;
+                if (candStr !== correctStr) distractors.add(candStr);
+                fallbackStep += step;
+            }
+
+            const allChoices = shuffleArray([
+                { text: correctStr, isCorrect: true },
+                ...Array.from(distractors).map(d => ({ text: d, isCorrect: false }))
+            ]);
+
+            return allChoices;
+        }
+
+        // =========================================================================
+        // ส่วนสร้างเนื้อหา "ตอนที่ 1: ใบงานฝึกทักษะ (5 ข้อใหญ่)"
+        // =========================================================================
+        function buildWorksheetItems() {
+            // ข้อ 1: ค่าเฉลี่ยเลขคณิต มัธยฐาน และฐานนิยมของข้อมูลชุดหนึ่ง
+            const base = randInt(12, 22);
+            const modeVal = base + 2;
+            const rawData1 = [base - 2, base, modeVal, modeVal, base + 4, base + 6, base + 10];
+            // ปรับตัวสุดท้ายให้ผลรวมหาร 7 ลงตัว
+            const sumFirst6 = rawData1.slice(0, 6).reduce((a, b) => a + b, 0);
+            const remainder1 = sumFirst6 % 7;
+            rawData1[6] = base + 7 + (7 - remainder1) % 7;
+            if (rawData1[6] <= rawData1[5]) rawData1[6] += 7;
+            const shuffledData1 = shuffleArray(rawData1);
+            const sortedData1 = [...rawData1].sort((a, b) => a - b);
+            const sum1 = sortedData1.reduce((a, b) => a + b, 0);
+            const mean1 = sum1 / 7;
+            const median1 = sortedData1[3];
+
+            // ข้อ 2: ค่าเฉลี่ยเลขคณิตแบบถ่วงน้ำหนัก (GPA)
+            const credits = [3, 2, 1, 2];
+            const grades = [
+                randChoice([3, 3.5, 4]),
+                randChoice([2.5, 3, 3.5]),
+                randChoice([3.5, 4]),
+                randChoice([2, 2.5, 3])
+            ];
+            const sumWeighted = credits.reduce((acc, c, idx) => acc + c * grades[idx], 0);
+            const sumCredits = credits.reduce((a, b) => a + b, 0); // 8 หน่วยกิต (หารลงตัวสวยงาม)
+            const gpa = sumWeighted / sumCredits;
+
+            // ข้อ 3: ค่าเฉลี่ยเลขคณิตรวม (Combined Mean)
+            const nA = randChoice([20, 25, 30]);
+            const nB = randChoice([20, 30, 35]);
+            const meanA = randInt(68, 76);
+            // เลือก meanB ที่ทำให้ผลรวมหาร (nA + nB) ลงตัวหรือเป็นทศนิยม 1 ตำแหน่ง
+            let meanB = randInt(60, 75);
+            while ((nA * meanA + nB * meanB) % (nA + nB) !== 0) {
+                meanB++;
+            }
+            const totalSum3 = nA * meanA + nB * meanB;
+            const combinedMean = totalSum3 / (nA + nB);
+
+            // ข้อ 4: การเลือกใช้ค่ากลางเมื่อมีค่าผิดปกติสุดโต่ง (Outlier)
+            const salaries = [15000, 16000, 16000, 17500, 18000, 19000, randChoice([145000, 180000, 210000])];
+            const salaryMean = calcMean(salaries);
+            const salaryMedian = salaries[3];
+
+            // ข้อ 5: ความสัมพันธ์ของค่ากลางในโค้งการแจกแจง
+            const isRightSkew = Math.random() < 0.5;
+            const v1 = randInt(42, 48);
+            const v2 = v1 + randInt(4, 7);
+            const v3 = v2 + randInt(5, 9);
+
+            return [
+                {
+                    num: 1,
+                    title: 'การหาค่าเฉลี่ยเลขคณิต ($\\bar{x}$), มัธยฐาน ($Me$) และฐานนิยม ($Mo$)',
+                    prompt: `กำหนดข้อมูลคะแนนสอบย่อยวิชาคณิตศาสตร์ของนักเรียน 7 คน ดังนี้: <strong>${shuffledData1.join(', ')}</strong> คะแนน จงหาค่าเฉลี่ยเลขคณิต ($\\bar{x}$) มัธยฐาน ($Me$) และฐานนิยม ($Mo$)`,
+                    lines: 4,
+                    solution: `
+                        <strong>วิธีทำ:</strong> เรียงข้อมูลจากน้อยไปมากได้: ${sortedData1.join(', ')}<br>
+                        1) <strong>ค่าเฉลี่ยเลขคณิต ($\\bar{x}$):</strong> $\\bar{x} = \\frac{${sortedData1.join(' + ')}}{7} = \\frac{${sum1}}{7} = \\mathbf{${fmtNum(mean1)}}$ คะแนน<br>
+                        2) <strong>มัธยฐาน ($Me$):</strong> ตำแหน่งที่ $\\frac{7+1}{2} = 4$ คือข้อมูลตัวที่ 4 ได้แก่ $\\mathbf{${median1}}$ คะแนน<br>
+                        3) <strong>ฐานนิยม ($Mo$):</strong> ข้อมูลที่ซ้ำกันมากที่สุดคือ $\\mathbf{${modeVal}}$ คะแนน (ซ้ำ 2 ครั้ง)
+                    `
+                },
+                {
+                    num: 2,
+                    title: 'การหาค่าเฉลี่ยเลขคณิตแบบถ่วงน้ำหนัก ($\\bar{x}_w$)',
+                    prompt: `นักเรียนคนหนึ่งมีผลการเรียนในภาคเรียนที่ 1 ดังนี้: วิชาคณิตศาสตร์ (${credits[0]} หน่วยกิต) ได้เกรด ${grades[0]}, วิชาวิทยาศาสตร์ (${credits[1]} หน่วยกิต) ได้เกรด ${grades[1]}, วิชาภาษาอังกฤษ (${credits[2]} หน่วยกิต) ได้เกรด ${grades[2]} และวิชาภาษาไทย (${credits[3]} หน่วยกิต) ได้เกรด ${grades[3]} จงหาเกรดเฉลี่ย ($\\bar{x}_w$) ของนักเรียนคนนี้`,
+                    lines: 4,
+                    solution: `
+                        <strong>วิธีทำ:</strong> ใช้สูตร $\\bar{x}_w = \\frac{\\sum w_i x_i}{\\sum w_i}$<br>
+                        $\\bar{x}_w = \\frac{(${credits[0]}\\times ${grades[0]}) + (${credits[1]}\\times ${grades[1]}) + (${credits[2]}\\times ${grades[2]}) + (${credits[3]}\\times ${grades[3]})}{${credits.join(' + ')}} = \\frac{${credits[0]*grades[0]} + ${credits[1]*grades[1]} + ${credits[2]*grades[2]} + ${credits[3]*grades[3]}}{${sumCredits}} = \\frac{${sumWeighted}}{${sumCredits}} = \\mathbf{${fmtNum(gpa, 2)}}$
+                    `
+                },
+                {
+                    num: 3,
+                    title: 'การหาค่าเฉลี่ยเลขคณิตรวม ($\\bar{x}_{\\text{รวม}}$)',
+                    prompt: `นักเรียนชั้น ม.6 ห้อง A จำนวน ${nA} คน สอบได้คะแนนเฉลี่ย ${meanA} คะแนน และนักเรียนชั้น ม.6 ห้อง B จำนวน ${nB} คน สอบได้คะแนนเฉลี่ย ${meanB} คะแนน จงหาค่าเฉลี่ยเลขคณิตรวม ($\\bar{x}_{\\text{รวม}}$) ของนักเรียนทั้งสองห้อง`,
+                    lines: 4,
+                    solution: `
+                        <strong>วิธีทำ:</strong> ใช้สูตร $\\bar{x}_{\\text{รวม}} = \\frac{n_A \\bar{x}_A + n_B \\bar{x}_B}{n_A + n_B}$<br>
+                        $\\bar{x}_{\\text{รวม}} = \\frac{(${nA} \\times ${meanA}) + (${nB} \\times ${meanB})}{${nA} + ${nB}} = \\frac{${nA * meanA} + ${nB * meanB}}{${nA + nB}} = \\frac{${totalSum3}}{${nA + nB}} = \\mathbf{${fmtNum(combinedMean)}}$ คะแนน
+                    `
+                },
+                {
+                    num: 4,
+                    title: 'การเลือกใช้ค่ากลางให้เหมาะสมกับลักษณะของข้อมูล',
+                    prompt: `เงินเดือน (บาท) ของพนักงาน 7 คน ในบริษัทขนาดเล็กแห่งหนึ่ง เป็นดังนี้: <strong>${salaries.map(s => s.toLocaleString()).join(', ')}</strong> บาท ค่ากลางชนิดใดเหมาะสมที่สุดที่จะเป็นตัวแทนรายได้ของพนักงานกลุ่มนี้ เพราะเหตุใด และมีค่าเท่าใด`,
+                    lines: 3,
+                    solution: `
+                        <strong>แนวคำตอบ:</strong> ควรเลือกใช้ <strong>มัธยฐาน ($Me$)</strong> เพราะข้อมูลชุดนี้มีค่าผิดปกติสุดโต่ง (Outlier) คือ ${salaries[6].toLocaleString()} บาท ซึ่งดึงให้ค่าเฉลี่ยเลขคณิตสูงเกินจริง ($\\bar{x} \\approx ${Math.round(salaryMean).toLocaleString()}$ บาท) โดยมัธยฐานมีค่าเท่ากับ $\\mathbf{${salaryMedian.toLocaleString()}}$ บาท
+                    `
+                },
+                {
+                    num: 5,
+                    title: 'ความสัมพันธ์ของค่ากลางในโค้งการแจกแจงของข้อมูล',
+                    prompt: isRightSkew
+                        ? `ผลการสอบวิชาสถิติของนักเรียนกลุ่มหนึ่งพบว่า ค่าเฉลี่ยเลขคณิตเท่ากับ ${v3} คะแนน มัธยฐานเท่ากับ ${v2} คะแนน และฐานนิยมเท่ากับ ${v1} คะแนน จงระบุลักษณะโค้งการแจกแจงของข้อมูลชุดนี้ พร้อมเขียนอสมการแสดงความสัมพันธ์ และอธิบายความหมายของคะแนนนักเรียนส่วนใหญ่`
+                        : `ผลการสอบวิชาสถิติของนักเรียนกลุ่มหนึ่งพบว่า ฐานนิยมเท่ากับ ${v3} คะแนน มัธยฐานเท่ากับ ${v2} คะแนน และค่าเฉลี่ยเลขคณิตเท่ากับ ${v1} คะแนน จงระบุลักษณะโค้งการแจกแจงของข้อมูลชุดนี้ พร้อมเขียนอสมการแสดงความสัมพันธ์ และอธิบายความหมายของคะแนนนักเรียนส่วนใหญ่`,
+                    lines: 3,
+                    solution: isRightSkew
+                        ? `<strong>แนวคำตอบ:</strong> เป็น <strong>โค้งเบ้ขวา (Positively Skewed)</strong> เนื่องจาก $\\bar{x} > Me > Mo$ (${v3} > ${v2} > ${v1}) แสดงว่านักเรียนส่วนใหญ่ได้คะแนนค่อนข้างต่ำ (เกาะกลุ่มใกล้ฐานนิยม ${v1} คะแนน) มีนักเรียนเพียงส่วนน้อยที่ได้คะแนนสูงมาก`
+                        : `<strong>แนวคำตอบ:</strong> เป็น <strong>โค้งเบ้ซ้าย (Negatively Skewed)</strong> เนื่องจาก $Mo > Me > \\bar{x}$ (${v3} > ${v2} > ${v1}) แสดงว่านักเรียนส่วนใหญ่ทำคะแนนได้ค่อนข้างสูง (เกาะกลุ่มใกล้ฐานนิยม ${v3} คะแนน) มีนักเรียนเพียงส่วนน้อยที่ได้คะแนนต่ำมาก`
+                }
+            ];
+        }
+
+        // =========================================================================
+        // ส่วนสร้างเนื้อหา "ตอนที่ 2: แบบทดสอบปรนัย 4 ตัวเลือก จำนวน 30 ข้อ"
+        // =========================================================================
+        function buildQuizQuestions() {
+            const questions = [];
+
+            // --- หมวดที่ 1: ค่าเฉลี่ยเลขคณิต (x-bar, mu), ค่าเฉลี่ยถ่วงน้ำหนัก, ค่าเฉลี่ยรวม (ข้อ 1 - 10) ---
+            
+            // ข้อ 1: ค่าเฉลี่ยเลขคณิตพื้นฐาน (x-bar)
+            {
+                const k = randInt(10, 20);
+                const nums = [k, k + 2, k + 4, k + 6, k + 8];
+                const ans = k + 4;
+                questions.push({
+                    category: 'ค่าเฉลี่ยเลขคณิต',
+                    question: `ข้อมูลตัวอย่างชุดหนึ่งประกอบด้วย ${shuffleArray(nums).join(', ')} ค่าเฉลี่ยเลขคณิต ($\\bar{x}$) ของข้อมูลชุดนี้ตรงกับข้อใด`,
+                    choices: generateNumericChoices(ans, 1, 0),
+                    explanation: `$\\bar{x} = \\frac{${nums.join('+')}}{5} = \\frac{${ans * 5}}{5} = ${ans}$`
+                });
+            }
+
+            // ข้อ 2: ค่าเฉลี่ยประชากร (mu)
+            {
+                const muTarget = randInt(25, 40);
+                const d1 = randInt(2, 5), d2 = randInt(1, 4);
+                const nums = [muTarget - d1 - d2, muTarget - d1, muTarget, muTarget + d2, muTarget + 2*d1];
+                const sum = nums.reduce((a, b) => a + b, 0);
+                const ans = sum / 5;
+                questions.push({
+                    category: 'ค่าเฉลี่ยประชากร',
+                    question: `ข้อมูลประชากรชุดหนึ่งมี 5 จำนวน คือ ${nums.join(', ')} ค่าเฉลี่ยเลขคณิตของประชากร ($\\mu$) เท่ากับเท่าใด`,
+                    choices: generateNumericChoices(ans, 1, 1),
+                    explanation: `$\\mu = \\frac{\\sum x_i}{N} = \\frac{${sum}}{5} = ${fmtNum(ans, 1)}$`
+                });
+            }
+
+            // ข้อ 3: หาค่าข้อมูลที่หายไปเมื่อทราบค่าเฉลี่ย
+            {
+                const meanTarget = randInt(15, 25);
+                const x1 = meanTarget - 4, x2 = meanTarget - 1, x3 = meanTarget + 2;
+                const x4 = 4 * meanTarget - (x1 + x2 + x3);
+                questions.push({
+                    category: 'ค่าเฉลี่ยเลขคณิต',
+                    question: `ถ้าข้อมูล 4 จำนวน คือ ${x1}, ${x2}, ${x3} และ $a$ มีค่าเฉลี่ยเลขคณิตเท่ากับ ${meanTarget} แล้ว $a$ มีค่าเท่ากับข้อใด`,
+                    choices: generateNumericChoices(x4, 1, 0),
+                    explanation: `$\\frac{${x1} + ${x2} + ${x3} + a}{4} = ${meanTarget} \\Rightarrow ${x1+x2+x3} + a = ${4*meanTarget} \\Rightarrow a = ${x4}$`
+                });
+            }
+
+            // ข้อ 4: สมบัติของค่าเฉลี่ยเลขคณิต (การคูณและบวกค่าคงที่)
+            {
+                const oldMean = randInt(20, 35);
+                const mult = randChoice([2, 3]);
+                const add = randInt(3, 8);
+                const newMean = mult * oldMean + add;
+                questions.push({
+                    category: 'สมบัติค่าเฉลี่ยเลขคณิต',
+                    question: `ข้อมูลชุดหนึ่งมีค่าเฉลี่ยเลขคณิตเท่ากับ ${oldMean} ถ้านำข้อมูลทุกตัวมาคูณด้วย ${mult} แล้วบวกด้วย ${add} ค่าเฉลี่ยเลขคณิตของข้อมูลชุดใหม่จะเท่ากับเท่าใด`,
+                    choices: generateNumericChoices(newMean, 2, 0),
+                    explanation: `จากสมบัติ $\\bar{y} = a\\bar{x} + b$ จะได้ $\\bar{y} = (${mult})(${oldMean}) + ${add} = ${newMean}$`
+                });
+            }
+
+            // ข้อ 5: ค่าเฉลี่ยเลขคณิตแบบถ่วงน้ำหนัก (GPA)
+            {
+                const w1 = 3, w2 = 2, w3 = 1;
+                const g1 = randChoice([3, 3.5, 4]);
+                const g2 = randChoice([2.5, 3, 3.5]);
+                const g3 = randChoice([2, 3, 4]);
+                const ans = (w1 * g1 + w2 * g2 + w3 * g3) / 6;
+                questions.push({
+                    category: 'ค่าเฉลี่ยถ่วงน้ำหนัก',
+                    question: `นักเรียนคนหนึ่งเรียน 3 รายวิชา ได้แก่ คณิตศาสตร์ (3 หน่วยกิต) ได้เกรด ${g1}, ฟิสิกส์ (2 หน่วยกิต) ได้เกรด ${g2} และพลศึกษา (1 หน่วยกิต) ได้เกรด ${g3} เกรดเฉลี่ย ($\\bar{x}_w$) ตรงกับข้อใด`,
+                    choices: generateNumericChoices(ans, 0.15, 2),
+                    explanation: `$\\bar{x}_w = \\frac{3(${g1}) + 2(${g2}) + 1(${g3})}{3+2+1} = \\frac{${fmtNum(w1*g1 + w2*g2 + w3*g3, 2)}}{6} \\approx ${fmtNum(ans, 2)}$`
+                });
+            }
+
+            // ข้อ 6: ค่าเฉลี่ยถ่วงน้ำหนัก (คะแนนสอบที่มีน้ำหนักต่างกัน)
+            {
+                const s1 = randChoice([70, 75, 80]);
+                const s2 = randChoice([60, 65, 70]);
+                const s3 = randChoice([80, 85, 90]);
+                // น้ำหนัก 20%, 30%, 50%
+                const ans = 0.2 * s1 + 0.3 * s2 + 0.5 * s3;
+                questions.push({
+                    category: 'ค่าเฉลี่ยถ่วงน้ำหนัก',
+                    question: `ในการประเมินผลวิชาหนึ่ง กำหนดค่าน้ำหนักคะแนนสอบย่อย 20% สอบกลางภาค 30% และสอบปลายภาค 50% ถ้านักเรียนได้คะแนนแต่ละส่วนเป็น ${s1}, ${s2} และ ${s3} คะแนนตามลำดับ คะแนนเฉลี่ยถ่วงน้ำหนักเป็นเท่าใด`,
+                    choices: generateNumericChoices(ans, 1.5, 1, ' คะแนน'),
+                    explanation: `$\\bar{x}_w = \\frac{20(${s1}) + 30(${s2}) + 50(${s3})}{100} = ${fmtNum(ans, 1)}$ คะแนน`
+                });
+            }
+
+            // ข้อ 7: ค่าเฉลี่ยเลขคณิตรวม (Combined Mean) 2 กลุ่ม
+            {
+                const n1 = 20, n2 = 30;
+                const m1 = randInt(60, 70);
+                const m2 = m1 + 5;
+                const ans = (n1 * m1 + n2 * m2) / (n1 + n2);
+                questions.push({
+                    category: 'ค่าเฉลี่ยเลขคณิตรวม',
+                    question: `นักเรียนชาย ${n1} คน มีน้ำหนักเฉลี่ย ${m1} กิโลกรัม และนักเรียนหญิง ${n2} คน มีน้ำหนักเฉลี่ย ${m2} กิโลกรัม น้ำหนักเฉลี่ยรวม ($\\bar{x}_{\\text{รวม}}$) ของนักเรียนทั้งหมดเท่ากับกี่กิโลกรัม`,
+                    choices: generateNumericChoices(ans, 1, 1, ' กก.'),
+                    explanation: `$\\bar{x}_{\\text{รวม}} = \\frac{${n1}(${m1}) + ${n2}(${m2})}{${n1}+${n2}} = \\frac{${n1*m1 + n2*m2}}{50} = ${fmtNum(ans, 1)}$ กก.`
+                });
+            }
+
+            // ข้อ 8: ค่าเฉลี่ยเลขคณิตรวม หาค่าเฉลี่ยของกลุ่มย่อย
+            {
+                const n1 = 10, n2 = 15;
+                const m1 = randInt(72, 80);
+                const m2 = randInt(60, 68);
+                const mTotal = (n1 * m1 + n2 * m2) / 25;
+                questions.push({
+                    category: 'ค่าเฉลี่ยเลขคณิตรวม',
+                    question: `นักเรียนกลุ่มหนึ่งมี 25 คน สอบได้คะแนนเฉลี่ยรวม ${fmtNum(mTotal, 1)} คะแนน ถ้าแบ่งเป็นกลุ่มแรก ${n1} คน ซึ่งได้คะแนนเฉลี่ย ${m1} คะแนน แล้วอีก ${n2} คนที่เหลือจะได้คะแนนเฉลี่ยกี่คะแนน`,
+                    choices: generateNumericChoices(m2, 1, 1, ' คะแนน'),
+                    explanation: `$25(${fmtNum(mTotal, 1)}) = 10(${m1}) + 15\\bar{x}_2 \\Rightarrow 15\\bar{x}_2 = ${25*mTotal - 10*m1} \\Rightarrow \\bar{x}_2 = ${m2}$ คะแนน`
+                });
+            }
+
+            // ข้อ 9: ค่าเฉลี่ยจากตารางแจกแจงความถี่แบบไม่จัดกลุ่ม
+            {
+                const vals = [10, 12, 14, 16];
+                const freqs = [2, 3, 3, 2]; // รวมความถี่ = 10
+                const sumFx = vals.reduce((acc, v, i) => acc + v * freqs[i], 0);
+                const ans = sumFx / 10;
+                questions.push({
+                    category: 'ค่าเฉลี่ยเลขคณิต',
+                    question: `ข้อมูลชุดหนึ่งประกอบด้วยเลข 10 จำนวน 2 ตัว, เลข 12 จำนวน 3 ตัว, เลข 14 จำนวน 3 ตัว และเลข 16 จำนวน 2 ตัว ค่าเฉลี่ยเลขคณิตของข้อมูลชุดนี้เท่ากับเท่าใด`,
+                    choices: generateNumericChoices(ans, 0.5, 1),
+                    explanation: `$\\bar{x} = \\frac{10(2)+12(3)+14(3)+16(2)}{2+3+3+2} = \\frac{${sumFx}}{10} = ${fmtNum(ans, 1)}$`
+                });
+            }
+
+            // ข้อ 10: การแก้ไขข้อมูลที่บันทึกผิด
+            {
+                const n = 10;
+                const wrongMean = randInt(50, 60);
+                const wrongVal = randInt(30, 40);
+                const rightVal = wrongVal + randChoice([10, 20, 30]);
+                const rightMean = wrongMean + (rightVal - wrongVal) / n;
+                questions.push({
+                    category: 'การประยุกต์ค่าเฉลี่ย',
+                    question: `คำนวณค่าเฉลี่ยเลขคณิตของคะแนนนักเรียน ${n} คน ได้ ${wrongMean} คะแนน ต่อมาพบว่าบันทึกคะแนนของนักเรียนคนหนึ่งผิดไปจาก ${rightVal} คะแนน เป็น ${wrongVal} คะแนน ค่าเฉลี่ยเลขคณิตที่ถูกต้องคือข้อใด`,
+                    choices: generateNumericChoices(rightMean, 1, 1, ' คะแนน'),
+                    explanation: `ผลรวมใหม่ $= (${n}\\times ${wrongMean}) - ${wrongVal} + ${rightVal} = ${n*rightMean}$ ดังนั้น $\\bar{x}_{\\text{ใหม่}} = ${fmtNum(rightMean, 1)}$ คะแนน`
+                });
+            }
+
+            // --- หมวดที่ 2: มัธยฐาน (Median: Me) และ ฐานนิยม (Mode: Mo) (ข้อ 11 - 18) ---
+
+            // ข้อ 11: มัธยฐานของข้อมูลจำนวนคี่
+            {
+                const base = randInt(15, 25);
+                const sorted = [base - 5, base - 2, base, base + 3, base + 7];
+                const ans = base;
+                questions.push({
+                    category: 'มัธยฐาน (Me)',
+                    question: `จงหามัธยฐาน ($Me$) ของข้อมูลต่อไปนี้: ${shuffleArray(sorted).join(', ')}`,
+                    choices: generateNumericChoices(ans, 1, 0),
+                    explanation: `เรียงข้อมูลจากน้อยไปมาก: ${sorted.join(', ')} ข้อมูลตัวตรงกลาง (ตัวที่ 3) คือ ${ans}`
+                });
+            }
+
+            // ข้อ 12: มัธยฐานของข้อมูลจำนวนคู่
+            {
+                const base = randInt(20, 30);
+                const sorted = [base - 6, base - 3, base, base + 2, base + 5, base + 9];
+                const ans = (base + (base + 2)) / 2;
+                questions.push({
+                    category: 'มัธยฐาน (Me)',
+                    question: `ข้อมูลชุดหนึ่งคือ ${shuffleArray(sorted).join(', ')} มัธยฐาน ($Me$) ของข้อมูลชุดนี้เท่ากับข้อใด`,
+                    choices: generateNumericChoices(ans, 1, 1),
+                    explanation: `เรียงข้อมูล: ${sorted.join(', ')} ข้อมูลมี 6 ตัว มัธยฐานคือค่าเฉลี่ยของตัวที่ 3 และ 4 $= \\frac{${base}+${base+2}}{2} = ${fmtNum(ans, 1)}$`
+                });
+            }
+
+            // ข้อ 13: ตำแหน่งของมัธยฐาน
+            {
+                const n = randChoice([24, 30, 36, 40]);
+                const pos = (n + 1) / 2;
+                questions.push({
+                    category: 'ตำแหน่งมัธยฐาน',
+                    question: `ถ้าข้อมูลชุดหนึ่งเรียงลำดับจากน้อยไปมากมีทั้งหมด ${n} จำนวน มัธยฐานของข้อมูลชุดนี้จะอยู่ในตำแหน่งที่เท่าใด`,
+                    choices: generateNumericChoices(pos, 0.5, 1),
+                    explanation: `ตำแหน่งมัธยฐาน $= \\frac{N+1}{2} = \\frac{${n}+1}{2} = ${fmtNum(pos, 1)}$`
+                });
+            }
+
+            // ข้อ 14: ฐานนิยม (Mode) ของข้อมูลชุดหนึ่ง
+            {
+                const mo = randInt(12, 22);
+                const arr = shuffleArray([mo - 3, mo - 1, mo, mo, mo, mo + 2, mo + 4]);
+                questions.push({
+                    category: 'ฐานนิยม (Mo)',
+                    question: `ข้อมูลชุดหนึ่งประกอบด้วย ${arr.join(', ')} ฐานนิยม ($Mo$) ของข้อมูลชุดนี้ตรงกับข้อใด`,
+                    choices: generateNumericChoices(mo, 1, 0),
+                    explanation: `ตัวเลข ${mo} มีความถี่สูงสุด (ซ้ำกัน 3 ครั้ง) ดังนั้น $Mo = ${mo}$`
+                });
+            }
+
+            // ข้อ 15: ข้อมูลที่ไม่มีฐานนิยม
+            {
+                const a = randInt(5, 10);
+                const arr = [a, a + 2, a + 4, a + 6, a + 8];
+                questions.push({
+                    category: 'ฐานนิยม (Mo)',
+                    question: `พิจารณาข้อมูลชุดต่อไปนี้: ${shuffleArray(arr).join(', ')} ข้อใดกล่าวถึงฐานนิยม ($Mo$) ของข้อมูลชุดนี้ได้ถูกต้อง`,
+                    choices: shuffleArray([
+                        { text: 'ไม่มีฐานนิยม', isCorrect: true },
+                        { text: `ฐานนิยมเท่ากับ ${a + 4}`, isCorrect: false },
+                        { text: `ฐานนิยมเท่ากับ ${a}`, isCorrect: false },
+                        { text: `ฐานนิยมเท่ากับ ${a + 8}`, isCorrect: false }
+                    ]),
+                    explanation: `ข้อมูลทุกตัวมีความถี่เท่ากันหมด (ตัวละ 1 ครั้ง) จึงไม่มีข้อมูลใดซ้ำกันมากที่สุด นั่นคือ "ไม่มีฐานนิยม"`
+                });
+            }
+
+            // ข้อ 16: หาค่าตัวแปรเมื่อกำหนดฐานนิยม
+            {
+                const targetMo = randInt(14, 20);
+                const other = targetMo + 3;
+                questions.push({
+                    category: 'ฐานนิยม (Mo)',
+                    question: `ข้อมูลชุดหนึ่งคือ ${targetMo - 2}, ${targetMo}, ${other}, ${other}, ${targetMo}, $x$ ถ้าฐานนิยมของข้อมูลชุดนี้เท่ากับ ${targetMo} แล้ว $x$ มีค่าเท่ากับข้อใด`,
+                    choices: generateNumericChoices(targetMo, 1, 0),
+                    explanation: `มี ${targetMo} และ ${other} อย่างละ 2 ตัว เพื่อให้ ${targetMo} เป็นฐานนิยมเพียงค่าเดียว $x$ ต้องเท่ากับ ${targetMo}`
+                });
+            }
+
+            // ข้อ 17: เปรียบเทียบค่าเฉลี่ย มัธยฐาน และฐานนิยม
+            {
+                const k = randInt(4, 10);
+                const arr = [k, k + 2, k + 4, k + 4, k + 10];
+                const val = k + 4;
+                questions.push({
+                    category: 'ความสัมพันธ์ค่ากลาง',
+                    question: `กำหนดข้อมูลชุดหนึ่งคือ ${shuffleArray(arr).join(', ')} ข้อใดสรุปเกี่ยวกับค่ากลางของข้อมูลชุดนี้ได้ถูกต้อง`,
+                    choices: shuffleArray([
+                        { text: `$\\bar{x} = Me = Mo = ${val}$`, isCorrect: true },
+                        { text: `$\\bar{x} > Me > Mo$`, isCorrect: false },
+                        { text: `$Mo > Me > \\bar{x}$`, isCorrect: false },
+                        { text: `$\\bar{x} = ${val + 1}$ และ $Me = ${val}$`, isCorrect: false }
+                    ]),
+                    explanation: `เรียงข้อมูลได้ ${arr.join(', ')} จะได้ $\\bar{x} = \\frac{${5*val}}{5} = ${val}$, $Me = ${val}$ และ $Mo = ${val}$`
+                });
+            }
+
+            // ข้อ 18: ผลรวมของมัธยฐานและฐานนิยม
+            {
+                const k = randInt(10, 18);
+                const sorted = [k - 2, k, k, k + 2, k + 4, k + 6];
+                const ans = (k + 1) + k;
+                questions.push({
+                    category: 'มัธยฐานและฐานนิยม',
+                    question: `กำหนดข้อมูล ${shuffleArray(sorted).join(', ')} ผลบวกของมัธยฐานและฐานนิยม ($Me + Mo$) เท่ากับข้อใด`,
+                    choices: generateNumericChoices(ans, 1, 0),
+                    explanation: `เรียงข้อมูล: ${sorted.join(', ')} ได้ $Me = \\frac{${k}+${k+2}}{2} = ${k+1}$ และ $Mo = ${k}$ ดังนั้น $Me + Mo = ${ans}$`
+                });
+            }
+
+            // --- หมวดที่ 3: การเลือกใช้ค่ากลางให้เหมาะสมกับลักษณะการแจกแจงของข้อมูล (ข้อ 19 - 24) ---
+
+            // ข้อ 19: ข้อมูลที่มีค่าผิดปกติสุดโต่ง (Outlier)
+            questions.push({
+                category: 'การเลือกใช้ค่ากลาง',
+                question: `ราคาบ้านในหมู่บ้านจัดสรรแห่งหนึ่ง 6 หลัง เป็นดังนี้: 2.1, 2.2, 2.3, 2.4, 2.5 และ 18.5 ล้านบาท ค่ากลางใดเหมาะสมที่สุดที่จะใช้เป็นตัวแทนราคาบ้านในหมู่บ้านนี้`,
+                choices: shuffleArray([
+                    { text: 'มัธยฐาน ($Me$) เพราะข้อมูลมีค่าผิดปกติสุดโต่ง (18.5 ล้านบาท)', isCorrect: true },
+                    { text: 'ค่าเฉลี่ยเลขคณิต ($\\bar{x}$) เพราะใช้ข้อมูลทุกตัวในการคำนวณ', isCorrect: false },
+                    { text: 'ฐานนิยม ($Mo$) เพราะข้อมูลทุกตัวมีค่าไม่ซ้ำกันเลย', isCorrect: false },
+                    { text: 'ค่าเฉลี่ยถ่วงน้ำหนัก ($\\bar{x}_w$) เพราะราคาบ้านแตกต่างกันมาก', isCorrect: false }
+                ]),
+                explanation: `เมื่อข้อมูลมีค่าผิดปกติสุดโต่ง (Outlier) มัธยฐานจะไม่ได้รับผลกระทบจากค่าสุดโต่งนั้น จึงเป็นตัวแทนที่ดีที่สุด`
+            });
+
+            // ข้อ 20: ข้อมูลเชิงคุณภาพ (Qualitative Data)
+            questions.push({
+                category: 'การเลือกใช้ค่ากลาง',
+                question: `ร้านจำหน่ายเครื่องดื่มต้องการสำรวจ "รสชาติชานมที่ลูกค้าชื่นชอบมากที่สุด" เพื่อสั่งวัตถุดิบมาสต็อกเพิ่ม ควรเลือกใช้ค่ากลางชนิดใด`,
+                choices: shuffleArray([
+                    { text: 'ฐานนิยม ($Mo$) เพราะข้อมูลเป็นข้อมูลเชิงคุณภาพ', isCorrect: true },
+                    { text: 'ค่าเฉลี่ยเลขคณิต ($\\bar{x}$) เพราะคำนวณได้แม่นยำที่สุด', isCorrect: false },
+                    { text: 'มัธยฐาน ($Me$) เพราะสามารถเรียงลำดับความชอบได้', isCorrect: false },
+                    { text: 'ค่าเฉลี่ยรวม ($\\bar{x}_{\\text{รวม}}$) เพราะมีลูกค้าหลายกลุ่ม', isCorrect: false }
+                ]),
+                explanation: `ข้อมูลเชิงคุณภาพ (เช่น รสชาติ สี ยี่ห้อ อาชีพ) ไม่สามารถนำมาบวกหารหรือเรียงลำดับค่าได้ จึงใช้ได้เฉพาะ "ฐานนิยม"`
+            });
+
+            // ข้อ 21: การเลือกขนาดสินค้าในธุรกิจ
+            questions.push({
+                category: 'การเลือกใช้ค่ากลาง',
+                question: `โรงงานผลิตรองเท้านักเรียนต้องการทราบว่าควรผลิตรองเท้าเบอร์ใดเป็นจำนวนมากที่สุดเพื่อวางจำหน่าย ค่ากลางที่ผู้ผลิตให้ความสำคัญมากที่สุดคือข้อใด`,
+                choices: shuffleArray([
+                    { text: 'ฐานนิยม ($Mo$)', isCorrect: true },
+                    { text: 'ค่าเฉลี่ยเลขคณิต ($\\bar{x}$)', isCorrect: false },
+                    { text: 'มัธยฐาน ($Me$)', isCorrect: false },
+                    { text: 'ค่าเฉลี่ยถ่วงน้ำหนัก ($\\bar{x}_w$)', isCorrect: false }
+                ]),
+                explanation: `เบอร์รองเท้าที่คนซื้อมากที่สุดคือความถี่สูงสุด ซึ่งตรงกับความหมายของ "ฐานนิยม ($Mo$)"`
+            });
+
+            // ข้อ 22: ข้อมูลมีการแจกแจงปกติ/สมมาตร และไม่มีค่าผิดปกติ
+            questions.push({
+                category: 'การเลือกใช้ค่ากลาง',
+                question: `ในการวัดส่วนสูงของนักเรียนชั้น ม.6 จำนวน 200 คน พบว่าข้อมูลมีการแจกแจงใกล้เคียงโค้งปกติและไม่มีค่าผิดปกติ ค่ากลางที่เหมาะสมและมีเสถียรภาพทางสถิติมากที่สุดคือข้อใด`,
+                choices: shuffleArray([
+                    { text: 'ค่าเฉลี่ยเลขคณิต ($\\bar{x}$)', isCorrect: true },
+                    { text: 'ฐานนิยม ($Mo$)', isCorrect: false },
+                    { text: 'มัธยฐาน ($Me$)', isCorrect: false },
+                    { text: 'พิสัย (Range)', isCorrect: false }
+                ]),
+                explanation: `เมื่อข้อมูลเป็นเชิงปริมาณ มีการแจกแจงสมมาตรและไม่มีค่าสุดโต่ง ค่าเฉลี่ยเลขคณิตเป็นตัวแทนที่ดีที่สุด`
+            });
+
+            // ข้อ 23: ข้อจำกัดของฐานนิยม
+            questions.push({
+                category: 'การเลือกใช้ค่ากลาง',
+                question: `ข้อใดเป็นข้อจำกัดสำคัญของการใช้ฐานนิยม ($Mo$) เป็นค่ากลางของข้อมูล`,
+                choices: shuffleArray([
+                    { text: 'ข้อมูลบางชุดอาจไม่มีฐานนิยม หรือมีฐานนิยมมากกว่า 1 ค่า', isCorrect: true },
+                    { text: 'ฐานนิยมได้รับผลกระทบอย่างรุนแรงจากค่าผิดปกติสุดโต่ง', isCorrect: false },
+                    { text: 'ฐานนิยมไม่สามารถใช้กับข้อมูลเชิงคุณภาพได้', isCorrect: false },
+                    { text: 'ฐานนิยมต้องเรียงข้อมูลจากน้อยไปมากเสมอจึงจะหาได้', isCorrect: false }
+                ]),
+                explanation: `หากข้อมูลมีความถี่เท่ากันทั้งหมดจะไม่มีฐานนิยม หรือหากมีค่าสูงสุดเท่ากันหลายค่าก็จะมีฐานนิยมหลายค่า`
+            });
+
+            // ข้อ 24: การวิเคราะห์การเปลี่ยนแปลงของค่ากลางเมื่อค่าสูงสุดเปลี่ยนไป
+            {
+                const maxOld = 50;
+                const maxNew = 500;
+                questions.push({
+                    category: 'สมบัติค่ากลาง',
+                    question: `ข้อมูลชุดหนึ่งเรียงจากน้อยไปมากคือ 10, 15, 20, 20, ${maxOld} หากข้อมูลตัวสุดท้ายเปลี่ยนจาก ${maxOld} เป็น ${maxNew} ข้อใดกล่าวถูกต้อง`,
+                    choices: shuffleArray([
+                        { text: '$\\bar{x}$ เพิ่มขึ้น แต่ $Me$ และ $Mo$ มีค่าเท่าเดิม', isCorrect: true },
+                        { text: '$\\bar{x}$ และ $Me$ เพิ่มขึ้น แต่ $Mo$ มีค่าเท่าเดิม', isCorrect: false },
+                        { text: '$\\bar{x}, Me$ และ $Mo$ เพิ่มขึ้นทั้งหมด', isCorrect: false },
+                        { text: '$Me$ เพิ่มขึ้น แต่ $\\bar{x}$ และ $Mo$ มีค่าเท่าเดิม', isCorrect: false }
+                    ]),
+                    explanation: `ตัวเลข 20 ยังคงอยู่ตรงกลาง ($Me=20$) และซ้ำ 2 ครั้ง ($Mo=20$) เหมือนเดิม มีเพียง $\\bar{x}$ ที่เพิ่มขึ้นเพราะผลรวมเพิ่มขึ้น`
+                });
+            }
+
+            // --- หมวดที่ 4: ความสัมพันธ์ของค่ากลางในโค้งการแจกแจง (เบ้ขวา / เบ้ซ้าย / ปกติ) (ข้อ 25 - 30) ---
+
+            // ข้อ 25: อสมการโค้งเบ้ขวา
+            questions.push({
+                category: 'โค้งการแจกแจง',
+                question: `ถ้าข้อมูลชุดหนึ่งมีการแจกแจงแบบ <strong>โค้งเบ้ขวา (Positively Skewed)</strong> ความสัมพันธ์ระหว่างค่าเฉลี่ยเลขคณิต ($\\bar{x}$) มัธยฐาน ($Me$) และฐานนิยม ($Mo$) เป็นไปตามข้อใด`,
+                choices: shuffleArray([
+                    { text: '$\\bar{x} > Me > Mo$', isCorrect: true },
+                    { text: '$Mo > Me > \\bar{x}$', isCorrect: false },
+                    { text: '$\\bar{x} = Me = Mo$', isCorrect: false },
+                    { text: '$Me > \\bar{x} > Mo$', isCorrect: false }
+                ]),
+                explanation: `โค้งเบ้ขวาจะมีหางยาวไปทางขวา (ค่ามาก) ดึงให้ $\\bar{x}$ มีค่ามากที่สุด รองลงมาคือ $Me$ และ $Mo$ น้อยที่สุด ($\\bar{x} > Me > Mo$)`
+            });
+
+            // ข้อ 26: อสมการโค้งเบ้ซ้าย
+            questions.push({
+                category: 'โค้งการแจกแจง',
+                question: `ถ้าข้อมูลชุดหนึ่งมีการแจกแจงแบบ <strong>โค้งเบ้ซ้าย (Negatively Skewed)</strong> ความสัมพันธ์ระหว่างค่ากลางทั้งสามชนิดตรงกับข้อใด`,
+                choices: shuffleArray([
+                    { text: '$Mo > Me > \\bar{x}$', isCorrect: true },
+                    { text: '$\\bar{x} > Me > Mo$', isCorrect: false },
+                    { text: '$\\bar{x} = Me = Mo$', isCorrect: false },
+                    { text: '$\\bar{x} > Mo > Me$', isCorrect: false }
+                ]),
+                explanation: `โค้งเบ้ซ้ายจะมีหางยาวไปทางซ้าย (ค่าน้อย) ดึงให้ $\\bar{x}$ มีค่าน้อยที่สุด ดังนั้น $Mo > Me > \\bar{x}$`
+            });
+
+            // ข้อ 27: การระบุลักษณะโค้งจากตัวเลขที่กำหนด (เบ้ขวา)
+            {
+                const mo = randInt(40, 48);
+                const me = mo + 5;
+                const xbar = me + 6;
+                questions.push({
+                    category: 'โค้งการแจกแจง',
+                    question: `ในการสอบวิชาคณิตศาสตร์ พบว่าคะแนนสอบมีฐานนิยมเท่ากับ ${mo} คะแนน มัธยฐานเท่ากับ ${me} คะแนน และค่าเฉลี่ยเลขคณิตเท่ากับ ${xbar} คะแนน ลักษณะการแจกแจงของคะแนนสอบชุดนี้เป็นอย่างไร`,
+                    choices: shuffleArray([
+                        { text: 'โค้งเบ้ขวา และนักเรียนส่วนใหญ่ได้คะแนนค่อนข้างต่ำ', isCorrect: true },
+                        { text: 'โค้งเบ้ซ้าย และนักเรียนส่วนใหญ่ได้คะแนนค่อนข้างสูง', isCorrect: false },
+                        { text: 'โค้งปกติ และคะแนนมีการกระจายสมมาตร', isCorrect: false },
+                        { text: 'โค้งเบ้ขวา และนักเรียนส่วนใหญ่ได้คะแนนค่อนข้างสูง', isCorrect: false }
+                    ]),
+                    explanation: `เนื่องจาก $\\bar{x} (${xbar}) > Me (${me}) > Mo (${mo})$ จึงเป็นโค้งเบ้ขวา ข้อมูลส่วนใหญ่เกาะกลุ่มทางซ้าย (คะแนนค่อนข้างต่ำ)`
+                });
+            }
+
+            // ข้อ 28: การระบุลักษณะโค้งจากตัวเลขที่กำหนด (เบ้ซ้าย)
+            {
+                const xbar = randInt(55, 62);
+                const me = xbar + 6;
+                const mo = me + 5;
+                questions.push({
+                    category: 'โค้งการแจกแจง',
+                    question: `ผลการประเมินความพึงพอใจของลูกค้าต่อบริการ (เต็ม 100 คะแนน) พบว่า $\\bar{x} = ${xbar}$, $Me = ${me}$ และ $Mo = ${mo}$ ข้อใดสรุปได้ถูกต้อง`,
+                    choices: shuffleArray([
+                        { text: 'เป็นการแจกแจงแบบเบ้ซ้าย ลูกค้าส่วนใหญ่ให้คะแนนความพึงพอใจสูง', isCorrect: true },
+                        { text: 'เป็นการแจกแจงแบบเบ้ขวา ลูกค้าส่วนใหญ่ให้คะแนนความพึงพอใจต่ำ', isCorrect: false },
+                        { text: 'เป็นการแจกแจงแบบเบ้ซ้าย ลูกค้าส่วนใหญ่ให้คะแนนความพึงพอใจต่ำ', isCorrect: false },
+                        { text: 'เป็นการแจกแจงแบบปกติ ลูกค้าให้คะแนนกระจายเท่าๆ กัน', isCorrect: false }
+                    ]),
+                    explanation: `เนื่องจาก $Mo (${mo}) > Me (${me}) > \\bar{x} (${xbar})$ จึงเป็นโค้งเบ้ซ้าย ยอดของโค้งอยู่ทางขวา (คะแนนสูง)`
+                });
+            }
+
+            // ข้อ 29: การเปรียบเทียบผลสอบ 2 วิชาจากค่ากลาง
+            questions.push({
+                category: 'วิเคราะห์โค้งการแจกแจง',
+                question: `ข้อสอบวิชา A มีลักษณะการแจกแจงคะแนนแบบเบ้ขวา ส่วนข้อสอบวิชา B มีลักษณะการแจกแจงคะแนนแบบเบ้ซ้าย ข้อใดเปรียบเทียบความยากง่ายของข้อสอบทั้งสองวิชาได้สอดคล้องที่สุด`,
+                choices: shuffleArray([
+                    { text: 'ข้อสอบวิชา A ค่อนข้างยากสำหรับนักเรียนส่วนใหญ่ ส่วนวิชา B ค่อนข้างง่าย', isCorrect: true },
+                    { text: 'ข้อสอบวิชา A ค่อนข้างง่ายสำหรับนักเรียนส่วนใหญ่ ส่วนวิชา B ค่อนข้างยาก', isCorrect: false },
+                    { text: 'ข้อสอบทั้งสองวิชามีระดับความยากง่ายเท่ากันทุกประการ', isCorrect: false },
+                    { text: 'นักเรียนส่วนใหญ่สอบตกวิชา B มากกว่าวิชา A', isCorrect: false }
+                ]),
+                explanation: `เบ้ขวาหมายถึงคนส่วนใหญ่ได้คะแนนน้อย (ข้อสอบยาก) ส่วนเบ้ซ้ายหมายถึงคนส่วนใหญ่ได้คะแนนมาก (ข้อสอบง่าย)`
+            });
+
+            // ข้อ 30: โจทย์วิเคราะห์เชิงสังเคราะห์
+            {
+                const mo = randInt(30, 36);
+                const me = mo + 4;
+                questions.push({
+                    category: 'วิเคราะห์โค้งการแจกแจง',
+                    question: `ข้อมูลเชิงปริมาณชุดหนึ่งมีการแจกแจงแบบเบ้ขวา ถ้าทราบว่าฐานนิยมเท่ากับ ${mo} และมัธยฐานเท่ากับ ${me} ค่าเฉลี่ยเลขคณิตของข้อมูลชุดนี้ควรมีค่าตรงกับข้อใดมากที่สุด`,
+                    choices: shuffleArray([
+                        { text: `${me + 5}`, isCorrect: true },
+                        { text: `${mo - 3}`, isCorrect: false },
+                        { text: `${mo}`, isCorrect: false },
+                        { text: `${me}`, isCorrect: false }
+                    ]),
+                    explanation: `ในโค้งเบ้ขวา ต้องมี $\\bar{x} > Me > Mo$ เมื่อ $Me = ${me}$ ดังนั้น $\\bar{x}$ ต้องมากกว่า ${me} ซึ่งคือ ${me + 5}`
+                });
+            }
+
+            return questions;
+        }
+
+        // =========================================================================
+        // ฟังก์ชันเรนเดอร์เนื้อหาทั้งหมดลงบนหน้าเว็บและสั่ง MathJax ประมวลผล
+        // =========================================================================
+        function generateAllContent(showToast = false) {
+            // สร้างรหัสชุดฝึกใหม่แบบสุ่ม
+            const randomCode = Math.floor(100 + Math.random() * 900);
+            document.getElementById('set-code').textContent = `#ST4-${randomCode}`;
+
+            // อัปเดตวันเวลาที่สร้างเอกสาร
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('th-TH', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+            document.getElementById('footer-timestamp').textContent = `สร้างเอกสารเมื่อ: ${dateStr} น.`;
+
+            // 1. เรนเดอร์ใบงาน (ตอนที่ 1)
+            const worksheetContainer = document.getElementById('worksheet-container');
+            const worksheetItems = buildWorksheetItems();
+            worksheetContainer.innerHTML = worksheetItems.map(item => {
+                let linesHtml = '';
+                for (let i = 0; i < item.lines; i++) {
+                    linesHtml += `<div class="writing-line"></div>`;
+                }
+                return `
+                    <div class="worksheet-item border border-slate-300 rounded-2xl p-4 sm:p-5 bg-white shadow-sm">
+                        <div class="flex items-start gap-2.5 mb-2">
+                            <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-800 text-white font-bold text-sm shrink-0 mt-0.5">
+                                ${item.num}
+                            </span>
+                            <div class="flex-1">
+                                <div class="text-xs font-semibold text-indigo-700 mb-0.5">${item.title}</div>
+                                <div class="text-slate-900 font-medium leading-relaxed">${item.prompt}</div>
+                            </div>
+                        </div>
+
+                        <!-- พื้นที่เว้นว่างบรรทัดสำหรับนักเรียนเขียน -->
+                        <div class="mt-2 pl-0 sm:pl-9 space-y-0.5">
+                            ${linesHtml}
+                        </div>
+
+                        <!-- กล่องเฉลยสำหรับครู (ซ่อน/แสดงตามปุ่ม) -->
+                        <div class="teacher-answer-box mt-3 ml-0 sm:ml-9 p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-950 text-sm leading-relaxed">
+                            ${item.solution}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // 2. เรนเดอร์แบบทดสอบ 30 ข้อ (ตอนที่ 2)
+            const quizContainer = document.getElementById('quiz-container');
+            const quizQuestions = buildQuizQuestions();
+            const choiceLabels = ['ก', 'ข', 'ค', 'ง'];
+
+            quizContainer.innerHTML = quizQuestions.map((q, index) => {
+                const qNum = index + 1;
+                const choicesHtml = q.choices.map((ch, cIdx) => `
+                    <div class="choice-item ${ch.isCorrect ? 'is-correct' : ''} flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 bg-slate-50/60 transition">
+                        <span class="choice-badge inline-flex items-center justify-center w-6 h-6 rounded-full border border-slate-400 bg-white text-slate-800 font-bold text-xs shrink-0 mt-0.5">
+                            ${choiceLabels[cIdx]}
+                        </span>
+                        <span class="text-slate-800 text-sm sm:text-base leading-snug">${ch.text}</span>
+                    </div>
+                `).join('');
+
+                return `
+                    <div class="question-card border border-slate-300 rounded-2xl p-4 sm:p-5 bg-white">
+                        <div class="flex items-start justify-between gap-3 mb-3">
+                            <div class="flex items-start gap-2.5">
+                                <span class="font-bold text-indigo-900 bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 rounded-lg text-sm shrink-0 mt-0.5">
+                                    ข้อ ${qNum}
+                                </span>
+                                <div class="font-medium text-slate-900 leading-relaxed">
+                                    ${q.question}
+                                </div>
+                            </div>
+                            <span class="no-print hidden sm:inline-block text-[11px] font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-md shrink-0">
+                                ${q.category}
+                            </span>
+                        </div>
+
+                        <!-- ตัวเลือก 4 ข้อ -->
+                        <div class="choices-grid grid grid-cols-1 sm:grid-cols-2 gap-2.5 pl-0 sm:pl-12">
+                            ${choicesHtml}
+                        </div>
+
+                        <!-- คำอธิบายเฉลยสำหรับครู -->
+                        <div class="teacher-answer-box mt-3 ml-0 sm:ml-12 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-sm">
+                            <span class="font-bold text-emerald-800">เฉลยและแนวคิด:</span> ${q.explanation}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // สั่งให้ MathJax แปลงสัญลักษณ์คณิตศาสตร์ทั้งหมดใหม่
+            if (window.MathJax) {
+                if (typeof MathJax.typesetClear === 'function') {
+                    MathJax.typesetClear();
+                }
+                if (typeof MathJax.typesetPromise === 'function') {
+                    MathJax.typesetPromise().catch((err) => console.error('MathJax error:', err));
+                }
+            }
+
+            if (showToast) {
+                displayToast(`สร้างชุดฝึกใหม่ (#ST4-${randomCode}) พร้อมสลับโจทย์และตัวเลือกแล้ว`);
+            }
+        }
+
+        // =========================================================================
+        // ฟังก์ชันสลับการแสดงเฉลยสำหรับครู
+        // =========================================================================
+        function toggleAnswers() {
+            isAnswerVisible = !isAnswerVisible;
+            const body = document.body;
+            const btnText = document.getElementById('btn-answer-text');
+            const btn = document.getElementById('btn-toggle-answer');
+
+            if (isAnswerVisible) {
+                body.classList.add('show-answers');
+                btnText.textContent = 'เฉลยสำหรับครู: เปิด';
+                btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
+                btn.classList.add('bg-rose-600', 'hover:bg-rose-500');
+                displayToast('เปิดโหมดเฉลยสำหรับครูเรียบร้อยแล้ว');
+            } else {
+                body.classList.remove('show-answers');
+                btnText.textContent = 'เฉลยสำหรับครู: ปิด';
+                btn.classList.remove('bg-rose-600', 'hover:bg-rose-500');
+                btn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+                displayToast('ปิดโหมดเฉลยแล้ว (โหมดสำหรับนักเรียน)');
+            }
+        }
+
+        // =========================================================================
+        // ฟังก์ชันสั่งพิมพ์หรือบันทึกเป็น PDF
+        // =========================================================================
+        function printDocument() {
+            window.print();
+        }
+
+        // =========================================================================
+        // ฟังก์ชันแสดงกล่องข้อความแจ้งเตือนแบบนุ่มนวล
+        // =========================================================================
+        let toastTimer = null;
+        function displayToast(msg) {
+            const toast = document.getElementById('toast-notification');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-3');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-3');
+            }, 3000);
+        }
+
+        // เริ่มต้นสร้างเนื้อหาเมื่อโหลดหน้าเว็บเสร็จสมบูรณ์
+        window.addEventListener('DOMContentLoaded', () => {
+            const checkMathJax = setInterval(() => {
+                if (window.MathJax && window.MathJax.typesetPromise) {
+                    clearInterval(checkMathJax);
+                    generateAllContent(false);
+                }
+            }, 100);
+        });
+    </script>
+</body>
+</html>

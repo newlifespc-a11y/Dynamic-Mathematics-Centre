@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ชุดที่ 20: การดำเนินการตามแถวขั้นมูลฐาน (ERO) และการแก้ระบบสมการ</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Sarabun & Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- MathJax 3 Configuration -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true,
+                packages: {'[+]': ['ams', 'array']}
+            },
+            chtml: {
+                scale: 1.03,
+                matchFontHeight: true
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+            },
+            startup: {
+                ready: () => {
+                    MathJax.startup.defaultReady();
+                    MathJax.startup.promise.then(() => {
+                        if (typeof window.onMathJaxReady === 'function') {
+                            window.onMathJaxReady();
+                        }
+                    });
+                }
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f1f5f9;
+            color: #1e293b;
+            line-height: 1.7;
+        }
+
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+
+        /* บังคับให้สมการและเมทริกซ์แบบ Inline เรียงต่อในบรรทัดเดียวกันเสมอ */
+        mjx-container:not([display="true"]) {
+            display: inline-block !important;
+            margin: 0 2px !important;
+            vertical-align: middle;
+        }
+
+        mjx-container[display="true"] {
+            display: block !important;
+            margin: 10px 0 !important;
+            text-align: center;
+        }
+
+        mjx-container svg {
+            display: inline !important;
+        }
+
+        /* เส้นบรรทัดสำหรับเขียนแสดงวิธีทำในใบงาน */
+        .writing-lines {
+            background-image: repeating-linear-gradient(
+                to bottom,
+                transparent,
+                transparent 31px,
+                #cbd5e1 31px,
+                #cbd5e1 32px
+            );
+            line-height: 32px;
+        }
+
+        /* เอฟเฟกต์และสไตล์ปุ่ม */
+        .btn-action {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-action:active {
+            transform: scale(0.97);
+        }
+
+        /* กฎการจัดหน้าสำหรับการพิมพ์ PDF / เครื่องพิมพ์อย่างเข้มงวด */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 10mm 10mm 12mm 10mm;
+            }
+
+            html, body {
+                width: 100% !important;
+                max-width: 100% !important;
+                background-color: #ffffff !important;
+                color: #000000 !important;
+                font-size: 11.5pt !important;
+                line-height: 1.5 !important;
+                overflow-x: visible !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .main-container {
+                max-width: 100% !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+                border-radius: 0 !important;
+                overflow: visible !important;
+            }
+
+            /* ป้องกันการตัดขาดข้ามหน้าอย่างเด็ดขาดและไม่ให้ล้นขอบขวา */
+            .avoid-break {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                box-shadow: none !important;
+            }
+
+            .page-break-before {
+                break-before: page !important;
+                page-break-before: always !important;
+            }
+
+            /* ปรับกล่องสรุปหลักการและตารางข้อสอบปรนัยเป็น 1 คอลัมน์เต็มหน้ากระดาษ A4 */
+            .summary-grid,
+            #quiz-container {
+                display: grid !important;
+                grid-template-columns: 1fr !important;
+                gap: 10px !important;
+                width: 100% !important;
+            }
+
+            .writing-lines {
+                background-image: repeating-linear-gradient(
+                    to bottom,
+                    transparent,
+                    transparent 27px,
+                    #94a3b8 27px,
+                    #94a3b8 28px
+                ) !important;
+            }
+
+            .option-label,
+            .option-label span,
+            .math-scroll-box {
+                overflow: visible !important;
+            }
+
+            mjx-container {
+                max-width: 100% !important;
+                font-size: 94% !important;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- แถบเครื่องมือควบคุมด้านบน (ซ่อนเมื่อพิมพ์) -->
+    <div class="no-print sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-[1200px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-heading font-bold text-lg shadow-sm">
+                    20
+                </div>
+                <div>
+                    <h2 class="font-heading font-semibold text-slate-800 text-sm sm:text-base leading-tight">ระบบสร้างใบงานและแบบทดสอบคณิตศาสตร์</h2>
+                    <p class="text-xs text-slate-500">ชุดที่ 20: ERO, Cramer's Rule, อินเวอร์ส และ Gauss-Jordan</p>
+                </div>
+            </div>
+
+            <!-- ปุ่มสั่งการหลัก 3 ปุ่ม -->
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                <button id="btn-regenerate" onclick="regenerateAll()" class="btn-action flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-heading font-medium text-sm shadow-sm cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    <span>สร้างแบบทดสอบใหม่</span>
+                </button>
+
+                <button id="btn-toggle-key" onclick="toggleTeacherKey()" class="btn-action flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-heading font-medium text-sm shadow-sm cursor-pointer">
+                    <svg id="icon-eye" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                    <span id="text-toggle-key">เฉลยสำหรับครู: ปิด</span>
+                </button>
+
+                <button id="btn-print" onclick="printDocument()" class="btn-action flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-heading font-medium text-sm shadow-sm cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                    <span>พิมพ์/บันทึกเป็น PDF</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast (แทน alert) -->
+    <div id="toast-box" class="no-print fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white px-5 py-3 rounded-xl shadow-lg flex items-center gap-3 text-sm font-heading">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <span id="toast-message">สร้างโจทย์ชุดใหม่เรียบร้อยแล้ว</span>
+        </div>
+    </div>
+
+    <!-- เฟรมหลักความกว้าง 1200px -->
+    <main class="main-container max-w-[1200px] mx-auto my-6 sm:my-8 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-10">
+
+        <!-- ส่วนหัวเอกสาร -->
+        <header class="avoid-break border-b-2 border-slate-800 pb-6 mb-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-heading font-semibold mb-2">
+                        <span>รายวิชาคณิตศาสตร์เพิ่มเติม (เมทริกซ์)</span>
+                        <span>•</span>
+                        <span id="sheet-code-badge">รหัสชุดสุ่ม: #20-001</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-heading font-bold text-slate-900">
+                        ชุดที่ 20: การดำเนินการตามแถวขั้นมูลฐาน (ERO) และการแก้ระบบสมการ
+                    </h1>
+                </div>
+                <div class="text-left md:text-right shrink-0">
+                    <div class="inline-block bg-slate-100 border border-slate-300 rounded-xl px-4 py-2 text-center">
+                        <div class="text-xs text-slate-500 font-heading">คะแนนรวม</div>
+                        <div class="text-lg font-heading font-bold text-slate-800">50 คะแนน</div>
+                        <div class="text-[11px] text-slate-500">(ใบงาน 20 / แบบทดสอบ 30)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ช่องกรอกข้อมูลนักเรียน -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200 text-sm">
+                <div class="sm:col-span-6 flex items-end gap-2">
+                    <span class="font-semibold text-slate-700 whitespace-nowrap">ชื่อ - นามสกุล:</span>
+                    <div class="flex-1 border-b border-dotted border-slate-400 h-5"></div>
+                </div>
+                <div class="sm:col-span-3 flex items-end gap-2">
+                    <span class="font-semibold text-slate-700 whitespace-nowrap">ชั้น:</span>
+                    <div class="flex-1 border-b border-dotted border-slate-400 h-5"></div>
+                </div>
+                <div class="sm:col-span-3 flex items-end gap-2">
+                    <span class="font-semibold text-slate-700 whitespace-nowrap">เลขที่:</span>
+                    <div class="flex-1 border-b border-dotted border-slate-400 h-5"></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- กล่องสรุปสูตรและหลักการสำคัญ -->
+        <section class="avoid-break mb-8 bg-gradient-to-br from-indigo-50/80 via-slate-50 to-sky-50/80 border border-indigo-200 rounded-2xl p-5">
+            <div class="flex items-center gap-2 mb-3">
+                <span class="w-6 h-6 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs font-bold">∑</span>
+                <h2 class="font-heading font-bold text-indigo-950 text-base sm:text-lg">สรุปหลักการและสูตรสำคัญ ชุดที่ 20</h2>
+            </div>
+            <div class="summary-grid grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-slate-700">
+                <!-- หลักการ 1 -->
+                <div class="bg-white/90 p-3.5 rounded-xl border border-indigo-100 shadow-2xs">
+                    <div class="font-heading font-semibold text-indigo-800 mb-1">1. การดำเนินการตามแถวขั้นมูลฐาน (ERO)</div>
+                    <ul class="list-disc list-inside space-y-1 text-xs sm:text-sm">
+                        <li>สลับแถวที่ $i$ กับแถวที่ $j$ : $R_i \leftrightarrow R_j$</li>
+                        <li>คูณแถวที่ $i$ ด้วยค่าคงตัว $k \neq 0$ : $kR_i$</li>
+                        <li>บวก $k$ เท่าของแถวที่ $j$ เข้ากับแถวที่ $i$ : $R_i + kR_j$</li>
+                        <li>หาอินเวอร์ส: $\left[ A \mid I \right] \xrightarrow{\text{ERO}} \left[ I \mid A^{-1} \right]$</li>
+                    </ul>
+                </div>
+                <!-- หลักการ 2 -->
+                <div class="bg-white/90 p-3.5 rounded-xl border border-indigo-100 shadow-2xs">
+                    <div class="font-heading font-semibold text-indigo-800 mb-1">2. กฎของคราเมอร์ (Cramer's Rule)</div>
+                    <p class="text-xs sm:text-sm mb-1.5">สำหรับระบบสมการ $AX = B$ เมื่อ $\det(A) \neq 0$ จะได้คำตอบเพียงชุดเดียวคือ:</p>
+                    <div class="bg-slate-50 py-1.5 px-2 rounded-lg text-center font-medium text-slate-900 border border-slate-200">
+                        $$x_i = \frac{\det(A_i)}{\det(A)}$$
+                    </div>
+                    <p class="text-xs text-slate-500 mt-1">โดย $A_i$ คือเมทริกซ์ที่แทนหลักที่ $i$ ของ $A$ ด้วย $B$</p>
+                </div>
+                <!-- หลักการ 3 -->
+                <div class="bg-white/90 p-3.5 rounded-xl border border-indigo-100 shadow-2xs">
+                    <div class="font-heading font-semibold text-indigo-800 mb-1">3. อินเวอร์ส และ Gauss-Jordan</div>
+                    <ul class="list-disc list-inside space-y-1 text-xs sm:text-sm">
+                        <li><strong>ใช้อินเวอร์ส:</strong> จาก $AX = B \implies X = A^{-1}B$</li>
+                        <li><strong>เกาส์-จอร์แดน (Gauss-Jordan):</strong> ใช้เมทริกซ์แต่งเติม
+                            $$\left[ A \mid B \right] \xrightarrow{\text{ERO}} \left[ I \mid X \right]$$
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ส่วนที่ 1: ใบงานแสดงวิธีทำ (4 ข้อ ครอบคลุมครบทุกเนื้อหา) -->
+        <!-- ========================================================= -->
+        <section class="mb-10">
+            <div class="avoid-break flex items-center justify-between border-b-2 border-indigo-600 pb-2 mb-5">
+                <h2 class="font-heading font-bold text-xl text-slate-900 flex items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-lg bg-indigo-600 text-white text-sm">ส่วนที่ 1</span>
+                    <span>ใบงานฝึกทักษะการแสดงวิธีทำ (20 คะแนน)</span>
+                </h2>
+                <span class="text-xs sm:text-sm text-slate-500 font-medium">คำชี้แจง: จงแสดงวิธีทำอย่างละเอียดในช่องว่างที่กำหนดให้</span>
+            </div>
+
+            <div id="worksheet-container" class="space-y-6">
+                <!-- โจทย์ใบงานจะถูกสร้างด้วย JavaScript -->
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ส่วนที่ 2: แบบทดสอบปรนัย 4 ตัวเลือก จำนวน 30 ข้อ -->
+        <!-- ========================================================= -->
+        <section class="page-break-before pt-4">
+            <div class="avoid-break flex flex-col sm:flex-row sm:items-center justify-between border-b-2 border-emerald-600 pb-3 mb-5 gap-3">
+                <div>
+                    <h2 class="font-heading font-bold text-xl text-slate-900 flex items-center gap-2">
+                        <span class="px-2.5 py-0.5 rounded-lg bg-emerald-600 text-white text-sm">ส่วนที่ 2</span>
+                        <span>แบบทดสอบวัดผลสัมฤทธิ์ 4 ตัวเลือก จำนวน 30 ข้อ (30 คะแนน)</span>
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-1">
+                        ครอบคลุมระดับง่าย (ข้อ 1-10), ปานกลาง (ข้อ 11-20) และยาก/ประยุกต์ (ข้อ 21-30) • คลิกเลือกคำตอบบนหน้าจอเพื่อฝึกทำและตรวจคะแนนได้ทันที
+                    </p>
+                </div>
+
+                <!-- แถบตรวจคะแนนบนหน้าจอ (ซ่อนเมื่อพิมพ์) -->
+                <div class="no-print flex items-center gap-2 shrink-0">
+                    <div id="score-display" class="hidden px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 font-heading font-bold text-sm">
+                        คะแนนที่ได้: <span id="score-value">0</span> / 30
+                    </div>
+                    <button onclick="gradeQuiz()" class="btn-action px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-heading font-semibold text-sm shadow-sm cursor-pointer">
+                        ตรวจคำตอบ (30 ข้อ)
+                    </button>
+                </div>
+            </div>
+
+            <div id="quiz-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- ข้อสอบ 30 ข้อจะถูกสร้างด้วย JavaScript -->
+            </div>
+        </section>
+
+        <!-- ส่วนท้ายกระดาษ -->
+        <footer class="avoid-break mt-10 pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-2">
+            <div>ชุดที่ 20: การดำเนินการตามแถวขั้นมูลฐาน (ERO) และการแก้ระบบสมการ</div>
+            <div>จัดทำเพื่อการเรียนการสอนคณิตศาสตร์ระดับมัธยมศึกษาตอนปลาย</div>
+        </footer>
+
+    </main>
+
+    <script>
+        // ============================================================================
+        // ตัวแปรสถานะของระบบ
+        // ============================================================================
+        let isTeacherMode = false;
+        let currentWorksheetData = [];
+        let currentQuizData = [];
+        let userAnswers = {};
+        let isGraded = false;
+
+        // ============================================================================
+        // ฟังก์ชันช่วยเหลือทางคณิตศาสตร์ (Math Helpers)
+        // ============================================================================
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function randNonZero(min, max) {
+            let v = 0;
+            while (v === 0) {
+                v = randInt(min, max);
+            }
+            return v;
+        }
+
+        function choice(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function gcd(a, b) {
+            a = Math.abs(a);
+            b = Math.abs(b);
+            while (b) {
+                let t = b;
+                b = a % b;
+                a = t;
+            }
+            return a;
+        }
+
+        function formatFrac(num, den) {
+            if (den < 0) {
+                num = -num;
+                den = -den;
+            }
+            if (num === 0) return "0";
+            const g = gcd(num, den);
+            num /= g;
+            den /= g;
+            if (den === 1) return `${num}`;
+            if (num < 0) return `-\\frac{${Math.abs(num)}}{${den}}`;
+            return `\\frac{${num}}{${den}}`;
+        }
+
+        function formatLinearEq(coeffs, vars, rhs) {
+            let terms = [];
+            coeffs.forEach((c, idx) => {
+                if (c === 0) return;
+                const v = vars[idx];
+                if (terms.length === 0) {
+                    if (c === 1) terms.push(`${v}`);
+                    else if (c === -1) terms.push(`-${v}`);
+                    else terms.push(`${c}${v}`);
+                } else {
+                    if (c === 1) terms.push(`+ ${v}`);
+                    else if (c === -1) terms.push(`- ${v}`);
+                    else if (c > 0) terms.push(`+ ${c}${v}`);
+                    else terms.push(`- ${Math.abs(c)}${v}`);
+                }
+            });
+            if (terms.length === 0) terms.push("0");
+            return `${terms.join(" ")} = ${rhs}`;
+        }
+
+        function genUnimodular2x2() {
+            const s = choice([1, -1]);
+            const m11 = s;
+            const m12 = randNonZero(-3, 3);
+            const m21 = randNonZero(-3, 3);
+            const det = choice([1, -1]);
+            const m22 = (det + m12 * m21) / m11;
+            return {
+                M: [[m11, m12], [m21, m22]],
+                det: det
+            };
+        }
+
+        function genUnimodular3x3() {
+            let M = [
+                [1, 0, 0],
+                [0, 1, 0],
+                [0, 0, 1]
+            ];
+            const k1 = randNonZero(-2, 2);
+            const k2 = randNonZero(-2, 2);
+            const k3 = randNonZero(-2, 2);
+            M[1][0] += k1 * M[0][0]; M[1][1] += k1 * M[0][1]; M[1][2] += k1 * M[0][2];
+            M[2][0] += k2 * M[0][0]; M[2][1] += k2 * M[0][1]; M[2][2] += k2 * M[0][2];
+            M[0][0] += k3 * M[1][0]; M[0][1] += k3 * M[1][1]; M[0][2] += k3 * M[1][2];
+            const k4 = choice([-1, 1]);
+            M[2][0] += k4 * M[1][0]; M[2][1] += k4 * M[1][1]; M[2][2] += k4 * M[1][2];
+
+            const inv = invert3x3(M);
+            return { M, inv };
+        }
+
+        function det2x2(M) {
+            return M[0][0] * M[1][1] - M[0][1] * M[1][0];
+        }
+
+        function det3x3(M) {
+            return (
+                M[0][0] * (M[1][1] * M[2][2] - M[1][2] * M[2][1]) -
+                M[0][1] * (M[1][0] * M[2][2] - M[1][2] * M[2][0]) +
+                M[0][2] * (M[1][0] * M[2][1] - M[1][1] * M[2][0])
+            );
+        }
+
+        function invert3x3(M) {
+            const d = det3x3(M);
+            const c00 =  (M[1][1]*M[2][2] - M[1][2]*M[2][1]) / d;
+            const c01 = -(M[0][1]*M[2][2] - M[0][2]*M[2][1]) / d;
+            const c02 =  (M[0][1]*M[1][2] - M[0][2]*M[1][1]) / d;
+
+            const c10 = -(M[1][0]*M[2][2] - M[1][2]*M[2][0]) / d;
+            const c11 =  (M[0][0]*M[2][2] - M[0][2]*M[2][0]) / d;
+            const c12 = -(M[0][0]*M[1][2] - M[0][2]*M[1][0]) / d;
+
+            const c20 =  (M[1][0]*M[2][1] - M[1][1]*M[2][0]) / d;
+            const c21 = -(M[0][0]*M[2][1] - M[0][1]*M[2][0]) / d;
+            const c22 =  (M[0][0]*M[1][1] - M[0][1]*M[1][0]) / d;
+
+            return [
+                [c00, c01, c02],
+                [c10, c11, c12],
+                [c20, c21, c22]
+            ];
+        }
+
+        function matToLatex(M) {
+            const rows = M.map(r => r.join(" & ")).join(" \\\\ ");
+            return `\\begin{bmatrix} ${rows} \\end{bmatrix}`;
+        }
+
+        function augMatToLatex(A, B) {
+            const colsA = "c".repeat(A[0].length);
+            const colsB = "c".repeat(B[0].length);
+            const rows = A.map((r, i) => `${r.join(" & ")} & ${B[i].join(" & ")}`).join(" \\\\ ");
+            return `\\left[\\begin{array}{${colsA}|${colsB}} ${rows} \\end{array}\\right]`;
+        }
+
+        // ฟังก์ชันเรนเดอร์ MathJax อย่างปลอดภัยและล้างแคชก่อนทุกครั้ง
+        async function typesetMath() {
+            try {
+                if (!window.MathJax) return;
+                if (window.MathJax.startup && window.MathJax.startup.promise) {
+                    await window.MathJax.startup.promise;
+                }
+                if (typeof window.MathJax.typesetClear === "function") {
+                    window.MathJax.typesetClear();
+                }
+                if (typeof window.MathJax.typesetPromise === "function") {
+                    await window.MathJax.typesetPromise();
+                }
+            } catch (err) {
+                console.warn("MathJax typeset warning:", err);
+            }
+        }
+
+        window.onMathJaxReady = () => {
+            typesetMath();
+        };
+
+        // ============================================================================
+        // 1. สร้างโจทย์ใบงานแสดงวิธีทำ (4 ข้อ ครอบคลุมครบทุกหัวข้อ)
+        // ============================================================================
+        function generateWorksheet() {
+            const items = [];
+
+            // ข้อที่ 1
+            {
+                const a = 1;
+                const b = randNonZero(-3, 3);
+                const c = randNonZero(-3, 3);
+                const det = choice([1, -1]);
+                const d = det + b * c;
+                const A = [[a, b], [c, d]];
+                const I = [[1, 0], [0, 1]];
+                const inv20 = det === 1 ? -c : c;
+                const inv21 = det === 1 ? 1 : -1;
+                const inv10 = 1 - b * inv20;
+                const inv11 = -b * inv21;
+                const Ainv = [[inv10, inv11], [inv20, inv21]];
+
+                let step2Text = det === -1 
+                    ? `\\xrightarrow{-R_2} \\left[\\begin{array}{cc|cc} 1 & ${b} & 1 & 0 \\\\ 0 & 1 & ${inv20} & ${inv21} \\end{array}\\right]` 
+                    : ``;
+
+                items.push({
+                    num: 1,
+                    topic: "การหาอินเวอร์สของเมทริกซ์โดยใช้ ERO",
+                    score: 5,
+                    lines: 7,
+                    prompt: `กำหนดให้ $A = ${matToLatex(A)}$ จงหา $A^{-1}$ โดยใช้การดำเนินการตามแถวขั้นมูลฐาน $\\left[A \\mid I\\right] \\xrightarrow{\\text{ERO}} \\left[I \\mid A^{-1}\\right]$`,
+                    solution: `
+                        <p class="mb-1"><strong>แนวคิดและวิธีทำ:</strong> ตั้งเมทริกซ์แต่งเติม $\\left[A \\mid I\\right]$ แล้วดำเนินการตามแถวขั้นมูลฐานดังนี้</p>
+                        <div class="math-scroll-box overflow-x-auto py-1">
+                        $$\\begin{aligned}
+                        ${augMatToLatex(A, I)} &\\xrightarrow{R_2 ${c > 0 ? `- ${c}R_1` : `+ ${Math.abs(c)}R_1`}} \\left[\\begin{array}{cc|cc} 1 & ${b} & 1 & 0 \\\\ 0 & ${det} & ${-c} & 1 \\end{array}\\right] \\\\
+                        &${step2Text} \\xrightarrow{R_1 ${b > 0 ? `- ${b}R_2` : `+ ${Math.abs(b)}R_2`}} ${augMatToLatex(I, Ainv)}
+                        \\end{aligned}$$
+                        </div>
+                        <p class="mt-1 font-semibold text-emerald-800">ดังนั้น $A^{-1} = ${matToLatex(Ainv)}$</p>
+                    `
+                });
+            }
+
+            // ข้อที่ 2
+            {
+                let a1, b1, a2, b2, detA;
+                do {
+                    a1 = randNonZero(-4, 4);
+                    b1 = randNonZero(-4, 4);
+                    a2 = randNonZero(-4, 4);
+                    b2 = randNonZero(-4, 4);
+                    detA = a1 * b2 - a2 * b1;
+                } while (detA === 0 || Math.abs(detA) > 15);
+
+                const x = randNonZero(-4, 4);
+                const y = randNonZero(-4, 4);
+                const c1 = a1 * x + b1 * y;
+                const c2 = a2 * x + b2 * y;
+
+                const A = [[a1, b1], [a2, b2]];
+                const Ax = [[c1, b1], [c2, b2]];
+                const Ay = [[a1, c1], [a2, c2]];
+                const detAx = det2x2(Ax);
+                const detAy = det2x2(Ay);
+
+                items.push({
+                    num: 2,
+                    topic: "การแก้ระบบสมการด้วยกฎของคราเมอร์ (Cramer's Rule)",
+                    score: 5,
+                    lines: 7,
+                    prompt: `จงแก้ระบบสมการเชิงเส้นต่อไปนี้โดยใช้กฎของคราเมอร์ (Cramer's Rule)<br>
+                             <div class="mt-1 pl-4 font-medium">$${formatLinearEq([a1, b1], ['x', 'y'], c1)}$<br>$${formatLinearEq([a2, b2], ['x', 'y'], c2)}$</div>`,
+                    solution: `
+                        <p class="mb-1"><strong>วิธีทำ:</strong> เขียนในรูปสมการเมทริกซ์ $AX = B$ โดยที่ $A = ${matToLatex(A)}$ และ $B = \\begin{bmatrix} ${c1} \\\\ ${c2} \\end{bmatrix}$</p>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li>หา $\\det(A) = (${a1})(${b2}) - (${a2})(${b1}) = ${a1*b2} - (${a2*b1}) = ${detA} \\neq 0$</li>
+                            <li>หา $\\det(A_1) = \\det ${matToLatex(Ax)} = (${c1})(${b2}) - (${c2})(${b1}) = ${detAx}$</li>
+                            <li>หา $\\det(A_2) = \\det ${matToLatex(Ay)} = (${a1})(${c2}) - (${a2})(${c1}) = ${detAy}$</li>
+                        </ul>
+                        <p class="mt-1">จะได้ $x = \\frac{\\det(A_1)}{\\det(A)} = \\frac{${detAx}}{${detA}} = ${x}$ และ $y = \\frac{\\det(A_2)}{\\det(A)} = \\frac{${detAy}}{${detA}} = ${y}$</p>
+                        <p class="mt-1 font-semibold text-emerald-800">ดังนั้น คำตอบของระบบสมการคือ $(x, y) = (${x}, ${y})$</p>
+                    `
+                });
+            }
+
+            // ข้อที่ 3
+            {
+                const u = genUnimodular2x2();
+                const A = u.M;
+                const det = u.det;
+                const Ainv = [
+                    [A[1][1] / det, -A[0][1] / det],
+                    [-A[1][0] / det, A[0][0] / det]
+                ];
+                const x = randNonZero(-4, 4);
+                const y = randNonZero(-4, 4);
+                const b1 = A[0][0] * x + A[0][1] * y;
+                const b2 = A[1][0] * x + A[1][1] * y;
+                const B = [[b1], [b2]];
+
+                items.push({
+                    num: 3,
+                    topic: "การแก้ระบบสมการโดยใช้อินเวอร์สของเมทริกซ์ (X = A⁻¹B)",
+                    score: 5,
+                    lines: 7,
+                    prompt: `จงหาค่า $x$ และ $y$ จากสมการเมทริกซ์ $${matToLatex(A)} \\begin{bmatrix} x \\\\ y \\end{bmatrix} = ${matToLatex(B)}$ โดยใช้วิธีหาอินเวอร์สของเมทริกซ์ ($X = A^{-1}B$)`,
+                    solution: `
+                        <p class="mb-1"><strong>วิธีทำ:</strong> กำหนด $A = ${matToLatex(A)}$, $X = \\begin{bmatrix} x \\\\ y \\end{bmatrix}$ และ $B = ${matToLatex(B)}$</p>
+                        <p>1) หา $\\det(A) = (${A[0][0]})(${A[1][1]}) - (${A[1][0]})(${A[0][1]}) = ${det}$</p>
+                        <p>2) หา $A^{-1} = \\frac{1}{${det}} \\begin{bmatrix} ${A[1][1]} & ${-A[0][1]} \\\\ ${-A[1][0]} & ${A[0][0]} \\end{bmatrix} = ${matToLatex(Ainv)}$</p>
+                        <p>3) คำนวณ $X = A^{-1}B = ${matToLatex(Ainv)} ${matToLatex(B)} = \\begin{bmatrix} (${Ainv[0][0]})(${b1}) + (${Ainv[0][1]})(${b2}) \\\\ (${Ainv[1][0]})(${b1}) + (${Ainv[1][1]})(${b2}) \\end{bmatrix} = \\begin{bmatrix} ${x} \\\\ ${y} \\end{bmatrix}$</p>
+                        <p class="mt-1 font-semibold text-emerald-800">ดังนั้น $x = ${x}$ และ $y = ${y}$</p>
+                    `
+                });
+            }
+
+            // ข้อที่ 4
+            {
+                const k1 = randNonZero(-2, 2);
+                const k2 = randNonZero(-2, 2);
+                const k3 = randNonZero(-2, 2);
+                const x = randNonZero(-3, 3);
+                const y = randNonZero(-3, 3);
+                const z = randNonZero(-3, 3);
+
+                const r1 = [1, k1, k2];
+                const r2 = [1, 1 + k1, k2 + k3];
+                const r3 = [0, 1, 1 + k3];
+
+                const rhs1 = r1[0]*x + r1[1]*y + r1[2]*z;
+                const rhs2 = r2[0]*x + r2[1]*y + r2[2]*z;
+                const rhs3 = r3[0]*x + r3[1]*y + r3[2]*z;
+
+                const aug0 = augMatToLatex([r1, r2, r3], [[rhs1], [rhs2], [rhs3]]);
+                const aug1 = augMatToLatex([[1, k1, k2], [0, 1, k3], [0, 1, 1 + k3]], [[rhs1], [rhs2 - rhs1], [rhs3]]);
+                const aug2 = augMatToLatex([[1, k1, k2], [0, 1, k3], [0, 0, 1]], [[rhs1], [rhs2 - rhs1], [z]]);
+                const aug3 = augMatToLatex([[1, 0, 0], [0, 1, 0], [0, 0, 1]], [[x], [y], [z]]);
+
+                items.push({
+                    num: 4,
+                    topic: "การกำจัดแบบเกาส์-จอร์แดน (Gauss-Jordan Elimination) ระบบ 3 ตัวแปร",
+                    score: 5,
+                    lines: 8,
+                    prompt: `จงแก้ระบบสมการเชิงเส้น 3 ตัวแปรต่อไปนี้ โดยใช้วิธีการกำจัดแบบเกาส์-จอร์แดน (Gauss-Jordan Elimination) ผ่านเมทริกซ์แต่งเติม $\\left[A \\mid B\\right] \\xrightarrow{\\text{ERO}} \\left[I \\mid X\\right]$<br>
+                             <div class="mt-1 pl-4 font-medium">$${formatLinearEq(r1, ['x', 'y', 'z'], rhs1)}$<br>$${formatLinearEq(r2, ['x', 'y', 'z'], rhs2)}$<br>$${formatLinearEq(r3, ['x', 'y', 'z'], rhs3)}$</div>`,
+                    solution: `
+                        <p class="mb-1"><strong>วิธีทำ:</strong> เขียนเมทริกซ์แต่งเติม $\\left[A \\mid B\\right]$ และดำเนินการตามแถวขั้นมูลฐานจนด้านซ้ายเป็นเมทริกซ์เอกลักษณ์ $I_3$</p>
+                        <div class="math-scroll-box overflow-x-auto py-1">
+                        $$\\begin{aligned}
+                        ${aug0} &\\xrightarrow{R_2 - R_1} ${aug1} \\\\
+                        &\\xrightarrow{R_3 - R_2} ${aug2} \\xrightarrow{\\text{กำจัดเหนือเส้นทแยงมุม}} ${aug3}
+                        \\end{aligned}$$
+                        </div>
+                        <p class="mt-1 font-semibold text-emerald-800">ดังนั้น คำตอบของระบบสมการคือ $(x, y, z) = (${x}, ${y}, ${z})$</p>
+                    `
+                });
+            }
+
+            currentWorksheetData = items;
+            renderWorksheet();
+        }
+
+        function renderWorksheet() {
+            const container = document.getElementById("worksheet-container");
+            container.innerHTML = currentWorksheetData.map(item => `
+                <div class="avoid-break border border-slate-300 rounded-2xl p-5 bg-white shadow-2xs">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-md bg-slate-800 text-white font-heading font-bold text-xs">ข้อที่ ${item.num}</span>
+                            <span class="font-heading font-semibold text-indigo-700 text-sm">${item.topic}</span>
+                        </div>
+                        <span class="text-xs font-heading font-medium text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full">(${item.score} คะแนน)</span>
+                    </div>
+
+                    <div class="text-slate-900 text-sm sm:text-base mb-3 leading-relaxed">
+                        ${item.prompt}
+                    </div>
+
+                    <!-- พื้นที่เว้นว่างบรรทัดสำหรับนักเรียนเขียน -->
+                    <div class="mt-2 pt-1">
+                        <div class="text-xs font-semibold text-slate-500 mb-1">วิธีทำ:</div>
+                        <div class="writing-lines w-full rounded-lg border border-slate-200 px-3" style="height: ${item.lines * 32}px;"></div>
+                    </div>
+
+                    <!-- กล่องเฉลยสำหรับครู -->
+                    <div class="teacher-solution ${isTeacherMode ? '' : 'hidden'} mt-4 p-4 rounded-xl bg-emerald-50/90 border border-emerald-300 text-sm text-slate-800">
+                        <div class="flex items-center gap-1.5 font-heading font-bold text-emerald-800 mb-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <span>เฉลยแนวทางแสดงวิธีทำ (ข้อที่ ${item.num})</span>
+                        </div>
+                        ${item.solution}
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        // ============================================================================
+        // 2. สร้างแบบทดสอบปรนัย 4 ตัวเลือก จำนวน 30 ข้อ
+        // ============================================================================
+        function generateQuiz30() {
+            const questions = [];
+            const choiceLabels = ['ก', 'ข', 'ค', 'ง'];
+
+            function createMC(level, questionHtml, correctAns, distractors, explanationHtml) {
+                const uniqueDistractors = [];
+                for (let d of distractors) {
+                    if (d !== correctAns && !uniqueDistractors.includes(d)) {
+                        uniqueDistractors.push(d);
+                    }
+                    if (uniqueDistractors.length === 3) break;
+                }
+                while (uniqueDistractors.length < 3) {
+                    uniqueDistractors.push(`$${randNonZero(-15, 15)}$`);
+                }
+                const allOptions = shuffle([correctAns, ...uniqueDistractors]);
+                const correctIndex = allOptions.indexOf(correctAns);
+                return {
+                    level,
+                    questionHtml,
+                    options: allOptions,
+                    correctIndex,
+                    correctLabel: choiceLabels[correctIndex],
+                    explanationHtml
+                };
+            }
+
+            // ข้อ 1
+            {
+                const r1 = [randInt(1, 5), randInt(-4, 4)];
+                const r2 = [randInt(-4, 4), randInt(1, 5)];
+                const M0 = [r1, r2];
+                const M1 = [r2, r1];
+                questions.push(createMC(
+                    "ง่าย",
+                    `กำหนดเมทริกซ์ $A = ${matToLatex(M0)}$ หากดำเนินการตามแถวขั้นมูลฐานด้วย $R_1 \\leftrightarrow R_2$ จะได้เมทริกซ์ในข้อใด`,
+                    `$${matToLatex(M1)}$`,
+                    [
+                        `$${matToLatex([[r1[1], r1[0]], [r2[1], r2[0]]])}$`,
+                        `$${matToLatex([[-r1[0], -r1[1]], [-r2[0], -r2[1]]])}$`,
+                        `$${matToLatex([[r1[0]+r2[0], r1[1]+r2[1]], r2])}$`
+                    ],
+                    `สัญลักษณ์ $R_1 \\leftrightarrow R_2$ หมายถึงการสลับสมาชิกทั้งแถวที่ 1 กับแถวที่ 2 จึงได้ $${matToLatex(M1)}$`
+                ));
+            }
+
+            // ข้อ 2
+            {
+                const k = choice([-3, -2, 2, 3]);
+                const r1 = [randNonZero(-3, 3), randNonZero(-3, 3)];
+                const r2 = [randNonZero(-3, 3), randNonZero(-3, 3)];
+                const M0 = [r1, r2];
+                const M1 = [r1, [k * r2[0], k * r2[1]]];
+                questions.push(createMC(
+                    "ง่าย",
+                    `กำหนด $B = ${matToLatex(M0)}$ ผลลัพธ์ของการดำเนินการตามแถว $${k}R_2$ คือข้อใด`,
+                    `$${matToLatex(M1)}$`,
+                    [
+                        `$${matToLatex([[k * r1[0], k * r1[1]], r2])}$`,
+                        `$${matToLatex([[k * r1[0], k * r1[1]], [k * r2[0], k * r2[1]]])}$`,
+                        `$${matToLatex([r1, [r2[0] + k, r2[1] + k]])}$`
+                    ],
+                    `การดำเนินการ $${k}R_2$ คือนำ $${k}$ คูณสมาชิกทุกตัวในแถวที่ 2 ส่วนแถวที่ 1 คงเดิม`
+                ));
+            }
+
+            // ข้อ 3
+            {
+                const k = choice([-2, 2, 3]);
+                const r1 = [1, randNonZero(-3, 3)];
+                const r2 = [randNonZero(-3, 3), randNonZero(-3, 3)];
+                const M0 = [r1, r2];
+                const M1 = [r1, [r2[0] + k * r1[0], r2[1] + k * r1[1]]];
+                const opText = k > 0 ? `R_2 + ${k}R_1` : `R_2 - ${Math.abs(k)}R_1`;
+                questions.push(createMC(
+                    "ง่าย",
+                    `กำหนด $C = ${matToLatex(M0)}$ เมื่อดำเนินการตามแถวด้วย $${opText}$ จะได้เมทริกซ์ใด`,
+                    `$${matToLatex(M1)}$`,
+                    [
+                        `$${matToLatex([[r1[0] + k * r2[0], r1[1] + k * r2[1]], r2])}$`,
+                        `$${matToLatex([r1, [k * r2[0] + r1[0], k * r2[1] + r1[1]]])}$`,
+                        `$${matToLatex([[k * r1[0], k * r1[1]], r2])}$`
+                    ],
+                    `ดำเนินการที่แถวที่ 2 โดยนำสมาชิกแถวที่ 2 บวกกับ $${k}$ เท่าของสมาชิกแถวที่ 1 ในหลักเดียวกัน`
+                ));
+            }
+
+            // ข้อ 4
+            {
+                const row = randInt(1, 3);
+                questions.push(createMC(
+                    "ง่าย",
+                    `ข้อใดต่อไปนี้ <strong>ไม่ใช่</strong> การดำเนินการตามแถวขั้นมูลฐาน (Elementary Row Operations)`,
+                    `$0R_${row}$ (คูณแถวที่ ${row} ด้วยศูนย์)`,
+                    [
+                        `$R_1 \\leftrightarrow R_2$ (สลับแถวที่ 1 และแถวที่ 2)`,
+                        `$-3R_${row}$ (คูณแถวที่ ${row} ด้วย $-3$)`,
+                        `$R_1 + 4R_2$ (นำ 4 เท่าของแถวที่ 2 บวกเข้ากับแถวที่ 1)`
+                    ],
+                    `การคูณแถวด้วยค่าคงตัว $kR_i$ มีเงื่อนไขสำคัญคือ $k \\neq 0$ ดังนั้น $0R_${row}$ จึงไม่ใช่ ERO`
+                ));
+            }
+
+            // ข้อ 5
+            {
+                const a1 = randNonZero(-5, 5), b1 = randNonZero(-5, 5), c1 = randNonZero(-9, 9);
+                const a2 = randNonZero(-5, 5), b2 = randNonZero(-5, 5), c2 = randNonZero(-9, 9);
+                questions.push(createMC(
+                    "ง่าย",
+                    `ระบบสมการ $${formatLinearEq([a1, b1], ['x', 'y'], c1)}$ และ $${formatLinearEq([a2, b2], ['x', 'y'], c2)}$ เขียนเป็นเมทริกซ์แต่งเติม $\\left[A \\mid B\\right]$ ได้ตรงกับข้อใด`,
+                    `$${augMatToLatex([[a1, b1], [a2, b2]], [[c1], [c2]])}$`,
+                    [
+                        `$${augMatToLatex([[a1, a2], [b1, b2]], [[c1], [c2]])}$`,
+                        `$${augMatToLatex([[a1, b1], [a2, b2]], [[-c1], [-c2]])}$`,
+                        `$${augMatToLatex([[c1, b1], [c2, b2]], [[a1], [a2]])}$`
+                    ],
+                    `เมทริกซ์สัมประสิทธิ์ $A = ${matToLatex([[a1, b1], [a2, b2]])}$ และเมทริกซ์ค่าคงตัว $B = \\begin{bmatrix} ${c1} \\\\ ${c2} \\end{bmatrix}$`
+                ));
+            }
+
+            // ข้อ 6
+            {
+                const x = randNonZero(-7, 7), y = randNonZero(-7, 7), z = randNonZero(-7, 7);
+                const rref = augMatToLatex([[1, 0, 0], [0, 1, 0], [0, 0, 1]], [[x], [y], [z]]);
+                questions.push(createMC(
+                    "ง่าย",
+                    `จากการกำจัดแบบเกาส์-จอร์แดน ได้เมทริกซ์แต่งเติมสุดท้ายคือ $${rref}$ คำตอบ $(x, y, z)$ ของระบบสมการคือข้อใด`,
+                    `$(${x}, ${y}, ${z})$`,
+                    [
+                        `$(${z}, ${y}, ${x})$`,
+                        `$(${-x}, ${-y}, ${-z})$`,
+                        `$(1, 1, 1)$`
+                    ],
+                    `เมทริกซ์ด้านซ้ายอยู่ในรูป $I_3$ แล้ว จึงอ่านค่าได้ทันทีว่า $x = ${x}, y = ${y}, z = ${z}$`
+                ));
+            }
+
+            // ข้อ 7
+            {
+                questions.push(createMC(
+                    "ง่าย",
+                    `ระบบสมการเชิงเส้น $AX = B$ เมื่อ $A$ เป็นเมทริกซ์จัตุรัส จะสามารถใช้กฎของคราเมอร์หาคำตอบได้เพียงชุดเดียวก็ต่อเมื่อใด`,
+                    `$\\det(A) \\neq 0$`,
+                    [
+                        `$\\det(A) = 0$`,
+                        `$A = I$ เท่านั้น`,
+                        `$\\det(B) \\neq 0$`
+                    ],
+                    `กฎของคราเมอร์ใช้สูตร $x_i = \\frac{\\det(A_i)}{\\det(A)}$ ตัวส่วนต้องไม่เป็นศูนย์ นั่นคือ $\\det(A) \\neq 0$`
+                ));
+            }
+
+            // ข้อ 8
+            {
+                const a1 = randNonZero(-4, 4), b1 = randNonZero(-4, 4), c1 = randNonZero(1, 9);
+                const a2 = randNonZero(-4, 4), b2 = randNonZero(-4, 4), c2 = randNonZero(1, 9);
+                const A = [[a1, b1], [a2, b2]];
+                const B = [[c1], [c2]];
+                const A1 = [[c1, b1], [c2, b2]];
+                const A2 = [[a1, c1], [a2, c2]];
+                questions.push(createMC(
+                    "ง่าย",
+                    `กำหนด $A = ${matToLatex(A)}$ และ $B = ${matToLatex(B)}$ ในการใช้กฎของคราเมอร์ เมทริกซ์ $A_1$ (สำหรับหา $x_1$) คือข้อใด`,
+                    `$${matToLatex(A1)}$`,
+                    [
+                        `$${matToLatex(A2)}$`,
+                        `$${matToLatex([[c1, c2], [b1, b2]])}$`,
+                        `$${matToLatex(A)}$`
+                    ],
+                    `$A_1$ เกิดจากการนำเมทริกซ์ $B$ ไปแทนที่หลักที่ 1 ของเมทริกซ์ $A$ จะได้ $${matToLatex(A1)}$`
+                ));
+            }
+
+            // ข้อ 9
+            {
+                questions.push(createMC(
+                    "ง่าย",
+                    `กำหนดสมการเมทริกซ์ $AX = B$ โดยที่ $A$ เป็นเมทริกซ์มิติ $n \\times n$ และมีอินเวอร์สการคูณ ข้อใดเขียนแสดง $X$ ได้ถูกต้อง`,
+                    `$X = A^{-1}B$`,
+                    [
+                        `$X = BA^{-1}$`,
+                        `$X = \\frac{B}{A}$`,
+                        `$X = -AB$`
+                    ],
+                    `นำ $A^{-1}$ คูณทางซ้ายทั้งสองข้างของสมการ $AX = B$ จะได้ $A^{-1}(AX) = A^{-1}B \\implies IX = A^{-1}B \\implies X = A^{-1}B$`
+                ));
+            }
+
+            // ข้อ 10
+            {
+                const p = randNonZero(-5, 5), q = randNonZero(-5, 5);
+                const r = randNonZero(-5, 5), s = randNonZero(-5, 5);
+                const Ainv = [[p, q], [r, s]];
+                const aug = augMatToLatex([[1, 0], [0, 1]], Ainv);
+                questions.push(createMC(
+                    "ง่าย",
+                    `ในการหาอินเวอร์สของเมทริกซ์ $A$ ด้วย ERO เมื่อดำเนินการจนได้ $${aug}$ แล้ว ข้อใดคือ $A^{-1}$`,
+                    `$${matToLatex(Ainv)}$`,
+                    [
+                        `$${matToLatex([[1, 0], [0, 1]])}$`,
+                        `$${matToLatex([[s, -q], [-r, p]])}$`,
+                        `$${matToLatex([[-p, -q], [-r, -s]])}$`
+                    ],
+                    `จากหลักการ $\\left[A \\mid I\\right] \\xrightarrow{\\text{ERO}} \\left[I \\mid A^{-1}\\right]$ เมทริกซ์ทางด้านขวาของเส้นแบ่งคือ $A^{-1}$`
+                ));
+            }
+
+            // ข้อ 11
+            {
+                let a1, b1, a2, b2, detA;
+                do {
+                    a1 = randNonZero(-4, 4); b1 = randNonZero(-4, 4);
+                    a2 = randNonZero(-4, 4); b2 = randNonZero(-4, 4);
+                    detA = a1 * b2 - a2 * b1;
+                } while (detA === 0 || Math.abs(detA) > 12);
+                const x = randNonZero(-5, 5), y = randNonZero(-5, 5);
+                const c1 = a1 * x + b1 * y, c2 = a2 * x + b2 * y;
+                questions.push(createMC(
+                    "ปานกลาง",
+                    `กำหนดระบบสมการ $${formatLinearEq([a1, b1], ['x', 'y'], c1)}$ และ $${formatLinearEq([a2, b2], ['x', 'y'], c2)}$ ค่าของ $x$ ที่หาได้จากกฎของคราเมอร์ตรงกับข้อใด`,
+                    `$${x}$`,
+                    [`$${y}$`, `$${-x}$`, `$${x + 1}$`],
+                    `$\\det(A) = ${detA}$ และ $\\det(A_1) = (${c1})(${b2}) - (${c2})(${b1}) = ${x * detA}$ ดังนั้น $x = \\frac{${x * detA}}{${detA}} = ${x}$`
+                ));
+            }
+
+            // ข้อ 12
+            {
+                let a1, b1, a2, b2, detA;
+                do {
+                    a1 = randNonZero(-4, 4); b1 = randNonZero(-4, 4);
+                    a2 = randNonZero(-4, 4); b2 = randNonZero(-4, 4);
+                    detA = a1 * b2 - a2 * b1;
+                } while (detA === 0 || Math.abs(detA) > 12);
+                const x = randNonZero(-5, 5), y = randNonZero(-5, 5);
+                const c1 = a1 * x + b1 * y, c2 = a2 * x + b2 * y;
+                questions.push(createMC(
+                    "ปานกลาง",
+                    `กำหนดระบบสมการ $${formatLinearEq([a1, b1], ['x', 'y'], c1)}$ และ $${formatLinearEq([a2, b2], ['x', 'y'], c2)}$ ค่าของ $y$ ตรงกับข้อใด`,
+                    `$${y}$`,
+                    [`$${x}$`, `$${-y}$`, `$${y - 2}$`],
+                    `$\\det(A) = ${detA}$ และ $\\det(A_2) = (${a1})(${c2}) - (${a2})(${c1}) = ${y * detA}$ ดังนั้น $y = \\frac{${y * detA}}{${detA}} = ${y}$`
+                ));
+            }
+
+            // ข้อ 13
+            {
+                const u = genUnimodular2x2();
+                const Ainv = u.M;
+                const b1 = randNonZero(-4, 4), b2 = randNonZero(-4, 4);
+                const x = Ainv[0][0]*b1 + Ainv[0][1]*b2;
+                const y = Ainv[1][0]*b1 + Ainv[1][1]*b2;
+                questions.push(createMC(
+                    "ปานกลาง",
+                    `กำหนด $A^{-1} = ${matToLatex(Ainv)}$ และ $B = \\begin{bmatrix} ${b1} \\\\ ${b2} \\end{bmatrix}$ คำตอบ $X$ ของสมการ $AX = B$ คือข้อใด`,
+                    `$\\begin{bmatrix} ${x} \\\\ ${y} \\end{bmatrix}$`,
+                    [
+                        `$\\begin{bmatrix} ${y} \\\\ ${x} \\end{bmatrix}$`,
+                        `$\\begin{bmatrix} ${-x} \\\\ ${-y} \\end{bmatrix}$`,
+                        `$\\begin{bmatrix} ${x + 1} \\\\ ${y - 1} \\end{bmatrix}$`
+                    ],
+                    `$X = A^{-1}B = ${matToLatex(Ainv)} \\begin{bmatrix} ${b1} \\\\ ${b2} \\end{bmatrix} = \\begin{bmatrix} ${x} \\\\ ${y} \\end{bmatrix}$`
+                ));
+            }
+
+            // ข้อ 14
+            {
+                const b = randNonZero(-4, 4);
+                const c = randNonZero(-4, 4);
+                const d = 1 + b * c;
+                const A = [[1, b], [c, d]];
+                const Ainv = [[d, -b], [-c, 1]];
+                questions.push(createMC(
+                    "ปานกลาง",
+                    `ใช้วิธี ERO หาอินเวอร์สของ $A = ${matToLatex(A)}$ จะได้ $A^{-1}$ ตรงกับข้อใด`,
+                    `$${matToLatex(Ainv)}$`,
+                    [
+                        `$${matToLatex([[d, b], [c, 1]])}$`,
+                        `$${matToLatex([[1, -b], [-c, d]])}$`,
+                        `$${matToLatex([[-d, b], [c, -1]])}$`
+                    ],
+                    `ทำ $R_2 - (${c})R_1$ แล้วตามด้วย $R_1 - (${b})R_2$ จะได้ $A^{-1} = ${matToLatex(Ainv)}$`
+                ));
+            }
+
+            // ข้อ 15
+            {
+                const u = genUnimodular2x2();
+                const A = u.M;
+                const x = randNonZero(-4, 4), y = randNonZero(-4, 4);
+                const b1 = A[0][0]*x + A[0][1]*y;
+                const b2 = A[1][0]*x + A[1][1]*y;
+                questions.push(createMC(
+                    "ปานกลาง",
+                    `ถ้า $\\begin{bmatrix} x \\\\ y \\end{bmatrix}$ เป็นคำตอบของ $${matToLatex(A)} \\begin{bmatrix} x \\\\ y \\end{bmatrix} = \\begin{bmatrix} ${b1} \\\\ ${b2} \\end{bmatrix}$ แล้วค่าของ $x + y$ เท่ากับเท่าใด`,
+                    `$${x + y}$`,
+                    [`$${x - y}$`, `$${-(x + y)}$`, `$${x + y + 2}$`],
+                    `แก้ระบบสมการได้ $x = ${x}$ และ $y = ${y}$ ดังนั้น $x + y = ${x} + (${y}) = ${x + y}$`
+                ));
+            }
+
+            // ข้อ 16
+            {
+                const k = randNonZero(2, 4);
+                const A0 = [[1, k], [2, 2*k + 1]];
+                const step1 = [[1, k], [0, 1]];
+                questions.push(createMC(
+                    "ปานกลาง",
+                    `กำหนด $M = ${matToLatex(A0)}$ หากดำเนินการตามแถวขั้นมูลฐาน $R_2 - 2R_1$ จะได้เมทริกซ์ในข้อใด`,
+                    `$${matToLatex(step1)}$`,
+                    [
+                        `$${matToLatex([[1, k], [0, 2*k + 1]])}$`,
+                        `$${matToLatex([[1, 0], [0, 1]])}$`,
+                        `$${matToLatex([[1, k], [2, 1]])}$`
+                    ],
+                    `แถวที่ 2 ลบด้วย 2 เท่าของแถวที่ 1: $[2 - 2(1),\\; (2k+1) - 2(k)] = [0,\\; 1]$`
+                ));
+            }
+
+            // ข้อ 17
+            {
+                const b1 = randNonZero(1, 5), b2 = randNonZero(-3, 3), b3 = randNonZero(1, 4);
+                const A = [[2, 1, 0], [0, 3, 1], [0, 0, 4]];
+                const B = [[b1], [b2], [b3]];
+                const ans = 2 * (4 * b2 - b3);
+                questions.push(createMC(
+                    "ปานกลาง",
+                    `กำหนด $A = ${matToLatex(A)}$ และ $B = ${matToLatex(B)}$ ในการใช้กฎของคราเมอร์ ค่าของ $\\det(A_2)$ เท่ากับข้อใด`,
+                    `$${ans}$`,
+                    [`$${2 * (4 * b2 + b3)}$`, `$${24}$`, `$${4 * b2 - b3}$`],
+                    `$A_2 = \\begin{bmatrix} 2 & ${b1} & 0 \\\\ 0 & ${b2} & 1 \\\\ 0 & ${b3} & 4 \\end{bmatrix}$ กระจายตามหลักที่ 1 ได้ $\\det(A_2) = 2(${b2}\\cdot 4 - ${b3}\\cdot 1) = ${ans}$`
+                ));
+            }
+
+            // ข้อ 18
+            {
+                const z = randNonZero(-3, 3);
+                const y = randNonZero(-3, 3);
+                const x = randNonZero(-3, 3);
+                const c3 = 2 * z;
+                const c2 = y + 3 * z;
+                const c1 = x - 2 * y + z;
+                questions.push(createMC(
+                    "ปานกลาง",
+                    `กำหนดระบบสมการ $x - 2y + z = ${c1}$, $y + 3z = ${c2}$ และ $2z = ${c3}$ ค่าของ $x$ ตรงกับข้อใด`,
+                    `$${x}$`,
+                    [`$${y}$`, `$${z}$`, `$${x + 2}$`],
+                    `จาก $2z = ${c3} \\implies z = ${z}$ แทนค่าได้ $y = ${c2} - 3(${z}) = ${y}$ และ $x = ${c1} + 2(${y}) - (${z}) = ${x}$`
+                ));
+            }
+
+            // ข้อ 19
+            {
+                const m = randNonZero(-4, 4);
+                const n = randNonZero(-4, 4);
+                const ans = n - 3 * m;
+                questions.push(createMC(
+                    "ปานกลาง",
+                    `กำหนดเมทริกซ์แต่งเติม $\\left[\\begin{array}{cc|c} 1 & 2 & ${m} \\\\ 3 & 7 & ${n} \\end{array}\\right] \\xrightarrow{R_2 - 3R_1} \\left[\\begin{array}{cc|c} 1 & 2 & ${m} \\\\ 0 & 1 & k \\end{array}\\right]$ ค่าของ $k$ เท่ากับเท่าใด`,
+                    `$${ans}$`,
+                    [`$${n + 3 * m}$`, `$${m - 3 * n}$`, `$${n - m}$`],
+                    `จากการดำเนินการ $R_2 - 3R_1$ ในหลักสุดท้าย จะได้ $k = ${n} - 3(${m}) = ${ans}$`
+                ));
+            }
+
+            // ข้อ 20
+            {
+                questions.push(createMC(
+                    "ปานกลาง",
+                    `กำหนดระบบสมการ $kx + 2y = 5$ และ $3x + y = 2$ ระบบสมการนี้จะ <strong>ไม่สามารถ</strong> ใช้กฎของคราเมอร์หาคำตอบได้เมื่อ $k$ มีค่าเท่าใด`,
+                    `$6$`,
+                    [`$-6$`, `$\\frac{3}{2}$`, `$0$`],
+                    `ใช้กฎของคราเมอร์ไม่ได้เมื่อ $\\det(A) = 0 \\implies k(1) - 3(2) = 0 \\implies k = 6$`
+                ));
+            }
+
+            // ข้อ 21
+            {
+                const x = randNonZero(-3, 3), y = randNonZero(-3, 3), z = randNonZero(-3, 3);
+                const b1 = x + y + z;
+                const b2 = x - y + z;
+                const b3 = 2 * x + y - z;
+                questions.push(createMC(
+                    "ยาก",
+                    `กำหนดระบบสมการ $x + y + z = ${b1}$, $x - y + z = ${b2}$ และ $2x + y - z = ${b3}$ ค่าของ $x + 2y + 3z$ เท่ากับข้อใด`,
+                    `$${x + 2*y + 3*z}$`,
+                    [
+                        `$${x + y + z}$`,
+                        `$${3*x + 2*y + z}$`,
+                        `$${-(x + 2*y + 3*z)}$`
+                    ],
+                    `แก้ระบบสมการ 3 ตัวแปรได้ $x = ${x}, y = ${y}, z = ${z}$ ดังนั้น $x + 2y + 3z = ${x + 2*y + 3*z}$`
+                ));
+            }
+
+            // ข้อ 22
+            {
+                const u = genUnimodular3x3();
+                const A = u.M;
+                const inv = u.inv;
+                const r = randInt(0, 2);
+                const c = randInt(0, 2);
+                const target = inv[r][c];
+                questions.push(createMC(
+                    "ยาก",
+                    `กำหนด $A = ${matToLatex(A)}$ จงหาสมาชิกในแถวที่ ${r + 1} หลักที่ ${c + 1} ของ $A^{-1}$ โดยใช้ ERO`,
+                    `$${target}$`,
+                    [`$${target + 1}$`, `$${target - 1}$`, `$${-target === target ? 2 : -target}$`],
+                    `ตั้ง $\\left[A \\mid I_3\\right]$ แล้วดำเนินการตามแถวขั้นมูลฐานจนได้ $\\left[I_3 \\mid A^{-1}\\right]$ จะได้ $A^{-1} = ${matToLatex(inv)}$ สมาชิกตำแหน่ง $(${r+1},${c+1})$ คือ $${target}$`
+                ));
+            }
+
+            // ข้อ 23
+            {
+                const u = genUnimodular2x2();
+                const A = u.M;
+                const x = randNonZero(-3, 3), y = randNonZero(-3, 3);
+                const b1 = A[0][0]*x + A[1][0]*y;
+                const b2 = A[0][1]*x + A[1][1]*y;
+                questions.push(createMC(
+                    "ยาก",
+                    `กำหนด $A = ${matToLatex(A)}$ และ $B = \\begin{bmatrix} ${b1} \\\\ ${b2} \\end{bmatrix}$ ถ้า $A^t X = B$ แล้วเมทริกซ์ $X$ ตรงกับข้อใด`,
+                    `$\\begin{bmatrix} ${x} \\\\ ${y} \\end{bmatrix}$`,
+                    [
+                        `$\\begin{bmatrix} ${y} \\\\ ${x} \\end{bmatrix}$`,
+                        `$\\begin{bmatrix} ${-x} \\\\ ${y} \\end{bmatrix}$`,
+                        `$\\begin{bmatrix} ${x} \\\\ ${-y} \\end{bmatrix}$`
+                    ],
+                    `จาก $A^t X = B \\implies X = (A^t)^{-1} B$ โดย $A^t = ${matToLatex([[A[0][0], A[1][0]], [A[0][1], A[1][1]]])}$ แก้สมการได้ $X = \\begin{bmatrix} ${x} \\\\ ${y} \\end{bmatrix}$`
+                ));
+            }
+
+            // ข้อ 24
+            {
+                const c1 = randNonZero(1, 5), c2 = randNonZero(1, 5);
+                const detA = -10;
+                const detA1 = c1 * 1 - c2 * 3;
+                const ansFrac = formatFrac(detA1, detA);
+                questions.push(createMC(
+                    "ยาก",
+                    `ใช้กฎของคราเมอร์แก้ระบบสมการ $2x + 3y = ${c1}$ และ $4x + y = ${c2}$ ค่าของ $x$ ตรงกับข้อใด`,
+                    `$${ansFrac}$`,
+                    [
+                        `$${formatFrac(-detA1, detA)}$`,
+                        `$${formatFrac(2*c2 - 4*c1, detA)}$`,
+                        `$${formatFrac(detA1, 14)}$`
+                    ],
+                    `$\\det(A) = 2(1) - 4(3) = -10$ และ $\\det(A_1) = ${c1}(1) - ${c2}(3) = ${detA1}$ ดังนั้น $x = \\frac{${detA1}}{-10} = ${ansFrac}$`
+                ));
+            }
+
+            // ข้อ 25
+            {
+                const k = randNonZero(2, 4);
+                const c1 = randNonZero(1, 5);
+                const c2 = k * c1 + 3;
+                questions.push(createMC(
+                    "ยาก",
+                    `พิจารณาระบบสมการ $x + 2y = ${c1}$ และ $${k}x + ${2*k}y = ${c2}$ เมื่อดำเนินการตามแถว $R_2 - ${k}R_1$ บนเมทริกซ์แต่งเติม ข้อใดสรุปได้ถูกต้อง`,
+                    `ได้แถวสุดท้ายเป็น $\\left[\\begin{array}{cc|c} 0 & 0 & 3 \\end{array}\\right]$ ระบบสมการนี้ไม่มีคำตอบ`,
+                    [
+                        `ได้แถวสุดท้ายเป็น $\\left[\\begin{array}{cc|c} 0 & 0 & 0 \\end{array}\\right]$ ระบบสมการมีคำตอบอนันต์`,
+                        `ได้คำตอบเดียวคือ $(x, y) = (${c1}, 0)$`,
+                        `สามารถใช้กฎของคราเมอร์หาคำตอบได้`
+                    ],
+                    `เมื่อทำ $R_2 - ${k}R_1$ จะได้แถวที่ 2 เป็น $[0,\\; 0 \\mid ${c2} - ${k}(${c1})] = [0,\\; 0 \\mid 3]$ ซึ่งหมายถึง $0 = 3$ (เป็นเท็จ) จึงไม่มีคำตอบ`
+                ));
+            }
+
+            // ข้อ 26
+            {
+                const xVal = randNonZero(2, 5);
+                const detA = randNonZero(-6, -2);
+                const detA1 = xVal * detA;
+                questions.push(createMC(
+                    "ยาก",
+                    `ในการแก้ระบบสมการ $AX = B$ ด้วยกฎของคราเมอร์ พบว่าคำตอบตัวแปรแรกคือ $x_1 = ${xVal}$ และ $\\det(A_1) = ${detA1}$ จงหาค่าของ $\\det(2A)$ เมื่อ $A$ เป็นเมทริกซ์มิติ $3 \\times 3$`,
+                    `$${8 * detA}$`,
+                    [`$${2 * detA}$`, `$${4 * detA}$`, `$${detA}$`],
+                    `จาก $x_1 = \\frac{\\det(A_1)}{\\det(A)} \\implies \\det(A) = \\frac{${detA1}}{${xVal}} = ${detA}$ และสำหรับเมทริกซ์ $3\\times 3$ จะได้ $\\det(2A) = 2^3 \\det(A) = 8(${detA}) = ${8 * detA}$`
+                ));
+            }
+
+            // ข้อ 27
+            {
+                const pA = 20, pB = 30, pC = 50;
+                const x = randInt(2, 4), y = randInt(2, 4), z = randInt(1, 3);
+                const totalItems = x + y + z;
+                const totalCost = pA*x + pB*y + pC*z;
+                const diff = x - y + z;
+                questions.push(createMC(
+                    "ยาก",
+                    `ร้านค้าขายปากกา 3 ชนิด ราคาด้ามละ 20, 30 และ 50 บาท ถ้าซื้อรวมกันได้ ${totalItems} ด้าม เป็นเงิน ${totalCost} บาท โดยจำนวนปากกาชนิดแรกและชนิดที่สามรวมกันมากกว่าชนิดที่สองอยู่ ${diff} ด้าม จะซื้อปากกาชนิดราคา 50 บาท กี่ด้าม`,
+                    `$${z}$ ด้าม`,
+                    [`$${x}$ ด้าม`, `$${y}$ ด้าม`, `$${z + 2}$ ด้าม`],
+                    `ตั้งระบบสมการ $x+y+z=${totalItems}$, $20x+30y+50z=${totalCost}$ และ $x-y+z=${diff}$ แก้ด้วย Gauss-Jordan หรือคราเมอร์ได้ $z = ${z}$`
+                ));
+            }
+
+            // ข้อ 28
+            {
+                const k = randNonZero(2, 4);
+                const M_end = [[1, 2], [0, 5]];
+                const M_start = [[1, 2], [-k, 5 - 2*k]];
+                questions.push(createMC(
+                    "ยาก",
+                    `กำหนดเมทริกซ์ $A$ เมื่อดำเนินการตามแถวขั้นมูลฐานด้วย $R_2 + ${k}R_1$ แล้วได้ผลลัพธ์เป็น $${matToLatex(M_end)}$ จงหาเมทริกซ์ $A$ ตั้งต้น`,
+                    `$${matToLatex(M_start)}$`,
+                    [
+                        `$${matToLatex([[1, 2], [k, 5 + 2*k]])}$`,
+                        `$${matToLatex([[1 - 2*k, 2 - 5*k], [0, 5]])}$`,
+                        `$${matToLatex([[1, 2], [0, 5 - k]])}$`
+                    ],
+                    `ดำเนินการย้อนกลับด้วย $R_2 - ${k}R_1$ บนเมทริกซ์ผลลัพธ์ จะได้แถวที่ 2 เดิมคือ $[0 - ${k}(1),\\; 5 - ${k}(2)] = [${-k},\\; ${5 - 2*k}]$`
+                ));
+            }
+
+            // ข้อ 29
+            {
+                const u = genUnimodular2x2();
+                const A = u.M;
+                const x = randNonZero(-3, 3), y = randNonZero(-3, 3);
+                const c1 = randNonZero(-4, 4), c2 = randNonZero(-4, 4);
+                const b1 = A[0][0]*x + A[0][1]*y + c1;
+                const b2 = A[1][0]*x + A[1][1]*y + c2;
+                questions.push(createMC(
+                    "ยาก",
+                    `กำหนดสมการเมทริกซ์ $${matToLatex(A)} X + \\begin{bmatrix} ${c1} \\\\ ${c2} \\end{bmatrix} = \\begin{bmatrix} ${b1} \\\\ ${b2} \\end{bmatrix}$ จงหาเมทริกซ์ $X$`,
+                    `$\\begin{bmatrix} ${x} \\\\ ${y} \\end{bmatrix}$`,
+                    [
+                        `$\\begin{bmatrix} ${x + c1} \\\\ ${y + c2} \\end{bmatrix}$`,
+                        `$\\begin{bmatrix} ${-x} \\\\ ${-y} \\end{bmatrix}$`,
+                        `$\\begin{bmatrix} ${y} \\\\ ${x} \\end{bmatrix}$`
+                    ],
+                    `จัดรูป $AX = B - C = \\begin{bmatrix} ${b1 - c1} \\\\ ${b2 - c2} \\end{bmatrix}$ แล้วคูณด้วย $A^{-1}$ ทางซ้ายจะได้ $X = \\begin{bmatrix} ${x} \\\\ ${y} \\end{bmatrix}$`
+                ));
+            }
+
+            // ข้อ 30
+            {
+                const u = genUnimodular3x3();
+                const A = u.M;
+                const inv = u.inv;
+                const sumInv = inv.flat().reduce((acc, v) => acc + v, 0);
+                questions.push(createMC(
+                    "ยาก",
+                    `กำหนด $A = ${matToLatex(A)}$ จงหาผลบวกของสมาชิกทุกตัวในเมทริกซ์ $A^{-1}$`,
+                    `$${sumInv}$`,
+                    [`$${sumInv + 2}$`, `$${sumInv - 2}$`, `$${-sumInv === sumInv ? 1 : -sumInv}$`],
+                    `หา $A^{-1}$ โดยใช้ ERO จะได้ $A^{-1} = ${matToLatex(inv)}$ ผลบวกของสมาชิกทั้งหมดเท่ากับ $${sumInv}$`
+                ));
+            }
+
+            currentQuizData = questions;
+            userAnswers = {};
+            isGraded = false;
+            document.getElementById("score-display").classList.add("hidden");
+            renderQuiz30();
+        }
+
+        function renderQuiz30() {
+            const container = document.getElementById("quiz-container");
+            const choiceLabels = ['ก', 'ข', 'ค', 'ง'];
+
+            container.innerHTML = currentQuizData.map((q, idx) => {
+                let badgeColor = "bg-sky-100 text-sky-800 border-sky-200";
+                if (q.level === "ปานกลาง") badgeColor = "bg-amber-100 text-amber-800 border-amber-200";
+                if (q.level === "ยาก") badgeColor = "bg-rose-100 text-rose-800 border-rose-200";
+
+                const optionsHtml = q.options.map((opt, optIdx) => {
+                    const isSelected = userAnswers[idx] === optIdx;
+                    const isCorrectOpt = optIdx === q.correctIndex;
+
+                    let optStyle = "border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40";
+                    let circleStyle = "bg-slate-100 text-slate-700 border-slate-300";
+
+                    if (isTeacherMode && isCorrectOpt) {
+                        optStyle = "border-emerald-500 bg-emerald-50/90 ring-1 ring-emerald-500";
+                        circleStyle = "bg-emerald-600 text-white border-emerald-600";
+                    } else if (isGraded) {
+                        if (isCorrectOpt) {
+                            optStyle = "border-emerald-500 bg-emerald-50/90";
+                            circleStyle = "bg-emerald-600 text-white border-emerald-600";
+                        } else if (isSelected && !isCorrectOpt) {
+                            optStyle = "border-rose-500 bg-rose-50/90";
+                            circleStyle = "bg-rose-600 text-white border-rose-600";
+                        }
+                    } else if (isSelected) {
+                        optStyle = "border-indigo-600 bg-indigo-50/80 ring-1 ring-indigo-600";
+                        circleStyle = "bg-indigo-600 text-white border-indigo-600";
+                    }
+
+                    return `
+                        <button type="button" onclick="selectAnswer(${idx}, ${optIdx})" class="option-label w-full text-left p-2.5 rounded-xl border ${optStyle} transition-all flex items-center gap-2.5 cursor-pointer">
+                            <span class="w-6 h-6 rounded-full border ${circleStyle} flex items-center justify-center text-xs font-heading font-bold shrink-0">
+                                ${choiceLabels[optIdx]}
+                            </span>
+                            <span class="text-sm text-slate-800 overflow-x-auto">${opt}</span>
+                        </button>
+                    `;
+                }).join("");
+
+                return `
+                    <div class="avoid-break border border-slate-200 rounded-2xl p-4 bg-white shadow-2xs flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <span class="font-heading font-bold text-slate-800 text-sm">ข้อที่ ${idx + 1}.</span>
+                                <span class="no-print text-[11px] font-heading font-medium px-2 py-0.5 rounded-full border ${badgeColor}">ระดับ${q.level}</span>
+                            </div>
+                            <div class="text-sm text-slate-900 mb-3 leading-relaxed">
+                                ${q.questionHtml}
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-auto">
+                            ${optionsHtml}
+                        </div>
+
+                        <div class="teacher-solution ${isTeacherMode ? '' : 'hidden'} mt-3 pt-2.5 border-t border-emerald-200 text-xs text-emerald-950 bg-emerald-50/80 p-2.5 rounded-xl">
+                            <div class="font-heading font-bold text-emerald-800 mb-0.5">เฉลย: ข้อ ${q.correctLabel}</div>
+                            <div class="text-slate-700 leading-relaxed">${q.explanationHtml}</div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        // ============================================================================
+        // 3. การโต้ตอบของผู้ใช้
+        // ============================================================================
+        async function selectAnswer(qIdx, optIdx) {
+            if (isGraded) return;
+            userAnswers[qIdx] = optIdx;
+            renderQuiz30();
+            await typesetMath();
+        }
+
+        async function gradeQuiz() {
+            isGraded = true;
+            let score = 0;
+            currentQuizData.forEach((q, idx) => {
+                if (userAnswers[idx] === q.correctIndex) {
+                    score++;
+                }
+            });
+            document.getElementById("score-value").textContent = score;
+            document.getElementById("score-display").classList.remove("hidden");
+            renderQuiz30();
+            await typesetMath();
+            showToast(`ตรวจคำตอบเรียบร้อย! คุณได้ ${score} จาก 30 คะแนน`);
+        }
+
+        async function toggleTeacherKey() {
+            isTeacherMode = !isTeacherMode;
+            const btn = document.getElementById("btn-toggle-key");
+            const txt = document.getElementById("text-toggle-key");
+
+            if (isTeacherMode) {
+                btn.classList.remove("bg-emerald-600", "hover:bg-emerald-700");
+                btn.classList.add("bg-amber-600", "hover:bg-amber-700");
+                txt.textContent = "เฉลยสำหรับครู: เปิด";
+                showToast("เปิดแสดงเฉลยและวิธีทำสำหรับครูแล้ว");
+            } else {
+                btn.classList.remove("bg-amber-600", "hover:bg-amber-700");
+                btn.classList.add("bg-emerald-600", "hover:bg-emerald-700");
+                txt.textContent = "เฉลยสำหรับครู: ปิด";
+                showToast("ปิดการแสดงเฉลยสำหรับครูแล้ว");
+            }
+
+            renderWorksheet();
+            renderQuiz30();
+            await typesetMath();
+        }
+
+        async function regenerateAll() {
+            const randomCode = String(randInt(100, 999));
+            document.getElementById("sheet-code-badge").textContent = `รหัสชุดสุ่ม: #20-${randomCode}`;
+            generateWorksheet();
+            generateQuiz30();
+            await typesetMath();
+            showToast(`สร้างใบงานและแบบทดสอบชุดใหม่ (#20-${randomCode}) เรียบร้อยแล้ว`);
+        }
+
+        function printDocument() {
+            window.print();
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const box = document.getElementById("toast-box");
+            const text = document.getElementById("toast-message");
+            text.textContent = msg;
+            box.classList.remove("translate-y-20", "opacity-0");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.add("translate-y-20", "opacity-0");
+            }, 3000);
+        }
+
+        window.addEventListener("DOMContentLoaded", async () => {
+            const initCode = String(randInt(100, 999));
+            document.getElementById("sheet-code-badge").textContent = `รหัสชุดสุ่ม: #20-${initCode}`;
+            generateWorksheet();
+            generateQuiz30();
+            await typesetMath();
+        });
+    </script>
+</body>
+</html>

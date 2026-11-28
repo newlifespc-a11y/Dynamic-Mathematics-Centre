@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ชุดที่ 3: การแจกแจงปกติ (Normal Distribution) และการแจกแจงปกติมาตรฐาน</title>
+    <!-- โหลด Tailwind CSS สำหรับจัดเลย์เอาต์ -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- โหลดฟอนต์ภาษาไทย Sarabun และ Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- ตั้งค่าและโหลด MathJax 3 (tex-chtml) พร้อมระบบรอโหลดสมบูรณ์ -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            chtml: {
+                scale: 1.02,
+                matchFontHeight: true
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+            },
+            startup: {
+                pageReady: () => {
+                    return MathJax.startup.defaultPageReady().then(() => {
+                        if (typeof retypesetMath === 'function') {
+                            retypesetMath();
+                        }
+                    });
+                }
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+
+    <style>
+        /* ตั้งค่าฟอนต์และขนาดอักษรพื้นฐาน */
+        body {
+            font-family: 'Sarabun', sans-serif;
+            font-size: 16px;
+            line-height: 1.65;
+            background-color: #f1f5f9;
+            color: #1e293b;
+            margin: 0;
+            padding: 0;
+        }
+
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Prompt', 'Sarabun', sans-serif;
+        }
+
+        /* จัดระเบียบการแสดงผลสมการ MathJax ให้กลมกลืนกับฟอนต์ไทย */
+        mjx-container {
+            display: inline-grid !important;
+            vertical-align: middle;
+            margin: 0 2px;
+        }
+
+        /* เฟรมหลักกึ่งกลางหน้าจอ ความกว้างสูงสุด 1200px */
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+        }
+
+        /* เส้นบรรทัดประสำหรับนักเรียนเขียนในส่วนใบงาน */
+        .writing-line {
+            border-bottom: 1.5px dotted #94a3b8;
+            height: 2.15rem;
+            width: 100%;
+            display: block;
+        }
+
+        /* เส้นกรอกข้อมูลหัวกระดาษ */
+        .header-input-line {
+            border-bottom: 1px solid #334155;
+            display: inline-block;
+            min-width: 130px;
+            height: 1.4rem;
+        }
+
+        /* กฎป้องกันการตัดข้อสอบ ใบงาน หรือตารางข้ามหน้ากระดาษ */
+        .question-card, .worksheet-item, .theory-box, .section-header-block, table {
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .keep-with-next {
+            break-after: avoid;
+            page-break-after: avoid;
+        }
+
+        /* ตารางค่า Z มาตรฐานแบบย่อ */
+        .z-ref-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.875rem;
+        }
+        .z-ref-table th, .z-ref-table td {
+            border: 1px solid #cbd5e1;
+            padding: 4px 8px;
+            text-align: center;
+        }
+        .z-ref-table th {
+            background-color: #f3e8ff;
+            color: #3b0764;
+            font-weight: 600;
+        }
+
+        /* ระบบแสดง/ซ่อนเฉลยสำหรับครู */
+        .teacher-answer-box {
+            display: none;
+        }
+        body.show-answers .teacher-answer-box {
+            display: block;
+        }
+        body.show-answers .choice-item.is-correct {
+            background-color: #dcfce7 !important;
+            border-color: #16a34a !important;
+            color: #14532d !important;
+            font-weight: 600;
+        }
+        body.show-answers .choice-item.is-correct .choice-badge {
+            background-color: #16a34a !important;
+            color: #ffffff !important;
+            border-color: #16a34a !important;
+        }
+
+        /* กล่องข้อความแจ้งเตือนแบบลอย */
+        #toast-notification {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        /* การจัดรูปแบบสำหรับการพิมพ์ / บันทึกเป็น PDF (A4) */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 12mm 14mm 12mm 14mm;
+            }
+
+            body {
+                background-color: #ffffff !important;
+                font-size: 13.5px !important;
+                line-height: 1.5 !important;
+                color: #000000 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            mjx-container {
+                color: #000000 !important;
+                break-inside: avoid !important;
+            }
+
+            .main-container {
+                max-width: 100% !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+            }
+
+            .doc-padding {
+                padding: 0 !important;
+            }
+
+            /* ป้องกันการแบ่งข้อข้ามหน้าอย่างเคร่งครัด */
+            .question-card, .worksheet-item, .theory-box, table {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+                margin-bottom: 10px !important;
+            }
+
+            .writing-line {
+                height: 1.85rem !important;
+                border-bottom: 1px dotted #64748b !important;
+            }
+
+            /* เริ่มส่วนแบบทดสอบขึ้นหน้าใหม่เมื่อพิมพ์ */
+            .page-break-before {
+                break-before: page !important;
+                page-break-before: always !important;
+            }
+
+            .choices-grid {
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 6px 12px !important;
+            }
+
+            .choice-item {
+                padding: 4px 8px !important;
+                border: 1px solid #cbd5e1 !important;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- แถบปุ่มสั่งการด้านบน (Sticky Control Bar - ซ่อนอัตโนมัติเมื่อพิมพ์) -->
+    <header class="no-print sticky top-0 z-50 bg-slate-900/95 backdrop-blur-md text-white border-b border-slate-700 shadow-lg">
+        <div class="max-w-[1200px] mx-auto px-4 py-3 flex flex-col md:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-purple-600 flex items-center justify-center font-bold text-lg shadow-inner text-white">
+                    $N$
+                </div>
+                <div>
+                    <h1 class="font-bold text-base sm:text-lg leading-tight text-white">ระบบสร้างใบงานและแบบทดสอบคณิตศาสตร์</h1>
+                    <p class="text-xs text-slate-300">ชุดที่ 3: การแจกแจงปกติ (Normal Distribution) และการแจกแจงปกติมาตรฐาน</p>
+                </div>
+            </div>
+
+            <!-- ปุ่มสั่งการ 3 ปุ่มหลัก -->
+            <div class="flex flex-wrap items-center justify-center gap-2.5">
+                <button id="btn-regenerate" onclick="generateAllContent(true)" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 active:scale-95 text-white font-medium text-sm transition shadow-md cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    <span>สร้างแบบทดสอบใหม่</span>
+                </button>
+
+                <button id="btn-toggle-answer" onclick="toggleAnswers()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-medium text-sm transition shadow-md cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span id="btn-answer-text">เฉลยสำหรับครู: ปิด</span>
+                </button>
+
+                <button onclick="printDocument()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-semibold text-sm transition shadow-md cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                    <span>พิมพ์ / บันทึกเป็น PDF</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- กล่องข้อความแจ้งเตือนแบบลอย -->
+    <div id="toast-notification" class="no-print fixed bottom-5 right-5 z-50 opacity-0 pointer-events-none translate-y-3 bg-slate-800 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 text-sm flex items-center gap-2.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span>
+        <span id="toast-message">สุ่มสร้างโจทย์และตัวเลือกใหม่เรียบร้อยแล้ว</span>
+    </div>
+
+    <!-- เฟรมหลักความกว้างสูงสุด 1200px -->
+    <main class="main-container my-0 md:my-6 rounded-none md:rounded-2xl overflow-hidden border border-slate-200">
+        <div class="doc-padding p-6 sm:p-10">
+
+            <!-- ===================================================================== -->
+            <!-- ส่วนหัวเอกสาร (Header Banner) -->
+            <!-- ===================================================================== -->
+            <div class="section-header-block border-2 border-slate-800 rounded-2xl p-5 sm:p-6 mb-6 bg-slate-50/70">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-300 pb-4 mb-4">
+                    <div>
+                        <div class="inline-block px-3 py-1 rounded-lg bg-purple-100 text-purple-950 font-semibold text-xs mb-1.5 border border-purple-200">
+                            รายวิชาคณิตศาสตร์เพิ่มเติม • การแจกแจงความน่าจะเป็นแบบต่อเนื่อง
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">
+                            ชุดที่ 3: การแจกแจงปกติ (Normal Distribution) และการแจกแจงปกติมาตรฐาน
+                        </h2>
+                        <p class="text-sm text-slate-600 mt-0.5">
+                            ครอบคลุมสมบัติโค้งปกติ ($\mu = Me = Mo$) การแจกแจงปกติมาตรฐาน $Z \sim N(0,1)$ การอ่านค่า $P(Z \le z)$ เทคนิคความสมมาตร และการหาค่าย้อนกลับ
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-3 self-end md:self-center">
+                        <div class="border-2 border-slate-800 rounded-xl px-4 py-2 text-center bg-white min-w-[110px]">
+                            <div class="text-xs text-slate-500 font-medium">รหัสชุดฝึก</div>
+                            <div id="set-code" class="font-bold text-base text-purple-700">#ST3-000</div>
+                        </div>
+                        <div class="border-2 border-slate-800 rounded-xl px-4 py-2 text-center bg-white min-w-[110px]">
+                            <div class="text-xs text-slate-500 font-medium">คะแนนรวม</div>
+                            <div class="font-bold text-base text-slate-800">........ / 40</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ช่องกรอกข้อมูลนักเรียน -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm sm:text-base text-slate-800">
+                    <div class="sm:col-span-2 flex items-end gap-2">
+                        <span class="font-semibold whitespace-nowrap">ชื่อ - นามสกุล:</span>
+                        <span class="header-input-line flex-1"></span>
+                    </div>
+                    <div class="flex items-end gap-2">
+                        <span class="font-semibold whitespace-nowrap">ชั้น:</span>
+                        <span class="header-input-line flex-1"></span>
+                    </div>
+                    <div class="flex items-end gap-2">
+                        <span class="font-semibold whitespace-nowrap">เลขที่:</span>
+                        <span class="header-input-line w-16"></span>
+                        <span class="font-semibold whitespace-nowrap ml-1">วันที่:</span>
+                        <span class="header-input-line flex-1"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===================================================================== -->
+            <!-- ส่วนที่ 1: ใบความรู้ แผนภาพ SVG และตารางค่า Z มาตรฐานสำหรับอ้างอิง -->
+            <!-- ===================================================================== -->
+            <section class="theory-box mb-8 border border-slate-300 rounded-2xl p-5 bg-white">
+                <h3 class="font-bold text-base sm:text-lg text-slate-900 mb-3 flex items-center gap-2">
+                    <span class="w-2 h-6 bg-purple-600 rounded-full inline-block"></span>
+                    สรุปสมบัติเส้นโค้งปกติ เทคนิคความสมมาตร และตารางค่ามาตรฐาน $P(Z \le z)$
+                </h3>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm mb-4">
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                        <div class="font-bold text-purple-950 mb-1.5">1. สมบัติของเส้นโค้งปกติ $X \sim N(\mu, \sigma^2)$</div>
+                        <ul class="space-y-1 text-slate-700 list-disc list-inside">
+                            <li>เป็นเส้นโค้งรูปทรงระฆังคว่ำ มีแกนสมมาตรอยู่ที่เส้นตรง $x = \mu$</li>
+                            <li>ค่าเฉลี่ยเลขคณิต มัธยฐาน และฐานนิยมมีค่าเท่ากัน: $\mu = Me = Mo$</li>
+                            <li>พื้นที่ใต้เส้นโค้งทั้งหมดเท่ากับ $1$ (หรือ $100\%$) โดยแบ่งซ้าย-ขวาข้างละ $0.5$</li>
+                            <li><strong>กฎ 68 – 95 – 99.7:</strong> พื้นที่ในช่วง $\mu \pm 1\sigma \approx 68\%$, $\mu \pm 2\sigma \approx 95\%$, $\mu \pm 3\sigma \approx 99.7\%$</li>
+                            <li><strong>การแปลงเป็นปกติมาตรฐาน:</strong> $Z = \frac{X - \mu}{\sigma} \sim N(0, 1)$</li>
+                        </ul>
+                    </div>
+
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                        <div class="font-bold text-purple-950 mb-1.5">2. เทคนิคคำนวณพื้นที่ใต้โค้งปกติมาตรฐาน $Z \sim N(0,1)$</div>
+                        <ul class="space-y-1 text-slate-700 list-disc list-inside">
+                            <li><strong>พื้นที่ทางซ้าย:</strong> $P(Z \le z)$ อ่านค่าได้โดยตรงจากตาราง</li>
+                            <li><strong>พื้นที่ทางขวา:</strong> $P(Z > z) = P(Z \ge z) = 1 - P(Z \le z)$</li>
+                            <li><strong>พื้นที่ระหว่าง 2 ค่า:</strong> $P(a \le Z \le b) = P(Z \le b) - P(Z \le a)$</li>
+                            <li><strong>สมบัติความสมมาตร:</strong> $P(Z \le -a) = 1 - P(Z \le a)$</li>
+                            <li><strong>พื้นที่สมมาตรรอบ 0:</strong> $P(-a \le Z \le a) = 2P(0 \le Z \le a) = 2P(Z \le a) - 1$</li>
+                            <li><strong>การหาค่าย้อนกลับ:</strong> ทราบพื้นที่/เปอร์เซ็นไทล์ $\rightarrow$ เปิดหา $z$ $\rightarrow$ คำนวณ $x = \mu + z\sigma$</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- แผนภาพ SVG 2 ภาพคู่กัน -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <!-- SVG 1: พื้นที่ทางซ้าย P(Z <= z) -->
+                    <div class="border border-slate-200 rounded-xl p-3 bg-purple-50/30 text-center">
+                        <div class="font-bold text-sm text-purple-950 mb-1">การอ่านตารางพื้นที่สะสมทางซ้าย: $P(Z \le z)$</div>
+                        <svg viewBox="0 0 380 118" class="w-full max-w-[360px] mx-auto h-auto">
+                            <!-- พื้นที่แรเงาด้านซ้ายตั้งแต่ -inf ถึง z = +1.2 -->
+                            <path d="M 30 92 C 95 90, 140 20, 190 20 C 215 20, 232 42, 245 62 L 245 92 Z" fill="rgba(147, 51, 234, 0.25)"/>
+                            <!-- เส้นโค้งปกติทั้งหมด -->
+                            <path d="M 30 92 C 95 90, 140 20, 190 20 C 240 20, 285 90, 350 92" fill="none" stroke="#7e22ce" stroke-width="2.2"/>
+                            <!-- แกนนอน -->
+                            <line x1="20" y1="92" x2="360" y2="92" stroke="#334155" stroke-width="1.5"/>
+                            <!-- เส้นกึ่งกลาง z = 0 -->
+                            <line x1="190" y1="20" x2="190" y2="92" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3,2"/>
+                            <text x="190" y="106" font-size="11" font-weight="bold" text-anchor="middle" fill="#475569">0</text>
+                            <!-- เส้นตำแหน่ง z -->
+                            <line x1="245" y1="62" x2="245" y2="92" stroke="#7e22ce" stroke-width="1.8"/>
+                            <text x="245" y="106" font-size="11" font-weight="bold" text-anchor="middle" fill="#6b21a8">z</text>
+                            <!-- ป้ายกำกับพื้นที่ -->
+                            <text x="165" y="65" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#581c87">พื้นที่ = P(Z ≤ z)</text>
+                            <text x="285" y="80" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#be123c">1 - P(Z ≤ z)</text>
+                        </svg>
+                    </div>
+
+                    <!-- SVG 2: เทคนิคพื้นที่สมมาตร P(-a <= Z <= a) = 2P(0 <= Z <= a) -->
+                    <div class="border border-slate-200 rounded-xl p-3 bg-indigo-50/30 text-center">
+                        <div class="font-bold text-sm text-indigo-950 mb-1">เทคนิคความสมมาตร: $P(-a \le Z \le a) = 2P(0 \le Z \le a)$</div>
+                        <svg viewBox="0 0 380 118" class="w-full max-w-[360px] mx-auto h-auto">
+                            <!-- พื้นที่แรเงาตรงกลางจาก -a ถึง +a -->
+                            <path d="M 135 62 C 148 42, 165 20, 190 20 C 215 20, 232 42, 245 62 L 245 92 L 135 92 Z" fill="rgba(79, 70, 229, 0.25)"/>
+                            <!-- เส้นโค้งปกติทั้งหมด -->
+                            <path d="M 30 92 C 95 90, 140 20, 190 20 C 240 20, 285 90, 350 92" fill="none" stroke="#4338ca" stroke-width="2.2"/>
+                            <!-- แกนนอน -->
+                            <line x1="20" y1="92" x2="360" y2="92" stroke="#334155" stroke-width="1.5"/>
+                            <!-- เส้น -a, 0, +a -->
+                            <line x1="135" y1="62" x2="135" y2="92" stroke="#4338ca" stroke-width="1.8"/>
+                            <text x="135" y="106" font-size="11" font-weight="bold" text-anchor="middle" fill="#3730a3">-a</text>
+
+                            <line x1="190" y1="20" x2="190" y2="92" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="3,2"/>
+                            <text x="190" y="106" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a">0</text>
+
+                            <line x1="245" y1="62" x2="245" y2="92" stroke="#4338ca" stroke-width="1.8"/>
+                            <text x="245" y="106" font-size="11" font-weight="bold" text-anchor="middle" fill="#3730a3">+a</text>
+
+                            <!-- ป้ายกำกับความสมมาตร -->
+                            <text x="163" y="72" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#312e81">พื้นที่ A</text>
+                            <text x="217" y="72" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#312e81">พื้นที่ A</text>
+                            <text x="190" y="12" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#3730a3">พื้นที่รวม = 2 × P(0 ≤ Z ≤ a)</text>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- ตารางอ้างอิงค่าพื้นที่ใต้เส้นโค้งปกติมาตรฐาน P(Z <= z) -->
+                <div class="border border-purple-200 rounded-xl p-3 bg-purple-50/20">
+                    <div class="font-bold text-xs sm:text-sm text-purple-950 mb-2 text-center">
+                        ตารางแสดงพื้นที่ใต้เส้นโค้งปกติมาตรฐาน $P(Z \le z)$ สำหรับใช้อ้างอิงในการทำใบงานและแบบทดสอบ
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="z-ref-table">
+                            <thead>
+                                <tr>
+                                    <th>$z$</th>
+                                    <td>$-2.00$</td>
+                                    <td>$-1.645$</td>
+                                    <td>$-1.50$</td>
+                                    <td>$-1.28$</td>
+                                    <td>$-1.00$</td>
+                                    <td>$-0.80$</td>
+                                    <td>$-0.50$</td>
+                                    <td>$0.00$</td>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <th class="bg-purple-100 text-purple-950">$P(Z \le z)$</th>
+                                    <td>$0.0228$</td>
+                                    <td>$0.0500$</td>
+                                    <td>$0.0668$</td>
+                                    <td>$0.1003$</td>
+                                    <td>$0.1587$</td>
+                                    <td>$0.2119$</td>
+                                    <td>$0.3085$</td>
+                                    <td>$0.5000$</td>
+                                </tr>
+                            </tbody>
+                            <thead>
+                                <tr>
+                                    <th>$z$</th>
+                                    <td>$0.50$</td>
+                                    <td>$0.80$</td>
+                                    <td>$1.00$</td>
+                                    <td>$1.20$</td>
+                                    <td>$1.28$</td>
+                                    <td>$1.50$</td>
+                                    <td>$1.645$</td>
+                                    <td>$2.00$</td>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <th class="bg-purple-100 text-purple-950">$P(Z \le z)$</th>
+                                    <td>$0.6915$</td>
+                                    <td>$0.7881$</td>
+                                    <td>$0.8413$</td>
+                                    <td>$0.8849$</td>
+                                    <td>$0.8997$</td>
+                                    <td>$0.9332$</td>
+                                    <td>$0.9500$</td>
+                                    <td>$0.9772$</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================================== -->
+            <!-- ส่วนที่ 2: ใบงานฝึกทักษะ (แสดงวิธีทำ 5 ข้อใหญ่ พร้อมเส้นบรรทัดประ) -->
+            <!-- ===================================================================== -->
+            <section class="mb-8">
+                <div class="keep-with-next flex items-center justify-between bg-slate-800 text-white px-5 py-3 rounded-xl mb-5">
+                    <h3 class="font-bold text-base sm:text-lg">
+                        ตอนที่ 1: ใบงานฝึกทักษะเรื่องการแจกแจงปกติและการแจกแจงปกติมาตรฐาน (10 คะแนน)
+                    </h3>
+                    <span class="text-xs sm:text-sm bg-slate-700 px-3 py-1 rounded-lg">แสดงวิธีทำอย่างละเอียด</span>
+                </div>
+
+                <!-- คอนเทนเนอร์บรรจุใบงาน 5 ข้อใหญ่ -->
+                <div id="worksheet-container" class="space-y-5"></div>
+            </section>
+
+            <!-- ===================================================================== -->
+            <!-- ส่วนที่ 3: แบบทดสอบปรนัย 4 ตัวเลือก จำนวน 30 ข้อ -->
+            <!-- ===================================================================== -->
+            <section class="page-break-before">
+                <div class="keep-with-next flex flex-col sm:flex-row sm:items-center justify-between bg-purple-900 text-white px-5 py-3.5 rounded-xl mb-5 gap-2">
+                    <div>
+                        <h3 class="font-bold text-base sm:text-lg">
+                            ตอนที่ 2: แบบทดสอบวัดผลสัมฤทธิ์ 4 ตัวเลือก จำนวน 30 ข้อ (30 คะแนน)
+                        </h3>
+                        <p class="text-xs text-purple-200">คำชี้แจง: จงเลือกคำตอบที่ถูกต้องที่สุดเพียงข้อเดียว (ก, ข, ค หรือ ง)</p>
+                    </div>
+                    <span class="text-xs bg-purple-800 border border-purple-600 px-3 py-1 rounded-lg self-start sm:self-center">
+                        เวลา 60 นาที
+                    </span>
+                </div>
+
+                <!-- คอนเทนเนอร์บรรจุข้อสอบ 30 ข้อ -->
+                <div id="quiz-container" class="space-y-4"></div>
+            </section>
+
+            <!-- ท้ายกระดาษ -->
+            <footer class="mt-10 pt-4 border-t border-slate-300 text-center text-xs text-slate-500 flex flex-col sm:flex-row justify-between items-center gap-2">
+                <span>เอกสารประกอบการเรียนการสอนคณิตศาสตร์ • ชุดที่ 3: การแจกแจงปกติ (Normal Distribution) และการแจกแจงปกติมาตรฐาน</span>
+                <span id="footer-timestamp">สร้างเมื่อ: -</span>
+            </footer>
+
+        </div>
+    </main>
+
+    <script>
+        // =========================================================================
+        // ฐานข้อมูลค่าพื้นที่ใต้โค้งปกติมาตรฐาน P(Z <= z) และฟังก์ชันช่วยเหลือ
+        // =========================================================================
+        let isAnswerVisible = false;
+
+        const Z_TABLE = {
+            '-2': 0.0228,
+            '-1.645': 0.0500,
+            '-1.5': 0.0668,
+            '-1.28': 0.1003,
+            '-1': 0.1587,
+            '-0.8': 0.2119,
+            '-0.5': 0.3085,
+            '0': 0.5000,
+            '0.5': 0.6915,
+            '0.8': 0.7881,
+            '1': 0.8413,
+            '1.2': 0.8849,
+            '1.28': 0.8997,
+            '1.5': 0.9332,
+            '1.645': 0.9500,
+            '2': 0.9772
+        };
+
+        function getPhi(z) {
+            return Z_TABLE[String(z)];
+        }
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function randChoice(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function fmtNum(num, decimals = 4) {
+            const rounded = Number(Math.round(num + 'e' + decimals) + 'e-' + decimals);
+            return Number.isInteger(rounded) ? rounded.toString() : rounded.toFixed(decimals).replace(/\.?0+$/, '');
+        }
+
+        function fmtProb(num) {
+            return Number(num).toFixed(4);
+        }
+
+        // สร้างตัวเลือกความน่าจะเป็น 4 ตำแหน่งที่ไม่ซ้ำกัน
+        function generateProbChoices(correctProb) {
+            const correctStr = fmtProb(correctProb);
+            const distractors = new Set();
+
+            const commonMistakes = [
+                1 - correctProb,
+                Math.abs(correctProb - 0.5),
+                correctProb + 0.1,
+                correctProb - 0.1,
+                correctProb + 0.05,
+                correctProb - 0.05,
+                2 * correctProb - 1,
+                (1 + correctProb) / 2
+            ];
+
+            for (const m of commonMistakes) {
+                if (distractors.size < 3 && m > 0.0001 && m < 0.9999) {
+                    const s = fmtProb(m);
+                    if (s !== correctStr) distractors.add(s);
+                }
+            }
+
+            let step = 0.025;
+            while (distractors.size < 3) {
+                const cand = correctProb + step;
+                if (cand > 0 && cand < 1) {
+                    const s = fmtProb(cand);
+                    if (s !== correctStr) distractors.add(s);
+                }
+                step += 0.025;
+            }
+
+            return shuffleArray([
+                { text: correctStr, isCorrect: true },
+                ...Array.from(distractors).map(d => ({ text: d, isCorrect: false }))
+            ]);
+        }
+
+        // สร้างตัวเลือกตัวเลขทั่วไป 4 ตัวเลือก
+        function generateNumericChoices(correctVal, step = 1, decimals = 2, suffix = '') {
+            const correctStr = fmtNum(correctVal, decimals) + suffix;
+            const distractors = new Set();
+            const offsets = [-3 * step, -2 * step, -step, step, 2 * step, 3 * step, 0.5 * step, -0.5 * step];
+
+            let safety = 0;
+            while (distractors.size < 3 && safety < 60) {
+                safety++;
+                const offset = randChoice(offsets);
+                const candidate = correctVal + offset;
+                if (candidate > 0) {
+                    const candStr = fmtNum(candidate, decimals) + suffix;
+                    if (candStr !== correctStr) {
+                        distractors.add(candStr);
+                    }
+                }
+            }
+
+            let fallbackStep = step;
+            while (distractors.size < 3) {
+                const candStr = fmtNum(correctVal + fallbackStep, decimals) + suffix;
+                if (candStr !== correctStr) distractors.add(candStr);
+                fallbackStep += step;
+            }
+
+            return shuffleArray([
+                { text: correctStr, isCorrect: true },
+                ...Array.from(distractors).map(d => ({ text: d, isCorrect: false }))
+            ]);
+        }
+
+        // =========================================================================
+        // ส่วนที่ 2: สร้างเนื้อหา "ตอนที่ 1: ใบงานฝึกทักษะ (5 ข้อใหญ่)"
+        // =========================================================================
+        function buildWorksheetItems() {
+            const mu1 = randChoice([55, 62, 70]);
+            const sd1 = randChoice([5, 6, 8]);
+            const k1 = 2 * sd1;
+            const pLeft1 = 0.0228;
+            const pRight1 = pLeft1;
+
+            const z2_a = randChoice([1.2, 1.5]);
+            const z2_b = randChoice([-0.8, -1.0]);
+            const p2_1 = getPhi(z2_a);
+            const p2_2 = 1 - getPhi(z2_b);
+            const p2_3 = getPhi(z2_a) - getPhi(z2_b);
+
+            const a3 = randChoice([0.8, 1.0, 1.5, 2.0]);
+            const phiA3 = getPhi(a3);
+            const p0toA3 = phiA3 - 0.5;
+            const pSym3 = 2 * p0toA3;
+            const pTails3 = 1 - pSym3;
+
+            const N4 = randChoice([500, 1000]);
+            const mu4 = randChoice([60, 65, 70]);
+            const sd4 = randChoice([5, 8, 10]);
+            const z4 = randChoice([1.0, 1.5]);
+            const passScore4 = mu4 + z4 * sd4;
+            const probPass4 = 1 - getPhi(z4);
+            const countPass4 = Math.round(N4 * probPass4);
+
+            const mu5 = randChoice([50, 60, 72]);
+            const sd5 = randChoice([5, 10]);
+            const scenario5 = randChoice([
+                { pLabel: 'เปอร์เซ็นไทล์ที่ 95 ($P_{95}$)', areaLeft: '0.9500', zVal: 1.645 },
+                { pLabel: 'เปอร์เซ็นไทล์ที่ 90 ($P_{90}$)', areaLeft: '0.8997 (ประมาณ 0.90)', zVal: 1.28 },
+                { pLabel: 'เปอร์เซ็นไทล์ที่ 5 ($P_{5}$)', areaLeft: '0.0500', zVal: -1.645 }
+            ]);
+            const x5Ans = mu5 + scenario5.zVal * sd5;
+
+            return [
+                {
+                    num: 1,
+                    title: 'สมบัติของเส้นโค้งปกติ ($\\mu = Me = Mo$) และแกนสมมาตร',
+                    prompt: `กำหนดให้คะแนนสอบวิชาคณิตศาสตร์ของนักเรียนกลุ่มหนึ่งมีการแจกแจงปกติ โดยมีฐานนิยมเท่ากับ <strong>${mu1}</strong> คะแนน และส่วนเบี่ยงเบนมาตรฐานเท่ากับ <strong>${sd1}</strong> คะแนน<br>
+                    (1) จงหาค่าเฉลี่ยเลขคณิต ($\\mu$) และมัธยฐาน ($Me$) ของคะแนนสอบชุดนี้<br>
+                    (2) ถ้ากำหนดให้ $P(X < ${mu1 - k1}) = ${pLeft1}$ จงหาค่าของ $P(X > ${mu1 + k1})$ และ $P(${mu1 - k1} \\le X \\le ${mu1 + k1})$ โดยใช้สมบัติความสมมาตร`,
+                    lines: 4,
+                    solution: `
+                        <strong>วิธีทำ:</strong><br>
+                        1) เนื่องจากเป็นการแจกแจงปกติ จะได้ว่า $\\mu = Me = Mo = \\mathbf{${mu1}}$ คะแนน<br>
+                        2) สังเกตว่า ${mu1 - k1} และ ${mu1 + k1} อยู่ห่างจากค่าเฉลี่ย $\\mu = ${mu1}$ เท่ากันคือ ${k1} คะแนน<br>
+                        &emsp;• จากความสมมาตรของโค้งปกติ: $P(X > ${mu1 + k1}) = P(X < ${mu1 - k1}) = \\mathbf{${fmtProb(pRight1)}}$<br>
+                        &emsp;• พื้นที่ตรงกลาง: $P(${mu1 - k1} \\le X \\le ${mu1 + k1}) = 1 - 2(${pLeft1}) = \\mathbf{${fmtProb(1 - 2*pLeft1)}}$
+                    `
+                },
+                {
+                    num: 2,
+                    title: 'การอ่านค่าความน่าจะเป็นจากตารางการแจกแจงปกติมาตรฐาน $Z \\sim N(0, 1)$',
+                    prompt: `กำหนดให้ตัวแปรสุ่ม $Z$ มีการแจกแจงปกติมาตรฐาน จงเปิดตารางอ้างอิงด้านบนเพื่อหาค่าความน่าจะเป็นในแต่ละข้อต่อไปนี้:<br>
+                    (1) $P(Z \\le ${z2_a})$ &emsp;&emsp; (2) $P(Z > ${z2_b})$ &emsp;&emsp; (3) $P(${z2_b} \\le Z \\le ${z2_a})$`,
+                    lines: 4,
+                    solution: `
+                        <strong>วิธีทำ:</strong> อ่านค่าจากตาราง: $P(Z \\le ${z2_a}) = ${fmtProb(p2_1)}$ และ $P(Z \\le ${z2_b}) = ${fmtProb(getPhi(z2_b))}$<br>
+                        1) $P(Z \\le ${z2_a}) = \\mathbf{${fmtProb(p2_1)}}$<br>
+                        2) $P(Z > ${z2_b}) = 1 - P(Z \\le ${z2_b}) = 1 - ${fmtProb(getPhi(z2_b))} = \\mathbf{${fmtProb(p2_2)}}$<br>
+                        3) $P(${z2_b} \\le Z \\le ${z2_a}) = P(Z \\le ${z2_a}) - P(Z \\le ${z2_b}) = ${fmtProb(p2_1)} - ${fmtProb(getPhi(z2_b))} = \\mathbf{${fmtProb(p2_3)}}$
+                    `
+                },
+                {
+                    num: 3,
+                    title: 'เทคนิคสำคัญในข้อสอบ: การหาพื้นที่แบบสมมาตร $P(-a \\le Z \\le a) = 2P(0 \\le Z \\le a)$',
+                    prompt: `กำหนดให้ $Z \\sim N(0, 1)$ จงแสดงวิธีหาค่าของ $P(-${a3} \\le Z \\le ${a3})$ และ $P(|Z| > ${a3})$ โดยใช้เทคนิคความสมมาตรของเส้นโค้งปกติมาตรฐาน`,
+                    lines: 4,
+                    solution: `
+                        <strong>วิธีทำ:</strong> จากตาราง $P(Z \\le ${a3}) = ${fmtProb(phiA3)}$ จะได้ $P(0 \\le Z \\le ${a3}) = ${fmtProb(phiA3)} - 0.5000 = ${fmtProb(p0toA3)}$<br>
+                        1) <strong>พื้นที่สมมาตรตรงกลาง:</strong> $P(-${a3} \\le Z \\le ${a3}) = 2P(0 \\le Z \\le ${a3}) = 2(${fmtProb(p0toA3)}) = \\mathbf{${fmtProb(pSym3)}}$<br>
+                        2) <strong>พื้นที่ส่วนหางสองข้าง:</strong> $P(|Z| > ${a3}) = 1 - P(-${a3} \\le Z \\le ${a3}) = 1 - ${fmtProb(pSym3)} = \\mathbf{${fmtProb(pTails3)}}$
+                    `
+                },
+                {
+                    num: 4,
+                    title: 'โจทย์ประยุกต์การแจกแจงปกติ $X \\sim N(\\mu, \\sigma^2)$',
+                    prompt: `ในการสอบคัดเลือกเข้าศึกษาต่อซึ่งมีผู้เข้าสอบทั้งหมด <strong>${N4.toLocaleString()}</strong> คน พบว่าคะแนนสอบมีการแจกแจงปกติ โดยมีค่าเฉลี่ยเลขคณิต $\\mu = ${mu4}$ คะแนน และส่วนเบี่ยงเบนมาตรฐาน $\\sigma = ${sd4}$ คะแนน หากเกณฑ์สอบผ่านกำหนดไว้ที่ <strong>${fmtNum(passScore4, 1)}</strong> คะแนนขึ้นไป จงหาความน่าจะเป็นที่ผู้เข้าสอบคนหนึ่งจะสอบผ่าน และคาดว่าจะมีผู้สอบผ่านทั้งหมดกี่คน`,
+                    lines: 4,
+                    solution: `
+                        <strong>วิธีทำ:</strong> ให้ $X$ แทนคะแนนสอบ จะได้ $X \\sim N(${mu4}, ${sd4}^2)$<br>
+                        แปลงคะแนน ${fmtNum(passScore4, 1)} เป็นค่ามาตรฐาน: $z = \\frac{${fmtNum(passScore4, 1)} - ${mu4}}{${sd4}} = ${fmtNum(z4, 2)}$<br>
+                        1) <strong>ความน่าจะเป็นที่สอบผ่าน:</strong> $P(X \\ge ${fmtNum(passScore4, 1)}) = P(Z \\ge ${fmtNum(z4, 2)}) = 1 - ${fmtProb(getPhi(z4))} = \\mathbf{${fmtProb(probPass4)}}$<br>
+                        2) <strong>จำนวนผู้สอบผ่านโดยประมาณ:</strong> $${N4.toLocaleString()} \\times ${fmtProb(probPass4)} \\approx \\mathbf{${countPass4.toLocaleString()}}$ คน
+                    `
+                },
+                {
+                    num: 5,
+                    title: 'การคำนวณย้อนกลับจากเปอร์เซ็นไทล์ / พื้นที่ที่กำหนดเพื่อหาค่าตัวแปร $x$',
+                    prompt: `น้ำหนักของผลส้มในสวนแห่งหนึ่งมีการแจกแจงปกติ โดยมีน้ำหนักเฉลี่ย $\\mu = ${mu5}$ กรัม และส่วนเบี่ยงเบนมาตรฐาน $\\sigma = ${sd5}$ กรัม จงหาน้ำหนักของผลส้มที่ตรงกับตำแหน่ง <strong>${scenario5.pLabel}</strong>`,
+                    lines: 4,
+                    solution: `
+                        <strong>วิธีทำ:</strong> ตำแหน่ง ${scenario5.pLabel} มีพื้นที่ใต้โค้งปกติทางด้านซ้ายเท่ากับ ${scenario5.areaLeft}<br>
+                        เปิดตารางมาตรฐานย้อนกลับจะได้ค่า $z = ${scenario5.zVal}$<br>
+                        คำนวณหาค่าน้ำหนัก $x$ จากสูตร $x = \\mu + z\\sigma = ${mu5} + (${scenario5.zVal})(${sd5}) = \\mathbf{${fmtNum(x5Ans, 3)}}$ กรัม
+                    `
+                }
+            ];
+        }
+
+        // =========================================================================
+        // ส่วนที่ 3: สร้างเนื้อหา "ตอนที่ 2: แบบทดสอบปรนัย 4 ตัวเลือก จำนวน 30 ข้อ"
+        // =========================================================================
+        function buildQuizQuestions() {
+            const questions = [];
+
+            // หมวด 1 (ข้อ 1 - 6)
+            questions.push({
+                category: 'สมบัติเส้นโค้งปกติ',
+                question: `ข้อใดกล่าวถึงสมบัติของเส้นโค้งการแจกแจงปกติ (Normal Curve) ได้ถูกต้องที่สุด`,
+                choices: shuffleArray([
+                    { text: 'เป็นเส้นโค้งรูปทรงระฆังคว่ำ มีแกนสมมาตรที่ $x = \\mu$ และมี $\\mu = Me = Mo$', isCorrect: true },
+                    { text: 'เป็นเส้นโค้งเบ้ขวา มีแกนสมมาตรที่ $x = 0$ และมี $\\mu > Me > Mo$', isCorrect: false },
+                    { text: 'ปลายเส้นโค้งทั้งสองข้างจะตัดแกนนอนที่จุด $\\mu - 3\\sigma$ และ $\\mu + 3\\sigma$ เสมอ', isCorrect: false },
+                    { text: 'พื้นที่ใต้เส้นโค้งทั้งหมดมีค่าขึ้นอยู่กับขนาดของส่วนเบี่ยงเบนมาตรฐาน ($\\sigma$)', isCorrect: false }
+                ]),
+                explanation: `เส้นโค้งปกติมีรูปทรงระฆังคว่ำ สมมาตรรอบ $x = \\mu$ โดยที่ $\\mu = Me = Mo$ และพื้นที่ใต้โค้งรวมเท่ากับ 1 เสมอ`
+            });
+
+            {
+                const val = randInt(52, 78);
+                questions.push({
+                    category: 'สมบัติเส้นโค้งปกติ',
+                    question: `ข้อมูลเชิงปริมาณชุดหนึ่งมีการแจกแจงปกติ ถ้าฐานนิยมของข้อมูลชุดนี้เท่ากับ ${val} แล้วผลบวกของค่าเฉลี่ยเลขคณิตและมัธยฐาน ($\\mu + Me$) เท่ากับข้อใด`,
+                    choices: generateNumericChoices(2 * val, 10, 0),
+                    explanation: `ในการแจกแจงปกติ $\\mu = Me = Mo = ${val}$ ดังนั้น $\\mu + Me = ${val} + ${val} = ${2*val}$`
+                });
+            }
+
+            {
+                const mu = randInt(40, 80);
+                questions.push({
+                    category: 'แกนสมมาตรเส้นโค้งปกติ',
+                    question: `กำหนดให้ตัวแปรสุ่ม $X$ มีการแจกแจงปกติ โดยมีค่าเฉลี่ยเลขคณิต $\\mu = ${mu}$ ค่าความน่าจะเป็น $P(X \\ge ${mu})$ เท่ากับข้อใด`,
+                    choices: shuffleArray([
+                        { text: '$0.5000$', isCorrect: true },
+                        { text: '$1.0000$', isCorrect: false },
+                        { text: '$0.3413$', isCorrect: false },
+                        { text: '$0.0000$', isCorrect: false }
+                    ]),
+                    explanation: `เส้นตรง $x = \\mu = ${mu}$ เป็นแกนสมมาตรที่แบ่งพื้นที่ใต้โค้งออกเป็นสองส่วนเท่าๆ กันคือข้างละ $0.5000$`
+                });
+            }
+
+            questions.push({
+                category: 'การเปรียบเทียบเส้นโค้งปกติ',
+                question: `เส้นโค้งปกติ A มีพารามิเตอร์ $\\mu_A = 50, \\sigma_A = 4$ และเส้นโค้งปกติ B มีพารามิเตอร์ $\\mu_B = 50, \\sigma_B = 9$ ข้อใดเปรียบเทียบลักษณะของเส้นโค้งทั้งสองได้ถูกต้อง`,
+                choices: shuffleArray([
+                    { text: 'มีแกนสมมาตรเดียวกัน แต่เส้นโค้ง A มียอดแหลมสูงและแคบกว่าเส้นโค้ง B', isCorrect: true },
+                    { text: 'มีแกนสมมาตรเดียวกัน แต่เส้นโค้ง B มียอดแหลมสูงและแคบกว่าเส้นโค้ง A', isCorrect: false },
+                    { text: 'เส้นโค้งทั้งสองมีรูปร่างและส่วนสูงเหมือนกันทุกประการ', isCorrect: false },
+                    { text: 'เส้นโค้ง B มีพื้นที่ใต้เส้นโค้งมากกว่าเส้นโค้ง A เพราะมี $\\sigma$ มากกว่า', isCorrect: false }
+                ]),
+                explanation: `ค่า $\\mu$ เท่ากันจึงมีแกนสมมาตรที่เดียวกัน แต่ $\\sigma_A < \\sigma_B$ ทำให้ข้อมูล A เกาะกลุ่มมากกว่า ยอดโค้ง A จึงสูงและแคบกว่า`
+            });
+
+            {
+                const mu = 60, sd = 5;
+                questions.push({
+                    category: 'กฎ 68-95-99.7',
+                    question: `คะแนนสอบชุดหนึ่งมีการแจกแจงปกติ โดยมี $\\mu = ${mu}$ และ $\\sigma = ${sd}$ ตามกฎ 68 – 95 – 99.7 นักเรียนที่สอบได้คะแนนในช่วง ${mu - 2*sd} ถึง ${mu + 2*sd} คะแนน คิดเป็นประมาณร้อยละเท่าใดของนักเรียนทั้งหมด`,
+                    choices: shuffleArray([
+                        { text: '$95\\%$', isCorrect: true },
+                        { text: '$68\\%$', isCorrect: false },
+                        { text: '$99.7\\%$', isCorrect: false },
+                        { text: '$50\\%$', isCorrect: false }
+                    ]),
+                    explanation: `ช่วง $50$ ถึง $70$ คือ $\\mu \\pm 2\\sigma$ ซึ่งตามกฎเชิงประจักษ์ครอบคลุมพื้นที่ประมาณ $95\\%$`
+                });
+            }
+
+            questions.push({
+                category: 'การแจกแจงปกติมาตรฐาน',
+                question: `สัญลักษณ์ $Z \\sim N(0, 1)$ หมายถึงตัวแปรสุ่ม $Z$ มีการแจกแจงปกติมาตรฐาน ซึ่งมีสมบัติตรงกับข้อใด`,
+                choices: shuffleArray([
+                    { text: 'ค่าเฉลี่ย $\\mu = 0$ และความแปรปรวน $\\sigma^2 = 1$', isCorrect: true },
+                    { text: 'ค่าเฉลี่ย $\\mu = 1$ และความแปรปรวน $\\sigma^2 = 0$', isCorrect: false },
+                    { text: 'พิสัยเท่ากับ $0$ และส่วนเบี่ยงเบนมาตรฐานเท่ากับ $1$', isCorrect: false },
+                    { text: 'ค่าต่ำสุดเท่ากับ $0$ และค่าสูงสุดเท่ากับ $1$', isCorrect: false }
+                ]),
+                explanation: `สัญลักษณ์ $N(\\mu, \\sigma^2)$ แทนการแจกแจงปกติที่มีค่าเฉลี่ย $\\mu$ และความแปรปรวน $\\sigma^2$ ดังนั้น $N(0,1)$ คือ $\\mu=0, \\sigma^2=1$`
+            });
+
+            // หมวด 2 (ข้อ 7 - 14)
+            {
+                const zVal = randChoice([0.8, 1.2, 1.5, 2]);
+                const ans = getPhi(zVal);
+                questions.push({
+                    category: 'การอ่านตารางมาตรฐาน',
+                    question: `กำหนดให้ $Z \\sim N(0, 1)$ ค่าความน่าจะเป็น $P(Z \\le ${zVal})$ ตรงกับข้อใด`,
+                    choices: generateProbChoices(ans),
+                    explanation: `เปิดตารางพื้นที่สะสมทางซ้ายที่ $z = ${zVal}$ จะได้ $P(Z \\le ${zVal}) = ${fmtProb(ans)}$`
+                });
+            }
+
+            {
+                const zVal = randChoice([-0.5, -1, -1.5, -2]);
+                const ans = getPhi(zVal);
+                questions.push({
+                    category: 'การอ่านตารางมาตรฐาน',
+                    question: `กำหนดให้ $Z \\sim N(0, 1)$ ค่าความน่าจะเป็น $P(Z \\le ${zVal})$ เท่ากับข้อใด`,
+                    choices: generateProbChoices(ans),
+                    explanation: `เปิดตารางที่ $z = ${zVal}$ ได้ $P(Z \\le ${zVal}) = ${fmtProb(ans)}$ (หรือคำนวณจาก $1 - P(Z \\le ${Math.abs(zVal)})$)`
+                });
+            }
+
+            {
+                const zVal = randChoice([0.5, 1, 1.2, 1.5]);
+                const ans = 1 - getPhi(zVal);
+                questions.push({
+                    category: 'พื้นที่ทางขวา P(Z > z)',
+                    question: `กำหนดให้ $Z \\sim N(0, 1)$ ค่าของ $P(Z > ${zVal})$ เท่ากับข้อใด`,
+                    choices: generateProbChoices(ans),
+                    explanation: `$P(Z > ${zVal}) = 1 - P(Z \\le ${zVal}) = 1 - ${fmtProb(getPhi(zVal))} = ${fmtProb(ans)}$`
+                });
+            }
+
+            {
+                const zVal = randChoice([-0.8, -1, -1.5]);
+                const ans = 1 - getPhi(zVal);
+                questions.push({
+                    category: 'พื้นที่ทางขวา P(Z ≥ z)',
+                    question: `กำหนดให้ $Z \\sim N(0, 1)$ ค่าความน่าจะเป็น $P(Z \\ge ${zVal})$ ตรงกับข้อใด`,
+                    choices: generateProbChoices(ans),
+                    explanation: `$P(Z \\ge ${zVal}) = 1 - P(Z \\le ${zVal}) = 1 - ${fmtProb(getPhi(zVal))} = ${fmtProb(ans)}$`
+                });
+            }
+
+            {
+                const a = 0.5, b = 1.5;
+                const ans = getPhi(b) - getPhi(a);
+                questions.push({
+                    category: 'พื้นที่ระหว่างช่วง P(a ≤ Z ≤ b)',
+                    question: `กำหนดให้ $Z \\sim N(0, 1)$ ค่าของ $P(0.50 \\le Z \\le 1.50)$ เท่ากับข้อใด`,
+                    choices: generateProbChoices(ans),
+                    explanation: `$P(0.50 \\le Z \\le 1.50) = P(Z \\le 1.50) - P(Z \\le 0.50) = 0.9332 - 0.6915 = ${fmtProb(ans)}$`
+                });
+            }
+
+            {
+                const a = -1, b = 1.5;
+                const ans = getPhi(b) - getPhi(a);
+                questions.push({
+                    category: 'พื้นที่ระหว่างช่วง P(a ≤ Z ≤ b)',
+                    question: `กำหนดให้ $Z \\sim N(0, 1)$ ค่าของ $P(-1.00 \\le Z \\le 1.50)$ เท่ากับเท่าใด`,
+                    choices: generateProbChoices(ans),
+                    explanation: `$P(-1.00 \\le Z \\le 1.50) = P(Z \\le 1.50) - P(Z \\le -1.00) = 0.9332 - 0.1587 = ${fmtProb(ans)}$`
+                });
+            }
+
+            {
+                const low = -2, high = -0.5;
+                const ans = getPhi(high) - getPhi(low);
+                questions.push({
+                    category: 'พื้นที่ระหว่างช่วงฝั่งลบ',
+                    question: `กำหนดให้ $Z \\sim N(0, 1)$ ค่าของ $P(-2.00 \\le Z \\le -0.50)$ ตรงกับข้อใด`,
+                    choices: generateProbChoices(ans),
+                    explanation: `$P(-2.00 \\le Z \\le -0.50) = P(Z \\le -0.50) - P(Z \\le -2.00) = 0.3085 - 0.0228 = ${fmtProb(ans)}$`
+                });
+            }
+
+            {
+                const pair = randChoice([
+                    { p: '0.8849', z: 1.2 },
+                    { p: '0.7881', z: 0.8 },
+                    { p: '0.2119', z: -0.8 },
+                    { p: '0.0668', z: -1.5 }
+                ]);
+                questions.push({
+                    category: 'การเปิดตารางย้อนกลับ',
+                    question: `ถ้า $Z \\sim N(0, 1)$ และกำหนดให้ $P(Z \\le z) = ${pair.p}$ แล้วค่าของ $z$ ตรงกับข้อใด`,
+                    choices: shuffleArray([
+                        { text: `${pair.z}`, isCorrect: true },
+                        { text: `${-pair.z}`, isCorrect: false },
+                        { text: `${pair.z > 0 ? pair.z + 0.5 : pair.z - 0.5}`, isCorrect: false },
+                        { text: `${pair.p}`, isCorrect: false }
+                    ]),
+                    explanation: `เทียบค่าพื้นที่ ${pair.p} ในตารางมาตรฐาน จะตรงกับค่า $z = ${pair.z}$`
+                });
+            }
+
+            // หมวด 3 (ข้อ 15 - 20)
+            questions.push({
+                category: 'เทคนิคความสมมาตร',
+                question: `สำหรับจำนวนจริงบวก $a > 0$ ใดๆ ข้อใดเป็นเอกลักษณ์ที่ถูกต้องของการแจกแจงปกติมาตรฐาน $Z \\sim N(0, 1)$`,
+                choices: shuffleArray([
+                    { text: '$P(-a \\le Z \\le a) = 2P(0 \\le Z \\le a)$', isCorrect: true },
+                    { text: '$P(-a \\le Z \\le a) = 2P(Z \\le a)$', isCorrect: false },
+                    { text: '$P(-a \\le Z \\le a) = 1 - P(0 \\le Z \\le a)$', isCorrect: false },
+                    { text: '$P(-a \\le Z \\le a) = P(Z \\le a) - 0.5$', isCorrect: false }
+                ]),
+                explanation: `เนื่องจากโค้งสมมาตรรอบ $z = 0$ พื้นที่จาก $-a$ ถึง $0$ จึงเท่ากับพื้นที่จาก $0$ ถึง $a$ รวมกันได้ $2P(0 \\le Z \\le a)$`
+            });
+
+            {
+                const a = randChoice([0.5, 1, 1.5, 2]);
+                const ans = 2 * (getPhi(a) - 0.5);
+                questions.push({
+                    category: 'เทคนิคความสมมาตร',
+                    question: `กำหนดให้ $Z \\sim N(0, 1)$ จงหาค่าของ $P(-${fmtNum(a, 2)} \\le Z \\le ${fmtNum(a, 2)})$`,
+                    choices: generateProbChoices(ans),
+                    explanation: `$P(-${fmtNum(a,2)} \\le Z \\le ${fmtNum(a,2)}) = 2[P(Z \\le ${fmtNum(a,2)}) - 0.5] = 2(${fmtProb(getPhi(a))} - 0.5000) = ${fmtProb(ans)}$`
+                });
+            }
+
+            {
+                const symArea = randChoice([0.6826, 0.8664, 0.9544]);
+                const ans = symArea / 2;
+                questions.push({
+                    category: 'เทคนิคความสมมาตร',
+                    question: `ในการแจกแจงปกติมาตรฐาน ถ้ากำหนดให้ $P(-a \\le Z \\le a) = ${fmtProb(symArea)}$ แล้วค่าของ $P(0 \\le Z \\le a)$ เท่ากับข้อใด`,
+                    choices: generateProbChoices(ans),
+                    explanation: `จาก $P(-a \\le Z \\le a) = 2P(0 \\le Z \\le a)$ จะได้ $P(0 \\le Z \\le a) = \\frac{${fmtProb(symArea)}}{2} = ${fmtProb(ans)}$`
+                });
+            }
+
+            {
+                const a = randChoice([1, 1.5, 2]);
+                const symArea = 2 * (getPhi(a) - 0.5);
+                const ans = 1 - symArea;
+                questions.push({
+                    category: 'พื้นที่หางสองข้าง P(|Z| > a)',
+                    question: `กำหนดให้ $Z \\sim N(0, 1)$ ค่าของ $P(|Z| > ${fmtNum(a, 2)})$ (หรือ $P(Z < -${fmtNum(a, 2)}) + P(Z > ${fmtNum(a, 2)})$) เท่ากับข้อใด`,
+                    choices: generateProbChoices(ans),
+                    explanation: `$P(|Z| > ${fmtNum(a,2)}) = 1 - P(-${fmtNum(a,2)} \\le Z \\le ${fmtNum(a,2)}) = 1 - ${fmtProb(symArea)} = ${fmtProb(ans)}$`
+                });
+            }
+
+            questions.push({
+                category: 'การหาค่าย้อนกลับแบบสมมาตร',
+                question: `กำหนดให้ $Z \\sim N(0, 1)$ ถ้า $P(-a \\le Z \\le a) = 0.9000$ แล้วจำนวนจริงบวก $a$ มีค่าตรงกับข้อใด`,
+                choices: shuffleArray([
+                    { text: '$1.645$', isCorrect: true },
+                    { text: '$1.28$', isCorrect: false },
+                    { text: '$1.96$', isCorrect: false },
+                    { text: '$0.95$', isCorrect: false }
+                ]),
+                explanation: `$2P(0 \\le Z \\le a) = 0.9000 \\Rightarrow P(0 \\le Z \\le a) = 0.4500 \\Rightarrow P(Z \\le a) = 0.5 + 0.45 = 0.9500 \\Rightarrow a = 1.645$`
+            });
+
+            questions.push({
+                category: 'การหาค่าย้อนกลับแบบสมมาตร',
+                question: `กำหนดให้ $Z \\sim N(0, 1)$ ถ้า $P(-a \\le Z \\le a) = 0.6826$ แล้วค่าของ $a$ ตรงกับข้อใด`,
+                choices: shuffleArray([
+                    { text: '$1.00$', isCorrect: true },
+                    { text: '$0.50$', isCorrect: false },
+                    { text: '$1.50$', isCorrect: false },
+                    { text: '$2.00$', isCorrect: false }
+                ]),
+                explanation: `$P(0 \\le Z \\le a) = \\frac{0.6826}{2} = 0.3413 \\Rightarrow P(Z \\le a) = 0.8413 \\Rightarrow a = 1.00$`
+            });
+
+            // หมวด 4 (ข้อ 21 - 25)
+            {
+                const mu = 60, sd = 8;
+                const xVal = 68;
+                const ans = getPhi(1);
+                questions.push({
+                    category: 'โจทย์ประยุกต์ X ~ N(μ, σ²)',
+                    question: `คะแนนสอบวิชาฟิสิกส์มีการแจกแจงปกติ โดยมี $\\mu = ${mu}$ คะแนน และ $\\sigma = ${sd}$ คะแนน ความน่าจะเป็นที่สุ่มนักเรียน 1 คน แล้วได้คะแนน<strong>ไม่เกิน ${xVal} คะแนน</strong> เท่ากับข้อใด`,
+                    choices: generateProbChoices(ans),
+                    explanation: `$z = \\frac{68 - 60}{8} = 1.00$ ดังนั้น $P(X \\le 68) = P(Z \\le 1.00) = 0.8413$`
+                });
+            }
+
+            {
+                const mu = 50, sd = 6;
+                const xVal = 59;
+                const ans = 1 - getPhi(1.5);
+                questions.push({
+                    category: 'โจทย์ประยุกต์ X ~ N(μ, σ²)',
+                    question: `อายุการใช้งานของหลอดไฟยี่ห้อหนึ่งมีการแจกแจงปกติ โดยมีค่าเฉลี่ย ${mu} เดือน และส่วนเบี่ยงเบนมาตรฐาน ${sd} เดือน ความน่าจะเป็นที่หลอดไฟ 1 หลอด จะมีอายุการใช้งาน<strong>มากกว่า ${xVal} เดือน</strong> เท่ากับข้อใด`,
+                    choices: generateProbChoices(ans),
+                    explanation: `$z = \\frac{59 - 50}{6} = 1.50$ ดังนั้น $P(X > 59) = 1 - P(Z \\le 1.50) = 1 - 0.9332 = 0.0668$`
+                });
+            }
+
+            {
+                const N = randChoice([500, 1000]);
+                const mu = 165, sd = 5;
+                const ans = Math.round(N * 0.6826);
+                questions.push({
+                    category: 'การหาจำนวนสมาชิก',
+                    question: `ส่วนสูงของนักเรียน ${N} คน มีการแจกแจงปกติ โดยมีค่าเฉลี่ย ${mu} ซม. และส่วนเบี่ยงเบนมาตรฐาน ${sd} ซม. คาดว่าจะมีนักเรียนที่สูงระหว่าง 160 ซม. ถึง 170 ซม. ประมาณกี่คน`,
+                    choices: generateNumericChoices(ans, 50, 0, ' คน'),
+                    explanation: `$z_1 = \\frac{160-165}{5} = -1$ และ $z_2 = \\frac{170-165}{5} = +1$ พื้นที่ $P(-1 \\le Z \\le 1) = 0.6826$ คิดเป็น $${N} \\times 0.6826 \\approx ${ans}$ คน`
+                });
+            }
+
+            {
+                const mu = 70, sd = 10;
+                questions.push({
+                    category: 'การหาร้อยละจากโค้งปกติ',
+                    question: `ผลการสอบวัดระดับภาษาอังกฤษมีการแจกแจงปกติ โดยมีค่าเฉลี่ย ${mu} คะแนน และส่วนเบี่ยงเบนมาตรฐาน ${sd} คะแนน หากผู้ที่ได้คะแนนต่ำกว่า 65 คะแนนต้องเรียนปรับพื้นฐาน คิดเป็นร้อยละเท่าใดของผู้เข้าสอบทั้งหมด`,
+                    choices: shuffleArray([
+                        { text: '$30.85\\%$', isCorrect: true },
+                        { text: '$69.15\\%$', isCorrect: false },
+                        { text: '$19.15\\%$', isCorrect: false },
+                        { text: '$15.87\\%$', isCorrect: false }
+                    ]),
+                    explanation: `$z = \\frac{65 - 70}{10} = -0.50$ จากตาราง $P(Z < -0.50) = 0.3085$ หรือคิดเป็น $30.85\\%$`
+                });
+            }
+
+            {
+                const mu = 40, sd = 4;
+                const ans = 0.9332 - 0.3085;
+                questions.push({
+                    category: 'โจทย์ประยุกต์ช่วงไม่สมมาตร',
+                    question: `เวลาที่ใช้ในการเดินทางมาโรงเรียนของนักเรียนมีการแจกแจงปกติ โดยมีค่าเฉลี่ย ${mu} นาที และส่วนเบี่ยงเบนมาตรฐาน ${sd} นาที ความน่าจะเป็นที่นักเรียนจะใช้เวลาเดินทางระหว่าง 38 นาที ถึง 46 นาที เท่ากับข้อใด`,
+                    choices: generateProbChoices(ans),
+                    explanation: `$z_1 = \\frac{38-40}{4} = -0.5$ และ $z_2 = \\frac{46-40}{4} = 1.5$ พื้นที่ $= 0.9332 - 0.3085 = 0.6247$`
+                });
+            }
+
+            // หมวด 5 (ข้อ 26 - 30)
+            {
+                const mu = 60, sd = 10;
+                const ans = mu + 1.645 * sd;
+                questions.push({
+                    category: 'การคำนวณย้อนกลับ (P₉₅)',
+                    question: `คะแนนสอบวิชาคณิตศาสตร์มีการแจกแจงปกติ โดยมี $\\mu = ${mu}$ และ $\\sigma = ${sd}$ คะแนนของนักเรียนที่สอบได้ตรงกับตำแหน่ง <strong>เปอร์เซ็นไทล์ที่ 95 ($P_{95}$)</strong> เท่ากับกี่คะแนน`,
+                    choices: generateNumericChoices(ans, 2, 2, ' คะแนน'),
+                    explanation: `$P_{95}$ มีพื้นที่ทางซ้าย $0.9500 \\Rightarrow z = 1.645$ ดังนั้น $x = 60 + 1.645(10) = 76.45$ คะแนน`
+                });
+            }
+
+            {
+                const mu = 50, sd = 5;
+                const ans = mu - 1.28 * sd;
+                questions.push({
+                    category: 'การคำนวณย้อนกลับ (P₁₀)',
+                    question: `น้ำหนักของสินค้าชนิดหนึ่งมีการแจกแจงปกติ โดยมีน้ำหนักเฉลี่ย ${mu} กิโลกรัม และส่วนเบี่ยงเบนมาตรฐาน ${sd} กิโลกรัม สินค้าที่หนักน้อยที่สุดร้อยละ 10 แรก (ตรงกับ $P_{10}$) จะมีน้ำหนักไม่เกินกี่กิโลกรัม`,
+                    choices: generateNumericChoices(ans, 1.5, 1, ' กก.'),
+                    explanation: `พื้นที่ทางซ้าย $\\approx 0.1003$ ตรงกับ $z = -1.28$ ดังนั้น $x = 50 + (-1.28)(5) = 43.6$ กก.`
+                });
+            }
+
+            {
+                const mu = 65, sd = 8;
+                const ans = mu + 1.645 * sd;
+                questions.push({
+                    category: 'การตัดเกรดอิงกลุ่ม (Top 5%)',
+                    question: `ในการตัดเกรดวิชาสถิติซึ่งคะแนนมีการแจกแจงปกติ ($\\mu = ${mu}, \\sigma = ${sd}$) อาจารย์กำหนดว่าจะให้เกรด A เฉพาะนักเรียนที่ทำคะแนนได้สูงสุด <strong>5% แรก</strong> เท่านั้น เกณฑ์คะแนนขั้นต่ำของเกรด A คือข้อใด`,
+                    choices: generateNumericChoices(ans, 2, 2, ' คะแนน'),
+                    explanation: `สูงสุด 5% แรก หมายถึงพื้นที่ทางขวา $0.05$ หรือพื้นที่ทางซ้าย $0.9500$ ($z = 1.645$) จะได้ $x = 65 + 1.645(8) = 78.16$ คะแนน`
+                });
+            }
+
+            {
+                const ans = 8;
+                questions.push({
+                    category: 'การหาพารามิเตอร์ย้อนกลับ',
+                    question: `กำหนดให้ตัวแปรสุ่ม $X$ มีการแจกแจงปกติ โดยมีค่าเฉลี่ยเลขคณิต $\\mu = 60$ ถ้าทราบว่า $P(X \\le 72) = 0.9332$ แล้วส่วนเบี่ยงเบนมาตรฐาน ($\\sigma$) ของตัวแปรสุ่ม $X$ เท่ากับข้อใด`,
+                    choices: generateNumericChoices(ans, 2, 0),
+                    explanation: `จาก $P(Z \\le z) = 0.9332 \\Rightarrow z = 1.50$ แทนใน $z = \\frac{72 - 60}{\\sigma} = 1.50 \\Rightarrow \\sigma = \\frac{12}{1.5} = 8$`
+                });
+            }
+
+            {
+                const ans = 50;
+                questions.push({
+                    category: 'การหาพารามิเตอร์ย้อนกลับ',
+                    question: `ตัวแปรสุ่ม $X$ มีการแจกแจงปกติ โดยมีส่วนเบี่ยงเบนมาตรฐาน $\\sigma = 6$ ถ้าทราบว่า $P(X > 44) = 0.8413$ แล้วค่าเฉลี่ยเลขคณิต ($\\mu$) ของตัวแปรสุ่ม $X$ เท่ากับเท่าใด`,
+                    choices: generateNumericChoices(ans, 4, 0),
+                    explanation: `$P(X > 44) = 0.8413 \\Rightarrow P(X \\le 44) = 1 - 0.8413 = 0.1587 \\Rightarrow z = -1.00$ ดังนั้น $44 = \\mu - 1(6) \\Rightarrow \\mu = 50$`
+                });
+            }
+
+            return questions;
+        }
+
+        // =========================================================================
+        // ฟังก์ชันเรนเดอร์สมการ MathJax อย่างปลอดภัย (รอจนกว่า MathJax จะพร้อม)
+        // =========================================================================
+        function retypesetMath() {
+            const container = document.querySelector(".main-container");
+            if (!container) return;
+
+            if (window.MathJax && typeof MathJax.typesetPromise === "function") {
+                if (typeof MathJax.typesetClear === "function") {
+                    MathJax.typesetClear([container]);
+                }
+                MathJax.typesetPromise([container]).catch((err) => console.error('MathJax error:', err));
+            } else {
+                setTimeout(retypesetMath, 200);
+            }
+        }
+
+        // =========================================================================
+        // ฟังก์ชันเรนเดอร์เนื้อหาทั้งหมด
+        // =========================================================================
+        function generateAllContent(showToast = false) {
+            const randomCode = Math.floor(100 + Math.random() * 900);
+            document.getElementById('set-code').textContent = `#ST3-${randomCode}`;
+
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('th-TH', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+            document.getElementById('footer-timestamp').textContent = `สร้างเอกสารเมื่อ: ${dateStr} น.`;
+
+            // 1. เรนเดอร์ใบงาน 5 ข้อใหญ่
+            const worksheetContainer = document.getElementById('worksheet-container');
+            const worksheetItems = buildWorksheetItems();
+            worksheetContainer.innerHTML = worksheetItems.map(item => {
+                let linesHtml = '';
+                for (let i = 0; i < item.lines; i++) {
+                    linesHtml += `<div class="writing-line"></div>`;
+                }
+                return `
+                    <div class="worksheet-item border border-slate-300 rounded-2xl p-4 sm:p-5 bg-white shadow-sm">
+                        <div class="flex items-start gap-2.5 mb-2">
+                            <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-800 text-white font-bold text-sm shrink-0 mt-0.5">
+                                ${item.num}
+                            </span>
+                            <div class="flex-1">
+                                <div class="text-xs font-semibold text-purple-700 mb-0.5">${item.title}</div>
+                                <div class="text-slate-900 font-medium leading-relaxed">${item.prompt}</div>
+                            </div>
+                        </div>
+
+                        <!-- บรรทัดเว้นว่างสำหรับนักเรียนเขียน -->
+                        <div class="mt-2 pl-0 sm:pl-9 space-y-0.5">
+                            ${linesHtml}
+                        </div>
+
+                        <!-- กล่องเฉลยสำหรับครู -->
+                        <div class="teacher-answer-box mt-3 ml-0 sm:ml-9 p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-950 text-sm leading-relaxed">
+                            ${item.solution}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // 2. เรนเดอร์แบบทดสอบปรนัย 30 ข้อ
+            const quizContainer = document.getElementById('quiz-container');
+            const quizQuestions = buildQuizQuestions();
+            const choiceLabels = ['ก', 'ข', 'ค', 'ง'];
+
+            quizContainer.innerHTML = quizQuestions.map((q, index) => {
+                const qNum = index + 1;
+                const choicesHtml = q.choices.map((ch, cIdx) => `
+                    <div class="choice-item ${ch.isCorrect ? 'is-correct' : ''} flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 bg-slate-50/60 transition">
+                        <span class="choice-badge inline-flex items-center justify-center w-6 h-6 rounded-full border border-slate-400 bg-white text-slate-800 font-bold text-xs shrink-0 mt-0.5">
+                            ${choiceLabels[cIdx]}
+                        </span>
+                        <span class="text-slate-800 text-sm sm:text-base leading-snug">${ch.text}</span>
+                    </div>
+                `).join('');
+
+                return `
+                    <div class="question-card border border-slate-300 rounded-2xl p-4 sm:p-5 bg-white">
+                        <div class="flex items-start justify-between gap-3 mb-3">
+                            <div class="flex items-start gap-2.5">
+                                <span class="font-bold text-purple-950 bg-purple-50 border border-purple-200 px-2.5 py-0.5 rounded-lg text-sm shrink-0 mt-0.5">
+                                    ข้อ ${qNum}
+                                </span>
+                                <div class="font-medium text-slate-900 leading-relaxed">
+                                    ${q.question}
+                                </div>
+                            </div>
+                            <span class="no-print hidden sm:inline-block text-[11px] font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-md shrink-0">
+                                ${q.category}
+                            </span>
+                        </div>
+
+                        <!-- ตัวเลือก 4 ตัวเลือก -->
+                        <div class="choices-grid grid grid-cols-1 sm:grid-cols-2 gap-2.5 pl-0 sm:pl-12">
+                            ${choicesHtml}
+                        </div>
+
+                        <!-- คำอธิบายวิธีคิดสำหรับครู -->
+                        <div class="teacher-answer-box mt-3 ml-0 sm:ml-12 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-sm">
+                            <span class="font-bold text-emerald-800">เฉลยและวิธีคิด:</span> ${q.explanation}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // สั่ง MathJax ประมวลผลสมการใหม่ทั้งหมด
+            retypesetMath();
+
+            if (showToast) {
+                displayToast(`สร้างชุดฝึกใหม่ (#ST3-${randomCode}) พร้อมสุ่มตัวเลขและสลับตัวเลือกแล้ว`);
+            }
+        }
+
+        // =========================================================================
+        // ฟังก์ชันสลับเปิด/ปิด เฉลยสำหรับครู
+        // =========================================================================
+        function toggleAnswers() {
+            isAnswerVisible = !isAnswerVisible;
+            const body = document.body;
+            const btnText = document.getElementById('btn-answer-text');
+            const btn = document.getElementById('btn-toggle-answer');
+
+            if (isAnswerVisible) {
+                body.classList.add('show-answers');
+                btnText.textContent = 'เฉลยสำหรับครู: เปิด';
+                btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
+                btn.classList.add('bg-rose-600', 'hover:bg-rose-500');
+                displayToast('เปิดโหมดเฉลยสำหรับครูเรียบร้อยแล้ว');
+            } else {
+                body.classList.remove('show-answers');
+                btnText.textContent = 'เฉลยสำหรับครู: ปิด';
+                btn.classList.remove('bg-rose-600', 'hover:bg-rose-500');
+                btn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+                displayToast('ปิดโหมดเฉลยแล้ว (โหมดสำหรับนักเรียน)');
+            }
+
+            retypesetMath();
+        }
+
+        // =========================================================================
+        // ฟังก์ชันพิมพ์ / บันทึกเป็น PDF (รอสมการเรนเดอร์เสร็จสมบูรณ์ก่อนพิมพ์)
+        // =========================================================================
+        function printDocument() {
+            const container = document.querySelector(".main-container");
+            if (window.MathJax && typeof MathJax.typesetPromise === "function") {
+                MathJax.typesetPromise([container]).then(() => {
+                    window.print();
+                });
+            } else {
+                window.print();
+            }
+        }
+
+        // =========================================================================
+        // กล่องแจ้งเตือนแบบนุ่มนวล (แทนการใช้ alert)
+        // =========================================================================
+        let toastTimer = null;
+        function displayToast(msg) {
+            const toast = document.getElementById('toast-notification');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-3');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-3');
+            }, 3000);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            generateAllContent(false);
+        });
+    </script>
+</body>
+</html>

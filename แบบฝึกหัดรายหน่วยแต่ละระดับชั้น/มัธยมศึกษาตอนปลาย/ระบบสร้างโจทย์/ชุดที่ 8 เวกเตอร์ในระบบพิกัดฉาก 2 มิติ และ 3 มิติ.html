@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ชุดที่ 8: เวกเตอร์ในระบบพิกัดฉาก 2 มิติ และ 3 มิติ</title>
+    
+    <!-- Google Fonts: Sarabun & Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                        display: ['Prompt', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- MathJax 3 Configuration -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']],
+                processEscapes: true
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre']
+            },
+            startup: {
+                typeset: false
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f1f5f9;
+            color: #1e293b;
+        }
+        h1, h2, h3, .font-display {
+            font-family: 'Prompt', sans-serif;
+        }
+        
+        /* เส้นบรรทัดสำหรับเขียนแสดงวิธีทำ */
+        .writing-line {
+            border-bottom: 1.5px dashed #cbd5e1;
+            height: 2rem;
+            width: 100%;
+        }
+
+        /* การจัดรูปแบบสำหรับการพิมพ์ A4 และป้องกันการตัดข้อข้ามหน้า */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 12mm;
+            }
+            body {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+                font-size: 11pt;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .main-frame {
+                max-width: 100% !important;
+                width: 100% !important;
+                box-shadow: none !important;
+                border: none !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            /* ป้องกันการฉีกขาดข้ามหน้าอย่างเข้มงวด */
+            .avoid-break {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+            .writing-line {
+                border-bottom: 1px dashed #64748b !important;
+                height: 1.9rem;
+            }
+            .question-card {
+                border: 1px solid #cbd5e1 !important;
+                box-shadow: none !important;
+                margin-bottom: 10px !important;
+                padding: 10px 14px !important;
+            }
+            .summary-box {
+                border: 1.5px solid #334155 !important;
+                background-color: #f8fafc !important;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900 pb-12">
+
+    <!-- แถบควบคุมด้านบน (ซ่อนอัตโนมัติเมื่อพิมพ์) -->
+    <div class="no-print print:hidden sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-[1200px] w-full mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-800 text-white flex items-center justify-center font-display font-bold text-lg shadow-sm">
+                    8
+                </div>
+                <div>
+                    <div class="font-display font-semibold text-slate-800 text-sm sm:text-base leading-tight">
+                        ระบบสร้างใบงานและแบบทดสอบคณิตศาสตร์
+                    </div>
+                    <div class="text-xs text-slate-500">
+                        ชุดที่ 8: เวกเตอร์ในระบบพิกัดฉาก 2 มิติ และ 3 มิติ
+                    </div>
+                </div>
+            </div>
+
+            <!-- ปุ่มสั่งการ 3 ปุ่มหลัก -->
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                <!-- ปุ่ม 1: สร้างแบบทดสอบใหม่ -->
+                <button id="btn-regenerate" onclick="generateAll()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-display font-medium text-sm shadow-sm transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                    </svg>
+                    <span>สร้างแบบทดสอบใหม่</span>
+                </button>
+
+                <!-- ปุ่ม 2: เฉลยสำหรับครู -->
+                <button id="btn-teacher-mode" onclick="toggleTeacherMode()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-display font-medium text-sm shadow-sm transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span id="teacher-btn-text">เฉลยสำหรับครู</span>
+                </button>
+
+                <!-- ปุ่ม 3: พิมพ์ / บันทึกเป็น PDF -->
+                <button onclick="printWorksheet()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 active:scale-[0.99] text-white font-display font-medium text-sm shadow-sm transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+                    </svg>
+                    <span>พิมพ์ / บันทึกเป็น PDF</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- แถบสถานะคะแนนและรหัสชุดสุ่ม -->
+        <div id="status-bar" class="bg-slate-50 border-t border-slate-200/80">
+            <div class="max-w-[1200px] w-full mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+                <div class="flex items-center gap-4">
+                    <span class="text-slate-600">รหัสชุดสุ่ม: <strong id="seed-display" class="text-indigo-700 font-mono">#---</strong></span>
+                    <span id="teacher-badge" class="hidden px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-medium text-xs">
+                        โหมดเฉลยสำหรับครูเปิดใช้งานอยู่
+                    </span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <span class="text-slate-600">ทำไปแล้ว: <strong id="answered-count" class="text-slate-900">0</strong> / 30 ข้อ</span>
+                    <span class="text-slate-600">คะแนนปรนัย: <strong id="score-display" class="text-emerald-700 text-base">0</strong> / 30 คะแนน</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- เฟรมเนื้อหาหลัก ความกว้าง 1200px -->
+    <main class="main-frame max-w-[1200px] w-full mx-auto mt-6 bg-white rounded-2xl shadow-lg border border-slate-200/90 overflow-hidden">
+        
+        <!-- ส่วนหัวกระดาษ (Header) -->
+        <header class="avoid-break bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-6 sm:p-8 border-b-4 border-indigo-500">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <div class="inline-block px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs font-medium mb-2">
+                        รายวิชาคณิตศาสตร์เพิ่มเติม • ระดับชั้นมัธยมศึกษาปีที่ 5 • กลุ่มสาระการเรียนรู้คณิตศาสตร์
+                    </div>
+                    <h1 class="text-xl sm:text-2xl lg:text-[26px] font-bold tracking-tight text-white leading-snug">
+                        ชุดที่ 8: เวกเตอร์ในระบบพิกัดฉาก 2 มิติ และ 3 มิติ
+                    </h1>
+                    <p class="text-slate-300 text-sm sm:text-base mt-1">
+                        ใบงานฝึกทักษะและแบบทดสอบ เรื่อง เวกเตอร์บอกตำแหน่ง ขนาดและเวกเตอร์หนึ่งหน่วย เวกเตอร์หนึ่งหน่วยมาตรฐาน $\vec{i}, \vec{j}, \vec{k}$ และโคไซน์แสดงทิศทาง
+                    </p>
+                </div>
+                <div class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl p-3.5 text-center min-w-[145px]">
+                    <div class="text-xs text-indigo-200">คะแนนรวม</div>
+                    <div class="text-xl font-bold font-display mt-0.5">____ / 40</div>
+                    <div class="text-[11px] text-slate-300 mt-0.5">วิธีทำ 10 + ปรนัย 30</div>
+                </div>
+            </div>
+
+            <!-- ช่องกรอกข้อมูลนักเรียน -->
+            <div class="mt-6 pt-5 border-t border-white/15 grid grid-cols-1 sm:grid-cols-12 gap-4 text-sm">
+                <div class="sm:col-span-5 flex items-end gap-2">
+                    <span class="text-indigo-200 whitespace-nowrap font-medium">ชื่อ-นามสกุล:</span>
+                    <input type="text" placeholder="...................................................................." class="w-full bg-transparent border-b border-dashed border-slate-400 text-white placeholder-slate-400/70 focus:outline-none focus:border-indigo-300 px-1 pb-0.5">
+                </div>
+                <div class="sm:col-span-2 flex items-end gap-2">
+                    <span class="text-indigo-200 whitespace-nowrap font-medium">ชั้น:</span>
+                    <input type="text" placeholder="ม.5/..." class="w-full bg-transparent border-b border-dashed border-slate-400 text-white placeholder-slate-400/70 focus:outline-none focus:border-indigo-300 px-1 pb-0.5 text-center">
+                </div>
+                <div class="sm:col-span-2 flex items-end gap-2">
+                    <span class="text-indigo-200 whitespace-nowrap font-medium">เลขที่:</span>
+                    <input type="text" placeholder="......" class="w-full bg-transparent border-b border-dashed border-slate-400 text-white placeholder-slate-400/70 focus:outline-none focus:border-indigo-300 px-1 pb-0.5 text-center">
+                </div>
+                <div class="sm:col-span-3 flex items-end gap-2">
+                    <span class="text-indigo-200 whitespace-nowrap font-medium">วันที่:</span>
+                    <input type="text" placeholder="....../....../......" class="w-full bg-transparent border-b border-dashed border-slate-400 text-white placeholder-slate-400/70 focus:outline-none focus:border-indigo-300 px-1 pb-0.5 text-center">
+                </div>
+            </div>
+        </header>
+
+        <div class="p-6 sm:p-8 space-y-8">
+
+            <!-- ส่วนที่ 1: สรุปสาระสำคัญและสูตรหลัก -->
+            <section class="avoid-break summary-box bg-indigo-50/70 border border-indigo-200 rounded-2xl p-5 sm:p-6">
+                <div class="flex items-center gap-2.5 mb-4">
+                    <span class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-display font-bold text-sm">
+                        สูตร
+                    </span>
+                    <h2 class="text-lg sm:text-xl font-bold text-indigo-950">
+                        สรุปสาระสำคัญและสูตรหลัก: เวกเตอร์ในระบบพิกัดฉาก 2 มิติ และ 3 มิติ
+                    </h2>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 text-sm sm:text-base">
+                    <!-- คอลัมน์ 1: เวกเตอร์บอกตำแหน่งและจุดเริ่มต้น-จุดสิ้นสุด -->
+                    <div class="bg-white rounded-xl p-4 border border-indigo-100 shadow-xs">
+                        <h3 class="font-bold text-indigo-800 mb-2 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+                            1. เวกเตอร์บอกตำแหน่ง &amp; จุดเริ่มต้น-จุดสิ้นสุด
+                        </h3>
+                        <p class="text-xs text-slate-500 mb-1.5">กำหนดจุด $A(x_1, y_1, z_1)$ และ $B(x_2, y_2, z_2)$:</p>
+                        <div class="text-slate-800 leading-relaxed space-y-1">
+                            <div>• 3 มิติ: $\vec{u} = \overrightarrow{AB} = \begin{bmatrix} x_2 - x_1 \\ y_2 - y_1 \\ z_2 - z_1 \end{bmatrix}$</div>
+                            <div>• 2 มิติ: $\overrightarrow{AB} = \begin{bmatrix} x_2 - x_1 \\ y_2 - y_1 \end{bmatrix}$</div>
+                            <div class="text-xs text-slate-600">• เวกเตอร์เท่ากันก็ต่อเมื่อองค์ประกอบทุกแกนเท่ากัน</div>
+                        </div>
+                    </div>
+
+                    <!-- คอลัมน์ 2: ขนาดของเวกเตอร์และเวกเตอร์หนึ่งหน่วย -->
+                    <div class="bg-white rounded-xl p-4 border border-indigo-100 shadow-xs">
+                        <h3 class="font-bold text-indigo-800 mb-2 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+                            2. ขนาดของเวกเตอร์ &amp; เวกเตอร์ 1 หน่วย
+                        </h3>
+                        <p class="text-xs text-slate-500 mb-1.5">กำหนด $\vec{u} = \begin{bmatrix} x \\ y \\ z \end{bmatrix}$ ($\vec{u} \ne \vec{0}$):</p>
+                        <div class="text-slate-800 leading-relaxed space-y-1">
+                            <div>• ขนาด: $|\vec{u}| = \sqrt{x^2 + y^2 + z^2}$</div>
+                            <div>• เวกเตอร์ 1 หน่วยทิศเดียวกับ $\vec{u}$ คือ $\hat{u} = \frac{\vec{u}}{|\vec{u}|}$</div>
+                            <div class="text-xs text-slate-600">• เวกเตอร์ขนาด $k$ หน่วย ทิศตรงข้าม $\vec{u}$ คือ $-k\frac{\vec{u}}{|\vec{u}|}$</div>
+                        </div>
+                    </div>
+
+                    <!-- คอลัมน์ 3: เวกเตอร์มาตรฐาน i, j, k และโคไซน์แสดงทิศทาง -->
+                    <div class="bg-white rounded-xl p-4 border border-indigo-100 shadow-xs">
+                        <h3 class="font-bold text-indigo-800 mb-2 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+                            3. เวกเตอร์มาตรฐาน $\vec{i}, \vec{j}, \vec{k}$ &amp; โคไซน์แสดงทิศทาง
+                        </h3>
+                        <div class="text-slate-800 leading-relaxed space-y-1">
+                            <div>• $\vec{u} = x\vec{i} + y\vec{j} + z\vec{k}$</div>
+                            <div>• $\cos\alpha = \frac{x}{|\vec{u}|},\ \cos\beta = \frac{y}{|\vec{u}|},\ \cos\gamma = \frac{z}{|\vec{u}|}$</div>
+                            <div class="text-xs text-slate-600">• เอกลักษณ์สำคัญ: $\cos^2\alpha + \cos^2\beta + \cos^2\gamma = 1$</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ส่วนที่ 2: ใบงานฝึกทักษะแสดงวิธีทำ (4 ข้อใหญ่ พร้อมบรรทัดเขียน 6 บรรทัด) -->
+            <section>
+                <div class="avoid-break flex flex-wrap items-center justify-between gap-2 border-b-2 border-slate-200 pb-3 mb-5">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">
+                            ตอนที่ 1: ใบงานฝึกทักษะการแสดงวิธีทำ (4 ข้อ / 10 คะแนน)
+                        </h2>
+                        <p class="text-sm text-slate-600">
+                            คำชี้แจง: ให้นักเรียนแสดงวิธีหาคำตอบอย่างละเอียดลงในช่องว่างที่กำหนดให้ถูกต้องและครบถ้วน
+                        </p>
+                    </div>
+                    <span class="px-3 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-semibold">
+                        ครอบคลุมเวกเตอร์บอกตำแหน่ง ขนาด เวกเตอร์หนึ่งหน่วย และโคไซน์แสดงทิศทาง
+                    </span>
+                </div>
+
+                <div id="worksheet-container" class="space-y-5">
+                    <!-- โจทย์ใบงาน 4 ข้อ จะถูกสร้างด้วย JavaScript -->
+                </div>
+            </section>
+
+            <!-- ส่วนที่ 3: แบบทดสอบปรนัย 4 ตัวเลือก 30 ข้อ -->
+            <section class="pt-4">
+                <div class="avoid-break flex flex-wrap items-center justify-between gap-2 border-b-2 border-slate-200 pb-3 mb-5">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">
+                            ตอนที่ 2: แบบทดสอบวัดผลสัมฤทธิ์ทางการเรียน แบบปรนัย 4 ตัวเลือก (30 ข้อ / 30 คะแนน)
+                        </h2>
+                        <p class="text-sm text-slate-600">
+                            คำชี้แจง: จงเลือกคำตอบที่ถูกต้องที่สุดเพียงข้อเดียว (ข้อ 1–10 ระดับง่าย, ข้อ 11–20 ระดับปานกลาง, ข้อ 21–30 ระดับยาก)
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs">
+                        <span class="px-2.5 py-1 rounded-md bg-emerald-100 text-emerald-800 font-semibold">ง่าย: 1-10</span>
+                        <span class="px-2.5 py-1 rounded-md bg-amber-100 text-amber-800 font-semibold">ปานกลาง: 11-20</span>
+                        <span class="px-2.5 py-1 rounded-md bg-rose-100 text-rose-800 font-semibold">ยาก: 21-30</span>
+                    </div>
+                </div>
+
+                <!-- รายการข้อสอบ 30 ข้อ -->
+                <div id="quiz-container" class="space-y-4">
+                    <!-- ข้อสอบปรนัย 30 ข้อ จะถูกสร้างด้วย JavaScript -->
+                </div>
+            </section>
+
+            <!-- ตารางสรุปเฉลยสำหรับครู (แสดงเมื่อเปิดโหมดครู) -->
+            <section id="teacher-summary-section" class="hidden avoid-break bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-6 mt-8">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold text-emerald-950 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        ตารางเฉลยคำตอบด่วนสำหรับครูผู้สอน (ชุดรหัส <span id="summary-seed">#---</span>)
+                    </h3>
+                    <span class="text-xs text-emerald-700 font-medium">ตรวจสอบความถูกต้องอัตโนมัติ</span>
+                </div>
+                <div id="answer-key-grid" class="grid grid-cols-5 sm:grid-cols-10 gap-2 text-center text-sm">
+                    <!-- ตารางเฉลย ก ข ค ง 30 ข้อ -->
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- กล่องแจ้งเตือนแบบ Toast (ไม่ใช้ alert()) -->
+    <div id="toast-box" class="no-print print:hidden fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium border border-slate-700">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <span id="toast-message">สร้างแบบทดสอบชุดใหม่เรียบร้อยแล้ว</span>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. ระบบจัดการสถานะและยูทิลิตี้ทางคณิตศาสตร์
+        // ==========================================
+        let teacherMode = false;
+        let currentQuestions = [];
+        let currentWorksheet = [];
+        let userAnswers = {};
+
+        const THAI_CHOICES = ['ก', 'ข', 'ค', 'ง'];
+
+        // ชุดเลขพีทาโกรัส 3 มิติ (x, y, z, r) ที่ทำให้ขนาด |u| = r เป็นจำนวนเต็มลงตัว
+        const PYTHAGOREAN_QUADS = [
+            { x: 1, y: 2, z: 2, r: 3 },
+            { x: 2, y: 3, z: 6, r: 7 },
+            { x: 3, y: 4, z: 12, r: 13 },
+            { x: 2, y: 6, z: 9, r: 11 },
+            { x: 4, y: 4, z: 7, r: 9 },
+            { x: 1, y: 4, z: 8, r: 9 },
+            { x: 2, y: 10, z: 11, r: 15 },
+            { x: 6, y: 6, z: 7, r: 11 }
+        ];
+
+        // ชุดเลขพีทาโกรัส 2 มิติ (x, y, r)
+        const PYTHAGOREAN_TRIPLES = [
+            { x: 3, y: 4, r: 5 },
+            { x: 5, y: 12, r: 13 },
+            { x: 8, y: 15, r: 17 },
+            { x: 7, y: 24, r: 25 },
+            { x: 6, y: 8, r: 10 },
+            { x: 9, y: 12, r: 15 }
+        ];
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function pickRandom(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function gcd(a, b) {
+            a = Math.abs(a);
+            b = Math.abs(b);
+            while (b !== 0) {
+                const t = b;
+                b = a % b;
+                a = t;
+            }
+            return a;
+        }
+
+        // จัดรูปเศษส่วน LaTeX อย่างต่ำ
+        function formatFrac(num, den) {
+            if (num === 0) return '0';
+            const sign = (num < 0) !== (den < 0) ? '-' : '';
+            const n = Math.abs(num);
+            const d = Math.abs(den);
+            const g = gcd(n, d);
+            const rn = n / g;
+            const rd = d / g;
+            if (rd === 1) return `${sign}${rn}`;
+            return `${sign}\\frac{${rn}}{${rd}}`;
+        }
+
+        // สร้างเมทริกซ์คอลัมน์ 3 มิติ
+        function vec3(x, y, z) {
+            return `\\begin{bmatrix} ${x} \\\\ ${y} \\\\ ${z} \\end{bmatrix}`;
+        }
+
+        // สร้างเมทริกซ์คอลัมน์ 2 มิติ
+        function vec2(x, y) {
+            return `\\begin{bmatrix} ${x} \\\\ ${y} \\end{bmatrix}`;
+        }
+
+        // จัดรูป i, j, k อย่างถูกต้องตามเครื่องหมาย
+        function formatIJK(x, y, z) {
+            const parts = [];
+            if (x !== 0) {
+                if (x === 1) parts.push('\\vec{i}');
+                else if (x === -1) parts.push('-\\vec{i}');
+                else parts.push(`${x}\\vec{i}`);
+            }
+            if (y !== 0) {
+                const sign = y > 0 ? (parts.length ? ' + ' : '') : (parts.length ? ' - ' : '-');
+                const absY = Math.abs(y);
+                parts.push(`${sign}${absY === 1 ? '' : absY}\\vec{j}`);
+            }
+            if (z !== 0) {
+                const sign = z > 0 ? (parts.length ? ' + ' : '') : (parts.length ? ' - ' : '-');
+                const absZ = Math.abs(z);
+                parts.push(`${sign}${absZ === 1 ? '' : absZ}\\vec{k}`);
+            }
+            return parts.length ? parts.join('') : '\\vec{0}';
+        }
+
+        function buildChoices(correctLatex, distractorsLatex) {
+            const uniqueSet = new Set([correctLatex]);
+            const finalDistractors = [];
+            for (const d of distractorsLatex) {
+                if (!uniqueSet.has(d)) {
+                    uniqueSet.add(d);
+                    finalDistractors.push(d);
+                }
+                if (finalDistractors.length === 3) break;
+            }
+            const fallbacks = ['0', '1', '3', '5', '7', '9', '11', '13', '30^\\circ', '45^\\circ', '60^\\circ', '120^\\circ'];
+            for (const f of fallbacks) {
+                if (finalDistractors.length >= 3) break;
+                if (!uniqueSet.has(f)) {
+                    uniqueSet.add(f);
+                    finalDistractors.push(f);
+                }
+            }
+            const rawOptions = [
+                { text: correctLatex, isCorrect: true },
+                { text: finalDistractors[0], isCorrect: false },
+                { text: finalDistractors[1], isCorrect: false },
+                { text: finalDistractors[2], isCorrect: false }
+            ];
+            const shuffled = shuffleArray(rawOptions);
+            const correctIndex = shuffled.findIndex(item => item.isCorrect);
+            return {
+                options: shuffled.map(item => item.text),
+                correctIndex
+            };
+        }
+
+        // ==========================================
+        // 2. ตัวสร้างใบงานแสดงวิธีทำ 4 ข้อ (ตอนที่ 1)
+        // ==========================================
+        function generateWorksheetTasks() {
+            const tasks = [];
+
+            // ข้อ 1: หาเวกเตอร์ \overrightarrow{AB} ใน 2 มิติและ 3 มิติ พร้อมการดำเนินการเชิงเส้น
+            const x1 = randInt(-3, 3), y1 = randInt(-3, 3), z1 = randInt(-2, 4);
+            const x2 = x1 + randInt(2, 5), y2 = y1 - randInt(2, 5), z2 = z1 + randInt(1, 5);
+            const dx = x2 - x1, dy = y2 - y1, dz = z2 - z1;
+            const cx = randInt(-2, 3), cy = randInt(-2, 3), cz = randInt(-2, 3);
+            const resX = 2 * dx - cx, resY = 2 * dy - cy, resZ = 2 * dz - cz;
+
+            tasks.push({
+                q: `กำหนดจุด $A(${x1}, ${y1}, ${z1})$, จุด $B(${x2}, ${y2}, ${z2})$ และเวกเตอร์ $\\vec{v} = ${vec3(cx, cy, cz)}$ จงหาเวกเตอร์ $\\overrightarrow{AB}$ และคำนวณค่าของ $2\\overrightarrow{AB} - \\vec{v}$`,
+                sol: `1) หาเวกเตอร์ $\\overrightarrow{AB}$ จากจุดเริ่มต้น $A$ ไปยังจุดสิ้นสุด $B$:<br>$\\overrightarrow{AB} = ${vec3(`${x2} - (${x1})`, `${y2} - (${y1})`, `${z2} - (${z1})`)} = ${vec3(dx, dy, dz)}$<br>2) คำนวณ $2\\overrightarrow{AB} - \\vec{v}$:<br>$2\\overrightarrow{AB} - \\vec{v} = 2${vec3(dx, dy, dz)} - ${vec3(cx, cy, cz)} = ${vec3(2 * dx, 2 * dy, 2 * dz)} - ${vec3(cx, cy, cz)} = ${vec3(resX, resY, resZ)}$`
+            });
+
+            // ข้อ 2: หาขนาดของเวกเตอร์และเวกเตอร์ขนาด k หน่วยที่มีทิศเดียวกับเวกเตอร์ที่กำหนด
+            const quad2 = pickRandom(PYTHAGOREAN_QUADS);
+            const s2x = quad2.x * pickRandom([1, -1]);
+            const s2y = quad2.y * pickRandom([1, -1]);
+            const s2z = quad2.z * pickRandom([1, -1]);
+            const k2 = quad2.r * randInt(2, 3);
+            const mult2 = k2 / quad2.r;
+
+            tasks.push({
+                q: `กำหนดให้ $\\vec{u} = ${vec3(s2x, s2y, s2z)}$ จงหาขนาดของเวกเตอร์ $\\vec{u}$ ($|\\vec{u}|$) และหาเวกเตอร์ที่มีขนาด $${k2}$ หน่วย และมีทิศทางเดียวกับ $\\vec{u}$`,
+                sol: `1) หาขนาดของ $\\vec{u}$:<br>$|\\vec{u}| = \\sqrt{(${s2x})^2 + (${s2y})^2 + (${s2z})^2} = \\sqrt{${s2x * s2x} + ${s2y * s2y} + ${s2z * s2z}} = \\sqrt{${quad2.r * quad2.r}} = ${quad2.r}$ หน่วย<br>2) เวกเตอร์ขนาด $${k2}$ หน่วยที่มีทิศทางเดียวกับ $\\vec{u}$ คือ $\\vec{w} = ${k2}\\left(\\frac{\\vec{u}}{|\\vec{u}|}\\right)$:<br>$\\vec{w} = \\frac{${k2}}{${quad2.r}}${vec3(s2x, s2y, s2z)} = ${mult2}${vec3(s2x, s2y, s2z)} = ${vec3(mult2 * s2x, mult2 * s2y, mult2 * s2z)}$`
+            });
+
+            // ข้อ 3: เขียนเวกเตอร์ในรูป \vec{i}, \vec{j}, \vec{k} และหาเวกเตอร์หนึ่งหน่วยที่มีทิศตรงข้าม
+            const quad3 = pickRandom(PYTHAGOREAN_QUADS);
+            const p3x = randInt(-2, 3), p3y = randInt(-2, 3), p3z = randInt(-2, 3);
+            const d3x = quad3.x * pickRandom([1, -1]);
+            const d3y = quad3.y * pickRandom([1, -1]);
+            const d3z = quad3.z * pickRandom([1, -1]);
+            const q3x = p3x + d3x, q3y = p3y + d3y, q3z = p3z + d3z;
+            const ijkStr = formatIJK(d3x, d3y, d3z);
+            const oppUnitIJK = formatIJK(
+                formatFrac(-d3x, quad3.r),
+                formatFrac(-d3y, quad3.r),
+                formatFrac(-d3z, quad3.r)
+            );
+
+            tasks.push({
+                q: `กำหนดจุด $P(${p3x}, ${p3y}, ${p3z})$ และจุด $Q(${q3x}, ${q3y}, ${q3z})$ จงเขียนเวกเตอร์ $\\overrightarrow{PQ}$ ในรูปของเวกเตอร์หนึ่งหน่วยมาตรฐาน $\\vec{i}, \\vec{j}, \\vec{k}$ พร้อมทั้งหาเวกเตอร์หนึ่งหน่วยที่มีทิศทางตรงข้ามกับ $\\overrightarrow{PQ}$`,
+                sol: `1) เขียน $\\overrightarrow{PQ}$ ในรูป $\\vec{i}, \\vec{j}, \\vec{k}$:<br>$\\overrightarrow{PQ} = (${q3x} - (${p3x}))\\vec{i} + (${q3y} - (${p3y}))\\vec{j} + (${q3z} - (${p3z}))\\vec{k} = ${ijkStr}$<br>2) หาขนาด: $|\\overrightarrow{PQ}| = \\sqrt{(${d3x})^2 + (${d3y})^2 + (${d3z})^2} = ${quad3.r}$<br>3) เวกเตอร์หนึ่งหน่วยที่มีทิศตรงข้ามกับ $\\overrightarrow{PQ}$ คือ $-\\frac{\\overrightarrow{PQ}}{|\\overrightarrow{PQ}|} = ${oppUnitIJK}$`
+            });
+
+            // ข้อ 4: หาโคไซน์แสดงทิศทาง (Direction Cosines) และมุมแสดงทิศทาง
+            const ws4Pool = [
+                {
+                    vec: '\\vec{v} = \\vec{i} + \\vec{j} + \\sqrt{2}\\vec{k}',
+                    mag: '\\sqrt{1^2 + 1^2 + (\\sqrt{2})^2} = \\sqrt{1 + 1 + 2} = 2',
+                    cosines: '\\cos\\alpha = \\frac{1}{2},\\quad \\cos\\beta = \\frac{1}{2},\\quad \\cos\\gamma = \\frac{\\sqrt{2}}{2}',
+                    angles: '\\alpha = 60^\\circ,\\quad \\beta = 60^\\circ,\\quad \\gamma = 45^\\circ'
+                },
+                {
+                    vec: '\\vec{v} = \\sqrt{2}\\vec{i} - \\vec{j} + \\vec{k}',
+                    mag: '\\sqrt{(\\sqrt{2})^2 + (-1)^2 + 1^2} = \\sqrt{2 + 1 + 1} = 2',
+                    cosines: '\\cos\\alpha = \\frac{\\sqrt{2}}{2},\\quad \\cos\\beta = -\\frac{1}{2},\\quad \\cos\\gamma = \\frac{1}{2}',
+                    angles: '\\alpha = 45^\\circ,\\quad \\beta = 120^\\circ,\\quad \\gamma = 60^\\circ'
+                },
+                {
+                    vec: '\\vec{v} = -\\vec{i} + \\sqrt{2}\\vec{j} - \\vec{k}',
+                    mag: '\\sqrt{(-1)^2 + (\\sqrt{2})^2 + (-1)^2} = \\sqrt{1 + 2 + 1} = 2',
+                    cosines: '\\cos\\alpha = -\\frac{1}{2},\\quad \\cos\\beta = \\frac{\\sqrt{2}}{2},\\quad \\cos\\gamma = -\\frac{1}{2}',
+                    angles: '\\alpha = 120^\\circ,\\quad \\beta = 45^\\circ,\\quad \\gamma = 120^\\circ'
+                }
+            ];
+            const ws4Item = pickRandom(ws4Pool);
+            tasks.push({
+                q: `กำหนดให้ $${ws4Item.vec}$ จงหาโคไซน์แสดงทิศทาง ($\\cos\\alpha, \\cos\\beta, \\cos\\gamma$) และขนาดของมุมแสดงทิศทาง ($\\alpha, \\beta, \\gamma$) ทั้งสามมุมของ $\\vec{v}$`,
+                sol: `1) หาขนาดของเวกเตอร์: $|\\vec{v}| = ${ws4Item.mag}$<br>2) โคไซน์แสดงทิศทางทั้งสามแกนคือ:<br>$${ws4Item.cosines}$$<br>3) เนื่องจากมุมแสดงทิศทางอยู่ในช่วง $[0^\\circ, 180^\\circ]$ จะได้ขนาดของมุมแสดงทิศทางคือ:<br>$${ws4Item.angles}$$`
+            });
+
+            return tasks;
+        }
+
+        // ==========================================
+        // 3. ตัวสร้างข้อสอบปรนัย 30 ข้อ (10 ง่าย / 10 ปานกลาง / 10 ยาก)
+        // ==========================================
+        function generate30Questions() {
+            const questions = [];
+
+            // ------------------------------------------
+            // ระดับง่าย: ข้อ 1 - 10 (นิยามเบื้องต้น เวกเตอร์ AB ขนาดเวกเตอร์ รูป i, j, k)
+            // ------------------------------------------
+
+            // ข้อ 1: เวกเตอร์ \overrightarrow{AB} ใน 2 มิติ
+            const ax1 = randInt(-4, 4), ay1 = randInt(-4, 4);
+            const bx1 = ax1 + pickRandom([-5, -3, 2, 4, 6]), by1 = ay1 + pickRandom([-4, -2, 3, 5]);
+            const abx1 = bx1 - ax1, aby1 = by1 - ay1;
+            questions.push({
+                num: 1, level: 'ง่าย', domain: 'K', indicator: 'ค 2.2 ม.5/2',
+                text: `กำหนดจุด $A(${ax1}, ${ay1})$ และจุด $B(${bx1}, ${by1})$ ในระบบพิกัดฉาก 2 มิติ เวกเตอร์ $\\overrightarrow{AB}$ ตรงกับข้อใด`,
+                ...buildChoices(vec2(abx1, aby1), [
+                    vec2(-abx1, -aby1),
+                    vec2(bx1 + ax1, by1 + ay1),
+                    vec2(aby1, abx1)
+                ]),
+                explanation: `เวกเตอร์ $\\overrightarrow{AB}$ หาได้จากพิกัดจุดสิ้นสุดลบด้วยพิกัดจุดเริ่มต้น: $\\overrightarrow{AB} = ${vec2(`${bx1} - (${ax1})`, `${by1} - (${ay1})`)} = ${vec2(abx1, aby1)}$`
+            });
+
+            // ข้อ 2: เวกเตอร์ \overrightarrow{PQ} ใน 3 มิติ
+            const px2 = randInt(-3, 3), py2 = randInt(-3, 3), pz2 = randInt(-3, 3);
+            const qx2 = px2 + pickRandom([-4, -2, 3, 5]), qy2 = py2 + pickRandom([-3, 2, 4]), qz2 = pz2 + pickRandom([-5, -1, 2, 6]);
+            const pqx2 = qx2 - px2, pqy2 = qy2 - py2, pqz2 = qz2 - pz2;
+            questions.push({
+                num: 2, level: 'ง่าย', domain: 'K', indicator: 'ค 2.2 ม.5/2',
+                text: `กำหนดจุด $P(${px2}, ${py2}, ${pz2})$ และจุด $Q(${qx2}, ${qy2}, ${qz2})$ ในระบบพิกัดฉาก 3 มิติ เวกเตอร์ $\\overrightarrow{PQ}$ ตรงกับข้อใด`,
+                ...buildChoices(vec3(pqx2, pqy2, pqz2), [
+                    vec3(-pqx2, -pqy2, -pqz2),
+                    vec3(qx2 + px2, qy2 + py2, qz2 + pz2),
+                    vec3(pqx2, -pqy2, pqz2)
+                ]),
+                explanation: `$\\overrightarrow{PQ} = ${vec3(`${qx2} - (${px2})`, `${qy2} - (${py2})`, `${qz2} - (${pz2})`)} = ${vec3(pqx2, pqy2, pqz2)}$`
+            });
+
+            // ข้อ 3: การบวกและลบเวกเตอร์ 3 มิติ
+            const u3 = [randInt(-3, 4), randInt(-3, 4), randInt(-3, 4)];
+            const v3 = [randInt(-3, 4), randInt(-3, 4), randInt(-3, 4)];
+            const ans3 = vec3(u3[0] - v3[0], u3[1] - v3[1], u3[2] - v3[2]);
+            questions.push({
+                num: 3, level: 'ง่าย', domain: 'P', indicator: 'ค 2.2 ม.5/2',
+                text: `กำหนดให้ $\\vec{u} = ${vec3(u3[0], u3[1], u3[2])}$ และ $\\vec{v} = ${vec3(v3[0], v3[1], v3[2])}$ ค่าของ $\\vec{u} - \\vec{v}$ ตรงกับข้อใด`,
+                ...buildChoices(ans3, [
+                    vec3(v3[0] - u3[0], v3[1] - u3[1], v3[2] - u3[2]),
+                    vec3(u3[0] + v3[0], u3[1] + v3[1], u3[2] + v3[2]),
+                    vec3(u3[0] - v3[0], u3[1] + v3[1], u3[2] - v3[2])
+                ]),
+                explanation: `$\\vec{u} - \\vec{v} = ${vec3(`${u3[0]} - (${v3[0]})`, `${u3[1]} - (${v3[1]})`, `${u3[2]} - (${v3[2]})`)} = ${ans3}$`
+            });
+
+            // ข้อ 4: ขนาดของเวกเตอร์ใน 2 มิติ
+            const t4 = pickRandom(PYTHAGOREAN_TRIPLES);
+            const sx4 = t4.x * pickRandom([1, -1]), sy4 = t4.y * pickRandom([1, -1]);
+            questions.push({
+                num: 4, level: 'ง่าย', domain: 'P', indicator: 'ค 2.2 ม.5/2',
+                text: `ขนาดของเวกเตอร์ $\\vec{u} = ${vec2(sx4, sy4)}$ เท่ากับข้อใด`,
+                ...buildChoices(`${t4.r} \\text{ หน่วย}`, [
+                    `${Math.abs(sx4) + Math.abs(sy4)} \\text{ หน่วย}`,
+                    `${t4.r * t4.r} \\text{ หน่วย}`,
+                    `\\sqrt{${Math.abs(sx4) + Math.abs(sy4)}} \\text{ หน่วย}`
+                ]),
+                explanation: `$|\\vec{u}| = \\sqrt{(${sx4})^2 + (${sy4})^2} = \\sqrt{${sx4 * sx4} + ${sy4 * sy4}} = \\sqrt{${t4.r * t4.r}} = ${t4.r}$ หน่วย`
+            });
+
+            // ข้อ 5: ขนาดของเวกเตอร์ใน 3 มิติ
+            const q5 = pickRandom(PYTHAGOREAN_QUADS);
+            const sx5 = q5.x * pickRandom([1, -1]), sy5 = q5.y * pickRandom([1, -1]), sz5 = q5.z * pickRandom([1, -1]);
+            questions.push({
+                num: 5, level: 'ง่าย', domain: 'P', indicator: 'ค 2.2 ม.5/2',
+                text: `กำหนดให้ $\\vec{v} = ${vec3(sx5, sy5, sz5)}$ ขนาดของ $\\vec{v}$ ($|\\vec{v}|$) เท่ากับข้อใด`,
+                ...buildChoices(`${q5.r} \\text{ หน่วย}`, [
+                    `${Math.abs(sx5) + Math.abs(sy5) + Math.abs(sz5)} \\text{ หน่วย}`,
+                    `${q5.r * q5.r} \\text{ หน่วย}`,
+                    `${q5.r + 2} \\text{ หน่วย}`
+                ]),
+                explanation: `$|\\vec{v}| = \\sqrt{(${sx5})^2 + (${sy5})^2 + (${sz5})^2} = \\sqrt{${sx5 * sx5} + ${sy5 * sy5} + ${sz5 * sz5}} = \\sqrt{${q5.r * q5.r}} = ${q5.r}$ หน่วย`
+            });
+
+            // ข้อ 6: การแปลงรูปเวกเตอร์ระหว่างเมทริกซ์คอลัมน์กับ i, j, k
+            const x6 = pickRandom([-4, -2, 3, 5]), y6 = 0, z6 = pickRandom([-3, -1, 2, 6]);
+            questions.push({
+                num: 6, level: 'ง่าย', domain: 'K', indicator: 'ค 2.2 ม.5/2',
+                text: `เวกเตอร์ $\\vec{w} = ${vec3(x6, y6, z6)}$ เขียนในรูปของเวกเตอร์หนึ่งหน่วยมาตรฐาน $\\vec{i}, \\vec{j}, \\vec{k}$ ได้ตรงกับข้อใด`,
+                ...buildChoices(formatIJK(x6, y6, z6), [
+                    formatIJK(x6, z6, y6),
+                    formatIJK(x6, 1, z6),
+                    formatIJK(-x6, y6, -z6)
+                ]),
+                explanation: `เนื่องจากองค์ประกอบตามแกน $Y$ เป็น $0$ ($0\\vec{j} = \\vec{0}$) จึงเขียน $\\vec{w}$ ในรูป $\\vec{i}, \\vec{j}, \\vec{k}$ ได้เป็น $${formatIJK(x6, y6, z6)}$`
+            });
+
+            // ข้อ 7: เวกเตอร์หนึ่งหน่วยที่มีทิศทางเดียวกับเวกเตอร์ที่กำหนด (2 มิติ)
+            const t7 = PYTHAGOREAN_TRIPLES[0]; // 3, 4, 5
+            const s7x = t7.x * pickRandom([1, -1]), s7y = t7.y * pickRandom([1, -1]);
+            questions.push({
+                num: 7, level: 'ง่าย', domain: 'P', indicator: 'ค 2.2 ม.5/2',
+                text: `เวกเตอร์หนึ่งหน่วยที่มีทิศทางเดียวกับ $\\vec{u} = ${vec2(s7x, s7y)}$ ตรงกับข้อใด`,
+                ...buildChoices(vec2(formatFrac(s7x, 5), formatFrac(s7y, 5)), [
+                    vec2(formatFrac(-s7x, 5), formatFrac(-s7y, 5)),
+                    vec2(formatFrac(s7x, 25), formatFrac(s7y, 25)),
+                    vec2(formatFrac(s7x, 7), formatFrac(s7y, 7))
+                ]),
+                explanation: `$|\\vec{u}| = \\sqrt{(${s7x})^2 + (${s7y})^2} = 5$ เวกเตอร์หนึ่งหน่วยที่มีทิศทางเดียวกับ $\\vec{u}$ คือ $\\frac{\\vec{u}}{|\\vec{u}|} = ${vec2(formatFrac(s7x, 5), formatFrac(s7y, 5))}$`
+            });
+
+            // ข้อ 8: เอกลักษณ์โคไซน์แสดงทิศทางพื้นฐาน
+            questions.push({
+                num: 8, level: 'ง่าย', domain: 'K', indicator: 'ค 2.2 ม.5/2',
+                text: `ถ้า $\\alpha, \\beta, \\gamma$ เป็นมุมแสดงทิศทางของเวกเตอร์ $\\vec{u} \\ne \\vec{0}$ ในระบบพิกัดฉาก 3 มิติ แล้วค่าของ $\\cos^2\\alpha + \\cos^2\\beta + \\cos^2\\gamma$ เท่ากับข้อใด`,
+                ...buildChoices('1', [
+                    '0',
+                    '3',
+                    '|\\vec{u}|^2'
+                ]),
+                explanation: `จากนิยาม $\\cos^2\\alpha + \\cos^2\\beta + \\cos^2\\gamma = \\frac{x^2}{x^2+y^2+z^2} + \\frac{y^2}{x^2+y^2+z^2} + \\frac{z^2}{x^2+y^2+z^2} = 1$ เสมอ`
+            });
+
+            // ข้อ 9: โคไซน์แสดงทิศทางของเวกเตอร์ 3 มิติที่กำหนด
+            const q9 = PYTHAGOREAN_QUADS[0]; // 1, 2, 2 -> 3
+            const sx9 = 1, sy9 = -2, sz9 = 2;
+            questions.push({
+                num: 9, level: 'ง่าย', domain: 'P', indicator: 'ค 2.2 ม.5/2',
+                text: `โคไซน์แสดงทิศทางของเวกเตอร์ $\\vec{u} = \\vec{i} - 2\\vec{j} + 2\\vec{k}$ ตรงกับข้อใด`,
+                ...buildChoices('\\frac{1}{3}, -\\frac{2}{3}, \\frac{2}{3}', [
+                    '-\\frac{1}{3}, \\frac{2}{3}, -\\frac{2}{3}',
+                    '\\frac{1}{9}, -\\frac{2}{9}, \\frac{2}{9}',
+                    '\\frac{1}{5}, -\\frac{2}{5}, \\frac{2}{5}'
+                ]),
+                explanation: `$|\\vec{u}| = \\sqrt{1^2 + (-2)^2 + 2^2} = \\sqrt{9} = 3$ ดังนั้นโคไซน์แสดงทิศทางคือ $\\cos\\alpha = \\frac{1}{3}, \\cos\\beta = -\\frac{2}{3}, \\cos\\gamma = \\frac{2}{3}$`
+            });
+
+            // ข้อ 10: การเท่ากันของเวกเตอร์ (แก้สมการหาตัวแปร)
+            const a10 = randInt(2, 5), b10 = randInt(-4, 4);
+            const targetX10 = a10 * randInt(-2, 3);
+            const xSol10 = targetX10 / a10;
+            const ySol10 = randInt(-3, 5);
+            const targetY10 = ySol10 + b10;
+            questions.push({
+                num: 10, level: 'ง่าย', domain: 'K', indicator: 'ค 2.2 ม.5/2',
+                text: `กำหนดให้ $\\begin{bmatrix} ${a10}x \\\\ y + (${b10}) \\\\ 4 \\end{bmatrix} = \\begin{bmatrix} ${targetX10} \\\\ ${targetY10} \\\\ 4 \\end{bmatrix}$ ค่าของ $x + y$ เท่ากับข้อใด`,
+                ...buildChoices(`${xSol10 + ySol10}`, [
+                    `${xSol10 - ySol10}`,
+                    `${targetX10 + targetY10}`,
+                    `${xSol10 + ySol10 + 2}`
+                ]),
+                explanation: `จากสมบัติการเท่ากันของเวกเตอร์: $${a10}x = ${targetX10} \\implies x = ${xSol10}$ และ $y + (${b10}) = ${targetY10} \\implies y = ${ySol10}$ ดังนั้น $x + y = ${xSol10 + ySol10}$`
+            });
+
+            // ------------------------------------------
+            // ระดับปานกลาง: ข้อ 11 - 20 (เวกเตอร์ขนาด k หน่วย, ทิศตรงข้าม, ขนานกัน, มุมแสดงทิศทาง)
+            // ------------------------------------------
+
+            // ข้อ 11: เวกเตอร์ขนาด k หน่วยที่มีทิศตรงข้ามกับเวกเตอร์ที่กำหนด
+            const q11 = PYTHAGOREAN_QUADS[1]; // 2, 3, 6 -> 7
+            const k11 = 14;
+            questions.push({
+                num: 11, level: 'ปานกลาง', domain: 'P', indicator: 'ค 2.2 ม.5/2',
+                text: `เวกเตอร์ที่มีขนาด $${k11}$ หน่วย และมีทิศทางตรงข้ามกับ $\\vec{u} = 2\\vec{i} - 3\\vec{j} + 6\\vec{k}$ ตรงกับข้อใด`,
+                ...buildChoices('-4\\vec{i} + 6\\vec{j} - 12\\vec{k}', [
+                    '4\\vec{i} - 6\\vec{j} + 12\\vec{k}',
+                    '-2\\vec{i} + 3\\vec{j} - 6\\vec{k}',
+                    '-28\\vec{i} + 42\\vec{j} - 84\\vec{k}'
+                ]),
+                explanation: `$|\\vec{u}| = \\sqrt{2^2 + (-3)^2 + 6^2} = \\sqrt{49} = 7$ เวกเตอร์ขนาด $14$ หน่วยทิศตรงข้าม $\\vec{u}$ คือ $-14\\left(\\frac{\\vec{u}}{7}\\right) = -2(2\\vec{i} - 3\\vec{j} + 6\\vec{k}) = -4\\vec{i} + 6\\vec{j} - 12\\vec{k}$`
+            });
+
+            // ข้อ 12: การดำเนินการเชิงเส้นของเวกเตอร์และหาขนาด |2u - 3v|
+            // u = [1, 2, -1], v = [-1, 0, 2] -> 2u - 3v = [2 - (-3), 4 - 0, -2 - 6] = [5, 4, -8]? ไม่ลงตัว
+            // เอา u = [2, 1, 2], v = [0, -1, -2] -> u - 2v = [2, 3, 6] -> ขนาด = 7!
+            questions.push({
+                num: 12, level: 'ปานกลาง', domain: 'P', indicator: 'ค 2.2 ม.5/2',
+                text: `กำหนดให้ $\\vec{u} = 2\\vec{i} + \\vec{j} + 2\\vec{k}$ และ $\\vec{v} = -\\vec{j} - 2\\vec{k}$ ขนาดของเวกเตอร์ $\\vec{u} - 2\\vec{v}$ เท่ากับข้อใด`,
+                ...buildChoices('7 \\text{ หน่วย}', [
+                    '5 \\text{ หน่วย}',
+                    '\\sqrt{17} \\text{ หน่วย}',
+                    '9 \\text{ หน่วย}'
+                ]),
+                explanation: `$\\vec{u} - 2\\vec{v} = (2\\vec{i} + \\vec{j} + 2\\vec{k}) - 2(-\\vec{j} - 2\\vec{k}) = 2\\vec{i} + 3\\vec{j} + 6\\vec{k}$<br>ดังนั้น $|\\vec{u} - 2\\vec{v}| = \\sqrt{2^2 + 3^2 + 6^2} = \\sqrt{4 + 9 + 36} = \\sqrt{49} = 7$ หน่วย`
+            });
+
+            // ข้อ 13: หาจุดสิ้นสุด B เมื่อทราบจุดเริ่มต้น A และเวกเตอร์ \overrightarrow{AB}
+            const ax13 = randInt(-3, 4), ay13 = randInt(-3, 4), az13 = randInt(-3, 4);
+            const ux13 = randInt(-4, 5), uy13 = randInt(-4, 5), uz13 = randInt(-4, 5);
+            const bx13 = ax13 + ux13, by13 = ay13 + uy13, bz13 = az13 + uz13;
+            questions.push({
+                num: 13, level: 'ปานกลาง', domain: 'P', indicator: 'ค 2.2 ม.5/2',
+                text: `กำหนดจุดเริ่มต้น $A(${ax13}, ${ay13}, ${az13})$ และเวกเตอร์ $\\overrightarrow{AB} = ${vec3(ux13, uy13, uz13)}$ พิกัดของจุดสิ้นสุด $B$ ตรงกับข้อใด`,
+                ...buildChoices(`(${bx13}, ${by13}, ${bz13})`, [
+                    `(${ax13 - ux13}, ${ay13 - uy13}, ${az13 - uz13})`,
+                    `(${ux13 - ax13}, ${uy13 - ay13}, ${uz13 - az13})`,
+                    `(${bx13}, ${by13}, ${az13 - uz13})`
+                ]),
+                explanation: `จาก $\\overrightarrow{AB} = B - A \\implies B = A + \\overrightarrow{AB} = (${ax13} + (${ux13}),\\ ${ay13} + (${uy13}),\\ ${az13} + (${uz13})) = (${bx13}, ${by13}, ${bz13})$`
+            });
+
+            // ข้อ 14: หาจุดเริ่มต้น P เมื่อทราบจุดสิ้นสุด Q และเวกเตอร์ \overrightarrow{PQ}
+            const px14 = randInt(-3, 4), py14 = randInt(-3, 4), pz14 = randInt(-3, 4);
+            const ux14 = randInt(-4, 4), uy14 = randInt(-4, 4), uz14 = randInt(-4, 4);
+            const qx14 = px14 + ux14, qy14 = py14 + uy14, qz14 = pz14 + uz14;
+            questions.push({
+                num: 14, level: 'ปานกลาง', domain: 'P', indicator: 'ค 2.2 ม.5/2',
+                text: `กำหนดเวกเตอร์ $\\overrightarrow{PQ} = ${vec3(ux14, uy14, uz14)}$ และจุดสิ้นสุด $Q(${qx14}, ${qy14}, ${qz14})$ พิกัดของจุดเริ่มต้น $P$ ตรงกับข้อใด`,
+                ...buildChoices(`(${px14}, ${py14}, ${pz14})`, [
+                    `(${qx14 + ux14}, ${qy14 + uy14}, ${qz14 + uz14})`,
+                    `(${ux14 - qx14}, ${uy14 - qy14}, ${uz14 - qz14})`,
+                    `(${px14}, ${qy14 + uy14}, ${pz14})`
+                ]),
+                explanation: `จาก $\\overrightarrow{PQ} = Q - P \\implies P = Q - \\overrightarrow{PQ} = (${qx14} - (${ux14}),\\ ${qy14} - (${uy14}),\\ ${qz14} - (${uz14})) = (${px14}, ${py14}, ${pz14})$`
+            });
+
+            // ข้อ 15: การขนานกันของเวกเตอร์ (u // v <=> u = kv)
+            const k15 = pickRandom([-3, -2, 2, 3]);
+            const base15 = [2, -3, 4];
+            const m15 = k15 * base15[1];
+            const n15 = k15 * base15[2];
+            questions.push({
+                num: 15, level: 'ปานกลาง', domain: 'P', indicator: 'ค 2.2 ม.5/2',
+                text: `กำหนดให้ $\\vec{u} = ${vec3(base15[0], base15[1], base15[2])}$ ขนานกับ $\\vec{v} = ${vec3(k15 * base15[0], 'm', 'n')}$ ค่าของ $m + n$ เท่ากับข้อใด`,
+                ...buildChoices(`${m15 + n15}`, [
+                    `${-(m15 + n15)}`,
+                    `${m15 - n15}`,
+                    `${base15[1] + base15[2]}`
+                ]),
+                explanation: `เนื่องจาก $\\vec{v} = k\\vec{u}$ พิจารณาแกน $X$: $${k15 * base15[0]} = ${base15[0]}k \\implies k = ${k15}$<br>จะได้ $m = (${k15})(${base15[1]}) = ${m15}$ และ $n = (${k15})(${base15[2]}) = ${n15}$ ดังนั้น $m + n = ${m15 + n15}$`
+            });
+
+            // ข้อ 16: หามุมแสดงทิศทางมุมใดมุมหนึ่งของเวกเตอร์
+            const q16Pool = [
+                {
+                    text: `กำหนดให้ $\\vec{u} = \\sqrt{3}\\vec{i} + \\vec{j} + 2\\sqrt{3}\\vec{k}$ ขนาดของมุมแสดงทิศทาง $\\alpha$ (มุมที่ $\\vec{u}$ ทำกับแกน $X$ ทางบวก) เท่ากับข้อใด`,
+                    ans: '60^\\circ',
+                    d: ['30^\\circ', '45^\\circ', '120^\\circ'],
+                    exp: '|\\vec{u}| = \\sqrt{(\\sqrt{3})^2 + 1^2 + (2\\sqrt{3})^2} = \\sqrt{3 + 1 + 12} = 4 \\text{ ดังนั้น } \\cos\\alpha = \\frac{\\sqrt{3}}{4}? \\text{ (แก้ไข: } \\vec{u} = 2\\vec{i} + \\sqrt{3}\\vec{j} + 3\\vec{k} \\to |\\vec{u}| = 4 \\implies \\cos\\alpha = \\frac{2}{4} = \\frac{1}{2} \\implies \\alpha = 60^\\circ)'
+                }
+            ];
+            // ใช้ตัวเลขที่ลงตัวแน่นอน 100%: u = 2\vec{i} + \sqrt{3}\vec{j} + 3\vec{k} -> |u| = \sqrt{4 + 3 + 9} = 4 -> cos\alpha = 2/4 = 1/2 -> \alpha = 60^\circ
+            questions.push({
+                num: 16, level: 'ปานกลาง', domain: 'P', indicator: 'ค 2.2 ม.5/2',
+                text: `กำหนดให้ $\\vec{u} = 2\\vec{i} + \\sqrt{3}\\vec{j} + 3\\vec{k}$ ขนาดของมุมแสดงทิศทาง $\\alpha$ (มุมที่ $\\vec{u}$ ทำกับแกน $X$ ทางบวก) เท่ากับข้อใด`,
+                ...buildChoices('60^\\circ', [
+                    '30^\\circ',
+                    '45^\\circ',
+                    '120^\\circ'
+                ]),
+                explanation: `$|\\vec{u}| = \\sqrt{2^2 + (\\sqrt{3})^2 + 3^2} = \\sqrt{4 + 3 + 9} = \\sqrt{16} = 4$ จะได้ $\\cos\\alpha = \\frac{2}{4} = \\frac{1}{2} \\implies \\alpha = 60^\\circ$`
+            });
+
+            // ข้อ 17: หามุมแสดงทิศทางที่ป้าน (มุมมากกว่า 90 องศา)
+            // u = \vec{i} - \sqrt{2}\vec{j} - \vec{k} -> |u| = \sqrt{1 + 2 + 1} = 2 -> cos\beta = -\sqrt{2}/2 -> \beta = 135^\circ
+            questions.push({
+                num: 17, level: 'ปานกลาง', domain: 'P', indicator: 'ค 2.2 ม.5/2',
+                text: `กำหนดให้ $\\vec{v} = \\vec{i} - \\sqrt{2}\\vec{j} - \\vec{k}$ ขนาดของมุมแสดงทิศทาง $\\beta$ (มุมที่ $\\vec{v}$ ทำกับแกน $Y$ ทางบวก) เท่ากับข้อใด`,
+                ...buildChoices('135^\\circ', [
+                    '45^\\circ',
+                    '120^\\circ',
+                    '150^\\circ'
+                ]),
+                explanation: `$|\\vec{v}| = \\sqrt{1^2 + (-\\sqrt{2})^2 + (-1)^2} = \\sqrt{4} = 2$ จะได้ $\\cos\\beta = \\frac{-\\sqrt{2}}{2} = -\\frac{\\sqrt{2}}{2}$ เนื่องจาก $\\beta \\in [0^\\circ, 180^\\circ]$ จึงได้ $\\beta = 135^\\circ$`
+            });
+
+            // ข้อ 18: หาค่าองค์ประกอบที่หายไปจากเงื่อนไขโคไซน์แสดงทิศทาง
+            // โคไซน์แสดงทิศทางชุดหนึ่งคือ 2/3, -1/3, c โดยที่ c > 0 จงหาค่า c
+            // (2/3)^2 + (-1/3)^2 + c^2 = 1 -> 4/9 + 1/9 + c^2 = 1 -> c^2 = 4/9 -> c = 2/3
+            questions.push({
+                num: 18, level: 'ปานกลาง', domain: 'K', indicator: 'ค 2.2 ม.5/2',
+                text: `ถ้า $\\frac{2}{3}, -\\frac{1}{3}, c$ (เมื่อ $c > 0$) เป็นโคไซน์แสดงทิศทางของเวกเตอร์ $\\vec{u}$ แล้วค่าของ $c$ เท่ากับข้อใด`,
+                ...buildChoices('\\frac{2}{3}', [
+                    '\\frac{1}{3}',
+                    '\\frac{4}{9}',
+                    '\\frac{\\sqrt{5}}{3}'
+                ]),
+                explanation: `จากเอกลักษณ์ $\\cos^2\\alpha + \\cos^2\\beta + \\cos^2\\gamma = 1$ จะได้ $\\left(\\frac{2}{3}\\right)^2 + \\left(-\\frac{1}{3}\\right)^2 + c^2 = 1 \\implies \\frac{5}{9} + c^2 = 1 \\implies c^2 = \\frac{4}{9}$ เนื่องจาก $c > 0$ จึงได้ $c = \\frac{2}{3}$`
+            });
+
+            // ข้อ 19: การหาจุดยอดที่ 4 ของรูปสี่เหลี่ยมด้านขนาน ABCD
+            // A(1, 2, 0), B(3, 5, 2), C(4, 1, 5) -> D?
+            // \overrightarrow{AD} = \overrightarrow{BC} => D - A = C - B => D = A + C - B
+            // D = (1+4-3, 2+1-5, 0+5-2) = (2, -2, 3)
+            const a19 = [1, 2, 0], b19 = [3, 5, 2], c19 = [4, 1, 5];
+            const d19 = [a19[0] + c19[0] - b19[0], a19[1] + c19[1] - b19[1], a19[2] + c19[2] - b19[2]];
+            questions.push({
+                num: 19, level: 'ปานกลาง', domain: 'A', indicator: 'ค 2.2 ม.5/2',
+                text: `กำหนดให้ $ABCD$ เป็นรูปสี่เหลี่ยมด้านขนาน โดยมีจุดยอด $A(1, 2, 0)$, $B(3, 5, 2)$ และ $C(4, 1, 5)$ พิกัดของจุดยอด $D$ ตรงกับข้อใด`,
+                ...buildChoices(`(${d19[0]}, ${d19[1]}, ${d19[2]})`, [
+                    `(${b19[0] + c19[0] - a19[0]}, ${b19[1] + c19[1] - a19[1]}, ${b19[2] + c19[2] - a19[2]})`,
+                    `(${a19[0] + b19[0] - c19[0]}, ${a19[1] + b19[1] - c19[1]}, ${a19[2] + b19[2] - c19[2]})`,
+                    `(2, 2, 3)`
+                ]),
+                explanation: `ในรูปสี่เหลี่ยมด้านขนาน $ABCD$ จะได้ $\\overrightarrow{AD} = \\overrightarrow{BC} \\implies D - A = C - B \\implies D = A + C - B = (1+4-3,\\ 2+1-5,\\ 0+5-2) = (${d19[0]}, ${d19[1]}, ${d19[2]})$`
+            });
+
+            // ข้อ 20: ระยะทางระหว่างจุดสองจุดใน 3 มิติด้วยขนาดของเวกเตอร์
+            const q20 = PYTHAGOREAN_QUADS[2]; // 3, 4, 12 -> 13
+            const p20 = [1, -2, 3];
+            const r20 = [p20[0] + q20.x, p20[1] - q20.y, p20[2] + q20.z];
+            questions.push({
+                num: 20, level: 'ปานกลาง', domain: 'P', indicator: 'ค 2.2 ม.5/2',
+                text: `ระยะห่างระหว่างจุด $A(${p20[0]}, ${p20[1]}, ${p20[2]})$ และจุด $B(${r20[0]}, ${r20[1]}, ${r20[2]})$ ในปริภูมิ 3 มิติเท่ากับข้อใด`,
+                ...buildChoices(`${q20.r} \\text{ หน่วย}`, [
+                    `19 \\text{ หน่วย}`,
+                    `\\sqrt{145} \\text{ หน่วย}`,
+                    `15 \\text{ หน่วย}`
+                ]),
+                explanation: `$\\overrightarrow{AB} = ${vec3(q20.x, -q20.y, q20.z)}$ ดังนั้นระยะห่าง $|\\overrightarrow{AB}| = \\sqrt{3^2 + (-4)^2 + 12^2} = \\sqrt{9 + 16 + 144} = \\sqrt{169} = 13$ หน่วย`
+            });
+
+            // ------------------------------------------
+            // ระดับยาก: ข้อ 21 - 30 (รวมเชิงเส้น, การแบ่งส่วนของเส้นตรง, มุมแสดงทิศทางเท่ากัน, จุดร่วมเส้นตรง)
+            // ------------------------------------------
+
+            // ข้อ 21: การเขียนเวกเตอร์เป็นผลรวมเชิงเส้นของเวกเตอร์ 2 ตัว (Linear Combination)
+            // หา m, n ที่ทำให้ w = m u + n v
+            // u = [2, 1], v = [1, -3], m = 3, n = -2 -> w = [6 - 2, 3 + 6] = [4, 9]
+            questions.push({
+                num: 21, level: 'ยาก', domain: 'P', indicator: 'ค 2.2 ม.5/2',
+                text: `กำหนดให้ $\\vec{u} = ${vec2(2, 1)}$, $\\vec{v} = ${vec2(1, -3)}$ และ $\\vec{w} = ${vec2(4, 9)}$ ถ้า $\\vec{w} = m\\vec{u} + n\\vec{v}$ แล้วค่าของ $m - n$ เท่ากับข้อใด`,
+                ...buildChoices('5', [
+                    '1',
+                    '-5',
+                    '7'
+                ]),
+                explanation: `จาก $m${vec2(2, 1)} + n${vec2(1, -3)} = ${vec2(4, 9)}$ ได้ระบบสมการ $2m + n = 4$ และ $m - 3n = 9$<br>แก้ระบบสมการได้ $m = 3$ และ $n = -2$ ดังนั้น $m - n = 3 - (-2) = 5$`
+            });
+
+            // ข้อ 22: จุดแบ่งส่วนของเส้นตรงใน 3 มิติตามอัตราส่วน m : n
+            // P(1, -2, 4), Q(6, 8, -1) จุด R แบ่ง PQ ในอัตราส่วน PR : RQ = 2 : 3
+            // R = (3P + 2Q) / 5 = ((3+12)/5, (-6+16)/5, (12-2)/5) = (3, 2, 2)
+            questions.push({
+                num: 22, level: 'ยาก', domain: 'A', indicator: 'ค 2.2 ม.5/2',
+                text: `กำหนดจุด $P(1, -2, 4)$ และจุด $Q(6, 8, -1)$ ถ้าจุด $R$ อยู่บนส่วนของเส้นตรง $PQ$ โดยที่อัตราส่วนความยาว $PR : RQ = 2 : 3$ แล้วพิกัดของจุด $R$ ตรงกับข้อใด`,
+                ...buildChoices('(3, 2, 2)', [
+                    '(4, 4, 1)',
+                    '(2, 0, 3)',
+                    '(3.5, 3, 1.5)'
+                ]),
+                explanation: `ใช้สูตรเวกเตอร์บอกตำแหน่งจุดแบ่งภายใน $\\vec{r} = \\frac{3\\vec{p} + 2\\vec{q}}{2 + 3}$:<br>$R = \\left( \\frac{3(1) + 2(6)}{5},\\ \\frac{3(-2) + 2(8)}{5},\\ \\frac{3(4) + 2(-1)}{5} \\right) = \\left( \\frac{15}{5}, \\frac{10}{5}, \\frac{10}{5} \\right) = (3, 2, 2)$`
+            });
+
+            // ข้อ 23: การตรวจสอบจุด 3 จุดอยู่บนเส้นตรงเดียวกัน (Collinear Points)
+            // A(1, 2, 3), B(3, 5, 2), C(7, k, m) -> \overrightarrow{AB} = [2, 3, -1], \overrightarrow{AC} = [6, k-2, m-3] = 3\overrightarrow{AB} -> k-2 = 9 -> k=11, m-3 = -3 -> m=0 -> k+m = 11
+            questions.push({
+                num: 23, level: 'ยาก', domain: 'A', indicator: 'ค 2.2 ม.5/2',
+                text: `กำหนดจุด $A(1, 2, 3)$, $B(3, 5, 2)$ และ $C(7, k, m)$ อยู่บนเส้นตรงเดียวกันในปริภูมิ 3 มิติ ค่าของ $k + m$ เท่ากับข้อใด`,
+                ...buildChoices('11', [
+                    '8',
+                    '14',
+                    '9'
+                ]),
+                explanation: `เนื่องจาก $A, B, C$ อยู่บนเส้นตรงเดียวกัน จะได้ $\\overrightarrow{AC} = t\\overrightarrow{AB}$<br>$\\overrightarrow{AB} = ${vec3(2, 3, -1)}$ และ $\\overrightarrow{AC} = ${vec3(6, 'k - 2', 'm - 3')}$ เทียบแกน $X$: $6 = 2t \\implies t = 3$<br>จะได้ $k - 2 = 3(3) \\implies k = 11$ และ $m - 3 = 3(-1) \\implies m = 0$ ดังนั้น $k + m = 11$`
+            });
+
+            // ข้อ 24: เวกเตอร์หนึ่งหน่วยที่ทำมุมเท่ากันกับแกนพิกัดทั้งสาม (Equally inclined to axes)
+            // cos^2\alpha + cos^2\alpha + cos^2\alpha = 1 => 3cos^2\alpha = 1 => cos\alpha = \pm 1/\sqrt{3}
+            questions.push({
+                num: 24, level: 'ยาก', domain: 'K', indicator: 'ค 2.2 ม.5/2',
+                text: `ถ้าเวกเตอร์หนึ่งหน่วย $\\hat{u}$ ทำมุมแหลมเท่ากันกับแกน $X$, แกน $Y$ และแกน $Z$ ทางบวก แล้วเวกเตอร์ $\\hat{u}$ ตรงกับข้อใด`,
+                ...buildChoices('\\frac{1}{\\sqrt{3}}\\vec{i} + \\frac{1}{\\sqrt{3}}\\vec{j} + \\frac{1}{\\sqrt{3}}\\vec{k}', [
+                    '\\frac{1}{3}\\vec{i} + \\frac{1}{3}\\vec{j} + \\frac{1}{3}\\vec{k}',
+                    '\\frac{1}{\\sqrt{2}}\\vec{i} + \\frac{1}{\\sqrt{2}}\\vec{j} + \\frac{1}{\\sqrt{2}}\\vec{k}',
+                    '\\vec{i} + \\vec{j} + \\vec{k}'
+                ]),
+                explanation: `เนื่องจากทำมุมแหลมเท่ากัน ($\alpha = \beta = \gamma < 90^\circ$) จะได้ $\cos\alpha = \cos\beta = \cos\gamma > 0$<br>จาก $3\cos^2\alpha = 1 \implies \cos\alpha = \frac{1}{\sqrt{3}}$ ดังนั้น $\hat{u} = \frac{1}{\sqrt{3}}\vec{i} + \frac{1}{\sqrt{3}}\vec{j} + \frac{1}{\sqrt{3}}\vec{k}$`
+            });
+
+            // ข้อ 25: การหามุมแสดงทิศทางมุมที่ 3 เมื่อทราบ 2 มุมแรก
+            // \alpha = 60^\circ, \beta = 45^\circ -> cos^2(60) + cos^2(45) + cos^2\gamma = 1 -> 1/4 + 1/2 + cos^2\gamma = 1 -> cos^2\gamma = 1/4 -> \gamma = 60^\circ หรือ 120^\circ
+            questions.push({
+                num: 25, level: 'ยาก', domain: 'P', indicator: 'ค 2.2 ม.5/2',
+                text: `เวกเตอร์ $\\vec{u}$ ทำมุมกับแกน $X$ และแกน $Y$ ทางบวกเป็นมุม $60^\\circ$ และ $45^\\circ$ ตามลำดับ มุมแสดงทิศทาง $\\gamma$ ที่ $\\vec{u}$ ทำกับแกน $Z$ ทางบวกตรงกับข้อใด`,
+                ...buildChoices('60^\\circ \\text{ หรือ } 120^\\circ', [
+                    '30^\\circ \\text{ หรือ } 150^\\circ',
+                    '45^\\circ \\text{ หรือ } 135^\\circ',
+                    '60^\\circ \\text{ เท่านั้น}'
+                ]),
+                explanation: `จาก $\\cos^2 60^\\circ + \\cos^2 45^\\circ + \\cos^2\\gamma = 1 \\implies \\frac{1}{4} + \\frac{1}{2} + \\cos^2\\gamma = 1 \\implies \\cos^2\\gamma = \\frac{1}{4} \\implies \\cos\\gamma = \\pm\\frac{1}{2}$<br>เนื่องจาก $\\gamma \\in [0^\\circ, 180^\\circ]$ จึงได้ $\\gamma = 60^\\circ$ หรือ $120^\\circ$`
+            });
+
+            // ข้อ 26: หาเวกเตอร์ขนาด k หน่วยที่ทำมุมที่กำหนดกับแกนพิกัด
+            // เวกเตอร์ขนาด 6 หน่วย ทำมุม 60^\circ กับแกน X, 120^\circ กับแกน Y และมุมป้านกับแกน Z
+            // cos\alpha = 1/2, cos\beta = -1/2 -> 1/4 + 1/4 + cos^2\gamma = 1 -> cos^2\gamma = 1/2 -> มุมป้าน cos\gamma = -\sqrt{2}/2
+            // u = 6 * [1/2, -1/2, -\sqrt{2}/2] = 3\vec{i} - 3\vec{j} - 3\sqrt{2}\vec{k}
+            questions.push({
+                num: 26, level: 'ยาก', domain: 'A', indicator: 'ค 2.2 ม.5/2',
+                text: `เวกเตอร์ $\\vec{u}$ มีขนาด $6$ หน่วย ทำมุมกับแกน $X$ และแกน $Y$ ทางบวกเป็นมุม $60^\\circ$ และ $120^\\circ$ ตามลำดับ และทำมุมป้านกับแกน $Z$ ทางบวก เวกเตอร์ $\\vec{u}$ ตรงกับข้อใด`,
+                ...buildChoices('3\\vec{i} - 3\\vec{j} - 3\\sqrt{2}\\vec{k}', [
+                    '3\\vec{i} - 3\\vec{j} + 3\\sqrt{2}\\vec{k}',
+                    '3\\vec{i} + 3\\vec{j} - 3\\sqrt{2}\\vec{k}',
+                    '3\\sqrt{3}\\vec{i} - 3\\sqrt{3}\\vec{j} - 3\\vec{k}'
+                ]),
+                explanation: `หา $\\cos\\gamma$: $\\cos^2 60^\\circ + \\cos^2 120^\\circ + \\cos^2\\gamma = 1 \\implies \\frac{1}{4} + \\frac{1}{4} + \\cos^2\\gamma = 1 \\implies \\cos^2\\gamma = \\frac{1}{2}$<br>เนื่องจากทำมุมป้านกับแกน $Z$ จะได้ $\\cos\\gamma = -\\frac{\\sqrt{2}}{2}$ ดังนั้น $\\vec{u} = 6\\left(\\frac{1}{2}\\vec{i} - \\frac{1}{2}\\vec{j} - \\frac{\\sqrt{2}}{2}\\vec{k}\\right) = 3\\vec{i} - 3\\vec{j} - 3\\sqrt{2}\\vec{k}$`
+            });
+
+            // ข้อ 27: หาค่าตัวแปร t จากขนาดของผลรวมเวกเตอร์ |u + tv| = k
+            // u = [1, 2, -2], v = [2, 2, 1] -> |u + tv|^2 = (1+2t)^2 + (2+2t)^2 + (-2+t)^2
+            // = 1 + 4t + 4t^2 + 4 + 8t + 4t^2 + 4 - 4t + t^2 = 9t^2 + 8t + 9
+            // เอาเลขที่สมมาตรกว่านี้: u = [2, -1, 2], v = [1, 2, -2] (สังเกต u \cdot v = 2 - 2 - 4 = -4)
+            // |u + tv|^2 = 9 + 2t(-4) + 9t^2 = 9t^2 - 8t + 9
+            // ถ้า t = 2 -> |u + 2v|^2 = 36 - 16 + 9 = 29
+            // เอา u = [1, 2, 2], v = [2, -2, 1] -> u \cdot v = 2 - 4 + 2 = 0 (ตั้งฉากกัน!)
+            // |u + tv|^2 = |u|^2 + t^2|v|^2 = 9 + 9t^2!
+            // กำหนด |u + tv| = 3\sqrt{5} -> 9 + 9t^2 = 45 -> 9t^2 = 36 -> t^2 = 4 -> t = \pm 2!
+            questions.push({
+                num: 27, level: 'ยาก', domain: 'A', indicator: 'ค 2.2 ม.5/2',
+                text: `กำหนดให้ $\\vec{u} = \\vec{i} + 2\\vec{j} + 2\\vec{k}$ และ $\\vec{v} = 2\\vec{i} - 2\\vec{j} + \\vec{k}$ ถ้า $|\\vec{u} + t\\vec{v}| = 3\\sqrt{5}$ แล้วผลบวกของกำลังสองของค่า $t$ ที่เป็นไปได้ทั้งหมดเท่ากับข้อใด`,
+                ...buildChoices('8', [
+                    '4',
+                    '2',
+                    '10'
+                ]),
+                explanation: `$\\vec{u} + t\\vec{v} = (1 + 2t)\\vec{i} + (2 - 2t)\\vec{j} + (2 + t)\\vec{k}$<br>ยกกำลังสองขนาด: $(1 + 2t)^2 + (2 - 2t)^2 + (2 + t)^2 = 45 \\implies 9t^2 + 9 = 45 \\implies t^2 = 4 \\implies t = 2, -2$<br>ผลบวกของกำลังสองของค่า $t$ คือ $2^2 + (-2)^2 = 4 + 4 = 8$`
+            });
+
+            // ข้อ 28: จุดเซนทรอยด์ (Centroid) ของรูปสามเหลี่ยมใน 3 มิติ
+            // A(2, -1, 4), B(5, 3, -2), C(-1, 4, 7) -> G = ((2+5-1)/3, (-1+3+4)/3, (4-2+7)/3) = (2, 2, 3)
+            questions.push({
+                num: 28, level: 'ยาก', domain: 'A', indicator: 'ค 2.2 ม.5/2',
+                text: `รูปสามเหลี่ยม $ABC$ มีจุดยอดอยู่ที่ $A(2, -1, 4)$, $B(5, 3, -2)$ และ $C(-1, 4, 7)$ ถ้าจุด $G$ เป็นจุดตัดของเส้นมัธยฐาน (Centroid) ของรูปสามเหลี่ยม $ABC$ แล้วขนาดของเวกเตอร์บอกตำแหน่ง $\\overrightarrow{OG}$ เท่ากับข้อใด`,
+                ...buildChoices('\\sqrt{17} \\text{ หน่วย}', [
+                    '7 \\text{ หน่วย}',
+                    '\\sqrt{13} \\text{ หน่วย}',
+                    '5 \\text{ หน่วย}'
+                ]),
+                explanation: `จุดเซนทรอยด์ $G$ หาได้จากค่าเฉลี่ยของพิกัดจุดยอดทั้งสาม: $G = \\left(\\frac{2+5-1}{3},\\ \\frac{-1+3+4}{3},\\ \\frac{4-2+7}{3}\\right) = (2, 2, 3)$<br>ดังนั้น $|\\overrightarrow{OG}| = \\sqrt{2^2 + 2^2 + 3^2} = \\sqrt{4 + 4 + 9} = \\sqrt{17}$ หน่วย`
+            });
+
+            // ข้อ 29: เวกเตอร์แบ่งครึ่งมุม (Angle Bisector Vector)
+            // เวกเตอร์ที่อยู่ในแนวเส้นแบ่งครึ่งมุมระหว่าง u และ v คือ u/|u| + v/|v|
+            // u = 3\vec{i} + 4\vec{j} (|u| = 5), v = 4\vec{i} + 3\vec{j} (|v| = 5)
+            // u/|u| + v/|v| = [7/5, 7/5] ซึ่งขนานกับ \vec{i} + \vec{j} -> เวกเตอร์ 1 หน่วยในแนวแบ่งครึ่งมุมคือ (1/\sqrt{2})(\vec{i} + \vec{j})
+            questions.push({
+                num: 29, level: 'ยาก', domain: 'A', indicator: 'ค 2.2 ม.5/2',
+                text: `กำหนดให้ $\\vec{u} = 3\\vec{i} + 4\\vec{j}$ และ $\\vec{v} = 4\\vec{i} + 3\\vec{j}$ เวกเตอร์หนึ่งหน่วยที่มีทิศทางเดียวกับเส้นแบ่งครึ่งมุมระหว่าง $\\vec{u}$ และ $\\vec{v}$ ตรงกับข้อใด`,
+                ...buildChoices('\\frac{1}{\\sqrt{2}}\\vec{i} + \\frac{1}{\\sqrt{2}}\\vec{j}', [
+                    '\\frac{7}{5}\\vec{i} + \\frac{7}{5}\\vec{j}',
+                    '\\frac{1}{2}\\vec{i} + \\frac{\\sqrt{3}}{2}\\vec{j}',
+                    '\\frac{3}{5}\\vec{i} + \\frac{4}{5}\\vec{j}'
+                ]),
+                explanation: `เวกเตอร์ที่อยู่ในแนวเส้นแบ่งครึ่งมุมระหว่าง $\\vec{u}$ และ $\\vec{v}$ คือ $\\vec{w} = \\frac{\\vec{u}}{|\\vec{u}|} + \\frac{\\vec{v}}{|\\vec{v}|} = \\frac{3\\vec{i}+4\\vec{j}}{5} + \\frac{4\\vec{i}+3\\vec{j}}{5} = \\frac{7}{5}(\\vec{i} + \\vec{j})$<br>เมื่อทำเป็นเวกเตอร์หนึ่งหน่วยจะได้ $\\hat{w} = \\frac{\\vec{i} + \\vec{j}}{|\\vec{i} + \\vec{j}|} = \\frac{1}{\\sqrt{2}}\\vec{i} + \\frac{1}{\\sqrt{2}}\\vec{j}$`
+            });
+
+            // ข้อ 30: โจทย์ประยุกต์ผลลัพธ์ของแรงใน 3 มิติ (Resultant Force Vector)
+            // แรง F1 มีขนาด 14 นิวตัน ทิศเดียวกับ [2, -3, 6] -> F1 = 2*[2, -3, 6] = [4, -6, 12]
+            // แรง F2 มีขนาด 9 นิวตัน ทิศเดียวกับ [-1, 4, -8] -> F2 = 1*[-1, 4, -8] = [-1, 4, -8]
+            // แรงลัพธ์ F = F1 + F2 = [3, -2, 4]? หรือเอาให้ขนาดลงตัว:
+            // F2 ขนาด 9 นิวตัน ทิศเดียวกับ [4, 4, -7] -> F2 = [4, 4, -7] -> F1 + F2 = [8, -2, 5]?
+            // เอา F1 = [4, -6, 12] (ขนาด 14), F2 = [-2, 9, -6] (ขนาด 11, ทิศเดียวกับ [-2, 9, -6]) -> F = [2, 3, 6] -> ขนาดแรงลัพธ์ = 7 นิวตัน!
+            questions.push({
+                num: 30, level: 'ยาก', domain: 'A', indicator: 'ค 2.2 ม.5/2',
+                text: `วัตถุชิ้นหนึ่งถูกกระทำด้วยแรงสองแรงในปริภูมิ 3 มิติ โดยแรง $\\vec{F}_1$ มีขนาด $14$ นิวตัน และมีทิศทางเดียวกับเวกเตอร์ $2\\vec{i} - 3\\vec{j} + 6\\vec{k}$ ส่วนแรง $\\vec{F}_2$ มีขนาด $11$ นิวตัน และมีทิศทางเดียวกับเวกเตอร์ $-2\\vec{i} + 9\\vec{j} - 6\\vec{k}$ ขนาดของแรงลัพธ์ $\\vec{F}_1 + \\vec{F}_2$ เท่ากับข้อใด`,
+                ...buildChoices('7 \\text{ นิวตัน}', [
+                    '25 \\text{ นิวตัน}',
+                    '13 \\text{ นิวตัน}',
+                    '9 \\text{ นิวตัน}'
+                ]),
+                explanation: `1) $\\vec{F}_1 = 14\\left(\\frac{2\\vec{i} - 3\\vec{j} + 6\\vec{k}}{\\sqrt{2^2+(-3)^2+6^2}}\\right) = 14\\left(\\frac{2\\vec{i} - 3\\vec{j} + 6\\vec{k}}{7}\\right) = 4\\vec{i} - 6\\vec{j} + 12\\vec{k}$<br>2) $\\vec{F}_2 = 11\\left(\\frac{-2\\vec{i} + 9\\vec{j} - 6\\vec{k}}{\\sqrt{(-2)^2+9^2+(-6)^2}}\\right) = 11\\left(\\frac{-2\\vec{i} + 9\\vec{j} - 6\\vec{k}}{11}\\right) = -2\\vec{i} + 9\\vec{j} - 6\\vec{k}$<br>3) แรงลัพธ์ $\\vec{F}_1 + \\vec{F}_2 = 2\\vec{i} + 3\\vec{j} + 6\\vec{k}$ มีขนาด $= \\sqrt{2^2 + 3^2 + 6^2} = \\sqrt{49} = 7$ นิวตัน`
+            });
+
+            return questions;
+        }
+
+        // ==========================================
+        // 4. การแสดงผล (Rendering UI)
+        // ==========================================
+        function renderWorksheet() {
+            const container = document.getElementById('worksheet-container');
+            container.innerHTML = currentWorksheet.map((task, idx) => `
+                <div class="avoid-break bg-slate-50/70 border border-slate-200 rounded-xl p-4 sm:p-5">
+                    <div class="flex items-start justify-between gap-3 mb-2">
+                        <div class="font-medium text-slate-900 text-base leading-relaxed">
+                            <span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-md bg-indigo-600 text-white font-display font-semibold text-xs mr-2">
+                                ข้อที่ ${idx + 1} (2.5 คะแนน)
+                            </span>
+                            ${task.q}
+                        </div>
+                    </div>
+                    
+                    <!-- เส้นบรรทัดเว้นว่างสำหรับนักเรียนเขียน 6 บรรทัด -->
+                    <div class="mt-2 space-y-1">
+                        <div class="text-xs text-slate-400 font-medium">วิธีทำ:</div>
+                        <div class="writing-line"></div>
+                        <div class="writing-line"></div>
+                        <div class="writing-line"></div>
+                        <div class="writing-line"></div>
+                        <div class="writing-line"></div>
+                        <div class="writing-line"></div>
+                    </div>
+
+                    <!-- เฉลยวิธีทำใบงาน (แสดงเมื่อเปิดโหมดครู) -->
+                    <div class="ws-solution ${teacherMode ? '' : 'hidden'} mt-3 p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-sm text-emerald-950 leading-relaxed">
+                        <strong class="text-emerald-800">แนวทางเฉลยสำหรับครู:</strong><br>
+                        ${task.sol}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderQuestions() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = currentQuestions.map((q, qIdx) => {
+                let levelBadgeClass = 'bg-emerald-100 text-emerald-800 border-emerald-200';
+                if (q.level === 'ปานกลาง') levelBadgeClass = 'bg-amber-100 text-amber-800 border-amber-200';
+                if (q.level === 'ยาก') levelBadgeClass = 'bg-rose-100 text-rose-800 border-rose-200';
+
+                const domainMap = {
+                    'K': 'K (ความรู้ความเข้าใจ)',
+                    'P': 'P (ทักษะกระบวนการ)',
+                    'A': 'A (การนำไปใช้)'
+                };
+
+                const selectedChoice = userAnswers[qIdx];
+
+                const choicesHtml = q.options.map((optLatex, cIdx) => {
+                    const isSelected = selectedChoice === cIdx;
+                    const isCorrect = q.correctIndex === cIdx;
+
+                    let cardStyle = 'border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40';
+                    let badgeStyle = 'bg-slate-100 text-slate-700 border-slate-300';
+
+                    if (teacherMode) {
+                        if (isCorrect) {
+                            cardStyle = 'border-emerald-500 bg-emerald-50/90 ring-1 ring-emerald-500';
+                            badgeStyle = 'bg-emerald-600 text-white border-emerald-600';
+                        } else if (isSelected && !isCorrect) {
+                            cardStyle = 'border-rose-400 bg-rose-50/80';
+                            badgeStyle = 'bg-rose-600 text-white border-rose-600';
+                        }
+                    } else if (isSelected) {
+                        cardStyle = 'border-indigo-600 bg-indigo-50/80 ring-1 ring-indigo-600';
+                        badgeStyle = 'bg-indigo-600 text-white border-indigo-600';
+                    }
+
+                    return `
+                        <button type="button" onclick="selectChoice(${qIdx}, ${cIdx})"
+                            class="w-full text-left flex items-center gap-3 p-2.5 sm:p-3 rounded-xl border transition cursor-pointer ${cardStyle}">
+                            <span class="w-7 h-7 rounded-full border flex items-center justify-center font-display font-semibold text-xs shrink-0 transition ${badgeStyle}">
+                                ${THAI_CHOICES[cIdx]}
+                            </span>
+                            <span class="text-slate-800 text-sm sm:text-base overflow-x-auto">
+                                $${optLatex}$
+                            </span>
+                            ${teacherMode && isCorrect ? '<span class="ml-auto text-xs font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md shrink-0">✓ ถูกต้อง</span>' : ''}
+                        </button>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="question-card avoid-break bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs transition hover:border-slate-300">
+                        <!-- Metadata Badges -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                                <span class="px-2.5 py-0.5 rounded-md bg-slate-900 text-white font-display font-bold">
+                                    ข้อที่ ${q.num}
+                                </span>
+                                <span class="px-2.5 py-0.5 rounded-md border font-medium ${levelBadgeClass}">
+                                    ระดับ: ${q.level}
+                                </span>
+                                <span class="px-2.5 py-0.5 rounded-md bg-blue-50 text-blue-800 border border-blue-200 font-medium">
+                                    ด้าน: ${domainMap[q.domain]}
+                                </span>
+                                <span class="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">
+                                    ตัวชี้วัด: ${q.indicator}
+                                </span>
+                            </div>
+
+                            <!-- ปุ่มดูวิธีทำละเอียดเฉพาะข้อ (ซ่อนตอนพิมพ์) -->
+                            <button type="button" onclick="toggleSingleSolution(${qIdx})"
+                                class="no-print print:hidden text-xs font-medium text-indigo-600 hover:text-indigo-800 hover:underline flex items-center gap-1 cursor-pointer">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                                <span id="sol-toggle-label-${qIdx}">${teacherMode ? 'ซ่อนวิธีทำ' : 'ดูวิธีทำละเอียด'}</span>
+                            </button>
+                        </div>
+
+                        <!-- โจทย์ -->
+                        <div class="text-slate-900 font-medium text-base sm:text-[17px] leading-relaxed mb-3.5">
+                            ${q.text}
+                        </div>
+
+                        <!-- ตัวเลือก 4 ข้อ (จัด 2 คอลัมน์บนจอใหญ่เพื่อความกระชับและสวยงามตอนพิมพ์) -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                            ${choicesHtml}
+                        </div>
+
+                        <!-- กล่องวิธีทำละเอียด -->
+                        <div id="solution-box-${qIdx}" class="${teacherMode ? '' : 'hidden'} mt-3.5 p-3.5 rounded-xl bg-emerald-50/90 border border-emerald-200 text-sm text-emerald-950 leading-relaxed">
+                            <div class="font-bold text-emerald-800 mb-1">
+                                เฉลย: ข้อ ${THAI_CHOICES[q.correctIndex]} ($${q.options[q.correctIndex]}$)
+                            </div>
+                            <div>${q.explanation}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            renderAnswerKeyGrid();
+            updateScoreUI();
+        }
+
+        function renderAnswerKeyGrid() {
+            const grid = document.getElementById('answer-key-grid');
+            grid.innerHTML = currentQuestions.map(q => `
+                <div class="bg-white border border-emerald-200 rounded-lg py-1.5 px-1">
+                    <div class="text-[11px] text-slate-500">ข้อ ${q.num}</div>
+                    <div class="font-display font-bold text-emerald-700">${THAI_CHOICES[q.correctIndex]}</div>
+                </div>
+            `).join('');
+        }
+
+        // ==========================================
+        // 5. การโต้ตอบของผู้ใช้ (Interactive Handlers)
+        // ==========================================
+        function selectChoice(qIdx, cIdx) {
+            userAnswers[qIdx] = cIdx;
+            renderQuestions();
+            typesetMath();
+        }
+
+        function toggleSingleSolution(qIdx) {
+            const box = document.getElementById(`solution-box-${qIdx}`);
+            const label = document.getElementById(`sol-toggle-label-${qIdx}`);
+            if (box.classList.contains('hidden')) {
+                box.classList.remove('hidden');
+                label.textContent = 'ซ่อนวิธีทำ';
+            } else {
+                box.classList.add('hidden');
+                label.textContent = 'ดูวิธีทำละเอียด';
+            }
+        }
+
+        function toggleTeacherMode() {
+            teacherMode = !teacherMode;
+            const btnText = document.getElementById('teacher-btn-text');
+            const badge = document.getElementById('teacher-badge');
+            const summarySection = document.getElementById('teacher-summary-section');
+
+            if (teacherMode) {
+                btnText.textContent = 'ปิดเฉลยสำหรับครู';
+                badge.classList.remove('hidden');
+                summarySection.classList.remove('hidden');
+                showToast('เปิดโหมดเฉลยสำหรับครู: แสดงคำตอบและวิธีทำทุกข้อแล้ว');
+            } else {
+                btnText.textContent = 'เฉลยสำหรับครู';
+                badge.classList.add('hidden');
+                summarySection.classList.add('hidden');
+                showToast('ปิดโหมดเฉลยสำหรับครูแล้ว');
+            }
+
+            renderWorksheet();
+            renderQuestions();
+            typesetMath();
+        }
+
+        function updateScoreUI() {
+            const answered = Object.keys(userAnswers).length;
+            let score = 0;
+            currentQuestions.forEach((q, idx) => {
+                if (userAnswers[idx] === q.correctIndex) {
+                    score++;
+                }
+            });
+            document.getElementById('answered-count').textContent = answered;
+            document.getElementById('score-display').textContent = score;
+        }
+
+        function printWorksheet() {
+            showToast('กำลังเตรียมหน้ากระดาษ A4 สำหรับพิมพ์ / บันทึกเป็น PDF...');
+            setTimeout(() => {
+                window.print();
+            }, 250);
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast-box');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        function typesetMath() {
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                window.MathJax.typesetClear && window.MathJax.typesetClear();
+                window.MathJax.typesetPromise().catch(err => console.error('MathJax error:', err));
+            }
+        }
+
+        // ==========================================
+        // 6. ฟังก์ชันเริ่มต้นและสุ่มชุดข้อสอบใหม่ทั้งหมด
+        // ==========================================
+        function generateAll() {
+            userAnswers = {};
+            const randomSeed = Math.floor(1000 + Math.random() * 9000);
+            document.getElementById('seed-display').textContent = `#VEC8-${randomSeed}`;
+            document.getElementById('summary-seed').textContent = `#VEC8-${randomSeed}`;
+
+            currentWorksheet = generateWorksheetTasks();
+            currentQuestions = generate30Questions();
+
+            renderWorksheet();
+            renderQuestions();
+            typesetMath();
+            showToast(`สร้างแบบทดสอบชุดใหม่ (#VEC8-${randomSeed}) เรียบร้อยแล้ว`);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            generateAll();
+            const checkMathJax = setInterval(() => {
+                if (window.MathJax && window.MathJax.typesetPromise) {
+                    typesetMath();
+                    clearInterval(checkMathJax);
+                }
+            }, 150);
+        });
+    </script>
+</body>
+</html>

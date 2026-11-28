@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ชุดที่ 1: การแจกแจงความถี่สะสม และตารางแจกแจงความถี่แบบเป็นอันตรภาคชั้น</title>
+    <!-- โหลด Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- โหลดฟอนต์ภาษาไทย Sarabun และ Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- ตั้งค่าและโหลด MathJax 3 (tex-mml-chtml) สำหรับแสดงสัญลักษณ์คณิตศาสตร์ -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true,
+                packages: {'[+]': ['ams']}
+            },
+            chtml: {
+                scale: 1.02
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+            },
+            startup: {
+                typeset: false
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        /* แก้ปัญหา Tailwind บังคับให้ SVG / MathJax ขึ้นบรรทัดใหม่ */
+        mjx-container {
+            display: inline-grid !important;
+            vertical-align: middle;
+        }
+        mjx-container[display="true"] {
+            display: block !important;
+            margin: 0.75em 0 !important;
+        }
+        mjx-container svg {
+            display: inline !important;
+        }
+
+        /* ตั้งค่าฟอนต์และขนาดพื้นฐาน */
+        body {
+            font-family: 'Sarabun', sans-serif;
+            font-size: 16px;
+            line-height: 1.65;
+            background-color: #f1f5f9;
+            color: #1e293b;
+            margin: 0;
+            padding: 0;
+        }
+
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Prompt', 'Sarabun', sans-serif;
+        }
+
+        /* เฟรมหลักกึ่งกลางหน้าจอ ความกว้างสูงสุด 1200px */
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+        }
+
+        /* เส้นบรรทัดประสำหรับนักเรียนเขียนในส่วนใบงาน */
+        .writing-line {
+            border-bottom: 1.5px dotted #94a3b8;
+            height: 2.15rem;
+            width: 100%;
+            display: block;
+        }
+
+        /* เส้นกรอกข้อมูลหัวกระดาษ */
+        .header-input-line {
+            border-bottom: 1px solid #334155;
+            display: inline-block;
+            min-width: 130px;
+            height: 1.4rem;
+        }
+
+        /* กฎป้องกันการตัดข้อสอบ ใบงาน หรือตารางข้ามหน้ากระดาษ */
+        .question-card, .worksheet-item, .theory-box, .section-header-block, table {
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .keep-with-next {
+            break-after: avoid;
+            page-break-after: avoid;
+        }
+
+        /* ตารางแจกแจงความถี่มาตรฐาน */
+        .freq-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+        }
+        .freq-table th, .freq-table td {
+            border: 1px solid #94a3b8;
+            padding: 6px 10px;
+            text-align: center;
+        }
+        .freq-table th {
+            background-color: #eef2ff;
+            color: #1e1b4b;
+            font-weight: 600;
+        }
+
+        /* ระบบแสดง/ซ่อนเฉลยสำหรับครู */
+        .teacher-answer-box {
+            display: none;
+        }
+        body.show-answers .teacher-answer-box {
+            display: block;
+        }
+        body.show-answers .teacher-inline-ans {
+            display: inline !important;
+        }
+        body.show-answers .student-blank {
+            display: none !important;
+        }
+        body.show-answers .choice-item.is-correct {
+            background-color: #dcfce7 !important;
+            border-color: #16a34a !important;
+            color: #14532d !important;
+            font-weight: 600;
+        }
+        body.show-answers .choice-item.is-correct .choice-badge {
+            background-color: #16a34a !important;
+            color: #ffffff !important;
+            border-color: #16a34a !important;
+        }
+
+        /* กล่องแจ้งเตือนแบบลอย */
+        #toast-notification {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        /* การจัดรูปแบบสำหรับการพิมพ์ / บันทึกเป็น PDF (A4) */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 12mm 14mm 12mm 14mm;
+            }
+
+            body {
+                background-color: #ffffff !important;
+                font-size: 13.5px !important;
+                line-height: 1.5 !important;
+                color: #000000 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .main-container {
+                max-width: 100% !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+            }
+
+            .doc-padding {
+                padding: 0 !important;
+            }
+
+            /* ป้องกันไม่ให้ข้อสอบหรือใบงานขาดข้ามหน้า */
+            .question-card, .worksheet-item, .theory-box, table {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+                margin-bottom: 10px !important;
+            }
+
+            .writing-line {
+                height: 1.85rem !important;
+                border-bottom: 1px dotted #64748b !important;
+            }
+
+            /* เริ่มส่วนแบบทดสอบขึ้นหน้าใหม่เมื่อพิมพ์ */
+            .page-break-before {
+                break-before: page !important;
+                page-break-before: always !important;
+            }
+
+            .choices-grid {
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 6px 12px !important;
+            }
+
+            .choice-item {
+                padding: 4px 8px !important;
+                border: 1px solid #cbd5e1 !important;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- แถบเครื่องมือสั่งการด้านบน (Sticky Control Bar - ซ่อนอัตโนมัติเมื่อสั่งพิมพ์) -->
+    <header class="no-print sticky top-0 z-50 bg-slate-900/95 backdrop-blur-md text-white border-b border-slate-700 shadow-lg">
+        <div class="max-w-[1200px] mx-auto px-4 py-3 flex flex-col md:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center font-bold text-lg shadow-inner text-white">
+                    $f_i$
+                </div>
+                <div>
+                    <h1 class="font-bold text-base sm:text-lg leading-tight text-white">ระบบสร้างใบงานและแบบทดสอบคณิตศาสตร์</h1>
+                    <p class="text-xs text-slate-300">ชุดที่ 1: การแจกแจงความถี่สะสม และตารางแจกแจงความถี่แบบเป็นอันตรภาคชั้น</p>
+                </div>
+            </div>
+
+            <!-- ปุ่มสั่งการ 3 ปุ่มหลัก -->
+            <div class="flex flex-wrap items-center justify-center gap-2.5">
+                <button id="btn-regenerate" onclick="generateAllContent(true)" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-medium text-sm transition shadow-md cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    <span>สร้างแบบทดสอบใหม่</span>
+                </button>
+
+                <button id="btn-toggle-answer" onclick="toggleAnswers()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-medium text-sm transition shadow-md cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span id="btn-answer-text">เฉลยสำหรับครู: ปิด</span>
+                </button>
+
+                <button onclick="printDocument()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-semibold text-sm transition shadow-md cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                    <span>พิมพ์ / บันทึกเป็น PDF</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- กล่องข้อความแจ้งเตือนแบบลอย -->
+    <div id="toast-notification" class="no-print fixed bottom-5 right-5 z-50 opacity-0 pointer-events-none translate-y-3 bg-slate-800 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 text-sm flex items-center gap-2.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-indigo-400"></span>
+        <span id="toast-message">สุ่มสร้างโจทย์และตัวเลือกใหม่เรียบร้อยแล้ว</span>
+    </div>
+
+    <!-- เฟรมหลักความกว้างสูงสุด 1200px -->
+    <main class="main-container my-0 md:my-6 rounded-none md:rounded-2xl overflow-hidden border border-slate-200">
+        <div class="doc-padding p-6 sm:p-10">
+
+            <!-- ===================================================================== -->
+            <!-- ส่วนหัวเอกสาร (Header) -->
+            <!-- ===================================================================== -->
+            <div class="section-header-block border-2 border-slate-800 rounded-2xl p-5 sm:p-6 mb-6 bg-slate-50/70">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-300 pb-4 mb-4">
+                    <div>
+                        <div class="inline-block px-3 py-1 rounded-lg bg-indigo-100 text-indigo-900 font-semibold text-xs mb-1.5 border border-indigo-200">
+                            รายวิชาคณิตศาสตร์พื้นฐาน • สถิติและการวิเคราะห์ข้อมูล
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">
+                            ชุดที่ 1: การแจกแจงความถี่สะสม และตารางแจกแจงความถี่แบบเป็นอันตรภาคชั้น
+                        </h2>
+                        <p class="text-sm text-slate-600 mt-0.5">
+                            ครอบคลุมความถี่สัมพัทธ์ ร้อยละความถี่สัมพัทธ์ ขอบล่าง-ขอบบน ความกว้าง ($I$) จุดกึ่งกลางชั้น ($x_i$) ค่าเฉลี่ย ($\bar{x}$) ส่วนเบี่ยงเบนมาตรฐาน ($s$) และชั้นปลายเปิด
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-3 self-end md:self-center">
+                        <div class="border-2 border-slate-800 rounded-xl px-4 py-2 text-center bg-white min-w-[110px]">
+                            <div class="text-xs text-slate-500 font-medium">รหัสชุดฝึก</div>
+                            <div id="set-code" class="font-bold text-base text-indigo-700">#ST1-000</div>
+                        </div>
+                        <div class="border-2 border-slate-800 rounded-xl px-4 py-2 text-center bg-white min-w-[110px]">
+                            <div class="text-xs text-slate-500 font-medium">คะแนนรวม</div>
+                            <div class="font-bold text-base text-slate-800">........ / 40</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ช่องกรอกข้อมูลนักเรียน -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm sm:text-base text-slate-800">
+                    <div class="sm:col-span-2 flex items-end gap-2">
+                        <span class="font-semibold whitespace-nowrap">ชื่อ - นามสกุล:</span>
+                        <span class="header-input-line flex-1"></span>
+                    </div>
+                    <div class="flex items-end gap-2">
+                        <span class="font-semibold whitespace-nowrap">ชั้น:</span>
+                        <span class="header-input-line flex-1"></span>
+                    </div>
+                    <div class="flex items-end gap-2">
+                        <span class="font-semibold whitespace-nowrap">เลขที่:</span>
+                        <span class="header-input-line w-16"></span>
+                        <span class="font-semibold whitespace-nowrap ml-1">วันที่:</span>
+                        <span class="header-input-line flex-1"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===================================================================== -->
+            <!-- ส่วนที่ 1: สรุปสาระสำคัญและข้อควรระวัง (Key Concepts & Exam Traps) -->
+            <!-- ===================================================================== -->
+            <section class="theory-box mb-8 border border-slate-300 rounded-2xl p-5 bg-white">
+                <h3 class="font-bold text-base sm:text-lg text-slate-900 mb-3 flex items-center gap-2">
+                    <span class="w-2 h-6 bg-indigo-600 rounded-full inline-block"></span>
+                    สรุปสาระสำคัญ สูตรคำนวณ และข้อควรระวังในห้องสอบ
+                </h3>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm mb-4">
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                        <div class="font-bold text-indigo-950 mb-1.5">1. องค์ประกอบของตารางแจกแจงความถี่</div>
+                        <ul class="space-y-1 text-slate-700 list-disc list-inside">
+                            <li><strong>ความถี่สะสม ($F$):</strong> ผลรวมความถี่ตั้งแต่ชั้นแรกจนถึงชั้นนั้น (ชั้นสุดท้าย $= N$)</li>
+                            <li><strong>ความถี่สัมพัทธ์:</strong> $\text{RF} = \frac{f_i}{N}$ (ผลรวมทุกชั้นเท่ากับ $1$)</li>
+                            <li><strong>ร้อยละของความถี่สัมพัทธ์:</strong> $\%\text{RF} = \frac{f_i}{N} \times 100\%$ (ผลรวม $= 100\%$)</li>
+                            <li><strong>ขอบล่าง / ขอบบน:</strong> ค่ากึ่งกลางระหว่างขีดจำกัดบนของชั้นก่อนหน้ากับขีดจำกัดล่างของชั้นนั้น (กรณีจำนวนเต็มมักลบ/บวก $0.5$)</li>
+                            <li><strong>ความกว้าง ($I$):</strong> $I = \text{ขอบบน} - \text{ขอบล่าง}$</li>
+                            <li><strong>จุดกึ่งกลางชั้น ($x_i$):</strong> $x_i = \frac{\text{ขอบล่าง} + \text{ขอบบน}}{2} = \frac{\text{ขีดจำกัดล่าง} + \text{ขีดจำกัดบน}}{2}$</li>
+                        </ul>
+                    </div>
+
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                        <div class="font-bold text-indigo-950 mb-1.5">2. ค่าเฉลี่ย ($\bar{x}$), ส่วนเบี่ยงเบนมาตรฐาน ($s$) และข้อควรระวัง</div>
+                        <ul class="space-y-1 text-slate-700 list-disc list-inside">
+                            <li><strong>ค่าเฉลี่ยเลขคณิต:</strong> $\bar{x} = \frac{\sum_{i=1}^{k} f_i x_i}{N}$ เมื่อ $N = \sum_{i=1}^{k} f_i$</li>
+                            <li><strong>ส่วนเบี่ยงเบนมาตรฐาน (ตัวอย่าง):</strong> $s = \sqrt{\frac{\sum_{i=1}^{k} f_i (x_i - \bar{x})^2}{N - 1}} = \sqrt{\frac{\sum_{i=1}^{k} f_i x_i^2 - N\bar{x}^2}{N - 1}}$</li>
+                            <li><strong>ส่วนเบี่ยงเบนมาตรฐาน (ประชากร):</strong> $\sigma = \sqrt{\frac{\sum_{i=1}^{k} f_i x_i^2}{N} - \mu^2}$</li>
+                        </ul>
+                        <div class="mt-2.5 p-2.5 rounded-lg bg-amber-50 border border-amber-300 text-amber-950 text-xs sm:text-sm">
+                            <strong>ข้อควรระวัง/แนวสอบ (ชั้นปลายเปิด - Open-ended classes):</strong><br>
+                            หากตารางมีชั้นเปิด เช่น <em>"น้อยกว่า 40"</em> หรือ <em>"80 คะแนนขึ้นไป"</em> จะ<strong>ไม่สามารถหาจุดกึ่งกลางชั้น ($x_i$) ได้</strong> จึง<strong>ไม่สามารถหา $\bar{x}$ และ $s$ ได้</strong> แต่ยังสามารถหา <strong>มัธยฐาน ($Me$)</strong> และ <strong>ฐานนิยม ($Mo$)</strong> ได้!
+                        </div>
+                    </div>
+                </div>
+
+                <!-- แผนภาพ SVG ประกอบใบความรู้ -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+                    <!-- SVG 1: โครงสร้างอันตรภาคชั้น -->
+                    <div class="border border-slate-200 rounded-xl p-3 bg-indigo-50/30 text-center">
+                        <div class="font-bold text-sm text-indigo-950 mb-1">แผนภาพโครงสร้างอันตรภาคชั้น (ตัวอย่างชั้น 51 – 60)</div>
+                        <svg viewBox="0 0 380 115" class="w-full max-w-[360px] mx-auto h-auto">
+                            <!-- เส้นจำนวน -->
+                            <line x1="20" y1="72" x2="360" y2="72" stroke="#475569" stroke-width="1.5"/>
+                            <!-- ช่วงชั้นก่อนหน้า -->
+                            <rect x="25" y="46" width="60" height="26" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+                            <text x="55" y="63" font-size="11" text-anchor="middle" fill="#475569">41 – 50</text>
+                            <!-- ช่วงชั้นหลัก 51 - 60 -->
+                            <rect x="85" y="42" width="210" height="30" rx="3" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>
+                            <text x="190" y="34" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#312e81">อันตรภาคชั้น 51 – 60</text>
+                            <!-- ช่วงชั้นถัดไป -->
+                            <rect x="295" y="46" width="60" height="26" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+                            <text x="325" y="63" font-size="11" text-anchor="middle" fill="#475569">61 – 70</text>
+                            
+                            <!-- จุดขอบล่าง 50.5 -->
+                            <circle cx="85" cy="72" r="4" fill="#e11d48"/>
+                            <text x="85" y="88" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#be123c">ขอบล่าง 50.5</text>
+                            
+                            <!-- จุดกึ่งกลางชั้น 55.5 -->
+                            <line x1="190" y1="42" x2="190" y2="76" stroke="#059669" stroke-width="2" stroke-dasharray="3,2"/>
+                            <circle cx="190" cy="72" r="4" fill="#059669"/>
+                            <text x="190" y="88" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#047857">จุดกึ่งกลาง xᵢ = 55.5</text>
+                            
+                            <!-- จุดขอบบน 60.5 -->
+                            <circle cx="295" cy="72" r="4" fill="#e11d48"/>
+                            <text x="295" y="88" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#be123c">ขอบบน 60.5</text>
+
+                            <!-- ลูกศรความกว้าง I -->
+                            <line x1="85" y1="104" x2="295" y2="104" stroke="#1e293b" stroke-width="1.5"/>
+                            <polygon points="85,104 92,101 92,107" fill="#1e293b"/>
+                            <polygon points="295,104 288,101 288,107" fill="#1e293b"/>
+                            <text x="190" y="114" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#0f172a">ความกว้าง I = 60.5 - 50.5 = 10</text>
+                        </svg>
+                    </div>
+
+                    <!-- SVG 2: เปรียบเทียบตารางปกติ vs ตารางชั้นปลายเปิด -->
+                    <div class="border border-slate-200 rounded-xl p-3 bg-amber-50/30 text-center">
+                        <div class="font-bold text-sm text-amber-950 mb-1">เปรียบเทียบ: ตารางปิดปกติ vs ตารางที่มีชั้นปลายเปิด</div>
+                        <svg viewBox="0 0 380 115" class="w-full max-w-[360px] mx-auto h-auto">
+                            <!-- กล่องซ้าย: ตารางปกติ -->
+                            <rect x="12" y="10" width="170" height="96" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="1.5"/>
+                            <text x="97" y="28" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#065f46">ตารางปิดปกติ (เช่น 40-49, 50-59)</text>
+                            <text x="97" y="47" font-size="10.5" text-anchor="middle" fill="#047857">✓ ทราบขอบล่างและขอบบนทุกชั้น</text>
+                            <text x="97" y="64" font-size="10.5" text-anchor="middle" fill="#047857">✓ คำนวณจุดกึ่งกลางชั้น (xᵢ) ได้</text>
+                            <text x="97" y="83" font-size="11" font-weight="bold" text-anchor="middle" fill="#064e3b">หาได้ครบ: x̄, s, Me, Mo</text>
+
+                            <!-- กล่องขวา: ตารางปลายเปิด -->
+                            <rect x="198" y="10" width="170" height="96" rx="8" fill="#fff1f2" stroke="#f43f5e" stroke-width="1.5"/>
+                            <text x="283" y="28" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#9f1239">ชั้นปลายเปิด (เช่น 80 ขึ้นไป)</text>
+                            <text x="283" y="47" font-size="10.5" text-anchor="middle" fill="#be123c">✗ ไม่ทราบขอบเขตปลายเปิด</text>
+                            <text x="283" y="64" font-size="10.5" text-anchor="middle" fill="#be123c">✗ หาจุดกึ่งกลางชั้น (xᵢ) ไม่ได้</text>
+                            <text x="283" y="83" font-size="11" font-weight="bold" text-anchor="middle" fill="#881337">หา x̄, s ไม่ได้ (แต่หา Me, Mo ได้)</text>
+                        </svg>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================================== -->
+            <!-- ส่วนที่ 2: ใบงานฝึกทักษะ (แสดงวิธีทำ 5 ข้อใหญ่) -->
+            <!-- ===================================================================== -->
+            <section class="mb-8">
+                <div class="keep-with-next flex items-center justify-between bg-slate-800 text-white px-5 py-3 rounded-xl mb-5">
+                    <h3 class="font-bold text-base sm:text-lg">
+                        ตอนที่ 1: ใบงานฝึกทักษะการแจกแจงความถี่และการวิเคราะห์ข้อมูล (10 คะแนน)
+                    </h3>
+                    <span class="text-xs sm:text-sm bg-slate-700 px-3 py-1 rounded-lg">เติมตารางและแสดงวิธีทำอย่างละเอียด</span>
+                </div>
+
+                <!-- คอนเทนเนอร์บรรจุใบงาน 5 ข้อใหญ่ -->
+                <div id="worksheet-container" class="space-y-5"></div>
+            </section>
+
+            <!-- ===================================================================== -->
+            <!-- ส่วนที่ 3: แบบทดสอบปรนัย 4 ตัวเลือก จำนวน 30 ข้อ -->
+            <!-- ===================================================================== -->
+            <section class="page-break-before">
+                <div class="keep-with-next flex flex-col sm:flex-row sm:items-center justify-between bg-indigo-900 text-white px-5 py-3.5 rounded-xl mb-5 gap-2">
+                    <div>
+                        <h3 class="font-bold text-base sm:text-lg">
+                            ตอนที่ 2: แบบทดสอบปรนัย 4 ตัวเลือก จำนวน 30 ข้อ (30 คะแนน)
+                        </h3>
+                        <p class="text-xs text-indigo-200">คำชี้แจง: จงเลือกคำตอบที่ถูกต้องที่สุดเพียงข้อเดียว (ก, ข, ค หรือ ง)</p>
+                    </div>
+                    <span class="text-xs bg-indigo-800 border border-indigo-600 px-3 py-1 rounded-lg self-start sm:self-center">
+                        เวลา 60 นาที
+                    </span>
+                </div>
+
+                <!-- คอนเทนเนอร์บรรจุข้อสอบ 30 ข้อ -->
+                <div id="quiz-container" class="space-y-4"></div>
+            </section>
+
+            <!-- ท้ายกระดาษ -->
+            <footer class="mt-10 pt-4 border-t border-slate-300 text-center text-xs text-slate-500 flex flex-col sm:flex-row justify-between items-center gap-2">
+                <span>เอกสารประกอบการเรียนการสอนคณิตศาสตร์ • ชุดที่ 1: การแจกแจงความถี่สะสม และตารางแจกแจงความถี่แบบเป็นอันตรภาคชั้น</span>
+                <span id="footer-timestamp">สร้างเมื่อ: -</span>
+            </footer>
+
+        </div>
+    </main>
+
+    <script>
+        // =========================================================================
+        // ฟังก์ชันช่วยเหลือทางคณิตศาสตร์และการสุ่มตัวเลขที่ลงตัว
+        // =========================================================================
+        let isAnswerVisible = false;
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function randChoice(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function fmtNum(num, decimals = 2) {
+            const rounded = Number(Math.round(num + 'e' + decimals) + 'e-' + decimals);
+            return Number.isInteger(rounded) ? rounded.toString() : rounded.toFixed(decimals).replace(/\.?0+$/, '');
+        }
+
+        // สร้างตัวเลือกตัวเลข 4 ตัวเลือกที่ไม่ซ้ำกัน
+        function generateNumericChoices(correctVal, step = 1, decimals = 2, suffix = '') {
+            const correctStr = fmtNum(correctVal, decimals) + suffix;
+            const distractors = new Set();
+            const offsets = [-3 * step, -2 * step, -step, step, 2 * step, 3 * step, 4 * step, 0.5 * step, -0.5 * step];
+
+            let safety = 0;
+            while (distractors.size < 3 && safety < 60) {
+                safety++;
+                const offset = randChoice(offsets);
+                const candidate = correctVal + offset;
+                if (candidate >= 0) {
+                    const candStr = fmtNum(candidate, decimals) + suffix;
+                    if (candStr !== correctStr) {
+                        distractors.add(candStr);
+                    }
+                }
+            }
+
+            let fallbackStep = step;
+            while (distractors.size < 3) {
+                const candStr = fmtNum(correctVal + fallbackStep, decimals) + suffix;
+                if (candStr !== correctStr) distractors.add(candStr);
+                fallbackStep += step;
+            }
+
+            return shuffleArray([
+                { text: correctStr, isCorrect: true },
+                ...Array.from(distractors).map(d => ({ text: d, isCorrect: false }))
+            ]);
+        }
+
+        // =========================================================================
+        // ส่วนที่ 2: สร้างเนื้อหา "ใบงานฝึกทักษะ (5 ข้อใหญ่)"
+        // =========================================================================
+        function buildWorksheetItems() {
+            // --- ข้อ 1: เติมตารางแจกแจงความถี่ให้สมบูรณ์ ---
+            const preset1 = randChoice([
+                { N: 20, freqs: [3, 5, 8, 4] },
+                { N: 25, freqs: [4, 6, 10, 5] },
+                { N: 40, freqs: [6, 10, 16, 8] }
+            ]);
+            const start1 = randChoice([31, 41, 51]);
+            const intervals1 = [
+                `${start1} – ${start1 + 9}`,
+                `${start1 + 10} – ${start1 + 19}`,
+                `${start1 + 20} – ${start1 + 29}`,
+                `${start1 + 30} – ${start1 + 39}`
+            ];
+            let cumF = 0;
+            const rows1Html = preset1.freqs.map((f, idx) => {
+                cumF += f;
+                const rf = f / preset1.N;
+                const pct = rf * 100;
+                return `
+                    <tr>
+                        <td>${intervals1[idx]}</td>
+                        <td>${f}</td>
+                        <td>
+                            <span class="student-blank text-slate-400">..............</span>
+                            <span class="teacher-inline-ans hidden font-bold text-emerald-700">${cumF}</span>
+                        </td>
+                        <td>
+                            <span class="student-blank text-slate-400">..............</span>
+                            <span class="teacher-inline-ans hidden font-bold text-emerald-700">${fmtNum(rf, 2)}</span>
+                        </td>
+                        <td>
+                            <span class="student-blank text-slate-400">..............</span>
+                            <span class="teacher-inline-ans hidden font-bold text-emerald-700">${fmtNum(pct, 1)}%</span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            const table1Html = `
+                <div class="my-3 overflow-x-auto">
+                    <table class="freq-table">
+                        <thead>
+                            <tr>
+                                <th>อันตรภาคชั้น (คะแนน)</th>
+                                <th>ความถี่ ($f_i$)</th>
+                                <th>ความถี่สะสม ($F$)</th>
+                                <th>ความถี่สัมพัทธ์ ($\\frac{f_i}{N}$)</th>
+                                <th>ร้อยละของความถี่สัมพัทธ์</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${rows1Html}
+                            <tr class="bg-slate-100 font-bold">
+                                <td>รวม</td>
+                                <td>$N = ${preset1.N}$</td>
+                                <td>—</td>
+                                <td>
+                                    <span class="student-blank text-slate-400">........</span>
+                                    <span class="teacher-inline-ans hidden text-emerald-700">1.00</span>
+                                </td>
+                                <td>
+                                    <span class="student-blank text-slate-400">........</span>
+                                    <span class="teacher-inline-ans hidden text-emerald-700">100%</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            // --- ข้อ 2: วิเคราะห์องค์ประกอบของอันตรภาคชั้น ---
+            const low2 = randChoice([21, 31, 41, 61]);
+            const width2 = randChoice([8, 10, 12]);
+            const high2 = low2 + width2 - 1;
+            const lowerBound2 = low2 - 0.5;
+            const upperBound2 = high2 + 0.5;
+            const mid2 = (lowerBound2 + upperBound2) / 2;
+
+            // --- ข้อ 3: คำนวณค่าเฉลี่ยเลขคณิต (\bar{x}) ---
+            const midBase3 = randChoice([15, 25, 35, 45]);
+            const x3 = [midBase3 - 9, midBase3, midBase3 + 9];
+            const f3 = randChoice([
+                [4, 12, 4],
+                [5, 10, 5],
+                [3, 10, 7]
+            ]);
+            const N3 = f3.reduce((a, b) => a + b, 0);
+            const sumFx3 = x3.reduce((acc, xi, idx) => acc + xi * f3[idx], 0);
+            const mean3 = sumFx3 / N3;
+
+            const table3Html = `
+                <div class="my-2.5 overflow-x-auto max-w-xl">
+                    <table class="freq-table">
+                        <thead>
+                            <tr>
+                                <th>ช่วงคะแนน</th>
+                                <th>จุดกึ่งกลางชั้น ($x_i$)</th>
+                                <th>ความถี่ ($f_i$)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>${x3[0]-4} – ${x3[0]+4}</td><td>${x3[0]}</td><td>${f3[0]}</td></tr>
+                            <tr><td>${x3[1]-4} – ${x3[1]+4}</td><td>${x3[1]}</td><td>${f3[1]}</td></tr>
+                            <tr><td>${x3[2]-4} – ${x3[2]+4}</td><td>${x3[2]}</td><td>${f3[2]}</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            // --- ข้อ 4: คำนวณความแปรปรวนและส่วนเบี่ยงเบนมาตรฐาน ---
+            const mid4 = randChoice([15, 20, 25]);
+            const step4 = randChoice([5, 10]);
+            const x4 = [mid4 - step4, mid4, mid4 + step4];
+            const f4 = [2, 13, 2];
+            const s2_4 = (4 * step4 * step4) / 16;
+            const s_4 = step4 / 2;
+
+            const table4Html = `
+                <div class="my-2.5 overflow-x-auto max-w-xl">
+                    <table class="freq-table">
+                        <thead>
+                            <tr>
+                                <th>จุดกึ่งกลางชั้น ($x_i$)</th>
+                                <th>ความถี่ตัวอย่าง ($f_i$)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>${x4[0]}</td><td>${f4[0]}</td></tr>
+                            <tr><td>${x4[1]}</td><td>${f4[1]}</td></tr>
+                            <tr><td>${x4[2]}</td><td>${f4[2]}</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            // --- ข้อ 5: วิเคราะห์สถานการณ์ตารางแจกแจงความถี่ที่มี "ชั้นปลายเปิด" ---
+            const openLow = randChoice([30, 40]);
+            const openHigh = openLow + 40;
+            const freqs5 = [4, 7, 13, 10]; // รวม 34 คน -> ตำแหน่งมัธยฐาน = 34/2 = 17 (ตกในชั้นกลาง)
+            const total5 = freqs5.reduce((a, b) => a + b, 0);
+            const table5Html = `
+                <div class="my-2.5 overflow-x-auto max-w-md">
+                    <table class="freq-table">
+                        <thead>
+                            <tr>
+                                <th>คะแนนสอบ</th>
+                                <th>จำนวนนักเรียน (คน)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>น้อยกว่า ${openLow}</td><td>${freqs5[0]}</td></tr>
+                            <tr><td>${openLow} – ${openLow + 19}</td><td>${freqs5[1]}</td></tr>
+                            <tr><td>${openLow + 20} – ${openHigh - 1}</td><td>${freqs5[2]}</td></tr>
+                            <tr><td>${openHigh} คะแนนขึ้นไป</td><td>${freqs5[3]}</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            return [
+                {
+                    num: 1,
+                    title: 'การสร้างและอ่านตารางแจกแจงความถี่ (ความถี่สะสม ความถี่สัมพัทธ์ และร้อยละ)',
+                    prompt: `จากตารางแจกแจงความถี่คะแนนสอบของนักเรียนจำนวน ${preset1.N} คน จงเติมค่าความถี่สะสม ($F$) ความถี่สัมพัทธ์ ($\\frac{f_i}{N}$) และร้อยละของความถี่สัมพัทธ์ลงในตารางให้สมบูรณ์ พร้อมตอบคำถามว่านักเรียนที่ได้คะแนนในช่วง <strong>${intervals1[2]}</strong> คิดเป็นร้อยละเท่าใดของนักเรียนทั้งหมด ${table1Html}`,
+                    lines: 2,
+                    solution: `
+                        <strong>เฉลยคำตอบ:</strong><br>
+                        • ความถี่สะสม ($F$) จากบนลงล่าง: ${preset1.freqs.map((_, i) => preset1.freqs.slice(0, i+1).reduce((a,b)=>a+b,0)).join(', ')}<br>
+                        • นักเรียนที่ได้คะแนนในช่วง ${intervals1[2]} มีความถี่ ${preset1.freqs[2]} คน คิดเป็นความถี่สัมพัทธ์ $\\frac{${preset1.freqs[2]}}{${preset1.N}} = ${fmtNum(preset1.freqs[2]/preset1.N, 2)}$ หรือคิดเป็น <strong>${fmtNum((preset1.freqs[2]/preset1.N)*100, 1)}%</strong>
+                    `
+                },
+                {
+                    num: 2,
+                    title: 'การหาขอบล่าง ขอบบน ความกว้างอันตรภาคชั้น ($I$) และจุดกึ่งกลางชั้น ($x_i$)',
+                    prompt: `ตารางแจกแจงความถี่แบบเป็นอันตรภาคชั้นของคะแนนสอบ (เป็นจำนวนเต็ม) มีอันตรภาคชั้นหนึ่งคือ <strong>${low2} – ${high2}</strong> คะแนน จงหาขอบล่าง ขอบบน ความกว้างของอันตรภาคชั้น ($I$) และจุดกึ่งกลางชั้น ($x_i$) ของอันตรภาคชั้นนี้`,
+                    lines: 4,
+                    solution: `
+                        <strong>วิธีทำ:</strong><br>
+                        1) <strong>ขอบล่าง:</strong> $${low2} - 0.5 = \\mathbf{${lowerBound2}}$<br>
+                        2) <strong>ขอบบน:</strong> $${high2} + 0.5 = \\mathbf{${upperBound2}}$<br>
+                        3) <strong>ความกว้างของอันตรภาคชั้น ($I$):</strong> $\\text{ขอบบน} - \\text{ขอบล่าง} = ${upperBound2} - ${lowerBound2} = \\mathbf{${width2}}$<br>
+                        4) <strong>จุดกึ่งกลางชั้น ($x_i$):</strong> $\\frac{${lowerBound2} + ${upperBound2}}{2} = \\frac{${low2} + ${high2}}{2} = \\mathbf{${mid2}}$
+                    `
+                },
+                {
+                    num: 3,
+                    title: 'การคำนวณค่าเฉลี่ยเลขคณิต ($\\bar{x}$) จากตารางแจกแจงความถี่',
+                    prompt: `จงคำนวณหาค่าเฉลี่ยเลขคณิต ($\\bar{x}$) ของคะแนนสอบจากตารางแจกแจงความถี่ต่อไปนี้ ${table3Html}`,
+                    lines: 4,
+                    solution: `
+                        <strong>วิธีทำ:</strong> จำนวนข้อมูลทั้งหมด $N = ${f3.join(' + ')} = ${N3}$<br>
+                        คำนวณ $\\sum f_i x_i = (${f3[0]}\\times ${x3[0]}) + (${f3[1]}\\times ${x3[1]}) + (${f3[2]}\\times ${x3[2]}) = ${f3[0]*x3[0]} + ${f3[1]*x3[1]} + ${f3[2]*x3[2]} = ${sumFx3}$<br>
+                        ดังนั้น ค่าเฉลี่ยเลขคณิต $\\bar{x} = \\frac{\\sum f_i x_i}{N} = \\frac{${sumFx3}}{${N3}} = \\mathbf{${fmtNum(mean3, 2)}}$ คะแนน
+                    `
+                },
+                {
+                    num: 4,
+                    title: 'การคำนวณความแปรปรวน ($s^2$) และส่วนเบี่ยงเบนมาตรฐาน ($s$) จากตารางแจกแจงความถี่',
+                    prompt: `ข้อมูลกลุ่มตัวอย่างชุดหนึ่งมีตารางแจกแจงความถี่ดังแสดงด้านล่าง จงหาค่าเฉลี่ยเลขคณิต ($\\bar{x}$) ความแปรปรวน ($s^2$) และส่วนเบี่ยงเบนมาตรฐาน ($s$) ของกลุ่มตัวอย่างชุดนี้ ${table4Html}`,
+                    lines: 5,
+                    solution: `
+                        <strong>วิธีทำ:</strong> จำนวนตัวอย่าง $N = 2 + 13 + 2 = 17$ และจากความสมมาตรจะได้ $\\bar{x} = \\mathbf{${mid4}}$<br>
+                        คำนวณ $\\sum f_i (x_i - \\bar{x})^2 = 2(${x4[0]} - ${mid4})^2 + 13(${x4[1]} - ${mid4})^2 + 2(${x4[2]} - ${mid4})^2 = 2(${step4*step4}) + 0 + 2(${step4*step4}) = ${4*step4*step4}$<br>
+                        ความแปรปรวนตัวอย่าง: $s^2 = \\frac{\\sum f_i (x_i - \\bar{x})^2}{N - 1} = \\frac{${4*step4*step4}}{17 - 1} = \\frac{${4*step4*step4}}{16} = \\mathbf{${fmtNum(s2_4, 2)}}$<br>
+                        ส่วนเบี่ยงเบนมาตรฐาน: $s = \\sqrt{${fmtNum(s2_4, 2)}} = \\mathbf{${fmtNum(s_4, 2)}}$
+                    `
+                },
+                {
+                    num: 5,
+                    title: 'ข้อควรระวัง/แนวสอบ: การวิเคราะห์ตารางแจกแจงความถี่ที่มีชั้นปลายเปิด (Open-ended classes)',
+                    prompt: `พิจารณาตารางแจกแจงความถี่คะแนนสอบของนักเรียน ${total5} คน ดังต่อไปนี้ ${table5Html} จงอธิบายว่าจากตารางนี้ <strong>ค่าสถิติใดบ้างที่สามารถหาได้</strong> และ <strong>ค่าสถิติใดบ้างที่ไม่สามารถหาได้</strong> พร้อมให้เหตุผลประกอบ และระบุว่ามัธยฐานตกอยู่ในอันตรภาคชั้นใด`,
+                    lines: 4,
+                    solution: `
+                        <strong>แนวคำตอบ:</strong><br>
+                        1) <strong>ค่าสถิติที่ไม่สามารถหาได้:</strong> ค่าเฉลี่ยเลขคณิต ($\\bar{x}$) และส่วนเบี่ยงเบนมาตรฐาน ($s$) เนื่องจากตารางมี<strong>ชั้นปลายเปิด</strong> (<em>"น้อยกว่า ${openLow}"</em> และ <em>"${openHigh} คะแนนขึ้นไป"</em>) ทำให้ไม่ทราบขอบเขตที่แท้จริงและไม่สามารถหาจุดกึ่งกลางชั้น ($x_i$) ได้<br>
+                        2) <strong>ค่าสถิติที่สามารถหาได้:</strong> มัธยฐาน ($Me$) และฐานนิยม ($Mo$) โดยจำนวนข้อมูลทั้งหมด $N = ${total5}$ คน ตำแหน่งมัธยฐานคือ $\\frac{${total5}}{2} = ${total5/2}$ ซึ่งตกอยู่ในชั้น <strong>${openLow + 20} – ${openHigh - 1}</strong>
+                    `
+                }
+            ];
+        }
+
+        // =========================================================================
+        // ส่วนที่ 3: สร้างเนื้อหา "แบบทดสอบปรนัย 4 ตัวเลือก จำนวน 30 ข้อ"
+        // =========================================================================
+        function buildQuizQuestions() {
+            const questions = [];
+
+            // ข้อ 1: ความหมายและสมบัติของผลรวมความถี่สัมพัทธ์
+            questions.push({
+                category: 'ความถี่สัมพัทธ์',
+                question: `ผลรวมของความถี่สัมพัทธ์ ($\\text{Relative Frequency}$) ของทุกอันตรภาคชั้นในตารางแจกแจงความถี่ชุดเดียวกันจะมีค่าเท่ากับข้อใดเสมอ`,
+                choices: shuffleArray([
+                    { text: '$1$', isCorrect: true },
+                    { text: '$100$', isCorrect: false },
+                    { text: '$N$ (จำนวนข้อมูลทั้งหมด)', isCorrect: false },
+                    { text: '$0$', isCorrect: false }
+                ]),
+                explanation: `$\\sum \\frac{f_i}{N} = \\frac{\\sum f_i}{N} = \\frac{N}{N} = 1$`
+            });
+
+            // ข้อ 2: คำนวณความถี่สัมพัทธ์ของชั้นที่กำหนด
+            {
+                const N = randChoice([20, 25, 40, 50]);
+                const f = randChoice([4, 6, 8, 10]);
+                const ans = f / N;
+                questions.push({
+                    category: 'ความถี่สัมพัทธ์',
+                    question: `ข้อมูลชุดหนึ่งมีจำนวนทั้งหมด $N = ${N}$ จำนวน ถ้าอันตรภาคชั้นที่ 3 มีความถี่เท่ากับ ${f} แล้วความถี่สัมพัทธ์ของอันตรภาคชั้นนี้เท่ากับข้อใด`,
+                    choices: generateNumericChoices(ans, 0.05, 2),
+                    explanation: `ความถี่สัมพัทธ์ $= \\frac{f_i}{N} = \\frac{${f}}{${N}} = ${fmtNum(ans, 2)}$`
+                });
+            }
+
+            // ข้อ 3: คำนวณร้อยละของความถี่สัมพัทธ์
+            {
+                const N = randChoice([40, 50, 80]);
+                const f = N === 40 ? 10 : (N === 50 ? 15 : 20);
+                const ans = (f / N) * 100;
+                questions.push({
+                    category: 'ร้อยละความถี่สัมพัทธ์',
+                    question: `จากการสำรวจน้ำหนักของนักเรียนจำนวน ${N} คน พบว่ามีนักเรียนหนักในช่วง 50 – 59 กิโลกรัม จำนวน ${f} คน คิดเป็นร้อยละของความถี่สัมพัทธ์เท่าใด`,
+                    choices: generateNumericChoices(ans, 5, 0, '%'),
+                    explanation: `ร้อยละของความถี่สัมพัทธ์ $= \\frac{${f}}{${N}} \\times 100\\% = ${fmtNum(ans, 0)}\\%$`
+                });
+            }
+
+            // ข้อ 4: หาความถี่ย้อนกลับเมื่อทราบร้อยละความถี่สัมพัทธ์และ N
+            {
+                const N = randChoice([40, 60, 80]);
+                const pct = randChoice([15, 20, 25]);
+                const ans = (pct / 100) * N;
+                questions.push({
+                    category: 'ร้อยละความถี่สัมพัทธ์',
+                    question: `ตารางแจกแจงความถี่ชุดหนึ่งมีจำนวนข้อมูลทั้งหมด ${N} จำนวน หากอันตรภาคชั้นหนึ่งมีร้อยละของความถี่สัมพัทธ์เท่ากับ ${pct}% อันตรภาคชั้นนี้มีความถี่เท่ากับกี่จำนวน`,
+                    choices: generateNumericChoices(ans, 2, 0),
+                    explanation: `ความถี่ $f_i = \\frac{${pct}}{100} \\times ${N} = ${ans}$`
+                });
+            }
+
+            // ข้อ 5: หาความถี่สะสม (F)
+            {
+                const f1 = randInt(3, 6), f2 = randInt(5, 9), f3 = randInt(7, 12), f4 = randInt(4, 7);
+                const ans = f1 + f2 + f3;
+                questions.push({
+                    category: 'ความถี่สะสม (F)',
+                    question: `ตารางแจกแจงความถี่ 4 อันตรภาคชั้น เรียงลำดับความถี่จากชั้นคะแนนน้อยไปมากได้เป็น ${f1}, ${f2}, ${f3} และ ${f4} ตามลำดับ ความถี่สะสมของอันตรภาคชั้นที่ 3 เท่ากับเท่าใด`,
+                    choices: generateNumericChoices(ans, 3, 0),
+                    explanation: `ความถี่สะสมชั้นที่ 3 คือผลรวมความถี่ตั้งแต่ชั้นที่ 1 ถึงชั้นที่ 3 $= ${f1} + ${f2} + ${f3} = ${ans}$`
+                });
+            }
+
+            // ข้อ 6: อ่านตารางความถี่สะสมเพื่อหาจำนวนคนที่ได้คะแนน "ไม่เกิน" ขอบบนของชั้น
+            {
+                const f1 = 4, f2 = 8, f3 = 11, f4 = 7;
+                const cum3 = f1 + f2 + f3;
+                questions.push({
+                    category: 'การอ่านความถี่สะสม',
+                    question: `ตารางแจกแจงความถี่คะแนนสอบ (จำนวนเต็ม) มี 4 ชั้น คือ 41–50 ($f=${f1}$), 51–60 ($f=${f2}$), 61–70 ($f=${f3}$) และ 71–80 ($f=${f4}$) มีนักเรียนที่ได้คะแนน<strong>ไม่เกิน 70 คะแนน</strong>ทั้งหมดกี่คน`,
+                    choices: generateNumericChoices(cum3, 4, 0, ' คน'),
+                    explanation: `คะแนนไม่เกิน 70 คะแนน คือตั้งแต่ชั้น 41–50 ถึง 61–70 รวมเท่ากับความถี่สะสมชั้นที่ 3 $= ${f1} + ${f2} + ${f3} = ${cum3}$ คน`
+                });
+            }
+
+            // ข้อ 7: หาความถี่ของชั้นจากความถี่สะสมที่กำหนดให้
+            {
+                const F2 = randInt(12, 18);
+                const f3 = randInt(6, 11);
+                const F3 = F2 + f3;
+                questions.push({
+                    category: 'ความถี่สะสม (F)',
+                    question: `ในตารางแจกแจงความถี่ชุดหนึ่ง ทราบว่าความถี่สะสมของอันตรภาคชั้นที่ 2 เท่ากับ ${F2} และความถี่สะสมของอันตรภาคชั้นที่ 3 เท่ากับ ${F3} ความถี่ของอันตรภาคชั้นที่ 3 เท่ากับข้อใด`,
+                    choices: generateNumericChoices(f3, 2, 0),
+                    explanation: `$f_3 = F_3 - F_2 = ${F3} - ${F2} = ${f3}$`
+                });
+            }
+
+            // ข้อ 8: หาขอบล่างและขอบบน (กรณีข้อมูลเป็นจำนวนเต็ม)
+            {
+                const low = randChoice([31, 41, 51, 61]);
+                const high = low + 9;
+                questions.push({
+                    category: 'ขอบล่างและขอบบน',
+                    question: `กำหนดอันตรภาคชั้นของคะแนนสอบ (เป็นจำนวนเต็ม) คือ ${low} – ${high} ขอบล่างและขอบบนของอันตรภาคชั้นนี้ตรงกับข้อใด`,
+                    choices: shuffleArray([
+                        { text: `ขอบล่าง ${low - 0.5} และขอบบน ${high + 0.5}`, isCorrect: true },
+                        { text: `ขอบล่าง ${low} และขอบบน ${high}`, isCorrect: false },
+                        { text: `ขอบล่าง ${low - 0.5} และขอบบน ${high - 0.5}`, isCorrect: false },
+                        { text: `ขอบล่าง ${low + 0.5} และขอบบน ${high + 0.5}`, isCorrect: false }
+                    ]),
+                    explanation: `กรณีข้อมูลเป็นจำนวนเต็ม ขอบล่าง $= ${low} - 0.5 = ${low - 0.5}$ และขอบบน $= ${high} + 0.5 = ${high + 0.5}$`
+                });
+            }
+
+            // ข้อ 9: หาขอบล่างกรณีข้อมูลเป็นทศนิยม 1 ตำแหน่ง
+            {
+                const prevHigh = 15.9;
+                const currLow = 16.0;
+                const ans = (prevHigh + currLow) / 2;
+                questions.push({
+                    category: 'ขอบล่าง (ข้อมูลทศนิยม)',
+                    question: `ตารางแจกแจงความถี่ชุดหนึ่งมีสองอันตรภาคชั้นที่ติดกันคือ 12.0 – 15.9 และ 16.0 – 19.9 ขอบล่างของอันตรภาคชั้น 16.0 – 19.9 เท่ากับข้อใด`,
+                    choices: generateNumericChoices(ans, 0.05, 2),
+                    explanation: `ขอบล่าง $= \\frac{15.9 + 16.0}{2} = 15.95$`
+                });
+            }
+
+            // ข้อ 10: หาความกว้างของอันตรภาคชั้น (I)
+            {
+                const low = randChoice([21, 35, 40]);
+                const I = randChoice([5, 7, 10]);
+                const high = low + I - 1;
+                questions.push({
+                    category: 'ความกว้างอันตรภาคชั้น (I)',
+                    question: `อันตรภาคชั้น ${low} – ${high} (ข้อมูลเป็นจำนวนเต็ม) มีความกว้างของอันตรภาคชั้น ($I$) เท่ากับเท่าใด`,
+                    choices: generateNumericChoices(I, 1, 0),
+                    explanation: `$I = \\text{ขอบบน} - \\text{ขอบล่าง} = (${high + 0.5}) - (${low - 0.5}) = ${I}$ (ระวัง: ไม่ใช่ ${high} - ${low} = ${I - 1})`
+                });
+            }
+
+            // ข้อ 11: จุดกึ่งกลางชั้น (x_i)
+            {
+                const low = randChoice([21, 31, 41]);
+                const high = low + 9;
+                const ans = (low + high) / 2;
+                questions.push({
+                    category: 'จุดกึ่งกลางชั้น (x_i)',
+                    question: `จุดกึ่งกลางชั้น ($x_i$) ของอันตรภาคชั้น ${low} – ${high} เท่ากับข้อใด`,
+                    choices: generateNumericChoices(ans, 0.5, 1),
+                    explanation: `$x_i = \\frac{${low} + ${high}}{2} = ${fmtNum(ans, 1)}$`
+                });
+            }
+
+            // ข้อ 12: หาขีดจำกัดล่างและบนเมื่อทราบจุดกึ่งกลางชั้นและความกว้าง (I)
+            {
+                const mid = randChoice([25, 35, 45]);
+                const I = 10;
+                questions.push({
+                    category: 'องค์ประกอบอันตรภาคชั้น',
+                    question: `อันตรภาคชั้นหนึ่งมีจุดกึ่งกลางชั้นเท่ากับ ${mid} และมีความกว้างของอันตรภาคชั้นเท่ากับ ${I} ขอบล่างและขอบบนของอันตรภาคชั้นนี้คือข้อใด`,
+                    choices: shuffleArray([
+                        { text: `ขอบล่าง ${mid - 5} และขอบบน ${mid + 5}`, isCorrect: true },
+                        { text: `ขอบล่าง ${mid - 10} และขอบบน ${mid + 10}`, isCorrect: false },
+                        { text: `ขอบล่าง ${mid - 4.5} และขอบบน ${mid + 4.5}`, isCorrect: false },
+                        { text: `ขอบล่าง ${mid} และขอบบน ${mid + 10}`, isCorrect: false }
+                    ]),
+                    explanation: `ขอบล่าง $= x_i - \\frac{I}{2} = ${mid} - 5 = ${mid - 5}$ และขอบบน $= x_i + \\frac{I}{2} = ${mid} + 5 = ${mid + 5}$`
+                });
+            }
+
+            // ข้อ 13: ความสัมพันธ์ของจุดกึ่งกลางชั้นที่อยู่ติดกัน
+            {
+                const x1 = randInt(12, 20);
+                const I = randChoice([5, 8, 10]);
+                const ans = x1 + 2 * I;
+                questions.push({
+                    category: 'จุดกึ่งกลางชั้น (x_i)',
+                    question: `ตารางแจกแจงความถี่ชุดหนึ่งมีแต่ละอันตรภาคชั้นกว้างเท่ากันคือ ${I} หน่วย ถ้าจุดกึ่งกลางชั้นที่ 1 เท่ากับ ${x1} แล้วจุดกึ่งกลางชั้นที่ 3 จะเท่ากับเท่าใด`,
+                    choices: generateNumericChoices(ans, I / 2, 0),
+                    explanation: `จุดกึ่งกลางชั้นจะเพิ่มขึ้นทีละ $I = ${I}$ ดังนั้น $x_3 = ${x1} + 2(${I}) = ${ans}$`
+                });
+            }
+
+            // ข้อ 14: การคำนวณหาจำนวนชั้นเบื้องต้นจากพิสัยและความกว้าง
+            {
+                const range = randChoice([48, 56, 63]);
+                const I = randChoice([8, 9, 10]);
+                const ans = Math.ceil(range / I);
+                questions.push({
+                    category: 'การสร้างตารางแจกแจงความถี่',
+                    question: `ข้อมูลชุดหนึ่งมีพิสัยเท่ากับ ${range} หากต้องการสร้างตารางแจกแจงความถี่ให้แต่ละอันตรภาคชั้นมีความกว้างเท่ากับ ${I} ควรสร้างตารางทั้งหมดกี่อันตรภาคชั้น`,
+                    choices: generateNumericChoices(ans, 1, 0, ' ชั้น'),
+                    explanation: `จำนวนชั้น $= \\frac{\\text{พิสัย}}{I} = \\frac{${range}}{${I}} = ${fmtNum(range/I, 2)}$ ปัดขึ้นเป็นจำนวนเต็มได้ ${ans} ชั้น`
+                });
+            }
+
+            // ข้อ 15: ข้อใดกล่าวถูกต้องเกี่ยวกับขอบบนและขอบล่าง
+            questions.push({
+                category: 'แนวคิดขอบล่าง-ขอบบน',
+                question: `ในตารางแจกแจงความถี่ที่แต่ละอันตรภาคชั้นเรียงต่อเนื่องกัน ข้อใดกล่าวถูกต้องเสมอ`,
+                choices: shuffleArray([
+                    { text: 'ขอบบนของอันตรภาคชั้นที่ $k$ จะเท่ากับขอบล่างของอันตรภาคชั้นที่ $k+1$ เสมอ', isCorrect: true },
+                    { text: 'ขีดจำกัดบนของชั้นที่ $k$ จะเท่ากับขีดจำกัดล่างของชั้นที่ $k+1$ เสมอ', isCorrect: false },
+                    { text: 'จุดกึ่งกลางชั้นจะเท่ากับความกว้างของอันตรภาคชั้นหารด้วย 2 เสมอ', isCorrect: false },
+                    { text: 'ผลต่างระหว่างขอบบนกับขีดจำกัดบนของทุกชั้นจะเท่ากับ 1 เสมอ', isCorrect: false }
+                ]),
+                explanation: `จุดเชื่อมรอยต่อระหว่างสองชั้นที่ติดกันคือ "ขอบบนของชั้นก่อนหน้า = ขอบล่างของชั้นถัดไป"`
+            });
+
+            // ข้อ 16: หาค่าเฉลี่ยเลขคณิตจากจุดกึ่งกลางชั้นและความถี่ (3 ชั้น)
+            {
+                const m = randChoice([15, 25, 35]);
+                const ans = m;
+                questions.push({
+                    category: 'ค่าเฉลี่ยจากตาราง (x̄)',
+                    question: `ตารางแจกแจงความถี่ 3 ชั้น มีจุดกึ่งกลางชั้น ($x_i$) เป็น ${m-10}, ${m} และ ${m+10} และมีความถี่ ($f_i$) เป็น 3, 4 และ 3 ตามลำดับ ค่าเฉลี่ยเลขคณิต ($\\bar{x}$) เท่ากับเท่าใด`,
+                    choices: generateNumericChoices(ans, 2, 0),
+                    explanation: `$\\bar{x} = \\frac{3(${m-10}) + 4(${m}) + 3(${m+10})}{3+4+3} = \\frac{${10*m}}{10} = ${ans}$`
+                });
+            }
+
+            // ข้อ 17: หาค่าเฉลี่ยเลขคณิตจากช่วงชั้นจริง (3 ชั้น)
+            {
+                const shift = randChoice([0, 5, 10]);
+                const x1 = 3 + shift, x2 = 8 + shift, x3 = 13 + shift;
+                questions.push({
+                    category: 'ค่าเฉลี่ยจากตาราง (x̄)',
+                    question: `คะแนนสอบของนักเรียน 10 คน แบ่งเป็น 3 ชั้น คือ ${1+shift}–${5+shift} (2 คน), ${6+shift}–${10+shift} (6 คน) และ ${11+shift}–${15+shift} (2 คน) ค่าเฉลี่ยเลขคณิตโดยประมาณเท่ากับกี่คะแนน`,
+                    choices: generateNumericChoices(x2, 1, 0, ' คะแนน'),
+                    explanation: `จุดกึ่งกลางชั้นคือ ${x1}, ${x2}, ${x3} จะได้ $\\bar{x} = \\frac{2(${x1}) + 6(${x2}) + 2(${x3})}{10} = ${x2}$ คะแนน`
+                });
+            }
+
+            // ข้อ 18: หาผลรวม \sum f_i x_i เมื่อทราบ N และ \bar{x}
+            {
+                const N = randChoice([25, 30, 40]);
+                const xbar = randInt(52, 68);
+                const ans = N * xbar;
+                questions.push({
+                    category: 'ค่าเฉลี่ยจากตาราง (x̄)',
+                    question: `ในการคำนวณค่าเฉลี่ยเลขคณิตจากตารางแจกแจงความถี่ที่มีข้อมูลทั้งหมด $N = ${N}$ จำนวน พบว่าได้ $\\bar{x} = ${xbar}$ ค่าของ $\\sum f_i x_i$ เท่ากับข้อใด`,
+                    choices: generateNumericChoices(ans, 30, 0),
+                    explanation: `จาก $\\bar{x} = \\frac{\\sum f_i x_i}{N}$ จะได้ $\\sum f_i x_i = N\\bar{x} = ${N} \\times ${xbar} = ${ans}$`
+                });
+            }
+
+            // ข้อ 19: หาความถี่ที่หายไปในตารางเมื่อทราบค่าเฉลี่ยเลขคณิต
+            {
+                const xbarGiven = 22;
+                questions.push({
+                    category: 'ประยุกต์ค่าเฉลี่ยจากตาราง',
+                    question: `ตารางแจกแจงความถี่มีจุดกึ่งกลางชั้น 3 ชั้น คือ 10, 20 และ 30 โดยมีความถี่เป็น 2, $k$ และ 6 ตามลำดับ ถ้าค่าเฉลี่ยเลขคณิตเท่ากับ ${xbarGiven} แล้ว $k$ มีค่าเท่าใด`,
+                    choices: generateNumericChoices(12, 2, 0),
+                    explanation: `$\\frac{2(10) + 20k + 6(30)}{2 + k + 6} = 22 \\Rightarrow 200 + 20k = 176 + 22k \\Rightarrow 2k = 24 \\Rightarrow k = 12$`
+                });
+            }
+
+            // ข้อ 20: หาส่วนเบี่ยงเบนมาตรฐานประชากร (\sigma) จากตารางแจกแจงความถี่
+            {
+                const mid = randChoice([20, 30, 40]);
+                questions.push({
+                    category: 'ส่วนเบี่ยงเบนมาตรฐานจากตาราง',
+                    question: `ข้อมูลประชากรชุดหนึ่งมีตารางแจกแจงความถี่ 3 ชั้น โดยมีจุดกึ่งกลางชั้น ($x_i$) เป็น ${mid - 10}, ${mid}, ${mid + 10} และความถี่ ($f_i$) เป็น 8, 9, 8 ตามลำดับ ส่วนเบี่ยงเบนมาตรฐาน ($\\sigma$) เท่ากับเท่าใด`,
+                    choices: generateNumericChoices(8, 1, 0),
+                    explanation: `$N = 25$, $\\mu = ${mid}$ และ $\\sum f_i(x_i - \\mu)^2 = 8(-10)^2 + 9(0)^2 + 8(10)^2 = 1600$ ดังนั้น $\\sigma^2 = \\frac{1600}{25} = 64 \\Rightarrow \\sigma = 8$`
+                });
+            }
+
+            // ข้อ 21: หาความแปรปรวนกลุ่มตัวอย่าง (s^2) จากตารางแจกแจงความถี่ (หารด้วย N - 1)
+            {
+                const mid = randChoice([10, 20, 30]);
+                questions.push({
+                    category: 'ความแปรปรวนตัวอย่างจากตาราง',
+                    question: `กลุ่มตัวอย่างขนาด $N = 9$ มีจุดกึ่งกลางชั้นเป็น ${mid - 6}, ${mid}, ${mid + 6} และความถี่เป็น 2, 5, 2 ตามลำดับ ความแปรปรวนของกลุ่มตัวอย่าง ($s^2$) เท่ากับข้อใด`,
+                    choices: generateNumericChoices(18, 2, 0),
+                    explanation: `$\\bar{x} = ${mid}$, $\\sum f_i(x_i - \\bar{x})^2 = 2(-6)^2 + 5(0)^2 + 2(6)^2 = 144$ หารด้วย $N - 1 = 8$ จะได้ $s^2 = \\frac{144}{8} = 18$`
+                });
+            }
+
+            // ข้อ 22: สูตรคำนวณส่วนเบี่ยงเบนมาตรฐานแบบเร็วจากตารางแจกแจงความถี่
+            questions.push({
+                category: 'สูตรส่วนเบี่ยงเบนมาตรฐาน',
+                question: `ข้อใดคือสูตรการหาความแปรปรวนของประชากร ($\\sigma^2$) จากข้อมูลแบบตารางแจกแจงความถี่ที่ถูกต้อง`,
+                choices: shuffleArray([
+                    { text: '$\\sigma^2 = \\frac{\\sum_{i=1}^{k} f_i x_i^2}{N} - \\mu^2$', isCorrect: true },
+                    { text: '$\\sigma^2 = \\frac{\\sum_{i=1}^{k} (f_i x_i)^2}{N} - \\mu^2$', isCorrect: false },
+                    { text: '$\\sigma^2 = \\frac{\\sum_{i=1}^{k} f_i x_i}{N} - \\mu^2$', isCorrect: false },
+                    { text: '$\\sigma^2 = \\frac{\\sum_{i=1}^{k} x_i^2}{N} - \\mu^2$', isCorrect: false }
+                ]),
+                explanation: `ต้องนำความถี่ $f_i$ คูณกับ $x_i^2$ ในแต่ละชั้นก่อนรวมกัน แล้วหารด้วย $N$ จากนั้นลบด้วย $\\mu^2$`
+            });
+
+            // ข้อ 23: ประยุกต์ใช้สูตรแบบเร็วจากตารางเมื่อกำหนดค่า \sum f_i x_i^2
+            {
+                const N = 20;
+                const mu = 10;
+                const varAns = randChoice([9, 16, 25]);
+                const sumFx2 = N * (varAns + mu * mu);
+                questions.push({
+                    category: 'สูตรแบบเร็วจากตาราง',
+                    question: `ตารางแจกแจงความถี่ของประชากรมี $N = ${N}$, $\\mu = ${mu}$ และ $\\sum f_i x_i^2 = ${sumFx2}$ ส่วนเบี่ยงเบนมาตรฐาน ($\\sigma$) เท่ากับเท่าใด`,
+                    choices: generateNumericChoices(Math.sqrt(varAns), 1, 0),
+                    explanation: `$\\sigma^2 = \\frac{${sumFx2}}{${N}} - ${mu}^2 = ${sumFx2/N} - 100 = ${varAns} \\Rightarrow \\sigma = ${Math.sqrt(varAns)}$`
+                });
+            }
+
+            // ข้อ 24: นิยามของชั้นปลายเปิด
+            questions.push({
+                category: 'ชั้นปลายเปิด (Open-ended)',
+                question: `ลักษณะของตารางแจกแจงความถี่ในข้อใดจัดเป็น <strong>ตารางที่มีชั้นปลายเปิด (Open-ended classes)</strong>`,
+                choices: shuffleArray([
+                    { text: 'ตารางที่มีอันตรภาคชั้นระบุว่า "ต่ำกว่า 30 คะแนน" หรือ "80 คะแนนขึ้นไป"', isCorrect: true },
+                    { text: 'ตารางที่มีความกว้างของแต่ละอันตรภาคชั้นไม่เท่ากันทุกชั้น', isCorrect: false },
+                    { text: 'ตารางที่มีอันตรภาคชั้นบางชั้นมีความถี่เท่ากับ 0', isCorrect: false },
+                    { text: 'ตารางแจกแจงความถี่แบบไม่จัดกลุ่มที่มีข้อมูลซ้ำกันหลายตัว', isCorrect: false }
+                ]),
+                explanation: `ชั้นปลายเปิดคืออันตรภาคชั้นแรกไม่มีขีดจำกัดล่าง หรืออันตรภาคชั้นสุดท้ายไม่มีขีดจำกัดบน เช่น "ต่ำกว่า..." หรือ "...ขึ้นไป"`
+            });
+
+            // ข้อ 25: ค่าสถิติที่ไม่สามารถหาได้เมื่อมีชั้นปลายเปิด
+            questions.push({
+                category: 'แนวสอบ: ชั้นปลายเปิด',
+                question: `หากตารางแจกแจงความถี่มีอันตรภาคชั้นสุดท้ายระบุว่า <strong>"90 คะแนนขึ้นไป"</strong> ค่าสถิติคู่ใดต่อไปนี้ <strong>ไม่สามารถ</strong> คำนวณหาค่าที่แน่นอนได้`,
+                choices: shuffleArray([
+                    { text: 'ค่าเฉลี่ยเลขคณิต ($\\bar{x}$) และส่วนเบี่ยงเบนมาตรฐาน ($s$)', isCorrect: true },
+                    { text: 'มัธยฐาน ($Me$) และฐานนิยม ($Mo$)', isCorrect: false },
+                    { text: 'ความถี่สะสม ($F$) และความถี่สัมพัทธ์ ($\\frac{f_i}{N}$)', isCorrect: false },
+                    { text: 'ควอร์ไทล์ที่ 2 ($Q_2$) และเปอร์เซ็นไทล์ที่ 50 ($P_{50}$)', isCorrect: false }
+                ]),
+                explanation: `ชั้น "90 คะแนนขึ้นไป" ไม่ทราบขอบบน จึงหาจุดกึ่งกลางชั้น ($x_i$) ไม่ได้ ส่งผลให้หา $\\bar{x}$ และ $s$ ไม่ได้`
+            });
+
+            // ข้อ 26: เหตุผลทางคณิตศาสตร์ที่ชั้นปลายเปิดหา \bar{x} ไม่ได้
+            questions.push({
+                category: 'แนวสอบ: ชั้นปลายเปิด',
+                question: `เหตุผลสำคัญที่ทำให้ตารางแจกแจงความถี่ที่มีชั้นปลายเปิดไม่สามารถหาค่าเฉลี่ยเลขคณิต ($\\bar{x}$) ได้คือข้อใด`,
+                choices: shuffleArray([
+                    { text: 'ไม่สามารถหาจุดกึ่งกลางชั้น ($x_i$) ของชั้นปลายเปิดเพื่อใช้เป็นตัวแทนข้อมูลได้', isCorrect: true },
+                    { text: 'ไม่สามารถหาผลรวมความถี่ทั้งหมด ($N$) ของตารางแจกแจงความถี่ได้', isCorrect: false },
+                    { text: 'ไม่สามารถสร้างช่องความถี่สะสม ($F$) ในตารางแจกแจงความถี่ได้', isCorrect: false },
+                    { text: 'ข้อมูลในตารางที่มีชั้นปลายเปิดไม่มีการกระจายตัวของข้อมูล', isCorrect: false }
+                ]),
+                explanation: `สูตร $\\bar{x} = \\frac{\\sum f_i x_i}{N}$ จำเป็นต้องทราบจุดกึ่งกลางชั้น $x_i$ ของทุกชั้น แต่ชั้นเปิดหา $x_i$ ไม่ได้`
+            });
+
+            // ข้อ 27: การเลือกใช้ค่ากลางเมื่อตารางมีชั้นปลายเปิด
+            questions.push({
+                category: 'การเลือกใช้ค่ากลาง',
+                question: `ในการรายงานสถิติรายได้ของประชากรซึ่งจัดทำเป็นตารางแจกแจงความถี่ที่มีชั้นบนสุดเป็น <strong>"รายได้ 200,000 บาทขึ้นไป"</strong> ควรเลือกใช้ค่ากลางใดเป็นตัวแทนรายได้ของประชากรกลุ่มนี้`,
+                choices: shuffleArray([
+                    { text: 'มัธยฐาน ($Me$)', isCorrect: true },
+                    { text: 'ค่าเฉลี่ยเลขคณิต ($\\bar{x}$)', isCorrect: false },
+                    { text: 'ค่าเฉลี่ยเลขคณิตรวม ($\\bar{x}_{\\text{รวม}}$)', isCorrect: false },
+                    { text: 'ค่ากึ่งกลางพิสัย (Midrange)', isCorrect: false }
+                ]),
+                explanation: `ตารางที่มีชั้นปลายเปิดสามารถหามัธยฐาน ($Me$) ได้โดยไม่ต้องใช้ค่าขอบเขตของชั้นแรกหรือชั้นสุดท้าย`
+            });
+
+            // ข้อ 28: ค่าการกระจายที่ไม่สามารถหาได้เมื่อมีชั้นปลายเปิด
+            questions.push({
+                category: 'การวัดการกระจายกับชั้นปลายเปิด',
+                question: `ตารางแจกแจงความถี่ที่มีชั้นแรกเป็น <strong>"น้อยกว่า 20"</strong> และชั้นสุดท้ายเป็น <strong>"80 ขึ้นไป"</strong> จะส่งผลให้ไม่สามารถหาค่าการกระจายในข้อใดได้`,
+                choices: shuffleArray([
+                    { text: 'พิสัย ($\\text{Range}$) และส่วนเบี่ยงเบนมาตรฐาน ($s$)', isCorrect: true },
+                    { text: 'พิสัยระหว่างควอร์ไทล์ ($\\text{IQR} = Q_3 - Q_1$)', isCorrect: false },
+                    { text: 'ความถี่สัมพัทธ์ของชั้นตรงกลาง', isCorrect: false },
+                    { text: 'ตำแหน่งของมัธยฐานและควอร์ไทล์', isCorrect: false }
+                ]),
+                explanation: `เมื่อไม่ทราบค่าต่ำสุดและค่าสูงสุดที่แน่นอน ย่อมไม่สามารถหาพิสัย ($x_{\\max} - x_{\\min}$) และหา $s$ ไม่ได้ แต่ยังหา $Q_1, Q_3$ และ $\\text{IQR}$ ได้`
+            });
+
+            // ข้อ 29: ระบุชั้นที่มีมัธยฐานในตารางปลายเปิด
+            {
+                questions.push({
+                    category: 'การหามัธยฐานในตารางปลายเปิด',
+                    question: `ตารางแจกแจงความถี่คะแนนสอบของนักเรียน 40 คน แบ่งเป็น 4 ชั้น คือ ต่ำกว่า 40 (6 คน), 40–59 (10 คน), 60–79 (15 คน) และ 80 ขึ้นไป (9 คน) มัธยฐานของคะแนนสอบชุดนี้ตกอยู่ในอันตรภาคชั้นใด`,
+                    choices: shuffleArray([
+                        { text: '60 – 79', isCorrect: true },
+                        { text: '40 – 59', isCorrect: false },
+                        { text: 'ต่ำกว่า 40', isCorrect: false },
+                        { text: '80 ขึ้นไป', isCorrect: false }
+                    ]),
+                    explanation: `ตำแหน่งมัธยฐาน $= \\frac{40}{2} = 20$ ความถี่สะสมถึงชั้น 40–59 คือ $6 + 10 = 16$ และถึงชั้น 60–79 คือ $16 + 15 = 31$ ดังนั้นคนที่ 20 อยู่ในชั้น 60 – 79`
+                });
+            }
+
+            // ข้อ 30: วิเคราะห์ข้อความถูก-ผิดเกี่ยวกับตารางแจกแจงความถี่
+            questions.push({
+                category: 'สรุปแนวคิดตารางแจกแจงความถี่',
+                question: `พิจารณาข้อความต่อไปนี้ ข้อใดกล่าว <strong>ไม่ถูกต้อง</strong>`,
+                choices: shuffleArray([
+                    { text: 'ตารางแจกแจงความถี่ที่มีชั้นปลายเปิดสามารถหาค่าเฉลี่ยเลขคณิตได้โดยประมาณค่าจุดกึ่งกลางชั้นเองเสมอ', isCorrect: true },
+                    { text: 'ความถี่สะสมของอันตรภาคชั้นสุดท้ายจะเท่ากับจำนวนข้อมูลทั้งหมด ($N$) เสมอ', isCorrect: false },
+                    { text: 'ผลรวมของร้อยละของความถี่สัมพัทธ์ทุกชั้นรวมกันจะเท่ากับ 100% เสมอ', isCorrect: false },
+                    { text: 'หากข้อมูลในแต่ละชั้นกระจายตัวสม่ำเสมอ ค่าเฉลี่ยที่คำนวณจากตารางจะใกล้เคียงกับค่าเฉลี่ยจากข้อมูลดิบ', isCorrect: false }
+                ]),
+                explanation: `ในหลักสถิติมาตรฐาน ตารางที่มีชั้นปลายเปิดจะไม่ประมาณจุดกึ่งกลางชั้นเอง เพราะอาจคลาดเคลื่อนรุนแรง จึงถือว่าหาค่าเฉลี่ยเลขคณิตไม่ได้`
+            });
+
+            return questions;
+        }
+
+        // =========================================================================
+        // ฟังก์ชันเรนเดอร์เนื้อหาทั้งหมดและเรียก MathJax 3
+        // =========================================================================
+        function generateAllContent(showToast = false) {
+            const randomCode = Math.floor(100 + Math.random() * 900);
+            document.getElementById('set-code').textContent = `#ST1-${randomCode}`;
+
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('th-TH', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+            document.getElementById('footer-timestamp').textContent = `สร้างเอกสารเมื่อ: ${dateStr} น.`;
+
+            // 1. เรนเดอร์ใบงาน 5 ข้อใหญ่
+            const worksheetContainer = document.getElementById('worksheet-container');
+            const worksheetItems = buildWorksheetItems();
+            worksheetContainer.innerHTML = worksheetItems.map(item => {
+                let linesHtml = '';
+                for (let i = 0; i < item.lines; i++) {
+                    linesHtml += `<div class="writing-line"></div>`;
+                }
+                return `
+                    <div class="worksheet-item border border-slate-300 rounded-2xl p-4 sm:p-5 bg-white shadow-sm">
+                        <div class="flex items-start gap-2.5 mb-2">
+                            <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-800 text-white font-bold text-sm shrink-0 mt-0.5">
+                                ${item.num}
+                            </span>
+                            <div class="flex-1">
+                                <div class="text-xs font-semibold text-indigo-700 mb-0.5">${item.title}</div>
+                                <div class="text-slate-900 font-medium leading-relaxed">${item.prompt}</div>
+                            </div>
+                        </div>
+
+                        <!-- บรรทัดเว้นว่างสำหรับนักเรียนเขียน -->
+                        <div class="mt-2 pl-0 sm:pl-9 space-y-0.5">
+                            ${linesHtml}
+                        </div>
+
+                        <!-- กล่องเฉลยสำหรับครู -->
+                        <div class="teacher-answer-box mt-3 ml-0 sm:ml-9 p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-950 text-sm leading-relaxed">
+                            ${item.solution}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // 2. เรนเดอร์แบบทดสอบปรนัย 30 ข้อ
+            const quizContainer = document.getElementById('quiz-container');
+            const quizQuestions = buildQuizQuestions();
+            const choiceLabels = ['ก', 'ข', 'ค', 'ง'];
+
+            quizContainer.innerHTML = quizQuestions.map((q, index) => {
+                const qNum = index + 1;
+                const choicesHtml = q.choices.map((ch, cIdx) => `
+                    <div class="choice-item ${ch.isCorrect ? 'is-correct' : ''} flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 bg-slate-50/60 transition">
+                        <span class="choice-badge inline-flex items-center justify-center w-6 h-6 rounded-full border border-slate-400 bg-white text-slate-800 font-bold text-xs shrink-0 mt-0.5">
+                            ${choiceLabels[cIdx]}
+                        </span>
+                        <span class="text-slate-800 text-sm sm:text-base leading-snug">${ch.text}</span>
+                    </div>
+                `).join('');
+
+                return `
+                    <div class="question-card border border-slate-300 rounded-2xl p-4 sm:p-5 bg-white">
+                        <div class="flex items-start justify-between gap-3 mb-3">
+                            <div class="flex items-start gap-2.5">
+                                <span class="font-bold text-indigo-950 bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 rounded-lg text-sm shrink-0 mt-0.5">
+                                    ข้อ ${qNum}
+                                </span>
+                                <div class="font-medium text-slate-900 leading-relaxed">
+                                    ${q.question}
+                                </div>
+                            </div>
+                            <span class="no-print hidden sm:inline-block text-[11px] font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-md shrink-0">
+                                ${q.category}
+                            </span>
+                        </div>
+
+                        <!-- ตัวเลือก 4 ตัวเลือก -->
+                        <div class="choices-grid grid grid-cols-1 sm:grid-cols-2 gap-2.5 pl-0 sm:pl-12">
+                            ${choicesHtml}
+                        </div>
+
+                        <!-- คำอธิบายวิธีคิดสำหรับครู -->
+                        <div class="teacher-answer-box mt-3 ml-0 sm:ml-12 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-sm">
+                            <span class="font-bold text-emerald-800">เฉลยและวิธีคิด:</span> ${q.explanation}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // สั่ง MathJax ประมวลผลสมการใหม่ทั้งหมด
+            if (window.MathJax) {
+                if (typeof MathJax.typesetClear === 'function') {
+                    MathJax.typesetClear();
+                }
+                if (typeof MathJax.typesetPromise === 'function') {
+                    MathJax.typesetPromise().catch((err) => console.error('MathJax error:', err));
+                }
+            }
+
+            if (showToast) {
+                displayToast(`สร้างชุดฝึกใหม่ (#ST1-${randomCode}) พร้อมสุ่มตัวเลขและสลับตัวเลือกแล้ว`);
+            }
+        }
+
+        // =========================================================================
+        // ฟังก์ชันสลับเปิด/ปิด เฉลยสำหรับครู
+        // =========================================================================
+        function toggleAnswers() {
+            isAnswerVisible = !isAnswerVisible;
+            const body = document.body;
+            const btnText = document.getElementById('btn-answer-text');
+            const btn = document.getElementById('btn-toggle-answer');
+
+            if (isAnswerVisible) {
+                body.classList.add('show-answers');
+                btnText.textContent = 'เฉลยสำหรับครู: เปิด';
+                btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
+                btn.classList.add('bg-rose-600', 'hover:bg-rose-500');
+                displayToast('เปิดโหมดเฉลยสำหรับครูเรียบร้อยแล้ว');
+            } else {
+                body.classList.remove('show-answers');
+                btnText.textContent = 'เฉลยสำหรับครู: ปิด';
+                btn.classList.remove('bg-rose-600', 'hover:bg-rose-500');
+                btn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+                displayToast('ปิดโหมดเฉลยแล้ว (โหมดสำหรับนักเรียน)');
+            }
+        }
+
+        // =========================================================================
+        // ฟังก์ชันพิมพ์ / บันทึกเป็น PDF
+        // =========================================================================
+        function printDocument() {
+            window.print();
+        }
+
+        // =========================================================================
+        // กล่องแจ้งเตือนแบบนุ่มนวล (แทนการใช้ alert)
+        // =========================================================================
+        let toastTimer = null;
+        function displayToast(msg) {
+            const toast = document.getElementById('toast-notification');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-3');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-3');
+            }, 3000);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const checkMathJax = setInterval(() => {
+                if (window.MathJax && window.MathJax.typesetPromise) {
+                    clearInterval(checkMathJax);
+                    generateAllContent(false);
+                }
+            }, 100);
+        });
+    </script>
+</body>
+</html>

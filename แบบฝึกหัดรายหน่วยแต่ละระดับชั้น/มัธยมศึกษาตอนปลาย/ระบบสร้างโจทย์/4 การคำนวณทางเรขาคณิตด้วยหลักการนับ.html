@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แบบฝึกทักษะคณิตศาสตร์ ชุดที่ 4: การคำนวณทางเรขาคณิตด้วยหลักการนับ</title>
+    
+    <!-- Google Fonts: Sarabun & Prompt สำหรับเอกสารภาษาไทยที่สวยงามและอ่านง่าย -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- MathJax 3 Configuration & Script -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true,
+                packages: {'[+]': ['ams']}
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+            },
+            startup: {
+                typeset: false // เราจะสั่ง typeset ด้วยตนเองหลังจากสร้างโจทย์เสร็จ
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        /* แก้ปัญหา Tailwind บังคับให้ SVG / MathJax ขึ้นบรรทัดใหม่ */
+        mjx-container {
+            display: inline-grid !important;
+            vertical-align: middle;
+        }
+        mjx-container[display="true"] {
+            display: block !important;
+            margin: 0.75em 0 !important;
+        }
+        mjx-container svg {
+            display: inline !important;
+        }
+
+        /* ตั้งค่าฟอนต์หลัก */
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f1f5f9;
+            color: #1e293b;
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1, h2, h3, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+
+        /* เฟรมหลักความกว้างคงที่ 1200px จัดกึ่งกลางหน้าจอ */
+        .main-frame {
+            width: 1200px;
+            max-width: 100%;
+            margin: 24px auto 48px auto;
+            background-color: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+        }
+
+        /* เส้นบรรทัดจางๆ สำหรับให้นักเรียนเขียนแสดงวิธีคิด/ทดเลข */
+        .writing-lines {
+            background-image: repeating-linear-gradient(
+                to bottom,
+                transparent 0px,
+                transparent 27px,
+                #cbd5e1 28px
+            );
+            line-height: 28px;
+            height: 84px; /* 3 บรรทัดมาตรฐาน */
+            border-left: 3px solid #e2e8f0;
+            padding-left: 12px;
+            margin-top: 8px;
+        }
+
+        /* กล่องข้อสอบแต่ละข้อ - ป้องกันการตัดแบ่งข้ามหน้า */
+        .question-card {
+            break-inside: avoid;
+            page-break-inside: avoid;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 18px 22px;
+            margin-bottom: 18px;
+            background-color: #ffffff;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .question-card:hover {
+            border-color: #cbd5e1;
+        }
+
+        /* หัวข้อหมวดหมู่ - ป้องกันการอยู่ท้ายหน้าโดยไม่มีข้อสอบตามมา */
+        .section-header {
+            break-after: avoid;
+            page-break-after: avoid;
+        }
+
+        /* เส้นประสำหรับกรอกข้อมูลนักเรียน */
+        .dotted-input {
+            border-bottom: 1.5px dotted #475569;
+            display: inline-block;
+            min-width: 140px;
+            height: 22px;
+        }
+
+        /* สถานะเมื่อเปิดโหมดเฉลยสำหรับครู */
+        body.teacher-mode .choice-correct {
+            background-color: #dcfce7 !important;
+            border-color: #22c55e !important;
+            color: #14532d !important;
+            font-weight: 600;
+        }
+
+        body.teacher-mode .solution-box {
+            display: block !important;
+        }
+
+        body.teacher-mode .writing-lines {
+            display: none; /* ซ่อนบรรทัดว่างของนักเรียนเมื่อแสดงเฉลย เพื่อความกระชับ */
+        }
+
+        /* ตั้งค่าสำหรับการพิมพ์ / บันทึกเป็น PDF (A4) */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 12mm 14mm 12mm 14mm;
+            }
+
+            body {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+                font-size: 13.5pt;
+            }
+
+            /* ซ่อนแถบเครื่องมือด้านบนและปุ่มควบคุมทั้งหมด */
+            .no-print {
+                display: none !important;
+            }
+
+            /* ปรับเฟรม 1200px ให้พอดีกับความกว้างกระดาษ A4 100% และลบเงา/ขอบมน */
+            .main-frame {
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+                border-radius: 0 !important;
+            }
+
+            .content-padding {
+                padding: 0 !important;
+            }
+
+            .worksheet-header {
+                border: 1.5px solid #334155 !important;
+                background: #f8fafc !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+                margin-bottom: 14px !important;
+                padding: 14px 18px !important;
+            }
+
+            /* ป้องกันไม่ให้ข้อสอบฉีกขาดข้ามหน้าอย่างเด็ดขาด */
+            .question-card {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+                border: 1px solid #94a3b8 !important;
+                margin-bottom: 12px !important;
+                padding: 12px 16px !important;
+                box-shadow: none !important;
+            }
+
+            .section-header {
+                break-after: avoid !important;
+                page-break-after: avoid !important;
+                margin-top: 14px !important;
+                margin-bottom: 8px !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .writing-lines {
+                background-image: repeating-linear-gradient(
+                    to bottom,
+                    transparent 0px,
+                    transparent 24px,
+                    #94a3b8 25px
+                ) !important;
+                line-height: 25px !important;
+                height: 75px !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            body.teacher-mode .choice-correct {
+                background-color: #e2e8f0 !important;
+                border: 1.5px solid #0f172a !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .solution-box {
+                background-color: #f8fafc !important;
+                border-left: 3px solid #334155 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- แถบเครื่องมือด้านบน (ซ่อนอัตโนมัติเมื่อสั่งพิมพ์) -->
+    <div class="no-print sticky top-0 z-50 bg-slate-900/95 backdrop-blur-md text-white shadow-lg border-b border-slate-700">
+        <div class="max-w-[1200px] mx-auto px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center shadow-inner">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5" />
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="font-heading font-semibold text-base sm:text-lg leading-tight">ระบบสร้างใบงานและแบบทดสอบคณิตศาสตร์</h2>
+                    <p class="text-xs text-slate-300">ชุดที่ 4: การคำนวณทางเรขาคณิตด้วยหลักการนับ (30 ข้อ • สุ่มโจทย์อัตโนมัติ)</p>
+                </div>
+            </div>
+
+            <!-- ปุ่มสั่งการ 3 ปุ่มหลัก -->
+            <div class="flex flex-wrap items-center gap-3">
+                <!-- ปุ่ม 1: สร้างแบบทดสอบใหม่ -->
+                <button id="btn-generate" onclick="generateNewTest()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white font-heading font-medium text-sm shadow-md transition-all cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                    <span>สร้างแบบทดสอบใหม่</span>
+                </button>
+
+                <!-- ปุ่ม 2: เฉลยสำหรับครู -->
+                <button id="btn-teacher-mode" onclick="toggleTeacherMode()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-heading font-medium text-sm shadow-md transition-all cursor-pointer">
+                    <svg id="icon-eye" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                    </svg>
+                    <span id="text-teacher-mode">เฉลยสำหรับครู: ปิด</span>
+                </button>
+
+                <!-- ปุ่ม 3: พิมพ์ / บันทึกเป็น PDF -->
+                <button onclick="window.print()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-slate-950 font-heading font-semibold text-sm shadow-md transition-all cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                    </svg>
+                    <span>พิมพ์ / บันทึกเป็น PDF</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- เฟรมเอกสารหลัก (ความกว้าง 1200px) -->
+    <div class="main-frame">
+        <div class="content-padding p-8 sm:p-10">
+            
+            <!-- ส่วนหัวใบงาน (Worksheet Header) -->
+            <header class="worksheet-header rounded-2xl border-2 border-slate-800 bg-gradient-to-r from-slate-50 via-indigo-50/40 to-slate-50 p-6 mb-8">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-300 pb-4 mb-4">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-heading font-semibold mb-2">
+                            <span>รายวิชาคณิตศาสตร์เพิ่มเติม • หลักการนับเบื้องต้น</span>
+                            <span id="teacher-badge" class="hidden px-2 py-0.5 rounded bg-emerald-600 text-white ml-1">ฉบับเฉลยสำหรับครู</span>
+                        </div>
+                        <h1 class="font-heading text-2xl sm:text-3xl font-bold text-slate-900">
+                            แบบฝึกทักษะคณิตศาสตร์ ชุดที่ 4: การคำนวณทางเรขาคณิตด้วยหลักการนับ
+                        </h1>
+                        <p class="text-sm text-slate-600 mt-1">
+                            เนื้อหา: การสร้างเส้นตรง รูปสามเหลี่ยม รูปสี่เหลี่ยมจากจุดที่กำหนด และการหาจำนวนเส้นทแยงมุมของรูป $n$ เหลี่ยม $\binom{n}{2} - n$
+                        </p>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <div class="inline-block border-2 border-slate-800 rounded-xl px-4 py-2 bg-white text-center">
+                            <div class="text-xs font-heading text-slate-500">รหัสชุดข้อสอบ</div>
+                            <div id="test-seed-code" class="font-heading font-bold text-lg text-indigo-700 tracking-wider">GEO-401</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ช่องกรอกข้อมูลนักเรียน -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-y-3 gap-x-4 text-base text-slate-800 font-medium pt-1">
+                    <div class="sm:col-span-5 flex items-baseline gap-2">
+                        <span class="shrink-0">ชื่อ - นามสกุล:</span>
+                        <span class="dotted-input w-full"></span>
+                    </div>
+                    <div class="sm:col-span-3 flex items-baseline gap-2">
+                        <span class="shrink-0">ชั้น:</span>
+                        <span class="dotted-input w-full"></span>
+                    </div>
+                    <div class="sm:col-span-2 flex items-baseline gap-2">
+                        <span class="shrink-0">เลขที่:</span>
+                        <span class="dotted-input w-full"></span>
+                    </div>
+                    <div class="sm:col-span-2 flex items-baseline gap-2">
+                        <span class="shrink-0">คะแนน:</span>
+                        <span class="dotted-input w-full text-center font-bold text-indigo-700" id="score-display"></span>
+                        <span class="shrink-0">/ 30</span>
+                    </div>
+                </div>
+
+                <!-- คำชี้แจง -->
+                <div class="mt-4 pt-3 border-t border-dashed border-slate-300 text-sm text-slate-700 flex flex-wrap items-center justify-between gap-2">
+                    <p><strong>คำชี้แจง:</strong> ให้นักเรียนเลือกคำตอบที่ถูกต้องที่สุดเพียงข้อเดียว พร้อมแสดงวิธีคิดหรือทดเลขลงในพื้นที่ว่างใต้ข้อสอบแต่ละข้อ</p>
+                    <p class="text-xs text-slate-500">สูตรสำคัญ: $\binom{n}{r} = \frac{n!}{(n-r)!r!}$ และจำนวนเส้นทแยงมุมของรูป $n$ เหลี่ยม $= \binom{n}{2} - n$</p>
+                </div>
+            </header>
+
+            <!-- พื้นที่แสดงข้อสอบทั้ง 30 ข้อ -->
+            <main id="questions-container">
+                <!-- ข้อสอบจะถูกสร้างขึ้นที่นี่โดย JavaScript -->
+            </main>
+
+            <!-- ส่วนท้ายเอกสาร -->
+            <footer class="mt-8 pt-4 border-t border-slate-300 text-center text-xs text-slate-500 flex flex-col sm:flex-row justify-between items-center gap-2">
+                <span>แบบฝึกทักษะคณิตศาสตร์ ชุดที่ 4: การคำนวณทางเรขาคณิตด้วยหลักการนับ</span>
+                <span>จัดทำเพื่อการเรียนรู้และฝึกทักษะการแก้ปัญหาทางคณิตศาสตร์</span>
+            </footer>
+
+        </div>
+    </div>
+
+    <!-- JavaScript สำหรับสุ่มโจทย์ คำนวณคำตอบ และจัดการ UI -->
+    <script>
+        // สถานะโหมดเฉลยสำหรับครู
+        let isTeacherMode = false;
+
+        // ฟังก์ชันทางคณิตศาสตร์: จัดหมู่ n เลือก r
+        function nCr(n, r) {
+            if (r < 0 || r > n) return 0;
+            if (r === 0 || r === n) return 1;
+            if (r > n / 2) r = n - r;
+            let res = 1;
+            for (let i = 1; i <= r; i++) {
+                res = res * (n - i + 1) / i;
+            }
+            return Math.round(res);
+        }
+
+        // สุ่มจำนวนเต็มในช่วง [min, max]
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        // สุ่มเลือกสมาชิก 1 ตัวจากอาร์เรย์
+        function pick(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        // สลับลำดับสมาชิกในอาร์เรย์ (Fisher-Yates Shuffle)
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // สร้างตัวเลือกหลอก (Distractors) ที่สมเหตุสมผล 3 ตัวเลือกไม่ซ้ำกับคำตอบที่ถูกต้อง
+        function buildChoices(correctValue, candidates = [], unit = "") {
+            const set = new Set([correctValue]);
+            
+            // เพิ่มตัวเลือกที่คำนวณจากความเข้าใจผิดที่พบบ่อยก่อน
+            for (const cand of candidates) {
+                if (typeof cand === 'number' && cand > 0 && Number.isInteger(cand) && cand !== correctValue) {
+                    set.add(cand);
+                }
+                if (set.size === 4) break;
+            }
+
+            // หากยังไม่ครบ 4 ตัวเลือก ให้สร้างค่าใกล้เคียง
+            const offsets = [-10, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, 8, 10, 12, 15];
+            let guard = 0;
+            while (set.size < 4 && guard < 100) {
+                guard++;
+                const off = pick(offsets);
+                const val = correctValue + off;
+                if (val > 0 && !set.has(val)) {
+                    set.add(val);
+                }
+            }
+
+            const rawArray = Array.from(set).map(val => ({
+                val: val,
+                text: unit ? `$${val.toLocaleString()}$ ${unit}` : `$${val.toLocaleString()}$`,
+                isCorrect: val === correctValue
+            }));
+
+            return shuffle(rawArray);
+        }
+
+        // สร้างชุดโจทย์ทั้ง 30 ข้อ แบ่งเป็น 4 ส่วนตามโครงสร้างเนื้อหา
+        function createAllQuestions() {
+            const questions = [];
+
+            // =========================================================================
+            // ส่วนที่ 1: การเลือกจุดสร้างเส้นตรง (ข้อ 1 - 8)
+            // =========================================================================
+
+            // ข้อ 1: จุด n จุด ไม่มี 3 จุดใดอยู่บนแนวเส้นตรงเดียวกัน
+            {
+                const n = randInt(8, 15);
+                const ans = nCr(n, 2);
+                questions.push({
+                    section: 1,
+                    question: `กำหนดจุดบนระนาบจำนวน $${n}$ จุด โดยไม่มี $3$ จุดใดๆ อยู่บนแนวเส้นตรงเดียวกัน จะสามารถลากเส้นตรงเชื่อมจุดเหล่านี้ได้ทั้งหมดกี่เส้น`,
+                    choices: buildChoices(ans, [n * (n - 1), n * 2, nCr(n, 3), ans - 1], "เส้น"),
+                    solution: `การสร้างเส้นตรง $1$ เส้น ต้องเลือกจุด $2$ จุด จากทั้งหมด $${n}$ จุด และไม่มีจุดซ้ำแนวเดียวกัน<br>ดังนั้น จำนวนเส้นตรง $= \\binom{${n}}{2} = \\frac{${n} \\times ${n-1}}{2} = ${ans}$ เส้น`
+                });
+            }
+
+            // ข้อ 2: จุด n จุด มี k จุดอยู่บนแนวเส้นตรงเดียวกัน
+            {
+                const n = randInt(10, 14);
+                const k = randInt(4, 6);
+                const ans = nCr(n, 2) - nCr(k, 2) + 1;
+                questions.push({
+                    section: 1,
+                    question: `มีจุดอยู่บนระนาบทั้งหมด $${n}$ จุด ในจำนวนนี้มีอยู่ $${k}$ จุดที่อยู่บนแนวเส้นตรงเดียวกัน นอกนั้นไม่มี $3$ จุดใดอยู่บนแนวเส้นตรงเดียวกันเลย จะสร้างเส้นตรงที่ผ่านจุดเหล่านี้ได้กี่เส้น`,
+                    choices: buildChoices(ans, [nCr(n, 2) - nCr(k, 2), nCr(n, 2), nCr(n - k, 2) + 1, ans + 2], "เส้น"),
+                    solution: `เลือก $2$ จุดจากทั้งหมด หักคู่ที่อยู่บนเส้นตรงเดียวกันออก แล้วบวกเส้นตรงเส้นนั้นกลับคืน $1$ เส้น<br>จำนวนเส้นตรง $= \\binom{${n}}{2} - \\binom{${k}}{2} + 1 = ${nCr(n,2)} - ${nCr(k,2)} + 1 = ${ans}$ เส้น`
+                });
+            }
+
+            // ข้อ 3: จุดบนเส้นขนาน 2 เส้น (เส้นละ a และ b จุด)
+            {
+                const a = randInt(4, 7);
+                const b = randInt(5, 8);
+                const total = a + b;
+                const ans = a * b + 2;
+                questions.push({
+                    section: 1,
+                    question: `กำหนดเส้นตรง $L_1$ และ $L_2$ ขนานกัน บนเส้นตรง $L_1$ มีจุดอยู่ $${a}$ จุด และบนเส้นตรง $L_2$ มีจุดอยู่ $${b}$ จุด จะสามารถลากเส้นตรงเชื่อมจุดเหล่านี้ได้ทั้งหมดกี่เส้น`,
+                    choices: buildChoices(ans, [a * b, nCr(total, 2), a * b + 1, nCr(a, 2) + nCr(b, 2)], "เส้น"),
+                    solution: `เส้นตรงเกิดจากการเลือกจุดบน $L_1$ ($1$ จุด) เชื่อมกับจุดบน $L_2$ ($1$ จุด) รวมกับเส้นตรง $L_1$ และ $L_2$ เองอีก $2$ เส้น<br>จำนวนเส้นตรง $= (${a} \\times ${b}) + 2 = ${a * b} + 2 = ${ans}$ เส้น`
+                });
+            }
+
+            // ข้อ 4: จุดบนเส้นรอบวงของวงกลม n จุด (คอร์ด / เส้นตรงผ่านจุด)
+            {
+                const n = randInt(9, 16);
+                const ans = nCr(n, 2);
+                questions.push({
+                    section: 1,
+                    question: `กำหนดจุดที่แตกต่างกันบนเส้นรอบวงของวงกลมวงหนึ่งจำนวน $${n}$ จุด จะสามารถลากคอร์ดเชื่อมจุดเหล่านี้ได้ทั้งหมดกี่เส้น`,
+                    choices: buildChoices(ans, [n * (n - 1), nCr(n, 2) - n, n * 2, ans + n], "เส้น"),
+                    solution: `จุดบนเส้นรอบวงของวงกลมไม่มี $3$ จุดใดอยู่บนแนวเส้นตรงเดียวกัน คอร์ด $1$ เส้นเกิดจากการเลือกจุด $2$ จุด<br>จำนวนคอร์ด $= \\binom{${n}}{2} = \\frac{${n} \\times ${n-1}}{2} = ${ans}$ เส้น`
+                });
+            }
+
+            // ข้อ 5: จุดทั้งหมด n จุด มีจุดอยู่บนแนวเส้นตรงเดียวกัน 2 กลุ่ม (k1 จุด และ k2 จุด)
+            {
+                const k1 = randInt(3, 4);
+                const k2 = randInt(4, 5);
+                const other = randInt(3, 5);
+                const n = k1 + k2 + other;
+                const ans = nCr(n, 2) - nCr(k1, 2) - nCr(k2, 2) + 2;
+                questions.push({
+                    section: 1,
+                    question: `มีจุดทั้งหมด $${n}$ จุด โดยในจำนวนนี้มีกลุ่มจุดที่อยู่บนแนวเส้นตรงเดียวกัน $2$ กลุ่ม กลุ่มแรกมี $${k1}$ จุด กลุ่มที่สองมี $${k2}$ จุด (ทั้งสองกลุ่มไม่มีจุดร่วมกัน) และจุดที่เหลือไม่มี $3$ จุดใดอยู่บนเส้นตรงเดียวกัน จะสร้างเส้นตรงได้กี่เส้น`,
+                    choices: buildChoices(ans, [nCr(n, 2) - nCr(k1, 2) - nCr(k2, 2), nCr(n, 2), ans - 2, ans + 1], "เส้น"),
+                    solution: `จำนวนเส้นตรง $= \\binom{${n}}{2} - \\binom{${k1}}{2} - \\binom{${k2}}{2} + 2 = ${nCr(n,2)} - ${nCr(k1,2)} - ${nCr(k2,2)} + 2 = ${ans}$ เส้น`
+                });
+            }
+
+            // ข้อ 6: จุดบนด้านทั้ง 3 ของรูปสามเหลี่ยม (ไม่นับจุดยอดมุม)
+            {
+                const a = randInt(3, 5);
+                const b = randInt(3, 5);
+                const c = randInt(4, 6);
+                const total = a + b + c;
+                const ans = nCr(total, 2) - nCr(a, 2) - nCr(b, 2) - nCr(c, 2) + 3;
+                questions.push({
+                    section: 1,
+                    question: `กำหนดจุดบนด้านทั้งสามของรูปสามเหลี่ยมรูปหนึ่ง (ไม่รวมจุดยอดมุม) ด้านละ $${a}$ จุด, $${b}$ จุด และ $${c}$ จุด ตามลำดับ จะสามารถสร้างเส้นตรงที่ผ่านจุดเหล่านี้อย่างน้อย $2$ จุด ได้ทั้งหมดกี่เส้น`,
+                    choices: buildChoices(ans, [a*b + b*c + a*c, nCr(total, 2), ans - 3, nCr(total, 2) - nCr(a,2) - nCr(b,2) - nCr(c,2)], "เส้น"),
+                    solution: `มีจุดทั้งหมด $${total}$ จุด อยู่บนด้านของสามเหลี่ยม $3$ แนว แนวละ $${a}, ${b}, ${c}$ จุด<br>จำนวนเส้นตรง $= \\binom{${total}}{2} - \\binom{${a}}{2} - \\binom{${b}}{2} - \\binom{${c}}{2} + 3 = ${nCr(total,2)} - ${nCr(a,2)} - ${nCr(b,2)} - ${nCr(c,2)} + 3 = ${ans}$ เส้น`
+                });
+            }
+
+            // ข้อ 7: โจทย์ย้อนกลับ หาจำนวนจุด n เมื่อทราบจำนวนเส้นตรง (ไม่มี 3 จุดอยู่บนเส้นตรงเดียวกัน)
+            {
+                const n = randInt(9, 15);
+                const lines = nCr(n, 2);
+                questions.push({
+                    section: 1,
+                    question: `กำหนดจุดจำนวน $n$ จุดบนระนาบ โดยไม่มี $3$ จุดใดอยู่บนแนวเส้นตรงเดียวกัน ถ้าสามารถลากเส้นตรงเชื่อมจุดเหล่านี้ได้ทั้งหมด $${lines}$ เส้น แล้วค่าของ $n$ ตรงกับข้อใด`,
+                    choices: buildChoices(n, [n - 1, n + 1, n + 2, n - 2], "จุด"),
+                    solution: `จาก $\\binom{n}{2} = ${lines} \\Rightarrow \\frac{n(n-1)}{2} = ${lines} \\Rightarrow n(n-1) = ${lines * 2}$<br>เนื่องจาก $${n} \\times ${n-1} = ${lines * 2}$ ดังนั้น $n = ${n}$ จุด`
+                });
+            }
+
+            // ข้อ 8: จุดบนด้านทั้ง 4 ของรูปสี่เหลี่ยม (ไม่นับจุดยอดมุม)
+            {
+                const k = randInt(3, 4);
+                const total = 4 * k;
+                const ans = nCr(total, 2) - 4 * nCr(k, 2) + 4;
+                questions.push({
+                    section: 1,
+                    question: `บนด้านทั้ง $4$ ด้านของรูปสี่เหลี่ยมจัตุรัสรูปหนึ่ง มีจุดอยู่ด้านละ $${k}$ จุด (ไม่นับจุดยอดมุมของรูปสี่เหลี่ยม) จะสามารถลากเส้นตรงผ่านจุดเหล่านี้ได้ทั้งหมดกี่เส้น`,
+                    choices: buildChoices(ans, [nCr(total, 2), nCr(total, 2) - 4 * nCr(k, 2), 6 * k * k, ans + 4], "เส้น"),
+                    solution: `มีจุดทั้งหมด $4 \\times ${k} = ${total}$ จุด อยู่บนด้านทั้ง $4$ ด้าน ด้านละ $${k}$ จุด<br>จำนวนเส้นตรง $= \\binom{${total}}{2} - 4\\binom{${k}}{2} + 4 = ${nCr(total,2)} - 4(${nCr(k,2)}) + 4 = ${ans}$ เส้น`
+                });
+            }
+
+            // =========================================================================
+            // ส่วนที่ 2: การเลือกจุดสร้างรูปสามเหลี่ยม (ข้อ 9 - 18)
+            // =========================================================================
+
+            // ข้อ 9: จุด n จุด ไม่มี 3 จุดใดอยู่บนแนวเส้นตรงเดียวกัน
+            {
+                const n = randInt(7, 12);
+                const ans = nCr(n, 3);
+                questions.push({
+                    section: 2,
+                    question: `มีจุดอยู่บนระนาบจำนวน $${n}$ จุด โดยไม่มี $3$ จุดใดๆ อยู่บนแนวเส้นตรงเดียวกัน จะสามารถสร้างรูปสามเหลี่ยมที่มีจุดเหล่านี้เป็นจุดยอดได้ทั้งหมดกี่รูป`,
+                    choices: buildChoices(ans, [nCr(n, 2), n * (n - 1) * (n - 2), ans - n, ans + 5], "รูป"),
+                    solution: `รูปสามเหลี่ยมเกิดจากการเลือกจุด $3$ จุดที่ไม่อยู่ในแนวเส้นตรงเดียวกัน<br>จำนวนรูปสามเหลี่ยม $= \\binom{${n}}{3} = \\frac{${n} \\times ${n-1} \\times ${n-2}}{3!} = ${ans}$ รูป`
+                });
+            }
+
+            // ข้อ 10: จุดทั้งหมด n จุด มี k จุดอยู่บนแนวเส้นตรงเดียวกัน
+            {
+                const n = randInt(10, 14);
+                const k = randInt(4, 6);
+                const ans = nCr(n, 3) - nCr(k, 3);
+                questions.push({
+                    section: 2,
+                    question: `กำหนดจุดบนระนาบทั้งหมด $${n}$ จุด ในจำนวนนี้มีอยู่ $${k}$ จุดที่อยู่บนแนวเส้นตรงเดียวกัน นอกนั้นไม่มี $3$ จุดใดอยู่บนแนวเส้นตรงเดียวกัน จะสร้างรูปสามเหลี่ยมได้ทั้งหมดกี่รูป`,
+                    choices: buildChoices(ans, [nCr(n, 3), nCr(n, 3) - nCr(k, 3) + 1, nCr(n - k, 3), ans + k], "รูป"),
+                    solution: `เลือกจุด $3$ จุดจากทั้งหมด แล้วหักกรณีที่เลือกได้ $3$ จุดจากกลุ่มที่อยู่บนเส้นตรงเดียวกันออก<br>จำนวนรูปสามเหลี่ยม $= \\binom{${n}}{3} - \\binom{${k}}{3} = ${nCr(n,3)} - ${nCr(k,3)} = ${ans}$ รูป`
+                });
+            }
+
+            // ข้อ 11: จุดบนเส้นขนาน 2 เส้น (เส้นละ a และ b จุด)
+            {
+                const a = randInt(4, 6);
+                const b = randInt(5, 7);
+                const total = a + b;
+                const ans = nCr(total, 3) - nCr(a, 3) - nCr(b, 3);
+                questions.push({
+                    section: 2,
+                    question: `เส้นตรง $L_1$ ขนานกับเส้นตรง $L_2$ บนเส้นตรง $L_1$ มีจุดอยู่ $${a}$ จุด และบนเส้นตรง $L_2$ มีจุดอยู่ $${b}$ จุด จะสามารถสร้างรูปสามเหลี่ยมที่มีจุดยอดเป็นจุดเหล่านี้ได้ทั้งหมดกี่รูป`,
+                    choices: buildChoices(ans, [nCr(total, 3), a * b * (total - 2), nCr(a, 2) * b, ans - 4], "รูป"),
+                    solution: `วิธีที่ 1: $\\binom{${total}}{3} - \\binom{${a}}{3} - \\binom{${b}}{3} = ${nCr(total,3)} - ${nCr(a,3)} - ${nCr(b,3)} = ${ans}$ รูป<br>วิธีที่ 2: $\\binom{${a}}{2}\\binom{${b}}{1} + \\binom{${a}}{1}\\binom{${b}}{2} = ${nCr(a,2)*b} + ${a*nCr(b,2)} = ${ans}$ รูป`
+                });
+            }
+
+            // ข้อ 12: จุดบนด้านทั้ง 3 ของรูปสามเหลี่ยม ABC (ไม่นับจุดยอด A, B, C)
+            {
+                const a = randInt(3, 4);
+                const b = randInt(3, 5);
+                const c = randInt(4, 5);
+                const total = a + b + c;
+                const ans = nCr(total, 3) - nCr(a, 3) - nCr(b, 3) - nCr(c, 3);
+                questions.push({
+                    section: 2,
+                    question: `กำหนดจุดบนด้าน $AB$, $BC$ และ $CA$ ของรูปสามเหลี่ยม $ABC$ ด้านละ $${a}$ จุด, $${b}$ จุด และ $${c}$ จุด ตามลำดับ (ไม่รวมจุดยอด $A, B, C$) จะสร้างรูปสามเหลี่ยมจากจุดเหล่านี้ได้กี่รูป`,
+                    choices: buildChoices(ans, [nCr(total, 3), a * b * c, ans + 3, nCr(total, 3) - 3], "รูป"),
+                    solution: `มีจุดทั้งหมด $${total}$ จุด หักกรณีที่เลือก $3$ จุดบนด้านเดียวกันออก<br>จำนวนรูปสามเหลี่ยม $= \\binom{${total}}{3} - \\binom{${a}}{3} - \\binom{${b}}{3} - \\binom{${c}}{3} = ${nCr(total,3)} - ${nCr(a,3)} - ${nCr(b,3)} - ${nCr(c,3)} = ${ans}$ รูป`
+                });
+            }
+
+            // ข้อ 13: จุดบนด้านทั้ง 3 ของรูปสามเหลี่ยม ABC (รวมจุดยอด A, B, C ด้วย!)
+            {
+                const a = randInt(2, 3);
+                const b = randInt(2, 4);
+                const c = randInt(3, 4);
+                const total = a + b + c + 3;
+                const ans = nCr(total, 3) - nCr(a + 2, 3) - nCr(b + 2, 3) - nCr(c + 2, 3);
+                questions.push({
+                    section: 2,
+                    question: `รูปสามเหลี่ยม $ABC$ มีจุดอยู่ภายในด้าน $AB, BC$ และ $CA$ ด้านละ $${a}, ${b}$ และ $${c}$ จุด ตามลำดับ ถ้านับรวมจุดยอด $A, B, C$ ด้วย จะสร้างรูปสามเหลี่ยมได้ทั้งหมดกี่รูป`,
+                    choices: buildChoices(ans, [nCr(total, 3) - nCr(a, 3) - nCr(b, 3) - nCr(c, 3), nCr(total, 3), ans - 3, ans + 6], "รูป"),
+                    solution: `มีจุดทั้งหมด $${a}+${b}+${c}+3 = ${total}$ จุด แต่ละด้านมีจุดเรียงตรงกัน (รวมจุดยอด) ด้านละ $${a+2}, ${b+2}, ${c+2}$ จุด<br>จำนวนรูปสามเหลี่ยม $= \\binom{${total}}{3} - \\binom{${a+2}}{3} - \\binom{${b+2}}{3} - \\binom{${c+2}}{3} = ${nCr(total,3)} - ${nCr(a+2,3)} - ${nCr(b+2,3)} - ${nCr(c+2,3)} = ${ans}$ รูป`
+                });
+            }
+
+            // ข้อ 14: จุดบนด้านทั้ง 4 ของรูปสี่เหลี่ยม (ไม่นับจุดยอดมุม)
+            {
+                const k = randInt(3, 4);
+                const total = 4 * k;
+                const ans = nCr(total, 3) - 4 * nCr(k, 3);
+                questions.push({
+                    section: 2,
+                    question: `บนด้านทั้ง $4$ ด้านของรูปสี่เหลี่ยมผืนผ้ารูปหนึ่ง มีจุดอยู่ด้านละ $${k}$ จุด (ไม่นับจุดยอดมุมทั้ง $4$) จะสามารถสร้างรูปสามเหลี่ยมที่มีจุดเหล่านี้เป็นจุดยอดได้ทั้งหมดกี่รูป`,
+                    choices: buildChoices(ans, [nCr(total, 3), 4 * nCr(k, 3), ans + 4, nCr(total - 4, 3)], "รูป"),
+                    solution: `มีจุดทั้งหมด $4 \\times ${k} = ${total}$ จุด และอยู่บนด้านเดียวกันด้านละ $${k}$ จุด<br>จำนวนรูปสามเหลี่ยม $= \\binom{${total}}{3} - 4\\binom{${k}}{3} = ${nCr(total,3)} - 4(${nCr(k,3)}) = ${ans}$ รูป`
+                });
+            }
+
+            // ข้อ 15: จุด 2 กลุ่มอยู่บนเส้นตรงเดียวกัน (k1 จุด, k2 จุด) และจุดอิสระอีก m จุด
+            {
+                const k1 = randInt(4, 5);
+                const k2 = randInt(3, 4);
+                const m = randInt(3, 5);
+                const total = k1 + k2 + m;
+                const ans = nCr(total, 3) - nCr(k1, 3) - nCr(k2, 3);
+                questions.push({
+                    section: 2,
+                    question: `กำหนดจุดทั้งหมด $${total}$ จุด โดยมี $${k1}$ จุดอยู่บนเส้นตรง $L_1$ และอีก $${k2}$ จุดอยู่บนเส้นตรง $L_2$ (ซึ่งไม่ตัดกับ $L_1$ ที่จุดเหล่านี้) ส่วนอีก $${m}$ จุดกระจายอยู่ทั่วไปโดยไม่มี $3$ จุดใดอยู่บนเส้นตรงเดียวกัน จะสร้างรูปสามเหลี่ยมได้กี่รูป`,
+                    choices: buildChoices(ans, [nCr(total, 3), nCr(total, 3) - nCr(k1 + k2, 3), ans + 2, ans - 5], "รูป"),
+                    solution: `จำนวนรูปสามเหลี่ยม $= \\binom{${total}}{3} - \\binom{${k1}}{3} - \\binom{${k2}}{3} = ${nCr(total,3)} - ${nCr(k1,3)} - ${nCr(k2,3)} = ${ans}$ รูป`
+                });
+            }
+
+            // ข้อ 16: รูปสามเหลี่ยมที่เกิดจากจุดยอดของรูป n เหลี่ยมด้านเท่า โดยไม่มีด้านร่วมกับรูป n เหลี่ยมเลย
+            {
+                const n = randInt(8, 12);
+                const ans = nCr(n, 3) - n - n * (n - 4);
+                questions.push({
+                    section: 2,
+                    question: `กำหนดรูป $${n}$ เหลี่ยมด้านเท่ามุมเท่ารูปหนึ่ง ต้องการสร้างรูปสามเหลี่ยมโดยใช้จุดยอดของรูป $${n}$ เหลี่ยมนี้เป็นจุดยอดมุม แต่<strong>ไม่มีด้านใดเป็นด้านของรูป $${n}$ เหลี่ยมเลย</strong> จะสร้างได้ทั้งหมดกี่รูป`,
+                    choices: buildChoices(ans, [nCr(n, 3), nCr(n, 3) - n, nCr(n, 3) - n * (n - 4), ans + n], "รูป"),
+                    solution: `รูปสามเหลี่ยมทั้งหมด $= \\binom{${n}}{3} = ${nCr(n,3)}$ รูป<br>หักกรณีใช้ด้านร่วม $2$ ด้าน ($${n}$ รูป) และใช้ด้านร่วม $1$ ด้าน ($${n} \\times ${n-4} = ${n*(n-4)}$ รูป)<br>ดังนั้น สร้างได้ $= ${nCr(n,3)} - ${n} - ${n*(n-4)} = ${ans}$ รูป`
+                });
+            }
+
+            // ข้อ 17: จุดบนเส้นรอบวง + จุดศูนย์กลาง
+            {
+                const n = randInt(7, 11);
+                const oddN = n % 2 === 0 ? n + 1 : n;
+                const total = oddN + 1;
+                const ans = nCr(total, 3);
+                questions.push({
+                    section: 2,
+                    question: `กำหนดจุดบนเส้นรอบวงของวงกลมจำนวน $${oddN}$ จุด (แบ่งส่วนโค้งออกเป็น $${oddN}$ ส่วนเท่าๆ กัน) และจุดศูนย์กลางของวงกลมอีก $1$ จุด รวมเป็น $${total}$ จุด จะสร้างรูปสามเหลี่ยมจากจุดเหล่านี้ได้ทั้งหมดกี่รูป`,
+                    choices: buildChoices(ans, [nCr(oddN, 3), nCr(total, 3) - oddN, nCr(oddN, 2), ans - oddN], "รูป"),
+                    solution: `เนื่องจาก $${oddN}$ เป็นจำนวนคี่ จึงไม่มีเส้นผ่านศูนย์กลางใดลากผ่านจุดบนเส้นรอบวงพร้อมกัน $2$ จุด ทำให้ไม่มี $3$ จุดใดอยู่บนเส้นตรงเดียวกันเลย<br>จำนวนรูปสามเหลี่ยม $= \\binom{${total}}{3} = ${ans}$ รูป`
+                });
+            }
+
+            // ข้อ 18: โจทย์ย้อนกลับ หาจำนวนจุด n เมื่อทราบจำนวนรูปสามเหลี่ยม
+            {
+                const n = randInt(8, 12);
+                const tris = nCr(n, 3);
+                questions.push({
+                    section: 2,
+                    question: `มีจุดจำนวน $n$ จุดบนระนาบ โดยไม่มี $3$ จุดใดอยู่บนแนวเส้นตรงเดียวกัน ถ้าสามารถสร้างรูปสามเหลี่ยมจากจุดเหล่านี้ได้ทั้งหมด $${tris}$ รูป แล้วค่าของ $n$ เท่ากับเท่าใด`,
+                    choices: buildChoices(n, [n - 1, n + 1, n + 2, n - 2], "จุด"),
+                    solution: `จาก $\\binom{n}{3} = ${tris} \\Rightarrow \\frac{n(n-1)(n-2)}{6} = ${tris} \\Rightarrow n(n-1)(n-2) = ${tris * 6}$<br>เนื่องจาก $${n} \\times ${n-1} \\times ${n-2} = ${tris * 6}$ ดังนั้น $n = ${n}$ จุด`
+                });
+            }
+
+            // =========================================================================
+            // ส่วนที่ 3: การเลือกจุดสร้างรูปสี่เหลี่ยม (ข้อ 19 - 24)
+            // =========================================================================
+
+            // ข้อ 19: จุดยอดของรูป n เหลี่ยมนูน (Convex n-gon)
+            {
+                const n = randInt(7, 11);
+                const ans = nCr(n, 4);
+                questions.push({
+                    section: 3,
+                    question: `กำหนดรูป $${n}$ เหลี่ยมนูนรูปหนึ่ง จะสามารถสร้างรูปสี่เหลี่ยมที่มีจุดยอดเป็นจุดยอดมุมของรูป $${n}$ เหลี่ยมนี้ได้ทั้งหมดกี่รูป`,
+                    choices: buildChoices(ans, [nCr(n, 3), nCr(n, 4) - n, n * (n - 3), ans + n], "รูป"),
+                    solution: `จุดยอดของรูป $${n}$ เหลี่ยมนูนไม่มี $3$ จุดใดอยู่บนแนวเส้นตรงเดียวกัน รูปสี่เหลี่ยมเกิดจากการเลือกจุดยอด $4$ จุด<br>จำนวนรูปสี่เหลี่ยม $= \\binom{${n}}{4} = \\frac{${n} \\times ${n-1} \\times ${n-2} \\times ${n-3}}{24} = ${ans}$ รูป`
+                });
+            }
+
+            // ข้อ 20: จุดบนเส้นขนาน 2 เส้น (เส้นละ a และ b จุด) -> เลือกเส้นละ 2 จุด
+            {
+                const a = randInt(4, 7);
+                const b = randInt(5, 8);
+                const ans = nCr(a, 2) * nCr(b, 2);
+                questions.push({
+                    section: 3,
+                    question: `กำหนดเส้นตรงที่ขนานกัน $2$ เส้น เส้นแรกมีจุดอยู่ $${a}$ จุด และเส้นที่สองมีจุดอยู่ $${b}$ จุด จะสามารถสร้างรูปสี่เหลี่ยมที่มีจุดเหล่านี้เป็นจุดยอดได้ทั้งหมดกี่รูป`,
+                    choices: buildChoices(ans, [nCr(a + b, 4), a * b, nCr(a, 2) + nCr(b, 2), ans * 2], "รูป"),
+                    solution: `การสร้างรูปสี่เหลี่ยมจากจุดบนเส้นขนาน $2$ เส้น ต้องเลือกจุดบนเส้นแรก $2$ จุด และเส้นที่สอง $2$ จุด<br>จำนวนรูปสี่เหลี่ยม $= \\binom{${a}}{2} \\times \\binom{${b}}{2} = ${nCr(a,2)} \\times ${nCr(b,2)} = ${ans}$ รูป`
+                });
+            }
+
+            // ข้อ 21: จุดทั้งหมด n จุด มี k จุดอยู่บนแนวเส้นตรงเดียวกัน
+            {
+                const k = randInt(4, 5);
+                const m = randInt(4, 6);
+                const n = k + m;
+                const ans = nCr(n, 4) - nCr(k, 4) - nCr(k, 3) * m;
+                questions.push({
+                    section: 3,
+                    question: `มีจุดบนระนาบทั้งหมด $${n}$ จุด ในจำนวนนี้มีอยู่ $${k}$ จุดที่อยู่บนแนวเส้นตรงเดียวกัน นอกนั้นไม่มี $3$ จุดใดอยู่บนแนวเส้นตรงเดียวกันเลย จะสร้างรูปสี่เหลี่ยมจากจุดเหล่านี้ได้ทั้งหมดกี่รูป`,
+                    choices: buildChoices(ans, [nCr(n, 4) - nCr(k, 4), nCr(n, 4), nCr(n, 4) - nCr(k, 3) * m, ans + nCr(k, 3)], "รูป"),
+                    solution: `เลือกจุด $4$ จุดจากทั้งหมด หักกรณีที่เลือก $4$ จุดบนเส้นตรงเดียวกัน และกรณีที่เลือก $3$ จุดบนเส้นตรงเดียวกันกับอีก $1$ จุดนอกเส้นตรง<br>จำนวนรูปสี่เหลี่ยม $= \\binom{${n}}{4} - \\binom{${k}}{4} - \\binom{${k}}{3}\\binom{${m}}{1} = ${nCr(n,4)} - ${nCr(k,4)} - (${nCr(k,3)} \\times ${m}) = ${ans}$ รูป`
+                });
+            }
+
+            // ข้อ 22: จุดบนด้านทั้ง 3 ของรูปสามเหลี่ยม (ไม่นับจุดยอดมุม) สร้างรูปสี่เหลี่ยม
+            {
+                const a = randInt(3, 4);
+                const b = randInt(3, 4);
+                const c = randInt(3, 4);
+                const total = a + b + c;
+                const bad4 = nCr(a, 4) + nCr(b, 4) + nCr(c, 4);
+                const bad3 = nCr(a, 3) * (b + c) + nCr(b, 3) * (a + c) + nCr(c, 3) * (a + b);
+                const ans = nCr(total, 4) - bad4 - bad3;
+                questions.push({
+                    section: 3,
+                    question: `กำหนดจุดบนด้านทั้งสามของรูปสามเหลี่ยมรูปหนึ่ง (ไม่รวมจุดยอดมุม) ด้านละ $${a}$ จุด, $${b}$ จุด และ $${c}$ จุด ตามลำดับ จะสามารถสร้างรูปสี่เหลี่ยมที่มีจุดเหล่านี้เป็นจุดยอดได้ทั้งหมดกี่รูป`,
+                    choices: buildChoices(ans, [nCr(total, 4), nCr(total, 4) - bad4, ans + bad3, a * b * c * 2], "รูป"),
+                    solution: `มีจุดทั้งหมด $${total}$ จุด หักกรณีที่ได้จุดบนด้านเดียวกัน $4$ จุด (${bad4} วิธี) และได้จุดบนด้านเดียวกัน $3$ จุดกับด้านอื่น $1$ จุด (${bad3} วิธี)<br>จำนวนรูปสี่เหลี่ยม $= \\binom{${total}}{4} - ${bad4} - ${bad3} = ${nCr(total,4)} - ${bad4 + bad3} = ${ans}$ รูป`
+                });
+            }
+
+            // ข้อ 23: เส้นขนานชุดที่ 1 มี m เส้น ตัดกับเส้นขนานชุดที่ 2 มี n เส้น
+            {
+                const m = randInt(5, 8);
+                const n = randInt(6, 9);
+                const ans = nCr(m, 2) * nCr(n, 2);
+                questions.push({
+                    section: 3,
+                    question: `มีเส้นตรงที่ขนานกันในแนวนอนจำนวน $${m}$ เส้น ตัดกับเส้นตรงที่ขนานกันในแนวเฉียงจำนวน $${n}$ เส้น จะทำให้เกิดรูปสี่เหลี่ยมด้านขนานทั้งหมดกี่รูป`,
+                    choices: buildChoices(ans, [m * n, (m - 1) * (n - 1), nCr(m + n, 4), ans + m * n], "รูป"),
+                    solution: `รูปสี่เหลี่ยมด้านขนาน $1$ รูป เกิดจากการเลือกเส้นขนานแนวนอน $2$ เส้น และแนวเฉียง $2$ เส้น<br>จำนวนรูปสี่เหลี่ยมด้านขนาน $= \\binom{${m}}{2} \\times \\binom{${n}}{2} = ${nCr(m,2)} \\times ${nCr(n,2)} = ${ans}$ รูป`
+                });
+            }
+
+            // ข้อ 24: รูปสี่เหลี่ยมที่เกิดจากจุดบนเส้นรอบวงวงกลมและจุดบนเส้นตรงภายนอกวงกลม
+            {
+                const circlePts = randInt(5, 7);
+                const linePts = randInt(3, 4);
+                const total = circlePts + linePts;
+                const ans = nCr(total, 4) - nCr(linePts, 4) - nCr(linePts, 3) * circlePts;
+                questions.push({
+                    section: 3,
+                    question: `กำหนดจุดบนเส้นรอบวงของวงกลมวงหนึ่งจำนวน $${circlePts}$ จุด และจุดบนเส้นตรงเส้นหนึ่งที่อยู่ภายนอกวงกลมอีก $${linePts}$ จุด โดยไม่มีแนวเส้นตรงที่ผ่านจุดบนเส้นรอบวง $2$ จุดใดๆ ไปตัดผ่านจุดบนเส้นตรงภายนอกเลย จะสร้างรูปสี่เหลี่ยมได้ทั้งหมดกี่รูป`,
+                    choices: buildChoices(ans, [nCr(total, 4), nCr(circlePts, 2) * nCr(linePts, 2), ans + nCr(linePts, 3), nCr(total, 4) - nCr(linePts, 4)], "รูป"),
+                    solution: `มีจุดทั้งหมด $${total}$ จุด หักกรณีที่เลือก $4$ จุดบนเส้นตรง (${nCr(linePts,4)} วิธี) และเลือก $3$ จุดบนเส้นตรงกับ $1$ จุดบนวงกลม (${nCr(linePts,3)} \\times ${circlePts} วิธี)<br>จำนวนรูปสี่เหลี่ยม $= \\binom{${total}}{4} - ${nCr(linePts,4)} - (${nCr(linePts,3)} \\times ${circlePts}) = ${ans}$ รูป`
+                });
+            }
+
+            // =========================================================================
+            // ส่วนที่ 4: การหาจำนวนเส้นทแยงมุมของรูป n เหลี่ยม (ข้อ 25 - 30)
+            // =========================================================================
+
+            // ข้อ 25: หาจำนวนเส้นทแยงมุมของรูป n เหลี่ยม (ถามตรงๆ)
+            {
+                const n = randInt(9, 16);
+                const ans = nCr(n, 2) - n;
+                questions.push({
+                    section: 4,
+                    question: `รูป $${n}$ เหลี่ยมนูนรูปหนึ่ง มีจำนวนเส้นทแยงมุมทั้งหมดกี่เส้น`,
+                    choices: buildChoices(ans, [nCr(n, 2), n * (n - 3), ans + n, ans - n], "เส้น"),
+                    solution: `ใช้สูตรจำนวนเส้นทแยงมุมของรูป $n$ เหลี่ยม $= \\binom{n}{2} - n$<br>แทนค่า $n = ${n}$ จะได้ $\\binom{${n}}{2} - ${n} = ${nCr(n,2)} - ${n} = ${ans}$ เส้น`
+                });
+            }
+
+            // ข้อ 26: โจทย์ย้อนกลับ กำหนดจำนวนเส้นทแยงมุมมาให้ ถามจำนวนด้าน n ของรูปหลายเหลี่ยม
+            {
+                const n = randInt(10, 18);
+                const diag = nCr(n, 2) - n;
+                questions.push({
+                    section: 4,
+                    question: `รูปหลายเหลี่ยมนูนรูปหนึ่งมีจำนวนเส้นทแยงมุมทั้งหมด $${diag}$ เส้น รูปหลายเหลี่ยมนี้มีกี่ด้าน`,
+                    choices: buildChoices(n, [n - 1, n + 1, n + 2, n - 2], "ด้าน"),
+                    solution: `จาก $\\binom{n}{2} - n = ${diag} \\Rightarrow \\frac{n(n-1)}{2} - n = ${diag} \\Rightarrow \\frac{n(n-3)}{2} = ${diag}$<br>จะได้ $n(n-3) = ${diag * 2}$ เนื่องจาก $${n} \\times ${n-3} = ${diag * 2}$ ดังนั้นเป็นรูป $${n}$ ด้าน`
+                });
+            }
+
+            // ข้อ 27: ผลต่างระหว่างจำนวนเส้นทแยงมุมของรูป m เหลี่ยม และรูป n เหลี่ยม
+            {
+                const n = randInt(7, 10);
+                const m = n + randInt(3, 5);
+                const diagM = nCr(m, 2) - m;
+                const diagN = nCr(n, 2) - n;
+                const ans = diagM - diagN;
+                questions.push({
+                    section: 4,
+                    question: `รูป $${m}$ เหลี่ยมนูน มีจำนวนเส้นทแยงมุมมากกว่ารูป $${n}$ เหลี่ยมนูน อยู่กี่เส้น`,
+                    choices: buildChoices(ans, [nCr(m, 2) - nCr(n, 2), diagM + diagN, ans + (m - n), ans - (m - n)], "เส้น"),
+                    solution: `เส้นทแยงมุมรูป $${m}$ เหลี่ยม $= \\binom{${m}}{2} - ${m} = ${diagM}$ เส้น<br>เส้นทแยงมุมรูป $${n}$ เหลี่ยม $= \\binom{${n}}{2} - ${n} = ${diagN}$ เส้น<br>ต่างกัน $= ${diagM} - ${diagN} = ${ans}$ เส้น`
+                });
+            }
+
+            // ข้อ 28: กำหนดจำนวนเส้นทแยงมุม แล้วถามจำนวนรูปสามเหลี่ยมที่เกิดจากการเลือกจุดยอด 3 จุด
+            {
+                const n = randInt(8, 13);
+                const diag = nCr(n, 2) - n;
+                const ans = nCr(n, 3);
+                questions.push({
+                    section: 4,
+                    question: `รูปหลายเหลี่ยมนูนรูปหนึ่งมีเส้นทแยงมุมทั้งหมด $${diag}$ เส้น ถ้าต้องการสร้างรูปสามเหลี่ยมโดยใช้จุดยอดมุมของรูปหลายเหลี่ยมนี้เป็นจุดยอด จะสร้างได้ทั้งหมดกี่รูป`,
+                    choices: buildChoices(ans, [nCr(n, 2), diag * 2, ans - n, nCr(n + 1, 3)], "รูป"),
+                    solution: `หาจำนวนด้าน: $\\binom{n}{2} - n = ${diag} \\Rightarrow n(n-3) = ${diag*2} \\Rightarrow n = ${n}$<br>จำนวนรูปสามเหลี่ยมที่สร้างได้ $= \\binom{${n}}{3} = ${ans}$ รูป`
+                });
+            }
+
+            // ข้อ 29: อัตราส่วนระหว่างจำนวนเส้นทแยงมุมกับจำนวนด้านของรูป n เหลี่ยม
+            {
+                const k = randInt(3, 7);
+                const n = 2 * k + 3;
+                questions.push({
+                    section: 4,
+                    question: `รูปหลายเหลี่ยมนูนรูปหนึ่งมีอัตราส่วนของ <strong>จำนวนเส้นทแยงมุม ต่อ จำนวนด้าน</strong> เท่ากับ $${k} : 1$ รูปหลายเหลี่ยมนี้มีจำนวนด้านเท่ากับข้อใด`,
+                    choices: buildChoices(n, [n - 2, n + 2, 2 * k, k + 3], "ด้าน"),
+                    solution: `จาก $\\frac{\\binom{n}{2} - n}{n} = ${k} \\Rightarrow \\frac{\\frac{n(n-3)}{2}}{n} = ${k} \\Rightarrow \\frac{n-3}{2} = ${k}$<br>จะได้ $n - 3 = ${2*k} \\Rightarrow n = ${n}$ ด้าน`
+                });
+            }
+
+            // ข้อ 30: ปริซึมฐาน n เหลี่ยม
+            {
+                const n = randInt(6, 10);
+                const baseDiag = nCr(n, 2) - n;
+                const sideDiag = 2 * n;
+                const ans = 2 * baseDiag + sideDiag;
+                questions.push({
+                    section: 4,
+                    question: `ปริซึมฐาน $${n}$ เหลี่ยมนูนรูปหนึ่ง มีเส้นทแยงมุมที่อยู่บนหน้าตัดทั้งสอง (ฐานบนและฐานล่าง) และเส้นทแยงมุมที่อยู่บนหน้าข้างทุกหน้า รวมกันทั้งหมดกี่เส้น (ไม่รวมเส้นทแยงมุมที่ทะลุผ่านภายในตัวปริซึม)`,
+                    choices: buildChoices(ans, [baseDiag + sideDiag, 2 * baseDiag, nCr(2 * n, 2), ans - n], "เส้น"),
+                    solution: `เส้นทแยงมุมบนฐาน $1$ หน้า $= \\binom{${n}}{2} - ${n} = ${baseDiag}$ เส้น (รวม $2$ ฐาน $= ${2 * baseDiag}$ เส้น)<br>หน้าข้างเป็นรูปสี่เหลี่ยม $${n}$ หน้า มีเส้นทแยงมุมหน้าละ $2$ เส้น รวม $= ${sideDiag}$ เส้น<br>รวมทั้งหมด $= ${2 * baseDiag} + ${sideDiag} = ${ans}$ เส้น`
+                });
+            }
+
+            return questions;
+        }
+
+        // ข้อมูลหัวข้อแต่ละส่วน
+        const sectionInfo = {
+            1: {
+                title: "ตอนที่ 1: การเลือกจุดสร้างเส้นตรง (ข้อที่ 1 – 8)",
+                subtitle: "ตรวจสอบจุดที่อยู่บนแนวเส้นตรงเดียวกัน โดยใช้หลักการ $\\binom{n}{2} - \\binom{k}{2} + 1$",
+                badgeColor: "bg-blue-100 text-blue-800 border-blue-200"
+            },
+            2: {
+                title: "ตอนที่ 2: การเลือกจุดสร้างรูปสามเหลี่ยม (ข้อที่ 9 – 18)",
+                subtitle: "หักกรณีจุด $3$ จุดที่อยู่บนแนวเส้นตรงเดียวกันออก $\\binom{n}{3} - \\sum \\binom{k_i}{3}$",
+                badgeColor: "bg-indigo-100 text-indigo-800 border-indigo-200"
+            },
+            3: {
+                title: "ตอนที่ 3: การเลือกจุดสร้างรูปสี่เหลี่ยม (ข้อที่ 19 – 24)",
+                subtitle: "เลือกจุดยอด $4$ จุด พร้อมตรวจสอบกรณีจุดเรียงเป็นแนวเส้นตรง $3$ จุด และ $4$ จุด",
+                badgeColor: "bg-purple-100 text-purple-800 border-purple-200"
+            },
+            4: {
+                title: "ตอนที่ 4: การหาจำนวนเส้นทแยงมุมของรูป $n$ เหลี่ยม (ข้อที่ 25 – 30)",
+                subtitle: "ประยุกต์ใช้สูตรจำนวนเส้นทแยงมุม $= \\binom{n}{2} - n$",
+                badgeColor: "bg-teal-100 text-teal-800 border-teal-200"
+            }
+        };
+
+        // แสดงผลข้อสอบทั้งหมดลงในหน้าเว็บ
+        function renderQuestions(questions) {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+
+            const choiceLabels = ['ก.', 'ข.', 'ค.', 'ง.'];
+            let currentSection = 0;
+
+            questions.forEach((q, idx) => {
+                const qNum = idx + 1;
+
+                // แทรกหัวข้อตอนเมื่อเปลี่ยนหมวดหมู่
+                if (q.section !== currentSection) {
+                    currentSection = q.section;
+                    const info = sectionInfo[currentSection];
+                    const secDiv = document.createElement('div');
+                    secDiv.className = `section-header rounded-xl border px-5 py-3 mb-4 mt-6 first:mt-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${info.badgeColor}`;
+                    secDiv.innerHTML = `
+                        <h3 class="font-heading font-bold text-base sm:text-lg">${info.title}</h3>
+                        <span class="text-xs sm:text-sm font-medium opacity-90">${info.subtitle}</span>
+                    `;
+                    container.appendChild(secDiv);
+                }
+
+                // สร้างการ์ดข้อสอบ
+                const card = document.createElement('div');
+                card.className = 'question-card';
+
+                // สร้าง HTML ตัวเลือก ก ข ค ง
+                const choicesHtml = q.choices.map((c, cIdx) => {
+                    const correctClass = c.isCorrect ? 'choice-correct' : '';
+                    return `
+                        <div class="flex items-center gap-2.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-slate-50/70 text-slate-800 ${correctClass}">
+                            <span class="font-heading font-semibold text-indigo-700 shrink-0">${choiceLabels[cIdx]}</span>
+                            <span class="text-base">${c.text}</span>
+                        </div>
+                    `;
+                }).join('');
+
+                // หาตัวอักษรคำตอบที่ถูกต้อง
+                const correctIndex = q.choices.findIndex(c => c.isCorrect);
+                const correctLabel = choiceLabels[correctIndex];
+
+                card.innerHTML = `
+                    <div class="flex items-start gap-3">
+                        <span class="font-heading font-bold text-base bg-slate-800 text-white rounded-lg px-2.5 py-0.5 shrink-0 mt-0.5">
+                            ข้อ ${qNum}
+                        </span>
+                        <div class="w-full">
+                            <p class="text-base sm:text-[17px] font-medium text-slate-900 leading-relaxed mb-3.5">
+                                ${q.question}
+                            </p>
+                            
+                            <!-- ตัวเลือก 4 ข้อ -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 mb-3">
+                                ${choicesHtml}
+                            </div>
+
+                            <!-- พื้นที่เว้นว่างบรรทัดสำหรับนักเรียนเขียนแสดงวิธีคิด (ซ่อนเมื่อเปิดเฉลยครู) -->
+                            <div class="writing-lines" title="พื้นที่สำหรับเขียนแสดงวิธีคิด">
+                                <span class="text-[11px] text-slate-400 select-none">วิธีคิด / ทดเลข:</span>
+                            </div>
+
+                            <!-- กล่องเฉลยและวิธีทำสำหรับครู (ซ่อนโดยเริ่มต้น แสดงเมื่อกดปุ่มเฉลยสำหรับครู) -->
+                            <div class="solution-box hidden mt-3 p-3.5 rounded-xl bg-emerald-50/80 border-l-4 border-emerald-600 text-sm text-slate-800">
+                                <div class="font-heading font-bold text-emerald-800 mb-1">
+                                    ✓ เฉลย: ตอบข้อ ${correctLabel}
+                                </div>
+                                <div class="leading-relaxed text-slate-700">
+                                    <strong>แนวคิด:</strong> ${q.solution}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+
+            // สั่งให้ MathJax ประมวลผลสมการคณิตศาสตร์ทั้งหมดใหม่ (รวมส่วนหัวใบงานด้วย)
+            const frame = document.querySelector('.main-frame');
+            if (window.MathJax) {
+                if (typeof MathJax.typesetClear === 'function') {
+                    MathJax.typesetClear([frame]);
+                }
+                if (typeof MathJax.typesetPromise === 'function') {
+                    MathJax.typesetPromise([frame]).catch((err) => console.error('MathJax typeset error:', err));
+                }
+            }
+        }
+
+        // สุ่มรหัสชุดข้อสอบใหม่และสร้างโจทย์ใหม่ทั้งหมด 30 ข้อ
+        function generateNewTest() {
+            const randomCode = 'GEO-' + randInt(100, 999);
+            document.getElementById('test-seed-code').textContent = randomCode;
+
+            const newQuestions = createAllQuestions();
+            renderQuestions(newQuestions);
+        }
+
+        // เปิด/ปิด โหมดเฉลยสำหรับครู
+        function toggleTeacherMode() {
+            isTeacherMode = !isTeacherMode;
+            const body = document.body;
+            const btn = document.getElementById('btn-teacher-mode');
+            const textSpan = document.getElementById('text-teacher-mode');
+            const badge = document.getElementById('teacher-badge');
+            const scoreDisplay = document.getElementById('score-display');
+
+            if (isTeacherMode) {
+                body.classList.add('teacher-mode');
+                btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
+                btn.classList.add('bg-rose-600', 'hover:bg-rose-500');
+                textSpan.textContent = 'เฉลยสำหรับครู: เปิดอยู่';
+                badge.classList.remove('hidden');
+                scoreDisplay.textContent = '30';
+            } else {
+                body.classList.remove('teacher-mode');
+                btn.classList.remove('bg-rose-600', 'hover:bg-rose-500');
+                btn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+                textSpan.textContent = 'เฉลยสำหรับครู: ปิด';
+                badge.classList.add('hidden');
+                scoreDisplay.textContent = '';
+            }
+        }
+
+        // เริ่มต้นทำงานเมื่อโหลดหน้าเว็บเสร็จสมบูรณ์
+        window.addEventListener('DOMContentLoaded', () => {
+            // รอให้ MathJax โหลดพร้อมก่อนแล้วจึงสร้างข้อสอบครั้งแรก
+            const checkMathJax = setInterval(() => {
+                if (window.MathJax && window.MathJax.typesetPromise) {
+                    clearInterval(checkMathJax);
+                    generateNewTest();
+                }
+            }, 100);
+        });
+    </script>
+</body>
+</html>

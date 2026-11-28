@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ชุดที่ 1: กฎการบวกและกฎการคูณ - ระบบสร้างใบงานและแบบทดสอบคณิตศาสตร์</title>
+
+    <!-- Google Fonts: Sarabun & Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- MathJax 3 Configuration & Loader -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre']
+            },
+            startup: {
+                pageReady: () => {
+                    return MathJax.startup.defaultPageReady();
+                }
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --violet-deep: #4c1d95;
+            --violet-main: #6d28d9;
+            --indigo-main: #4f46e5;
+            --violet-light: #f5f3ff;
+            --violet-border: #ddd6fe;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f1f5f9;
+            color: #1e293b;
+            font-size: 16px;
+            line-height: 1.65;
+            margin: 0;
+            padding: 0;
+        }
+
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+
+        /* เฟรมหลักกึ่งกลางหน้าจอ ความกว้างสูงสุด 1200px */
+        .main-wrapper {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px 16px 64px 16px;
+        }
+
+        /* แถบควบคุมด้านบน 3 ปุ่ม (ซ่อนอัตโนมัติเมื่อพิมพ์) */
+        .sticky-control-bar {
+            background: #ffffff;
+            border: 1px solid #ddd6fe;
+            border-radius: 14px;
+            padding: 16px 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 20px rgba(76, 29, 149, 0.08);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            position: sticky;
+            top: 12px;
+            z-index: 40;
+        }
+
+        .cmd-btn {
+            font-family: 'Prompt', sans-serif;
+            font-weight: 500;
+            font-size: 15px;
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+        }
+
+        .cmd-btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-new-exam {
+            background: linear-gradient(135deg, #6d28d9, #4f46e5);
+            color: #ffffff;
+        }
+        .btn-new-exam:hover {
+            background: linear-gradient(135deg, #5b21b6, #4338ca);
+            box-shadow: 0 4px 14px rgba(109, 40, 217, 0.35);
+        }
+
+        .btn-teacher-mode {
+            background: #f8fafc;
+            color: #1e293b;
+            border: 1.5px solid #cbd5e1;
+        }
+        .btn-teacher-mode:hover {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+        }
+        .btn-teacher-mode.active {
+            background: linear-gradient(135deg, #059669, #047857);
+            color: #ffffff;
+            border-color: #047857;
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.32);
+        }
+
+        .btn-print-pdf {
+            background: linear-gradient(135deg, #0f172a, #334155);
+            color: #ffffff;
+        }
+        .btn-print-pdf:hover {
+            background: linear-gradient(135deg, #1e293b, #475569);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.3);
+        }
+
+        /* กรอบใบงานสีขาวสะอาดตา */
+        .worksheet-frame {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 36px 44px;
+            box-shadow: 0 10px 30px rgba(76, 29, 149, 0.06);
+            border: 1px solid #e2e8f0;
+        }
+
+        /* ส่วนหัวใบงาน */
+        .worksheet-header {
+            border: 2px solid #6d28d9;
+            border-radius: 12px;
+            padding: 20px 24px;
+            margin-bottom: 18px;
+            background: linear-gradient(to bottom, #f5f3ff, #ffffff);
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .header-top-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            border-bottom: 1.5px solid #ddd6fe;
+            padding-bottom: 14px;
+            margin-bottom: 14px;
+        }
+
+        .score-panel {
+            border: 2px solid #6d28d9;
+            border-radius: 10px;
+            padding: 8px 18px;
+            text-align: center;
+            min-width: 175px;
+            background: #ffffff;
+            flex-shrink: 0;
+        }
+
+        .student-meta-grid {
+            display: grid;
+            grid-template-columns: 2.2fr 1fr 0.8fr 1.1fr;
+            gap: 14px;
+            font-size: 16px;
+        }
+
+        .meta-field {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+        }
+
+        .meta-dashed {
+            flex: 1;
+            border-bottom: 1.5px dashed #64748b;
+            height: 20px;
+        }
+
+        /* กล่องสรุปหลักการนับเบื้องต้นที่สำคัญ */
+        .summary-concept-box {
+            background-color: #f5f3ff;
+            border: 1px solid #ddd6fe;
+            border-left: 5px solid #6d28d9;
+            border-radius: 10px;
+            padding: 15px 20px;
+            margin-bottom: 22px;
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .principles-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .principle-card {
+            background: #ffffff;
+            border: 1px solid #ede9fe;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 15px;
+            box-shadow: 0 1px 2px rgba(76, 29, 149, 0.03);
+        }
+
+        .principle-card.full-width {
+            grid-column: span 2;
+            background: #faf5ff;
+            border-color: #e9d5ff;
+        }
+
+        .principle-title {
+            font-family: 'Prompt', sans-serif;
+            font-size: 14.5px;
+            font-weight: 600;
+            color: #5b21b6;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* หัวข้อแบ่งตอน */
+        .section-header {
+            background-color: #f5f3ff;
+            border: 1px solid #ddd6fe;
+            border-left: 5px solid #4f46e5;
+            color: #4c1d95;
+            padding: 10px 16px;
+            border-radius: 8px;
+            margin: 26px 0 16px 0;
+            font-family: 'Prompt', sans-serif;
+            font-weight: 600;
+            font-size: 17px;
+            break-after: avoid !important;
+            page-break-after: avoid !important;
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+        }
+
+        /* การ์ดโจทย์แต่ละข้อ (ห้ามตัดข้อข้ามหน้าเด็ดขาด) */
+        .question-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 15px 20px;
+            margin-bottom: 16px;
+            background-color: #ffffff;
+            transition: border-color 0.2s;
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+        }
+
+        .question-card:hover {
+            border-color: #c4b5fd;
+        }
+
+        .q-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .q-num-badge {
+            font-family: 'Prompt', sans-serif;
+            font-weight: 600;
+            color: #5b21b6;
+            background-color: #f5f3ff;
+            border: 1px solid #ddd6fe;
+            border-radius: 7px;
+            min-width: 36px;
+            height: 28px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+        .q-content {
+            font-size: 16px;
+            font-weight: 500;
+            color: #0f172a;
+            flex: 1;
+        }
+
+        /* ตัวเลือก 4 ตัวเลือก (ก, ข, ค, ง) */
+        .choices-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px 20px;
+            margin-left: 48px;
+            margin-bottom: 10px;
+        }
+
+        .choices-grid.single-column {
+            grid-template-columns: 1fr;
+        }
+
+        .choice-item {
+            padding: 7px 12px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            background-color: #f8fafc;
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            font-size: 15.5px;
+        }
+
+        .choice-prefix {
+            font-weight: 700;
+            color: #6d28d9;
+            min-width: 24px;
+        }
+
+        /* พื้นที่ทดเลข / แสดงวิธีคิดสำหรับนักเรียนเขียน */
+        .student-workspace {
+            margin: 8px 0 2px 48px;
+            background-color: #fafafa;
+            border: 1px dashed #cbd5e1;
+            border-radius: 8px;
+            padding: 8px 14px 10px 14px;
+        }
+
+        .workspace-label {
+            font-size: 13.5px;
+            color: #64748b;
+            font-weight: 600;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .dashed-writing-line {
+            border-bottom: 1px dashed #cbd5e1;
+            height: 28px;
+            width: 100%;
+        }
+
+        /* โหมดเฉลยสำหรับครู */
+        body.teacher-mode .choice-item.is-correct {
+            background-color: #dcfce7 !important;
+            border: 1.5px solid #16a34a !important;
+            color: #14532d !important;
+            font-weight: 600;
+        }
+
+        body.teacher-mode .choice-item.is-correct .choice-prefix {
+            color: #15803d !important;
+        }
+
+        .teacher-explanation-box {
+            display: none;
+            margin: 12px 0 2px 48px;
+            padding: 10px 16px;
+            background-color: #f0fdf4;
+            border-left: 4px solid #16a34a;
+            border-radius: 0 8px 8px 0;
+            font-size: 15px;
+            color: #14532d;
+        }
+
+        body.teacher-mode .teacher-explanation-box {
+            display: block;
+        }
+
+        /* ตารางสรุปเฉลยท้ายชุด */
+        .answer-summary-panel {
+            display: none;
+            margin-top: 32px;
+            border: 2px solid #15803d;
+            border-radius: 12px;
+            padding: 20px;
+            background-color: #f0fdf4;
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        body.teacher-mode .answer-summary-panel {
+            display: block;
+        }
+
+        .summary-grid-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+            background: #ffffff;
+            font-size: 15px;
+        }
+
+        .summary-grid-table th, .summary-grid-table td {
+            border: 1px solid #86efac;
+            padding: 6px 8px;
+            text-align: center;
+        }
+
+        .summary-grid-table th {
+            background-color: #dcfce7;
+            color: #14532d;
+            font-family: 'Prompt', sans-serif;
+        }
+
+        /* Responsive สำหรับมือถือและแท็บเล็ต */
+        @media (max-width: 860px) {
+            .worksheet-frame {
+                padding: 20px 16px;
+            }
+            .student-meta-grid {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+            .principles-grid {
+                grid-template-columns: 1fr;
+            }
+            .principle-card.full-width {
+                grid-column: span 1;
+            }
+            .choices-grid {
+                grid-template-columns: 1fr;
+                margin-left: 0;
+            }
+            .student-workspace, .teacher-explanation-box {
+                margin-left: 0;
+            }
+            .header-top-flex {
+                flex-direction: column;
+            }
+            .sticky-control-bar {
+                position: static;
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .control-btn-group {
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+            }
+        }
+
+        /* =====================================================================
+           การตั้งค่าหน้ากระดาษและการพิมพ์ / บันทึกเป็น PDF (@media print)
+           ===================================================================== */
+        @page {
+            size: A4 portrait;
+            margin: 12mm;
+        }
+
+        @media print {
+            body {
+                background-color: #ffffff !important;
+                font-size: 14px !important;
+                line-height: 1.5 !important;
+                color: #000000 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .no-print, .sticky-control-bar {
+                display: none !important;
+            }
+
+            .main-wrapper {
+                max-width: 100% !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            .worksheet-frame {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                border-radius: 0 !important;
+            }
+
+            .worksheet-header {
+                border: 1.5px solid #6d28d9 !important;
+                padding: 12px 16px !important;
+                margin-bottom: 12px !important;
+                background: #ffffff !important;
+            }
+
+            .summary-concept-box {
+                padding: 10px 14px !important;
+                margin-bottom: 14px !important;
+                background: #f8fafc !important;
+                border-color: #94a3b8 !important;
+                border-left: 4px solid #6d28d9 !important;
+            }
+
+            .principle-card {
+                padding: 6px 10px !important;
+                font-size: 13px !important;
+            }
+
+            .section-header {
+                margin: 14px 0 10px 0 !important;
+                padding: 6px 12px !important;
+                font-size: 14.5px !important;
+                break-after: avoid !important;
+                page-break-after: avoid !important;
+            }
+
+            /* ห้ามตัดข้อสอบข้ามหน้าเด็ดขาด */
+            .question-card {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+                border: 1px solid #cbd5e1 !important;
+                padding: 10px 14px !important;
+                margin-bottom: 10px !important;
+            }
+
+            .q-num-badge {
+                min-width: 28px !important;
+                height: 24px !important;
+                font-size: 13px !important;
+            }
+
+            .q-content {
+                font-size: 14px !important;
+            }
+
+            .choices-grid {
+                margin-left: 40px !important;
+                gap: 5px 14px !important;
+                margin-bottom: 6px !important;
+            }
+
+            .choice-item {
+                padding: 4px 8px !important;
+                font-size: 13.5px !important;
+                background-color: #ffffff !important;
+            }
+
+            .student-workspace {
+                margin: 6px 0 2px 40px !important;
+                padding: 4px 10px 6px 10px !important;
+                background-color: #ffffff !important;
+                border-color: #cbd5e1 !important;
+            }
+
+            .dashed-writing-line {
+                height: 20px !important;
+            }
+
+            .teacher-explanation-box {
+                margin-left: 40px !important;
+                padding: 6px 10px !important;
+                font-size: 13px !important;
+            }
+
+            .answer-summary-panel {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-wrapper">
+        <!-- แถบปุ่มสั่งการ 3 ปุ่มด้านบน (ซ่อนอัตโนมัติเมื่อพิมพ์) -->
+        <div class="sticky-control-bar no-print">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="bg-violet-700 text-white text-xs font-bold px-2.5 py-1 rounded-md">คณิตศาสตร์ ม.ปลาย • หลักการนับเบื้องต้น</span>
+                    <h2 class="text-lg font-bold text-slate-800 m-0">ระบบสร้างใบงาน &amp; แบบทดสอบคณิตศาสตร์ (หลักการนับเบื้องต้น ชุดที่ 1)</h2>
+                </div>
+                <p class="text-xs text-slate-500 mt-0.5">เรื่อง กฎการบวกและกฎการคูณ (Addition &amp; Multiplication Principles) จำนวน 30 ข้อ พร้อมพื้นที่ทดเลข</p>
+            </div>
+
+            <div class="control-btn-group flex flex-wrap gap-2.5">
+                <button type="button" id="btnNewExam" class="cmd-btn btn-new-exam" onclick="generateNewExam()">
+                    <i class="fa-solid fa-shuffle"></i>
+                    <span>สร้างแบบทดสอบใหม่</span>
+                </button>
+                <button type="button" id="btnTeacherMode" class="cmd-btn btn-teacher-mode" onclick="toggleTeacherKey()">
+                    <i class="fa-solid fa-key"></i>
+                    <span id="teacherModeLabel">เฉลยสำหรับครู</span>
+                </button>
+                <button type="button" id="btnPrintPdf" class="cmd-btn btn-print-pdf" onclick="printAsPdf()">
+                    <i class="fa-solid fa-print"></i>
+                    <span>พิมพ์ / บันทึกเป็น PDF</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- กล่องแจ้งเตือนสถานะมุมขวาล่าง (ไม่ใช้ alert) -->
+        <div id="toastNotification" class="no-print hidden fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl text-sm flex items-center gap-2.5 z-50">
+            <i class="fa-solid fa-circle-check text-emerald-400"></i>
+            <span id="toastMessageText">สร้างแบบทดสอบชุดใหม่เรียบร้อยแล้ว</span>
+        </div>
+
+        <!-- กรอบใบงานหลัก -->
+        <div class="worksheet-frame" id="worksheetFrame">
+
+            <!-- ส่วนหัวใบงาน -->
+            <div class="worksheet-header">
+                <div class="header-top-flex">
+                    <div>
+                        <div class="text-sm font-semibold text-violet-800 mb-1">ใบงานและแบบทดสอบฝึกทักษะ คณิตศาสตร์เพิ่มเติม (หลักการนับเบื้องต้น)</div>
+                        <h1 class="text-xl md:text-2xl font-bold text-slate-900 m-0 leading-snug">
+                            เรื่อง ชุดที่ 1: กฎการบวกและกฎการคูณ (Addition &amp; Multiplication Principles)
+                        </h1>
+                        <div class="text-xs text-slate-500 mt-1" id="examCodeText">รหัสชุดแบบทดสอบ: #CNT-1000 (จำนวน 30 ข้อ)</div>
+                    </div>
+                    <div class="score-panel">
+                        <div class="text-xs font-semibold text-slate-600">คะแนนเต็ม 30 คะแนน</div>
+                        <div class="text-base font-bold text-violet-900 mt-1">ได้ .......... คะแนน</div>
+                    </div>
+                </div>
+
+                <div class="student-meta-grid">
+                    <div class="meta-field">
+                        <span class="font-semibold whitespace-nowrap">ชื่อ-นามสกุล:</span>
+                        <div class="meta-dashed"></div>
+                    </div>
+                    <div class="meta-field">
+                        <span class="font-semibold whitespace-nowrap">ชั้น:</span>
+                        <div class="meta-dashed"></div>
+                    </div>
+                    <div class="meta-field">
+                        <span class="font-semibold whitespace-nowrap">เลขที่:</span>
+                        <div class="meta-dashed"></div>
+                    </div>
+                    <div class="meta-field">
+                        <span class="font-semibold whitespace-nowrap">วันที่:</span>
+                        <div class="meta-dashed"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- กล่องสรุปหลักการนับเบื้องต้นที่สำคัญ -->
+            <div class="summary-concept-box">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="font-heading font-semibold text-violet-950 text-base">
+                        <i class="fa-solid fa-lightbulb mr-1.5 text-violet-700"></i>สรุปหลักการนับเบื้องต้นที่สำคัญ (Addition &amp; Multiplication Principles)
+                    </div>
+                    <span class="text-xs font-semibold text-violet-800 bg-violet-100 px-2.5 py-0.5 rounded-full">หัวใจสำคัญ: แยกให้ออกว่า “บวก” หรือ “คูณ”</span>
+                </div>
+
+                <div class="principles-grid">
+                    <div class="principle-card">
+                        <div class="principle-title">
+                            <i class="fa-solid fa-plus-circle text-indigo-600"></i>1. กฎการบวก (Addition Principle) — “หรือ / แบ่งกรณี”
+                        </div>
+                        <div class="text-slate-700">
+                            งาน <strong>เสร็จสมบูรณ์ในขั้นตอนเดียว</strong> แต่สามารถแบ่งแยกได้เป็น $k$ กรณีที่ไม่เกิดร่วมกัน (Mutually Exclusive) โดยกรณีที่ 1 ทำได้ $n_1$ วิธี, กรณีที่ 2 ทำได้ $n_2$ วิธี, ..., กรณีที่ $k$ ทำได้ $n_k$ วิธี
+                            <div class="mt-1 font-semibold text-violet-900">จำนวนวิธีทั้งหมด $= n_1 + n_2 + \dots + n_k$ วิธี</div>
+                        </div>
+                    </div>
+
+                    <div class="principle-card">
+                        <div class="principle-title">
+                            <i class="fa-solid fa-circle-xmark text-violet-600"></i>2. กฎการคูณ (Multiplication Principle) — “และ / ทำต่อเนื่อง”
+                        </div>
+                        <div class="text-slate-700">
+                            งานต้องทำ <strong>ต่อเนื่องกัน $k$ ขั้นตอนจึงจะเสร็จสมบูรณ์</strong> โดยขั้นตอนที่ 1 ทำได้ $n_1$ วิธี, ขั้นตอนที่ 2 ทำได้ $n_2$ วิธี, ..., ขั้นตอนที่ $k$ ทำได้ $n_k$ วิธี
+                            <div class="mt-1 font-semibold text-violet-900">จำนวนวิธีทั้งหมด $= n_1 \times n_2 \times \dots \times n_k$ วิธี</div>
+                        </div>
+                    </div>
+
+                    <div class="principle-card full-width">
+                        <div class="principle-title">
+                            <i class="fa-solid fa-key text-amber-600"></i>3. เทคนิคการสร้างตัวเลข / รหัสผ่าน / ป้ายทะเบียน / หมายเลขโทรศัพท์
+                        </div>
+                        <div class="text-slate-700">
+                            • พิจารณา <strong>“ตำแหน่งที่มีเงื่อนไขบังคับมากที่สุด”</strong> ก่อนเสมอ (เช่น หลักหน่วยของเลขคู่/เลขคี่ หรือหลักแรกที่ห้ามเป็นเลข $0$)
+                            <br>• ตรวจสอบเงื่อนไขให้ชัดเจนว่า <strong>“ใช้เลขซ้ำได้”</strong> (จำนวนตัวเลือกคงที่ทุกหลัก) หรือ <strong>“ห้ามใช้เลขซ้ำ”</strong> (จำนวนตัวเลือกลดลงทีละ $1$ ในหลักถัดไป)
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-xs text-slate-600 mt-2.5">
+                    <strong>คำชี้แจง:</strong> ให้นักเรียนเลือกคำตอบที่ถูกต้องที่สุดเพียงข้อเดียว (ก, ข, ค หรือ ง) พร้อมเขียนแผนภาพช่อง ($\underline{\quad} \times \underline{\quad} \times \underline{\quad}$) หรือวิธีคิดลงในกรอบเส้นประ (ข้อละ 1 คะแนน รวม 30 คะแนน)
+                </div>
+            </div>
+
+            <!-- พื้นที่แสดงรายการข้อสอบ 30 ข้อ -->
+            <div id="questionsMountPoint"></div>
+
+            <!-- ตารางสรุปเฉลยท้ายชุด (แสดงเมื่อเปิดโหมดครู) -->
+            <div class="answer-summary-panel" id="answerSummaryPanel">
+                <div class="flex items-center justify-between border-b border-emerald-300 pb-2">
+                    <h3 class="text-lg font-bold text-emerald-900 m-0">
+                        <i class="fa-solid fa-clipboard-check mr-1.5"></i>ตารางสรุปเฉลยสำหรับครู (หลักการนับเบื้องต้น ชุดที่ 1: กฎการบวกและกฎการคูณ)
+                    </h3>
+                    <span class="text-xs font-semibold bg-emerald-200 text-emerald-900 px-3 py-1 rounded-full">ฉบับเฉลยครูผู้สอน</span>
+                </div>
+                <div id="answerSummaryTableWrap" class="overflow-x-auto"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        /**
+         * คลังข้อสอบ หลักการนับเบื้องต้น ชุดที่ 1: กฎการบวกและกฎการคูณ
+         * รวม 36 ข้อคุณภาพสูง แบ่งเป็น 3 ตอน (ตอนละ 12 ข้อในคลัง -> สุ่มเลือกตอนละ 10 ข้อ รวม 30 ข้อ)
+         */
+
+        // =========================================================================
+        // คลังข้อสอบ ตอนที่ 1: การแยกแยะกฎการบวกและกฎการคูณ (12 ข้อ)
+        // =========================================================================
+        const bankPart1 = [
+            {
+                q: "นักเรียนคนหนึ่งต้องการเดินทางจากบ้านไปยังโรงเรียน โดยสามารถเลือกเดินทางได้ $3$ เส้นทางคือ รถโดยสารประจำทาง $4$ สาย รถไฟฟ้า $2$ สาย หรือรถจักรยานยนต์รับจ้าง $3$ วิน นักเรียนคนนี้จะมีวิธีเดินทางจากบ้านไปโรงเรียนได้ทั้งหมดกี่วิธี",
+                lines: 2,
+                options: [
+                    "$9$ วิธี",
+                    "$24$ วิธี",
+                    "$14$ วิธี",
+                    "$12$ วิธี"
+                ],
+                ans: 0,
+                exp: "การเดินทางจากบ้านไปโรงเรียน <strong>เสร็จสมบูรณ์ในขั้นตอนเดียว</strong> แต่เลือกได้ $3$ กรณีที่ไม่เกิดร่วมกัน ใช้ <strong>กฎการบวก</strong>: $4 + 2 + 3 = 9$ วิธี"
+            },
+            {
+                q: "ร้านอาหารแห่งหนึ่งมีเมนูอาหารจานเดียว $5$ อย่าง เครื่องดื่ม $4$ ชนิด และขนมหวาน $3$ อย่าง ถ้าลูกค้าต้องการสั่งอาหารจานเดียว $1$ อย่าง เครื่องดื่ม $1$ ชนิด และขนมหวาน $1$ อย่าง จะมีวิธีสั่งอาหารได้ทั้งหมดกี่วิธี",
+                lines: 2,
+                options: [
+                    "$60$ วิธี",
+                    "$12$ วิธี",
+                    "$23$ วิธี",
+                    "$35$ วิธี"
+                ],
+                ans: 0,
+                exp: "ต้องสั่งทั้งอาหาร เครื่องดื่ม และขนมหวานต่อเนื่องกัน $3$ ขั้นตอนจึงจะเสร็จสมบูรณ์ ใช้ <strong>กฎการคูณ</strong>: $5 \\times 4 \\times 3 = 60$ วิธี"
+            },
+            {
+                q: "ในตะกร้าใบหนึ่งมีผลไม้แตกต่างกันทั้งหมด โดยเป็นแอปเปิล $6$ ผล ส้ม $5$ ผล และมังคุด $4$ ผล ถ้าต้องการหยิบผลไม้เพียง <strong>$1$ ผล</strong> ออกจากตะกร้า จะมีวิธีหยิบได้ทั้งหมดกี่วิธี",
+                lines: 2,
+                options: [
+                    "$15$ วิธี",
+                    "$120$ วิธี",
+                    "$34$ วิธี",
+                    "$24$ วิธี"
+                ],
+                ans: 0,
+                exp: "หยิบเพียง $1$ ผล งานเสร็จในขั้นตอนเดียว โดยเลือกหยิบแอปเปิล หรือส้ม หรือมังคุด ใช้ <strong>กฎการบวก</strong>: $6 + 5 + 4 = 15$ วิธี"
+            },
+            {
+                q: "ในการเดินทางจากเมือง $A$ ไปเมือง $B$ มีถนนเชื่อมถึงกัน $3$ สาย และจากเมือง $B$ ไปเมือง $C$ มีถนนเชื่อมถึงกัน $4$ สาย ถ้าต้องการเดินทางจากเมือง $A$ ไปเมือง $C$ โดยต้องผ่านเมือง $B$ จะมีเส้นทางเดินทางได้ทั้งหมดกี่วิธี",
+                lines: 2,
+                options: [
+                    "$12$ วิธี",
+                    "$7$ วิธี",
+                    "$24$ วิธี",
+                    "$16$ วิธี"
+                ],
+                ans: 0,
+                exp: "งานแบ่งเป็น $2$ ขั้นตอนต่อเนื่อง: ขั้นที่ 1 จาก $A \\rightarrow B$ ได้ $3$ วิธี และขั้นที่ 2 จาก $B \\rightarrow C$ ได้ $4$ วิธี ใช้ <strong>กฎการคูณ</strong>: $3 \\times 4 = 12$ วิธี"
+            },
+            {
+                q: "จากโจทย์ข้อการเดินทางระหว่างเมือง $A, B, C$ (โดย $A \\rightarrow B$ มี $3$ สาย และ $B \\rightarrow C$ มี $4$ สาย) หากต้องการเดินทางจากเมือง $A$ ไปเมือง $C$ แล้วเดินทางกลับจากเมือง $C$ มายังเมือง $A$ โดย <strong>ขากลับห้ามใช้เส้นทางซ้ำกับขาไปเลย</strong> จะมีวิธีเดินทางไป-กลับได้ทั้งหมดกี่วิธี",
+                lines: 3,
+                options: [
+                    "$72$ วิธี",
+                    "$144$ วิธี",
+                    "$132$ วิธี",
+                    "$36$ วิธี"
+                ],
+                ans: 0,
+                exp: "แบ่งเป็น $4$ ขั้นตอนต่อเนื่อง: <br>• ขาไป $A \\rightarrow B$ ($3$ วิธี) $\\times$ $B \\rightarrow C$ ($4$ วิธี) <br>• ขากลับ $C \\rightarrow B$ ห้ามซ้ำ ($3$ วิธี) $\\times$ $B \\rightarrow A$ ห้ามซ้ำ ($2$ วิธี) <br>• รวม $3 \\times 4 \\times 3 \\times 2 = 72$ วิธี"
+            },
+            {
+                q: "ชมรมดนตรีมีสมาชิกชาย $8$ คน และสมาชิกหญิง $7$ คน หากต้องการเลือก <strong>ประธานชมรม $1$ คน</strong> และ <strong>รองประธานชมรม $1$ คน</strong> โดยที่ประธานและรองประธานต้องเป็น <strong>เพศเดียวกัน</strong> จะมีวิธีเลือกได้ทั้งหมดกี่วิธี",
+                lines: 3,
+                options: [
+                    "$98$ วิธี",
+                    "$210$ วิธี",
+                    "$112$ วิธี",
+                    "$56$ วิธี"
+                ],
+                ans: 0,
+                exp: "แบ่งเป็น $2$ กรณีที่ไม่เกิดร่วมกัน (ใช้กฎการบวกร่วมกับกฎการคูณ): <br>• กรณีที่ 1 เลือกชายทั้งคู่: $8 \\times 7 = 56$ วิธี <br>• กรณีที่ 2 เลือกหญิงทั้งคู่: $7 \\times 6 = 42$ วิธี <br>• รวมทั้งหมด $= 56 + 42 = 98$ วิธี"
+            },
+            {
+                q: "ณัฐพลมีเสื้อเชิ้ต $5$ ตัว กางเกงขายาว $4$ ตัว และเนกไท $3$ เส้น ถ้าณัฐพลต้องการแต่งตัวออกจากบ้านโดยสวมเสื้อเชิ้ต $1$ ตัว และกางเกงขายาว $1$ ตัว โดยจะผูกเนกไทหรือไม่ผูกก็ได้ ณัฐพลจะมีวิธีแต่งตัวได้ทั้งหมดกี่วิธี",
+                lines: 2,
+                options: [
+                    "$80$ วิธี",
+                    "$60$ วิธี",
+                    "$20$ วิธี",
+                    "$12$ วิธี"
+                ],
+                ans: 0,
+                exp: "แบ่งเป็น $3$ ขั้นตอน: เลือกเสื้อ $5$ วิธี, เลือกกางเกง $4$ วิธี และเลือกเนกไทได้ $3 + 1 = 4$ วิธี (รวมกรณีไม่ผูกเนกไท $1$ วิธี) ดังนั้นแต่งตัวได้ $5 \\times 4 \\times 4 = 80$ วิธี"
+            },
+            {
+                q: "โยนเหรียญเที่ยงตรง $1$ เหรียญ พร้อมกับทอดลูกเต๋าเที่ยงตรง $1$ ลูก จำนวน $1$ ครั้ง จำนวนผลลัพธ์ที่เกิดขึ้นได้ทั้งหมดมีกี่แบบ",
+                lines: 2,
+                options: [
+                    "$12$ แบบ",
+                    "$8$ แบบ",
+                    "$36$ แบบ",
+                    "$6$ แบบ"
+                ],
+                ans: 0,
+                exp: "งานต่อเนื่อง $2$ ขั้นตอน: เหรียญออกได้ $2$ หน้า (หัว, ก้อย) และลูกเต๋าออกได้ $6$ หน้า ($1$ ถึง $6$) ใช้กฎการคูณ: $2 \\times 6 = 12$ แบบ"
+            },
+            {
+                q: "ข้อสอบชุดหนึ่งมี $10$ ข้อ โดยข้อที่ $1$ ถึง $5$ เป็นแบบเลือกตอบ $4$ ตัวเลือก และข้อที่ $6$ ถึง $10$ เป็นแบบถูก-ผิด ($2$ ตัวเลือก) ถ้านักเรียนทำข้อสอบทุกข้อโดยสุ่มเลือกคำตอบข้อละ $1$ ตัวเลือก จะมีวิธีตอบข้อสอบชุดนี้ได้ทั้งหมดกี่วิธี",
+                lines: 2,
+                options: [
+                    "$4^5 \\times 2^5$ วิธี",
+                    "$4^5 + 2^5$ วิธี",
+                    "$6^{10}$ วิธี",
+                    "$20 + 10$ วิธี"
+                ],
+                ans: 0,
+                exp: "ทำข้อสอบต่อเนื่อง $10$ ข้อ: ข้อ $1$–$5$ เลือกได้ข้อละ $4$ วิธี ($4^5$) และข้อ $6$–$10$ เลือกได้ข้อละ $2$ วิธี ($2^5$) รวมทั้งหมด $4^5 \\times 2^5$ วิธี"
+            },
+            {
+                q: "มีจดหมายที่แตกต่างกัน $4$ ฉบับ และมีตู้ไปรษณีย์ที่แตกต่างกัน $3$ ตู้ ถ้าต้องการนำจดหมายทั้งหมดไปหย่อนลงตู้ไปรษณีย์ (แต่ละตู้ใส่จดหมายกี่ฉบับก็ได้) จะมีวิธีหย่อนจดหมายได้ทั้งหมดกี่วิธี",
+                lines: 2,
+                options: [
+                    "$81$ วิธี",
+                    "$64$ วิธี",
+                    "$12$ วิธี",
+                    "$24$ วิธี"
+                ],
+                ans: 0,
+                exp: "จดหมายเป็นฝ่ายเลือกตู้: จดหมายฉบับที่ $1$ เลือกตู้ได้ $3$ วิธี, ฉบับที่ $2$ เลือกได้ $3$ วิธี, ฉบับที่ $3$ ได้ $3$ วิธี และฉบับที่ $4$ ได้ $3$ วิธี รวม $3 \\times 3 \\times 3 \\times 3 = 3^4 = 81$ วิธี"
+            },
+            {
+                q: "ห้องประชุมแห่งหนึ่งมีประตูเข้า-ออกทั้งหมด $5$ ประตู ถ้าผู้เข้าร่วมประชุมคนหนึ่งต้องการเดินเข้าห้องประชุมและเดินออกจากห้องประชุม โดย <strong>ขาออกต้องไม่ซ้ำกับประตูขาเข้า</strong> จะมีวิธีเดินเข้าและออกได้ทั้งหมดกี่วิธี",
+                lines: 2,
+                options: [
+                    "$20$ วิธี",
+                    "$25$ วิธี",
+                    "$9$ วิธี",
+                    "$10$ วิธี"
+                ],
+                ans: 0,
+                exp: "งานต่อเนื่อง $2$ ขั้นตอน: เดินเข้าเลือกได้ $5$ ประตู และเดินออกเลือกได้ $4$ ประตู (ห้ามซ้ำขาเข้า) รวม $5 \\times 4 = 20$ วิธี"
+            },
+            {
+                q: "บนชั้นวางหนังสือมีหนังสือคณิตศาสตร์ $4$ เล่ม หนังสือฟิสิกส์ $3$ เล่ม และหนังสือเคมี $2$ เล่ม (ทุกเล่มแตกต่างกัน) ถ้าต้องการหยิบหนังสือ <strong>$2$ เล่ม ที่ต่างวิชากัน</strong> จะมีวิธีหยิบได้ทั้งหมดกี่วิธี",
+                lines: 3,
+                options: [
+                    "$26$ วิธี",
+                    "$24$ วิธี",
+                    "$9$ วิธี",
+                    "$36$ วิธี"
+                ],
+                ans: 0,
+                exp: "แบ่งเป็น $3$ กรณี (ใช้กฎการบวก + กฎการคูณ): <br>• คณิต + ฟิสิกส์: $4 \\times 3 = 12$ วิธี <br>• คณิต + เคมี: $4 \\times 2 = 8$ วิธี <br>• ฟิสิกส์ + เคมี: $3 \\times 2 = 6$ วิธี <br>• รวมทั้งหมด $= 12 + 8 + 6 = 26$ วิธี"
+            }
+        ];
+
+        // =========================================================================
+        // คลังข้อสอบ ตอนที่ 2: การสร้างจำนวนเต็มจากเลขโดด (12 ข้อ)
+        // =========================================================================
+        const bankPart2 = [
+            {
+                q: "กำหนดเลขโดด $1, 2, 3, 4, 5$ ต้องการนำมาสร้างจำนวนเต็มบวก $3$ หลัก โดย <strong>สามารถใช้เลขโดดซ้ำกันได้</strong> จะสร้างได้ทั้งหมดกี่จำนวน",
+                lines: 2,
+                options: [
+                    "$125$ จำนวน",
+                    "$60$ จำนวน",
+                    "$15$ จำนวน",
+                    "$243$ จำนวน"
+                ],
+                ans: 0,
+                exp: "สร้างเลข $3$ หลัก ใช้เลขซ้ำได้: หลักร้อยเลือกได้ $5$ วิธี, หลักสิบเลือกได้ $5$ วิธี และหลักหน่วยเลือกได้ $5$ วิธี รวม $5 \\times 5 \\times 5 = 125$ จำนวน"
+            },
+            {
+                q: "กำหนดเลขโดด $0, 1, 2, 3, 4, 5$ ต้องการนำมาสร้างจำนวนเต็มบวก $3$ หลัก โดย <strong>ห้ามใช้เลขโดดซ้ำกัน</strong> จะสร้างได้ทั้งหมดกี่จำนวน",
+                lines: 2,
+                options: [
+                    "$100$ จำนวน",
+                    "$120$ จำนวน",
+                    "$180$ จำนวน",
+                    "$216$ จำนวน"
+                ],
+                ans: 0,
+                exp: "พิจารณาหลักร้อยก่อน (ห้ามเป็น $0$): เลือกได้ $5$ วิธี ($1$–$5$), หลักสิบเลือกได้ $5$ วิธี (รวม $0$ แต่หักหลักร้อย), หลักหน่วยเลือกได้ $4$ วิธี รวม $5 \\times 5 \\times 4 = 100$ จำนวน"
+            },
+            {
+                q: "กำหนดเลขโดด $1, 2, 3, 4, 5, 6$ ต้องการสร้าง <strong>จำนวนคู่ $3$ หลัก</strong> โดย <strong>ห้ามใช้เลขโดดซ้ำกัน</strong> จะสร้างได้ทั้งหมดกี่จำนวน",
+                lines: 2,
+                options: [
+                    "$60$ จำนวน",
+                    "$120$ จำนวน",
+                    "$108$ จำนวน",
+                    "$72$ จำนวน"
+                ],
+                ans: 0,
+                exp: "เริ่มที่เงื่อนไขบังคับคือ <strong>หลักหน่วย</strong> (ต้องเป็นเลขคู่คือ $2, 4, 6$): เลือกได้ $3$ วิธี <br>• จากนั้นหลักร้อยเลือกได้ $5$ วิธี และหลักสิบเลือกได้ $4$ วิธี รวม $3 \\times 5 \\times 4 = 60$ จำนวน"
+            },
+            {
+                q: "กำหนดเลขโดด $0, 2, 3, 5, 7, 8$ ต้องการสร้าง <strong>จำนวนคี่ $3$ หลัก</strong> โดย <strong>ห้ามใช้เลขโดดซ้ำกัน</strong> จะสร้างได้ทั้งหมดกี่จำนวน",
+                lines: 2,
+                options: [
+                    "$48$ จำนวน",
+                    "$60$ จำนวน",
+                    "$72$ จำนวน",
+                    "$36$ จำนวน"
+                ],
+                ans: 0,
+                exp: "1) หลักหน่วยต้องเป็นเลขคี่ ($3, 5, 7$) เลือกได้ $3$ วิธี <br>2) หลักร้อยห้ามเป็น $0$ และห้ามซ้ำหลักหน่วย เหลือเลือกได้ $4$ วิธี <br>3) หลักสิบเหลือเลือกได้ $4$ วิธี รวม $3 \\times 4 \\times 4 = 48$ จำนวน"
+            },
+            {
+                q: "กำหนดเลขโดด $0, 1, 2, 3, 4, 5$ ต้องการสร้าง <strong>จำนวนคู่ $3$ หลัก</strong> โดย <strong>ห้ามใช้เลขโดดซ้ำกัน</strong> จะสร้างได้ทั้งหมดกี่จำนวน",
+                lines: 3,
+                options: [
+                    "$52$ จำนวน",
+                    "$60$ จำนวน",
+                    "$48$ จำนวน",
+                    "$64$ จำนวน"
+                ],
+                ans: 0,
+                exp: "แบ่งเป็น $2$ กรณีเพื่อไม่ให้กระทบเงื่อนไขหลักร้อยห้ามเป็น $0$: <br>• กรณี 1 หลักหน่วยเป็น $0$ ($1$ วิธี): หลักร้อยเลือกได้ $5$ วิธี, หลักสิบได้ $4$ วิธี $= 1 \\times 5 \\times 4 = 20$ จำนวน <br>• กรณี 2 หลักหน่วยเป็น $2$ หรือ $4$ ($2$ วิธี): หลักร้อยห้ามเป็น $0$ เหลือ $4$ วิธี, หลักสิบได้ $4$ วิธี $= 2 \\times 4 \\times 4 = 32$ จำนวน <br>• รวมทั้งหมด $= 20 + 32 = 52$ จำนวน"
+            },
+            {
+                q: "กำหนดเลขโดด $1, 2, 3, 4, 5, 6$ ต้องการสร้างจำนวนเต็มบวก $3$ หลัก ที่มีค่า <strong>มากกว่า $400$</strong> โดย <strong>ห้ามใช้เลขโดดซ้ำกัน</strong> จะสร้างได้ทั้งหมดกี่จำนวน",
+                lines: 2,
+                options: [
+                    "$60$ จำนวน",
+                    "$108$ จำนวน",
+                    "$80$ จำนวน",
+                    "$40$ จำนวน"
+                ],
+                ans: 0,
+                exp: "หลักร้อยต้องเป็น $4, 5$ หรือ $6$ จึงจะมีค่ามากกว่า $400$ เลือกได้ $3$ วิธี <br>• หลักสิบเลือกได้ $5$ วิธี และหลักหน่วยเลือกได้ $4$ วิธี รวม $3 \\times 5 \\times 4 = 60$ จำนวน"
+            },
+            {
+                q: "กำหนดเลขโดด $0, 1, 2, 3, 4, 5$ ต้องการสร้างจำนวนเต็มบวก $4$ หลัก ที่ <strong>หารด้วย $5$ ลงตัว</strong> และ <strong>สามารถใช้เลขโดดซ้ำกันได้</strong> จะสร้างได้ทั้งหมดกี่จำนวน",
+                lines: 2,
+                options: [
+                    "$360$ จำนวน",
+                    "$432$ จำนวน",
+                    "$180$ จำนวน",
+                    "$300$ จำนวน"
+                ],
+                ans: 0,
+                exp: "• หลักพันห้ามเป็น $0$: เลือกได้ $5$ วิธี ($1$–$5$) <br>• หลักร้อยเลือกได้ $6$ วิธี, หลักสิบเลือกได้ $6$ วิธี <br>• หลักหน่วย (หารด้วย $5$ ลงตัว ต้องลงท้ายด้วย $0$ หรือ $5$): เลือกได้ $2$ วิธี <br>• รวมทั้งหมด $= 5 \\times 6 \\times 6 \\times 2 = 360$ จำนวน"
+            },
+            {
+                q: "กำหนดเลขโดด $0, 1, 2, 3, 4, 5$ ต้องการสร้างจำนวนเต็มบวก $3$ หลัก ที่ <strong>หารด้วย $5$ ลงตัว</strong> และ <strong>ห้ามใช้เลขโดดซ้ำกัน</strong> จะสร้างได้ทั้งหมดกี่จำนวน",
+                lines: 3,
+                options: [
+                    "$36$ จำนวน",
+                    "$40$ จำนวน",
+                    "$32$ จำนวน",
+                    "$50$ จำนวน"
+                ],
+                ans: 0,
+                exp: "แบ่งเป็น $2$ กรณีตามหลักหน่วย ($0$ กับ $5$): <br>• กรณี 1 ลงท้ายด้วย $0$ ($1$ วิธี): หลักร้อยได้ $5$ วิธี, หลักสิบได้ $4$ วิธี $= 20$ จำนวน <br>• กรณี 2 ลงท้ายด้วย $5$ ($1$ วิธี): หลักร้อยห้ามเป็น $0$ เหลือ $4$ วิธี, หลักสิบได้ $4$ วิธี $= 16$ จำนวน <br>• รวมทั้งหมด $= 20 + 16 = 36$ จำนวน"
+            },
+            {
+                q: "จำนวนเต็มบวก $3$ หลักทั้งหมด (ตั้งแต่ $100$ ถึง $999$) ที่มี <strong>เลขโดดในแต่ละหลักไม่ซ้ำกันเลย</strong> มีทั้งหมดกี่จำนวน",
+                lines: 2,
+                options: [
+                    "$648$ จำนวน",
+                    "$720$ จำนวน",
+                    "$900$ จำนวน",
+                    "$504$ จำนวน"
+                ],
+                ans: 0,
+                exp: "เลขโดดทั้งหมดมี $10$ ตัว ($0$–$9$): <br>• หลักร้อยห้ามเป็น $0$ เลือกได้ $9$ วิธี <br>• หลักสิบห้ามซ้ำหลักร้อย เลือกได้ $9$ วิธี <br>• หลักหน่วยห้ามซ้ำสองหลักแรก เลือกได้ $8$ วิธี รวม $9 \\times 9 \\times 8 = 648$ จำนวน"
+            },
+            {
+                q: "กำหนดเลขโดด $1, 2, 3, 4, 5, 6, 7$ ต้องการสร้างจำนวนเต็มบวก $3$ หลัก ที่มีค่า <strong>อยู่ระหว่าง $300$ และ $600$</strong> โดย <strong>ห้ามใช้เลขโดดซ้ำกัน</strong> จะสร้างได้ทั้งหมดกี่จำนวน",
+                lines: 2,
+                options: [
+                    "$90$ จำนวน",
+                    "$120$ จำนวน",
+                    "$147$ จำนวน",
+                    "$60$ จำนวน"
+                ],
+                ans: 0,
+                exp: "อยู่ระหว่าง $300$ และ $600$ แสดงว่าหลักร้อยต้องเป็น $3, 4$ หรือ $5$ เลือกได้ $3$ วิธี <br>• หลักสิบเลือกได้ $6$ วิธี และหลักหน่วยเลือกได้ $5$ วิธี รวม $3 \\times 6 \\times 5 = 90$ จำนวน"
+            },
+            {
+                q: "กำหนดเลขโดด $1, 2, 3, 4, 5$ ต้องการนำมาสร้างจำนวนเต็มบวกที่มี <strong>ไม่เกิน $3$ หลัก</strong> (สร้างเป็นเลข $1$ หลัก, $2$ หลัก หรือ $3$ หลักก็ได้) โดย <strong>สามารถใช้เลขโดดซ้ำกันได้</strong> จะสร้างได้ทั้งหมดกี่จำนวน",
+                lines: 3,
+                options: [
+                    "$155$ จำนวน",
+                    "$125$ จำนวน",
+                    "$85$ จำนวน",
+                    "$150$ จำนวน"
+                ],
+                ans: 0,
+                exp: "แบ่งเป็น $3$ กรณี (ใช้กฎการบวกร่วมกับกฎการคูณ): <br>• เลข $1$ หลัก: $5$ จำนวน <br>• เลข $2$ หลัก: $5 \\times 5 = 25$ จำนวน <br>• เลข $3$ หลัก: $5 \\times 5 \\times 5 = 125$ จำนวน <br>• รวมทั้งหมด $= 5 + 25 + 125 = 155$ จำนวน"
+            },
+            {
+                q: "กำหนดเลขโดด $2, 3, 4, 5, 6$ ต้องการสร้าง <strong>จำนวนคี่ $4$ หลัก</strong> โดย <strong>สามารถใช้เลขโดดซ้ำกันได้</strong> จะสร้างได้ทั้งหมดกี่จำนวน",
+                lines: 2,
+                options: [
+                    "$250$ จำนวน",
+                    "$375$ จำนวน",
+                    "$625$ จำนวน",
+                    "$48$ จำนวน"
+                ],
+                ans: 0,
+                exp: "หลักหน่วยต้องเป็นเลขคี่ ($3$ หรือ $5$) เลือกได้ $2$ วิธี ส่วนหลักพัน หลักร้อย และหลักสิบ เลือกได้หลักละ $5$ วิธี (ใช้ซ้ำได้) รวม $5 \\times 5 \\times 5 \\times 2 = 250$ จำนวน"
+            }
+        ];
+
+        // =========================================================================
+        // คลังข้อสอบ ตอนที่ 3: การสร้างรหัสผ่าน, ป้ายทะเบียน และหมายเลขโทรศัพท์ (12 ข้อ)
+        // =========================================================================
+        const bankPart3 = [
+            {
+                q: "ต้องการตั้งรหัสผ่าน $4$ หลักสำหรับปลดล็อกโทรศัพท์มือถือ โดยใช้เลขโดด $0$–$9$ และ <strong>สามารถใช้ตัวเลขซ้ำกันได้</strong> จะตั้งรหัสผ่านที่แตกต่างกันได้ทั้งหมดกี่วิธี",
+                lines: 2,
+                options: [
+                    "$10,000$ วิธี",
+                    "$5,040$ วิธี",
+                    "$9,000$ วิธี",
+                    "$40$ วิธี"
+                ],
+                ans: 0,
+                exp: "รหัสผ่าน $4$ หลักสามารถขึ้นต้นด้วย $0$ ได้ และใช้ซ้ำได้ จึงเลือกตัวเลขได้หลักละ $10$ วิธี รวม $10 \\times 10 \\times 10 \\times 10 = 10^4 = 10,000$ วิธี"
+            },
+            {
+                q: "ต้องการตั้งรหัส PIN $4$ หลักสำหรับบัตร ATM โดยใช้เลขโดด $0$–$9$ และกำหนดเงื่อนไขว่า <strong>ตัวเลขทั้ง $4$ หลักต้องไม่ซ้ำกันเลย</strong> จะตั้งรหัส PIN ได้ทั้งหมดกี่วิธี",
+                lines: 2,
+                options: [
+                    "$5,040$ วิธี",
+                    "$4,536$ วิธี",
+                    "$10,000$ วิธี",
+                    "$3,024$ วิธี"
+                ],
+                ans: 0,
+                exp: "รหัส PIN ขึ้นต้นด้วย $0$ ได้ และห้ามซ้ำกัน: หลักที่ $1$ เลือกได้ $10$ วิธี, หลักที่ $2$ ได้ $9$ วิธี, หลักที่ $3$ ได้ $8$ วิธี, หลักที่ $4$ ได้ $7$ วิธี รวม $10 \\times 9 \\times 8 \\times 7 = 5,040$ วิธี"
+            },
+            {
+                q: "ต้องการสร้างรหัสผ่าน $6$ หลัก โดยให้ <strong>$2$ หลักแรกเป็นตัวอักษรภาษาอังกฤษพิมพ์ใหญ่ ($A$–$Z$ จำนวน $26$ ตัว)</strong> และ <strong>$4$ หลักหลังเป็นเลขโดด ($0$–$9$)</strong> โดยทั้งตัวอักษรและตัวเลข <strong>สามารถใช้ซ้ำกันได้</strong> จะสร้างรหัสผ่านได้ทั้งหมดกี่รหัส",
+                lines: 2,
+                options: [
+                    "$26^2 \\times 10^4$ รหัส",
+                    "$26 \\times 25 \\times 10 \\times 9 \\times 8 \\times 7$ รหัส",
+                    "$26^2 + 10^4$ รหัส",
+                    "$36^6$ รหัส"
+                ],
+                ans: 0,
+                exp: "$2$ หลักแรกเป็นตัวอักษรใช้ซ้ำได้ เลือกได้ $26 \\times 26 = 26^2$ วิธี และ $4$ หลักหลังเป็นตัวเลขใช้ซ้ำได้ เลือกได้ $10 \\times 10 \\times 10 \\times 10 = 10^4$ วิธี รวม $26^2 \\times 10^4$ รหัส"
+            },
+            {
+                q: "จากข้อการสร้างรหัสผ่าน $6$ หลัก ($2$ หลักแรกเป็นอักษรภาษาอังกฤษ $A$–$Z$ และ $4$ หลักหลังเป็นเลขโดด $0$–$9$) หากเพิ่มเงื่อนไขว่า <strong>ห้ามใช้ตัวอักษรซ้ำกัน และห้ามใช้ตัวเลขซ้ำกัน</strong> จะสร้างรหัสผ่านได้ทั้งหมดกี่รหัส",
+                lines: 2,
+                options: [
+                    "$26 \\times 25 \\times 10 \\times 9 \\times 8 \\times 7$ รหัส",
+                    "$26^2 \\times 10 \\times 9 \\times 8 \\times 7$ รหัส",
+                    "$26 \\times 25 \\times 9 \\times 9 \\times 8 \\times 7$ รหัส",
+                    "$26 \\times 25 + 10 \\times 9 \\times 8 \\times 7$ รหัส"
+                ],
+                ans: 0,
+                exp: "ตัวอักษร $2$ หลักไม่ซ้ำ: $26 \\times 25$ วิธี และตัวเลข $4$ หลักไม่ซ้ำ: $10 \\times 9 \\times 8 \\times 7$ วิธี นำมาคูณกันได้ $26 \\times 25 \\times 10 \\times 9 \\times 8 \\times 7$ รหัส"
+            },
+            {
+                q: "ป้ายทะเบียนรถยนต์นั่งส่วนบุคคลรูปแบบหนึ่ง ประกอบด้วย <strong>ตัวเลข $1$ หลัก ($1$–$9$)</strong> ตามด้วย <strong>พยัญชนะไทย $2$ ตัว</strong> (สมมติเลือกใช้ได้ $30$ ตัว และซ้ำกันได้) และตามด้วย <strong>ชุดตัวเลข $4$ หลัก ($0001$ ถึง $9999$)</strong> จะผลิตป้ายทะเบียนในรูปแบบนี้ได้ทั้งหมดกี่แผ่น",
+                lines: 3,
+                options: [
+                    "$9 \\times 30^2 \\times 9,999$ แผ่น",
+                    "$10 \\times 30^2 \\times 10,000$ แผ่น",
+                    "$9 \\times 30 \\times 29 \\times 9,999$ แผ่น",
+                    "$9 \\times 30^2 \\times 9,000$ แผ่น"
+                ],
+                ans: 0,
+                exp: "• หลักหน้าสุด ($1$–$9$): $9$ วิธี <br>• พยัญชนะไทย $2$ ตัว (ซ้ำได้): $30 \\times 30 = 30^2$ วิธี <br>• ชุดตัวเลข $4$ หลัก ($0001$–$9999$ ยกเว้น $0000$): $9,999$ วิธี <br>• รวมทั้งหมด $= 9 \\times 30^2 \\times 9,999$ แผ่น"
+            },
+            {
+                q: "ป้ายทะเบียนรถจักรยานยนต์รูปแบบหนึ่ง ประกอบด้วย <strong>พยัญชนะไทย $3$ ตัว</strong> (เลือกจาก $20$ ตัวที่กำหนด โดยห้ามซ้ำกัน) ตามด้วย <strong>ตัวเลข $3$ หลัก ($001$ ถึง $999$)</strong> จะสร้างป้ายทะเบียนรถจักรยานยนต์ได้ทั้งหมดกี่แผ่น",
+                lines: 2,
+                options: [
+                    "$20 \\times 19 \\times 18 \\times 999$ แผ่น",
+                    "$20^3 \\times 999$ แผ่น",
+                    "$20 \\times 19 \\times 18 \\times 1,000$ แผ่น",
+                    "$20 \\times 19 \\times 18 \\times 900$ แผ่น"
+                ],
+                ans: 0,
+                exp: "• พยัญชนะไทย $3$ ตัวไม่ซ้ำ: $20 \\times 19 \\times 18$ วิธี <br>• ตัวเลข $3$ หลัก ($001$ ถึง $999$): $999$ วิธี <br>• รวมทั้งหมด $= 20 \\times 19 \\times 18 \\times 999$ แผ่น"
+            },
+            {
+                q: "เครือข่ายโทรศัพท์มือถือแห่งหนึ่งต้องการกำหนด <strong>หมายเลขโทรศัพท์ $10$ หลัก</strong> โดยกำหนดให้ <strong>$3$ หลักแรกขึ้นต้นด้วย $089$ หรือ $095$</strong> และอีก $7$ หลักที่เหลือเป็นเลขโดด $0$–$9$ ใดๆ ก็ได้ (ใช้ซ้ำได้) เครือข่ายนี้จะสามารถออกหมายเลขโทรศัพท์ได้ทั้งหมดกี่หมายเลข",
+                lines: 2,
+                options: [
+                    "$2 \\times 10^7$ หมายเลข",
+                    "$10^7$ หมายเลข",
+                    "$2 \\times 9^7$ หมายเลข",
+                    "$20^7$ หมายเลข"
+                ],
+                ans: 0,
+                exp: "• $3$ หลักแรกเลือกได้ $2$ รูปแบบ ($089$ หรือ $095$) <br>• อีก $7$ หลักที่เหลือเลือกเลขโดด $0$–$9$ ได้หลักละ $10$ วิธี ($10^7$) <br>• รวมทั้งหมด $= 2 \\times 10^7$ หมายเลข"
+            },
+            {
+                q: "ต้องการสร้างหมายเลขโทรศัพท์ภายในองค์กรจำนวน <strong>$6$ หลัก</strong> โดยขึ้นต้นด้วย <strong>$06$</strong> และอีก $4$ หลักที่เหลือต้องเป็นตัวเลขที่ <strong>ไม่ซ้ำกันเลย (และห้ามซ้ำกับเลข $0$ และ $6$ ด้วย)</strong> จะสร้างหมายเลขโทรศัพท์ได้ทั้งหมดกี่หมายเลข",
+                lines: 2,
+                options: [
+                    "$1,680$ หมายเลข",
+                    "$5,040$ หมายเลข",
+                    "$4,096$ หมายเลข",
+                    "$3,024$ หมายเลข"
+                ],
+                ans: 0,
+                exp: "ใช้เลข $0$ และ $6$ ไปแล้วใน $2$ หลักแรก จากเลขโดดทั้งหมด $10$ ตัว จะเหลือตัวเลขให้เลือกใช้เพียง $8$ ตัว ($1, 2, 3, 4, 5, 7, 8, 9$) <br>• อีก $4$ หลักห้ามซ้ำกัน: $8 \\times 7 \\times 6 \\times 5 = 1,680$ หมายเลข"
+            },
+            {
+                q: "ระบบฐานข้อมูลของโรงเรียนต้องการสร้าง <strong>รหัสประจำตัวนักเรียน $5$ หลัก</strong> โดยให้ <strong>$2$ หลักแรกเป็นรหัสปีการศึกษา “$69$”</strong> และอีก $3$ หลักหลังเป็นตัวเลขที่สร้างจากเลขโดด $0$–$9$ โดยต้องเป็น <strong>จำนวนคี่ และห้ามใช้เลขซ้ำกับ $6$ และ $9$ รวมถึงห้ามซ้ำกันเอง</strong> จะสร้างรหัสประจำตัวนักเรียนได้ทั้งหมดกี่รหัส",
+                lines: 3,
+                options: [
+                    "$168$ รหัส",
+                    "$210$ รหัส",
+                    "$240$ รหัส",
+                    "$336$ รหัส"
+                ],
+                ans: 0,
+                exp: "ห้ามใช้เลข $6$ และ $9$ เหลือเลขโดด $8$ ตัวคือ $\{0, 1, 2, 3, 4, 5, 7, 8\}$ (มีเลขคี่ $4$ ตัวคือ $1, 3, 5, 7$): <br>• หลักสุดท้าย (หลักหน่วย) ต้องเป็นเลขคี่ เลือกได้ $4$ วิธี <br>• อีก $2$ หลักที่เหลือเลือกจากเลขที่เหลือได้ $7 \\times 6$ วิธี <br>• รวมทั้งหมด $= 4 \\times 7 \\times 6 = 168$ รหัส"
+            },
+            {
+                q: "รหัสผ่าน Wi-Fi ของร้านกาแฟแห่งหนึ่งมีความยาว <strong>$5$ ตัวอักษร</strong> ประกอบด้วยตัวอักษรภาษาอังกฤษพิมพ์เล็ก ($a$–$z$ จำนวน $26$ ตัว) โดยกำหนดเงื่อนไขว่า <strong>ตัวอักษรตัวแรกและตัวสุดท้ายต้องเป็นสระ ($a, e, i, o, u$) ที่ไม่ซ้ำกัน</strong> ส่วนอีก $3$ ตัวตรงกลางเป็นพยัญชนะ ($21$ ตัว) ที่ซ้ำกันได้ จะตั้งรหัสผ่าน Wi-Fi ได้ทั้งหมดกี่แบบ",
+                lines: 3,
+                options: [
+                    "$20 \\times 21^3$ แบบ",
+                    "$25 \\times 21^3$ แบบ",
+                    "$20 \\times 26^3$ แบบ",
+                    "$5 \\times 4 \\times 21 \\times 20 \\times 19$ แบบ"
+                ],
+                ans: 0,
+                exp: "• ตัวแรกและตัวสุดท้ายเป็นสระไม่ซ้ำกัน: $5 \\times 4 = 20$ วิธี <br>• อีก $3$ ตัวตรงกลางเป็นพยัญชนะซ้ำกันได้: $21 \\times 21 \\times 21 = 21^3$ วิธี <br>• รวมทั้งหมด $= 20 \\times 21^3$ แบบ"
+            },
+            {
+                q: "ต้องการตั้งรหัสผ่านเข้าตู้เซฟดิจิทัลจำนวน <strong>$4$ หลัก</strong> จากเลขโดด $0$–$9$ โดยกำหนดว่า <strong>รหัสผ่านต้องมีเลขซ้ำกันอย่างน้อย $2$ หลัก</strong> จะสามารถตั้งรหัสผ่านได้ทั้งหมดกี่วิธี (ใช้หลักการนับตรงข้าม: ทั้งหมด $-$ ไม่ซ้ำกันเลย)",
+                lines: 3,
+                options: [
+                    "$4,960$ วิธี",
+                    "$5,040$ วิธี",
+                    "$4,464$ วิธี",
+                    "$3,960$ วิธี"
+                ],
+                ans: 0,
+                exp: "• จำนวนรหัส $4$ หลักทั้งหมด (ซ้ำได้): $10^4 = 10,000$ วิธี <br>• จำนวนรหัส $4$ หลักที่เลขไม่ซ้ำกันเลย: $10 \\times 9 \\times 8 \\times 7 = 5,040$ วิธี <br>• รหัสที่มีเลขซ้ำกันอย่างน้อย $2$ หลัก $= 10,000 - 5,040 = 4,960$ วิธี"
+            },
+            {
+                q: "ป้ายทะเบียนรถพิเศษหมวดหนึ่งมีรูปแบบเป็น <strong>อักษร $1$ ตัว (จาก $A, B, C, D, E$) ตามด้วยตัวเลข $3$ หลัก</strong> โดยตัวเลข $3$ หลักนั้นต้องมีค่า <strong>ไม่น้อยกว่า $500$ และเป็นจำนวนคู่</strong> (อนุญาตให้ใช้ตัวเลขซ้ำกันได้) จะผลิตป้ายทะเบียนพิเศษนี้ได้ทั้งหมดกี่แผ่น",
+                lines: 3,
+                options: [
+                    "$1,250$ แผ่น",
+                    "$1,000$ แผ่น",
+                    "$2,500$ แผ่น",
+                    "$900$ แผ่น"
+                ],
+                ans: 0,
+                exp: "• ตัวอักษรหน้าสุดเลือกได้ $5$ วิธี ($A$–$E$) <br>• หลักร้อยของตัวเลข (ไม่น้อยกว่า $500$ คือ $5, 6, 7, 8, 9$): เลือกได้ $5$ วิธี <br>• หลักสิบเลือกได้ $10$ วิธี ($0$–$9$) <br>• หลักหน่วย (จำนวนคู่คือ $0, 2, 4, 6, 8$): เลือกได้ $5$ วิธี <br>• รวมทั้งหมด $= 5 \\times 5 \\times 10 \\times 5 = 1,250$ แผ่น"
+            }
+        ];
+
+        // =========================================================================
+        // ฟังก์ชันสุ่มแบบ Fisher-Yates & สลับตัวเลือก ก, ข, ค, ง
+        // =========================================================================
+        function shuffleArray(array) {
+            const copy = [...array];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function randomizeQuestionChoices(qObj) {
+            const correctText = qObj.options[qObj.ans];
+            const mixedOptions = shuffleArray(qObj.options);
+            const newAnsIdx = mixedOptions.indexOf(correctText);
+            return {
+                ...qObj,
+                options: mixedOptions,
+                ans: newAnsIdx
+            };
+        }
+
+        let isTeacherMode = false;
+        const thaiChoiceLabels = ["ก.", "ข.", "ค.", "ง."];
+
+        // =========================================================================
+        // สร้างแบบทดสอบชุดใหม่ 30 ข้อ
+        // =========================================================================
+        function generateNewExam() {
+            try {
+                const randomCode = Math.floor(1000 + Math.random() * 9000);
+                document.getElementById("examCodeText").textContent = `รหัสชุดแบบทดสอบ: #CNT-${randomCode} (จำนวน 30 ข้อ)`;
+
+                // สุ่มตอนละ 10 ข้อ จากคลังตอนละ 12 ข้อ (รวม 36 ข้อในคลัง) และสลับตัวเลือกทุกข้อ
+                const selectedPart1 = shuffleArray(bankPart1).slice(0, 10).map(randomizeQuestionChoices);
+                const selectedPart2 = shuffleArray(bankPart2).slice(0, 10).map(randomizeQuestionChoices);
+                const selectedPart3 = shuffleArray(bankPart3).slice(0, 10).map(randomizeQuestionChoices);
+
+                const sections = [
+                    {
+                        title: "ตอนที่ 1: การแยกแยะกฎการบวกและกฎการคูณ (ข้อ 1 – 10)",
+                        items: selectedPart1
+                    },
+                    {
+                        title: "ตอนที่ 2: การสร้างจำนวนเต็มจากเลขโดด (ใช้ซ้ำได้ vs ห้ามใช้ซ้ำ) (ข้อ 11 – 20)",
+                        items: selectedPart2
+                    },
+                    {
+                        title: "ตอนที่ 3: การสร้างรหัสผ่าน, ป้ายทะเบียน และหมายเลขโทรศัพท์ (ข้อ 21 – 30)",
+                        items: selectedPart3
+                    }
+                ];
+
+                const mountPoint = document.getElementById("questionsMountPoint");
+                mountPoint.innerHTML = "";
+
+                let qCounter = 1;
+                const summaryList = [];
+
+                sections.forEach((sec) => {
+                    // สร้างแถบหัวข้อตอน
+                    const banner = document.createElement("div");
+                    banner.className = "section-header";
+                    banner.innerHTML = `<i class="fa-solid fa-layer-group mr-2"></i>${sec.title}`;
+                    mountPoint.appendChild(banner);
+
+                    sec.items.forEach((item) => {
+                        const qNum = qCounter++;
+                        const ansThai = thaiChoiceLabels[item.ans];
+                        summaryList.push({ num: qNum, ansThai });
+
+                        // ตรวจสอบความยาวของตัวเลือก ถ้าข้อความยาวให้จัดเป็น 1 คอลัมน์เพื่อความสวยงาม
+                        const maxTextLength = Math.max(...item.options.map(o => o.replace(/\$|\\/g, '').length));
+                        const gridClass = maxTextLength > 34 ? "choices-grid single-column" : "choices-grid";
+
+                        // สร้างตัวเลือก 4 ตัวเลือก (ก, ข, ค, ง)
+                        const choicesHtml = item.options.map((optStr, idx) => {
+                            const correctClass = idx === item.ans ? "is-correct" : "";
+                            return `
+                                <div class="choice-item ${correctClass}">
+                                    <span class="choice-prefix">${thaiChoiceLabels[idx]}</span>
+                                    <span>${optStr}</span>
+                                </div>
+                            `;
+                        }).join("");
+
+                        // สร้างเส้นบรรทัดปะสำหรับนักเรียนเขียนแผนภาพช่องและวิธีคิด
+                        const lineCount = item.lines || 2;
+                        let linesHtml = "";
+                        for (let l = 0; l < lineCount; l++) {
+                            linesHtml += `<div class="dashed-writing-line"></div>`;
+                        }
+
+                        const card = document.createElement("div");
+                        card.className = "question-card";
+                        card.innerHTML = `
+                            <div class="q-header">
+                                <span class="q-num-badge">${qNum}</span>
+                                <div class="q-content">${item.q}</div>
+                            </div>
+                            <div class="${gridClass}">
+                                ${choicesHtml}
+                            </div>
+                            <div class="student-workspace">
+                                <span class="workspace-label"><i class="fa-solid fa-pen-to-square mr-1"></i>พื้นที่ทดเลข / แสดงวิธีคิด:</span>
+                                ${linesHtml}
+                            </div>
+                            <div class="teacher-explanation-box">
+                                <strong><i class="fa-solid fa-circle-check mr-1"></i>เฉลย (${ansThai}) — แนวคิดและวิธีคำนวณ:</strong><br>
+                                ${item.exp}
+                            </div>
+                        `;
+
+                        mountPoint.appendChild(card);
+                    });
+                });
+
+                // สร้างตารางสรุปเฉลย 30 ข้อท้ายใบงาน
+                renderSummaryTable(summaryList);
+
+                // สั่งให้ MathJax แปลงสัญลักษณ์คณิตศาสตร์ทั้งหมดใหม่
+                if (window.MathJax && window.MathJax.typesetPromise) {
+                    MathJax.typesetPromise([mountPoint]).catch((err) => console.warn("MathJax typeset notice:", err));
+                }
+
+                showToast(`สุ่มสร้างแบบทดสอบชุดใหม่ (#CNT-${randomCode}) เรียบร้อยแล้ว`);
+            } catch (error) {
+                console.error("Error generating exam:", error);
+            }
+        }
+
+        // =========================================================================
+        // สร้างตารางสรุปเฉลยท้ายชุด 30 ข้อ
+        // =========================================================================
+        function renderSummaryTable(list) {
+            const wrap = document.getElementById("answerSummaryTableWrap");
+            let html = `<table class="summary-grid-table"><tbody>`;
+
+            for (let row = 0; row < 3; row++) {
+                const slice = list.slice(row * 10, (row + 1) * 10);
+                html += `<tr><th>ข้อที่</th>`;
+                slice.forEach(s => {
+                    html += `<th>${s.num}</th>`;
+                });
+                html += `</tr><tr><td class="font-bold bg-emerald-50 text-emerald-900">เฉลย</td>`;
+                slice.forEach(s => {
+                    html += `<td class="font-bold text-emerald-700">${s.ansThai}</td>`;
+                });
+                html += `</tr>`;
+            }
+
+            html += `</tbody></table>`;
+            wrap.innerHTML = html;
+        }
+
+        // =========================================================================
+        // เปิด / ปิด โหมดเฉลยสำหรับครู
+        // =========================================================================
+        function toggleTeacherKey() {
+            isTeacherMode = !isTeacherMode;
+            const body = document.body;
+            const btn = document.getElementById("btnTeacherMode");
+            const label = document.getElementById("teacherModeLabel");
+
+            if (isTeacherMode) {
+                body.classList.add("teacher-mode");
+                btn.classList.add("active");
+                label.textContent = "ซ่อนเฉลย (โหมดนักเรียน)";
+                showToast("เปิดโหมดเฉลยสำหรับครูแล้ว (แสดงคำตอบพร้อมวิธีคิดทีละขั้น)");
+            } else {
+                body.classList.remove("teacher-mode");
+                btn.classList.remove("active");
+                label.textContent = "เฉลยสำหรับครู";
+                showToast("ปิดโหมดเฉลยแล้ว (โหมดใบงานสำหรับนักเรียน)");
+            }
+        }
+
+        // =========================================================================
+        // พิมพ์ / บันทึกเป็น PDF
+        // =========================================================================
+        function printAsPdf() {
+            window.print();
+        }
+
+        // =========================================================================
+        // แสดง Toast แจ้งเตือนมุมขวาล่าง (ไม่ใช้ alert)
+        // =========================================================================
+        let toastTimer = null;
+        function showToast(message) {
+            const toast = document.getElementById("toastNotification");
+            const textEl = document.getElementById("toastMessageText");
+            textEl.textContent = message;
+            toast.classList.remove("hidden");
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add("hidden");
+            }, 3000);
+        }
+
+        // โหลดใบงานอัตโนมัติเมื่อเปิดหน้าเว็บ
+        window.onload = function () {
+            generateNewExam();
+        };
+    </script>
+</body>
+</html>

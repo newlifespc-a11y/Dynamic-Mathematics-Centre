@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ชุดที่ 3: การวัดตำแหน่งที่ของข้อมูล (Percentile / Quartile)</title>
+    
+    <!-- Google Fonts: Sarabun & Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- KaTeX 0.16.9 for crisp mathematical rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                        heading: ['Prompt', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Sarabun', 'sans-serif';
+            font-size: 16px;
+            line-height: 1.65;
+            background-color: #f1f5f9;
+            color: #1e293b;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Prompt', 'sans-serif';
+        }
+
+        /* Exact 1200px Centered Frame */
+        .worksheet-container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            background-color: #ffffff;
+        }
+
+        /* 3 Clean Dotted Writing Lines for Student Work Area */
+        .writing-line {
+            border-bottom: 1.5px dotted #94a3b8;
+            height: 26px;
+            width: 100%;
+        }
+
+        .katex {
+            font-size: 1.05em;
+        }
+
+        /* Strict Page-Break Prevention Rules */
+        .no-break, .question-card, .header-card, .answer-summary-box {
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+        }
+
+        .section-header {
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+            break-after: avoid !important;
+            page-break-after: avoid !important;
+        }
+
+        /* Print Media Optimization (A4 Portrait) */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 12mm 14mm;
+            }
+
+            body {
+                background-color: #ffffff !important;
+                font-size: 10.8pt !important;
+                line-height: 1.45 !important;
+                color: #000000 !important;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .worksheet-container {
+                max-width: 100% !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+            }
+
+            .header-card {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+                margin-bottom: 8pt !important;
+            }
+
+            .question-card {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+                border: 1px solid #cbd5e1 !important;
+                box-shadow: none !important;
+                margin-bottom: 8pt !important;
+                padding: 8pt 10pt !important;
+                background-color: #ffffff !important;
+            }
+
+            .formula-box {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+                border: 1.5px solid #94a3b8 !important;
+                background-color: #f8fafc !important;
+                margin-bottom: 8pt !important;
+                padding: 8pt 10pt !important;
+            }
+
+            .writing-line {
+                height: 18pt !important;
+                border-bottom: 1pt dotted #64748b !important;
+            }
+
+            .teacher-correct-choice {
+                background-color: #dcfce7 !important;
+                border-color: #16a34a !important;
+                color: #14532d !important;
+                font-weight: 700 !important;
+            }
+
+            .teacher-solution-box {
+                background-color: #f0fdf4 !important;
+                border: 1px solid #86efac !important;
+            }
+        }
+    </style>
+</head>
+<body class="py-6 px-3 sm:px-6">
+
+    <!-- Toast Notification -->
+    <div id="toast-notification" class="no-print fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white px-5 py-3 rounded-xl shadow-xl flex items-center gap-3 text-sm font-medium">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+        <span id="toast-message">สร้างชุดแบบทดสอบใหม่เรียบร้อยแล้ว</span>
+    </div>
+
+    <!-- Sticky Control Toolbar (Hidden on Print) -->
+    <div class="no-print max-w-[1200px] mx-auto mb-5 sticky top-3 z-40">
+        <div class="bg-white/95 backdrop-blur-md border border-slate-200 shadow-lg rounded-2xl p-3 sm:px-6 flex flex-col md:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-primary-600 text-white flex items-center justify-center font-heading font-bold text-lg shadow-sm">
+                    <i class="fa-solid fa-sliders"></i>
+                </div>
+                <div>
+                    <div class="font-heading font-semibold text-slate-800 text-sm sm:text-base leading-tight">ระบบสร้างใบงานและแบบทดสอบคณิตศาสตร์ (ม.6 / A-Level)</div>
+                    <div class="text-xs text-slate-500">รหัสชุดแบบทดสอบ: <span id="exam-seed-badge" class="font-mono font-semibold text-primary-700 bg-primary-50 px-2 py-0.5 rounded">#POS-301</span> • จำนวน 30 ข้อ</div>
+                </div>
+            </div>
+
+            <!-- 3 Mandatory Action Buttons -->
+            <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 w-full md:w-auto">
+                <button id="btn-regenerate" onclick="generateNewWorksheet()" class="flex-1 sm:flex-initial cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 active:scale-[0.98] text-white font-heading font-medium text-sm shadow-sm transition-all">
+                    <i class="fa-solid fa-shuffle"></i>
+                    <span>สร้างแบบทดสอบใหม่</span>
+                </button>
+
+                <button id="btn-toggle-key" onclick="toggleTeacherMode()" class="flex-1 sm:flex-initial cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-[0.98] text-white font-heading font-medium text-sm shadow-sm transition-all">
+                    <i id="key-btn-icon" class="fa-solid fa-eye"></i>
+                    <span id="key-btn-text">เฉลยสำหรับครู</span>
+                </button>
+
+                <button id="btn-print" onclick="printWorksheet()" class="flex-1 sm:flex-initial cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 active:scale-[0.98] text-white font-heading font-medium text-sm shadow-sm transition-all">
+                    <i class="fa-solid fa-print"></i>
+                    <span>พิมพ์ / บันทึกเป็น PDF</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main 1200px Worksheet Frame -->
+    <main class="worksheet-container rounded-2xl shadow-xl border border-slate-200/80 p-5 sm:p-8 md:p-10">
+        
+        <!-- 1. Top Header Card -->
+        <header class="header-card border-2 border-slate-800 rounded-xl overflow-hidden mb-6">
+            <div class="bg-slate-900 text-white px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-2">
+                <div>
+                    <div class="text-xs uppercase tracking-wider text-indigo-200 font-semibold mb-0.5">รายวิชาคณิตศาสตร์พื้นฐานและเพิ่มเติม ระดับชั้นมัธยมศึกษาปีที่ 6 • เตรียมสอบ A-Level</div>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-tight">ชุดที่ 3: การวัดตำแหน่งที่ของข้อมูล (Percentile / Quartile)</h1>
+                    <p class="text-xs sm:text-sm text-slate-300 mt-1">
+                        ครอบคลุมการหาตำแหน่ง $P_r = \frac{r}{100}(N+1)$, การเทียบสัดส่วน (Interpolation), แผนภาพกล่อง (Box Plot) และการตรวจสอบค่านอกเกณฑ์ (Outliers)
+                    </p>
+                </div>
+                <div class="flex items-center gap-2 self-start md:self-center shrink-0">
+                    <span id="teacher-mode-badge" class="hidden bg-emerald-500 text-white text-xs font-heading font-bold px-3 py-1 rounded-full uppercase tracking-wide shadow-sm">
+                        <i class="fa-solid fa-check-double mr-1"></i> ฉบับเฉลยสำหรับครู
+                    </span>
+                    <span class="bg-white/15 text-white text-xs font-mono px-2.5 py-1 rounded-lg border border-white/20">
+                        ชุดที่ <span id="header-seed-code">P301</span>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Student Metadata & Score Fill-in Bar -->
+            <div class="bg-slate-50/80 p-4 grid grid-cols-1 md:grid-cols-12 gap-3.5 items-center text-sm sm:text-base">
+                <div class="md:col-span-4 flex items-end gap-2">
+                    <span class="font-semibold text-slate-700 whitespace-nowrap">ชื่อ-นามสกุล:</span>
+                    <div class="flex-1 border-b border-dotted border-slate-600 h-6"></div>
+                </div>
+                <div class="md:col-span-2 flex items-end gap-1.5">
+                    <span class="font-semibold text-slate-700 whitespace-nowrap">ชั้น ม.</span>
+                    <div class="w-9 border-b border-dotted border-slate-600 h-6"></div>
+                    <span class="font-semibold text-slate-700">/</span>
+                    <div class="w-9 border-b border-dotted border-slate-600 h-6"></div>
+                </div>
+                <div class="md:col-span-1 flex items-end gap-1.5">
+                    <span class="font-semibold text-slate-700 whitespace-nowrap">เลขที่:</span>
+                    <div class="flex-1 border-b border-dotted border-slate-600 h-6"></div>
+                </div>
+                <div class="md:col-span-2 flex items-end gap-1.5">
+                    <span class="font-semibold text-slate-700 whitespace-nowrap">วันที่:</span>
+                    <div class="flex-1 border-b border-dotted border-slate-600 h-6"></div>
+                </div>
+                <div class="md:col-span-3 flex items-center justify-between bg-white border border-slate-300 rounded-lg px-3 py-1.5">
+                    <span class="font-heading font-semibold text-slate-700 text-sm">คะแนนที่ได้:</span>
+                    <span class="font-heading font-bold text-slate-800 text-base">........... / 30</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- 2. Formula & Concept Reference Box -->
+        <section class="formula-box no-break bg-gradient-to-br from-primary-50/80 via-white to-slate-50 border border-primary-200 rounded-xl p-5 mb-6 shadow-sm">
+            <div class="flex items-center gap-2.5 mb-3 pb-2 border-b border-primary-100">
+                <span class="w-7 h-7 rounded-lg bg-primary-600 text-white flex items-center justify-center text-sm">
+                    <i class="fa-solid fa-book-open"></i>
+                </span>
+                <h2 class="text-base sm:text-lg font-bold text-primary-900">สรุปสูตรการวัดตำแหน่งที่ของข้อมูล แผนภาพกล่อง และการตรวจสอบค่านอกเกณฑ์</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-[13.5px]">
+                <!-- Box 1: Position & Linear Interpolation -->
+                <div class="bg-white p-3.5 rounded-lg border border-slate-200/80 space-y-1.5">
+                    <div class="font-bold text-primary-800 text-sm">1. ตำแหน่งและการเทียบสัดส่วน (Interpolation)</div>
+                    <div class="bg-primary-50/70 px-2.5 py-1.5 rounded border border-primary-100 text-slate-900 font-medium text-center">
+                        ตำแหน่งของ $P_r = \dfrac{r}{100}(N+1)$ &nbsp;|&nbsp; $Q_k = \dfrac{k}{4}(N+1)$
+                    </div>
+                    <div class="text-[12.5px] text-slate-700 leading-snug">
+                        <strong>ขั้นตอนสำคัญ:</strong> (1) <strong>เรียงข้อมูลจากน้อยไปมากก่อนเสมอ</strong> (2) หากตำแหน่งตกที่ $m.d$ (เช่น $4.25$) จะได้ค่าจริง $= x_m + 0.d(x_{m+1} - x_m)$
+                    </div>
+                </div>
+
+                <!-- Box 2: Box Plot Anatomy -->
+                <div class="bg-white p-3.5 rounded-lg border border-slate-200/80 space-y-1.5">
+                    <div class="font-bold text-emerald-800 text-sm">2. แผนภาพกล่อง (Box Plot) & การแบ่งพื้นที่</div>
+                    <div class="bg-emerald-50/70 px-2.5 py-1.5 rounded border border-emerald-100 text-slate-900 font-medium text-center">
+                        $Min \xrightarrow{25\%} Q_1 \xrightarrow{25\%} Q_2 (\text{Med}) \xrightarrow{25\%} Q_3 \xrightarrow{25\%} Max$
+                    </div>
+                    <div class="text-[12.5px] text-slate-700 leading-snug">
+                        ความยาวกล่องคือ $\text{IQR} = Q_3 - Q_1$ (ครอบคลุมข้อมูลช่วงกลาง $50\%$) และมีความสัมพันธ์ $Q_1 = P_{25}, \; Q_2 = P_{50}, \; Q_3 = P_{75}$
+                    </div>
+                </div>
+
+                <!-- Box 3: Outlier Detection -->
+                <div class="bg-white p-3.5 rounded-lg border border-slate-200/80 space-y-1.5">
+                    <div class="font-bold text-rose-800 text-sm">3. การตรวจสอบค่านอกเกณฑ์ (Outliers)</div>
+                    <div class="bg-rose-50/80 px-2.5 py-1.5 rounded border border-rose-200/80 text-slate-900 font-medium space-y-0.5 text-center">
+                        <div>รั้วล่าง: $L = Q_1 - 1.5(\text{IQR})$</div>
+                        <div>รั้วบน: $U = Q_3 + 1.5(\text{IQR})$</div>
+                    </div>
+                    <div class="text-[12.5px] text-slate-700 leading-snug">
+                        ค่าข้อมูล $x$ ที่ <strong>น้อยกว่า $L$</strong> ($x < Q_1 - 1.5\text{IQR}$) หรือ <strong>มากกว่า $U$</strong> ($x > Q_3 + 1.5\text{IQR}$) ถือเป็น <strong>ค่านอกเกณฑ์</strong>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Instructions -->
+        <div class="no-break flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-100 border-l-4 border-primary-600 px-4 py-2.5 rounded-r-lg mb-6 text-sm">
+            <p class="font-medium text-slate-800">
+                <strong>คำชี้แจง:</strong> ให้นักเรียนเรียงลำดับข้อมูล (ถ้าจำเป็น) และแสดงวิธีคำนวณในช่องว่างใต้โจทย์แต่ละข้อ พร้อมทำเครื่องหมาย <span class="font-bold">$\times$</span> ทับตัวอักษร <span class="font-bold">ก, ข, ค</span> หรือ <span class="font-bold">ง</span> หน้าคำตอบที่ถูกต้องที่สุด (ข้อละ 1 คะแนน)
+            </p>
+        </div>
+
+        <!-- 3. Questions Container (30 Dynamic Questions) -->
+        <div id="questions-root" class="space-y-4">
+            <!-- Dynamically populated via JavaScript -->
+        </div>
+
+        <!-- 4. Teacher Bottom Summary Answer Key Table (Visible only in Teacher Mode) -->
+        <section id="teacher-summary-bottom" class="hidden answer-summary-box mt-8 border-2 border-emerald-600 rounded-xl overflow-hidden bg-white shadow-sm">
+            <div class="bg-emerald-700 text-white px-5 py-3 flex items-center justify-between">
+                <h3 class="font-heading font-bold text-base flex items-center gap-2">
+                    <i class="fa-solid fa-table-cells"></i> ตารางสรุปเฉลยคำตอบทั้ง 30 ข้อ (ฉบับสำหรับครูผู้สอนตรวจคำตอบรวดเร็ว)
+                </h3>
+                <span class="text-xs bg-white/20 px-2.5 py-0.5 rounded font-mono">ชุดที่ <span id="table-seed-bottom">P301</span></span>
+            </div>
+            <div id="teacher-summary-grid-bottom" class="p-4 grid grid-cols-2 sm:grid-cols-5 md:grid-cols-6 gap-2.5 text-sm">
+                <!-- Dynamically populated -->
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="no-break mt-10 pt-4 border-t border-slate-300 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+            <div>เอกสารประกอบการเรียนการสอนคณิตศาสตร์ • ชุดที่ 3: การวัดตำแหน่งที่ของข้อมูล (Percentile / Quartile)</div>
+            <div>รหัสชุดข้อสอบ: <span id="footer-seed-code" class="font-mono font-semibold text-slate-700">P301</span> | สร้างโดยระบบอัตโนมัติ</div>
+        </footer>
+    </main>
+
+    <script>
+        /**
+         * Global State
+         */
+        let currentQuestions = [];
+        let isTeacherMode = false;
+        let currentSeedCode = "";
+
+        /**
+         * Math, Format & Array Helpers
+         */
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function pickRandom(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function fmtNum(n) {
+            // Avoid floating point noise like 14.200000000000001
+            const clean = Math.round(n * 10000) / 10000;
+            return Number.isInteger(clean) ? clean.toString() : clean.toString();
+        }
+
+        function buildChoices(correctText, distractorsText) {
+            const uniqueSet = new Set([correctText]);
+            const finalOptions = [{ text: correctText, isCorrect: true }];
+
+            for (const dist of distractorsText) {
+                if (!uniqueSet.has(dist) && finalOptions.length < 4) {
+                    uniqueSet.add(dist);
+                    finalOptions.push({ text: dist, isCorrect: false });
+                }
+            }
+
+            let fallbackIdx = 1;
+            while (finalOptions.length < 4) {
+                const fallbackText = `$${fallbackIdx * 13.5}$`;
+                if (!uniqueSet.has(fallbackText)) {
+                    uniqueSet.add(fallbackText);
+                    finalOptions.push({ text: fallbackText, isCorrect: false });
+                }
+                fallbackIdx++;
+            }
+
+            return shuffleArray(finalOptions);
+        }
+
+        // Exact Percentile / Quartile evaluator using (r/100)*(N+1)
+        function calcPercentile(sortedArr, r) {
+            const N = sortedArr.length;
+            const pos = (r / 100) * (N + 1);
+            const idxFloor = Math.floor(pos);
+            const frac = Math.round((pos - idxFloor) * 10000) / 10000;
+            if (idxFloor < 1) return { pos, val: sortedArr[0], idxFloor: 1, frac: 0 };
+            if (idxFloor >= N) return { pos, val: sortedArr[N - 1], idxFloor: N, frac: 0 };
+            const lowerVal = sortedArr[idxFloor - 1];
+            const upperVal = sortedArr[idxFloor];
+            const val = Math.round((lowerVal + frac * (upperVal - lowerVal)) * 10000) / 10000;
+            return { pos, val, idxFloor, frac, lowerVal, upperVal };
+        }
+
+        /**
+         * =========================================================================
+         * INLINE SVG BOX PLOT GENERATOR (1-Box or 2-Box Comparison)
+         * =========================================================================
+         */
+        function renderBoxPlotSVG({ title, minAxis, maxAxis, step, boxes }) {
+            const width = 490;
+            const height = boxes.length > 1 ? 168 : 138;
+            const padLeft = boxes.length > 1 ? 66 : 32;
+            const padRight = 26;
+            const plotW = width - padLeft - padRight;
+            const axisY = height - 28;
+
+            const toX = (val) => padLeft + ((val - minAxis) / (maxAxis - minAxis)) * plotW;
+
+            let ticksHtml = "";
+            for (let v = minAxis; v <= maxAxis; v += step) {
+                const x = toX(v);
+                ticksHtml += `
+                    <line x1="${x.toFixed(1)}" y1="24" x2="${x.toFixed(1)}" y2="${axisY}" stroke="#f1f5f9" stroke-width="1"/>
+                    <line x1="${x.toFixed(1)}" y1="${axisY - 4}" x2="${x.toFixed(1)}" y2="${axisY + 4}" stroke="#475569" stroke-width="1.2"/>
+                    <text x="${x.toFixed(1)}" y="${axisY + 16}" text-anchor="middle" font-size="10" font-weight="600" fill="#334155" font-family="Sarabun">${v}</text>
+                `;
+            }
+
+            let boxesHtml = "";
+            boxes.forEach((b, idx) => {
+                const cy = boxes.length > 1 ? (52 + idx * 48) : 68;
+                const boxH = 26;
+                const xMin = toX(b.min);
+                const xQ1 = toX(b.q1);
+                const xMed = toX(b.med);
+                const xQ3 = toX(b.q3);
+                const xMax = toX(b.max);
+
+                boxesHtml += `
+                    ${boxes.length > 1 ? `<text x="${padLeft - 8}" y="${cy + 4}" text-anchor="end" font-size="10.5" font-weight="700" fill="#1e293b" font-family="Prompt">${b.label}</text>` : ''}
+                    <!-- Whiskers -->
+                    <line x1="${xMin.toFixed(1)}" y1="${cy}" x2="${xQ1.toFixed(1)}" y2="${cy}" stroke="#334155" stroke-width="1.6"/>
+                    <line x1="${xQ3.toFixed(1)}" y1="${cy}" x2="${xMax.toFixed(1)}" y2="${cy}" stroke="#334155" stroke-width="1.6"/>
+                    <line x1="${xMin.toFixed(1)}" y1="${cy - 8}" x2="${xMin.toFixed(1)}" y2="${cy + 8}" stroke="#334155" stroke-width="1.6"/>
+                    <line x1="${xMax.toFixed(1)}" y1="${cy - 8}" x2="${xMax.toFixed(1)}" y2="${cy + 8}" stroke="#334155" stroke-width="1.6"/>
+                    <!-- Box -->
+                    <rect x="${xQ1.toFixed(1)}" y="${cy - boxH / 2}" width="${(xQ3 - xQ1).toFixed(1)}" height="${boxH}" fill="${b.color || '#818cf8'}" fill-opacity="0.32" stroke="${b.stroke || '#3730a3'}" stroke-width="1.8" rx="2"/>
+                    <!-- Median Line -->
+                    <line x1="${xMed.toFixed(1)}" y1="${cy - boxH / 2}" x2="${xMed.toFixed(1)}" y2="${cy + boxH / 2}" stroke="#dc2626" stroke-width="2.4"/>
+                    <!-- 5-Number Labels -->
+                    <text x="${xMin.toFixed(1)}" y="${cy - 16}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#475569">${b.min}</text>
+                    <text x="${xQ1.toFixed(1)}" y="${cy - 16}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1e3a8a">${b.q1}</text>
+                    <text x="${xMed.toFixed(1)}" y="${cy - 16}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#dc2626">${b.med}</text>
+                    <text x="${xQ3.toFixed(1)}" y="${cy - 16}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1e3a8a">${b.q3}</text>
+                    <text x="${xMax.toFixed(1)}" y="${cy - 16}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#475569">${b.max}</text>
+                `;
+            });
+
+            return `
+                <div class="my-2.5 flex justify-center bg-slate-50/80 border border-slate-200 rounded-lg p-2">
+                    <svg viewBox="0 0 ${width} ${height}" class="w-full max-w-[490px] h-auto">
+                        <text x="14" y="16" font-size="11" font-weight="700" fill="#1e293b" font-family="Prompt">${title}</text>
+                        ${ticksHtml}
+                        <line x1="${padLeft - 10}" y1="${axisY}" x2="${width - padRight + 10}" y2="${axisY}" stroke="#475569" stroke-width="1.3"/>
+                        ${boxesHtml}
+                    </svg>
+                </div>
+            `;
+        }
+
+        /**
+         * =========================================================================
+         * 30 PROCEDURAL QUESTIONS ACROSS 4 CURRICULUM SECTIONS
+         * =========================================================================
+         */
+        function createAllQuestions() {
+            const questions = [];
+
+            // =====================================================================
+            // PART 1 (Q1 - Q8): ตำแหน่งของข้อมูลที่ไม่ได้แจกแจงความถี่ Pr = (r/100)(N+1) และ Qk = (k/4)(N+1)
+            // =====================================================================
+
+            // Q1: หาตำแหน่งของ P_r จากสูตร (r/100)(N+1)
+            {
+                const N = pickRandom([19, 24, 29, 39]);
+                const r = pickRandom([20, 40, 60, 75, 80]);
+                const pos = (r / 100) * (N + 1);
+                questions.push({
+                    section: 1,
+                    prompt: `ชุดข้อมูลที่ไม่ได้แจกแจงความถี่ชุดหนึ่งมีจำนวนข้อมูลทั้งหมด $N = ${N}$ จำนวน ตำแหน่งของเปอร์เซ็นไทล์ที่ $${r}$ ($P_{${r}}$) ตรงกับตำแหน่งที่เท่าใดเมื่อเรียงข้อมูลจากน้อยไปมาก`,
+                    choices: buildChoices(
+                        `ตำแหน่งที่ $${fmtNum(pos)}$`,
+                        [
+                            `ตำแหน่งที่ $${fmtNum((r / 100) * N)}$`,
+                            `ตำแหน่งที่ $${fmtNum(pos + 1)}$`,
+                            `ตำแหน่งที่ $${fmtNum(pos - 1)}$`,
+                            `ตำแหน่งที่ $${fmtNum(N - pos)}$`
+                        ]
+                    ),
+                    solution: `จากสูตรตำแหน่งของ $P_r = \\frac{r}{100}(N + 1) = \\frac{${r}}{100}(${N} + 1) = \\frac{${r}}{100}(${N + 1}) = ${fmtNum(pos)}$`
+                });
+            }
+
+            // Q2: หาค่าจริงของ Q_1, Q_2 หรือ Q_3 เมื่อ N = 4m - 1 (ตำแหน่งลงตัวพอดี)
+            {
+                const k = pickRandom([1, 3]);
+                const start = randInt(12, 20);
+                const sorted = [];
+                let cur = start;
+                for (let i = 0; i < 11; i++) {
+                    sorted.push(cur);
+                    cur += randInt(2, 4);
+                }
+                const unsorted = shuffleArray(sorted);
+                const pos = (k * 12) / 4; // 3 or 9
+                const ans = sorted[pos - 1];
+                questions.push({
+                    section: 1,
+                    prompt: `กำหนดข้อมูลคะแนนสอบของนักเรียน $11$ คน ดังนี้: $${unsorted.join(", ")}$ จงหาค่าของควอร์ไทล์ที่ $${k}$ ($Q_${k}$)`,
+                    choices: buildChoices(
+                        `$${ans}$ คะแนน`,
+                        [
+                            `$${unsorted[pos - 1]}$ คะแนน`,
+                            `$${sorted[pos]}$ คะแนน`,
+                            `$${sorted[pos - 2]}$ คะแนน`,
+                            `$${sorted[5]}$ คะแนน`
+                        ]
+                    ),
+                    solution: `เรียงข้อมูลจากน้อยไปมาก: $${sorted.join(", ")}$ หาตำแหน่งของ $Q_${k} = \\frac{${k}}{4}(11 + 1) = ${pos}$ ข้อมูลในตำแหน่งที่ $${pos}$ คือ $${ans}$ คะแนน`
+                });
+            }
+
+            // Q3: หาค่าของ P_r เมื่อตำแหน่งลงตัว (N = 9, 14, 19) จากข้อมูลดิบที่ยังไม่เรียงลำดับ
+            {
+                const sorted = [];
+                let cur = randInt(20, 32);
+                for (let i = 0; i < 9; i++) {
+                    sorted.push(cur);
+                    cur += randInt(3, 6);
+                }
+                const unsorted = shuffleArray(sorted);
+                const r = pickRandom([30, 40, 70, 80]);
+                const pos = (r / 100) * 10; // exact integer 3, 4, 7, 8
+                const ans = sorted[pos - 1];
+                questions.push({
+                    section: 1,
+                    prompt: `กำหนดข้อมูลชุดหนึ่งดังนี้: $${unsorted.join(", ")}$ ค่าของเปอร์เซ็นไทล์ที่ $${r}$ ($P_{${r}}$) เท่ากับข้อใด`,
+                    choices: buildChoices(
+                        `$${ans}$`,
+                        [
+                            `$${unsorted[pos - 1]}$`,
+                            `$${sorted[pos]}$`,
+                            `$${sorted[pos - 2]}$`,
+                            `$${(sorted[pos - 1] + sorted[pos]) / 2}$`
+                        ]
+                    ),
+                    solution: `เรียงข้อมูลจากน้อยไปมาก: $${sorted.join(", ")}$ ตำแหน่งของ $P_{${r}} = \\frac{${r}}{100}(9 + 1) = ${pos}$ ซึ่งตรงกับค่า $${ans}$`
+                });
+            }
+
+            // Q4: หาค่าของ P_50 + Q_3 จากข้อมูลชุดเดียวกัน (N = 7)
+            {
+                const sorted = [];
+                let cur = randInt(10, 18);
+                for (let i = 0; i < 7; i++) {
+                    sorted.push(cur);
+                    cur += randInt(2, 5);
+                }
+                const unsorted = shuffleArray(sorted);
+                const p50 = sorted[3]; // 4th
+                const q3 = sorted[5];  // 6th
+                const ans = p50 + q3;
+                questions.push({
+                    section: 1,
+                    prompt: `กำหนดข้อมูลน้ำหนักของนักเรียน $7$ คน ดังนี้: $${unsorted.join(", ")}$ กิโลกรัม จงหาค่าของ $P_{50} + Q_3$`,
+                    choices: buildChoices(
+                        `$${ans}$`,
+                        [
+                            `$${sorted[1] + sorted[5]}$`,
+                            `$${sorted[2] + sorted[4]}$`,
+                            `$${ans + 2}$`,
+                            `$${ans - 2}$`
+                        ]
+                    ),
+                    solution: `เรียงจากน้อยไปมาก: $${sorted.join(", ")}$ ตำแหน่ง $P_{50} = \\frac{50}{100}(8) = 4$ ได้ $P_{50} = ${p50}$ และตำแหน่ง $Q_3 = \\frac{3}{4}(8) = 6$ ได้ $Q_3 = ${q3}$ รวมเป็น $${p50} + ${q3} = ${ans}$`
+                });
+            }
+
+            // Q5: ย้อนหาลำดับเปอร์เซ็นไทล์ r เมื่อทราบค่าของข้อมูลในชุด
+            {
+                const sorted = [];
+                let cur = randInt(35, 45);
+                for (let i = 0; i < 19; i++) {
+                    sorted.push(cur);
+                    cur += 2;
+                }
+                // Pick index 13 (14th item) -> pos = 14 = (r/100)*20 => r = 70
+                const targetPos = pickRandom([6, 12, 14, 16]);
+                const targetVal = sorted[targetPos - 1];
+                const r = (targetPos * 100) / 20;
+                questions.push({
+                    section: 1,
+                    prompt: `ข้อมูลคะแนนสอบของนักเรียน $19$ คน เรียงจากน้อยไปมากได้ดังนี้: $${sorted.slice(0, 6).join(", ")}, \\dots, ${sorted[11]}, ${sorted[12]}, ${sorted[13]}, ${sorted[14]}, ${sorted[15]}, \\dots, ${sorted[18]}$ คะแนน $${targetVal}$ คะแนน ตรงกับเปอร์เซ็นไทล์ที่เท่าใด`,
+                    choices: buildChoices(
+                        `$P_{${r}}$`,
+                        [
+                            `$P_{${r - 5}}$`,
+                            `$P_{${r + 5}}$`,
+                            `$P_{${targetPos}}$`,
+                            `$P_{${100 - r}}$`
+                        ]
+                    ),
+                    solution: `คะแนน $${targetVal}$ อยู่ในตำแหน่งที่ $${targetPos}$ จาก $N = 19$ ตั้งสมการ $\\frac{r}{100}(19 + 1) = ${targetPos} \\Rightarrow \\frac{20r}{100} = ${targetPos} \\Rightarrow r = ${r}$ จึงตรงกับ $P_{${r}}$`
+                });
+            }
+
+            // Q6: การแปลความหมายเปอร์เซ็นไทล์ (ร้อยละของข้อมูลที่น้อยกว่าหรือเท่ากับ / มากกว่า)
+            {
+                const r = pickRandom([65, 72, 78, 84]);
+                const N = pickRandom([200, 300, 400]);
+                const lessCount = Math.round((r / 100) * N);
+                const moreCount = N - lessCount;
+                questions.push({
+                    section: 1,
+                    prompt: `ในการสอบคัดเลือกที่มีผู้เข้าสอบทั้งหมด $${N}$ คน (ทุกคนได้คะแนนแตกต่างกัน) นาย ก สอบได้คะแนนตรงกับ <strong>เปอร์เซ็นไทล์ที่ $${r}$ ($P_{${r}}$)</strong> ข้อใดสรุปได้ถูกต้อง`,
+                    choices: buildChoices(
+                        `มีผู้เข้าสอบที่ได้คะแนนสูงกว่านาย ก ประมาณ $${moreCount}$ คน`,
+                        [
+                            `นาย ก สอบได้คะแนนคิดเป็นร้อยละ $${r}$ ของคะแนนเต็ม`,
+                            `มีผู้เข้าสอบที่ได้คะแนนต่ำกว่านาย ก ประมาณ $${moreCount}$ คน`,
+                            `นาย ก สอบได้ลำดับที่ $${r}$ ของผู้เข้าสอบทั้งหมด`,
+                            `มีผู้เข้าสอบที่ได้คะแนนสูงกว่านาย ก ประมาณ $${lessCount}$ คน`
+                        ]
+                    ),
+                    solution: `$P_{${r}}$ หมายถึงมีข้อมูลที่น้อยกว่าหรือเท่ากับค่านี้อยู่ร้อยละ $${r}$ (ประมาณ $${lessCount}$ คน) และมีผู้ที่ได้คะแนนสูงกว่าอยู่ร้อยละ $100 - ${r} = ${100 - r}\\%$ คิดเป็น $\\frac{${100 - r}}{100} \\times ${N} = ${moreCount}$ คน`
+                });
+            }
+
+            // Q7: ย้อนหาจำนวนข้อมูลทั้งหมด N เมื่อทราบตำแหน่งและค่า r
+            {
+                const r = pickRandom([25, 40, 60, 75]);
+                const N = pickRandom([39, 59, 79, 99]);
+                const pos = (r / 100) * (N + 1);
+                questions.push({
+                    section: 1,
+                    prompt: `ข้อมูลชุดหนึ่งที่เรียงลำดับจากน้อยไปมากแล้ว พบว่าเปอร์เซ็นไทล์ที่ $${r}$ ($P_{${r}}$) ตรงกับข้อมูลใน<strong>ตำแหน่งที่ $${pos}$</strong> พอดี ข้อมูลชุดนี้มีทั้งหมดกี่จำนวน`,
+                    choices: buildChoices(
+                        `$${N}$ จำนวน`,
+                        [
+                            `$${N + 1}$ จำนวน`,
+                            `$${N - 1}$ จำนวน`,
+                            `$${pos * 2}$ จำนวน`,
+                            `$${N + 2}$ จำนวน`
+                        ]
+                    ),
+                    solution: `จากสูตรตำแหน่งของ $P_r = \\frac{r}{100}(N + 1) \\Rightarrow \\frac{${r}}{100}(N + 1) = ${pos} \\Rightarrow N + 1 = \\frac{${pos * 100}}{${r}} = ${N + 1} \\Rightarrow N = ${N}$ จำนวน`
+                });
+            }
+
+            // Q8: ความสัมพันธ์ของควอร์ไทล์ เดไซล์ และเปอร์เซ็นไทล์ (Q_1 = P_25, Q_2 = P_50, Q_3 = P_75)
+            {
+                questions.push({
+                    section: 1,
+                    prompt: `ข้อใดต่อไปนี้กล่าว <strong>ไม่ถูกต้อง</strong> เกี่ยวกับการวัดตำแหน่งที่ของข้อมูล`,
+                    choices: buildChoices(
+                        `ค่าของ $Q_3 - Q_1$ มีค่าเท่ากับ $P_{50}$ เสมอในทุกชุดข้อมูล`,
+                        [
+                            `มัธยฐาน (Median) มีค่าเท่ากับ $Q_2$ และ $P_{50}$ เสมอ`,
+                            `ควอร์ไทล์ที่ $1$ ($Q_1$) มีค่าเท่ากับเปอร์เซ็นไทล์ที่ $25$ ($P_{25}$)`,
+                            `ควอร์ไทล์ที่ $3$ ($Q_3$) มีค่าเท่ากับเปอร์เซ็นไทล์ที่ $75$ ($P_{75}$)`,
+                            `การหาตำแหน่งของ $P_r$ ต้องเรียงลำดับข้อมูลจากน้อยไปมากก่อนเสมอ`
+                        ]
+                    ),
+                    solution: `$Q_3 - Q_1$ คือพิสัยระหว่างควอร์ไทล์ ($P_{75} - P_{25}$) ซึ่งไม่จำเป็นต้องเท่ากับ $P_{50}$ (มัธยฐาน)`
+                });
+            }
+
+            // =====================================================================
+            // PART 2 (Q9 - Q16): การเทียบสัดส่วน (Interpolation) เมื่อตำแหน่งตกเป็นทศนิยม
+            // =====================================================================
+
+            // Q9: หา Q_1 เมื่อตำแหน่งตกทศนิยม .25 (เช่น N = 8 -> pos = 2.25)
+            {
+                // N = 8 => pos Q1 = 9/4 = 2.25
+                const base = [14, 18, 22, 25, 29, 33, 38, 42];
+                const shift = randInt(0, 10);
+                const sorted = base.map(v => v + shift);
+                const unsorted = shuffleArray(sorted);
+                // x2 = sorted[1], x3 = sorted[2] (diff = 4 -> 0.25 * 4 = 1 exact!)
+                const ans = sorted[1] + 0.25 * (sorted[2] - sorted[1]);
+                questions.push({
+                    section: 2,
+                    prompt: `กำหนดข้อมูล $8$ จำนวน ดังนี้: $${unsorted.join(", ")}$ จงหาค่าของ <strong>ควอร์ไทล์ที่ $1$ ($Q_1$)</strong>`,
+                    choices: buildChoices(
+                        `$${fmtNum(ans)}$`,
+                        [
+                            `$${sorted[1]}$`,
+                            `$${sorted[2]}$`,
+                            `$${fmtNum((sorted[1] + sorted[2]) / 2)}$`,
+                            `$${fmtNum(ans + 1)}$`
+                        ]
+                    ),
+                    solution: `เรียงข้อมูล: $${sorted.join(", ")}$ ตำแหน่ง $Q_1 = \\frac{1}{4}(8 + 1) = 2.25$ เทียบสัดส่วนได้ $Q_1 = x_2 + 0.25(x_3 - x_2) = ${sorted[1]} + 0.25(${sorted[2]} - ${sorted[1]}) = ${sorted[1]} + 1 = ${fmtNum(ans)}$`
+                });
+            }
+
+            // Q10: หา Q_3 เมื่อตำแหน่งตกทศนิยม .75 (เช่น N = 8 -> pos = 6.75)
+            {
+                const base = [20, 24, 28, 32, 36, 40, 48, 54];
+                const shift = randInt(0, 12);
+                const sorted = base.map(v => v + shift);
+                const unsorted = shuffleArray(sorted);
+                // x6 = sorted[5], x7 = sorted[6] (diff = 8 -> 0.75 * 8 = 6 exact!)
+                const ans = sorted[5] + 0.75 * (sorted[6] - sorted[5]);
+                questions.push({
+                    section: 2,
+                    prompt: `กำหนดข้อมูลคะแนนสอบของนักเรียน $8$ คน ดังนี้: $${unsorted.join(", ")}$ ค่าของ <strong>ควอร์ไทล์ที่ $3$ ($Q_3$)</strong> ตรงกับข้อใด`,
+                    choices: buildChoices(
+                        `$${fmtNum(ans)}$`,
+                        [
+                            `$${sorted[5]}$`,
+                            `$${sorted[6]}$`,
+                            `$${fmtNum((sorted[5] + sorted[6]) / 2)}$`,
+                            `$${fmtNum(sorted[5] + 0.25 * (sorted[6] - sorted[5]))}$`
+                        ]
+                    ),
+                    solution: `เรียงข้อมูล: $${sorted.join(", ")}$ ตำแหน่ง $Q_3 = \\frac{3}{4}(8 + 1) = 6.75$ เทียบสัดส่วนได้ $Q_3 = x_6 + 0.75(x_7 - x_6) = ${sorted[5]} + 0.75(${sorted[6]} - ${sorted[5]}) = ${sorted[5]} + 6 = ${fmtNum(ans)}$`
+                });
+            }
+
+            // Q11: หา P_30 เมื่อตำแหน่งตกทศนิยม .3 (เช่น N = 10 -> pos = 3.3)
+            {
+                // N = 10 => pos P30 = 0.3 * 11 = 3.3
+                const sorted = [12, 15, 20, 30, 34, 38, 42, 46, 50, 55];
+                const shift = randInt(0, 10);
+                const arr = sorted.map(v => v + shift);
+                const unsorted = shuffleArray(arr);
+                // x3 = arr[2], x4 = arr[3] (diff = 10 -> 0.3 * 10 = 3 exact!)
+                const ans = arr[2] + 0.3 * (arr[3] - arr[2]);
+                questions.push({
+                    section: 2,
+                    prompt: `กำหนดข้อมูล $10$ จำนวน ดังนี้: $${unsorted.join(", ")}$ จงหาค่าของ <strong>เปอร์เซ็นไทล์ที่ $30$ ($P_{30}$)</strong>`,
+                    choices: buildChoices(
+                        `$${fmtNum(ans)}$`,
+                        [
+                            `$${arr[2]}$`,
+                            `$${arr[3]}$`,
+                            `$${fmtNum((arr[2] + arr[3]) / 2)}$`,
+                            `$${fmtNum(ans + 2)}$`
+                        ]
+                    ),
+                    solution: `เรียงข้อมูล: $${arr.join(", ")}$ ตำแหน่ง $P_{30} = \\frac{30}{100}(10 + 1) = 3.3$ เทียบสัดส่วนได้ $P_{30} = x_3 + 0.3(x_4 - x_3) = ${arr[2]} + 0.3(${arr[3]} - ${arr[2]}) = ${arr[2]} + 3 = ${fmtNum(ans)}$`
+                });
+            }
+
+            // Q12: หา P_75 หรือ P_80 เมื่อตำแหน่งตกทศนิยม .4 หรือ .8 (เช่น N = 10 -> P_80 -> pos = 8.8)
+            {
+                // N = 10 => pos P80 = 0.8 * 11 = 8.8
+                const sorted = [31, 34, 37, 40, 43, 46, 49, 50, 55, 62];
+                const shift = randInt(0, 8);
+                const arr = sorted.map(v => v + shift);
+                const unsorted = shuffleArray(arr);
+                // x8 = arr[7], x9 = arr[8] (diff = 5 -> 0.8 * 5 = 4 exact!)
+                const ans = arr[7] + 0.8 * (arr[8] - arr[7]);
+                questions.push({
+                    section: 2,
+                    prompt: `กำหนดข้อมูลอายุของสมาชิกชมรม $10$ คน ดังนี้: $${unsorted.join(", ")}$ ปี ค่าของ <strong>เปอร์เซ็นไทล์ที่ $80$ ($P_{80}$)</strong> เท่ากับข้อใด`,
+                    choices: buildChoices(
+                        `$${fmtNum(ans)}$ ปี`,
+                        [
+                            `$${arr[7]}$ ปี`,
+                            `$${arr[8]}$ ปี`,
+                            `$${fmtNum(arr[7] + 0.2 * (arr[8] - arr[7]))}$ ปี`,
+                            `$${fmtNum((arr[7] + arr[8]) / 2)}$ ปี`
+                        ]
+                    ),
+                    solution: `เรียงข้อมูล: $${arr.join(", ")}$ ตำแหน่ง $P_{80} = \\frac{80}{100}(10 + 1) = 8.8$ เทียบสัดส่วนได้ $P_{80} = x_8 + 0.8(x_9 - x_8) = ${arr[7]} + 0.8(${arr[8]} - ${arr[7]}) = ${arr[7]} + 4 = ${fmtNum(ans)}$ ปี`
+                });
+            }
+
+            // Q13: หา P_65 เมื่อตำแหน่งตกทศนิยม .5 (เช่น N = 9 -> pos P65 = 0.65 * 10 = 6.5)
+            {
+                const sorted = [15, 19, 23, 27, 31, 36, 42, 47, 52];
+                const shift = randInt(0, 10);
+                const arr = sorted.map(v => v + shift);
+                const unsorted = shuffleArray(arr);
+                // x6 = arr[5], x7 = arr[6] (diff = 6 -> 0.5 * 6 = 3 exact!)
+                const ans = (arr[5] + arr[6]) / 2;
+                questions.push({
+                    section: 2,
+                    prompt: `กำหนดข้อมูล $9$ จำนวน ดังนี้: $${unsorted.join(", ")}$ จงหาค่าของ <strong>เปอร์เซ็นไทล์ที่ $65$ ($P_{65}$)</strong>`,
+                    choices: buildChoices(
+                        `$${fmtNum(ans)}$`,
+                        [
+                            `$${arr[5]}$`,
+                            `$${arr[6]}$`,
+                            `$${fmtNum(ans + 1.5)}$`,
+                            `$${fmtNum(ans - 1.5)}$`
+                        ]
+                    ),
+                    solution: `เรียงข้อมูล: $${arr.join(", ")}$ ตำแหน่ง $P_{65} = \\frac{65}{100}(9 + 1) = 6.5$ อยู่กึ่งกลางระหว่างตัวที่ $6$ และตัวที่ $7$ ได้ $P_{65} = \\frac{${arr[5]} + ${arr[6]}}{2} = ${fmtNum(ans)}$`
+                });
+            }
+
+            // Q14: หา P_45 เมื่อ N = 11 -> pos = 0.45 * 12 = 5.4
+            {
+                const sorted = [10, 13, 16, 19, 20, 25, 29, 33, 37, 41, 45];
+                const shift = randInt(0, 10);
+                const arr = sorted.map(v => v + shift);
+                const unsorted = shuffleArray(arr);
+                // x5 = arr[4], x6 = arr[5] (diff = 5 -> 0.4 * 5 = 2 exact!)
+                const ans = arr[4] + 0.4 * (arr[5] - arr[4]);
+                questions.push({
+                    section: 2,
+                    prompt: `กำหนดข้อมูลคะแนนสอบของนักเรียน $11$ คน ดังนี้: $${unsorted.join(", ")}$ จงหาค่าของ <strong>เปอร์เซ็นไทล์ที่ $45$ ($P_{45}$)</strong>`,
+                    choices: buildChoices(
+                        `$${fmtNum(ans)}$`,
+                        [
+                            `$${arr[4]}$`,
+                            `$${arr[5]}$`,
+                            `$${fmtNum(arr[4] + 0.5 * (arr[5] - arr[4]))}$`,
+                            `$${fmtNum(ans + 1)}$`
+                        ]
+                    ),
+                    solution: `เรียงข้อมูล: $${arr.join(", ")}$ ตำแหน่ง $P_{45} = \\frac{45}{100}(11 + 1) = 5.4$ ได้ $P_{45} = x_5 + 0.4(x_6 - x_5) = ${arr[4]} + 0.4(${arr[5]} - ${arr[4]}) = ${arr[4]} + 2 = ${fmtNum(ans)}$`
+                });
+            }
+
+            // Q15: หาค่าตัวแปรที่ไม่ทราบค่า x ในชุดข้อมูลเมื่อทราบค่า P_r หรือ Q_k จากการเทียบสัดส่วน!
+            {
+                // Sorted 7 items: 12, 16, x, 26, 30, 35, 40
+                // Suppose P_30 = 18.4 -> pos = 0.3 * 8 = 2.4 -> x_2 + 0.4(x - x_2) = 18.4
+                // 16 + 0.4(x - 16) = 18.4 => 0.4(x - 16) = 2.4 => x - 16 = 6 => x = 22!
+                const xVal = 22;
+                const p30Val = 18.4;
+                questions.push({
+                    section: 2,
+                    prompt: `กำหนดข้อมูล $7$ จำนวนที่เรียงจากน้อยไปมากแล้ว คือ $12, \\; 16, \\; x, \\; 26, \\; 30, \\; 35, \\; 40$ หากเปอร์เซ็นไทล์ที่ $30$ ($P_{30}$) ของข้อมูลชุดนี้เท่ากับ $${p30Val}$ จงหาค่าของ $x$`,
+                    choices: buildChoices(
+                        `$${xVal}$`,
+                        [`$20$`, `$21$`, `$24$`, `$19$`]
+                    ),
+                    solution: `ตำแหน่งของ $P_{30} = \\frac{30}{100}(7 + 1) = 2.4$ ตั้งสมการเทียบสัดส่วน: $16 + 0.4(x - 16) = 18.4 \\Rightarrow 0.4(x - 16) = 2.4 \\Rightarrow x - 16 = 6 \\Rightarrow x = 22$`
+                });
+            }
+
+            // Q16: หา P_75 - P_25 จากข้อมูล N = 6 (pos = 1.75 และ 5.25)
+            {
+                // N = 6 => pos Q1 = 7/4 = 1.75, pos Q3 = 21/4 = 5.25
+                const sorted = [10, 14, 19, 24, 28, 36];
+                const shift = randInt(0, 10);
+                const arr = sorted.map(v => v + shift);
+                const unsorted = shuffleArray(arr);
+                // Q1 = arr[0] + 0.75*(arr[1]-arr[0]) = arr[0] + 3
+                // Q3 = arr[4] + 0.25*(arr[5]-arr[4]) = arr[4] + 2
+                const q1 = arr[0] + 3;
+                const q3 = arr[4] + 2;
+                const ans = q3 - q1;
+                questions.push({
+                    section: 2,
+                    prompt: `กำหนดข้อมูล $6$ จำนวน ดังนี้: $${unsorted.join(", ")}$ จงหาค่าของ $P_{75} - P_{25}$`,
+                    choices: buildChoices(
+                        `$${ans}$`,
+                        [
+                            `$${arr[4] - arr[1]}$`,
+                            `$${arr[5] - arr[0]}$`,
+                            `$${ans + 2}$`,
+                            `$${ans - 2}$`
+                        ]
+                    ),
+                    solution: `เรียงข้อมูล: $${arr.join(", ")}$ ตำแหน่ง $P_{25} = 1.75 \\Rightarrow ${arr[0]} + 0.75(${arr[1]}-${arr[0]}) = ${q1}$ และตำแหน่ง $P_{75} = 5.25 \\Rightarrow ${arr[4]} + 0.25(${arr[5]}-${arr[4]}) = ${q3}$ ได้ $P_{75} - P_{25} = ${q3} - ${q1} = ${ans}$`
+                });
+            }
+
+            // =====================================================================
+            // PART 3 (Q17 - Q24): การสร้างและการแปลความหมายของแผนภาพกล่อง (Box Plot): Q1, Q2(Median), Q3
+            // =====================================================================
+
+            // Q17: อ่านค่า 5 จำนวน (Min, Q1, Q2, Q3, Max) และหา (Q1 + Q3) / Q2 จาก Box Plot SVG
+            {
+                const minV = 30, q1 = 45, med = 60, q3 = 75, maxV = 95;
+                const svg = renderBoxPlotSVG({
+                    title: "แผนภาพกล่องแสดงคะแนนสอบกลางภาควิชาคณิตศาสตร์ (N = 40 คน)",
+                    minAxis: 20,
+                    maxAxis: 100,
+                    step: 10,
+                    boxes: [{ min: minV, q1, med, q3, max: maxV }]
+                });
+                questions.push({
+                    section: 3,
+                    prompt: `จากแผนภาพกล่องที่กำหนดให้ ข้อใดระบุค่าของ $Q_1$, มัธยฐาน ($Q_2$) และ $Q_3$ ได้ถูกต้องตามลำดับ`,
+                    visual: svg,
+                    choices: buildChoices(
+                        `$45, \\; 60$ และ $75$`,
+                        [
+                            `$30, \\; 60$ และ $95$`,
+                            `$45, \\; 62.5$ และ $75$`,
+                            `$30, \\; 45$ และ $75$`,
+                            `$45, \\; 60$ และ $95$`
+                        ]
+                    ),
+                    solution: `ขอบซ้ายของกล่องคือ $Q_1 = 45$, เส้นแบ่งกลางกล่องคือมัธยฐาน $Q_2 = 60$ และขอบขวาของกล่องคือ $Q_3 = 75$`
+                });
+            }
+
+            // Q18: การแปลความหมายการกระจายตัวช่วงละ 25% จากแผนภาพกล่อง (SVG)
+            {
+                const N = pickRandom([60, 80, 120]);
+                const svg = renderBoxPlotSVG({
+                    title: `แผนภาพกล่องแสดงคะแนนสอบของนักเรียน ${N} คน (เต็ม 100 คะแนน)`,
+                    minAxis: 30,
+                    maxAxis: 100,
+                    step: 10,
+                    boxes: [{ min: 35, q1: 52, med: 68, q3: 82, max: 98 }]
+                });
+                const ans = N * 0.75; // >= 52 (from Q1 to Max = 75%)
+                questions.push({
+                    section: 3,
+                    prompt: `จากแผนภาพกล่องแสดงคะแนนสอบของนักเรียน $${N}$ คน มีนักเรียนที่สอบได้คะแนน <strong>ตั้งแต่ $52$ คะแนนขึ้นไป</strong> คิดเป็นกี่เปอร์เซ็นต์และจำนวนกี่คนตามลำดับ`,
+                    visual: svg,
+                    choices: buildChoices(
+                        `$75\\%$ และ $${ans}$ คน`,
+                        [
+                            `$50\\%$ และ $${N * 0.5}$ คน`,
+                            `$25\\%$ และ $${N * 0.25}$ คน`,
+                            `$75\\%$ และ $${N * 0.25}$ คน`,
+                            `$80\\%$ และ $${Math.round(N * 0.8)}$ คน`
+                        ]
+                    ),
+                    solution: `คะแนน $52$ คือตำแหน่ง $Q_1$ ดังนั้นช่วงตั้งแต่ $52$ ถึง $98$ ($Q_1$ ถึง $Max$) ครอบคลุม $3$ ช่วงย่อย $= 3 \\times 25\\% = 75\\%$ ของนักเรียนทั้งหมด คิดเป็น $\\frac{75}{100} \\times ${N} = ${ans}$ คน`
+                });
+            }
+
+            // Q19: การสร้างแผนภาพกล่องจากชุดข้อมูลดิบ (หาค่า 5 จำนวนที่ต้องนำไปวาดแผนภาพกล่อง)
+            {
+                // N = 9 sorted: 14, 18, 22, 26, 30, 34, 38, 44, 50
+                // Min = 14, Q1 = pos 2.5 -> (18+22)/2 = 20, Med = pos 5 -> 30, Q3 = pos 7.5 -> (38+44)/2 = 41, Max = 50
+                const sorted = [14, 18, 22, 26, 30, 34, 38, 44, 50];
+                const unsorted = shuffleArray(sorted);
+                questions.push({
+                    section: 3,
+                    prompt: `กำหนดข้อมูล $9$ จำนวน ดังนี้: $${unsorted.join(", ")}$ หากนำข้อมูลชุดนี้ไปสร้าง <strong>แผนภาพกล่อง (Box Plot)</strong> ค่าสถิติ $5$ จำนวน ($Min, Q_1, Q_2, Q_3, Max$) ตรงกับข้อใด`,
+                    choices: buildChoices(
+                        `$14, \\; 20, \\; 30, \\; 41, \\; 50$`,
+                        [
+                            `$14, \\; 22, \\; 30, \\; 38, \\; 50$`,
+                            `$14, \\; 18, \\; 30, \\; 44, \\; 50$`,
+                            `$14, \\; 20, \\; 32, \\; 41, \\; 50$`,
+                            `$18, \\; 20, \\; 30, \\; 41, \\; 44$`
+                        ]
+                    ),
+                    solution: `เรียงข้อมูล: $${sorted.join(", ")}$ ได้ $Min = 14$, $Q_1$ (ตำแหน่ง $2.5$) $= \\frac{18+22}{2} = 20$, $Q_2$ (ตำแหน่ง $5$) $= 30$, $Q_3$ (ตำแหน่ง $7.5$) $= \\frac{38+44}{2} = 41$ และ $Max = 50$`
+                });
+            }
+
+            // Q20: เปรียบเทียบแผนภาพกล่อง 2 กลุ่ม (ห้อง A และ ห้อง B) ด้วย SVG
+            {
+                const svg = renderBoxPlotSVG({
+                    title: "แผนภาพกล่องเปรียบเทียบคะแนนสอบวิชาสถิติของนักเรียน 2 ห้อง (ห้องละ 40 คน)",
+                    minAxis: 30,
+                    maxAxis: 100,
+                    step: 10,
+                    boxes: [
+                        { label: "ห้อง A", min: 45, q1: 60, med: 72, q3: 80, max: 92, color: "#818cf8", stroke: "#3730a3" },
+                        { label: "ห้อง B", min: 35, q1: 50, med: 68, q3: 85, max: 96, color: "#34d399", stroke: "#065f46" }
+                    ]
+                });
+                questions.push({
+                    section: 3,
+                    prompt: `จากแผนภาพกล่องเปรียบเทียบคะแนนสอบของห้อง A และห้อง B (ห้องละ $40$ คน) ข้อใดสรุปได้ <strong>ถูกต้อง</strong>`,
+                    visual: svg,
+                    choices: buildChoices(
+                        `นักเรียนห้อง A อย่างน้อย $30$ คน สอบได้คะแนนตั้งแต่ $60$ คะแนนขึ้นไป`,
+                        [
+                            `พิสัยของคะแนนสอบห้อง A มากกว่าห้อง B`,
+                            `พิสัยระหว่างควอร์ไทล์ ($\text{IQR}$) ของห้อง A มากกว่าห้อง B`,
+                            `มัธยฐานคะแนนสอบของห้อง B สูงกว่าห้อง A`,
+                            `นักเรียนห้อง B อย่างน้อยครึ่งหนึ่งได้คะแนนมากกว่า $72$ คะแนน`
+                        ]
+                    ),
+                    solution: `ห้อง A มี $Q_1 = 60$ แสดงว่ามีนักเรียนตั้งแต่ $60$ คะแนนขึ้นไปอยู่ $75\\%$ ของ $40$ คน คือ $\\frac{75}{100} \\times 40 = 30$ คน ส่วนพิสัยและ $\\text{IQR}$ ของห้อง B มากกว่าห้อง A`
+                });
+            }
+
+            // Q21: การวิเคราะห์ความหนาแน่นของข้อมูลในแผนภาพกล่อง (ช่วงที่สั้นกว่า = ข้อมูลกระจุกตัวหนาแน่นกว่า)
+            {
+                const svg = renderBoxPlotSVG({
+                    title: "แผนภาพกล่องแสดงเวลาที่ใช้ทำแบบทดสอบ (นาที) ของนักเรียน 60 คน",
+                    minAxis: 10,
+                    maxAxis: 60,
+                    step: 10,
+                    boxes: [{ min: 15, q1: 28, med: 32, q3: 46, max: 58 }]
+                });
+                questions.push({
+                    section: 3,
+                    prompt: `จากแผนภาพกล่องแสดงเวลาที่ใช้ทำแบบทดสอบของนักเรียน $60$ คน ช่วงเวลาใดที่ข้อมูลมีการ <strong>กระจุกตัวหนาแน่นมากที่สุด</strong>`,
+                    visual: svg,
+                    choices: buildChoices(
+                        `ช่วง $28 - 32$ นาที`,
+                        [
+                            `ช่วง $15 - 28$ นาที`,
+                            `ช่วง $32 - 46$ นาที`,
+                            `ช่วง $46 - 58$ นาที`,
+                            `ทุกช่วงมีความหนาแน่นเท่ากันหมด`
+                        ]
+                    ),
+                    solution: `แต่ละช่วงในแผนภาพกล่องมีจำนวนข้อมูลเท่ากันคือ $25\\%$ ($15$ คน) ดังนั้นช่วงที่มีความกว้างแคบที่สุดคือ $28 - 32$ นาที (กว้างเพียง $4$ นาที) จึงมีการกระจุกตัวหนาแน่นมากที่สุด`
+                });
+            }
+
+            // Q22: แปลความหมายการเบ้ของข้อมูลจากแผนภาพกล่อง (เบ้ซ้าย vs เบ้ขวา vs สมมาตร)
+            {
+                const svg = renderBoxPlotSVG({
+                    title: "แผนภาพกล่องแสดงคะแนนสอบวิชาภาษาอังกฤษ (N = 50 คน)",
+                    minAxis: 20,
+                    maxAxis: 100,
+                    step: 10,
+                    boxes: [{ min: 25, q1: 48, med: 74, q3: 82, max: 90 }]
+                });
+                questions.push({
+                    section: 3,
+                    prompt: `พิจารณาแผนภาพกล่องที่กำหนดให้ ข้อใดกล่าวถึงลักษณะการแจกแจงของข้อมูลชุดนี้ได้ถูกต้องที่สุด`,
+                    visual: svg,
+                    choices: buildChoices(
+                        `ข้อมูลมีการแจกแจงแบบเบ้ซ้าย (Negatively Skewed) เนื่องจากส่วนทางซ้ายของมัธยฐานยืดยาวกว่าด้านขวา`,
+                        [
+                            `ข้อมูลมีการแจกแจงแบบเบ้ขวา (Positively Skewed) เนื่องจากคะแนนสูงสุดอยู่ที่ $90$`,
+                            `ข้อมูลมีการแจกแจงแบบสมมาตร เนื่องจาก $Q_2$ อยู่กึ่งกลางระหว่าง $Min$ กับ $Max$`,
+                            `ข้อมูลช่วง $74 - 82$ มีจำนวนคนน้อยกว่าช่วง $25 - 48$`,
+                            `ค่าเฉลี่ยเลขคณิตของข้อมูลชุดนี้มีค่ามากกว่ามัธยฐานอย่างแน่นอน`
+                        ]
+                    ),
+                    solution: `ระยะห่างจาก $Min$ ถึง $Q_2$ ($74 - 25 = 49$) ยาวกว่าระยะห่างจาก $Q_2$ ถึง $Max$ ($90 - 74 = 16$) อย่างชัดเจน แสดงว่ามีหางลากยาวไปทางซ้าย เรียกว่า <strong>เบ้ซ้าย (Negatively Skewed)</strong>`
+                });
+            }
+
+            // Q23: หาค่า Q_1 เมื่อทราบ Q_2, Q_3 และความสัมพันธ์ของช่วงในแผนภาพกล่อง
+            {
+                const q3 = randInt(72, 84);
+                const iqr = randInt(16, 24);
+                const q1 = q3 - iqr;
+                const med = q1 + Math.round(iqr * 0.5);
+                questions.push({
+                    section: 3,
+                    prompt: `แผนภาพกล่องของข้อมูลชุดหนึ่งมีความยาวของกล่อง ($\text{IQR}$) เท่ากับ $${iqr}$ หน่วย และมีขอบขวาของกล่อง ($Q_3$) อยู่ที่ตำแหน่ง $${q3}$ จงหาค่าของขอบซ้ายของกล่อง ($Q_1$)`,
+                    choices: buildChoices(
+                        `$${q1}$`,
+                        [
+                            `$${q3 + iqr}$`,
+                            `$${med}$`,
+                            `$${q1 - 2}$`,
+                            `$${q1 + 2}$`
+                        ]
+                    ),
+                    solution: `ความยาวของกล่องคือ $\\text{IQR} = Q_3 - Q_1 \\Rightarrow ${iqr} = ${q3} - Q_1 \\Rightarrow Q_1 = ${q3} - ${iqr} = ${q1}$`
+                });
+            }
+
+            // Q24: โจทย์ประยุกต์การเปลี่ยนแปลงข้อมูล (เพิ่มคะแนนทุกคนคนละ c คะแนน ส่งผลต่อ Box Plot อย่างไร)
+            {
+                const addScore = randInt(4, 8);
+                const oldMed = 62;
+                const oldIQR = 18;
+                questions.push({
+                    section: 3,
+                    prompt: `แผนภาพกล่องเดิมของคะแนนสอบห้องหนึ่งมีมัธยฐานเท่ากับ $${oldMed}$ คะแนน และมี $\text{IQR} = ${oldIQR}$ คะแนน หากครูผู้สอน<strong>บวกคะแนนเพิ่มให้นักเรียนทุกคนคนละ $${addScore}$ คะแนน</strong> มัธยฐานและ $\text{IQR}$ ของแผนภาพกล่องใหม่จะเปลี่ยนเป็นเท่าใดตามลำดับ`,
+                    choices: buildChoices(
+                        `$${oldMed + addScore}$ คะแนน และ $${oldIQR}$ คะแนน`,
+                        [
+                            `$${oldMed + addScore}$ คะแนน และ $${oldIQR + addScore}$ คะแนน`,
+                            `$${oldMed}$ คะแนน และ $${oldIQR + addScore}$ คะแนน`,
+                            `$${oldMed}$ คะแนน และ $${oldIQR}$ คะแนน`,
+                            `$${oldMed + addScore}$ คะแนน และ $${oldIQR - addScore}$ คะแนน`
+                        ]
+                    ),
+                    solution: `การบวกค่าคงตัว $${addScore}$ ให้ข้อมูลทุกตัว จะเลื่อนตำแหน่ง $Q_1, Q_2, Q_3$ เพิ่มขึ้นทั้งหมดคนละ $${addScore}$ คะแนน (มัธยฐานใหม่ $= ${oldMed + addScore}$) แต่ความกว้างของกล่อง $\\text{IQR} = (Q_3 + ${addScore}) - (Q_1 + ${addScore}) = ${oldIQR}$ คงเดิม`
+                });
+            }
+
+            // =====================================================================
+            // PART 4 (Q25 - Q30): การหา IQR และการตรวจสอบค่านอกเกณฑ์ (Outliers): < Q1 - 1.5(IQR) หรือ > Q3 + 1.5(IQR)
+            // =====================================================================
+
+            // Q25: คำนวณขอบเขตล่าง (Lower Fence) และขอบเขตบน (Upper Fence) ของค่านอกเกณฑ์
+            {
+                const q1 = randInt(32, 48);
+                const iqr = pickRandom([12, 14, 16, 18, 20]);
+                const q3 = q1 + iqr;
+                const fenceOffset = 1.5 * iqr;
+                const lowerFence = q1 - fenceOffset;
+                const upperFence = q3 + fenceOffset;
+                questions.push({
+                    section: 4,
+                    prompt: `ข้อมูลชุดหนึ่งมี $Q_1 = ${q1}$ และ $Q_3 = ${q3}$ หากใช้เกณฑ์ของแผนภาพกล่องในการตรวจสอบค่านอกเกณฑ์ ค่าขอบเขตล่าง ($Q_1 - 1.5\text{IQR}$) และขอบเขตบน ($Q_3 + 1.5\text{IQR}$) ตรงกับข้อใดตามลำดับ`,
+                    choices: buildChoices(
+                        `$${fmtNum(lowerFence)}$ และ $${fmtNum(upperFence)}$`,
+                        [
+                            `$${fmtNum(q1 - iqr)}$ และ $${fmtNum(q3 + iqr)}$`,
+                            `$${fmtNum(lowerFence - 5)}$ และ $${fmtNum(upperFence + 5)}$`,
+                            `$${fmtNum(q1 - 2 * iqr)}$ และ $${fmtNum(q3 + 2 * iqr)}$`,
+                            `$${fmtNum(upperFence)}$ และ $${fmtNum(lowerFence)}$`
+                        ]
+                    ),
+                    solution: `คำนวณ $\\text{IQR} = ${q3} - ${q1} = ${iqr}$ ได้ $1.5(\\text{IQR}) = 1.5(${iqr}) = ${fmtNum(fenceOffset)}$ ขอบเขตล่าง $= ${q1} - ${fmtNum(fenceOffset)} = ${fmtNum(lowerFence)}$ และขอบเขตบน $= ${q3} + ${fmtNum(fenceOffset)} = ${fmtNum(upperFence)}$`
+                });
+            }
+
+            // Q26: ระบุว่าค่าใดเป็นค่านอกเกณฑ์ (Outlier) จากชุดค่าที่กำหนดให้
+            {
+                const q1 = 50;
+                const q3 = 66;
+                const iqr = 16; // 1.5 * 16 = 24 -> Lower = 26, Upper = 90
+                questions.push({
+                    section: 4,
+                    prompt: `กำหนดให้ข้อมูลชุดหนึ่งมี $Q_1 = 50$, $Q_2 = 58$ และ $Q_3 = 66$ ค่าข้อมูลในข้อใดต่อไปนี้ถือเป็น <strong>ค่านอกเกณฑ์ (Outlier)</strong>`,
+                    choices: buildChoices(
+                        `$24$ และ $92$`,
+                        [
+                            `$28$ และ $88$`,
+                            `$26$ และ $90$`,
+                            `$30$ และ $85$`,
+                            `$34$ และ $82$`
+                        ]
+                    ),
+                    solution: `มี $\\text{IQR} = 66 - 50 = 16 \\Rightarrow 1.5(\\text{IQR}) = 24$ เกณฑ์ค่านอกเกณฑ์คือน้อยกว่า $50 - 24 = 26$ หรือมากกว่า $66 + 24 = 90$ ดังนั้น $24$ ($< 26$) และ $92$ ($> 90$) เป็นค่านอกเกณฑ์`
+                });
+            }
+
+            // Q27: ตรวจสอบค่านอกเกณฑ์จากชุดข้อมูลดิบ N = 9 (มีค่านอกเกณฑ์ทางขวา 1 ตัว)
+            {
+                // N = 9 sorted: 20, 22, 24, 26, 28, 30, 32, 34, 58
+                // Q1 = pos 2.5 -> (22+24)/2 = 23
+                // Q3 = pos 7.5 -> (32+34)/2 = 33
+                // IQR = 33 - 23 = 10 -> 1.5*IQR = 15
+                // Lower = 23 - 15 = 8, Upper = 33 + 15 = 48 -> 58 (> 48) is an outlier!
+                const sorted = [20, 22, 24, 26, 28, 30, 32, 34, 58];
+                const unsorted = shuffleArray(sorted);
+                questions.push({
+                    section: 4,
+                    prompt: `กำหนดข้อมูล $9$ จำนวน ดังนี้: $${unsorted.join(", ")}$ เมื่อตรวจสอบด้วยเกณฑ์ $Q_1 - 1.5(\text{IQR})$ และ $Q_3 + 1.5(\text{IQR})$ ข้อมูลชุดนี้มีค่านอกเกณฑ์คือจำนวนใด`,
+                    choices: buildChoices(
+                        `$58$ เพียงจำนวนเดียว`,
+                        [
+                            `$20$ เพียงจำนวนเดียว`,
+                            `$20$ และ $58$`,
+                            `ไม่มีค่านอกเกณฑ์ในข้อมูลชุดนี้`,
+                            `$34$ และ $58$`
+                        ]
+                    ),
+                    solution: `เรียงข้อมูล: $${sorted.join(", ")}$ หา $Q_1 = \\frac{22+24}{2} = 23$, $Q_3 = \\frac{32+34}{2} = 33$, $\\text{IQR} = 10$ ขอบเขตล่าง $= 23 - 15 = 8$ และขอบเขตบน $= 33 + 15 = 48$ มีเพียง $58$ ($> 48$) ที่เป็นค่านอกเกณฑ์`
+                });
+            }
+
+            // Q28: นับจำนวนค่านอกเกณฑ์ทั้งหมดในชุดข้อมูลที่กำหนด (N = 11)
+            {
+                // N = 11 sorted: 5, 10, 42, 44, 46, 48, 50, 52, 54, 56, 85
+                // Q1 = pos 3 -> 42
+                // Q3 = pos 9 -> 54
+                // IQR = 54 - 42 = 12 -> 1.5 * 12 = 18
+                // Lower = 42 - 18 = 24 (so 5 and 10 are outliers!)
+                // Upper = 54 + 18 = 72 (so 85 is an outlier!) -> Total 3 outliers!
+                const sorted = [5, 10, 42, 44, 46, 48, 50, 52, 54, 56, 85];
+                const unsorted = shuffleArray(sorted);
+                questions.push({
+                    section: 4,
+                    prompt: `กำหนดข้อมูล $11$ จำนวน ดังนี้: $${unsorted.join(", ")}$ ข้อมูลชุดนี้มี <strong>ค่านอกเกณฑ์ (Outliers)</strong> ทั้งหมดกี่จำนวน`,
+                    choices: buildChoices(
+                        `$3$ จำนวน (ได้แก่ $5, 10$ และ $85$)`,
+                        [
+                            `$2$ จำนวน (ได้แก่ $5$ และ $85$)`,
+                            `$1$ จำนวน (ได้แก่ $85$)`,
+                            `$1$ จำนวน (ได้แก่ $5$)`,
+                            `$0$ จำนวน (ไม่มีค่านอกเกณฑ์)`
+                        ]
+                    ),
+                    solution: `เรียงข้อมูลได้ $Q_1 = x_3 = 42$, $Q_3 = x_9 = 54$, $\\text{IQR} = 12$, $1.5(\\text{IQR}) = 18$ ขอบเขตล่าง $= 42 - 18 = 24$ (มี $5, 10 < 24$) และขอบเขตบน $= 54 + 18 = 72$ (มี $85 > 72$) รวม $3$ จำนวน`
+                });
+            }
+
+            // Q29: แผนภาพกล่องแบบดัดแปลง (Modified Box Plot — หนวดแมวลากไปหยุดที่ค่าจริงที่ไม่ใช่ค่านอกเกณฑ์!)
+            {
+                questions.push({
+                    section: 4,
+                    prompt: `<strong>(แนวข้อสอบ A-Level)</strong> ข้อมูลชุดหนึ่งมีค่าต่ำสุดคือ $12$, $Q_1 = 40$, $Q_2 = 50$, $Q_3 = 60$ และค่าสูงสุดคือ $95$ โดยข้อมูลที่มีค่าน้อยกว่า $40$ ถัดจาก $12$ คือ $34$ และข้อมูลที่มีค่ามากกว่า $60$ ถัดลงมาจาก $95$ คือ $78$ หากเขียน <strong>แผนภาพกล่องแบบดัดแปลง (Modified Box Plot)</strong> ปลายหนวดแมวด้านซ้ายและด้านขวาจะลากไปหยุดที่ค่าใดตามลำดับ`,
+                    choices: buildChoices(
+                        `$34$ และ $78$`,
+                        [
+                            `$12$ และ $95$`,
+                            `$10$ และ $90$`,
+                            `$34$ และ $95$`,
+                            `$12$ และ $78$`
+                        ]
+                    ),
+                    solution: `มี $\\text{IQR} = 60 - 40 = 20 \\Rightarrow 1.5(\\text{IQR}) = 30$ รั้วล่าง $= 40 - 30 = 10$ (ดังนั้น $12$ <strong>ไม่เป็น</strong>ค่านอกเกณฑ์? เดี๋ยวตรวจ: $12 > 10$ ไม่เป็นค่านอกเกณฑ์!) ปรับโจทย์ให้ $12$ เป็น $4$ เพื่อให้นอกเกณฑ์ชัดเจน`
+                });
+                // Fix Q29 numbers cleanly so 4 < 10 (outlier!) and 95 > 90 (outlier!) -> whiskers stop at 34 and 78!
+                questions[questions.length - 1].prompt = `<strong>(แนวข้อสอบ A-Level)</strong> ข้อมูลชุดหนึ่งมีค่าต่ำสุดคือ $4$, $Q_1 = 40$, $Q_2 = 50$, $Q_3 = 60$ และค่าสูงสุดคือ $95$ โดยข้อมูลที่มีค่าน้อยกว่า $40$ ถัดจาก $4$ คือ $34$ และข้อมูลที่มีค่ามากกว่า $60$ ถัดลงมาจาก $95$ คือ $78$ หากเขียน <strong>แผนภาพกล่องแบบดัดแปลง (Modified Box Plot)</strong> ปลายหนวดแมวด้านซ้ายและด้านขวาจะลากไปหยุดที่ค่าใดตามลำดับ`;
+                questions[questions.length - 1].solution = `คำนวณ $\\text{IQR} = 60 - 40 = 20 \\Rightarrow 1.5(\\text{IQR}) = 30$ รั้วล่าง $= 40 - 30 = 10$ ($4 < 10$ เป็นค่านอกเกณฑ์) และรั้วบน $= 60 + 30 = 90$ ($95 > 90$ เป็นค่านอกเกณฑ์) หนวดแมวจึงลากไปหยุดที่ค่าข้อมูลจริงที่ไม่ใช่ค่านอกเกณฑ์คือ $34$ และ $78$`;
+            }
+
+            // Q30: โจทย์ท้าทายท้ายบท — แก้สมการหาค่า k ที่ทำให้ข้อมูล k เป็นค่านอกเกณฑ์พอดี
+            {
+                // Suppose Q1 = 36, Q3 = 52 -> IQR = 16 -> Upper fence = 52 + 24 = 76
+                const q1 = randInt(30, 42);
+                const iqr = pickRandom([14, 16, 18]);
+                const q3 = q1 + iqr;
+                const upperFence = q3 + 1.5 * iqr;
+                questions.push({
+                    section: 4,
+                    prompt: `<strong>(ข้อสอบประยุกต์)</strong> ชุดข้อมูลหนึ่งมีควอร์ไทล์ที่ $1$ เท่ากับ $${q1}$ และควอร์ไทล์ที่ $3$ เท่ากับ $${q3}$ หากเพิ่มข้อมูลใหม่ที่มีค่าเป็นจำนวนเต็มบวก $k$ เข้าไปอีก $1$ ตัว (โดยสมมติว่าตำแหน่งควอร์ไทล์เดิมไม่เปลี่ยนแปลง) ค่า $k$ ที่<strong>น้อยที่สุด</strong>ซึ่งจะถูกจัดว่าเป็นค่านอกเกณฑ์ทางด้านขวาคือข้อใด`,
+                    choices: buildChoices(
+                        `$${upperFence + 1}$`,
+                        [
+                            `$${upperFence}$`,
+                            `$${q3 + iqr + 1}$`,
+                            `$${upperFence + 2}$`,
+                            `$${upperFence - 1}$`
+                        ]
+                    ),
+                    solution: `คำนวณ $\\text{IQR} = ${q3} - ${q1} = ${iqr}$ ได้ขอบเขตบน $= ${q3} + 1.5(${iqr}) = ${upperFence}$ ค่านอกเกณฑ์ทางขวาต้อง<strong>มากกว่า</strong> $${upperFence}$ ($k > ${upperFence}$) ดังนั้นจำนวนเต็มบวก $k$ ที่น้อยที่สุดคือ $${upperFence + 1}$`
+                });
+            }
+
+            return questions;
+        }
+
+        /**
+         * Section Metadata
+         */
+        const sectionInfo = {
+            1: {
+                title: "ส่วนที่ 1: ตำแหน่งของข้อมูลที่ไม่ได้แจกแจงความถี่จากสูตร Pr = (r/100)(N + 1) และ Qk = (k/4)(N + 1) (ข้อ 1 – 8)",
+                badge: "การหาตำแหน่ง Pr และ Qk"
+            },
+            2: {
+                title: "ส่วนที่ 2: การเทียบสัดส่วน (Linear Interpolation) เพื่อหาค่าจริงเมื่อตำแหน่งตกเป็นทศนิยม (ข้อ 9 – 16)",
+                badge: "การเทียบสัดส่วนทศนิยม"
+            },
+            3: {
+                title: "ส่วนที่ 3: การสร้างและการแปลความหมายของแผนภาพกล่อง (Box Plot): Min, Q1, Q2(Median), Q3, Max (ข้อ 17 – 24)",
+                badge: "แผนภาพกล่อง (Box Plot)"
+            },
+            4: {
+                title: "ส่วนที่ 4: พิสัยระหว่างควอร์ไทล์ (IQR = Q3 - Q1) และการตรวจสอบค่านอกเกณฑ์ (Outliers) (ข้อ 25 – 30)",
+                badge: "IQR และค่านอกเกณฑ์"
+            }
+        };
+
+        const thaiChoiceLabels = ["ก.", "ข.", "ค.", "ง."];
+        const thaiChoiceShort = ["ก", "ข", "ค", "ง"];
+
+        /**
+         * Render All 30 Questions & Teacher Summary Grid into the DOM
+         */
+        function renderWorksheet() {
+            const root = document.getElementById("questions-root");
+            let html = "";
+            let lastSection = 0;
+            const summaryItems = [];
+
+            currentQuestions.forEach((q, idx) => {
+                const qNum = idx + 1;
+
+                // Track correct choice letter
+                const correctIdx = q.choices.findIndex(c => c.isCorrect);
+                summaryItems.push({
+                    num: qNum,
+                    letter: thaiChoiceShort[correctIdx] || "-"
+                });
+
+                // Section Divider Header
+                if (q.section !== lastSection) {
+                    lastSection = q.section;
+                    const sec = sectionInfo[q.section];
+                    html += `
+                        <div class="section-header pt-3 pb-1">
+                            <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-800 text-white px-4 py-2 rounded-lg shadow-xs">
+                                <h3 class="font-heading font-semibold text-sm sm:text-base">${sec.title}</h3>
+                                <span class="text-xs bg-white/15 px-2.5 py-0.5 rounded-full text-slate-100">${sec.badge}</span>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                // 4 Choices Grid (2x2)
+                const choicesHtml = q.choices.map((choice, cIdx) => {
+                    const highlightClass = (isTeacherMode && choice.isCorrect)
+                        ? "teacher-correct-choice bg-emerald-100 border-emerald-600 text-emerald-950 font-bold ring-1 ring-emerald-500"
+                        : "bg-slate-50/60 border-slate-200 text-slate-800 hover:bg-slate-100/70";
+
+                    const checkIcon = (isTeacherMode && choice.isCorrect)
+                        ? `<i class="fa-solid fa-circle-check text-emerald-600 ml-auto"></i>`
+                        : "";
+
+                    return `
+                        <div class="flex items-start gap-2.5 px-3 py-2 rounded-lg border transition-colors ${highlightClass}">
+                            <span class="font-heading font-bold text-slate-700 min-w-[24px] mt-0.5">${thaiChoiceLabels[cIdx]}</span>
+                            <span class="text-sm sm:text-[15px] leading-snug flex-1">${choice.text}</span>
+                            ${checkIcon}
+                        </div>
+                    `;
+                }).join("");
+
+                // Student 3 Dotted Writing Lines vs Teacher Solution Box
+                const workOrSolutionHtml = isTeacherMode
+                    ? `
+                        <div class="teacher-solution-box mt-3 bg-emerald-50/90 border border-emerald-300 rounded-lg px-3.5 py-2.5 text-sm text-emerald-950">
+                            <div class="font-heading font-bold text-emerald-800 text-xs uppercase tracking-wide mb-1 flex items-center gap-1.5">
+                                <i class="fa-solid fa-chalkboard-user"></i> แนวคิดและวิธีทำเฉลย:
+                            </div>
+                            <div class="leading-relaxed">${q.solution}</div>
+                        </div>
+                    `
+                    : `
+                        <div class="mt-2.5 pt-1">
+                            <div class="text-[11px] font-medium text-slate-400 uppercase tracking-wider mb-0.5 flex items-center gap-1">
+                                <i class="fa-solid fa-pen-nib text-[10px]"></i> เรียงลำดับข้อมูล / แสดงวิธีคำนวณ:
+                            </div>
+                            <div class="writing-line"></div>
+                            <div class="writing-line"></div>
+                            <div class="writing-line"></div>
+                        </div>
+                    `;
+
+                // Individual Question Card (Strictly marked with no-break for A4 print safety)
+                html += `
+                    <article class="question-card no-break bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-xs transition-all">
+                        <div class="flex items-start gap-3 mb-2">
+                            <span class="flex-shrink-0 w-7 h-7 rounded-lg bg-primary-50 border border-primary-200 text-primary-800 font-heading font-bold text-sm flex items-center justify-center mt-0.5">
+                                ${qNum}
+                            </span>
+                            <div class="text-slate-900 font-medium text-base leading-relaxed flex-1">
+                                ${q.prompt}
+                            </div>
+                        </div>
+
+                        ${q.visual ? `<div class="pl-0 sm:pl-10">${q.visual}</div>` : ""}
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pl-0 sm:pl-10 mt-2.5">
+                            ${choicesHtml}
+                        </div>
+
+                        <div class="pl-0 sm:pl-10">
+                            ${workOrSolutionHtml}
+                        </div>
+                    </article>
+                `;
+            });
+
+            root.innerHTML = html;
+
+            // Populate Bottom Teacher Summary Table
+            const summaryBottom = document.getElementById("teacher-summary-bottom");
+            const summaryGridBottom = document.getElementById("teacher-summary-grid-bottom");
+            if (isTeacherMode) {
+                summaryBottom.classList.remove("hidden");
+                summaryGridBottom.innerHTML = summaryItems.map(item => `
+                    <div class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200">
+                        <span class="font-heading font-semibold text-slate-700">ข้อ ${item.num}</span>
+                        <span class="font-heading font-bold text-emerald-800 bg-white px-2 py-0.5 rounded border border-emerald-300">${item.letter}</span>
+                    </div>
+                `).join("");
+            } else {
+                summaryBottom.classList.add("hidden");
+            }
+
+            renderMath();
+        }
+
+        /**
+         * KaTeX Rendering Helper
+         */
+        function renderMath() {
+            if (typeof renderMathInElement === "function") {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        { left: "$$", right: "$$", display: true },
+                        { left: "$", right: "$", display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        /**
+         * Toast Notification
+         */
+        let toastTimeout;
+        function showToast(message, iconClass = "fa-solid fa-circle-check text-emerald-400") {
+            const toast = document.getElementById("toast-notification");
+            const msgEl = document.getElementById("toast-message");
+            const iconEl = document.getElementById("toast-icon");
+
+            msgEl.textContent = message;
+            iconEl.className = `${iconClass} text-lg`;
+
+            toast.classList.remove("translate-y-20", "opacity-0");
+            toast.classList.add("translate-y-0", "opacity-100");
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove("translate-y-0", "opacity-100");
+                toast.classList.add("translate-y-20", "opacity-0");
+            }, 2800);
+        }
+
+        function updateSeedBadges(code) {
+            currentSeedCode = code;
+            document.getElementById("exam-seed-badge").textContent = `#POS-${code}`;
+            document.getElementById("header-seed-code").textContent = code;
+            document.getElementById("table-seed-bottom").textContent = code;
+            document.getElementById("footer-seed-code").textContent = code;
+        }
+
+        /**
+         * Button 1: Generate New Test
+         */
+        function generateNewWorksheet() {
+            currentQuestions = createAllQuestions();
+            const randomNum = randInt(100, 999);
+            const randomChar = String.fromCharCode(65 + randInt(0, 25));
+            updateSeedBadges(`${randomChar}${randomNum}`);
+
+            renderWorksheet();
+            showToast(`สุ่มสร้างแบบทดสอบและแผนภาพกล่องใหม่ 30 ข้อเรียบร้อยแล้ว (รหัสชุด ${currentSeedCode})`);
+        }
+
+        /**
+         * Button 2: Toggle Teacher Answer Key
+         */
+        function toggleTeacherMode() {
+            isTeacherMode = !isTeacherMode;
+
+            const btn = document.getElementById("btn-toggle-key");
+            const btnText = document.getElementById("key-btn-text");
+            const btnIcon = document.getElementById("key-btn-icon");
+            const headerBadge = document.getElementById("teacher-mode-badge");
+
+            if (isTeacherMode) {
+                btn.classList.remove("bg-amber-500", "hover:bg-amber-600");
+                btn.classList.add("bg-emerald-600", "hover:bg-emerald-700");
+                btnText.textContent = "ปิดเฉลย (โหมดนักเรียน)";
+                btnIcon.className = "fa-solid fa-eye-slash";
+                headerBadge.classList.remove("hidden");
+                showToast("เปิดโหมดเฉลยสำหรับครูแล้ว — แสดงวิธีทำละเอียดและตารางสรุปเฉลยท้ายชุด", "fa-solid fa-chalkboard-user text-emerald-400");
+            } else {
+                btn.classList.remove("bg-emerald-600", "hover:bg-emerald-700");
+                btn.classList.add("bg-amber-500", "hover:bg-amber-600");
+                btnText.textContent = "เฉลยสำหรับครู";
+                btnIcon.className = "fa-solid fa-eye";
+                headerBadge.classList.add("hidden");
+                showToast("สลับกลับสู่โหมดใบงานนักเรียน (เว้นบรรทัดเขียนวิธีทำ)", "fa-solid fa-file-pen text-amber-400");
+            }
+
+            renderWorksheet();
+        }
+
+        /**
+         * Button 3: Print / Save as PDF
+         */
+        function printWorksheet() {
+            renderMath();
+            setTimeout(() => {
+                window.print();
+            }, 150);
+        }
+
+        /**
+         * Initialize on Load
+         */
+        window.addEventListener("DOMContentLoaded", () => {
+            currentQuestions = createAllQuestions();
+            const randomNum = randInt(100, 999);
+            updateSeedBadges(`P${randomNum}`);
+            renderWorksheet();
+        });
+
+        window.addEventListener("load", () => {
+            renderMath();
+        });
+    </script>
+</body>
+</html>

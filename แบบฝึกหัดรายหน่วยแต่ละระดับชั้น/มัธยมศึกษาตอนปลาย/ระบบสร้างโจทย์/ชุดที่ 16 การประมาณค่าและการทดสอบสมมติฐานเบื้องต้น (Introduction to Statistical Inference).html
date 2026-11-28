@@ -1,0 +1,1671 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ชุดที่ 16: การประมาณค่าและการทดสอบสมมติฐานเบื้องต้น (Introduction to Statistical Inference)</title>
+
+  <!-- Google Fonts: Prompt & Sarabun with Noto Sans Thai fallback -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Prompt:wght@500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- MathJax 3 Configuration & Loader -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        packages: { '[+]': ['ams'] }
+      },
+      chtml: {
+        scale: 1.03,
+        matchFontHeight: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+        ignoreHtmlClass: 'tex2jax_ignore'
+      },
+      startup: {
+        ready: () => {
+          MathJax.startup.defaultReady();
+          MathJax.startup.promise.then(() => {
+            if (typeof window.onMathJaxReady === 'function') {
+              window.onMathJaxReady();
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  <style>
+    :root {
+      --frame-width: 1200px;
+      --ink-primary: #0f172a;
+      --ink-secondary: #334155;
+      --ink-muted: #64748b;
+      --surface-page: #e2e8f0;
+      --surface-card: #ffffff;
+      --surface-subtle: #f8fafc;
+      --accent-indigo: #312e81;
+      --accent-slate: #1e293b;
+      --border-soft: #cbd5e1;
+      --border-card: #dbe3ee;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+      background-color: var(--surface-page);
+      color: var(--ink-primary);
+      font-family: 'Sarabun', 'Noto Sans Thai', 'Prompt', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 52px 16px;
+      background-color: var(--surface-page);
+      color: var(--ink-primary);
+      font-size: 16.5px;
+      line-height: 1.72;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .font-heading {
+      font-family: 'Prompt', 'Noto Sans Thai', 'Sarabun', sans-serif;
+    }
+
+    /* Main 1200px Centered Frame */
+    .frame-1200 {
+      width: 1200px;
+      max-width: 100%;
+      margin: 0 auto;
+      background: var(--surface-card);
+      border-radius: 18px;
+      box-shadow: 0 20px 50px -12px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(15, 23, 42, 0.06);
+      overflow: visible;
+    }
+
+    /* Sticky Action Toolbar */
+    .action-toolbar {
+      position: sticky;
+      top: 12px;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-card);
+      border-radius: 14px;
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.12);
+    }
+
+    /* Ruled Lines for Student Worksheet Writing Space */
+    .ruled-lines {
+      margin-top: 12px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background-color: #f8fafc;
+      border: 1px dashed #94a3b8;
+    }
+
+    .ruled-line {
+      height: 36px;
+      border-bottom: 1.5px dotted #94a3b8;
+      display: flex;
+      align-items: flex-end;
+      padding-bottom: 4px;
+      font-size: 0.85rem;
+      color: #64748b;
+      user-select: none;
+    }
+
+    /* Four-Choice Option Buttons */
+    .choice-btn {
+      transition: all 0.15s ease;
+    }
+
+    .choice-btn:hover {
+      background-color: #f1f5f9;
+      border-color: #4f46e5;
+    }
+
+    .choice-circle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      min-width: 30px;
+      border-radius: 9999px;
+      border: 1.5px solid #94a3b8;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #1e293b;
+      background: #ffffff;
+      transition: all 0.15s ease;
+    }
+
+    .choice-btn.selected .choice-circle {
+      background: #312e81;
+      border-color: #312e81;
+      color: #ffffff;
+    }
+
+    .choice-btn.selected {
+      background-color: #eef2ff;
+      border-color: #4338ca;
+    }
+
+    .choice-btn.correct-highlight {
+      background-color: #ecfdf5 !important;
+      border-color: #059669 !important;
+    }
+
+    .choice-btn.correct-highlight .choice-circle {
+      background-color: #059669 !important;
+      border-color: #059669 !important;
+      color: #ffffff !important;
+    }
+
+    /* Strict Pagination Protection for Cards & Solution Blocks */
+    .no-split-card,
+    .worksheet-card,
+    .question-card,
+    .solution-box,
+    .reference-card,
+    .section-banner {
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
+    }
+
+    /* Non-blocking Toast Message Box */
+    .status-toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 60;
+      max-width: 440px;
+      border-radius: 12px;
+      padding: 14px 18px;
+      background: #0f172a;
+      color: #f8fafc;
+      box-shadow: 0 15px 30px rgba(15, 23, 42, 0.25);
+      border-left: 4px solid #818cf8;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    /* Print & PDF Rules */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 10mm 8mm;
+      }
+
+      html, body {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        font-size: 13.5pt !important;
+        line-height: 1.55 !important;
+        overflow: visible !important;
+      }
+
+      .frame-1200 {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+        overflow: visible !important;
+      }
+
+      .no-print,
+      .action-toolbar,
+      .status-toast {
+        display: none !important;
+      }
+
+      .print-only-header {
+        display: block !important;
+      }
+
+      .worksheet-card,
+      .question-card,
+      .solution-box,
+      .reference-card,
+      .section-banner,
+      .no-split-card {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+        box-shadow: none !important;
+      }
+
+      .worksheet-card,
+      .question-card {
+        margin-bottom: 14px !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+
+      .ruled-line {
+        height: 28px !important;
+        border-bottom: 1px dotted #64748b !important;
+      }
+
+      .page-break-before {
+        break-before: page !important;
+        page-break-before: always !important;
+      }
+    }
+
+    .print-only-header {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- Main 1200px Frame -->
+  <div id="app-frame" class="frame-1200 px-6 md:px-9 py-7">
+    <!-- Top Academic Header -->
+    <header class="rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-800 text-white p-7 mb-6 shadow-md no-split-card">
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div class="max-w-3xl">
+          <div class="inline-flex flex-wrap items-center gap-2 px-3.5 py-1 rounded-full bg-white/15 text-indigo-200 text-sm font-semibold mb-3 border border-white/20">
+            <span>สถิติศาสตร์และการอนุมานเชิงสถิติเบื้องต้น</span>
+            <span>•</span>
+            <span id="set-seed-badge">ชุดที่ 16</span>
+          </div>
+          <h1 class="text-2xl md:text-3xl font-bold tracking-tight text-white leading-snug">
+            ชุดที่ 16: การประมาณค่าและการทดสอบสมมติฐานเบื้องต้น (Introduction to Statistical Inference)
+          </h1>
+          <p class="mt-2 text-slate-200 text-base leading-relaxed">
+            ฝึกทักษะการสร้างช่วงความเชื่อมั่นของค่าเฉลี่ยประชากร ($\mu$) ทั้งกรณีทราบ $\sigma$ (ใช้ $z$) และไม่ทราบ $\sigma$ (ใช้ $t$ หรือการประมาณค่ากลุ่มตัวอย่างใหญ่) พร้อมการกำหนดสมมติฐานหลัก ($H_0$) และสมมติฐานทางเลือก ($H_1$) เบื้องต้น
+          </p>
+        </div>
+
+        <!-- Student & Exam Summary Box -->
+        <div class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl p-4 min-w-[295px] text-sm space-y-2">
+          <div class="font-semibold text-indigo-200 border-b border-white/15 pb-1.5">ข้อมูลผู้ฝึกปฏิบัติ / ผู้เข้าสอบ</div>
+          <div class="flex justify-between gap-2">
+            <span class="text-slate-300">ชื่อ-นามสกุล:</span>
+            <span class="border-b border-dotted border-slate-400 flex-1 text-right">.......................................</span>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-slate-300">เลขที่ / ชั้น:</span>
+            <span class="border-b border-dotted border-slate-400 flex-1 text-right">.................. / ............</span>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-slate-300">คะแนนปรนัย:</span>
+            <span class="font-semibold text-emerald-300"><span id="live-score-display">0</span> / 30 ข้อ</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Sticky Control Toolbar with 3 Required Buttons -->
+    <div class="action-toolbar px-5 py-3.5 mb-6 flex flex-wrap items-center justify-between gap-4 no-print">
+      <div class="flex flex-wrap items-center gap-3">
+        <!-- Button 1: Generate New Set -->
+        <button
+          id="btn-new-set"
+          type="button"
+          onclick="generateNewProblemSet()"
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-800 hover:bg-indigo-900 active:scale-[0.99] text-white font-semibold text-base shadow-sm cursor-pointer transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>สร้างแบบทดสอบใหม่</span>
+        </button>
+
+        <!-- Button 2: Teacher Answer Key Toggle -->
+        <button
+          id="btn-teacher-key"
+          type="button"
+          onclick="toggleTeacherAnswerKey()"
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 active:scale-[0.99] text-white font-semibold text-base shadow-sm cursor-pointer transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span id="teacher-key-label">เฉลยสำหรับครู</span>
+        </button>
+
+        <!-- Button 3: Print / Save as PDF -->
+        <button
+          id="btn-print-pdf"
+          type="button"
+          onclick="handlePrintPdf()"
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold text-base shadow-sm cursor-pointer transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+          <span>พิมพ์/บันทึกเป็น pdf</span>
+        </button>
+      </div>
+
+      <!-- Mode & Count Badge -->
+      <div class="flex flex-wrap items-center gap-3 text-sm text-slate-600">
+        <span class="px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200 font-medium">
+          ใบงาน 5 ข้อ + ปรนัย 30 ข้อ
+        </span>
+        <span id="key-status-pill" class="px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200 font-semibold text-slate-700">
+          โหมดนักเรียน (ซ่อนเฉลยรวม)
+        </span>
+      </div>
+    </div>
+
+    <!-- Print-Only Header -->
+    <div class="print-only-header mb-4 pb-2 border-b border-slate-300 text-sm text-slate-700">
+      <strong>ชุดที่ 16: การประมาณค่าและการทดสอบสมมติฐานเบื้องต้น</strong> — ชื่อ .............................................. เลขที่ ............ ชุดที่ <span id="print-seed-label"></span>
+    </div>
+
+    <!-- Reference Strip: Critical Values (z_{alpha/2}, z_{alpha}, t_{alpha/2, df}) & Core Formulas -->
+    <section aria-label="ตารางค่าวิกฤตมาตรฐานและสูตรอ้างอิง" class="reference-card rounded-2xl bg-slate-50 border border-slate-200 p-5 mb-7">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h2 class="text-lg font-bold text-indigo-950 flex items-center gap-2">
+          <span class="w-2.5 h-6 rounded-full bg-indigo-700 inline-block"></span>
+          <span>ตารางค่าวิกฤตมาตรฐาน ($z_{\alpha/2}$, $z_{\alpha}$, $t_{\alpha/2, \text{df}}$) และสูตรหลักการอนุมานเชิงสถิติ</span>
+        </h2>
+        <span class="text-xs font-semibold px-3 py-1 rounded-full bg-indigo-100 text-indigo-900">
+          ใช้ค่าอ้างอิงนี้ในการคำนวณทุกข้อ
+        </span>
+      </div>
+
+      <!-- Formulas Strip -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4 text-sm">
+        <div class="bg-white rounded-xl p-3.5 border border-slate-200">
+          <div class="font-bold text-indigo-950 mb-1">1. ช่วงความเชื่อมั่นเมื่อทราบ $\sigma$ (หรือ $n \ge 30$)</div>
+          <div class="text-slate-800">$$\bar{x} \pm z_{\alpha/2}\frac{\sigma}{\sqrt{n}} \quad \text{และ} \quad n = \left(\frac{z_{\alpha/2}\sigma}{E}\right)^2$$</div>
+        </div>
+        <div class="bg-white rounded-xl p-3.5 border border-slate-200">
+          <div class="font-bold text-slate-900 mb-1">2. ช่วงความเชื่อมั่นเมื่อไม่ทราบ $\sigma$ ($t$-distribution)</div>
+          <div class="text-slate-800">$$\bar{x} \pm t_{\alpha/2,\, \text{df}}\frac{s}{\sqrt{n}}, \quad \text{df} = n - 1$$</div>
+        </div>
+        <div class="bg-white rounded-xl p-3.5 border border-slate-200">
+          <div class="font-bold text-indigo-950 mb-1">3. การตั้งสมมติฐาน $H_0$ และ $H_1$</div>
+          <div class="text-slate-800">$$H_0: \mu = \mu_0 \quad \text{คู่กับ} \quad H_1: \mu \neq \mu_0,\; \mu > \mu_0,\; \mu < \mu_0$$</div>
+        </div>
+      </div>
+
+      <!-- Critical Values Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 text-sm">
+        <div class="bg-white rounded-lg px-3 py-2 border border-slate-200 flex justify-between items-center gap-2">
+          <span class="font-semibold text-slate-700 leading-tight">$z_{0.05}$<br><span class="text-xs font-normal text-slate-500">(หางเดียว $95\%$)</span></span>
+          <span class="font-mono font-bold text-indigo-900">1.645</span>
+        </div>
+        <div class="bg-white rounded-lg px-3 py-2 border border-slate-200 flex justify-between items-center gap-2">
+          <span class="font-semibold text-slate-700 leading-tight">$z_{0.025}$<br><span class="text-xs font-normal text-slate-500">($95\%$ สองหาง)</span></span>
+          <span class="font-mono font-bold text-indigo-900">1.960</span>
+        </div>
+        <div class="bg-white rounded-lg px-3 py-2 border border-slate-200 flex justify-between items-center gap-2">
+          <span class="font-semibold text-slate-700 leading-tight">$z_{0.01}$<br><span class="text-xs font-normal text-slate-500">(หางเดียว $99\%$)</span></span>
+          <span class="font-mono font-bold text-indigo-900">2.326</span>
+        </div>
+        <div class="bg-white rounded-lg px-3 py-2 border border-slate-200 flex justify-between items-center gap-2">
+          <span class="font-semibold text-slate-700 leading-tight">$z_{0.005}$<br><span class="text-xs font-normal text-slate-500">($99\%$ สองหาง)</span></span>
+          <span class="font-mono font-bold text-indigo-900">2.576</span>
+        </div>
+        <div class="bg-white rounded-lg px-3 py-2 border border-slate-200 flex justify-between items-center gap-2">
+          <span class="font-semibold text-slate-700 leading-tight">$t_{0.025,\, 9}$<br><span class="text-xs font-normal text-slate-500">($\text{df}=9$)</span></span>
+          <span class="font-mono font-bold text-slate-900">2.262</span>
+        </div>
+        <div class="bg-white rounded-lg px-3 py-2 border border-slate-200 flex justify-between items-center gap-2">
+          <span class="font-semibold text-slate-700 leading-tight">$t_{0.025,\, 14}$<br><span class="text-xs font-normal text-slate-500">($\text{df}=14$)</span></span>
+          <span class="font-mono font-bold text-slate-900">2.145</span>
+        </div>
+        <div class="bg-white rounded-lg px-3 py-2 border border-slate-200 flex justify-between items-center gap-2">
+          <span class="font-semibold text-slate-700 leading-tight">$t_{0.025,\, 19}$<br><span class="text-xs font-normal text-slate-500">($\text{df}=19$)</span></span>
+          <span class="font-mono font-bold text-slate-900">2.093</span>
+        </div>
+        <div class="bg-white rounded-lg px-3 py-2 border border-slate-200 flex justify-between items-center gap-2">
+          <span class="font-semibold text-slate-700 leading-tight">$t_{0.025,\, 24}$<br><span class="text-xs font-normal text-slate-500">($\text{df}=24$)</span></span>
+          <span class="font-mono font-bold text-slate-900">2.064</span>
+        </div>
+        <div class="bg-white rounded-lg px-3 py-2 border border-slate-200 flex justify-between items-center gap-2">
+          <span class="font-semibold text-slate-700 leading-tight">$t_{0.005,\, 9}$<br><span class="text-xs font-normal text-slate-500">($\text{df}=9$)</span></span>
+          <span class="font-mono font-bold text-slate-900">3.250</span>
+        </div>
+        <div class="bg-white rounded-lg px-3 py-2 border border-slate-200 flex justify-between items-center gap-2">
+          <span class="font-semibold text-slate-700 leading-tight">$t_{0.005,\, 14}$<br><span class="text-xs font-normal text-slate-500">($\text{df}=14$)</span></span>
+          <span class="font-mono font-bold text-slate-900">2.977</span>
+        </div>
+      </div>
+
+      <div class="mt-2.5 bg-indigo-50/70 rounded-lg px-3.5 py-2 border border-indigo-200/80 text-sm text-slate-800">
+        <strong class="text-indigo-950">ข้อควรระวังสำคัญ:</strong> สมมติฐาน $H_0$ และ $H_1$ เขียนแทน<strong>พารามิเตอร์</strong> ($\mu, p$) เสมอ ไม่ใช้ค่าสถิติ ($\bar{x}, \hat{p}$)
+      </div>
+    </section>
+
+    <!-- SECTION 1: STUDENT WORKSHEET (ใบงานฝึกปฏิบัติ 5 ข้อ) -->
+    <section id="worksheet-section" aria-label="ใบงานฝึกปฏิบัติ" class="mb-10">
+      <div class="section-banner rounded-xl bg-indigo-900 text-white px-6 py-4 mb-5 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span class="text-xs uppercase tracking-wider font-semibold text-indigo-200 block">ส่วนที่ 1 • WORKSHEET (5 ข้อ)</span>
+          <h2 class="text-xl font-bold">ใบงานฝึกปฏิบัติ: ช่วงความเชื่อมั่นของค่าเฉลี่ยประชากรและการตั้งสมมติฐาน $H_0, H_1$</h2>
+        </div>
+        <span class="text-sm bg-white/15 px-3.5 py-1 rounded-full border border-white/20">
+          เขียนแสดงวิธีทำลงในบรรทัดที่เว้นว่างไว้
+        </span>
+      </div>
+
+      <div id="worksheet-container" class="space-y-6">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- SECTION 2: 30-QUESTION 4-CHOICE TEST (แบบทดสอบปรนัย 4 ตัวเลือก 30 ข้อ) -->
+    <section id="test-section" aria-label="แบบทดสอบปรนัย 4 ตัวเลือก 30 ข้อ" class="page-break-before">
+      <div class="section-banner rounded-xl bg-slate-900 text-white px-6 py-4 mb-5 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span class="text-xs uppercase tracking-wider font-semibold text-indigo-300 block">ส่วนที่ 2 • MULTIPLE CHOICE TEST (30 ข้อ)</span>
+          <h2 class="text-xl font-bold">แบบทดสอบปรนัย 4 ตัวเลือก (ก, ข, ค, ง) ชุดที่ 16</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-sm">
+          <span class="bg-white/15 px-3 py-1 rounded-full border border-white/20">ง่าย 10 ข้อ</span>
+          <span class="bg-white/15 px-3 py-1 rounded-full border border-white/20">ปานกลาง 10 ข้อ</span>
+          <span class="bg-white/15 px-3 py-1 rounded-full border border-white/20">ยาก 10 ข้อ</span>
+        </div>
+      </div>
+
+      <!-- Score Bar when choices are selected or teacher key is active -->
+      <div id="score-summary-bar" class="no-split-card hidden rounded-xl bg-indigo-50 border border-indigo-200 px-5 py-3.5 mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div class="text-indigo-950 font-semibold">
+          เลือกคำตอบแล้ว <span id="answered-count">0</span> / 30 ข้อ
+          <span class="mx-2 text-indigo-300">|</span>
+          ตรงกับเฉลยครู: <span id="matched-count" class="text-emerald-700 font-bold">0</span> คะแนน
+        </div>
+        <button
+          type="button"
+          onclick="clearAllSelections()"
+          class="no-print text-sm font-semibold text-indigo-800 hover:text-indigo-950 underline cursor-pointer">
+          ล้างคำตอบที่เลือกทั้งหมด
+        </button>
+      </div>
+
+      <div id="test-container" class="space-y-5">
+        <!-- Populated dynamically via JS (30 questions) -->
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="mt-10 pt-5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-sm text-slate-500 no-split-card">
+      <div>ชุดที่ 16 • การประมาณค่าและการทดสอบสมมติฐานเบื้องต้น (ช่วงความเชื่อมั่นของค่าเฉลี่ยประชากร และสมมติฐาน $H_0, H_1$)</div>
+      <div id="footer-set-info">รหัสชุดโจทย์: -</div>
+    </footer>
+  </div>
+
+  <!-- Non-blocking Toast Message Box -->
+  <div id="status-toast" class="status-toast opacity-0 pointer-events-none translate-y-2" role="status" aria-live="polite">
+    <div id="toast-title" class="font-bold text-sm text-indigo-300">แจ้งเตือน</div>
+    <div id="toast-body" class="text-sm text-slate-100 mt-0.5"></div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * SET 16 GENERATOR: INTRODUCTION TO STATISTICAL INFERENCE
+     * =========================================================================
+     */
+
+    const Z_CRITICAL = [
+      { conf: 90, alpha: 0.10, zTwo: 1.645, zOne: 1.282, labelTwo: 'z_{0.05}', labelOne: 'z_{0.10}' },
+      { conf: 95, alpha: 0.05, zTwo: 1.960, zOne: 1.645, labelTwo: 'z_{0.025}', labelOne: 'z_{0.05}' },
+      { conf: 99, alpha: 0.01, zTwo: 2.576, zOne: 2.326, labelTwo: 'z_{0.005}', labelOne: 'z_{0.01}' }
+    ];
+
+    const T_CRITICAL_TWO_TAIL = [
+      { n: 10, df: 9, t95: 2.262, t99: 3.250 },
+      { n: 15, df: 14, t95: 2.145, t99: 2.977 },
+      { n: 20, df: 19, t95: 2.093, t99: 2.861 },
+      { n: 25, df: 24, t95: 2.064, t99: 2.797 }
+    ];
+
+    const state = {
+      seed: 0,
+      showAllSolutions: false,
+      worksheetProblems: [],
+      testQuestions: [],
+      userSelections: {},
+      individualSolutions: {}
+    };
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function pickRandom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function fmtNum(val, decimals = 2) {
+      if (typeof val !== 'number' || !Number.isFinite(val)) return String(val);
+      const rounded = Number(val.toFixed(decimals));
+      if (Object.is(rounded, -0)) return '0';
+      return String(rounded);
+    }
+
+    let toastTimer = null;
+    function showToast(title, message) {
+      const toast = document.getElementById('status-toast');
+      const tTitle = document.getElementById('toast-title');
+      const tBody = document.getElementById('toast-body');
+      if (!toast || !tTitle || !tBody) return;
+
+      tTitle.textContent = title;
+      tBody.textContent = message;
+      toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-2');
+      toast.classList.add('opacity-100', 'pointer-events-auto', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-2');
+        toast.classList.remove('opacity-100', 'pointer-events-auto', 'translate-y-0');
+      }, 3200);
+    }
+
+    // แก้ไขการเรนเดอร์ MathJax ให้รอไลบรารีโหลดสมบูรณ์และล้างค่าเก่าก่อนทุกครั้ง
+    async function typesetMath(targetEl = null) {
+      try {
+        if (!window.MathJax) return;
+        if (window.MathJax.startup && window.MathJax.startup.promise) {
+          await window.MathJax.startup.promise;
+        }
+        if (typeof window.MathJax.typesetClear === 'function') {
+          if (targetEl) {
+            window.MathJax.typesetClear([targetEl]);
+          } else {
+            window.MathJax.typesetClear();
+          }
+        }
+        if (typeof window.MathJax.typesetPromise === 'function') {
+          if (targetEl) {
+            await window.MathJax.typesetPromise([targetEl]);
+          } else {
+            await window.MathJax.typesetPromise();
+          }
+        }
+      } catch (err) {
+        console.warn('MathJax typeset warning:', err);
+      }
+    }
+
+    window.onMathJaxReady = () => {
+      typesetMath();
+    };
+
+    function buildFourChoice({
+      id,
+      difficulty,
+      domain,
+      indicator,
+      promptLatex,
+      correctLatex,
+      distractorLatexList,
+      solutionSteps
+    }) {
+      const labels = ['ก', 'ข', 'ค', 'ง'];
+      const uniqueDistractors = [];
+      const seen = new Set([String(correctLatex).trim()]);
+
+      for (const d of distractorLatexList) {
+        const key = String(d).trim();
+        if (!seen.has(key)) {
+          seen.add(key);
+          uniqueDistractors.push(key);
+        }
+        if (uniqueDistractors.length === 3) break;
+      }
+
+      let fbIdx = 1;
+      while (uniqueDistractors.length < 3) {
+        const fb = `$\\text{ตัวเลือกอื่น } ${fbIdx++}$`;
+        if (!seen.has(fb)) {
+          seen.add(fb);
+          uniqueDistractors.push(fb);
+        }
+      }
+
+      const mixed = shuffleArray([
+        { latex: correctLatex, isCorrect: true },
+        { latex: uniqueDistractors[0], isCorrect: false },
+        { latex: uniqueDistractors[1], isCorrect: false },
+        { latex: uniqueDistractors[2], isCorrect: false }
+      ]);
+
+      const options = {};
+      let correctKey = 'ก';
+      mixed.forEach((item, idx) => {
+        const key = labels[idx];
+        options[key] = item.latex;
+        if (item.isCorrect) {
+          correctKey = key;
+        }
+      });
+
+      return {
+        id,
+        difficulty,
+        domain,
+        indicator,
+        promptLatex,
+        options,
+        correctKey,
+        solutionSteps
+      };
+    }
+
+    /**
+     * =========================================================================
+     * WORKSHEET GENERATOR (5 Structured Problems with Ruled Blank Lines)
+     * =========================================================================
+     */
+    function generateWorksheetProblems() {
+      const problems = [];
+
+      // W1
+      {
+        const n = pickRandom([36, 49, 64, 100]);
+        const sqrtN = Math.sqrt(n);
+        const xbar = randInt(110, 160);
+        const sigma = pickRandom([8, 12, 16, 20]);
+        const crit = pickRandom([Z_CRITICAL[1], Z_CRITICAL[2]]);
+
+        const se = sigma / sqrtN;
+        const me = crit.zTwo * se;
+        const lower = xbar - me;
+        const upper = xbar + me;
+
+        problems.push({
+          number: 1,
+          indicator: 'ตัวชี้วัดที่ 1',
+          topicLabel: 'ช่วงความเชื่อมั่นของค่าเฉลี่ยเมื่อทราบ sigma (ใช้ค่า z)',
+          prompt: `โรงงานบรรจุน้ำผลไม้สุ่มตัวอย่างขวดน้ำมา $n = ${n}$ ขวด พบว่ามีปริมาตรเฉลี่ย $\\bar{x} = ${xbar}$ มิลลิลิตร และทราบว่าส่วนเบี่ยงเบนมาตรฐานของประชากรเท่ากับ $\\sigma = ${sigma}$ มิลลิลิตร จงสร้างช่วงความเชื่อมั่น $${crit.conf}\\%$ สำหรับค่าเฉลี่ยของปริมาตรประชากร ($\\mu$) พร้อมแสดงค่าคลาดเคลื่อนสูงสุด ($E$)`,
+          linesCount: 6,
+          answerSummary: `$E = ${fmtNum(me, 3)}$ และช่วงความเชื่อมั่นคือ $(${fmtNum(lower, 2)},\\; ${fmtNum(upper, 2)})$ มิลลิลิตร`,
+          solutionSteps: [
+            `ระดับความเชื่อมั่น $${crit.conf}\\%$ แบบสองหาง ใช้ค่าวิกฤต $${crit.labelTwo} = ${crit.zTwo.toFixed(3)}$ และ $\\sqrt{n} = \\sqrt{${n}} = ${sqrtN}$`,
+            `คำนวณค่าคลาดเคลื่อนสูงสุด: $E = z_{\\alpha/2}\\frac{\\sigma}{\\sqrt{n}} = ${crit.zTwo.toFixed(3)} \\times \\frac{${sigma}}{${sqrtN}} = ${fmtNum(me, 3)}$`,
+            `ช่วงความเชื่อมั่นของ $\\mu$ คือ $\\bar{x} \\pm E = ${xbar} \\pm ${fmtNum(me, 3)} = (${fmtNum(lower, 2)},\\; ${fmtNum(upper, 2)})$ มิลลิลิตร`
+          ]
+        });
+      }
+
+      // W2
+      {
+        const tItem = pickRandom(T_CRITICAL_TWO_TAIL);
+        const sqrtN = Math.sqrt(tItem.n);
+        const xbar = randInt(65, 95);
+        const s = pickRandom([4, 6, 8, 10]);
+        const use99 = Math.random() < 0.4;
+        const conf = use99 ? 99 : 95;
+        const tCrit = use99 ? tItem.t99 : tItem.t95;
+        const alphaHalf = use99 ? '0.005' : '0.025';
+
+        const me = tCrit * (s / sqrtN);
+        const lower = xbar - me;
+        const upper = xbar + me;
+
+        problems.push({
+          number: 2,
+          indicator: 'ตัวชี้วัดที่ 1',
+          topicLabel: 'ช่วงความเชื่อมั่นเมื่อไม่ทราบ sigma (การแจกแจง t)',
+          prompt: `สุ่มตัวอย่างนักเรียนจำนวน $n = ${tItem.n}$ คน พบว่าคะแนนสอบเฉลี่ย $\\bar{x} = ${xbar}$ คะแนน และส่วนเบี่ยงเบนมาตรฐานตัวอย่าง $s = ${s}$ คะแนน โดยไม่ทราบ $\\sigma$ จงสร้างช่วงความเชื่อมั่น $${conf}\\%$ สำหรับค่าเฉลี่ยคะแนนของประชากร ($\\mu$)`,
+          linesCount: 6,
+          answerSummary: `$\\text{df} = ${tItem.df}$, $t_{${alphaHalf},\\, ${tItem.df}} = ${tCrit.toFixed(3)}$ และช่วงคือ $(${fmtNum(lower, 2)},\\; ${fmtNum(upper, 2)})$`,
+          solutionSteps: [
+            `ไม่ทราบ $\\sigma$ และขนาดตัวอย่างเล็ก ($n = ${tItem.n} < 30$) จึงใช้การแจกแจง $t$ ที่มี $\\text{df} = n - 1 = ${tItem.df}$`,
+            `จากตารางค่าวิกฤต ได้ $t_{${alphaHalf},\\, ${tItem.df}} = ${tCrit.toFixed(3)}$`,
+            `ค่าคลาดเคลื่อน: $E = ${tCrit.toFixed(3)} \\times \\frac{${s}}{\\sqrt{${tItem.n}}} = ${fmtNum(me, 3)}$`,
+            `ช่วงความเชื่อมั่น $${conf}\\%$ คือ $(${fmtNum(lower, 2)},\\; ${fmtNum(upper, 2)})$ คะแนน`
+          ]
+        });
+      }
+
+      // W3
+      {
+        const sigma = pickRandom([10, 12, 15, 20]);
+        const crit = pickRandom([Z_CRITICAL[1], Z_CRITICAL[2]]);
+        const eVal = pickRandom([2, 2.5, 4, 5]);
+        const rawN = Math.pow((crit.zTwo * sigma) / eVal, 2);
+        const reqN = Math.ceil(rawN);
+
+        problems.push({
+          number: 3,
+          indicator: 'ตัวชี้วัดที่ 1',
+          topicLabel: 'การคำนวณขนาดตัวอย่างขั้นต่ำ (n)',
+          prompt: `นักวิจัยต้องการประมาณค่าเฉลี่ยของระยะเวลาในการตอบสนองของผู้ใช้แอปพลิเคชัน ให้มีความเชื่อมั่น $${crit.conf}\\%$ และมีค่าคลาดเคลื่อนของการประมาณไม่เกิน $E = ${eVal}$ วินาที หากทราบว่าส่วนเบี่ยงเบนมาตรฐานประชากร $\\sigma = ${sigma}$ วินาที จะต้องสุ่มตัวอย่างอย่างน้อยกี่คน (ปัดขึ้นเป็นจำนวนเต็มเสมอ)`,
+          linesCount: 5,
+          answerSummary: `คำนวณได้ $n \\approx ${fmtNum(rawN, 2)}$ ดังนั้นต้องสุ่มตัวอย่างอย่างน้อย $${reqN}$ คน`,
+          solutionSteps: [
+            `ใช้สูตร $n = \\left(\\frac{z_{\\alpha/2}\\sigma}{E}\\right)^2$ โดย $z_{\\alpha/2} = ${crit.zTwo.toFixed(3)}$, $\\sigma = ${sigma}$ และ $E = ${eVal}$`,
+            `แทนค่า: $n = \\left(\\frac{${crit.zTwo.toFixed(3)} \\times ${sigma}}{${eVal}}\\right)^2 = ${fmtNum(rawN, 2)}$`,
+            `ปัดขึ้นเป็นจำนวนเต็มถัดไปเพื่อให้ความคลาดเคลื่อนไม่เกินกำหนด ได้อย่างน้อย $${reqN}$ คน`
+          ]
+        });
+      }
+
+      // W4
+      {
+        const mu0 = pickRandom([250, 500, 1000]);
+        const xbar = mu0 + pickRandom([12, 18, -14]);
+        const isTwoTail = Math.random() < 0.45;
+        const isGreater = xbar > mu0;
+
+        const h1Sym = isTwoTail ? '\\neq' : (isGreater ? '>' : '<');
+        const tailDesc = isTwoTail ? 'แบบสองหาง (Two-tailed)' : (isGreater ? 'แบบหางเดียวด้านขวา (Right-tailed)' : 'แบบหางเดียวด้านซ้าย (Left-tailed)');
+        const claimText = isTwoTail
+          ? `ตรวจสอบว่าน้ำหนักสุทธิเฉลี่ยของสินค้าแตกต่างจาก $${mu0}$ กรัมหรือไม่`
+          : (isGreater
+            ? `ตรวจสอบว่าน้ำหนักสุทธิเฉลี่ยของสินค้าสูงกว่าที่ระบุไว้ $${mu0}$ กรัมหรือไม่`
+            : `ตรวจสอบว่าน้ำหนักสุทธิเฉลี่ยของสินค้าต่ำกว่าที่ระบุไว้ $${mu0}$ กรัมหรือไม่`);
+
+        problems.push({
+          number: 4,
+          indicator: 'ตัวชี้วัดที่ 2',
+          topicLabel: 'การตั้งสมมติฐาน H0 และ H1 ของค่าเฉลี่ยประชากร',
+          prompt: `ฉลากสินค้ากระป๋องระบุน้ำหนักสุทธิ $${mu0}$ กรัม ผู้ควบคุมคุณภาพสุ่มตัวอย่างมา $36$ กระป๋อง พบน้ำหนักเฉลี่ย $\\bar{x} = ${xbar}$ กรัม และต้องการ${claimText} จงกำหนดสมมติฐานหลัก ($H_0$) และสมมติฐานทางเลือก ($H_1$) พร้อมระบุลักษณะการทดสอบ`,
+          linesCount: 5,
+          answerSummary: `$H_0: \\mu = ${mu0}$, $\\; H_1: \\mu ${h1Sym} ${mu0}$ (${tailDesc})`,
+          solutionSteps: [
+            `กำหนดพารามิเตอร์ที่สนใจคือค่าเฉลี่ยของประชากร $\\mu$ (ค่าอ้างอิง $\\mu_0 = ${mu0}$)`,
+            `สมมติฐานหลัก ($H_0$) แสดงสภาวะคงที่หรือไม่มีความแตกต่าง: $H_0: \\mu = ${mu0}$`,
+            `จากข้อความที่ต้องการตรวจสอบ ได้สมมติฐานทางเลือก: $H_1: \\mu ${h1Sym} ${mu0}$ ซึ่งเป็นการทดสอบ${tailDesc}`
+          ]
+        });
+      }
+
+      // W5
+      {
+        const p0Pct = pickRandom([60, 70, 75, 80]);
+        const p0 = fmtNum(p0Pct / 100, 2);
+        const nSample = pickRandom([150, 200, 250]);
+        const phatPct = p0Pct + pickRandom([5, 6, 7]);
+        const phat = fmtNum(phatPct / 100, 2);
+
+        problems.push({
+          number: 5,
+          indicator: 'ตัวชี้วัดที่ 2',
+          topicLabel: 'พารามิเตอร์ vs สถิติ และสมมติฐาน H0, H1 ของสัดส่วน',
+          prompt: `หน่วยงานสาธารณสุขอ้างว่าประชาชนในเขตเมืองออกกำลังกายสม่ำเสมอ $${p0Pct}\\%$ ($p_0 = ${p0}$) กลุ่มนักศึกษาสุ่มตัวอย่างประชาชน $${nSample}$ คน พบว่ามีสัดส่วนผู้ที่ออกกำลังกายสม่ำเสมอในกลุ่มตัวอย่างเท่ากับ $${phat}$ ($${phatPct}\\%$) และต้องการทดสอบว่าสัดส่วนที่แท้จริงสูงกว่า $${p0Pct}\\%$ หรือไม่ จงระบุ (1) ค่าพารามิเตอร์และค่าสถิติ และ (2) สมมติฐาน $H_0$ และ $H_1$`,
+          linesCount: 6,
+          answerSummary: `พารามิเตอร์คือ $p$, ค่าสถิติคือ $\\hat{p} = ${phat}$, $H_0: p = ${p0}$ และ $H_1: p > ${p0}$`,
+          solutionSteps: [
+            `(1) พารามิเตอร์คือสัดส่วนประชากรที่แท้จริง ($p$) ส่วนค่าสถิติจากกลุ่มตัวอย่างคือ $\\hat{p} = ${phat}$ (ห้ามนำ $\\hat{p}$ ไปเขียนใน $H_0$ หรือ $H_1$)`,
+            `(2) ข้อความต้องการทดสอบว่า "สูงกว่า $${p0Pct}\\%$" จึงตั้งสมมติฐานได้ดังนี้:`,
+            `$$H_0: p = ${p0} \\quad \\text{และ} \\quad H_1: p > ${p0} \\quad \\text{(การทดสอบหางเดียวด้านขวา)}$$`
+          ]
+        });
+      }
+
+      return problems;
+    }
+
+    /**
+     * =========================================================================
+     * 30 MULTIPLE-CHOICE QUESTIONS GENERATOR
+     * =========================================================================
+     */
+    function generateThirtyQuestions() {
+      const qs = [];
+
+      // Q1
+      qs.push(buildFourChoice({
+        id: 1,
+        difficulty: 'ง่าย',
+        domain: 'K',
+        indicator: 'ตัวชี้วัดที่ 1',
+        promptLatex: `ในการสร้างช่วงความเชื่อมั่น $95\\%$ แบบสองหางสำหรับค่าเฉลี่ยประชากรเมื่อทราบ $\\sigma$ ค่าวิกฤต $z_{\\alpha/2} = z_{0.025}$ ตรงกับข้อใด`,
+        correctLatex: `$1.960$`,
+        distractorLatexList: [`$1.645$`, `$2.576$`, `$1.282$`],
+        solutionSteps: [
+          `ระดับความเชื่อมั่น $95\\%$ หมายถึง $1 - \\alpha = 0.95 \\implies \\alpha = 0.05 \\implies \\alpha/2 = 0.025$`,
+          `ค่าวิกฤตมาตรฐานคือ $z_{0.025} = 1.960$`
+        ]
+      }));
+
+      // Q2
+      qs.push(buildFourChoice({
+        id: 2,
+        difficulty: 'ง่าย',
+        domain: 'K',
+        indicator: 'ตัวชี้วัดที่ 1',
+        promptLatex: `ค่าวิกฤต $z_{0.005}$ สำหรับช่วงความเชื่อมั่น $99\\%$ แบบสองหางมีค่าเท่าใด`,
+        correctLatex: `$2.576$`,
+        distractorLatexList: [`$1.960$`, `$2.326$`, `$1.645$`],
+        solutionSteps: [
+          `ระดับความเชื่อมั่น $99\\%$ แบบสองหางมีพื้นที่หางแต่ละข้างเท่ากับ $\\frac{0.01}{2} = 0.005$`,
+          `ค่าวิกฤตคือ $z_{0.005} = 2.576$`
+        ]
+      }));
+
+      // Q3
+      {
+        const n = pickRandom([12, 16, 21, 25]);
+        qs.push(buildFourChoice({
+          id: 3,
+          difficulty: 'ง่าย',
+          domain: 'K',
+          indicator: 'ตัวชี้วัดที่ 1',
+          promptLatex: `ในการใช้การแจกแจง $t$ เพื่อประมาณค่าเฉลี่ยประชากรจากกลุ่มตัวอย่างขนาด $n = ${n}$ ค่าองศาอิสระ ($\\text{df}$) เท่ากับเท่าใด`,
+          correctLatex: `$${n - 1}$`,
+          distractorLatexList: [`$${n}$`, `$${n + 1}$`, `$${n - 2}$`],
+          solutionSteps: [
+            `องศาอิสระของการแจกแจง $t$ สำหรับกลุ่มตัวอย่างเดี่ยวคือ $\\text{df} = n - 1$`,
+            `เมื่อ $n = ${n}$ จะได้ $\\text{df} = ${n} - 1 = ${n - 1}$`
+          ]
+        }));
+      }
+
+      // Q4
+      qs.push(buildFourChoice({
+        id: 4,
+        difficulty: 'ง่าย',
+        domain: 'K',
+        indicator: 'ตัวชี้วัดที่ 1',
+        promptLatex: `ข้อใดคือสูตรคำนวณค่าคลาดเคลื่อนสูงสุด ($E$) ของช่วงความเชื่อมั่นสำหรับค่าเฉลี่ยประชากร $\\mu$ เมื่อทราบ $\\sigma$`,
+        correctLatex: `$E = z_{\\alpha/2}\\frac{\\sigma}{\\sqrt{n}}$`,
+        distractorLatexList: [
+          `$E = z_{\\alpha/2}\\frac{\\sigma}{n}$`,
+          `$E = \\bar{x} + z_{\\alpha/2}\\frac{\\sigma}{\\sqrt{n}}$`,
+          `$E = z_{\\alpha/2}\\frac{s}{\\sqrt{n}}$`
+        ],
+        solutionSteps: [
+          `ความคลาดเคลื่อนสูงสุดของการประมาณค่าเฉลี่ยเมื่อทราบ $\\sigma$ คือผลคูณระหว่างค่าวิกฤต $z_{\\alpha/2}$ กับความคลาดเคลื่อนมาตรฐาน $\\frac{\\sigma}{\\sqrt{n}}$`
+        ]
+      }));
+
+      // Q5
+      {
+        const mu0 = pickRandom([50, 80, 120, 200]);
+        qs.push(buildFourChoice({
+          id: 5,
+          difficulty: 'ง่าย',
+          domain: 'K',
+          indicator: 'ตัวชี้วัดที่ 2',
+          promptLatex: `ในการทดสอบสมมติฐานเกี่ยวกับค่าเฉลี่ยประชากรที่มีค่าอ้างอิง $\\mu_0 = ${mu0}$ ข้อใดเขียนสมมติฐานหลัก ($H_0$) ได้ถูกต้อง`,
+          correctLatex: `$H_0: \\mu = ${mu0}$`,
+          distractorLatexList: [
+            `$H_0: \\bar{x} = ${mu0}$`,
+            `$H_0: \\mu \\neq ${mu0}$`,
+            `$H_0: \\mu > ${mu0}$`
+          ],
+          solutionSteps: [
+            `สมมติฐานหลัก ($H_0$) เขียนโดยใช้สัญลักษณ์พารามิเตอร์ ($\\mu$) พร้อมเครื่องหมายเท่ากับ ($=$) เสมอ`
+          ]
+        }));
+      }
+
+      // Q6
+      {
+        const mu0 = pickRandom([40, 100, 500]);
+        qs.push(buildFourChoice({
+          id: 6,
+          difficulty: 'ง่าย',
+          domain: 'K',
+          indicator: 'ตัวชี้วัดที่ 2',
+          promptLatex: `หากต้องการทดสอบว่าอายุการใช้งานเฉลี่ยของหลอดไฟ "มากกว่า" $${mu0}$ ชั่วโมง สมมติฐานทางเลือก ($H_1$) คือข้อใด`,
+          correctLatex: `$H_1: \\mu > ${mu0}$`,
+          distractorLatexList: [
+            `$H_1: \\mu < ${mu0}$`,
+            `$H_1: \\mu = ${mu0}$`,
+            `$H_1: \\bar{x} > ${mu0}$`
+          ],
+          solutionSteps: [
+            `คำว่า "มากกว่า" สอดคล้องกับการทดสอบหางเดียวด้านขวา จึงตั้งสมมติฐานทางเลือกเป็น $H_1: \\mu > ${mu0}$`
+          ]
+        }));
+      }
+
+      // Q7
+      {
+        const mu0 = pickRandom([15, 30, 60]);
+        qs.push(buildFourChoice({
+          id: 7,
+          difficulty: 'ง่าย',
+          domain: 'K',
+          indicator: 'ตัวชี้วัดที่ 2',
+          promptLatex: `ต้องการทดสอบว่าเวลาเฉลี่ยในการจัดส่งสินค้าน้อยกว่า $${mu0}$ นาที ข้อใดคือคู่สมมติฐาน $H_0$ และ $H_1$ ที่ถูกต้อง`,
+          correctLatex: `$H_0: \\mu = ${mu0},\\; H_1: \\mu < ${mu0}$`,
+          distractorLatexList: [
+            `$H_0: \\mu < ${mu0},\\; H_1: \\mu = ${mu0}$`,
+            `$H_0: \\mu = ${mu0},\\; H_1: \\mu > ${mu0}$`,
+            `$H_0: \\mu = ${mu0},\\; H_1: \\mu \\neq ${mu0}$`
+          ],
+          solutionSteps: [
+            `$H_0$ คือสภาวะเท่ากับค่าอ้างอิง ($H_0: \\mu = ${mu0}$) และ "น้อยกว่า" คือ $H_1: \\mu < ${mu0}$`
+          ]
+        }));
+      }
+
+      // Q8
+      {
+        const mu0 = pickRandom([25, 75, 150]);
+        qs.push(buildFourChoice({
+          id: 8,
+          difficulty: 'ง่าย',
+          domain: 'K',
+          indicator: 'ตัวชี้วัดที่ 2',
+          promptLatex: `ต้องการตรวจสอบว่าค่าเฉลี่ยของคะแนนสอบ "แตกต่างจาก" $${mu0}$ คะแนนหรือไม่ สมมติฐานทางเลือก ($H_1$) คือข้อใด`,
+          correctLatex: `$H_1: \\mu \\neq ${mu0}$`,
+          distractorLatexList: [
+            `$H_1: \\mu > ${mu0}$`,
+            `$H_1: \\mu < ${mu0}$`,
+            `$H_1: \\mu = ${mu0}$`
+          ],
+          solutionSteps: [
+            `คำว่า "แตกต่างจาก" โดยไม่ระบุทิศทางว่าสูงกว่าหรือต่ำกว่า คือการทดสอบแบบสองหาง ใช้เครื่องหมาย $\\neq$`
+          ]
+        }));
+      }
+
+      // Q9
+      qs.push(buildFourChoice({
+        id: 9,
+        difficulty: 'ง่าย',
+        domain: 'P',
+        indicator: 'ตัวชี้วัดที่ 1',
+        promptLatex: `กำหนดให้ $\\sigma = 10$, $n = 25$ และ $z_{0.025} = 1.960$ ค่าคลาดเคลื่อนสูงสุด ($E$) เท่ากับเท่าใด`,
+        correctLatex: `$3.92$`,
+        distractorLatexList: [`$1.96$`, `$7.84$`, `$0.784$`],
+        solutionSteps: [
+          `$E = z_{0.025}\\frac{\\sigma}{\\sqrt{n}} = 1.960 \\times \\frac{10}{\\sqrt{25}} = 1.960 \\times 2 = 3.92$`
+        ]
+      }));
+
+      // Q10
+      qs.push(buildFourChoice({
+        id: 10,
+        difficulty: 'ง่าย',
+        domain: 'K',
+        indicator: 'ตัวชี้วัดที่ 2',
+        promptLatex: `ข้อใดกล่าวถูกต้องเกี่ยวกับการเขียนสมมติฐานทางสถิติ ($H_0$ และ $H_1$)`,
+        correctLatex: `เขียนโดยใช้สัญลักษณ์พารามิเตอร์ของประชากร เช่น $\\mu$ หรือ $p$`,
+        distractorLatexList: [
+          `เขียนโดยใช้ค่าเฉลี่ยตัวอย่าง $\\bar{x}$ หรือสัดส่วนตัวอย่าง $\\hat{p}$`,
+          `สมมติฐานหลัก $H_0$ สามารถใช้เครื่องหมาย $\\neq$ ได้เสมอ`,
+          `สมมติฐานทางเลือก $H_1$ ต้องมีเครื่องหมายเท่ากับ ($=$) เสมอ`
+        ],
+        solutionSteps: [
+          `การทดสอบสมมติฐานเป็นการสรุปอ้างอิงถึงประชากร จึงใช้สัญลักษณ์พารามิเตอร์ (เช่น $\\mu, p$) ไม่ใช้ค่าสถิติจากกลุ่มตัวอย่าง`
+        ]
+      }));
+
+      // Q11
+      qs.push(buildFourChoice({
+        id: 11,
+        difficulty: 'ปานกลาง',
+        domain: 'P',
+        indicator: 'ตัวชี้วัดที่ 1',
+        promptLatex: `กลุ่มตัวอย่างขนาด $n = 100$ มี $\\bar{x} = 80$ และทราบ $\\sigma = 20$ จงหาช่วงความเชื่อมั่น $95\\%$ สำหรับ $\\mu$`,
+        correctLatex: `$(76.08,\\; 83.92)$`,
+        distractorLatexList: [
+          `$(78.04,\\; 81.96)$`,
+          `$(74.85,\\; 85.15)$`,
+          `$(60.40,\\; 99.60)$`
+        ],
+        solutionSteps: [
+          `$E = 1.960 \\times \\frac{20}{\\sqrt{100}} = 1.960 \\times 2 = 3.92$`,
+          `ช่วงความเชื่อมั่นคือ $80 \\pm 3.92 = (76.08,\\; 83.92)$`
+        ]
+      }));
+
+      // Q12
+      {
+        const me = 2.262 * (6 / Math.sqrt(10));
+        qs.push(buildFourChoice({
+          id: 12,
+          difficulty: 'ปานกลาง',
+          domain: 'P',
+          indicator: 'ตัวชี้วัดที่ 1',
+          promptLatex: `สุ่มตัวอย่าง $n = 10$ ได้ $\\bar{x} = 50$ และ $s = 6$ โดยไม่ทราบ $\\sigma$ จงหาช่วงความเชื่อมั่น $95\\%$ สำหรับ $\\mu$ (กำหนด $t_{0.025,\\, 9} = 2.262$)`,
+          correctLatex: `$(${fmtNum(50 - me, 2)},\\; ${fmtNum(50 + me, 2)})$`,
+          distractorLatexList: [
+            `$(${fmtNum(50 - 1.96 * (6 / Math.sqrt(10)), 2)},\\; ${fmtNum(50 + 1.96 * (6 / Math.sqrt(10)), 2)})$`,
+            `$(${fmtNum(50 - 3.250 * (6 / Math.sqrt(10)), 2)},\\; ${fmtNum(50 + 3.250 * (6 / Math.sqrt(10)), 2)})$`,
+            `$(44.00,\\; 56.00)$`
+          ],
+          solutionSteps: [
+            `ใช้การแจกแจง $t$ ที่มี $\\text{df} = 10 - 1 = 9$ ได้ $t_{0.025,\\, 9} = 2.262$`,
+            `$E = 2.262 \\times \\frac{6}{\\sqrt{10}} \\approx ${fmtNum(me, 3)}$`,
+            `ช่วงความเชื่อมั่นคือ $(${fmtNum(50 - me, 2)},\\; ${fmtNum(50 + me, 2)})$`
+          ]
+        }));
+      }
+
+      // Q13
+      {
+        const lower = 44;
+        const upper = 56;
+        const xbar = (lower + upper) / 2;
+        qs.push(buildFourChoice({
+          id: 13,
+          difficulty: 'ปานกลาง',
+          domain: 'P',
+          indicator: 'ตัวชี้วัดที่ 1',
+          promptLatex: `ช่วงความเชื่อมั่นสำหรับค่าเฉลี่ยประชากร $\\mu$ ที่คำนวณได้จากกลุ่มตัวอย่างหนึ่งคือ $(${lower},\\; ${upper})$ ค่าเฉลี่ยตัวอย่าง ($\\bar{x}$) เท่ากับเท่าใด`,
+          correctLatex: `$${xbar}$`,
+          distractorLatexList: [`$${upper - lower}$`, `$${(upper - lower) / 2}$`, `$${upper + lower}$`],
+          solutionSteps: [
+            `จุดกึ่งกลางของช่วงความเชื่อมั่น $(\\bar{x} - E,\\; \\bar{x} + E)$ คือค่าเฉลี่ยตัวอย่าง $\\bar{x}$`,
+            `$\\bar{x} = \\frac{${lower} + ${upper}}{2} = ${xbar}$`
+          ]
+        }));
+      }
+
+      // Q14
+      {
+        const lower = 112;
+        const upper = 128;
+        const me = (upper - lower) / 2;
+        qs.push(buildFourChoice({
+          id: 14,
+          difficulty: 'ปานกลาง',
+          domain: 'P',
+          indicator: 'ตัวชี้วัดที่ 1',
+          promptLatex: `ช่วงความเชื่อมั่นสำหรับค่าเฉลี่ย $\\mu$ คือ $(${lower},\\; ${upper})$ ค่าคลาดเคลื่อนสูงสุด ($E$) เท่ากับเท่าใด`,
+          correctLatex: `$${me}$`,
+          distractorLatexList: [`$${upper - lower}$`, `$${(lower + upper) / 2}$`, `$${me * 2}$`],
+          solutionSteps: [
+            `ความกว้างของช่วงความเชื่อมั่นเท่ากับ $2E = ${upper} - ${lower} = ${upper - lower}$`,
+            `ดังนั้น $E = \\frac{${upper - lower}}{2} = ${me}$`
+          ]
+        }));
+      }
+
+      // Q15
+      qs.push(buildFourChoice({
+        id: 15,
+        difficulty: 'ปานกลาง',
+        domain: 'K',
+        indicator: 'ตัวชี้วัดที่ 1',
+        promptLatex: `หากใช้ข้อมูลชุดเดิมและขนาดตัวอย่างเท่าเดิม การเปลี่ยนระดับความเชื่อมั่นจาก $95\\%$ เป็น $99\\%$ จะส่งผลต่อช่วงความเชื่อมั่นอย่างไร`,
+        correctLatex: `ช่วงความเชื่อมั่นกว้างขึ้นเพราะค่าวิกฤตเพิ่มขึ้น`,
+        distractorLatexList: [
+          `ช่วงความเชื่อมั่นแคบลงเพราะค่าวิกฤตลดลง`,
+          `ความกว้างของช่วงความเชื่อมั่นคงที่เท่าเดิม`,
+          `ค่าเฉลี่ยตัวอย่าง $\\bar{x}$ จะเปลี่ยนค่าตามไปด้วย`
+        ],
+        solutionSteps: [
+          `เมื่อเพิ่มระดับความเชื่อมั่นจาก $95\\%$ เป็น $99\\%$ ค่าวิกฤต $z_{\\alpha/2}$ เพิ่มจาก $1.960$ เป็น $2.576$ ทำให้ $E$ ใหญ่ขึ้น ช่วงจึงกว้างขึ้น`
+        ]
+      }));
+
+      // Q16
+      qs.push(buildFourChoice({
+        id: 16,
+        difficulty: 'ปานกลาง',
+        domain: 'K',
+        indicator: 'ตัวชี้วัดที่ 1',
+        promptLatex: `เมื่อกำหนดระดับความเชื่อมั่นและ $\\sigma$ คงที่ หากเพิ่มขนาดตัวอย่าง $n$ ให้มากขึ้น จะเกิดผลใดกับค่าคลาดเคลื่อนสูงสุด ($E$)`,
+        correctLatex: `ค่า $E$ ลดลง ทำให้การประมาณแม่นยำขึ้น`,
+        distractorLatexList: [
+          `ค่า $E$ เพิ่มขึ้นเป็นสัดส่วนโดยตรงกับ $n$`,
+          `ค่า $E$ ไม่เปลี่ยนแปลง`,
+          `ค่า $E$ เป็นศูนย์เสมอเมื่อ $n > 30$`
+        ],
+        solutionSteps: [
+          `จาก $E = z_{\\alpha/2}\\frac{\\sigma}{\\sqrt{n}}$ ตัวหาร $\\sqrt{n}$ มีค่ามากขึ้นเมื่อ $n$ เพิ่มขึ้น จึงทำให้ $E$ ลดลง`
+        ]
+      }));
+
+      // Q17
+      qs.push(buildFourChoice({
+        id: 17,
+        difficulty: 'ปานกลาง',
+        domain: 'A',
+        indicator: 'ตัวชี้วัดที่ 2',
+        promptLatex: `บริษัทผู้ผลิตอ้างว่ามีสัดส่วนลูกค้าที่พึงพอใจ $0.80$ ผู้วิจัยต้องการทดสอบว่าสัดส่วนที่แท้จริงแตกต่างจาก $0.80$ หรือไม่ ข้อใดถูกต้อง`,
+        correctLatex: `$H_0: p = 0.80,\\; H_1: p \\neq 0.80$`,
+        distractorLatexList: [
+          `$H_0: \\hat{p} = 0.80,\\; H_1: \\hat{p} \\neq 0.80$`,
+          `$H_0: p = 0.80,\\; H_1: p > 0.80$`,
+          `$H_0: \\mu = 0.80,\\; H_1: \\mu \\neq 0.80$`
+        ],
+        solutionSteps: [
+          `ประเด็นนี้เกี่ยวกับสัดส่วนประชากร ($p$) และต้องการทดสอบว่า "แตกต่างจาก $0.80$ หรือไม่" จึงตั้งเป็น $H_0: p = 0.80$ และ $H_1: p \\neq 0.80$`
+        ]
+      }));
+
+      // Q18
+      qs.push(buildFourChoice({
+        id: 18,
+        difficulty: 'ปานกลาง',
+        domain: 'A',
+        indicator: 'ตัวชี้วัดที่ 2',
+        promptLatex: `มาตรฐานกำหนดว่าปริมาณสารอาหารในผลิตภัณฑ์ต้องมีค่าเฉลี่ยอย่างน้อย $120$ มิลลิกรัม หากสงสัยว่าผลิตภัณฑ์มีปริมาณเฉลี่ยต่ำกว่ามาตรฐาน ควรตั้งสมมติฐานอย่างไร`,
+        correctLatex: `$H_0: \\mu = 120,\\; H_1: \\mu < 120$`,
+        distractorLatexList: [
+          `$H_0: \\mu = 120,\\; H_1: \\mu > 120$`,
+          `$H_0: \\mu < 120,\\; H_1: \\mu = 120$`,
+          `$H_0: \\mu = 120,\\; H_1: \\mu \\neq 120$`
+        ],
+        solutionSteps: [
+          `ความสงสัยว่า "ต่ำกว่ามาตรฐาน $120$ มิลลิกรัม" คือสมมติฐานทางเลือก $H_1: \\mu < 120$ คู่กับ $H_0: \\mu = 120$`
+        ]
+      }));
+
+      // Q19
+      qs.push(buildFourChoice({
+        id: 19,
+        difficulty: 'ปานกลาง',
+        domain: 'A',
+        indicator: 'ตัวชี้วัดที่ 2',
+        promptLatex: `เดิมนักเรียนมีคะแนนเฉลี่ย $65$ คะแนน หลังใช้ชุดฝึกเสริมทักษะ ครูต้องการทดสอบว่าคะแนนเฉลี่ยเพิ่มขึ้นเกิน $65$ คะแนนหรือไม่ ข้อใดคือ $H_1$`,
+        correctLatex: `$H_1: \\mu > 65$`,
+        distractorLatexList: [`$H_1: \\mu < 65$`, `$H_1: \\mu \\neq 65$`, `$H_1: \\mu \\le 65$`],
+        solutionSteps: [
+          `"เพิ่มขึ้นเกิน $65$" หมายถึง $\\mu > 65$ ซึ่งเป็นการทดสอบหางเดียวด้านขวา`
+        ]
+      }));
+
+      // Q20
+      qs.push(buildFourChoice({
+        id: 20,
+        difficulty: 'ปานกลาง',
+        domain: 'P',
+        indicator: 'ตัวชี้วัดที่ 1',
+        promptLatex: `หากต้องการช่วงความเชื่อมั่น $95\\%$ ($z_{0.025} = 1.960$) โดยมี $\\sigma = 10$ และค่าคลาดเคลื่อนไม่เกิน $E = 2$ ต้องสุ่มตัวอย่างอย่างน้อยกี่หน่วย`,
+        correctLatex: `$97$`,
+        distractorLatexList: [`$96$`, `$49$`, `$196$`],
+        solutionSteps: [
+          `$n = \\left(\\frac{1.960 \\times 10}{2}\\right)^2 = (9.8)^2 = 96.04$`,
+          `ปัดขึ้นเป็นจำนวนเต็มถัดไปได้ $97$ หน่วย`
+        ]
+      }));
+
+      // Q21
+      qs.push(buildFourChoice({
+        id: 21,
+        difficulty: 'ยาก',
+        domain: 'P',
+        indicator: 'ตัวชี้วัดที่ 1',
+        promptLatex: `กลุ่มตัวอย่างขนาด $n = 100$ มี $\\bar{x} = 200$ และช่วงความเชื่อมั่น $95\\%$ คือ $(197.06,\\; 202.94)$ จงหาค่าส่วนเบี่ยงเบนมาตรฐานประชากร $\\sigma$ (ใช้ $z_{0.025} = 1.960$)`,
+        correctLatex: `$15$`,
+        distractorLatexList: [`$2.94$`, `$1.50$`, `$30$`],
+        solutionSteps: [
+          `จากช่วง $(197.06,\\; 202.94)$ ได้ $E = \\frac{202.94 - 197.06}{2} = 2.94$`,
+          `จาก $E = 1.960 \\times \\frac{\\sigma}{\\sqrt{100}} \\implies 2.94 = 0.196\\sigma \\implies \\sigma = 15$`
+        ]
+      }));
+
+      // Q22
+      qs.push(buildFourChoice({
+        id: 22,
+        difficulty: 'ยาก',
+        domain: 'K',
+        indicator: 'ตัวชี้วัดที่ 1',
+        promptLatex: `ในการประมาณค่าเฉลี่ยประชากรที่ระดับความเชื่อมั่นและ $\\sigma$ คงที่ หากต้องการลดค่าคลาดเคลื่อนสูงสุด ($E$) ลงครึ่งหนึ่ง จะต้องเปลี่ยนขนาดตัวอย่าง $n$ เป็นกี่เท่าของเดิม`,
+        correctLatex: `$4$ เท่า`,
+        distractorLatexList: [`$2$ เท่า`, `$\\frac{1}{2}$ เท่า`, `$\\sqrt{2}$ เท่า`],
+        solutionSteps: [
+          `จาก $n = \\left(\\frac{z_{\\alpha/2}\\sigma}{E}\\right)^2$ เมื่อ $E$ ลดลงเป็น $\\frac{1}{2}E$ จะได้ $n_{\\text{ใหม่}} = \\left(\\frac{z_{\\alpha/2}\\sigma}{0.5E}\\right)^2 = 4n$`
+        ]
+      }));
+
+      // Q23
+      {
+        const tVal = 2.145;
+        const s = 7;
+        const n = 15;
+        const me = Number((tVal * (s / Math.sqrt(n))).toFixed(3));
+        qs.push(buildFourChoice({
+          id: 23,
+          difficulty: 'ยาก',
+          domain: 'P',
+          indicator: 'ตัวชี้วัดที่ 1',
+          promptLatex: `สุ่มตัวอย่าง $n = 15$ ได้ $\\bar{x} = 100$, $s = 7$ และคำนวณค่าคลาดเคลื่อนได้ $E = ${me}$ ค่าวิกฤต $t_{\\alpha/2,\\, 14}$ ที่ใช้ในข้อนี้คือเท่าใด`,
+          correctLatex: `$2.145$`,
+          distractorLatexList: [`$1.960$`, `$2.262$`, `$2.977$`],
+          solutionSteps: [
+            `จาก $E = t_{\\alpha/2,\\, 14} \\times \\frac{s}{\\sqrt{n}}$ จะได้ $t_{0.025,\\, 14} = \\frac{E \\cdot \\sqrt{15}}{7} \\approx 2.145$`
+          ]
+        }));
+      }
+
+      // Q24
+      qs.push(buildFourChoice({
+        id: 24,
+        difficulty: 'ยาก',
+        domain: 'A',
+        indicator: 'ตัวชี้วัดที่ 2',
+        promptLatex: `ช่วงความเชื่อมั่น $95\\%$ สำหรับค่าเฉลี่ยเวลาการรอคิว $\\mu$ คือ $(12.4,\\; 16.8)$ นาที หากทดสอบสมมติฐานสองหาง $H_0: \\mu = 15.0,\\; H_1: \\mu \\neq 15.0$ ที่ระดับนัยสำคัญ $\\alpha = 0.05$ ข้อสรุปใดสอดคล้องกับช่วงความเชื่อมั่นนี้`,
+        correctLatex: `ค่า $15.0$ อยู่ในช่วง $(12.4,\\; 16.8)$ จึงไม่ปฏิเสธ $H_0$`,
+        distractorLatexList: [
+          `ค่า $15.0$ อยู่นอกช่วง $(12.4,\\; 16.8)$ จึงปฏิเสธ $H_0$`,
+          `ค่า $15.0$ มากกว่าขอบบนจึงยอมรับ $H_1$`,
+          `ต้องเปลี่ยนระดับความเชื่อมั่นเป็น $90\\%$ เท่านั้นจึงจะสรุปได้`
+        ],
+        solutionSteps: [
+          `ความสัมพันธ์ระหว่างช่วงความเชื่อมั่น $(1 - \\alpha)$ กับการทดสอบสองหางที่ระดับ $\\alpha$: หากค่า $\\mu_0$ อยู่ในช่วงความเชื่อมั่น จะไม่ปฏิเสธ $H_0$`,
+          `เนื่องจาก $15.0 \\in (12.4,\\; 16.8)$ จึงไม่ปฏิเสธ $H_0$`
+        ]
+      }));
+
+      // Q25
+      qs.push(buildFourChoice({
+        id: 25,
+        difficulty: 'ยาก',
+        domain: 'A',
+        indicator: 'ตัวชี้วัดที่ 2',
+        promptLatex: `วิศวกรต้องการทดสอบว่าแรงดึงขาดเฉลี่ยของลวดสลิง "ไม่เป็นไปตาม" มาตรฐาน $420$ นิวตัน คู่สมมติฐาน $H_0$ และ $H_1$ ในข้อใดถูกต้อง`,
+        correctLatex: `$H_0: \\mu = 420,\\; H_1: \\mu \\neq 420$`,
+        distractorLatexList: [
+          `$H_0: \\mu \\neq 420,\\; H_1: \\mu = 420$`,
+          `$H_0: \\mu \\ge 420,\\; H_1: \\mu < 420$`,
+          `$H_0: \\mu = 420,\\; H_1: \\mu > 420$`
+        ],
+        solutionSteps: [
+          `"ไม่เป็นไปตามมาตรฐาน $420$" หมายถึงค่าเฉลี่ยอาจสูงกว่าหรือต่ำกว่า $420$ ก็ได้ จึงเป็นการทดสอบสองหาง ($H_1: \\mu \\neq 420$) คู่กับ $H_0: \\mu = 420$`
+        ]
+      }));
+
+      // Q26
+      qs.push(buildFourChoice({
+        id: 26,
+        difficulty: 'ยาก',
+        domain: 'P',
+        indicator: 'ตัวชี้วัดที่ 1',
+        promptLatex: `ต้องการประมาณค่าเฉลี่ย $\\mu$ ที่ระดับความเชื่อมั่น $99\\%$ ($z_{0.005} = 2.576$) โดยให้ค่าคลาดเคลื่อนสูงสุด $E = 3$ เมื่อ $\\sigma = 12$ ขนาดตัวอย่างขั้นต่ำ $n$ คือเท่าใด`,
+        correctLatex: `$107$`,
+        distractorLatexList: [`$106$`, `$105$`, `$108$`],
+        solutionSteps: [
+          `$n = \\left(\\frac{2.576 \\times 12}{3}\\right)^2 = (2.576 \\times 4)^2 = (10.304)^2 \\approx 106.17$`,
+          `ปัดขึ้นเป็นจำนวนเต็มได้ $n = 107$`
+        ]
+      }));
+
+      // Q27
+      qs.push(buildFourChoice({
+        id: 27,
+        difficulty: 'ยาก',
+        domain: 'P',
+        indicator: 'ตัวชี้วัดที่ 1',
+        promptLatex: `กลุ่มตัวอย่างขนาด $n = 25$ มีค่าเฉลี่ย $\\bar{x} = 74$ และทราบ $\\sigma = 10$ จงหาช่วงความเชื่อมั่น $99\\%$ สำหรับ $\\mu$ (ใช้ $z_{0.005} = 2.576$)`,
+        correctLatex: `$(68.848,\\; 79.152)$`,
+        distractorLatexList: [
+          `$(70.080,\\; 77.920)$`,
+          `$(69.348,\\; 78.652)$`,
+          `$(64.000,\\; 84.000)$`
+        ],
+        solutionSteps: [
+          `$E = 2.576 \\times \\frac{10}{\\sqrt{25}} = 2.576 \\times 2 = 5.152$`,
+          `ช่วงความเชื่อมั่นคือ $74 \\pm 5.152 = (68.848,\\; 79.152)$`
+        ]
+      }));
+
+      // Q28
+      qs.push(buildFourChoice({
+        id: 28,
+        difficulty: 'ยาก',
+        domain: 'A',
+        indicator: 'ตัวชี้วัดที่ 2',
+        promptLatex: `ยาลดความดันโลหิตสูตรเดิมลดความดันเฉลี่ยได้ $18$ มิลลิเมตรปรอท บริษัทยาพัฒนาสูตรใหม่และต้องการพิสูจน์ว่าสูตรใหม่ลดความดันได้ "มากกว่า" สูตรเดิม ข้อใดคือสมมติฐานที่ถูกต้อง`,
+        correctLatex: `$H_0: \\mu = 18,\\; H_1: \\mu > 18$`,
+        distractorLatexList: [
+          `$H_0: \\mu = 18,\\; H_1: \\mu < 18$`,
+          `$H_0: \\mu = 18,\\; H_1: \\mu \\neq 18$`,
+          `$H_0: \\bar{x} = 18,\\; H_1: \\bar{x} > 18$`
+        ],
+        solutionSteps: [
+          `ต้องการพิสูจน์ว่าลดความดันได้ "มากกว่า" $18$ จึงตั้ง $H_1: \\mu > 18$ และสมมติฐานหลักคือ $H_0: \\mu = 18$`
+        ]
+      }));
+
+      // Q29
+      qs.push(buildFourChoice({
+        id: 29,
+        difficulty: 'ยาก',
+        domain: 'A',
+        indicator: 'ตัวชี้วัดที่ 2',
+        promptLatex: `นักเรียนคนหนึ่งเขียนสมมติฐานเพื่อทดสอบค่าเฉลี่ยน้ำหนักของนักเรียนชายว่า $H_0: \\bar{x} = 58$ และ $H_1: \\bar{x} > 58$ ข้อผิดพลาดสำคัญในการเขียนครั้งนี้คือข้อใด`,
+        correctLatex: `ใช้ค่าสถิติ $\\bar{x}$ แทนพารามิเตอร์ประชากร $\\mu$`,
+        distractorLatexList: [
+          `เครื่องหมายใน $H_1$ ต้องเป็น $<$ เสมอ`,
+          `ต้องใส่ขนาดตัวอย่าง $n$ ลงในสมมติฐาน $H_0$`,
+          `สมมติฐานหลักต้องใช้เครื่องหมาย $\\neq$`
+        ],
+        solutionSteps: [
+          `สมมติฐานทางสถิติต้องกล่าวถึงพารามิเตอร์ของประชากร (เช่น $\\mu$) ไม่ใช่ค่าสถิติจากกลุ่มตัวอย่าง ($\\bar{x}$)`
+        ]
+      }));
+
+      // Q30
+      qs.push(buildFourChoice({
+        id: 30,
+        difficulty: 'ยาก',
+        domain: 'A',
+        indicator: 'ตัวชี้วัดที่ 2',
+        promptLatex: `สุ่มตัวอย่าง $n = 20$ ได้ $\\bar{x} = 105$ และ $s = 9$ (ไม่ทราบ $\\sigma$) หากต้องการสร้างช่วงความเชื่อมั่น $99\\%$ สำหรับ $\\mu$ (กำหนด $t_{0.005,\\, 19} = 2.861$) ความกว้างของช่วงความเชื่อมั่น ($2E$) เท่ากับเท่าใด`,
+        correctLatex: `$${fmtNum(2 * 2.861 * (9 / Math.sqrt(20)), 3)}$`,
+        distractorLatexList: [
+          `$${fmtNum(2.861 * (9 / Math.sqrt(20)), 3)}$`,
+          `$${fmtNum(2 * 2.093 * (9 / Math.sqrt(20)), 3)}$`,
+          `$18$`
+        ],
+        solutionSteps: [
+          `สำหรับ $n = 20$ ที่ระดับความเชื่อมั่น $99\\%$ สองหาง ($\\text{df} = 19$) ใช้ $t_{0.005,\\, 19} = 2.861$`,
+          `ค่าคลาดเคลื่อน $E = 2.861 \\times \\frac{9}{\\sqrt{20}} \\approx ${fmtNum(2.861 * (9 / Math.sqrt(20)), 3)}$`,
+          `ความกว้างของช่วงคือ $2E \\approx ${fmtNum(2 * 2.861 * (9 / Math.sqrt(20)), 3)}$`
+        ]
+      }));
+
+      return qs;
+    }
+
+    /**
+     * =========================================================================
+     * RENDERING FUNCTIONS
+     * =========================================================================
+     */
+    function renderWorksheet() {
+      const container = document.getElementById('worksheet-container');
+      if (!container) return;
+
+      container.innerHTML = state.worksheetProblems.map(prob => {
+        const isIndivOpen = Boolean(state.individualSolutions[`ws-${prob.number}`]);
+        const shouldShowSol = state.showAllSolutions || isIndivOpen;
+
+        const ruledHtml = Array.from({ length: prob.linesCount }, (_, idx) => {
+          return `<div class="ruled-line">${idx === 0 ? 'วิธีทำ:' : ''}</div>`;
+        }).join('');
+
+        const stepsHtml = prob.solutionSteps
+          .map(step => `<div class="mb-1.5 text-slate-800">${step}</div>`)
+          .join('');
+
+        return `
+          <article class="worksheet-card rounded-2xl bg-white border border-slate-200 p-6 shadow-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-lg bg-indigo-900 text-white font-bold text-sm">
+                  ใบงานข้อที่ ${prob.number}
+                </span>
+                <span class="px-3 py-1 rounded-lg bg-slate-100 text-slate-800 border border-slate-200 text-xs font-semibold">
+                  ${prob.indicator}
+                </span>
+                <span class="px-3 py-1 rounded-lg bg-indigo-50 text-indigo-900 text-xs font-medium">
+                  ${prob.topicLabel}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onclick="toggleIndividualSolution('ws-${prob.number}')"
+                class="no-print text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 cursor-pointer transition">
+                ${isIndivOpen ? 'ซ่อนวิธีทำ' : 'แสดงวิธีทำ'}
+              </button>
+            </div>
+
+            <div class="text-slate-900 text-base md:text-[17px] leading-relaxed mb-3">
+              ${prob.prompt}
+            </div>
+
+            <div class="ruled-lines" aria-label="พื้นที่สำหรับนักเรียนแสดงวิธีทำ">
+              ${ruledHtml}
+            </div>
+
+            <div class="solution-box mt-4 rounded-xl bg-emerald-50/90 border border-emerald-200 p-4 ${shouldShowSol ? '' : 'hidden'}">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2 border-b border-emerald-200">
+                <span class="font-bold text-emerald-950 text-sm">เฉลยวิธีทำ • ใบงานข้อที่ ${prob.number}</span>
+                <span class="text-sm font-bold text-emerald-800 bg-white px-3 py-0.5 rounded-md border border-emerald-200">
+                  คำตอบ: ${prob.answerSummary}
+                </span>
+              </div>
+              <div class="text-sm md:text-[15px] leading-relaxed">
+                ${stepsHtml}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function getDifficultyBadgeClass(diff) {
+      if (diff === 'ง่าย') {
+        return 'bg-emerald-100 text-emerald-900 border-emerald-200';
+      }
+      if (diff === 'ปานกลาง') {
+        return 'bg-amber-100 text-amber-900 border-amber-200';
+      }
+      return 'bg-rose-100 text-rose-900 border-rose-200';
+    }
+
+    function renderTestQuestions() {
+      const container = document.getElementById('test-container');
+      if (!container) return;
+
+      const labels = ['ก', 'ข', 'ค', 'ง'];
+
+      container.innerHTML = state.testQuestions.map(q => {
+        const selectedKey = state.userSelections[q.id] || null;
+        const isIndivOpen = Boolean(state.individualSolutions[`q-${q.id}`]);
+        const shouldShowSol = state.showAllSolutions || isIndivOpen;
+
+        const optionsHtml = labels.map(key => {
+          const isSelected = selectedKey === key;
+          const isCorrectChoice = shouldShowSol && (q.correctKey === key);
+
+          let btnClasses = 'choice-btn flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-white text-left cursor-pointer';
+          if (isSelected) btnClasses += ' selected';
+          if (isCorrectChoice) btnClasses += ' correct-highlight';
+
+          return `
+            <button
+              type="button"
+              onclick="selectChoice(${q.id}, '${key}')"
+              class="${btnClasses}"
+              aria-pressed="${isSelected}">
+              <span class="choice-circle">${key}</span>
+              <span class="text-slate-900 text-base flex-1">${q.options[key]}</span>
+              ${isCorrectChoice ? '<span class="text-xs font-bold text-emerald-700 bg-white px-2 py-0.5 rounded border border-emerald-300">เฉลย</span>' : ''}
+            </button>
+          `;
+        }).join('');
+
+        const stepsHtml = q.solutionSteps
+          .map(step => `<div class="mb-1 text-slate-800">${step}</div>`)
+          .join('');
+
+        return `
+          <article id="question-card-${q.id}" class="question-card rounded-2xl bg-white border border-slate-200 p-5 shadow-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+                <span class="px-3 py-1 rounded-lg bg-slate-900 text-white font-bold text-sm">
+                  ข้อที่ ${q.id}
+                </span>
+                <span class="px-2.5 py-1 rounded-md border ${getDifficultyBadgeClass(q.difficulty)}">
+                  ระดับ: ${q.difficulty}
+                </span>
+                <span class="px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-900 border border-indigo-200">
+                  ด้าน: ${q.domain}
+                </span>
+                <span class="px-2.5 py-1 rounded-md bg-slate-100 text-slate-800 border border-slate-200">
+                  ${q.indicator}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onclick="toggleIndividualSolution('q-${q.id}')"
+                class="no-print text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 cursor-pointer transition">
+                ${isIndivOpen ? 'ซ่อนวิธีทำ' : 'แสดงวิธีทำ'}
+              </button>
+            </div>
+
+            <div class="text-slate-900 text-base md:text-[17px] leading-relaxed mb-4">
+              ${q.promptLatex}
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${optionsHtml}
+            </div>
+
+            <div class="solution-box mt-4 rounded-xl bg-emerald-50/90 border border-emerald-200 p-4 ${shouldShowSol ? '' : 'hidden'}">
+              <div class="flex items-center justify-between pb-1.5 mb-2 border-b border-emerald-200">
+                <span class="font-bold text-emerald-950 text-sm">เฉลยข้อที่ ${q.id}</span>
+                <span class="font-bold text-emerald-800 text-sm">ตัวเลือกที่ถูก: ${q.correctKey}</span>
+              </div>
+              <div class="text-sm md:text-[15px] leading-relaxed">
+                ${stepsHtml}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      updateScoreSummary();
+    }
+
+    function updateScoreSummary() {
+      const answeredCount = Object.keys(state.userSelections).length;
+      let matchedCount = 0;
+
+      for (const q of state.testQuestions) {
+        if (state.userSelections[q.id] === q.correctKey) {
+          matchedCount++;
+        }
+      }
+
+      const liveDisplay = document.getElementById('live-score-display');
+      if (liveDisplay) {
+        liveDisplay.textContent = String(matchedCount);
+      }
+
+      const summaryBar = document.getElementById('score-summary-bar');
+      const ansEl = document.getElementById('answered-count');
+      const matchEl = document.getElementById('matched-count');
+
+      if (summaryBar && ansEl && matchEl) {
+        ansEl.textContent = String(answeredCount);
+        matchEl.textContent = String(matchedCount);
+        if (answeredCount > 0 || state.showAllSolutions) {
+          summaryBar.classList.remove('hidden');
+        } else {
+          summaryBar.classList.add('hidden');
+        }
+      }
+    }
+
+    function updateKeyStatusUI() {
+      const labelEl = document.getElementById('teacher-key-label');
+      const pillEl = document.getElementById('key-status-pill');
+
+      if (labelEl) {
+        labelEl.textContent = state.showAllSolutions ? 'ซ่อนเฉลยสำหรับครู' : 'เฉลยสำหรับครู';
+      }
+      if (pillEl) {
+        if (state.showAllSolutions) {
+          pillEl.textContent = 'โหมดเฉลยสำหรับครู (แสดงทั้งหมด)';
+          pillEl.className = 'px-3 py-1.5 rounded-lg bg-emerald-100 border border-emerald-300 font-semibold text-emerald-900';
+        } else {
+          pillEl.textContent = 'โหมดนักเรียน (ซ่อนเฉลยรวม)';
+          pillEl.className = 'px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200 font-semibold text-slate-700';
+        }
+      }
+    }
+
+    /**
+     * =========================================================================
+     * ACTION HANDLERS
+     * =========================================================================
+     */
+    async function selectChoice(questionId, choiceKey) {
+      state.userSelections[questionId] = choiceKey;
+      renderTestQuestions();
+      const card = document.getElementById(`question-card-${questionId}`);
+      await typesetMath(card || null);
+    }
+
+    async function clearAllSelections() {
+      state.userSelections = {};
+      renderTestQuestions();
+      await typesetMath();
+      showToast('ล้างคำตอบแล้ว', 'ล้างตัวเลือกทั้งหมดเรียบร้อยแล้ว');
+    }
+
+    async function toggleIndividualSolution(key) {
+      state.individualSolutions[key] = !state.individualSolutions[key];
+      renderWorksheet();
+      renderTestQuestions();
+      await typesetMath();
+    }
+
+    async function toggleTeacherAnswerKey() {
+      state.showAllSolutions = !state.showAllSolutions;
+      if (!state.showAllSolutions) {
+        state.individualSolutions = {};
+      }
+      updateKeyStatusUI();
+      renderWorksheet();
+      renderTestQuestions();
+      await typesetMath();
+
+      showToast(
+        state.showAllSolutions ? 'เปิดเฉลยสำหรับครูแล้ว' : 'ซ่อนเฉลยรวมแล้ว',
+        state.showAllSolutions
+          ? 'แสดงเฉลยวิธีทำครบทั้งใบงาน 5 ข้อ และแบบทดสอบ 30 ข้อ'
+          : 'กลับสู่โหมดนักเรียน สามารถกดแสดง/ซ่อนวิธีทำรายข้อได้'
+      );
+    }
+
+    async function generateNewProblemSet(silent = false) {
+      state.seed = randInt(1000, 9999);
+      state.showAllSolutions = false;
+      state.userSelections = {};
+      state.individualSolutions = {};
+
+      state.worksheetProblems = generateWorksheetProblems();
+      state.testQuestions = generateThirtyQuestions();
+
+      const badge = document.getElementById('set-seed-badge');
+      const footerInfo = document.getElementById('footer-set-info');
+      const printSeed = document.getElementById('print-seed-label');
+
+      if (badge) badge.textContent = `ชุดที่ 16 • รหัส #${state.seed}`;
+      if (footerInfo) footerInfo.textContent = `รหัสชุดโจทย์: SET16-${state.seed} • ใบงาน 5 ข้อ + ปรนัย 30 ข้อ`;
+      if (printSeed) printSeed.textContent = `#${state.seed}`;
+
+      updateKeyStatusUI();
+      renderWorksheet();
+      renderTestQuestions();
+      await typesetMath();
+
+      if (!silent) {
+        showToast(
+          'สร้างแบบทดสอบใหม่เรียบร้อย',
+          `สร้างชุดโจทย์ใหม่รหัส #${state.seed} (ใบงาน 5 ข้อ และแบบทดสอบ 4 ตัวเลือก 30 ข้อ)`
+        );
+      }
+    }
+
+    function handlePrintPdf() {
+      showToast('เตรียมพิมพ์ / บันทึกเป็น PDF', 'กำลังเปิดหน้าต่างพิมพ์ของเบราว์เซอร์ จัดวางข้อสอบไม่ให้ข้ามหน้าอัตโนมัติ');
+      setTimeout(() => {
+        window.print();
+      }, 150);
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      await generateNewProblemSet(true);
+    });
+  </script>
+</body>
+</html>

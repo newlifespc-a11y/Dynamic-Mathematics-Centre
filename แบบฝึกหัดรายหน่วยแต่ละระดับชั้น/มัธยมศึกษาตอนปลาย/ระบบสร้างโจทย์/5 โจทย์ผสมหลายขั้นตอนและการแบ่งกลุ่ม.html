@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แบบฝึกทักษะคณิตศาสตร์ ชุดที่ 5: โจทย์ผสมหลายขั้นตอนและการแบ่งกลุ่ม (Grouping/Partitioning)</title>
+    
+    <!-- Google Fonts: Sarabun & Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- MathJax 3 Configuration & Script -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true,
+                packages: {'[+]': ['ams']}
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+            },
+            startup: {
+                typeset: false
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        /* แก้ปัญหา Tailwind บังคับให้ SVG / MathJax ขึ้นบรรทัดใหม่ */
+        mjx-container {
+            display: inline-grid !important;
+            vertical-align: middle;
+        }
+        mjx-container[display="true"] {
+            display: block !important;
+            margin: 0.75em 0 !important;
+        }
+        mjx-container svg {
+            display: inline !important;
+        }
+
+        /* ฟอนต์หลักสำหรับเอกสาร */
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #eef2f6;
+            color: #1e293b;
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1, h2, h3, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+
+        /* เฟรมหลักความกว้างคงที่ 1200px จัดกึ่งกลางหน้าจอ */
+        .main-frame {
+            width: 1200px;
+            max-width: 100%;
+            margin: 24px auto 56px auto;
+            background-color: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 12px 30px -5px rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(15, 23, 42, 0.04);
+            border: 1px solid #cbd5e1;
+            overflow: hidden;
+        }
+
+        /* พื้นที่เว้นว่างบรรทัดสำหรับนักเรียนเขียนแสดงวิธีทำ/ทดเลข (3 บรรทัด) */
+        .writing-lines {
+            background-image: repeating-linear-gradient(
+                to bottom,
+                transparent 0px,
+                transparent 27px,
+                #cbd5e1 28px
+            );
+            line-height: 28px;
+            height: 84px;
+            border-left: 3px solid #e2e8f0;
+            padding-left: 12px;
+            margin-top: 8px;
+        }
+
+        /* การ์ดข้อสอบแต่ละข้อ - ป้องกันการตัดแบ่งข้ามหน้าอย่างเคร่งครัด */
+        .question-card {
+            break-inside: avoid;
+            page-break-inside: avoid;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 18px 22px;
+            margin-bottom: 18px;
+            background-color: #ffffff;
+            transition: border-color 0.2s ease;
+        }
+
+        .question-card:hover {
+            border-color: #94a3b8;
+        }
+
+        /* หัวข้อตอน - ป้องกันการค้างอยู่ท้ายหน้า */
+        .section-header {
+            break-after: avoid;
+            page-break-after: avoid;
+        }
+
+        /* เส้นประสำหรับกรอกข้อมูลนักเรียน */
+        .dotted-input {
+            border-bottom: 1.5px dotted #475569;
+            display: inline-block;
+            min-width: 120px;
+            height: 22px;
+        }
+
+        /* สไตล์เมื่อเปิดโหมดเฉลยสำหรับครู */
+        body.teacher-mode .choice-correct {
+            background-color: #dcfce7 !important;
+            border-color: #16a34a !important;
+            color: #14532d !important;
+            font-weight: 700;
+            box-shadow: 0 0 0 1px #16a34a;
+        }
+
+        body.teacher-mode .solution-box {
+            display: block !important;
+        }
+
+        body.teacher-mode .writing-lines {
+            display: none;
+        }
+
+        /* การจัดรูปแบบสำหรับการพิมพ์ / บันทึกเป็น PDF (A4) */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 15mm;
+            }
+
+            body {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+                font-size: 13pt;
+            }
+
+            /* ซ่อนแถบปุ่มควบคุมทั้งหมด */
+            .no-print {
+                display: none !important;
+            }
+
+            /* ปรับขนาดเฟรมให้เต็มความกว้างกระดาษ A4 และเอาเงา/ขอบมนออก */
+            .main-frame {
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+                border-radius: 0 !important;
+            }
+
+            .content-padding {
+                padding: 0 !important;
+            }
+
+            .worksheet-header {
+                border: 1.5px solid #1e293b !important;
+                background: #f8fafc !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+                margin-bottom: 14px !important;
+                padding: 14px 18px !important;
+            }
+
+            /* ป้องกันการแบ่งข้อข้ามหน้าอย่างเด็ดขาด */
+            .question-card {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+                border: 1px solid #94a3b8 !important;
+                margin-bottom: 12px !important;
+                padding: 12px 16px !important;
+                box-shadow: none !important;
+            }
+
+            .section-header {
+                break-after: avoid !important;
+                page-break-after: avoid !important;
+                margin-top: 14px !important;
+                margin-bottom: 10px !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .writing-lines {
+                background-image: repeating-linear-gradient(
+                    to bottom,
+                    transparent 0px,
+                    transparent 24px,
+                    #94a3b8 25px
+                ) !important;
+                line-height: 25px !important;
+                height: 75px !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            body.teacher-mode .choice-correct {
+                background-color: #dcfce7 !important;
+                border: 1.5px solid #15803d !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .solution-box {
+                background-color: #f0fdf4 !important;
+                border-left: 3.5px solid #15803d !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- แถบเครื่องมือสั่งการด้านบน (ซ่อนเมื่อพิมพ์) -->
+    <div class="no-print sticky top-0 z-50 bg-slate-900/95 backdrop-blur-md text-white shadow-lg border-b border-slate-700">
+        <div class="max-w-[1200px] mx-auto px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-violet-600 flex items-center justify-center shadow-inner">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="font-heading font-semibold text-base sm:text-lg leading-tight">ระบบสร้างใบงานและแบบทดสอบคณิตศาสตร์</h2>
+                    <p class="text-xs text-slate-300">ชุดที่ 5: โจทย์ผสมหลายขั้นตอนและการแบ่งกลุ่ม (Grouping/Partitioning) • 30 ข้อ</p>
+                </div>
+            </div>
+
+            <!-- ปุ่มสั่งการ 3 ปุ่ม -->
+            <div class="flex flex-wrap items-center gap-3">
+                <!-- ปุ่มที่ 1: สร้างแบบทดสอบใหม่ -->
+                <button id="btn-generate" onclick="generateNewTest()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 active:bg-violet-700 text-white font-heading font-medium text-sm shadow-md transition-all cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                    <span>สร้างแบบทดสอบใหม่</span>
+                </button>
+
+                <!-- ปุ่มที่ 2: เฉลยสำหรับครู -->
+                <button id="btn-teacher-mode" onclick="toggleTeacherMode()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-heading font-medium text-sm shadow-md transition-all cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span id="text-teacher-mode">เฉลยสำหรับครู: ปิด</span>
+                </button>
+
+                <!-- ปุ่มที่ 3: พิมพ์ / บันทึกเป็น PDF -->
+                <button onclick="window.print()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-slate-950 font-heading font-semibold text-sm shadow-md transition-all cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                    </svg>
+                    <span>พิมพ์ / บันทึกเป็น PDF</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- เฟรมกระดาษใบงานหลัก ความกว้าง 1200px -->
+    <div class="main-frame">
+        <div class="content-padding p-8 sm:p-10">
+            
+            <!-- ส่วนหัวใบงาน -->
+            <header class="worksheet-header rounded-2xl border-2 border-slate-800 bg-gradient-to-r from-slate-50 via-violet-50/40 to-slate-50 p-6 mb-8">
+                <div class="flex flex-col md:flex-row md:items-start justify-between gap-4 border-b border-slate-300 pb-4 mb-4">
+                    <div>
+                        <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-violet-100 text-violet-900 text-xs font-heading font-semibold mb-2">
+                            <span>รายวิชาคณิตศาสตร์เพิ่มเติม • ระดับชั้นมัธยมศึกษาตอนปลาย</span>
+                            <span id="teacher-badge" class="hidden px-2.5 py-0.5 rounded-full bg-emerald-600 text-white">ฉบับเฉลยสำหรับครู</span>
+                        </div>
+                        <h1 class="font-heading text-2xl sm:text-[26px] font-bold text-slate-900 leading-snug">
+                            แบบฝึกทักษะและแบบทดสอบ ชุดที่ 5: โจทย์ผสมหลายขั้นตอนและการแบ่งกลุ่ม (Grouping/Partitioning)
+                        </h1>
+                        <p class="text-sm text-slate-600 mt-1">
+                            เนื้อหา: การเลือก (Combination) แล้วนำไปจัดเรียงต่อ (Permutation) และการแบ่งสิ่งของต่างกันเป็นกลุ่มที่มีขนาดเท่ากันและไม่เท่ากัน
+                        </p>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <div class="inline-block border-2 border-slate-800 rounded-xl px-4 py-2 bg-white text-center shadow-xs">
+                            <div class="text-[11px] font-heading text-slate-500 uppercase tracking-wider">รหัสชุดข้อสอบ</div>
+                            <div id="test-seed-code" class="font-heading font-bold text-lg text-violet-700 tracking-wider">A5-1024</div>
+                            <div id="test-date-display" class="text-[11px] text-slate-500 mt-0.5">วันที่ -</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ช่องกรอกข้อมูลนักเรียน -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-y-3 gap-x-4 text-base text-slate-800 font-medium pt-1">
+                    <div class="sm:col-span-5 flex items-baseline gap-2">
+                        <span class="shrink-0">ชื่อ - นามสกุล:</span>
+                        <span class="dotted-input w-full"></span>
+                    </div>
+                    <div class="sm:col-span-3 flex items-baseline gap-2">
+                        <span class="shrink-0">ชั้น:</span>
+                        <span class="dotted-input w-full"></span>
+                    </div>
+                    <div class="sm:col-span-2 flex items-baseline gap-2">
+                        <span class="shrink-0">เลขที่:</span>
+                        <span class="dotted-input w-full"></span>
+                    </div>
+                    <div class="sm:col-span-2 flex items-baseline gap-2">
+                        <span class="shrink-0">คะแนนที่ได้:</span>
+                        <span class="dotted-input w-full text-center font-bold text-emerald-700" id="score-display"></span>
+                        <span class="shrink-0">/ 30</span>
+                    </div>
+                </div>
+
+                <!-- คำชี้แจงและสูตรสรุป -->
+                <div class="mt-4 pt-3 border-t border-dashed border-slate-300 text-sm text-slate-700 flex flex-col lg:flex-row lg:items-center justify-between gap-2">
+                    <p><strong>คำชี้แจง:</strong> ให้นักเรียนเลือกคำตอบที่ถูกต้องที่สุดเพียงข้อเดียว (ก, ข, ค หรือ ง) พร้อมแสดงวิธีทำ/ทดเลขในพื้นที่ว่างใต้ข้อสอบ</p>
+                    <p class="text-xs text-slate-600 bg-white px-3 py-1 rounded-lg border border-slate-200 shrink-0">
+                        หลักการแบ่งกลุ่ม: $\frac{n!}{n_1! n_2! \cdots n_m! \cdot k!}$ (หารด้วย $k!$ เมื่อมีกลุ่มขนาดเท่ากัน $k$ กลุ่ม)
+                    </p>
+                </div>
+            </header>
+
+            <!-- พื้นที่แสดงรายการข้อสอบ 30 ข้อ -->
+            <main id="questions-container">
+                <!-- ข้อสอบจะถูกสร้างขึ้นที่นี่โดย JavaScript -->
+            </main>
+
+            <!-- ท้ายกระดาษ -->
+            <footer class="mt-8 pt-4 border-t border-slate-300 text-xs text-slate-500 flex flex-col sm:flex-row justify-between items-center gap-2">
+                <span>รายวิชาคณิตศาสตร์เพิ่มเติม • ชุดที่ 5: โจทย์ผสมหลายขั้นตอนและการแบ่งกลุ่ม (Grouping/Partitioning)</span>
+                <span id="footer-code-info">รหัสเอกสาร: A5-1024</span>
+            </footer>
+
+        </div>
+    </div>
+
+    <!-- JavaScript สำหรับสุ่มโจทย์ คำนวณคำตอบ และจัดการ UI -->
+    <script>
+        let isTeacherMode = false;
+
+        // ฟังก์ชันคำนวณแฟกทอเรียล n!
+        function fact(n) {
+            if (n < 0) return 0;
+            if (n === 0 || n === 1) return 1;
+            let res = 1;
+            for (let i = 2; i <= n; i++) res *= i;
+            return res;
+        }
+
+        // ฟังก์ชันจัดหมู่ C(n, r)
+        function nCr(n, r) {
+            if (r < 0 || r > n) return 0;
+            if (r === 0 || r === n) return 1;
+            if (r > n / 2) r = n - r;
+            let res = 1;
+            for (let i = 1; i <= r; i++) {
+                res = res * (n - i + 1) / i;
+            }
+            return Math.round(res);
+        }
+
+        // ฟังก์ชันเรียงสับเปลี่ยน P(n, r)
+        function nPr(n, r) {
+            if (r < 0 || r > n) return 0;
+            let res = 1;
+            for (let i = 0; i < r; i++) {
+                res *= (n - i);
+            }
+            return res;
+        }
+
+        // สุ่มจำนวนเต็ม [min, max]
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        // สุ่มเลือก 1 สมาชิกจากอาร์เรย์
+        function pick(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        // สลับลำดับสมาชิกในอาร์เรย์ (Fisher-Yates)
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // สร้างตัวเลือก 4 ข้อ (คำตอบจริง + ตัวลวง 3 ข้อ)
+        function buildChoices(correctValue, distractors = [], unit = "วิธี") {
+            const set = new Set([correctValue]);
+
+            for (const d of distractors) {
+                if (typeof d === 'number' && Number.isInteger(d) && d > 0 && d !== correctValue) {
+                    set.add(d);
+                }
+                if (set.size === 4) break;
+            }
+
+            // เติมตัวลวงเชิงสัดส่วน/ใกล้เคียงหากยังไม่ครบ 4 ตัวเลือก
+            const multipliers = [0.5, 2, 1.5, 3];
+            const offsets = [-60, -24, -12, -6, -4, -2, 2, 4, 6, 12, 24, 60];
+            let guard = 0;
+            while (set.size < 4 && guard < 120) {
+                guard++;
+                let cand;
+                if (guard % 2 === 0) {
+                    cand = Math.round(correctValue * pick(multipliers));
+                } else {
+                    cand = correctValue + pick(offsets);
+                }
+                if (cand > 0 && !set.has(cand)) {
+                    set.add(cand);
+                }
+            }
+
+            const choiceObjects = Array.from(set).map(val => ({
+                val: val,
+                text: unit ? `$${val.toLocaleString()}$ ${unit}` : `$${val.toLocaleString()}$`,
+                isCorrect: val === correctValue
+            }));
+
+            return shuffle(choiceObjects);
+        }
+
+        // สร้างโจทย์ทั้งหมด 30 ข้อ
+        function createAllQuestions() {
+            const questions = [];
+
+            // =========================================================================
+            // ส่วนที่ 1: ขั้นตอนการเลือก (Combination) แล้วนำไปจัดเรียงต่อ (Permutation) (ข้อ 1 - 15)
+            // =========================================================================
+
+            // ข้อ 1: เลือกสระและพยัญชนะแล้วนำมาเรียงเป็นคำที่ไม่มีความหมาย
+            {
+                const vTotal = randInt(4, 5);
+                const cTotal = randInt(6, 8);
+                const vPick = 2;
+                const cPick = 3;
+                const len = vPick + cPick;
+                const ans = nCr(vTotal, vPick) * nCr(cTotal, cPick) * fact(len);
+                questions.push({
+                    section: 1,
+                    question: `มีตัวอักษรภาษาอังกฤษที่แตกต่างกันเป็นสระ $${vTotal}$ ตัว และพยัญชนะ $${cTotal}$ ตัว ต้องการเลือกสระมา $${vPick}$ ตัว และพยัญชนะมา $${cPick}$ ตัว แล้วนำมาจัดเรียงเป็นคำ (ที่อาจไม่มีความหมาย) ยาว $${len}$ ตัวอักษร จะสร้างได้ทั้งหมดกี่คำ`,
+                    choices: buildChoices(ans, [
+                        nCr(vTotal, vPick) * nCr(cTotal, cPick),
+                        nPr(vTotal, vPick) * nPr(cTotal, cPick),
+                        ans / 2,
+                        nCr(vTotal + cTotal, len) * fact(len)
+                    ], "คำ"),
+                    solution: `<strong>ขั้นที่ 1 (เลือก):</strong> เลือกสระ $\\binom{${vTotal}}{${vPick}} = ${nCr(vTotal, vPick)}$ วิธี และเลือกพยัญชนะ $\\binom{${cTotal}}{${cPick}} = ${nCr(cTotal, cPick)}$ วิธี<br><strong>ขั้นที่ 2 (จัดเรียง):</strong> นำตัวอักษรทั้ง $${len}$ ตัวมาเรียงสับเปลี่ยนได้ $${len}! = ${fact(len)}$ วิธี<br><strong>รวมทั้งหมด:</strong> $${nCr(vTotal, vPick)} \\times ${nCr(cTotal, cPick)} \\times ${fact(len)} = ${ans.toLocaleString()}$ คำ`
+                });
+            }
+
+            // ข้อ 2: เลือกเลขคี่และเลขคู่มาสร้างจำนวน 4 หลักที่เลขโดดไม่ซ้ำกัน
+            {
+                const oddTotal = 5;
+                const evenTotal = 4;
+                const oddPick = randInt(2, 3);
+                const evenPick = 4 - oddPick;
+                const ans = nCr(oddTotal, oddPick) * nCr(evenTotal, evenPick) * fact(4);
+                questions.push({
+                    section: 1,
+                    question: `กำหนดเลขโดด $1, 2, 3, 4, 5, 6, 7, 8, 9$ ต้องการสร้างจำนวนเต็มบวก $4$ หลัก ที่แต่ละหลักไม่ซ้ำกัน โดยประกอบด้วยเลขคี่ $${oddPick}$ ตัว และเลขคู่ $${evenPick}$ ตัว จะสร้างได้ทั้งหมดกี่จำนวน`,
+                    choices: buildChoices(ans, [
+                        nCr(oddTotal, oddPick) * nCr(evenTotal, evenPick),
+                        nPr(oddTotal, oddPick) * nPr(evenTotal, evenPick),
+                        ans * 2,
+                        nCr(9, 4) * fact(4)
+                    ], "จำนวน"),
+                    solution: `เลขคี่มี $5$ ตัว ($1,3,5,7,9$) และเลขคู่มี $4$ ตัว ($2,4,6,8$)<br><strong>ขั้นที่ 1 (เลือก):</strong> เลือกเลขคี่ $\\binom{5}{${oddPick}} = ${nCr(5, oddPick)}$ วิธี และเลือกเลขคู่ $\\binom{4}{${evenPick}} = ${nCr(4, evenPick)}$ วิธี<br><strong>ขั้นที่ 2 (จัดเรียง):</strong> นำเลขโดดทั้ง $4$ ตัวมาเรียงเป็นจำนวน $4$ หลักได้ $4! = 24$ วิธี<br><strong>รวมทั้งหมด:</strong> $${nCr(5, oddPick)} \\times ${nCr(4, evenPick)} \\times 24 = ${ans.toLocaleString()}$ จำนวน`
+                });
+            }
+
+            // ข้อ 3: เลือกนักเรียนชายและหญิงแล้วยืนเข้าแถวตรง
+            {
+                const boys = randInt(5, 7);
+                const girls = randInt(4, 6);
+                const bPick = 2;
+                const gPick = 2;
+                const ans = nCr(boys, bPick) * nCr(girls, gPick) * fact(4);
+                questions.push({
+                    section: 1,
+                    question: `มีนักเรียนชาย $${boys}$ คน และนักเรียนหญิง $${girls}$ คน ต้องการคัดเลือกนักเรียนชาย $${bPick}$ คน และนักเรียนหญิง $${gPick}$ คน มายืนเข้าแถวตรงเพื่อถ่ายภาพร่วมกัน จะจัดได้ทั้งหมดกี่วิธี`,
+                    choices: buildChoices(ans, [
+                        nCr(boys, bPick) * nCr(girls, gPick),
+                        nCr(boys, bPick) * nCr(girls, gPick) * 12,
+                        nPr(boys, bPick) * nPr(girls, gPick),
+                        ans * 2
+                    ], "วิธี"),
+                    solution: `<strong>ขั้นที่ 1 (เลือก):</strong> เลือกชาย $\\binom{${boys}}{2} = ${nCr(boys,2)}$ วิธี และเลือกหญิง $\\binom{${girls}}{2} = ${nCr(girls,2)}$ วิธี<br><strong>ขั้นที่ 2 (จัดเรียง):</strong> นำนักเรียนทั้ง $4$ คนมายืนเข้าแถวตรงได้ $4! = 24$ วิธี<br><strong>รวมทั้งหมด:</strong> $${nCr(boys,2)} \\times ${nCr(girls,2)} \\times 24 = ${ans.toLocaleString()}$ วิธี`
+                });
+            }
+
+            // ข้อ 4: เลือกคนจาก 2 ฝ่าย แล้วจัดนั่งรอบโต๊ะกลม
+            {
+                const deptA = randInt(4, 6);
+                const deptB = randInt(4, 6);
+                const pickA = 3;
+                const pickB = 2;
+                const totalSeat = pickA + pickB;
+                const ans = nCr(deptA, pickA) * nCr(deptB, pickB) * fact(totalSeat - 1);
+                questions.push({
+                    section: 1,
+                    question: `บริษัทแห่งหนึ่งมีพนักงานฝ่ายการตลาด $${deptA}$ คน และฝ่ายบัญชี $${deptB}$ คน ต้องการเลือกตัวแทนฝ่ายการตลาด $${pickA}$ คน และฝ่ายบัญชี $${pickB}$ คน มานั่งประชุมรอบโต๊ะกลม จะจัดที่นั่งได้ทั้งหมดกี่วิธี`,
+                    choices: buildChoices(ans, [
+                        nCr(deptA, pickA) * nCr(deptB, pickB) * fact(totalSeat),
+                        nCr(deptA, pickA) * nCr(deptB, pickB),
+                        ans / 2,
+                        nPr(deptA, pickA) * nPr(deptB, pickB)
+                    ], "วิธี"),
+                    solution: `<strong>ขั้นที่ 1 (เลือก):</strong> เลือกฝ่ายการตลาด $\\binom{${deptA}}{3} = ${nCr(deptA,3)}$ วิธี และฝ่ายบัญชี $\\binom{${deptB}}{2} = ${nCr(deptB,2)}$ วิธี<br><strong>ขั้นที่ 2 (จัดเรียงวงกลม):</strong> จัดคนทั้ง $5$ คนนั่งรอบโต๊ะกลมได้ $(5-1)! = 4! = 24$ วิธี<br><strong>รวมทั้งหมด:</strong> $${nCr(deptA,3)} \\times ${nCr(deptB,2)} \\times 24 = ${ans.toLocaleString()}$ วิธี`
+                });
+            }
+
+            // ข้อ 5: เลือกหนังสือต่างกัน k เล่ม จาก n เล่ม แล้วนำไปแจกให้เด็ก k คน (คนละ 1 เล่ม)
+            {
+                const n = randInt(7, 10);
+                const k = randInt(3, 4);
+                const ans = nCr(n, k) * fact(k);
+                questions.push({
+                    section: 1,
+                    question: `มีหนังสือการ์ตูนที่แตกต่างกันอยู่ $${n}$ เล่ม ต้องการเลือกมา $${k}$ เล่ม เพื่อนำไปแจกให้เด็ก $${k}$ คน คนละ $1$ เล่ม จะมีวิธีการแจกหนังสือได้ทั้งหมดกี่วิธี`,
+                    choices: buildChoices(ans, [
+                        nCr(n, k),
+                        Math.pow(n, k),
+                        ans / 2,
+                        nCr(n, k) * k
+                    ], "วิธี"),
+                    solution: `<strong>ขั้นที่ 1 (เลือก):</strong> เลือกหนังสือ $${k}$ เล่ม จาก $${n}$ เล่ม ได้ $\\binom{${n}}{${k}} = ${nCr(n, k)}$ วิธี<br><strong>ขั้นที่ 2 (จัดแจก/เรียง):</strong> นำหนังสือที่เลือกมาแจกให้เด็ก $${k}$ คน ได้ $${k}! = ${fact(k)}$ วิธี<br><strong>รวมทั้งหมด:</strong> $\\binom{${n}}{${k}} \\times ${k}! = P_{${n},${k}} = ${ans.toLocaleString()}$ วิธี`
+                });
+            }
+
+            // ข้อ 6: เลือกตัวอักษรโดยบังคับเงื่อนไขตำแหน่งหัว-ท้าย (สระอยู่หัวและท้าย)
+            {
+                const vTotal = randInt(4, 5);
+                const cTotal = randInt(5, 7);
+                const ans = nCr(vTotal, 2) * nCr(cTotal, 3) * fact(2) * fact(3);
+                questions.push({
+                    section: 1,
+                    question: `กำหนดสระภาษาอังกฤษ $${vTotal}$ ตัว และพยัญชนะ $${cTotal}$ ตัว (ทุกตัวแตกต่างกัน) ต้องการสร้างรหัสผ่าน $5$ ตัวอักษรที่ไม่ซ้ำกัน โดยให้<strong>ตำแหน่งแรกและตำแหน่งสุดท้ายเป็นสระ</strong> ส่วนตำแหน่งตรงกลาง $3$ ตัวเป็นพยัญชนะ จะสร้างรหัสผ่านได้กี่แบบ`,
+                    choices: buildChoices(ans, [
+                        nCr(vTotal, 2) * nCr(cTotal, 3) * fact(5),
+                        nCr(vTotal, 2) * nCr(cTotal, 3),
+                        ans / 2,
+                        nCr(vTotal, 2) * nCr(cTotal, 3) * fact(3)
+                    ], "แบบ"),
+                    solution: `<strong>ขั้นที่ 1 (เลือก):</strong> เลือกสระ $\\binom{${vTotal}}{2} = ${nCr(vTotal,2)}$ วิธี และเลือกพยัญชนะ $\\binom{${cTotal}}{3} = ${nCr(cTotal,3)}$ วิธี<br><strong>ขั้นที่ 2 (จัดเรียงตามตำแหน่ง):</strong> เรียงสระไว้หัว-ท้ายได้ $2! = 2$ วิธี และเรียงพยัญชนะตรงกลาง $3$ ตำแหน่งได้ $3! = 6$ วิธี<br><strong>รวมทั้งหมด:</strong> $${nCr(vTotal,2)} \\times ${nCr(cTotal,3)} \\times 2 \\times 6 = ${ans.toLocaleString()}$ แบบ`
+                });
+            }
+
+            // ข้อ 7: เลือกผู้ชายและผู้หญิง แล้วเรียงแถวตรงโดยให้ผู้หญิงยืนติดกันเสมอ
+            {
+                const men = randInt(5, 7);
+                const women = randInt(4, 6);
+                const mPick = 3;
+                const wPick = 2;
+                const ans = nCr(men, mPick) * nCr(women, wPick) * fact(4) * fact(2);
+                questions.push({
+                    section: 1,
+                    question: `มีผู้ชาย $${men}$ คน และผู้หญิง $${women}$ คน ต้องการเลือกผู้ชาย $${mPick}$ คน และผู้หญิง $${wPick}$ คน มายืนเรียงแถวหน้ากระดาน โดยกำหนดให้<strong>ผู้หญิงทั้ง $${wPick}$ คนต้องยืนติดกันเสมอ</strong> จะจัดได้ทั้งหมดกี่วิธี`,
+                    choices: buildChoices(ans, [
+                        nCr(men, mPick) * nCr(women, wPick) * fact(5),
+                        nCr(men, mPick) * nCr(women, wPick) * fact(4),
+                        nCr(men, mPick) * nCr(women, wPick) * fact(3) * fact(2),
+                        ans * 2
+                    ], "วิธี"),
+                    solution: `<strong>ขั้นที่ 1 (เลือก):</strong> เลือกชาย $\\binom{${men}}{3} = ${nCr(men,3)}$ วิธี และเลือกหญิง $\\binom{${women}}{2} = ${nCr(women,2)}$ วิธี<br><strong>ขั้นที่ 2 (จัดเรียงแบบมัดติดกัน):</strong> มัดผู้หญิง $2$ คนรวมเป็น $1$ กลุ่ม รวมกับชาย $3$ คน เป็น $4$ สิ่ง เรียงได้ $4! = 24$ วิธี และหญิงสลับกันเองได้ $2! = 2$ วิธี<br><strong>รวมทั้งหมด:</strong> $${nCr(men,3)} \\times ${nCr(women,2)} \\times 24 \\times 2 = ${ans.toLocaleString()}$ วิธี`
+                });
+            }
+
+            // ข้อ 8: เลือกดอกไม้ชนิดต่างๆ มาจัดใส่แจกันที่เรียงเป็นแถว (แจกันต่างกัน)
+            {
+                const roses = randInt(4, 6);
+                const lilies = randInt(4, 5);
+                const rPick = 2;
+                const lPick = 2;
+                const ans = nCr(roses, rPick) * nCr(lilies, lPick) * fact(4);
+                questions.push({
+                    section: 1,
+                    question: `ร้านดอกไม้มีกุหลาบสีต่างกัน $${roses}$ ดอก และลิลลี่สีต่างกัน $${lilies}$ ดอก ต้องการเลือกกุหลาบ $${rPick}$ ดอก และลิลลี่ $${lPick}$ ดอก นำมาจัดปักลงในแจกัน $4$ ใบที่เรียงเป็นแถวตรง ใบละ $1$ ดอก จะจัดได้ทั้งหมดกี่วิธี`,
+                    choices: buildChoices(ans, [
+                        nCr(roses, rPick) * nCr(lilies, lPick),
+                        nCr(roses + lilies, 4) * fact(4),
+                        ans / 4,
+                        ans * 2
+                    ], "วิธี"),
+                    solution: `<strong>ขั้นที่ 1 (เลือก):</strong> เลือกกุหลาบ $\\binom{${roses}}{2} = ${nCr(roses,2)}$ วิธี และเลือกลิลลี่ $\\binom{${lilies}}{2} = ${nCr(lilies,2)}$ วิธี<br><strong>ขั้นที่ 2 (จัดเรียงลงแจกัน):</strong> นำดอกไม้ทั้ง $4$ ดอกเรียงลงแจกัน $4$ ใบได้ $4! = 24$ วิธี<br><strong>รวมทั้งหมด:</strong> $${nCr(roses,2)} \\times ${nCr(lilies,2)} \\times 24 = ${ans.toLocaleString()}$ วิธี`
+                });
+            }
+
+            // ข้อ 9: เลือกผู้เล่น 5 คนจาก 8 คน แล้วจัดลงตำแหน่งการแข่งขัน 5 ตำแหน่งที่แตกต่างกัน
+            {
+                const total = randInt(7, 9);
+                const positions = 5;
+                const ans = nCr(total, positions) * fact(positions);
+                questions.push({
+                    section: 1,
+                    question: `ทีมอีสปอร์ตทีมหนึ่งมีผู้เล่นตัวจริงและสำรองรวม $${total}$ คน โค้ชต้องการคัดเลือกผู้เล่นลงสนาม $5$ คน แล้วกำหนดบทบาทหน้าที่ทั้ง $5$ ตำแหน่ง (Carry, Mid, Offlane, Support, Roam) ที่แตกต่างกัน จะจัดทีมได้ทั้งหมดกี่แบบ`,
+                    choices: buildChoices(ans, [
+                        nCr(total, positions),
+                        nCr(total, positions) * 24,
+                        ans / 2,
+                        Math.pow(total, 5)
+                    ], "แบบ"),
+                    solution: `<strong>ขั้นที่ 1 (เลือก):</strong> เลือกผู้เล่น $5$ คนจาก $${total}$ คน ได้ $\\binom{${total}}{5} = ${nCr(total,5)}$ วิธี<br><strong>ขั้นที่ 2 (จัดเรียงตำแหน่ง):</strong> กำหนดตำแหน่งที่ต่างกัน $5$ ตำแหน่งได้ $5! = 120$ วิธี<br><strong>รวมทั้งหมด:</strong> $${nCr(total,5)} \\times 120 = ${ans.toLocaleString()}$ แบบ`
+                });
+            }
+
+            // ข้อ 10: สร้างจำนวน 4 หลักที่มีเลข 0 รวมอยู่ด้วย (เลือกเลข 0 มา 1 ตัว และเลขอื่น 3 ตัว)
+            {
+                const nonZeroPick = 3;
+                const ans = nCr(9, nonZeroPick) * 3 * fact(3);
+                questions.push({
+                    section: 1,
+                    question: `ต้องการสร้างจำนวนเต็มบวก $4$ หลัก ที่เลขโดดในแต่ละหลักไม่ซ้ำกัน โดยบังคับว่า<strong>ต้องมีเลขโดด $0$ อยู่ในจำนวนนั้นด้วยเสมอ</strong> จะสร้างได้ทั้งหมดกี่จำนวน`,
+                    choices: buildChoices(ans, [
+                        nCr(9, 3) * fact(4),
+                        nCr(10, 4) * fact(4),
+                        nCr(9, 4) * fact(4),
+                        ans / 3
+                    ], "จำนวน"),
+                    solution: `<strong>ขั้นที่ 1 (เลือก):</strong> บังคับเลือกเลข $0$ ($1$ วิธี) และเลือกเลขโดดอื่นจาก $1\\text{--}9$ อีก $3$ ตัว ได้ $\\binom{9}{3} = 84$ วิธี<br><strong>ขั้นที่ 2 (จัดเรียงเป็นจำนวน $4$ หลัก):</strong> หลักพันห้ามเป็น $0$ จึงเลือกหลักพันได้ $3$ วิธี และอีก $3$ หลักที่เหลือเรียงได้ $3! = 6$ วิธี รวม $3 \\times 6 = 18$ วิธี<br><strong>รวมทั้งหมด:</strong> $84 \\times 18 = ${ans.toLocaleString()}$ จำนวน`
+                });
+            }
+
+            // ข้อ 11: เลือกนักเรียนชาย 3 หญิง 3 มานั่งรอบโต๊ะกลมโดยสลับเพศกันทีละคน
+            {
+                const boys = randInt(4, 6);
+                const girls = randInt(4, 6);
+                const ans = nCr(boys, 3) * nCr(girls, 3) * fact(2) * fact(3);
+                questions.push({
+                    section: 1,
+                    question: `มีนักเรียนชาย $${boys}$ คน และนักเรียนหญิง $${girls}$ คน ต้องการเลือกนักเรียนชาย $3$ คน และนักเรียนหญิง $3$ คน มานั่งรับประทานอาหารรอบโต๊ะกลม โดยให้นั่ง<strong>สลับเพศกันทีละคน</strong> จะจัดได้ทั้งหมดกี่วิธี`,
+                    choices: buildChoices(ans, [
+                        nCr(boys, 3) * nCr(girls, 3) * fact(5),
+                        nCr(boys, 3) * nCr(girls, 3) * fact(3) * fact(3),
+                        ans * 2,
+                        nCr(boys, 3) * nCr(girls, 3) * 6
+                    ], "วิธี"),
+                    solution: `<strong>ขั้นที่ 1 (เลือก):</strong> เลือกชาย $\\binom{${boys}}{3} = ${nCr(boys,3)}$ วิธี และเลือกหญิง $\\binom{${girls}}{3} = ${nCr(girls,3)}$ วิธี<br><strong>ขั้นที่ 2 (จัดเรียงวงกลมสลับเพศ):</strong> จัดชาย $3$ คนนั่งรอบโต๊ะกลมได้ $(3-1)! = 2!$ วิธี แล้วนำหญิง $3$ คนแทรกช่องว่างระหว่างชายได้ $3!$ วิธี รวม $2 \\times 6 = 12$ วิธี<br><strong>รวมทั้งหมด:</strong> $${nCr(boys,3)} \\times ${nCr(girls,3)} \\times 12 = ${ans.toLocaleString()}$ วิธี`
+                });
+            }
+
+            // ข้อ 12: เลือกของรางวัล 3 ชิ้นจาก 8 ชิ้น แจกให้ผู้โชคดี 3 คน
+            {
+                const prizes = randInt(7, 10);
+                const winners = 3;
+                const ans = nCr(prizes, winners) * fact(winners);
+                questions.push({
+                    section: 1,
+                    question: `ในกล่องสุ่มมีของรางวัลที่แตกต่างกันอยู่ $${prizes}$ ชิ้น พิธีกรต้องการหยิบของรางวัลออกมา $3$ ชิ้น เพื่อมอบให้ผู้ชนะรางวัลที่ $1$, รางวัลที่ $2$ และรางวัลที่ $3$ คนละ $1$ ชิ้น จะมีวิธีมอบรางวัลได้ทั้งหมดกี่วิธี`,
+                    choices: buildChoices(ans, [
+                        nCr(prizes, winners),
+                        nCr(prizes, winners) * 3,
+                        ans / 2,
+                        Math.pow(prizes, 3)
+                    ], "วิธี"),
+                    solution: `<strong>ขั้นที่ 1 (เลือก):</strong> เลือกของรางวัล $3$ ชิ้นจาก $${prizes}$ ชิ้น ได้ $\\binom{${prizes}}{3} = ${nCr(prizes,3)}$ วิธี<br><strong>ขั้นที่ 2 (จัดลำดับรางวัล):</strong> มอบให้ผู้ชนะอันดับ $1, 2, 3$ ที่ต่างกันได้ $3! = 6$ วิธี<br><strong>รวมทั้งหมด:</strong> $${nCr(prizes,3)} \\times 6 = ${ans.toLocaleString()}$ วิธี`
+                });
+            }
+
+            // ข้อ 13: เลือกตัวอักษรจากคำว่า "EDUCATION"
+            {
+                const ans = nCr(5, 2) * nCr(4, 2) * 2 * fact(3);
+                questions.push({
+                    section: 1,
+                    question: `จากตัวอักษรในคำว่า <strong>"EDUCATION"</strong> (ซึ่งประกอบด้วยสระ $5$ ตัว และพยัญชนะ $4$ ตัวที่แตกต่างกันทั้งหมด) ต้องการเลือกสระมา $2$ ตัว และพยัญชนะมา $2$ ตัว แล้วนำมาเรียงเป็นคำ $4$ ตัวอักษรที่<strong>ขึ้นต้นด้วยสระ</strong> จะสร้างได้ทั้งหมดกี่คำ`,
+                    choices: buildChoices(ans, [
+                        nCr(5, 2) * nCr(4, 2) * fact(4),
+                        nCr(5, 2) * nCr(4, 2),
+                        ans / 2,
+                        nCr(9, 4) * fact(3)
+                    ], "คำ"),
+                    solution: `<strong>ขั้นที่ 1 (เลือก):</strong> เลือกสระ $\\binom{5}{2} = 10$ วิธี และเลือกพยัญชนะ $\\binom{4}{2} = 6$ วิธี<br><strong>ขั้นที่ 2 (จัดเรียง):</strong> ตำแหน่งแรกต้องเป็นสระเลือกได้ $2$ วิธี และอีก $3$ ตำแหน่งที่เหลือเรียงสับเปลี่ยนได้ $3! = 6$ วิธี รวม $2 \\times 6 = 12$ วิธี<br><strong>รวมทั้งหมด:</strong> $10 \\times 6 \\times 12 = ${ans.toLocaleString()}$ คำ`
+                });
+            }
+
+            // ข้อ 14: เลือกตัวแทนจาก 3 ห้อง ห้องละ 2 คน แล้วยืนแถวตรงโดยให้ตัวแทนห้องเดียวกันยืนติดกัน
+            {
+                const c1 = randInt(3, 4);
+                const c2 = randInt(3, 4);
+                const c3 = randInt(3, 5);
+                const ans = nCr(c1, 2) * nCr(c2, 2) * nCr(c3, 2) * fact(3) * 8;
+                questions.push({
+                    section: 1,
+                    question: `มีตัวแทนนักเรียนจากห้อง ม.5/1 จำนวน $${c1}$ คน, ห้อง ม.5/2 จำนวน $${c2}$ คน และห้อง ม.5/3 จำนวน $${c3}$ คน ต้องการเลือกตัวแทนห้องละ $2$ คน มายืนเข้าแถวตรง โดยให้<strong>นักเรียนที่มาจากห้องเดียวกันยืนติดกันเสมอ</strong> จะจัดได้ทั้งหมดกี่วิธี`,
+                    choices: buildChoices(ans, [
+                        nCr(c1, 2) * nCr(c2, 2) * nCr(c3, 2) * fact(6),
+                        nCr(c1, 2) * nCr(c2, 2) * nCr(c3, 2) * fact(3),
+                        ans / 2,
+                        ans / 4
+                    ], "วิธี"),
+                    solution: `<strong>ขั้นที่ 1 (เลือก):</strong> เลือกห้องละ $2$ คน ได้ $\\binom{${c1}}{2}\\binom{${c2}}{2}\\binom{${c3}}{2} = ${nCr(c1,2)} \\times ${nCr(c2,2)} \\times ${nCr(c3,2)} = ${nCr(c1,2)*nCr(c2,2)*nCr(c3,2)}$ วิธี<br><strong>ขั้นที่ 2 (จัดเรียง):</strong> สลับกลุ่มทั้ง $3$ ห้องได้ $3! = 6$ วิธี และแต่ละคู่สลับกันเองได้ $2! \\times 2! \\times 2! = 8$ วิธี<br><strong>รวมทั้งหมด:</strong> $${nCr(c1,2)*nCr(c2,2)*nCr(c3,2)} \\times 6 \\times 8 = ${ans.toLocaleString()}$ วิธี`
+                });
+            }
+
+            // ข้อ 15: เลือกอาหารคาว 2 อย่าง ขนม 2 อย่าง แล้วจัดลำดับการเสิร์ฟ 4 คอร์ส
+            {
+                const mainDish = randInt(4, 6);
+                const dessert = randInt(3, 5);
+                const ans = nCr(mainDish, 2) * nCr(dessert, 2) * fact(4);
+                questions.push({
+                    section: 1,
+                    question: `เชฟมีเมนูอาหารคาวที่แตกต่างกัน $${mainDish}$ อย่าง และขนมหวานที่แตกต่างกัน $${dessert}$ อย่าง ต้องการเลือกอาหารคาว $2$ อย่าง และขนมหวาน $2$ อย่าง มาจัดลำดับการเสิร์ฟเป็นคอร์สอาหาร $4$ ลำดับ จะจัดลำดับการเสิร์ฟได้ทั้งหมดกี่วิธี`,
+                    choices: buildChoices(ans, [
+                        nCr(mainDish, 2) * nCr(dessert, 2),
+                        nCr(mainDish, 2) * nCr(dessert, 2) * 4,
+                        nPr(mainDish, 2) * nPr(dessert, 2),
+                        ans * 2
+                    ], "วิธี"),
+                    solution: `<strong>ขั้นที่ 1 (เลือก):</strong> เลือกอาหารคาว $\\binom{${mainDish}}{2} = ${nCr(mainDish,2)}$ วิธี และเลือกขนมหวาน $\\binom{${dessert}}{2} = ${nCr(dessert,2)}$ วิธี<br><strong>ขั้นที่ 2 (จัดลำดับ):</strong> นำอาหารทั้ง $4$ อย่างมาจัดลำดับเสิร์ฟได้ $4! = 24$ วิธี<br><strong>รวมทั้งหมด:</strong> $${nCr(mainDish,2)} \\times ${nCr(dessert,2)} \\times 24 = ${ans.toLocaleString()}$ วิธี`
+                });
+            }
+
+            // =========================================================================
+            // ส่วนที่ 2: การแบ่งสิ่งของต่างกันเป็นกลุ่ม (Grouping/Partitioning) (ข้อ 16 - 30)
+            // =========================================================================
+
+            // ข้อ 16: แบ่งของต่างกันเป็น 3 กลุ่ม ขนาดไม่เท่ากันทั้งหมด (n1, n2, n3)
+            {
+                const configs = [
+                    { n: 7, g: [4, 2, 1] },
+                    { n: 8, g: [4, 3, 1] },
+                    { n: 8, g: [5, 2, 1] },
+                    { n: 9, g: [4, 3, 2] }
+                ];
+                const cfg = pick(configs);
+                const [a, b, c] = cfg.g;
+                const ans = Math.round(fact(cfg.n) / (fact(a) * fact(b) * fact(c)));
+                questions.push({
+                    section: 2,
+                    question: `มีหนังสือที่แตกต่างกันทั้งหมด $${cfg.n}$ เล่ม ต้องการแบ่งออกเป็น $3$ กอง โดยให้กองที่หนึ่งมี $${a}$ เล่ม กองที่สองมี $${b}$ เล่ม และกองที่สามมี $${c}$ เล่ม จะแบ่งได้ทั้งหมดกี่วิธี`,
+                    choices: buildChoices(ans, [
+                        Math.round(ans / fact(3)),
+                        ans * fact(3),
+                        nCr(cfg.n, a) + nCr(cfg.n - a, b),
+                        ans / 2
+                    ], "วิธี"),
+                    solution: `เนื่องจากขนาดของทั้ง $3$ กองไม่เท่ากันเลย ($${a}, ${b}, ${c}$ เล่ม) จึงไม่ต้องหารออกด้วยแฟกทอเรียลของจำนวนกลุ่ม<br>จำนวนวิธีแบ่ง $= \\frac{${cfg.n}!}{${a}!${b}!${c}!} = \\binom{${cfg.n}}{${a}}\\binom{${cfg.n-a}}{${b}}\\binom{${c}}{${c}} = ${ans.toLocaleString()}$ วิธี`
+                });
+            }
+
+            // ข้อ 17: แบ่งของต่างกันเป็น 2 กลุ่ม ขนาดเท่ากัน (หารด้วย 2!)
+            {
+                const half = pick([3, 4, 5]);
+                const n = half * 2;
+                const ans = Math.round(fact(n) / (fact(half) * fact(half) * fact(2)));
+                questions.push({
+                    section: 2,
+                    question: `มีนักเรียนทั้งหมด $${n}$ คน ต้องการแบ่งออกเป็น $2$ กลุ่ม กลุ่มละ $${half}$ คน เท่าๆ กัน (โดยไม่ระบุชื่อกลุ่ม) จะสามารถแบ่งได้ทั้งหมดกี่วิธี`,
+                    choices: buildChoices(ans, [
+                        ans * 2,
+                        nCr(n, half) * 2,
+                        Math.round(ans / 2),
+                        n * half
+                    ], "วิธี"),
+                    solution: `แบ่งคน $${n}$ คน เป็น $2$ กลุ่ม กลุ่มละ $${half}$ คน (ขนาดเท่ากัน $2$ กลุ่ม ต้องหารออกด้วย $2!$)<br>จำนวนวิธีแบ่ง $= \\frac{${n}!}{${half}!${half}! \\cdot 2!} = \\frac{\\binom{${n}}{${half}}}{2} = \\frac{${nCr(n, half)}}{2} = ${ans.toLocaleString()}$ วิธี`
+                });
+            }
+
+            // ข้อ 18: แบ่งของต่างกันเป็น 3 กลุ่ม ขนาดเท่ากัน (หารด้วย 3!)
+            {
+                const size = pick([2, 3]);
+                const n = size * 3;
+                const ans = Math.round(fact(n) / (Math.pow(fact(size), 3) * fact(3)));
+                questions.push({
+                    section: 2,
+                    question: `มีลูกบอลสีต่างๆ กันทั้งหมด $${n}$ ลูก ต้องการแบ่งใส่ถุงที่เหมือนกัน $3$ ใบ ใบละ $${size}$ ลูก เท่าๆ กัน จะสามารถแบ่งได้ทั้งหมดกี่วิธี`,
+                    choices: buildChoices(ans, [
+                        ans * fact(3),
+                        ans * 2,
+                        nCr(n, size),
+                        Math.round(ans / 2)
+                    ], "วิธี"),
+                    solution: `แบ่งของต่างกัน $${n}$ ชิ้น เป็น $3$ กลุ่ม กลุ่มละ $${size}$ ชิ้น (มีกลุ่มขนาดเท่ากัน $3$ กลุ่ม ต้องหารด้วย $3!$)<br>จำนวนวิธีแบ่ง $= \\frac{${n}!}{(${size}!)^3 \\cdot 3!} = \\frac{${nCr(n, size)} \\times ${nCr(n - size, size)}}{6} = ${ans.toLocaleString()}$ วิธี`
+                });
+            }
+
+            // ข้อ 19: แบ่งของต่างกัน 8 ชิ้น ออกเป็น 4 คู่
+            {
+                const ans = Math.round(fact(8) / (Math.pow(fact(2), 4) * fact(4)));
+                questions.push({
+                    section: 2,
+                    question: `ในการแข่งขันเทนนิสประเภทคู่ มีนักกีฬาสมัครเข้าร่วมทั้งหมด $8$ คน ต้องการจับคู่นักกีฬาออกเป็น $4$ คู่ เพื่อลงแข่งขันในรอบแรก จะมีวิธีการจับคู่ได้ทั้งหมดกี่วิธี`,
+                    choices: buildChoices(ans, [
+                        ans * fact(4),
+                        ans * 2,
+                        nCr(8, 2) * 4,
+                        210
+                    ], "วิธี"),
+                    solution: `แบ่งนักกีฬา $8$ คน เป็น $4$ กลุ่ม กลุ่มละ $2$ คน (กลุ่มขนาดเท่ากัน $4$ กลุ่ม ต้องหารออกด้วย $4!$)<br>จำนวนวิธีจับคู่ $= \\frac{8!}{(2!)^4 \\cdot 4!} = \\frac{40,320}{16 \\times 24} = 105$ วิธี`
+                });
+            }
+
+            // ข้อ 20: แบ่งกลุ่มแบบผสม (มี 2 กลุ่มเท่ากัน และ 1 กลุ่มไม่เท่ากัน)
+            {
+                const configs = [
+                    { n: 7, big: 3, small: 2 },
+                    { n: 8, big: 4, small: 2 },
+                    { n: 9, big: 5, small: 2 }
+                ];
+                const cfg = pick(configs);
+                const ans = Math.round(fact(cfg.n) / (fact(cfg.big) * fact(cfg.small) * fact(cfg.small) * fact(2)));
+                questions.push({
+                    section: 2,
+                    question: `มีนักเรียนทั้งหมด $${cfg.n}$ คน ต้องการแบ่งออกเป็น $3$ กลุ่ม โดยมีกลุ่มหนึ่งมี $${cfg.big}$ คน และอีก $2$ กลุ่มมีกลุ่มละ $${cfg.small}$ คน จะสามารถแบ่งได้ทั้งหมดกี่วิธี`,
+                    choices: buildChoices(ans, [
+                        ans * 2,
+                        Math.round(ans / 3),
+                        ans * 6,
+                        nCr(cfg.n, cfg.big)
+                    ], "วิธี"),
+                    solution: `แบ่ง $${cfg.n}$ คน เป็นกลุ่มขนาด $${cfg.big}, ${cfg.small}, ${cfg.small}$ คน มีกลุ่มขนาดเท่ากันอยู่ $2$ กลุ่ม (กลุ่มละ $${cfg.small}$ คน) จึงหารออกด้วย $2!$<br>จำนวนวิธีแบ่ง $= \\frac{${cfg.n}!}{${cfg.big}!${cfg.small}!${cfg.small}! \\cdot 2!} = ${ans.toLocaleString()}$ วิธี`
+                });
+            }
+
+            // ข้อ 21: แบ่งกลุ่มแบบผสม (มี 3 กลุ่มเท่ากัน และ 1 กลุ่มไม่เท่ากัน)
+            {
+                const useTen = randInt(0, 1) === 1;
+                const n = useTen ? 10 : 7;
+                const big = useTen ? 4 : 1;
+                const ans = Math.round(fact(n) / (fact(big) * Math.pow(fact(2), 3) * fact(3)));
+                questions.push({
+                    section: 2,
+                    question: `มีของขวัญที่แตกต่างกันทั้งหมด $${n}$ ชิ้น ต้องการแบ่งออกเป็น $4$ กอง โดยมีกองหนึ่งมี $${big}$ ชิ้น และอีก $3$ กองมีกองละ $2$ ชิ้น จะแบ่งได้ทั้งหมดกี่วิธี`,
+                    choices: buildChoices(ans, [
+                        ans * 6,
+                        ans * 2,
+                        Math.round(ans * 6 / 24),
+                        nCr(n, big) * 6
+                    ], "วิธี"),
+                    solution: `แบ่ง $${n}$ ชิ้น เป็นกลุ่มขนาด $${big}, 2, 2, 2$ ชิ้น มีกลุ่มขนาดเท่ากันอยู่ $3$ กลุ่ม (กองละ $2$ ชิ้น) จึงหารออกด้วย $3!$<br>จำนวนวิธีแบ่ง $= \\frac{${n}!}{${big}!(2!)^3 \\cdot 3!} = ${ans.toLocaleString()}$ วิธี`
+                });
+            }
+
+            // ข้อ 22: แบ่งกลุ่มขนาดเท่ากัน แล้วนำไปแจกให้คน/สถานที่
+            {
+                const size = pick([2, 3]);
+                const groups = 3;
+                const n = size * groups;
+                const groupWays = Math.round(fact(n) / (Math.pow(fact(size), groups) * fact(groups)));
+                const ans = groupWays * fact(groups);
+                questions.push({
+                    section: 2,
+                    question: `มีหนังสือที่แตกต่างกันทั้งหมด $${n}$ เล่ม ต้องการแบ่งให้เด็ก $3$ คน คือ <strong>ต้น, ตั้ม และเต้ย</strong> คนละ $${size}$ เล่ม เท่าๆ กัน จะสามารถแบ่งได้ทั้งหมดกี่วิธี`,
+                    choices: buildChoices(ans, [
+                        groupWays,
+                        ans * 2,
+                        Math.round(ans / 2),
+                        nCr(n, size) * 3
+                    ], "วิธี"),
+                    solution: `<strong>ขั้นที่ 1 (แบ่งกลุ่ม):</strong> แบ่งหนังสือ $${n}$ เล่ม เป็น $3$ กอง กองละ $${size}$ เล่ม ได้ $\\frac{${n}!}{(${size}!)^3 \\cdot 3!} = ${groupWays.toLocaleString()}$ วิธี<br><strong>ขั้นที่ 2 (แจกให้เด็ก $3$ คน):</strong> นำ $3$ กองไปแจกให้คน $3$ คนที่ต่างกันได้ $3! = 6$ วิธี<br><strong>รวมทั้งหมด:</strong> $${groupWays.toLocaleString()} \\times 6 = ${ans.toLocaleString()}$ วิธี`
+                });
+            }
+
+            // ข้อ 23: แบ่งกลุ่มขนาดไม่เท่ากัน แล้วนำไปมอบหมายงาน/สถานที่ที่ต่างกัน (ระบุจำนวนต่อสาขา)
+            {
+                const groupWays = Math.round(fact(9) / (fact(4) * fact(3) * fact(2)));
+                const ans = groupWays * fact(3);
+                questions.push({
+                    section: 2,
+                    question: `บริษัทต้องการส่งพนักงานขายที่แตกต่างกัน $9$ คน ไปประจำสาขาภาคเหนือ $4$ คน สาขาภาคกลาง $3$ คน และสาขาภาคใต้ $2$ คน จะมีวิธีการจัดส่งพนักงานได้ทั้งหมดกี่วิธี`,
+                    choices: buildChoices(groupWays, [
+                        ans,
+                        Math.round(groupWays / 6),
+                        groupWays * 2,
+                        nCr(9, 4) * nCr(5, 3) * 2
+                    ], "วิธี"),
+                    solution: `โจทย์ระบุจำนวนคนของแต่ละสาขาไว้ชัดเจนแล้ว (เหนือ $4$, กลาง $3$, ใต้ $2$) จึงเลือกคนลงแต่ละสาขาได้เลยโดยไม่ต้องสลับกลุ่มอีก<br>จำนวนวิธี $= \\binom{9}{4}\\binom{5}{3}\\binom{2}{2} = \\frac{9!}{4!3!2!} = 126 \\times 10 \\times 1 = ${groupWays.toLocaleString()}$ วิธี`
+                });
+            }
+
+            // ข้อ 24: แบ่งกลุ่มขนาดไม่เท่ากัน (4, 3, 2) โดยไม่ระบุโครงการ แล้วจึงจัดลง 3 โครงการใดๆ
+            {
+                const groupWays = Math.round(fact(9) / (fact(4) * fact(3) * fact(2)));
+                const ans = groupWays * fact(3);
+                questions.push({
+                    section: 2,
+                    question: `มีพนักงาน $9$ คน ต้องการแบ่งออกเป็น $3$ ทีม ที่มีสมาชิก $4$ คน, $3$ คน และ $2$ คน แล้วส่งทั้ง $3$ ทีมนี้ไปปฏิบัติงานในโครงการ ก, โครงการ ข และโครงการ ค โครงการละ $1$ ทีม จะจัดได้ทั้งหมดกี่วิธี`,
+                    choices: buildChoices(ans, [
+                        groupWays,
+                        Math.round(groupWays / 6),
+                        ans * 2,
+                        groupWays * 3
+                    ], "วิธี"),
+                    solution: `<strong>ขั้นที่ 1 (แบ่งกลุ่ม):</strong> แบ่ง $9$ คน เป็นทีมขนาด $4, 3, 2$ คน ได้ $\\frac{9!}{4!3!2!} = 1,260$ วิธี<br><strong>ขั้นที่ 2 (จัดลงโครงการ):</strong> ส่ง $3$ ทีมลง $3$ โครงการที่ต่างกันได้ $3! = 6$ วิธี<br><strong>รวมทั้งหมด:</strong> $1,260 \\times 6 = 7,560$ วิธี`
+                });
+            }
+
+            // ข้อ 25: แบ่งคนเข้าห้องพัก 3 ห้อง (ห้องละ 3, 2, 2 คน)
+            {
+                const groupWays = Math.round(fact(7) / (fact(3) * fact(2) * fact(2) * fact(2)));
+                const ans = groupWays * fact(3);
+                questions.push({
+                    section: 2,
+                    question: `นักท่องเที่ยว $7$ คน เข้าพักในรีสอร์ตที่มีบ้านพัก $3$ หลังที่แตกต่างกัน โดยแบ่งพักเป็นกลุ่มละ $3$ คน, $2$ คน และ $2$ คน (บ้านพักแต่ละหลังรับได้สูงสุด $3$ คน) จะจัดคนเข้าบ้านพักได้ทั้งหมดกี่วิธี`,
+                    choices: buildChoices(ans, [
+                        groupWays,
+                        groupWays * 2,
+                        ans * 2,
+                        Math.round(fact(7) / (fact(3) * fact(2) * fact(2)))
+                    ], "วิธี"),
+                    solution: `<strong>ขั้นที่ 1 (แบ่งกลุ่ม):</strong> แบ่ง $7$ คน เป็นกลุ่มละ $3, 2, 2$ คน ได้ $\\frac{7!}{3!2!2! \\cdot 2!} = 105$ วิธี<br><strong>ขั้นที่ 2 (จัดเข้าบ้านพัก $3$ หลัง):</strong> นำทั้ง $3$ กลุ่มเข้าพักบ้านพักที่ต่างกัน $3$ หลังได้ $3! = 6$ วิธี<br><strong>รวมทั้งหมด:</strong> $105 \\times 6 = 630$ วิธี`
+                });
+            }
+
+            // ข้อ 26: แบ่งกลุ่มโดยมีเงื่อนไขพิเศษ (คน 2 คนที่ระบุต้องอยู่กลุ่มเดียวกัน)
+            {
+                const ans = nCr(4, 1);
+                questions.push({
+                    section: 2,
+                    question: `มีนักเรียน $6$ คน ซึ่งรวม <strong>ก้อง</strong> และ <strong>เก่ง</strong> อยู่ด้วย ต้องการแบ่งนักเรียนทั้งหมดออกเป็น $2$ กลุ่ม กลุ่มละ $3$ คน เท่าๆ กัน โดยมีเงื่อนไขว่า<strong>ก้องและเก่งต้องอยู่กลุ่มเดียวกันเสมอ</strong> จะแบ่งได้ทั้งหมดกี่วิธี`,
+                    choices: buildChoices(ans, [
+                        10,
+                        20,
+                        8,
+                        6
+                    ], "วิธี"),
+                    solution: `ให้ก้องและเก่งอยู่ด้วยกันในกลุ่มที่หนึ่ง (ใช้โควตาไปแล้ว $2$ ที่นั่ง)<br>เหลือที่ว่างในกลุ่มของก้องและเก่งอีก $1$ ที่นั่ง จึงเลือกนักเรียนเพิ่มจากอีก $4$ คนที่เหลือได้ $\\binom{4}{1} = 4$ วิธี (ส่วนอีก $3$ คนที่เหลือจะกลายเป็นกลุ่มที่สองโดยอัตโนมัติ)`
+                });
+            }
+
+            // ข้อ 27: แบ่งกลุ่มโดยมีเงื่อนไขพิเศษ (คน 2 คนที่ระบุต้องอยู่คนละกลุ่มกัน)
+            {
+                const ans = 6;
+                questions.push({
+                    section: 2,
+                    question: `มีนักเรียน $6$ คน ซึ่งรวม <strong>ต้น</strong> และ <strong>ตาล</strong> อยู่ด้วย ต้องการแบ่งนักเรียนทั้งหมดออกเป็น $2$ กลุ่ม กลุ่มละ $3$ คน เท่าๆ กัน โดยมีเงื่อนไขว่า<strong>ต้นและตาลต้องอยู่คนละกลุ่มกันเสมอ</strong> จะแบ่งได้ทั้งหมดกี่วิธี`,
+                    choices: buildChoices(ans, [
+                        10,
+                        4,
+                        12,
+                        20
+                    ], "วิธี"),
+                    solution: `<strong>วิธีที่ 1:</strong> แบ่งทั้งหมดโดยไม่มีเงื่อนไขได้ $\\frac{6!}{3!3! \\cdot 2!} = 10$ วิธี หักกรณีที่ต้นและตาลอยู่กลุ่มเดียวกัน ($4$ วิธี) เหลือ $10 - 4 = 6$ วิธี<br><strong>วิธีที่ 2:</strong> แยกต้นและตาลอยู่คนละกลุ่ม แล้วเลือกเพื่อนอีก $2$ คนจาก $4$ คนมาอยู่กลุ่มเดียวกับต้นได้ $\\binom{4}{2} = 6$ วิธี`
+                });
+            }
+
+            // ข้อ 28: แบ่งของ 12 ชิ้น ออกเป็น 3 กลุ่ม กลุ่มละ 4 ชิ้น
+            {
+                const ans = 5775;
+                questions.push({
+                    section: 2,
+                    question: `ต้องการแบ่งลูกเสือสามัญจำนวน $12$ คน ออกเป็น $3$ หมู่ หมู่ละ $4$ คน เท่าๆ กัน (โดยยังไม่กำหนดชื่อหมู่) จะสามารถแบ่งหมู่ได้ทั้งหมดกี่วิธี`,
+                    choices: buildChoices(ans, [
+                        ans * 6,
+                        ans * 2,
+                        nCr(12, 4) * nCr(8, 4),
+                        11550
+                    ], "วิธี"),
+                    solution: `แบ่งลูกเสือ $12$ คน ออกเป็น $3$ กลุ่ม กลุ่มละ $4$ คน (กลุ่มขนาดเท่ากัน $3$ กลุ่ม ต้องหารออกด้วย $3!$)<br>จำนวนวิธีแบ่ง $= \\frac{12!}{(4!)^3 \\cdot 3!} = \\frac{\\binom{12}{4} \\times \\binom{8}{4} \\times \\binom{4}{4}}{6} = \\frac{495 \\times 70 \\times 1}{6} = 5,775$ วิธี`
+                });
+            }
+
+            // ข้อ 29: แบ่งคน 8 คน ขึ้นรถแท็กซี่ 2 คันที่แตกต่างกัน
+            {
+                const groupWays = Math.round(fact(8) / (fact(4) * fact(4) * fact(2)));
+                const ans = groupWays * 2;
+                questions.push({
+                    section: 2,
+                    question: `เพื่อน $8$ คน ต้องการเดินทางไปสนามบินโดยเรียกรถแท็กซี่ $2$ คัน คันหนึ่งสีชมพูและอีกคันสีเขียว หากรถแต่ละคันนั่งได้สูงสุด $4$ คน จะมีวิธีการจัดคนขึ้นรถแท็กซี่ทั้งสองคันได้ทั้งหมดกี่วิธี`,
+                    choices: buildChoices(ans, [
+                        groupWays,
+                        ans * 2,
+                        28,
+                        140
+                    ], "วิธี"),
+                    solution: `เนื่องจากมี $8$ คน และรถแต่ละคันนั่งได้สูงสุด $4$ คน จึงต้องแบ่งนั่งคันละ $4$ คน เท่าๆ กัน<br><strong>ขั้นที่ 1 (แบ่งกลุ่ม):</strong> แบ่ง $8$ คน เป็น $2$ กลุ่ม กลุ่มละ $4$ คน ได้ $\\frac{8!}{4!4! \\cdot 2!} = 35$ วิธี<br><strong>ขั้นที่ 2 (ขึ้นรถสีต่างกัน):</strong> สลับขึ้นรถสีชมพูและสีเขียวได้ $2! = 2$ วิธี รวม $35 \\times 2 = 70$ วิธี`
+                });
+            }
+
+            // ข้อ 30: แบ่งของ 10 ชิ้น เป็นกลุ่มละ 3, 3, 2, 2 ชิ้น
+            {
+                const ans = 6300;
+                questions.push({
+                    section: 2,
+                    question: `มีเอกสารโครงการที่แตกต่างกันทั้งหมด $10$ ฉบับ ต้องการแบ่งออกเป็น $4$ แฟ้ม โดยให้มี $2$ แฟ้มบรรจุแฟ้มละ $3$ ฉบับ และอีก $2$ แฟ้มบรรจุแฟ้มละ $2$ ฉบับ (แฟ้มทั้ง $4$ ใบเหมือนกันทุกประการ) จะแบ่งได้ทั้งหมดกี่วิธี`,
+                    choices: buildChoices(ans, [
+                        ans * 4,
+                        ans * 2,
+                        Math.round(ans / 2),
+                        25200
+                    ], "วิธี"),
+                    solution: `แบ่งเอกสาร $10$ ฉบับ เป็นกลุ่มขนาด $3, 3, 2, 2$ ฉบับ<br>เนื่องจากมีกลุ่มขนาด $3$ ฉบับซ้ำกัน $2$ กลุ่ม (หารด้วย $2!$) และกลุ่มขนาด $2$ ฉบับซ้ำกันอีก $2$ กลุ่ม (หารด้วย $2!$)<br>จำนวนวิธีแบ่ง $= \\frac{10!}{3!3!2!2! \\cdot 2! \\cdot 2!} = \\frac{3,628,800}{36 \\times 4 \\times 4} = 6,300$ วิธี`
+                });
+            }
+
+            return questions;
+        }
+
+        // ข้อมูลหัวข้อแต่ละตอน
+        const sectionInfo = {
+            1: {
+                title: "ส่วนที่ 1: ขั้นตอนการเลือก (Combination) แล้วนำไปจัดเรียงต่อ (Permutation) (ข้อที่ 1 – 15)",
+                subtitle: "เลือกกลุ่มสิ่งที่ต้องการด้วย $\\binom{n}{r}$ ก่อน แล้วจึงนำมาจัดเรียงสับเปลี่ยนด้วย $r!$ หรือเงื่อนไขที่กำหนด",
+                badgeColor: "bg-violet-100 text-violet-900 border-violet-200"
+            },
+            2: {
+                title: "ส่วนที่ 2: การแบ่งสิ่งของต่างกันเป็นกลุ่มที่มีขนาดเท่ากันและไม่เท่ากัน (Grouping/Partitioning) (ข้อที่ 16 – 30)",
+                subtitle: "ใช้สูตร $\\frac{n!}{n_1!n_2!\\cdots n_m! \\cdot k!}$ (หารด้วย $k!$ เมื่อมีกลุ่มขนาดเท่ากัน $k$ กลุ่ม และคูณกลับหากนำไปแจกต่อ)",
+                badgeColor: "bg-sky-100 text-sky-900 border-sky-200"
+            }
+        };
+
+        // แสดงผลข้อสอบทั้งหมดลงในหน้าเว็บ
+        function renderQuestions(questions) {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+
+            const choiceLabels = ['ก.', 'ข.', 'ค.', 'ง.'];
+            let currentSection = 0;
+
+            questions.forEach((q, idx) => {
+                const qNum = idx + 1;
+
+                // แทรกหัวข้อตอนเมื่อเปลี่ยนหมวดหมู่
+                if (q.section !== currentSection) {
+                    currentSection = q.section;
+                    const info = sectionInfo[currentSection];
+                    const secDiv = document.createElement('div');
+                    secDiv.className = `section-header rounded-xl border px-5 py-3.5 mb-4 mt-6 first:mt-0 flex flex-col lg:flex-row lg:items-center justify-between gap-2 ${info.badgeColor}`;
+                    secDiv.innerHTML = `
+                        <h3 class="font-heading font-bold text-base sm:text-lg">${info.title}</h3>
+                        <span class="text-xs sm:text-sm font-medium opacity-90">${info.subtitle}</span>
+                    `;
+                    container.appendChild(secDiv);
+                }
+
+                // สร้างการ์ดข้อสอบ
+                const card = document.createElement('div');
+                card.className = 'question-card';
+
+                // สร้างตัวเลือก 4 ข้อ
+                const choicesHtml = q.choices.map((c, cIdx) => {
+                    const correctClass = c.isCorrect ? 'choice-correct' : '';
+                    return `
+                        <div class="flex items-center gap-2.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-slate-50/70 text-slate-800 ${correctClass}">
+                            <span class="font-heading font-bold text-violet-700 shrink-0">${choiceLabels[cIdx]}</span>
+                            <span class="text-base">${c.text}</span>
+                        </div>
+                    `;
+                }).join('');
+
+                // หาตัวอักษรเฉลยที่ถูกต้อง
+                const correctIndex = q.choices.findIndex(c => c.isCorrect);
+                const correctLabel = choiceLabels[correctIndex];
+
+                card.innerHTML = `
+                    <div class="flex items-start gap-3">
+                        <span class="font-heading font-bold text-base bg-slate-800 text-white rounded-lg px-2.5 py-0.5 shrink-0 mt-0.5">
+                            ข้อ ${qNum}
+                        </span>
+                        <div class="w-full">
+                            <p class="text-base sm:text-[17px] font-medium text-slate-900 leading-relaxed mb-3.5">
+                                ${q.question}
+                            </p>
+                            
+                            <!-- ตัวเลือก ก ข ค ง -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 mb-3">
+                                ${choicesHtml}
+                            </div>
+
+                            <!-- บรรทัดว่างสำหรับนักเรียนเขียนแสดงวิธีทำ (ซ่อนเมื่อเปิดเฉลยครู) -->
+                            <div class="writing-lines" title="พื้นที่สำหรับเขียนแสดงวิธีทำ">
+                                <span class="text-[11px] text-slate-400 select-none">วิธีทำ / ทดเลข:</span>
+                            </div>
+
+                            <!-- กล่องเฉลยละเอียดสำหรับครู -->
+                            <div class="solution-box hidden mt-3 p-3.5 rounded-xl bg-emerald-50/90 border-l-4 border-emerald-600 text-sm text-slate-800">
+                                <div class="font-heading font-bold text-emerald-800 mb-1">
+                                    ✓ เฉลย: ตอบข้อ ${correctLabel}
+                                </div>
+                                <div class="leading-relaxed text-slate-700">
+                                    ${q.solution}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+
+            // ประมวลผลสมการคณิตศาสตร์ด้วย MathJax 3 (ครอบคลุมทั้งส่วนหัวใบงานและข้อสอบ)
+            const frame = document.querySelector('.main-frame');
+            if (window.MathJax) {
+                if (typeof MathJax.typesetClear === 'function') {
+                    MathJax.typesetClear([frame]);
+                }
+                if (typeof MathJax.typesetPromise === 'function') {
+                    MathJax.typesetPromise([frame]).catch((err) => console.error('MathJax error:', err));
+                }
+            }
+        }
+
+        // อัปเดตวันที่ปัจจุบันในรูปแบบภาษาไทย
+        function getThaiDateString() {
+            const now = new Date();
+            const months = [
+                "ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.",
+                "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."
+            ];
+            return `${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear() + 543}`;
+        }
+
+        // สุ่มแบบทดสอบใหม่ทั้ง 30 ข้อ
+        function generateNewTest() {
+            const randomCode = 'A5-' + randInt(1000, 9999);
+            const dateStr = getThaiDateString();
+
+            document.getElementById('test-seed-code').textContent = randomCode;
+            document.getElementById('test-date-display').textContent = `วันที่ ${dateStr}`;
+            document.getElementById('footer-code-info').textContent = `รหัสเอกสาร: ${randomCode} • พิมพ์เมื่อ ${dateStr}`;
+
+            const newQuestions = createAllQuestions();
+            renderQuestions(newQuestions);
+        }
+
+        // สลับโหมดนักเรียน / โหมดเฉลยสำหรับครู
+        function toggleTeacherMode() {
+            isTeacherMode = !isTeacherMode;
+            const body = document.body;
+            const btn = document.getElementById('btn-teacher-mode');
+            const textSpan = document.getElementById('text-teacher-mode');
+            const badge = document.getElementById('teacher-badge');
+            const scoreDisplay = document.getElementById('score-display');
+
+            if (isTeacherMode) {
+                body.classList.add('teacher-mode');
+                btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
+                btn.classList.add('bg-rose-600', 'hover:bg-rose-500');
+                textSpan.textContent = 'เฉลยสำหรับครู: เปิดอยู่';
+                badge.classList.remove('hidden');
+                scoreDisplay.textContent = '30';
+            } else {
+                body.classList.remove('teacher-mode');
+                btn.classList.remove('bg-rose-600', 'hover:bg-rose-500');
+                btn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+                textSpan.textContent = 'เฉลยสำหรับครู: ปิด';
+                badge.classList.add('hidden');
+                scoreDisplay.textContent = '';
+            }
+        }
+
+        // เริ่มต้นสร้างข้อสอบเมื่อโหลดหน้าเว็บเสร็จสมบูรณ์
+        window.addEventListener('DOMContentLoaded', () => {
+            const checkMathJax = setInterval(() => {
+                if (window.MathJax && window.MathJax.typesetPromise) {
+                    clearInterval(checkMathJax);
+                    generateNewTest();
+                }
+            }, 100);
+        });
+    </script>
+</body>
+</html>
