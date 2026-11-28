@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>บทที่ 2: การเท่ากัน การบวก การลบ และการคูณเมทริกซ์ด้วยสเกลาร์ | Interactive Math Lab</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Prompt & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- KaTeX CSS & JS CDN สำหรับแสดงผลสัญลักษณ์ทางคณิตศาสตร์และเมทริกซ์ -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Prompt', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            scroll-behavior: smooth;
+        }
+        /* ตกแต่งวงเล็บเหลี่ยมของเมทริกซ์ในเครื่องคิดเลขจำลอง */
+        .matrix-bracket-left {
+            border-left: 3.5px solid #1e293b;
+            border-top: 3.5px solid #1e293b;
+            border-bottom: 3.5px solid #1e293b;
+            width: 12px;
+            border-top-left-radius: 6px;
+            border-bottom-left-radius: 6px;
+        }
+        .matrix-bracket-right {
+            border-right: 3.5px solid #1e293b;
+            border-top: 3.5px solid #1e293b;
+            border-bottom: 3.5px solid #1e293b;
+            width: 12px;
+            border-top-right-radius: 6px;
+            border-bottom-right-radius: 6px;
+        }
+        /* ซ่อนลูกศรขึ้นลงของ input number */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+        .katex {
+            font-size: 1.06em;
+        }
+        /* แอนิเมชันเมื่อช่องผลลัพธ์ถูกคำนวณเสร็จ */
+        @keyframes popHighlight {
+            0% { transform: scale(0.88); }
+            50% { transform: scale(1.08); }
+            100% { transform: scale(1); }
+        }
+        .cell-pop {
+            animation: popHighlight 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- ===================================================================== -->
+    <!-- Sticky Header & Navigation -->
+    <!-- ===================================================================== -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-600 text-white flex items-center justify-center font-mono font-bold text-lg shadow-sm shrink-0">
+                        cA+B
+                    </div>
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600 block">โมดูลการเรียนรู้คณิตศาสตร์เชิงโต้ตอบ</span>
+                        <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">บทที่ 2: การเท่ากัน การบวก การลบ และการคูณเมทริกซ์ด้วยสเกลาร์</h1>
+                    </div>
+                </div>
+                <nav class="flex flex-wrap gap-1.5 sm:gap-2 text-xs sm:text-sm font-medium">
+                    <a href="#section-1" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 transition">1. จุดประสงค์</a>
+                    <a href="#section-2" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 transition">2. สรุปเนื้อหา</a>
+                    <a href="#section-3" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-xs">3. เครื่องคิดเลขจำลอง</a>
+                    <a href="#section-4" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 transition">4. คำถามหลังทดลอง</a>
+                    <a href="#section-5" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 transition">5. คำถามสรุป</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow">
+        <!-- ===================================================================== -->
+        <!-- ส่วนที่ 1: จุดประสงค์การเรียนรู้ (Learning Objectives) -->
+        <!-- ===================================================================== -->
+        <section id="section-1" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center text-lg shrink-0">1</span>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">จุดประสงค์การเรียนรู้</h2>
+                        <p class="text-sm text-slate-500">ทักษะและความเข้าใจสำคัญที่ผู้เรียนจะได้รับจากบทเรียนนี้</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+                    <!-- จุดประสงค์ที่ 1 -->
+                    <div class="bg-slate-50 rounded-xl p-5 border border-slate-200/80 flex items-start gap-4 hover:border-indigo-300 transition">
+                        <div class="w-10 h-10 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0 mt-0.5 font-mono font-bold text-base">
+                            A=B
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-slate-900 mb-1">ตรวจสอบการเท่ากัน</h3>
+                            <p class="text-sm text-slate-600 leading-relaxed">ตรวจสอบและระบุเงื่อนไขการเท่ากันของเมทริกซ์ได้</p>
+                        </div>
+                    </div>
+
+                    <!-- จุดประสงค์ที่ 2 -->
+                    <div class="bg-slate-50 rounded-xl p-5 border border-slate-200/80 flex items-start gap-4 hover:border-emerald-300 transition">
+                        <div class="w-10 h-10 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5 font-mono font-bold text-base">
+                            A±B
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-slate-900 mb-1">บวกและลบเมทริกซ์</h3>
+                            <p class="text-sm text-slate-600 leading-relaxed">คำนวณการบวกและการลบเมทริกซ์ที่มีมิติเดียวกันได้</p>
+                        </div>
+                    </div>
+
+                    <!-- จุดประสงค์ที่ 3 -->
+                    <div class="bg-slate-50 rounded-xl p-5 border border-slate-200/80 flex items-start gap-4 hover:border-blue-300 transition">
+                        <div class="w-10 h-10 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 mt-0.5 font-mono font-bold text-base">
+                            c·A
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-slate-900 mb-1">การคูณด้วยสเกลาร์</h3>
+                            <p class="text-sm text-slate-600 leading-relaxed">คำนวณการคูณเมทริกซ์ด้วยจำนวนจริง (สเกลาร์) ได้ถูกต้อง</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- ส่วนที่ 2: สรุปเนื้อหา (Concept Summary) -->
+        <!-- ===================================================================== -->
+        <section id="section-2" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center text-lg shrink-0">2</span>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">สรุปเนื้อหาสำคัญ</h2>
+                        <p class="text-sm text-slate-500">บทนิยาม วิธีการดำเนินการ และสมบัติพื้นฐานของเมทริกซ์</p>
+                    </div>
+                </div>
+
+                <!-- 3 หัวข้อหลัก: การเท่ากัน, การบวก/ลบ, การคูณด้วยสเกลาร์ -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-8">
+                    <!-- 1. การเท่ากันของเมทริกซ์ -->
+                    <div class="rounded-xl bg-gradient-to-br from-slate-50 to-indigo-50/40 border border-slate-200 p-5 flex flex-col justify-between">
+                        <div>
+                            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-indigo-100 text-indigo-800 text-xs font-semibold mb-3">
+                                1. การเท่ากันของเมทริกซ์ (Matrix Equality)
+                            </div>
+                            <p class="text-slate-700 text-sm leading-relaxed mb-4">
+                                เมทริกซ์ $A = B$ ก็ต่อเมื่อ <strong>มีมิติเท่ากัน ($m \times n$)</strong> และ <strong>สมาชิกในตำแหน่งที่สมนัยกัน (ตำแหน่งเดียวกัน) เท่ากันทุกตัว</strong> นั่นคือ $a_{ij} = b_{ij}$ สำหรับทุก $i, j$
+                            </p>
+                        </div>
+                        <div class="bg-white rounded-lg p-3 border border-slate-200 text-center text-xs sm:text-sm overflow-x-auto">
+                            $$\begin{bmatrix} 2 & x \\ y & 7 \end{bmatrix} = \begin{bmatrix} 2 & -3 \\ 5 & 7 \end{bmatrix} \iff x = -3,\ y = 5$$
+                        </div>
+                    </div>
+
+                    <!-- 2. การบวกและการลบเมทริกซ์ -->
+                    <div class="rounded-xl bg-gradient-to-br from-slate-50 to-emerald-50/40 border border-slate-200 p-5 flex flex-col justify-between">
+                        <div>
+                            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-emerald-100 text-emerald-800 text-xs font-semibold mb-3">
+                                2. การบวกและการลบเมทริกซ์
+                            </div>
+                            <p class="text-slate-700 text-sm leading-relaxed mb-4">
+                                กำหนด $A = [a_{ij}]_{m \times n}$ และ $B = [b_{ij}]_{m \times n}$ จะได้ว่า $A + B = [a_{ij} + b_{ij}]$ และ $A - B = [a_{ij} - b_{ij}]$ ทำได้เฉพาะเมทริกซ์ที่มี <strong>มิติเท่ากัน</strong> โดยนำสมาชิกตำแหน่งเดียวกันมาบวกหรือลบกัน
+                            </p>
+                        </div>
+                        <div class="bg-white rounded-lg p-3 border border-slate-200 text-center text-xs sm:text-sm overflow-x-auto">
+                            $$\begin{bmatrix} 1 & 4 \\ 2 & 5 \end{bmatrix} + \begin{bmatrix} 3 & -1 \\ 0 & 2 \end{bmatrix} = \begin{bmatrix} 4 & 3 \\ 2 & 7 \end{bmatrix}$$
+                        </div>
+                    </div>
+
+                    <!-- 3. การคูณเมทริกซ์ด้วยสเกลาร์ -->
+                    <div class="rounded-xl bg-gradient-to-br from-slate-50 to-blue-50/40 border border-slate-200 p-5 flex flex-col justify-between">
+                        <div>
+                            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-blue-100 text-blue-800 text-xs font-semibold mb-3">
+                                3. การคูณเมทริกซ์ด้วยสเกลาร์
+                            </div>
+                            <p class="text-slate-700 text-sm leading-relaxed mb-4">
+                                คือการนำจำนวนจริง $c$ (เรียกว่า <strong>สเกลาร์</strong>) ไปคูณกับสมาชิกทุกๆ ตัวในเมทริกซ์ $A$ เขียนแทนด้วย $cA = [c \cdot a_{ij}]$ (ผลลัพธ์ยังคงมีมิติเท่าเดิม)
+                            </p>
+                        </div>
+                        <div class="bg-white rounded-lg p-3 border border-slate-200 text-center text-xs sm:text-sm overflow-x-auto">
+                            $$3\begin{bmatrix} 2 & -1 \\ 0 & 4 \end{bmatrix} = \begin{bmatrix} 3(2) & 3(-1) \\ 3(0) & 3(4) \end{bmatrix} = \begin{bmatrix} 6 & -3 \\ 0 & 12 \end{bmatrix}$$
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. สมบัติการบวกเมทริกซ์ -->
+                <div class="border-t border-slate-200 pt-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+                        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <span class="w-2 h-6 bg-emerald-600 rounded-full"></span>
+                            4. สมบัติการบวกเมทริกซ์
+                        </h3>
+                        <span class="text-xs text-slate-500">กำหนดให้ $A, B, C$ เป็นเมทริกซ์มิติ $m \times n$ และ $\mathbf{0}$ เป็นเมทริกซ์ศูนย์มิติ $m \times n$</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <!-- สมบัติการสลับที่ -->
+                        <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/60 hover:border-indigo-300 transition">
+                            <div class="text-xs font-semibold text-indigo-700 mb-1">สมบัติการสลับที่</div>
+                            <div class="text-xs text-slate-500 mb-2">Commutative Property</div>
+                            <div class="bg-white rounded-lg py-2 px-3 text-center border border-slate-200 font-medium">
+                                $$A + B = B + A$$
+                            </div>
+                        </div>
+
+                        <!-- สมบัติการเปลี่ยนหมู่ -->
+                        <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/60 hover:border-indigo-300 transition">
+                            <div class="text-xs font-semibold text-indigo-700 mb-1">สมบัติการเปลี่ยนหมู่</div>
+                            <div class="text-xs text-slate-500 mb-2">Associative Property</div>
+                            <div class="bg-white rounded-lg py-2 px-3 text-center border border-slate-200 font-medium">
+                                $$(A + B) + C = A + (B + C)$$
+                            </div>
+                        </div>
+
+                        <!-- เอกลักษณ์การบวก -->
+                        <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/60 hover:border-emerald-300 transition">
+                            <div class="text-xs font-semibold text-emerald-700 mb-1">เอกลักษณ์การบวก</div>
+                            <div class="text-xs text-slate-500 mb-2">Additive Identity ($\mathbf{0}$)</div>
+                            <div class="bg-white rounded-lg py-2 px-3 text-center border border-slate-200 font-medium">
+                                $$A + \mathbf{0} = \mathbf{0} + A = A$$
+                            </div>
+                        </div>
+
+                        <!-- เมทริกซ์ผกผันการบวก -->
+                        <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/60 hover:border-emerald-300 transition">
+                            <div class="text-xs font-semibold text-emerald-700 mb-1">เมทริกซ์ผกผันการบวก</div>
+                            <div class="text-xs text-slate-500 mb-2">Additive Inverse ($-A = [-a_{ij}]$)</div>
+                            <div class="bg-white rounded-lg py-2 px-3 text-center border border-slate-200 font-medium">
+                                $$A + (-A) = (-A) + A = \mathbf{0}$$
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- ส่วนที่ 3: โมเดลอินเทอร์แอกทีฟ (เครื่องคิดเลขเมทริกซ์จำลอง) -->
+        <!-- ===================================================================== -->
+        <section id="section-3" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="bg-white rounded-2xl shadow-sm border border-indigo-200 overflow-hidden">
+                <!-- Header เครื่องคิดเลขจำลอง -->
+                <div class="bg-gradient-to-r from-indigo-600 via-blue-600 to-emerald-600 px-6 py-5 text-white">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                        <div class="flex items-center gap-3">
+                            <span class="w-9 h-9 rounded-xl bg-white/20 backdrop-blur-sm text-white font-bold flex items-center justify-center text-lg shrink-0">3</span>
+                            <div>
+                                <h2 class="text-xl sm:text-2xl font-bold">โมเดลอินเทอร์แอกทีฟ: เครื่องคิดเลขเมทริกซ์จำลอง</h2>
+                                <p class="text-indigo-100 text-xs sm:text-sm">ป้อนค่าเมทริกซ์ $A, B$ ปรับสเกลาร์ $c$ และดูขั้นตอนการคำนวณทีละตำแหน่งแบบภาพเคลื่อนไหว</p>
+                            </div>
+                        </div>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-medium self-start sm:self-center">
+                            <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
+                            Step-by-Step Animator
+                        </span>
+                    </div>
+                </div>
+
+                <div class="p-6 sm:p-8">
+                    <!-- แถวควบคุมที่ 1: เลือกการดำเนินการ, มิติ และสเกลาร์ c -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-6 pb-6 border-b border-slate-200">
+                        <!-- เลือกโหมดการดำเนินการ 4 รูปแบบ -->
+                        <div class="lg:col-span-5 bg-slate-50 rounded-xl p-4 border border-slate-200">
+                            <label class="text-xs font-bold uppercase tracking-wider text-slate-600 block mb-2.5">1. เลือกรูปแบบการดำเนินการ</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button type="button" id="op-btn-add" onclick="setOperation('add')" class="op-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold border transition text-center">
+                                    การบวก ($A + B$)
+                                </button>
+                                <button type="button" id="op-btn-sub" onclick="setOperation('sub')" class="op-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold border transition text-center">
+                                    การลบ ($A - B$)
+                                </button>
+                                <button type="button" id="op-btn-scalar" onclick="setOperation('scalar')" class="op-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold border transition text-center">
+                                    คูณสเกลาร์ ($cA$)
+                                </button>
+                                <button type="button" id="op-btn-combo" onclick="setOperation('combo')" class="op-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold border transition text-center">
+                                    ดำเนินการผสม ($cA + B$)
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- เลือกมิติของเมทริกซ์ A และ B -->
+                        <div class="lg:col-span-4 bg-slate-50 rounded-xl p-4 border border-slate-200 flex flex-col justify-between">
+                            <div>
+                                <label class="text-xs font-bold uppercase tracking-wider text-slate-600 block mb-2">2. เลือกขนาดมิติของเมทริกซ์</label>
+                                <select id="dim-select" onchange="handleDimChange(this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                                    <option value="2x2">มิติเท่ากัน: 2 × 2 (A และ B ขนาด 2×2)</option>
+                                    <option value="2x3">มิติเท่ากัน: 2 × 3 (A และ B ขนาด 2×3)</option>
+                                    <option value="3x2">มิติเท่ากัน: 3 × 2 (A และ B ขนาด 3×2)</option>
+                                    <option value="3x3">มิติเท่ากัน: 3 × 3 (A และ B ขนาด 3×3)</option>
+                                    <option value="mismatch">ทดสอบกรณีมิติไม่เท่ากัน (A: 2×3, B: 3×2)</option>
+                                </select>
+                            </div>
+                            <div class="flex items-center gap-2 mt-3">
+                                <button type="button" onclick="randomizeMatrices()" class="flex-1 px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition">
+                                    🎲 สุ่มตัวเลข
+                                </button>
+                                <button type="button" onclick="resetMatrices()" class="flex-1 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold transition">
+                                    ↺ รีเซ็ตค่า
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- ปรับค่าสเกลาร์ c -->
+                        <div id="scalar-control-box" class="lg:col-span-3 bg-slate-50 rounded-xl p-4 border border-slate-200 flex flex-col justify-between transition">
+                            <div>
+                                <div class="flex items-center justify-between mb-2">
+                                    <label for="scalar-input" class="text-xs font-bold uppercase tracking-wider text-slate-600">3. ค่าสเกลาร์ ($c$)</label>
+                                    <input type="number" id="scalar-input" min="-10" max="10" step="1" value="2" oninput="setScalar(this.value)" class="w-16 text-center font-mono font-bold text-sm rounded-lg border border-indigo-300 bg-white py-1 text-indigo-700 focus:ring-2 focus:ring-indigo-500 outline-none">
+                                </div>
+                                <input type="range" id="scalar-slider" min="-5" max="5" step="1" value="2" oninput="setScalar(this.value)" class="w-full accent-indigo-600 cursor-pointer mt-1">
+                                <div class="flex justify-between text-[11px] font-mono text-slate-400 mt-1">
+                                    <span>-5</span>
+                                    <span>0</span>
+                                    <span>+5</span>
+                                </div>
+                            </div>
+                            <p id="scalar-hint" class="text-[11px] text-slate-500 mt-2">ใช้คูณสมาชิกทุกตัวในเมทริกซ์ $A$</p>
+                        </div>
+                    </div>
+
+                    <!-- แถวควบคุมที่ 2: ปุ่มเล่นแอนิเมชันทีละขั้นตอน -->
+                    <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-4 mb-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <div class="flex items-center gap-2 text-xs sm:text-sm text-indigo-950 font-medium">
+                            <span class="px-2.5 py-1 rounded-md bg-indigo-600 text-white font-mono text-xs font-bold" id="step-progress-badge">พร้อมคำนวณ</span>
+                            <span id="step-status-text">กดปุ่ม "เล่นอัตโนมัติ" หรือ "ขั้นถัดไป" เพื่อดูการคำนวณทีละตำแหน่ง</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
+                            <button type="button" id="btn-play" onclick="toggleAutoPlay()" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-xs transition flex items-center gap-1.5">
+                                <span id="play-icon">▶</span> <span id="play-label">เล่นอัตโนมัติ (Play)</span>
+                            </button>
+                            <button type="button" id="btn-next" onclick="stepNext()" class="px-3.5 py-2 rounded-lg bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-300 text-xs sm:text-sm font-semibold transition">
+                                ขั้นถัดไป (Next Step) ⏭
+                            </button>
+                            <button type="button" id="btn-instant" onclick="showAllInstant()" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-xs transition">
+                                ดูผลลัพธ์ทั้งหมดทันที
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- พื้นที่แสดงสมการเมทริกซ์ A, B และผลลัพธ์ R -->
+                    <div id="calculator-stage" class="bg-slate-50/70 border border-slate-200 rounded-2xl p-4 sm:p-6 overflow-x-auto">
+                        <!-- เรนเดอร์ตารางเมทริกซ์และข้อความแจ้งเตือนมิติไม่เท่ากันด้วย JavaScript -->
+                    </div>
+
+                    <!-- กล่องแสดงสมการวิธีทำทีละตำแหน่ง (Step Detail Box) -->
+                    <div id="step-formula-box" class="mt-5 rounded-xl bg-slate-900 text-white p-4 sm:p-5 shadow-inner">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">รายละเอียดการคำนวณตำแหน่งปัจจุบัน</span>
+                            <span id="current-coord-tag" class="text-xs font-mono text-slate-400">ตำแหน่ง (i, j)</span>
+                        </div>
+                        <div id="step-formula-content" class="text-sm sm:text-base font-medium text-slate-100 min-h-[2.5rem] flex items-center">
+                            เลือกโหมดการดำเนินการและกดปุ่มเริ่มเพื่อแสดงวิธีทำทีละตำแหน่ง
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- ส่วนที่ 4: คำถามหลังการทดลอง 5 ข้อ (Post-Lab Questions) -->
+        <!-- ===================================================================== -->
+        <section id="section-4" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center text-lg shrink-0">4</span>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">คำถามหลังการทดลอง (5 ข้อ)</h2>
+                        <p class="text-sm text-slate-500">เลือกคำตอบที่ถูกต้องเพื่อตรวจสอบความเข้าใจทันที พร้อมเฉลยละเอียด</p>
+                    </div>
+                </div>
+
+                <div class="space-y-5">
+                    <!-- ข้อที่ 1 -->
+                    <div class="border border-slate-200 rounded-xl p-5 bg-slate-50/50">
+                        <p class="font-semibold text-slate-900 mb-3">1. เมทริกซ์สองเมทริกซ์จะบวกกันได้ต้องมีเงื่อนไขเรื่องใดที่สำคัญที่สุด</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3" data-q="1" data-correct="b">
+                            <button type="button" onclick="checkMCQ(this, 'a')" class="mcq-btn text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 text-sm transition">ก. ต้องเป็นเมทริกซ์จัตุรัสทั้งสองเมทริกซ์</button>
+                            <button type="button" onclick="checkMCQ(this, 'b')" class="mcq-btn text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 text-sm transition">ข. ต้องมีมิติหรือขนาดเท่ากัน (จำนวนแถวเท่ากันและจำนวนหลักเท่ากัน)</button>
+                            <button type="button" onclick="checkMCQ(this, 'c')" class="mcq-btn text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 text-sm transition">ค. สมาชิกทุกตัวต้องเป็นจำนวนเต็มบวก</button>
+                            <button type="button" onclick="checkMCQ(this, 'd')" class="mcq-btn text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 text-sm transition">ง. จำนวนหลักของตัวตั้งต้องเท่ากับจำนวนแถวของตัวบวก</button>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span id="mcq-feedback-1" class="text-xs sm:text-sm font-medium"></span>
+                            <button type="button" onclick="toggleAnswer('ans-4-1')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 underline">ดูเฉลยละเอียด</button>
+                        </div>
+                        <div id="ans-4-1" class="hidden mt-3 p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-sm text-emerald-950">
+                            <strong>เฉลย: ข. ต้องมีมิติหรือขนาดเท่ากัน (จำนวนแถวเท่ากันและจำนวนหลักเท่ากัน)</strong><br>
+                            <strong>คำอธิบาย:</strong> การบวกเมทริกซ์ทำได้โดยการนำสมาชิกในตำแหน่งที่สมนัยกัน ($a_{ij} + b_{ij}$) มาบวกกัน ดังนั้นเมทริกซ์ทั้งสองจึงจำเป็นต้องมีมิติ $m \times n$ เท่ากันทุกประการ
+                        </div>
+                    </div>
+
+                    <!-- ข้อที่ 2 -->
+                    <div class="border border-slate-200 rounded-xl p-5 bg-slate-50/50">
+                        <p class="font-semibold text-slate-900 mb-3">
+                            2. ถ้า $\begin{bmatrix} x & 3 \\ -2 & 5 \end{bmatrix}$ และ $\begin{bmatrix} 4 & 3 \\ -2 & y+1 \end{bmatrix}$ เท่ากัน ค่าของ $x$ และ $y$ คือเท่าใด
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3" data-q="2" data-correct="c">
+                            <button type="button" onclick="checkMCQ(this, 'a')" class="mcq-btn text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 text-sm transition">ก. $x = 4$ และ $y = 5$</button>
+                            <button type="button" onclick="checkMCQ(this, 'b')" class="mcq-btn text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 text-sm transition">ข. $x = 3$ และ $y = 4$</button>
+                            <button type="button" onclick="checkMCQ(this, 'c')" class="mcq-btn text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 text-sm transition">ค. $x = 4$ และ $y = 4$</button>
+                            <button type="button" onclick="checkMCQ(this, 'd')" class="mcq-btn text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 text-sm transition">ง. $x = 4$ และ $y = 6$</button>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span id="mcq-feedback-2" class="text-xs sm:text-sm font-medium"></span>
+                            <button type="button" onclick="toggleAnswer('ans-4-2')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 underline">ดูเฉลยละเอียด</button>
+                        </div>
+                        <div id="ans-4-2" class="hidden mt-3 p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-sm text-emerald-950">
+                            <strong>เฉลย: ค. $x = 4$ และ $y = 4$</strong><br>
+                            <strong>วิธีทำ:</strong> จากเงื่อนไขการเท่ากันของเมทริกซ์ สมาชิกตำแหน่งเดียวกันต้องเท่ากัน:<br>
+                            • ตำแหน่งแถวที่ $1$ หลักที่ $1$: $x = 4$<br>
+                            • ตำแหน่งแถวที่ $2$ หลักที่ $2$: $5 = y + 1 \implies y = 5 - 1 = 4$
+                        </div>
+                    </div>
+
+                    <!-- ข้อที่ 3 -->
+                    <div class="border border-slate-200 rounded-xl p-5 bg-slate-50/50">
+                        <p class="font-semibold text-slate-900 mb-3">
+                            3. ผลลัพธ์ของ $3\begin{bmatrix} 2 & -1 \\ 0 & 4 \end{bmatrix} - \begin{bmatrix} 1 & 2 \\ -3 & 5 \end{bmatrix}$ คืออะไร
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3" data-q="3" data-correct="a">
+                            <button type="button" onclick="checkMCQ(this, 'a')" class="mcq-btn text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 text-sm transition">ก. $\begin{bmatrix} 5 & -5 \\ 3 & 7 \end{bmatrix}$</button>
+                            <button type="button" onclick="checkMCQ(this, 'b')" class="mcq-btn text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 text-sm transition">ข. $\begin{bmatrix} 5 & -1 \\ -3 & 7 \end{bmatrix}$</button>
+                            <button type="button" onclick="checkMCQ(this, 'c')" class="mcq-btn text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 text-sm transition">ค. $\begin{bmatrix} 7 & -5 \\ 3 & 17 \end{bmatrix}$</button>
+                            <button type="button" onclick="checkMCQ(this, 'd')" class="mcq-btn text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 text-sm transition">ง. $\begin{bmatrix} 6 & -3 \\ 0 & 12 \end{bmatrix}$</button>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span id="mcq-feedback-3" class="text-xs sm:text-sm font-medium"></span>
+                            <button type="button" onclick="toggleAnswer('ans-4-3')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 underline">ดูเฉลยละเอียด</button>
+                        </div>
+                        <div id="ans-4-3" class="hidden mt-3 p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-sm text-emerald-950 overflow-x-auto">
+                            <strong>เฉลย: ก. $\begin{bmatrix} 5 & -5 \\ 3 & 7 \end{bmatrix}$</strong><br>
+                            <strong>วิธีทำ:</strong>
+                            $$3\begin{bmatrix} 2 & -1 \\ 0 & 4 \end{bmatrix} - \begin{bmatrix} 1 & 2 \\ -3 & 5 \end{bmatrix} = \begin{bmatrix} 6 & -3 \\ 0 & 12 \end{bmatrix} - \begin{bmatrix} 1 & 2 \\ -3 & 5 \end{bmatrix} = \begin{bmatrix} 6-1 & -3-2 \\ 0-(-3) & 12-5 \end{bmatrix} = \begin{bmatrix} 5 & -5 \\ 3 & 7 \end{bmatrix}$$
+                        </div>
+                    </div>
+
+                    <!-- ข้อที่ 4 -->
+                    <div class="border border-slate-200 rounded-xl p-5 bg-slate-50/50">
+                        <p class="font-semibold text-slate-900 mb-3">4. การบวกเมทริกซ์มีสมบัติการสลับที่หรือไม่ จงเลือกคำตอบที่ถูกต้องที่สุด</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3" data-q="4" data-correct="a">
+                            <button type="button" onclick="checkMCQ(this, 'a')" class="mcq-btn text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 text-sm transition">ก. มีสมบัติการสลับที่ ($A + B = B + A$) เพราะการบวกจำนวนจริงในแต่ละตำแหน่งสลับที่ได้</button>
+                            <button type="button" onclick="checkMCQ(this, 'b')" class="mcq-btn text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 text-sm transition">ข. ไม่มีสมบัติการสลับที่ ($A + B \neq B + A$) เหมือนการคูณเมทริกซ์</button>
+                            <button type="button" onclick="checkMCQ(this, 'c')" class="mcq-btn text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 text-sm transition">ค. มีสมบัติการสลับที่เฉพาะเมทริกซ์เอกลักษณ์เท่านั้น</button>
+                            <button type="button" onclick="checkMCQ(this, 'd')" class="mcq-btn text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 text-sm transition">ง. มีสมบัติการสลับที่เฉพาะเมื่อสมาชิกเป็นจำนวนบวก</button>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span id="mcq-feedback-4" class="text-xs sm:text-sm font-medium"></span>
+                            <button type="button" onclick="toggleAnswer('ans-4-4')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 underline">ดูเฉลยและตัวอย่างประกอบ</button>
+                        </div>
+                        <div id="ans-4-4" class="hidden mt-3 p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-sm text-emerald-950 overflow-x-auto">
+                            <strong>เฉลย: ก. มีสมบัติการสลับที่ ($A + B = B + A$)</strong><br>
+                            <strong>ตัวอย่างประกอบ:</strong> ให้ $A = \begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix}$ และ $B = \begin{bmatrix} 5 & -1 \\ 0 & 2 \end{bmatrix}$<br>
+                            • $A + B = \begin{bmatrix} 1+5 & 2+(-1) \\ 3+0 & 4+2 \end{bmatrix} = \begin{bmatrix} 6 & 1 \\ 3 & 6 \end{bmatrix}$<br>
+                            • $B + A = \begin{bmatrix} 5+1 & -1+2 \\ 0+3 & 2+4 \end{bmatrix} = \begin{bmatrix} 6 & 1 \\ 3 & 6 \end{bmatrix}$ จะเห็นว่า $A + B = B + A$
+                        </div>
+                    </div>
+
+                    <!-- ข้อที่ 5 -->
+                    <div class="border border-slate-200 rounded-xl p-5 bg-slate-50/50">
+                        <p class="font-semibold text-slate-900 mb-3">
+                            5. เมทริกซ์ตรงกันข้าม (Additive Inverse) ของ $A = \begin{bmatrix} 3 & -4 \\ 0 & 7 \end{bmatrix}$ คืออะไร
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3" data-q="5" data-correct="d">
+                            <button type="button" onclick="checkMCQ(this, 'a')" class="mcq-btn text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 text-sm transition">ก. $\begin{bmatrix} -3 & -4 \\ 0 & -7 \end{bmatrix}$</button>
+                            <button type="button" onclick="checkMCQ(this, 'b')" class="mcq-btn text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 text-sm transition">ข. $\begin{bmatrix} 3 & 4 \\ 0 & 7 \end{bmatrix}$</button>
+                            <button type="button" onclick="checkMCQ(this, 'c')" class="mcq-btn text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 text-sm transition">ค. $\begin{bmatrix} 0 & 0 \\ 0 & 0 \end{bmatrix}$</button>
+                            <button type="button" onclick="checkMCQ(this, 'd')" class="mcq-btn text-left px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 text-sm transition">ง. $\begin{bmatrix} -3 & 4 \\ 0 & -7 \end{bmatrix}$</button>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span id="mcq-feedback-5" class="text-xs sm:text-sm font-medium"></span>
+                            <button type="button" onclick="toggleAnswer('ans-4-5')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 underline">ดูเฉลยละเอียด</button>
+                        </div>
+                        <div id="ans-4-5" class="hidden mt-3 p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-sm text-emerald-950 overflow-x-auto">
+                            <strong>เฉลย: ง. $-A = \begin{bmatrix} -3 & 4 \\ 0 & -7 \end{bmatrix}$</strong><br>
+                            <strong>คำอธิบาย:</strong> เมทริกซ์ตรงกันข้ามของ $A$ คือ $-A = (-1)A$ ซึ่งเกิดจากการเปลี่ยนเครื่องหมายของสมาชิกทุกตัวใน $A$ และเมื่อนำ $A + (-A)$ จะได้เมทริกซ์ศูนย์ $\begin{bmatrix} 0 & 0 \\ 0 & 0 \end{bmatrix}$
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- ส่วนที่ 5: คำถามสรุป 5 ข้อ (Summary & Critical Thinking Questions) -->
+        <!-- ===================================================================== -->
+        <section id="section-5" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center text-lg shrink-0">5</span>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">คำถามสรุปและเชื่อมโยงแนวคิด (5 ข้อ)</h2>
+                        <p class="text-sm text-slate-500">พิมพ์คำตอบสรุปความเข้าใจของคุณ แล้วกดปุ่มดูแนวคำตอบและคำอธิบายเพื่อเปรียบเทียบ</p>
+                    </div>
+                </div>
+
+                <div class="space-y-5">
+                    <!-- คำถามสรุป ข้อ 1 -->
+                    <div class="border border-slate-200 rounded-xl p-5">
+                        <label for="sum-q1" class="block font-semibold text-slate-900 mb-2">1. เหตุใดเมทริกซ์ขนาด $2 \times 3$ จึงไม่สามารถนำไปบวกกับเมทริกซ์ขนาด $3 \times 2$ ได้</label>
+                        <textarea id="sum-q1" rows="2" placeholder="พิมพ์คำตอบสรุปของคุณที่นี่..." class="w-full rounded-lg border border-slate-300 p-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none mb-2.5"></textarea>
+                        <div class="flex justify-end">
+                            <button type="button" onclick="toggleAnswer('ans-5-1')" class="px-3.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">
+                                ดูแนวคำตอบและคำอธิบาย
+                            </button>
+                        </div>
+                        <div id="ans-5-1" class="hidden mt-3 p-4 rounded-lg bg-slate-50 border border-slate-200 text-sm text-slate-800">
+                            <strong class="text-indigo-700">แนวคำตอบและคำอธิบาย:</strong> เพราะการบวกเมทริกซ์นิยามจากการนำสมาชิกในตำแหน่งที่สมนัยกัน ($a_{ij} + b_{ij}$) มาบวกกัน ซึ่งทำได้เฉพาะเมทริกซ์ที่มี <strong>มิติเท่ากัน</strong> เท่านั้น แม้เมทริกซ์ขนาด $2 \times 3$ และ $3 \times 2$ จะมีจำนวนสมาชิก $6$ ตัวเท่ากัน แต่มีจำนวนแถวและจำนวนหลักไม่ตรงกัน ทำให้ไม่สามารถจับคู่สมาชิกตำแหน่งเดียวกันได้ครบทุกตัว
+                        </div>
+                    </div>
+
+                    <!-- คำถามสรุป ข้อ 2 -->
+                    <div class="border border-slate-200 rounded-xl p-5">
+                        <label for="sum-q2" class="block font-semibold text-slate-900 mb-2">2. จงอธิบายความหมายทางเรขาคณิตหรือการ Scaling เมื่อคูณเมทริกซ์ด้วยสเกลาร์</label>
+                        <textarea id="sum-q2" rows="2" placeholder="พิมพ์คำตอบสรุปของคุณที่นี่..." class="w-full rounded-lg border border-slate-300 p-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none mb-2.5"></textarea>
+                        <div class="flex justify-end">
+                            <button type="button" onclick="toggleAnswer('ans-5-2')" class="px-3.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">
+                                ดูแนวคำตอบและคำอธิบาย
+                            </button>
+                        </div>
+                        <div id="ans-5-2" class="hidden mt-3 p-4 rounded-lg bg-slate-50 border border-slate-200 text-sm text-slate-800">
+                            <strong class="text-indigo-700">แนวคำตอบและคำอธิบาย:</strong> ในทางเรขาคณิต หากเมทริกซ์แทนพิกัดของจุด เวกเตอร์ หรือรูปทรง การคูณเมทริกซ์ด้วยสเกลาร์ $c$ คือการ <strong>ย่อหรือขยายขนาด (Scaling)</strong> ในทุกแกนด้วยอัตราส่วน $c$ เท่า:<br>
+                            • ถ้า $|c| > 1$ จะเป็นการ <strong>ขยายขนาด (Stretch / Enlarge)</strong> ให้ใหญ่ขึ้น $c$ เท่า<br>
+                            • ถ้า $0 < |c| < 1$ จะเป็นการ <strong>ย่อขนาด (Shrink)</strong> ให้เล็กลง<br>
+                            • ถ้า $c < 0$ นอกจากจะย่อหรือขยายตามขนาด $|c|$ แล้ว ยังทำให้เกิดการ <strong>สะท้อนกลับทิศทางตรงข้าม (Reflection)</strong> ผ่านจุดกำเนิดด้วย
+                        </div>
+                    </div>
+
+                    <!-- คำถามสรุป ข้อ 3 -->
+                    <div class="border border-slate-200 rounded-xl p-5">
+                        <label for="sum-q3" class="block font-semibold text-slate-900 mb-2">3. สมบัติการแจกแจงของสเกลาร์ over การบวกเมทริกซ์ $c(A + B)$ มีค่าเท่ากับเท่าใด</label>
+                        <textarea id="sum-q3" rows="2" placeholder="พิมพ์คำตอบสรุปของคุณที่นี่..." class="w-full rounded-lg border border-slate-300 p-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none mb-2.5"></textarea>
+                        <div class="flex justify-end">
+                            <button type="button" onclick="toggleAnswer('ans-5-3')" class="px-3.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">
+                                ดูแนวคำตอบและคำอธิบาย
+                            </button>
+                        </div>
+                        <div id="ans-5-3" class="hidden mt-3 p-4 rounded-lg bg-slate-50 border border-slate-200 text-sm text-slate-800">
+                            <strong class="text-indigo-700">แนวคำตอบและคำอธิบาย:</strong> มีค่าเท่ากับ $cA + cB$ นั่นคือ $$c(A + B) = cA + cB$$ เมื่อ $c$ เป็นจำนวนจริง (สเกลาร์) และ $A, B$ เป็นเมทริกซ์ที่มีมิติเดียวกัน (ในทำนองเดียวกัน หากมีสเกลาร์สองตัว $c, d$ จะได้ว่า $(c + d)A = cA + dA$)
+                        </div>
+                    </div>
+
+                    <!-- คำถามสรุป ข้อ 4 -->
+                    <div class="border border-slate-200 rounded-xl p-5">
+                        <label for="sum-q4" class="block font-semibold text-slate-900 mb-2">4. ถ้า $A + B = A$ แสดงว่า $B$ ต้องเป็นเมทริกซ์ชนิดใด</label>
+                        <textarea id="sum-q4" rows="2" placeholder="พิมพ์คำตอบสรุปของคุณที่นี่..." class="w-full rounded-lg border border-slate-300 p-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none mb-2.5"></textarea>
+                        <div class="flex justify-end">
+                            <button type="button" onclick="toggleAnswer('ans-5-4')" class="px-3.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">
+                                ดูแนวคำตอบและคำอธิบาย
+                            </button>
+                        </div>
+                        <div id="ans-5-4" class="hidden mt-3 p-4 rounded-lg bg-slate-50 border border-slate-200 text-sm text-slate-800">
+                            <strong class="text-indigo-700">แนวคำตอบและคำอธิบาย:</strong> เมทริกซ์ $B$ ต้องเป็น <strong>เมทริกซ์ศูนย์ (Zero Matrix: $\mathbf{0}$)</strong> ที่มีมิติเท่ากับเมทริกซ์ $A$ ทุกประการ เพราะเมทริกซ์ศูนย์ทำหน้าที่เป็น <strong>เอกลักษณ์การบวก (Additive Identity)</strong> ซึ่งเมื่อนำไปบวกกับเมทริกซ์ $A$ ใดๆ จะได้ผลลัพธ์เป็นเมทริกซ์ $A$ ตัวเดิม ($a_{ij} + 0 = a_{ij}$)
+                        </div>
+                    </div>
+
+                    <!-- คำถามสรุป ข้อ 5 -->
+                    <div class="border border-slate-200 rounded-xl p-5">
+                        <label for="sum-q5" class="block font-semibold text-slate-900 mb-2">5. การลบเมทริกซ์สามารถมองเป็นการบวกด้วยเมทริกซ์ตรงกันข้ามได้อย่างไร</label>
+                        <textarea id="sum-q5" rows="2" placeholder="พิมพ์คำตอบสรุปของคุณที่นี่..." class="w-full rounded-lg border border-slate-300 p-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none mb-2.5"></textarea>
+                        <div class="flex justify-end">
+                            <button type="button" onclick="toggleAnswer('ans-5-5')" class="px-3.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">
+                                ดูแนวคำตอบและคำอธิบาย
+                            </button>
+                        </div>
+                        <div id="ans-5-5" class="hidden mt-3 p-4 rounded-lg bg-slate-50 border border-slate-200 text-sm text-slate-800">
+                            <strong class="text-indigo-700">แนวคำตอบและคำอธิบาย:</strong> การลบเมทริกซ์ $A - B$ สามารถเขียนในรูปการบวกได้เป็น $$A - B = A + (-B) = A + (-1)B$$ โดยเปลี่ยนการลบด้วยเมทริกซ์ $B$ ให้กลายเป็นการบวกด้วย <strong>เมทริกซ์ตรงกันข้ามของ $B$</strong> (หรือ $-B = [-b_{ij}]$) ซึ่งช่วยให้สามารถนำสมบัติการสลับที่และการเปลี่ยนหมู่ของการบวกมาประยุกต์ใช้ในการจัดรูปสมการเมทริกซ์ได้สะดวกยิ่งขึ้น
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- Footer -->
+    <!-- ===================================================================== -->
+    <footer class="bg-white border-t border-slate-200 mt-8">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500">
+                <p>สื่อการเรียนรู้คณิตศาสตร์เชิงโต้ตอบ: <strong>บทที่ 2 การเท่ากัน การบวก การลบ และการคูณเมทริกซ์ด้วยสเกลาร์</strong></p>
+                <p class="font-mono text-xs text-slate-400">Rendered with KaTeX &amp; Animated Matrix Engine</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- JavaScript Logic สำหรับเครื่องคิดเลขเมทริกซ์จำลองและการเรนเดอร์คณิตศาสตร์ -->
+    <!-- ===================================================================== -->
+    <script>
+        // สถานะเริ่มต้นของเครื่องคิดเลขเมทริกซ์จำลอง
+        const calcState = {
+            operation: 'add', // 'add' | 'sub' | 'scalar' | 'combo'
+            dimMode: '2x2',   // '2x2' | '2x3' | '3x2' | '3x3' | 'mismatch'
+            rowsA: 2,
+            colsA: 2,
+            rowsB: 2,
+            colsB: 2,
+            scalar: 2,
+            matA: [
+                [2, -1, 4],
+                [0, 5, 3],
+                [1, -2, 6]
+            ],
+            matB: [
+                [3, 4, -2],
+                [1, -2, 5],
+                [0, 3, -1]
+            ],
+            currentStep: -1, // -1 = ยังไม่เริ่ม, 0..(total-1) = กำลังแสดงทีละตำแหน่ง, total = แสดงครบทุกตำแหน่ง
+            isPlaying: false,
+            timerId: null
+        };
+
+        // สลับโหมดการดำเนินการ 4 รูปแบบ
+        function setOperation(op) {
+            stopAutoPlay();
+            calcState.operation = op;
+            calcState.currentStep = -1;
+
+            // อัปเดตสไตล์ปุ่มโหมดการดำเนินการ
+            const ops = ['add', 'sub', 'scalar', 'combo'];
+            ops.forEach(key => {
+                const btn = document.getElementById(`op-btn-${key}`);
+                if (key === op) {
+                    btn.className = 'op-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-indigo-600 bg-indigo-600 text-white shadow-xs transition text-center';
+                } else {
+                    btn.className = 'op-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-indigo-50 transition text-center';
+                }
+            });
+
+            // เปิด/ปิดการเน้นกล่องสเกลาร์ c ตามโหมดที่เลือก
+            const scalarBox = document.getElementById('scalar-control-box');
+            const scalarHint = document.getElementById('scalar-hint');
+            if (op === 'scalar' || op === 'combo') {
+                scalarBox.classList.remove('opacity-55');
+                scalarBox.classList.add('ring-1', 'ring-indigo-300');
+                scalarHint.innerHTML = 'กำลังใช้งานสเกลาร์ $c = ' + calcState.scalar + '$';
+            } else {
+                scalarBox.classList.add('opacity-55');
+                scalarBox.classList.remove('ring-1', 'ring-indigo-300');
+                scalarHint.innerHTML = 'ไม่ได้ใช้สเกลาร์ในโหมดนี้ (เลือก $cA$ หรือ $cA+B$ เพื่อใช้)';
+            }
+
+            renderCalculatorStage();
+            renderKaTeX(scalarHint);
+        }
+
+        // เปลี่ยนขนาดมิติของเมทริกซ์
+        function handleDimChange(mode) {
+            stopAutoPlay();
+            calcState.dimMode = mode;
+            calcState.currentStep = -1;
+
+            if (mode === 'mismatch') {
+                calcState.rowsA = 2; calcState.colsA = 3;
+                calcState.rowsB = 3; calcState.colsB = 2;
+            } else {
+                const [r, c] = mode.split('x').map(Number);
+                calcState.rowsA = r; calcState.colsA = c;
+                calcState.rowsB = r; calcState.colsB = c;
+            }
+
+            renderCalculatorStage();
+        }
+
+        // ตั้งค่าสเกลาร์ c
+        function setScalar(val) {
+            let num = parseInt(val, 10);
+            if (isNaN(num)) num = 0;
+            num = Math.max(-10, Math.min(10, num));
+            calcState.scalar = num;
+
+            document.getElementById('scalar-input').value = num;
+            const sliderVal = Math.max(-5, Math.min(5, num));
+            document.getElementById('scalar-slider').value = sliderVal;
+
+            const scalarHint = document.getElementById('scalar-hint');
+            if (calcState.operation === 'scalar' || calcState.operation === 'combo') {
+                scalarHint.innerHTML = 'กำลังใช้งานสเกลาร์ $c = ' + num + '$';
+                renderKaTeX(scalarHint);
+            }
+
+            // ถ้าแสดงผลไปแล้ว ให้อัปเดตผลลัพธ์ทันที
+            if (calcState.currentStep >= 0) {
+                renderCalculatorStage();
+            } else {
+                updateScalarBadgeInStage();
+            }
+        }
+
+        function updateScalarBadgeInStage() {
+            const badge = document.getElementById('stage-scalar-prefix');
+            if (badge) {
+                badge.textContent = calcState.scalar < 0 ? `(${calcState.scalar})` : `${calcState.scalar}`;
+            }
+        }
+
+        // สุ่มตัวเลขใหม่ในเมทริกซ์ A และ B
+        function randomizeMatrices() {
+            stopAutoPlay();
+            calcState.currentStep = -1;
+            for (let r = 0; r < 3; r++) {
+                for (let c = 0; c < 3; c++) {
+                    calcState.matA[r][c] = Math.floor(Math.random() * 13) - 6; // -6 ถึง 6
+                    calcState.matB[r][c] = Math.floor(Math.random() * 13) - 6;
+                }
+            }
+            renderCalculatorStage();
+        }
+
+        // รีเซ็ตค่าเริ่มต้น
+        function resetMatrices() {
+            stopAutoPlay();
+            calcState.currentStep = -1;
+            calcState.matA = [
+                [2, -1, 4],
+                [0, 5, 3],
+                [1, -2, 6]
+            ];
+            calcState.matB = [
+                [3, 4, -2],
+                [1, -2, 5],
+                [0, 3, -1]
+            ];
+            setScalar(2);
+            renderCalculatorStage();
+        }
+
+        // อัปเดตค่าตัวเลขเมื่อผู้ใช้แก้ไขในช่อง input
+        function updateMatrixEntry(which, r, c, valueStr) {
+            stopAutoPlay();
+            const parsed = parseFloat(valueStr);
+            const num = isNaN(parsed) ? 0 : parsed;
+            if (which === 'A') {
+                calcState.matA[r][c] = num;
+            } else {
+                calcState.matB[r][c] = num;
+            }
+            if (calcState.currentStep >= 0) {
+                // อัปเดตผลลัพธ์และวิธีทำของตำแหน่งที่เปิดอยู่แล้ว
+                updateStepVisuals(false);
+            }
+        }
+
+        // ตรวจสอบว่าโหมดปัจจุบันใช้เมทริกซ์ B หรือไม่
+        function usesMatrixB() {
+            return calcState.operation !== 'scalar';
+        }
+
+        // ตรวจสอบว่ามิติไม่ตรงกันและเป็นโหมดที่ต้องใช้ B หรือไม่
+        function isDimensionInvalid() {
+            return usesMatrixB() && (calcState.rowsA !== calcState.rowsB || calcState.colsA !== calcState.colsB);
+        }
+
+        // คำนวณค่าผลลัพธ์ของตำแหน่ง (r, c)
+        function computeCellResult(r, c) {
+            const a = calcState.matA[r][c];
+            const b = calcState.matB[r][c];
+            const s = calcState.scalar;
+
+            if (calcState.operation === 'add') return a + b;
+            if (calcState.operation === 'sub') return a - b;
+            if (calcState.operation === 'scalar') return s * a;
+            if (calcState.operation === 'combo') return (s * a) + b;
+            return 0;
+        }
+
+        // สร้างข้อความสมการวิธีทำสำหรับตำแหน่ง (r, c)
+        function buildStepFormulaHTML(r, c) {
+            const i = r + 1;
+            const j = c + 1;
+            const a = calcState.matA[r][c];
+            const b = calcState.matB[r][c];
+            const s = calcState.scalar;
+            const res = computeCellResult(r, c);
+
+            const fmt = (n) => (n < 0 ? `(${n})` : `${n}`);
+
+            if (calcState.operation === 'add') {
+                return `$$r_{${i}${j}} = a_{${i}${j}} + b_{${i}${j}} = ${fmt(a)} + ${fmt(b)} = \\mathbf{${res}}$$`;
+            }
+            if (calcState.operation === 'sub') {
+                return `$$r_{${i}${j}} = a_{${i}${j}} - b_{${i}${j}} = ${fmt(a)} - ${fmt(b)} = \\mathbf{${res}}$$`;
+            }
+            if (calcState.operation === 'scalar') {
+                return `$$r_{${i}${j}} = c \\cdot a_{${i}${j}} = ${fmt(s)} \\cdot ${fmt(a)} = \\mathbf{${res}}$$`;
+            }
+            if (calcState.operation === 'combo') {
+                return `$$r_{${i}${j}} = c \\cdot a_{${i}${j}} + b_{${i}${j}} = ${fmt(s)} \\cdot ${fmt(a)} + ${fmt(b)} = ${s * a} + ${fmt(b)} = \\mathbf{${res}}$$`;
+            }
+            return '';
+        }
+
+        // ควบคุมแอนิเมชัน: เล่นอัตโนมัติ / หยุดชั่วคราว
+        function toggleAutoPlay() {
+            if (isDimensionInvalid()) return;
+            if (calcState.isPlaying) {
+                stopAutoPlay();
+            } else {
+                const total = calcState.rowsA * calcState.colsA;
+                if (calcState.currentStep >= total - 1) {
+                    calcState.currentStep = -1;
+                }
+                calcState.isPlaying = true;
+                document.getElementById('play-icon').textContent = '⏸';
+                document.getElementById('play-label').textContent = 'หยุดชั่วคราว (Pause)';
+                stepNext(true);
+                calcState.timerId = setInterval(() => {
+                    const maxSteps = calcState.rowsA * calcState.colsA;
+                    if (calcState.currentStep >= maxSteps - 1) {
+                        stopAutoPlay();
+                    } else {
+                        stepNext(true);
+                    }
+                }, 1150);
+            }
+        }
+
+        function stopAutoPlay() {
+            calcState.isPlaying = false;
+            if (calcState.timerId) {
+                clearInterval(calcState.timerId);
+                calcState.timerId = null;
+            }
+            const icon = document.getElementById('play-icon');
+            const label = document.getElementById('play-label');
+            if (icon) icon.textContent = '▶';
+            if (label) label.textContent = 'เล่นอัตโนมัติ (Play)';
+        }
+
+        // ขั้นถัดไปทีละตำแหน่ง
+        function stepNext(fromTimer = false) {
+            if (isDimensionInvalid()) return;
+            if (!fromTimer) stopAutoPlay();
+
+            const total = calcState.rowsA * calcState.colsA;
+            if (calcState.currentStep < total - 1) {
+                calcState.currentStep++;
+            } else {
+                calcState.currentStep = 0;
+            }
+            updateStepVisuals(true);
+        }
+
+        // แสดงผลลัพธ์ทั้งหมดทันที
+        function showAllInstant() {
+            if (isDimensionInvalid()) return;
+            stopAutoPlay();
+            const total = calcState.rowsA * calcState.colsA;
+            calcState.currentStep = total;
+            updateStepVisuals(true);
+        }
+
+        // สร้าง HTML ของตารางเมทริกซ์ 1 ตัว
+        function createMatrixHTML(label, rows, cols, type) {
+            let html = `<div class="flex flex-col items-center">`;
+            html += `<div class="text-xs font-bold text-slate-600 mb-2">${label} <span class="font-mono text-slate-400">(${rows}×${cols})</span></div>`;
+            html += `<div class="inline-flex items-stretch">`;
+            html += `<div class="matrix-bracket-left shrink-0"></div>`;
+            html += `<div class="py-1.5 px-1 flex flex-col gap-1.5">`;
+
+            for (let r = 0; r < rows; r++) {
+                html += `<div class="flex items-center gap-1.5">`;
+                for (let c = 0; c < cols; c++) {
+                    if (type === 'A' || type === 'B') {
+                        const val = type === 'A' ? calcState.matA[r][c] : calcState.matB[r][c];
+                        html += `
+                            <input
+                                type="number"
+                                step="any"
+                                value="${val}"
+                                data-mat="${type}"
+                                data-r="${r}"
+                                data-c="${c}"
+                                oninput="updateMatrixEntry('${type}', ${r}, ${c}, this.value)"
+                                aria-label="เมทริกซ์ ${type} แถว ${r + 1} หลัก ${c + 1}"
+                                class="w-12 sm:w-14 h-11 sm:h-12 text-center font-mono text-sm sm:text-base font-semibold rounded-lg border border-slate-300 bg-white text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition"
+                            />`;
+                    } else {
+                        html += `
+                            <div
+                                data-mat="R"
+                                data-r="${r}"
+                                data-c="${c}"
+                                class="w-12 sm:w-14 h-11 sm:h-12 flex items-center justify-center font-mono text-sm sm:text-base font-bold rounded-lg border border-dashed border-slate-300 bg-slate-100/80 text-slate-400 transition"
+                            >
+                                ?
+                            </div>`;
+                    }
+                }
+                html += `</div>`;
+            }
+
+            html += `</div>`;
+            html += `<div class="matrix-bracket-right shrink-0"></div>`;
+            html += `</div></div>`;
+            return html;
+        }
+
+        // เรนเดอร์โครงสร้างพื้นที่แสดงเมทริกซ์ทั้งหมด
+        function renderCalculatorStage() {
+            const stage = document.getElementById('calculator-stage');
+            const invalid = isDimensionInvalid();
+
+            const btnPlay = document.getElementById('btn-play');
+            const btnNext = document.getElementById('btn-next');
+            const btnInstant = document.getElementById('btn-instant');
+
+            if (invalid) {
+                btnPlay.disabled = true;
+                btnNext.disabled = true;
+                btnInstant.disabled = true;
+                btnPlay.classList.add('opacity-40', 'cursor-not-allowed');
+                btnNext.classList.add('opacity-40', 'cursor-not-allowed');
+                btnInstant.classList.add('opacity-40', 'cursor-not-allowed');
+
+                document.getElementById('step-progress-badge').textContent = 'มิติไม่เท่ากัน';
+                document.getElementById('step-progress-badge').className = 'px-2.5 py-1 rounded-md bg-rose-600 text-white font-mono text-xs font-bold';
+                document.getElementById('step-status-text').textContent = 'ไม่สามารถดำเนินการบวกหรือลบเมทริกซ์ที่มีมิติต่างกันได้';
+
+                stage.innerHTML = `
+                    <div class="flex flex-col items-center justify-center py-4">
+                        <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-6 mb-5">
+                            ${createMatrixHTML('เมทริกซ์ A', calcState.rowsA, calcState.colsA, 'A')}
+                            <div class="text-2xl font-bold text-slate-400">${calcState.operation === 'sub' ? '−' : '+'}</div>
+                            ${createMatrixHTML('เมทริกซ์ B', calcState.rowsB, calcState.colsB, 'B')}
+                        </div>
+                        <div class="max-w-xl w-full rounded-xl bg-rose-50 border border-rose-200 p-4 text-center text-rose-900">
+                            <div class="font-bold text-base mb-1">⚠️ ไม่สามารถหาผลลัพธ์ได้ (Undefined Operation)</div>
+                            <p class="text-xs sm:text-sm text-rose-800">
+                                เมทริกซ์ $A$ มีมิติ $2 \\times 3$ แต่เมทริกซ์ $B$ มีมิติ $3 \\times 2$ ซึ่งมีจำนวนแถวและจำนวนหลักไม่เท่ากัน จึงไม่เป็นไปตามบทนิยามของการบวกและการลบเมทริกซ์ (ยกเว้นเลือกโหมดคูณสเกลาร์ $cA$ ซึ่งใช้เฉพาะเมทริกซ์ $A$)
+                            </p>
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('current-coord-tag').textContent = 'ไม่สามารถจับคู่ตำแหน่งได้';
+                document.getElementById('step-formula-content').innerHTML = '<span class="text-rose-300">กรุณาเลือกมิติของเมทริกซ์ $A$ และ $B$ ให้เท่ากัน หรือเปลี่ยนเป็นโหมดการคูณด้วยสเกลาร์ ($cA$)</span>';
+                renderKaTeX(stage);
+                renderKaTeX(document.getElementById('step-formula-box'));
+                return;
+            }
+
+            // กรณีมิติถูกต้องพร้อมคำนวณ
+            btnPlay.disabled = false;
+            btnNext.disabled = false;
+            btnInstant.disabled = false;
+            btnPlay.classList.remove('opacity-40', 'cursor-not-allowed');
+            btnNext.classList.remove('opacity-40', 'cursor-not-allowed');
+            btnInstant.classList.remove('opacity-40', 'cursor-not-allowed');
+
+            const op = calcState.operation;
+            const sText = calcState.scalar < 0 ? `(${calcState.scalar})` : `${calcState.scalar}`;
+            let html = `<div class="flex flex-wrap items-center justify-center gap-3 sm:gap-5 py-2">`;
+
+            if (op === 'scalar' || op === 'combo') {
+                html += `<div id="stage-scalar-prefix" class="text-xl sm:text-2xl font-mono font-bold text-indigo-700 bg-indigo-100/80 px-3 py-1.5 rounded-xl border border-indigo-200 mt-5">${sText}</div>`;
+            }
+
+            html += createMatrixHTML('เมทริกซ์ A', calcState.rowsA, calcState.colsA, 'A');
+
+            if (usesMatrixB()) {
+                const opSymbol = op === 'sub' ? '−' : '+';
+                html += `<div class="text-2xl sm:text-3xl font-bold text-slate-600 mt-5">${opSymbol}</div>`;
+                html += createMatrixHTML('เมทริกซ์ B', calcState.rowsB, calcState.colsB, 'B');
+            }
+
+            html += `<div class="text-2xl sm:text-3xl font-bold text-slate-600 mt-5">=</div>`;
+
+            const resultTitle = op === 'add' ? 'ผลลัพธ์ A + B'
+                              : op === 'sub' ? 'ผลลัพธ์ A − B'
+                              : op === 'scalar' ? 'ผลลัพธ์ cA'
+                              : 'ผลลัพธ์ cA + B';
+            html += createMatrixHTML(resultTitle, calcState.rowsA, calcState.colsA, 'R');
+            html += `</div>`;
+
+            stage.innerHTML = html;
+            updateStepVisuals(false);
+        }
+
+        // อัปเดตการไฮไลต์ช่องและเติมค่าผลลัพธ์ตาม step ปัจจุบัน
+        function updateStepVisuals(animateLatest) {
+            const { rowsA, colsA, currentStep } = calcState;
+            const total = rowsA * colsA;
+
+            const badge = document.getElementById('step-progress-badge');
+            const statusText = document.getElementById('step-status-text');
+            const coordTag = document.getElementById('current-coord-tag');
+            const formulaContent = document.getElementById('step-formula-content');
+
+            badge.className = 'px-2.5 py-1 rounded-md bg-indigo-600 text-white font-mono text-xs font-bold';
+
+            // ล้างไฮไลต์เก่าทั้งหมดก่อน
+            document.querySelectorAll('[data-mat="A"], [data-mat="B"]').forEach(el => {
+                el.classList.remove('ring-3', 'ring-2', 'ring-indigo-500', 'ring-blue-500', 'bg-indigo-50', 'border-indigo-500', 'scale-105');
+                el.classList.add('border-slate-300', 'bg-white');
+            });
+
+            const activeR = (currentStep >= 0 && currentStep < total) ? Math.floor(currentStep / colsA) : -1;
+            const activeC = (currentStep >= 0 && currentStep < total) ? (currentStep % colsA) : -1;
+
+            // เติมผลลัพธ์ลงในเมทริกซ์ R
+            document.querySelectorAll('[data-mat="R"]').forEach(el => {
+                const r = parseInt(el.getAttribute('data-r'), 10);
+                const c = parseInt(el.getAttribute('data-c'), 10);
+                const idx = r * colsA + c;
+
+                el.classList.remove(
+                    'border-dashed', 'border-slate-300', 'bg-slate-100/80', 'text-slate-400',
+                    'border-emerald-500', 'bg-emerald-50', 'text-emerald-900',
+                    'ring-2', 'ring-emerald-500', 'bg-emerald-100', 'cell-pop'
+                );
+
+                if (currentStep >= total || idx <= currentStep) {
+                    const val = computeCellResult(r, c);
+                    el.textContent = val;
+
+                    if (idx === currentStep && currentStep < total) {
+                        el.classList.add('border-emerald-500', 'ring-2', 'ring-emerald-500', 'bg-emerald-100', 'text-emerald-950');
+                        if (animateLatest) {
+                            void el.offsetWidth; // trigger reflow for animation
+                            el.classList.add('cell-pop');
+                        }
+                    } else {
+                        el.classList.add('border-emerald-300', 'bg-emerald-50', 'text-emerald-900');
+                    }
+                } else {
+                    el.textContent = '?';
+                    el.classList.add('border-dashed', 'border-slate-300', 'bg-slate-100/80', 'text-slate-400');
+                }
+            });
+
+            // ไฮไลต์ช่องต้นทาง A และ B ในตำแหน่งปัจจุบัน
+            if (activeR >= 0 && activeC >= 0) {
+                const cellA = document.querySelector(`[data-mat="A"][data-r="${activeR}"][data-c="${activeC}"]`);
+                const cellB = document.querySelector(`[data-mat="B"][data-r="${activeR}"][data-c="${activeC}"]`);
+
+                if (cellA) {
+                    cellA.classList.remove('border-slate-300', 'bg-white');
+                    cellA.classList.add('ring-2', 'ring-indigo-600', 'border-indigo-600', 'bg-indigo-50', 'scale-105');
+                }
+                if (cellB) {
+                    cellB.classList.remove('border-slate-300', 'bg-white');
+                    cellB.classList.add('ring-2', 'ring-blue-600', 'border-blue-600', 'bg-blue-50', 'scale-105');
+                }
+
+                badge.textContent = `ขั้นที่ ${currentStep + 1} / ${total}`;
+                statusText.textContent = `กำลังคำนวณสมาชิกตำแหน่งแถวที่ ${activeR + 1} หลักที่ ${activeC + 1}`;
+                coordTag.textContent = `ตำแหน่ง (i = ${activeR + 1}, j = ${activeC + 1})`;
+                formulaContent.innerHTML = buildStepFormulaHTML(activeR, activeC);
+                renderKaTeX(formulaContent);
+            } else if (currentStep >= total) {
+                badge.textContent = `เสร็จสมบูรณ์ (${total}/${total})`;
+                badge.className = 'px-2.5 py-1 rounded-md bg-emerald-600 text-white font-mono text-xs font-bold';
+                statusText.textContent = 'คำนวณผลลัพธ์ครบทุกตำแหน่งเรียบร้อยแล้ว';
+                coordTag.textContent = 'ครบทุกตำแหน่ง';
+                formulaContent.innerHTML = '<span class="text-emerald-300">คำนวณสมาชิกครบทุกตำแหน่งเรียบร้อยแล้ว สามารถแก้ไขตัวเลขในเมทริกซ์ $A$ หรือ $B$ เพื่อดูผลเปลี่ยนแปลงได้ทันที</span>';
+                renderKaTeX(formulaContent);
+            } else {
+                badge.textContent = `พร้อมคำนวณ (0/${total})`;
+                statusText.textContent = 'กดปุ่ม "เล่นอัตโนมัติ" หรือ "ขั้นถัดไป" เพื่อดูการคำนวณทีละตำแหน่ง';
+                coordTag.textContent = 'รอเริ่มขั้นตอน';
+                formulaContent.innerHTML = '<span class="text-slate-300">กดปุ่ม <strong>"เล่นอัตโนมัติ"</strong> หรือ <strong>"ขั้นถัดไป"</strong> เพื่อเริ่มต้นแสดงสมการการคำนวณทีละตำแหน่ง</span>';
+            }
+        }
+
+        // ตรวจคำตอบปรนัยในส่วนที่ 4
+        function checkMCQ(btn, chosenOption) {
+            const parent = btn.parentElement;
+            const qNum = parent.getAttribute('data-q');
+            const correctOption = parent.getAttribute('data-correct');
+            const feedbackEl = document.getElementById(`mcq-feedback-${qNum}`);
+            const allBtns = parent.querySelectorAll('.mcq-btn');
+
+            allBtns.forEach(b => {
+                b.classList.remove('bg-emerald-100', 'border-emerald-500', 'text-emerald-900', 'font-semibold', 'bg-rose-100', 'border-rose-500', 'text-rose-900');
+                b.classList.add('bg-white', 'border-slate-300');
+            });
+
+            if (chosenOption === correctOption) {
+                btn.classList.remove('bg-white', 'border-slate-300');
+                btn.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900', 'font-semibold');
+                feedbackEl.textContent = '✓ ถูกต้อง! ยอดเยี่ยมมาก';
+                feedbackEl.className = 'text-xs sm:text-sm font-semibold text-emerald-700';
+            } else {
+                btn.classList.remove('bg-white', 'border-slate-300');
+                btn.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900');
+                feedbackEl.textContent = '✗ ยังไม่ถูกต้อง ลองเลือกใหม่อีกครั้งหรือกดดูเฉลย';
+                feedbackEl.className = 'text-xs sm:text-sm font-semibold text-rose-600';
+            }
+        }
+
+        // เปิด/ปิดเฉลยในส่วนที่ 4 และส่วนที่ 5
+        function toggleAnswer(elementId) {
+            const el = document.getElementById(elementId);
+            el.classList.toggle('hidden');
+            if (!el.classList.contains('hidden')) {
+                renderKaTeX(el);
+            }
+        }
+
+        // ฟังก์ชันเรนเดอร์ KaTeX เฉพาะจุดหรือทั้งหน้า
+        function renderKaTeX(targetElement) {
+            if (window.renderMathInElement && targetElement) {
+                renderMathInElement(targetElement, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        // เริ่มต้นทำงานเมื่อโหลดหน้าเว็บเสร็จสมบูรณ์
+        document.addEventListener('DOMContentLoaded', () => {
+            setOperation('add');
+            renderKaTeX(document.body);
+        });
+    </script>
+</body>
+</html>

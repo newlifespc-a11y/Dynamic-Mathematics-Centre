@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>4. ดีเทอร์มิแนนต์ (Determinant) มิติ 2×2 และ 3×3</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Prompt, Sarabun, JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX CSS & JS CDN -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                        heading: ['Prompt', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Determinant Vertical Bars */
+        .det-bars {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            padding: 0.6rem 0.9rem;
+        }
+        .det-bars::before,
+        .det-bars::after {
+            content: "";
+            position: absolute;
+            top: 2px;
+            bottom: 2px;
+            width: 3px;
+            background-color: #1e293b;
+            border-radius: 2px;
+        }
+        .det-bars::before {
+            left: 0;
+        }
+        .det-bars::after {
+            right: 0;
+        }
+        /* Hide spin buttons on number inputs */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+        .katex-display {
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 0.25rem 0;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Top Navigation Bar (Consistent Fixed Max-Width Container) -->
+    <nav class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 !py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-rose-600 text-white flex items-center justify-center font-heading font-bold shadow-sm text-sm">
+                    $|A|$
+                </div>
+                <span class="font-heading font-semibold text-slate-800 text-sm sm:text-base">บทเรียนคณิตศาสตร์เชิงโต้ตอบ: เมทริกซ์</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-medium">
+                <a href="#objectives" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition">1. จุดประสงค์</a>
+                <a href="#summary" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition">2. สรุปเนื้อหา</a>
+                <a href="#interactive-lab" class="px-2.5 py-1.5 rounded-lg text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition font-semibold">3. เครื่องคิดเลข Det</a>
+                <a href="#post-test" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition">4. คำถามหลังทดลอง</a>
+                <a href="#summary-questions" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition">5. คำถามสรุป</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header Section (Mandatory exact container width class) -->
+    <header class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white border-b border-indigo-900/60">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                <div class="space-y-3">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-200 text-xs font-medium">
+                        <span class="w-2 h-2 rounded-full bg-rose-400 animate-pulse"></span>
+                        พีชคณิตเชิงเส้นเบื้องต้น • Determinant Visualizer
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight leading-snug">
+                        4. ดีเทอร์มิแนนต์ (Determinant) มิติ $2 \times 2$ และ $3 \times 3$
+                    </h1>
+                    <p class="text-slate-300 text-base sm:text-lg max-w-3xl leading-relaxed">
+                        เจาะลึกความหมายและวิธีการหาค่าดีเทอร์มิแนนต์ $\det(A)$ ทั้งวิธีคูณทแยงมุม กฎของซารรัส (Sarrus's Rule) และการกระจายโคแฟกเตอร์ พร้อมลูกศรทแยงมุมสีน้ำเงินและสีแดงแบบอินเทอร์แรกทีฟ
+                    </p>
+                </div>
+                <div class="shrink-0 bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-4 sm:p-5 text-center lg:text-right space-y-1">
+                    <div class="text-xs text-blue-200 uppercase tracking-wider font-semibold">หลักการจำพื้นฐาน ($2 \times 2$)</div>
+                    <div class="text-base sm:text-lg font-medium text-white">
+                        $$\det(A) = \begin{vmatrix} a & b \\ c & d \end{vmatrix} = {\color{#60a5fa}ad} - {\color{#f87171}bc}$$
+                    </div>
+                    <div class="text-xs text-slate-300">
+                        <span class="text-blue-400 font-semibold">↘ ทแยงลง (+)</span> ลบด้วย <span class="text-rose-400 font-semibold">↗ ทแยงขึ้น (−)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content (Mandatory exact container width class) -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-10">
+
+        <!-- Section 1: จุดประสงค์การเรียนรู้ -->
+        <section id="objectives" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8 scroll-mt-20">
+            <div class="flex items-center gap-3 mb-5">
+                <span class="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 font-heading font-bold flex items-center justify-center text-lg">1</span>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">จุดประสงค์การเรียนรู้</h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="flex items-start gap-3.5 p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+                    <div class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                    </div>
+                    <p class="text-slate-700 text-base leading-relaxed">
+                        เข้าใจความหมายและสัญลักษณ์ของดีเทอร์มิแนนต์ ($\det(A)$ หรือ $|A|$)
+                    </p>
+                </div>
+                <div class="flex items-start gap-3.5 p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+                    <div class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                    </div>
+                    <p class="text-slate-700 text-base leading-relaxed">
+                        คำนวณค่าดีเทอร์มิแนนต์ของเมทริกซ์มิติ $2 \times 2$ ได้อย่างถูกต้อง
+                    </p>
+                </div>
+                <div class="flex items-start gap-3.5 p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+                    <div class="w-7 h-7 rounded-lg bg-rose-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                    </div>
+                    <p class="text-slate-700 text-base leading-relaxed">
+                        คำนวณค่าดีเทอร์มิแนนต์ของเมทริกซ์มิติ $3 \times 3$ ด้วยวิธีที่เหมาะสม (Sarrus's Rule หรือ Cofactor Expansion)
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: สรุปเนื้อหา -->
+        <section id="summary" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8 scroll-mt-20 space-y-6">
+            <div class="flex items-center gap-3">
+                <span class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 font-heading font-bold flex items-center justify-center text-lg">2</span>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">สรุปเนื้อหาสำคัญ</h2>
+            </div>
+
+            <!-- Highlight Condition Banner -->
+            <div class="rounded-2xl bg-amber-50 border border-amber-200/90 p-4 sm:p-5 flex items-start gap-3.5">
+                <div class="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center font-bold shrink-0 mt-0.5">!</div>
+                <div class="space-y-1 text-slate-800">
+                    <h3 class="font-bold text-amber-950 text-base sm:text-lg">เงื่อนไขสำคัญ: ดีเทอร์มิแนนต์หาได้เฉพาะ "เมทริกซ์จัตุรัส" เท่านั้น</h3>
+                    <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                        เมทริกซ์จัตุรัส (Square Matrix) คือเมทริกซ์ที่มีจำนวนแถวเท่ากับจำนวนหลัก ($n \times n$) โดยค่าดีเทอร์มิแนนต์ของเมทริกซ์ $A$ จะเป็น <strong>จำนวนจริงเพียงค่าเดียว</strong> เขียนแทนด้วยสัญลักษณ์ $\det(A)$ หรือ $|A|$
+                    </p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- 2.1 Dimension 2x2 -->
+                <div class="rounded-2xl border border-blue-200/80 bg-gradient-to-b from-blue-50/50 to-white p-5 sm:p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-lg text-blue-950">2.1 ดีเทอร์มิแนนต์มิติ $2 \times 2$</h3>
+                        <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-100 text-blue-800">2 × 2 Matrix</span>
+                    </div>
+                    <p class="text-slate-700 leading-relaxed">
+                        กำหนด $A = \begin{bmatrix} a & b \\ c & d \end{bmatrix}$ จะได้ค่าดีเทอร์มิแนนต์เท่ากับผลคูณแนวทแยงลง ลบด้วย ผลคูณแนวทแยงขึ้น:
+                    </p>
+                    <div class="bg-white border border-blue-200 rounded-xl p-4 text-center space-y-2">
+                        <div class="text-base sm:text-lg text-slate-900">
+                            $$\det(A) = \begin{vmatrix} a & b \\ c & d \end{vmatrix} = {\color{#2563eb}ad} - {\color{#e11d48}bc}$$
+                        </div>
+                        <div class="flex items-center justify-center gap-4 text-xs font-medium">
+                            <span class="text-blue-600">↘ ทแยงลง: $+ (a \cdot d)$</span>
+                            <span class="text-rose-600">↗ ทแยงขึ้น: $- (c \cdot b)$</span>
+                        </div>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-sm text-slate-700">
+                        <strong>ตัวอย่าง:</strong> ถ้า $A = \begin{bmatrix} 3 & 2 \\ 1 & 4 \end{bmatrix}$ จะได้ $\det(A) = {\color{#2563eb}(3)(4)} - {\color{#e11d48}(1)(2)} = 12 - 2 = 10$
+                    </div>
+                </div>
+
+                <!-- 2.2 Dimension 3x3 -->
+                <div class="rounded-2xl border border-rose-200/80 bg-gradient-to-b from-rose-50/40 to-white p-5 sm:p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-lg text-rose-950">2.2 ดีเทอร์มิแนนต์มิติ $3 \times 3$</h3>
+                        <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800">3 × 3 Matrix</span>
+                    </div>
+
+                    <div class="space-y-3 text-sm sm:text-base text-slate-700">
+                        <div class="bg-white border border-slate-200 rounded-xl p-3.5 space-y-1.5">
+                            <div class="font-bold text-indigo-900">วิธีที่ 1: กฎของซารรัส (Sarrus's Rule)</div>
+                            <p class="text-sm leading-relaxed">
+                                นำหลักที่ 1 และหลักที่ 2 มาเขียนต่อเพิ่มทางด้านขวา แล้วนำผลบวกของผลคูณ<strong>ทแยงลง 3 เส้น (สีน้ำเงิน)</strong> ลบด้วยผลบวกของผลคูณ<strong>ทแยงขึ้น 3 เส้น (สีแดง)</strong>:
+                            </p>
+                            <div class="text-xs sm:text-sm overflow-x-auto pt-1">
+                                $$\det(A) = {\color{#2563eb}(a_{11}a_{22}a_{33} + a_{12}a_{23}a_{31} + a_{13}a_{21}a_{32})} - {\color{#e11d48}(a_{31}a_{22}a_{13} + a_{32}a_{23}a_{11} + a_{33}a_{21}a_{12})}$$
+                            </div>
+                        </div>
+
+                        <div class="bg-white border border-slate-200 rounded-xl p-3.5 space-y-1.5">
+                            <div class="font-bold text-indigo-900">วิธีที่ 2: การกระจายโคแฟกเตอร์ (Cofactor Expansion)</div>
+                            <p class="text-sm leading-relaxed">
+                                เลือกกระจายตามแถวที่ $i$ หรือหลักที่ $j$ ใดๆ (นิยมเลือกแถว/หลักที่มีเลข $0$ มากที่สุด):
+                            </p>
+                            <div class="text-xs sm:text-sm overflow-x-auto">
+                                $$\det(A) = \sum_{j=1}^{3} a_{ij} C_{ij} \quad \text{เมื่อ } C_{ij} = (-1)^{i+j} M_{ij}$$
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: โมเดลอินเทอร์แรกทีฟ -->
+        <section id="interactive-lab" class="bg-white rounded-2xl shadow-md border border-indigo-200/80 overflow-hidden scroll-mt-20">
+            <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-6 sm:p-8">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div>
+                        <div class="flex items-center gap-3 mb-1.5">
+                            <span class="w-9 h-9 rounded-xl bg-white/15 text-white font-heading font-bold flex items-center justify-center text-lg">3</span>
+                            <h2 class="text-xl sm:text-2xl font-bold">เครื่องคิดเลข Det พร้อมลูกศรทแยงมุม</h2>
+                        </div>
+                        <p class="text-slate-300 text-sm sm:text-base">
+                            แสดงเส้นทแยงมุม <span class="text-blue-400 font-bold">สีน้ำเงิน (ทแยงลง +)</span> และ <span class="text-rose-400 font-bold">สีแดง (ทแยงขึ้น −)</span> พาดผ่านสมาชิกแบบเรียลไทม์
+                        </p>
+                    </div>
+
+                    <!-- Dimension & Method Switcher -->
+                    <div class="inline-flex flex-wrap p-1 rounded-xl bg-slate-950/60 border border-white/15 self-start gap-1">
+                        <button id="mode-2x2" onclick="setCalcMode('2x2')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-heading font-semibold bg-white text-indigo-950 shadow transition">
+                            มิติ $2 \times 2$
+                        </button>
+                        <button id="mode-3x3-sarrus" onclick="setCalcMode('3x3-sarrus')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-heading font-semibold text-slate-300 hover:text-white transition">
+                            มิติ $3 \times 3$ (กฎซารรัส)
+                        </button>
+                        <button id="mode-3x3-cofactor" onclick="setCalcMode('3x3-cofactor')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-heading font-semibold text-slate-300 hover:text-white transition">
+                            มิติ $3 \times 3$ (โคแฟกเตอร์)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-6 sm:p-8 space-y-6">
+                <!-- Preset & Filter Controls -->
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-200">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-sm font-semibold text-slate-700 mr-1">ตัวอย่างเมทริกซ์:</span>
+                        <button onclick="applyPreset('default')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-indigo-50 text-indigo-800 border border-indigo-200 hover:bg-indigo-100 transition">ค่ามาตรฐาน</button>
+                        <button onclick="applyPreset('negative')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">ค่าติดลบ</button>
+                        <button onclick="applyPreset('zero-row')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">แถวเป็นศูนย์</button>
+                        <button onclick="applyPreset('same-rows')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">2 แถวเหมือนกัน</button>
+                        <button onclick="applyPreset('identity')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">เอกลักษณ์ $I$</button>
+                        <button onclick="applyPreset('random')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">🎲 สุ่มตัวเลข</button>
+                    </div>
+
+                    <!-- Diagonal Layer Filter (for diagonal modes) -->
+                    <div id="arrow-filter-controls" class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs font-semibold text-slate-500">แสดงลูกศร:</span>
+                        <button onclick="setArrowFilter('all')" id="filter-all" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-white transition">ทั้งหมด</button>
+                        <button onclick="setArrowFilter('down')" id="filter-down" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition">↘ สีน้ำเงิน (ลง +)</button>
+                        <button onclick="setArrowFilter('up')" id="filter-up" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">↗ สีแดง (ขึ้น −)</button>
+                        <button onclick="stepThroughDiagonals()" id="btn-step-diag" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition">▶ ไล่ทีละเส้น</button>
+                    </div>
+                </div>
+
+                <!-- Visual Stage for Diagonal Arrow Diagram (2x2 and 3x3 Sarrus) -->
+                <div id="diagonal-stage-wrapper" class="space-y-6">
+                    <div class="bg-slate-50 rounded-2xl border border-slate-200/90 p-5 sm:p-8 overflow-x-auto">
+                        <div class="flex flex-col items-center justify-center min-w-max mx-auto">
+                            <!-- Legend Header -->
+                            <div class="flex flex-wrap items-center justify-center gap-4 mb-5 text-xs sm:text-sm">
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-100/80 text-blue-900 font-semibold">
+                                    <span class="w-3 h-3 rounded-full bg-blue-600 inline-block"></span>
+                                    ลูกศรสีน้ำเงิน: คูณทแยงลง (เครื่องหมาย $+$)
+                                </span>
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-100/80 text-rose-900 font-semibold">
+                                    <span class="w-3 h-3 rounded-full bg-rose-600 inline-block"></span>
+                                    ลูกศรสีแดง: คูณทแยงขึ้น (เครื่องหมาย $-$)
+                                </span>
+                            </div>
+
+                            <!-- Matrix + Extended Sarrus Columns + SVG Overlay -->
+                            <div class="relative inline-flex items-center select-none" id="visual-matrix-board">
+                                <!-- Left determinant bar -->
+                                <div class="w-1.5 self-stretch bg-slate-800 rounded-full mr-2"></div>
+
+                                <!-- Main Editable Grid -->
+                                <div id="main-matrix-grid" class="relative z-10 grid gap-3"></div>
+
+                                <!-- Right determinant bar -->
+                                <div class="w-1.5 self-stretch bg-slate-800 rounded-full ml-2"></div>
+
+                                <!-- Extended Sarrus Columns (Only for 3x3 Sarrus) -->
+                                <div id="sarrus-extension-wrapper" class="hidden items-center ml-3 pl-3 border-l-2 border-dashed border-slate-300">
+                                    <div id="sarrus-ext-grid" class="relative z-10 grid gap-3"></div>
+                                </div>
+
+                                <!-- Crisp SVG Diagonal Overlay -->
+                                <svg id="diagonal-svg-overlay" class="absolute inset-0 w-full h-full pointer-events-none z-20 overflow-visible">
+                                    <defs>
+                                        <marker id="arrow-blue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2563eb" />
+                                        </marker>
+                                        <marker id="arrow-red" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#e11d48" />
+                                        </marker>
+                                    </defs>
+                                    <g id="svg-lines-group"></g>
+                                </svg>
+                            </div>
+
+                            <p class="text-xs text-slate-500 mt-4">
+                                สามารถคลิกแก้ตัวเลขในช่องเมทริกซ์ได้โดยตรง หรือคลิกที่แถบสมการด้านล่างเพื่อเน้นเฉพาะเส้นทแยงมุมนั้นๆ
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Diagonal Breakdown Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="diagonal-breakdown-cards">
+                        <!-- Downward (Blue) Card -->
+                        <div class="rounded-2xl border border-blue-200 bg-blue-50/50 p-4 sm:p-5 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="font-heading font-bold text-blue-900 text-sm sm:text-base flex items-center gap-2">
+                                    <span class="w-3 h-3 rounded-full bg-blue-600"></span>
+                                    ผลรวมคูณทแยงลง (สีน้ำเงิน : $+$)
+                                </span>
+                                <span id="blue-sum-badge" class="font-mono font-bold text-blue-800 bg-white px-2.5 py-0.5 rounded-lg border border-blue-200 text-sm">0</span>
+                            </div>
+                            <div id="blue-terms-list" class="space-y-1.5 text-sm font-mono text-slate-800"></div>
+                        </div>
+
+                        <!-- Upward (Red) Card -->
+                        <div class="rounded-2xl border border-rose-200 bg-rose-50/50 p-4 sm:p-5 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="font-heading font-bold text-rose-900 text-sm sm:text-base flex items-center gap-2">
+                                    <span class="w-3 h-3 rounded-full bg-rose-600"></span>
+                                    ผลรวมคูณทแยงขึ้น (สีแดง : $-$)
+                                </span>
+                                <span id="red-sum-badge" class="font-mono font-bold text-rose-800 bg-white px-2.5 py-0.5 rounded-lg border border-rose-200 text-sm">0</span>
+                            </div>
+                            <div id="red-terms-list" class="space-y-1.5 text-sm font-mono text-slate-800"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visual Stage for 3x3 Cofactor Expansion -->
+                <div id="cofactor-stage-wrapper" class="hidden space-y-6">
+                    <div class="bg-slate-50 rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-base sm:text-lg">เลือกแถวหรือหลักที่ต้องการกระจายโคแฟกเตอร์</h3>
+                                <p class="text-xs sm:text-sm text-slate-600">เคล็ดลับ: เลือกแถวหรือหลักที่มีเลข $0$ มากที่สุดจะช่วยลดขั้นตอนการคำนวณได้มาก</p>
+                            </div>
+                            <div class="flex flex-wrap gap-1.5">
+                                <button onclick="selectCofactorLine('row', 0)" id="cof-btn-row-0" class="cof-sel-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white">แถวที่ 1 ($R_1$)</button>
+                                <button onclick="selectCofactorLine('row', 1)" id="cof-btn-row-1" class="cof-sel-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700">แถวที่ 2 ($R_2$)</button>
+                                <button onclick="selectCofactorLine('row', 2)" id="cof-btn-row-2" class="cof-sel-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700">แถวที่ 3 ($R_3$)</button>
+                                <button onclick="selectCofactorLine('col', 0)" id="cof-btn-col-0" class="cof-sel-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700">หลักที่ 1 ($C_1$)</button>
+                                <button onclick="selectCofactorLine('col', 1)" id="cof-btn-col-1" class="cof-sel-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700">หลักที่ 2 ($C_2$)</button>
+                                <button onclick="selectCofactorLine('col', 2)" id="cof-btn-col-2" class="cof-sel-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700">หลักที่ 3 ($C_3$)</button>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col lg:flex-row items-center justify-center gap-8">
+                            <!-- Editable 3x3 Matrix with Active Row/Col Highlight -->
+                            <div class="flex flex-col items-center">
+                                <span class="text-xs font-semibold text-slate-500 mb-2">เมทริกซ์ $A$ (แก้ตัวเลขได้)</span>
+                                <div class="det-bars bg-white rounded-lg shadow-sm">
+                                    <div id="cofactor-matrix-grid" class="grid grid-cols-3 gap-2.5"></div>
+                                </div>
+                            </div>
+
+                            <!-- Sign Pattern Reference -->
+                            <div class="flex flex-col items-center">
+                                <span class="text-xs font-semibold text-slate-500 mb-2">ตารางเครื่องหมาย $(-1)^{i+j}$</span>
+                                <div class="det-bars bg-white rounded-lg shadow-sm">
+                                    <div class="grid grid-cols-3 gap-2 text-center font-mono font-bold text-sm">
+                                        <span class="w-9 h-9 rounded bg-blue-50 text-blue-700 flex items-center justify-center">+</span>
+                                        <span class="w-9 h-9 rounded bg-rose-50 text-rose-700 flex items-center justify-center">−</span>
+                                        <span class="w-9 h-9 rounded bg-blue-50 text-blue-700 flex items-center justify-center">+</span>
+                                        <span class="w-9 h-9 rounded bg-rose-50 text-rose-700 flex items-center justify-center">−</span>
+                                        <span class="w-9 h-9 rounded bg-blue-50 text-blue-700 flex items-center justify-center">+</span>
+                                        <span class="w-9 h-9 rounded bg-rose-50 text-rose-700 flex items-center justify-center">−</span>
+                                        <span class="w-9 h-9 rounded bg-blue-50 text-blue-700 flex items-center justify-center">+</span>
+                                        <span class="w-9 h-9 rounded bg-rose-50 text-rose-700 flex items-center justify-center">−</span>
+                                        <span class="w-9 h-9 rounded bg-blue-50 text-blue-700 flex items-center justify-center">+</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 3 Minor Sub-determinant Cards -->
+                        <div id="cofactor-minors-cards" class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2"></div>
+                    </div>
+                </div>
+
+                <!-- Final Determinant Result Banner -->
+                <div class="rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-inner">
+                    <div class="space-y-1">
+                        <div class="text-xs uppercase tracking-wider text-indigo-300 font-semibold">สมการสรุปผลลัพธ์</div>
+                        <div id="final-formula-summary" class="font-mono text-sm sm:text-base text-slate-200 overflow-x-auto">
+                            <!-- Filled dynamically -->
+                        </div>
+                    </div>
+                    <div class="shrink-0 bg-white/10 border border-white/20 rounded-2xl px-5 py-3 text-center">
+                        <div class="text-xs text-slate-300">ค่าดีเทอร์มิแนนต์</div>
+                        <div class="font-heading font-bold text-2xl sm:text-3xl text-amber-300">
+                            $\det(A) =$ <span id="final-det-value" class="font-mono">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: คำถามหลังการทดลอง 5 ข้อ -->
+        <section id="post-test" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8 scroll-mt-20">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 font-heading font-bold flex items-center justify-center text-lg">4</span>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">คำถามหลังการทดลอง (5 ข้อ)</h2>
+                        <p class="text-sm text-slate-500">เลือกคำตอบเพื่อตรวจสอบความเข้าใจทันที และกดดูวิธีคิดอย่างละเอียด</p>
+                    </div>
+                </div>
+                <button onclick="toggleAllAnswers('post')" class="self-start sm:self-auto px-4 py-2 rounded-xl text-sm font-medium bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition">
+                    เปิด/ปิด เฉลยทั้งหมด
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <!-- Question 1 -->
+                <div class="border border-slate-200 rounded-2xl p-5 bg-slate-50/40 hover:border-indigo-300 transition">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="font-medium text-slate-900 text-base sm:text-lg">
+                            <span class="font-heading font-bold text-indigo-700 mr-1.5">ข้อ 1.</span>
+                            จงหา $\det(A)$ เมื่อ $A = \begin{bmatrix} 4 & -2 \\ 3 & 5 \end{bmatrix}$
+                        </div>
+                        <button onclick="toggleAnswer('post-1')" class="shrink-0 self-start sm:self-center px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-indigo-600 hover:text-white hover:border-indigo-600 transition">
+                            ดูเฉลย / วิธีคิด
+                        </button>
+                    </div>
+                    <div class="mt-3 flex flex-wrap items-center gap-2">
+                        <span class="text-xs text-slate-500">เลือกคำตอบ:</span>
+                        <button onclick="checkMCQ(this, 'post-1', false)" class="px-3 py-1 rounded-lg text-xs border border-slate-300 bg-white hover:bg-slate-100">$14$</button>
+                        <button onclick="checkMCQ(this, 'post-1', true)" class="px-3 py-1 rounded-lg text-xs border border-slate-300 bg-white hover:bg-slate-100">$26$</button>
+                        <button onclick="checkMCQ(this, 'post-1', false)" class="px-3 py-1 rounded-lg text-xs border border-slate-300 bg-white hover:bg-slate-100">$-26$</button>
+                        <button onclick="checkMCQ(this, 'post-1', false)" class="px-3 py-1 rounded-lg text-xs border border-slate-300 bg-white hover:bg-slate-100">$20$</button>
+                        <span id="feedback-post-1" class="text-xs font-semibold ml-1"></span>
+                    </div>
+                    <div id="ans-post-1" class="hidden mt-4 pt-4 border-t border-slate-200 text-slate-700 bg-indigo-50/70 rounded-xl p-4 space-y-1.5 text-sm sm:text-base">
+                        <div class="font-bold text-indigo-900">เฉลย: $\det(A) = 26$</div>
+                        <div>
+                            $$\det(A) = {\color{#2563eb}(4)(5)} - {\color{#e11d48}(3)(-2)} = 20 - (-6) = 20 + 6 = 26$$
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question 2 -->
+                <div class="border border-slate-200 rounded-2xl p-5 bg-slate-50/40 hover:border-indigo-300 transition">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="font-medium text-slate-900 text-base sm:text-lg">
+                            <span class="font-heading font-bold text-indigo-700 mr-1.5">ข้อ 2.</span>
+                            เมทริกซ์ที่ไม่ใช่เมทริกซ์จัตุรัสสามารถหาค่าดีเทอร์มิแนนต์ได้หรือไม่
+                        </div>
+                        <button onclick="toggleAnswer('post-2')" class="shrink-0 self-start sm:self-center px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-indigo-600 hover:text-white hover:border-indigo-600 transition">
+                            ดูเฉลย / วิธีคิด
+                        </button>
+                    </div>
+                    <div class="mt-3 flex flex-wrap items-center gap-2">
+                        <span class="text-xs text-slate-500">เลือกคำตอบ:</span>
+                        <button onclick="checkMCQ(this, 'post-2', false)" class="px-3 py-1 rounded-lg text-xs border border-slate-300 bg-white hover:bg-slate-100">หาได้เสมอ</button>
+                        <button onclick="checkMCQ(this, 'post-2', true)" class="px-3 py-1 rounded-lg text-xs border border-slate-300 bg-white hover:bg-slate-100">ไม่ได้ (นิยามไม่ได้)</button>
+                        <button onclick="checkMCQ(this, 'post-2', false)" class="px-3 py-1 rounded-lg text-xs border border-slate-300 bg-white hover:bg-slate-100">หาได้เฉพาะมิติ $2 \times 3$</button>
+                        <span id="feedback-post-2" class="text-xs font-semibold ml-1"></span>
+                    </div>
+                    <div id="ans-post-2" class="hidden mt-4 pt-4 border-t border-slate-200 text-slate-700 bg-indigo-50/70 rounded-xl p-4 space-y-1 text-sm sm:text-base">
+                        <div class="font-bold text-indigo-900">เฉลย: ไม่ได้</div>
+                        <p>
+                            ดีเทอร์มิแนนต์นิยามเฉพาะสำหรับ <strong>เมทริกซ์จัตุรัส (Square Matrix)</strong> ที่มีมิติ $n \times n$ เท่านั้น เมทริกซ์สี่เหลี่ยมผืนผ้าที่ไม่ใช่จัตุรัส (เช่น $2 \times 3$ หรือ $3 \times 2$) ไม่สามารถหาค่าดีเทอร์มิแนนต์ได้
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Question 3 -->
+                <div class="border border-slate-200 rounded-2xl p-5 bg-slate-50/40 hover:border-indigo-300 transition">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="font-medium text-slate-900 text-base sm:text-lg">
+                            <span class="font-heading font-bold text-indigo-700 mr-1.5">ข้อ 3.</span>
+                            กฎของซารรัส (Sarrus's Rule) ใช้สำหรับเมทริกซ์มิติใดเท่านั้น
+                        </div>
+                        <button onclick="toggleAnswer('post-3')" class="shrink-0 self-start sm:self-center px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-indigo-600 hover:text-white hover:border-indigo-600 transition">
+                            ดูเฉลย / วิธีคิด
+                        </button>
+                    </div>
+                    <div class="mt-3 flex flex-wrap items-center gap-2">
+                        <span class="text-xs text-slate-500">เลือกคำตอบ:</span>
+                        <button onclick="checkMCQ(this, 'post-3', false)" class="px-3 py-1 rounded-lg text-xs border border-slate-300 bg-white hover:bg-slate-100">มิติ $2 \times 2$</button>
+                        <button onclick="checkMCQ(this, 'post-3', true)" class="px-3 py-1 rounded-lg text-xs border border-slate-300 bg-white hover:bg-slate-100">มิติ $3 \times 3$ เท่านั้น</button>
+                        <button onclick="checkMCQ(this, 'post-3', false)" class="px-3 py-1 rounded-lg text-xs border border-slate-300 bg-white hover:bg-slate-100">ทุกมิติ $n \times n$</button>
+                        <span id="feedback-post-3" class="text-xs font-semibold ml-1"></span>
+                    </div>
+                    <div id="ans-post-3" class="hidden mt-4 pt-4 border-t border-slate-200 text-slate-700 bg-indigo-50/70 rounded-xl p-4 space-y-1 text-sm sm:text-base">
+                        <div class="font-bold text-indigo-900">เฉลย: ใช้ได้เฉพาะเมทริกซ์มิติ $3 \times 3$ เท่านั้น</div>
+                        <p>
+                            การต่อเพิ่ม 2 หลักแรกแล้วคูณทแยงลง 3 เส้น ลบคูณทแยงขึ้น 3 เส้น เป็นเทคนิคเฉพาะสำหรับเมทริกซ์มิติ $3 \times 3$ เท่านั้น หากเป็นมิติ $4 \times 4$ ขึ้นไปจะต้องใช้วิธีการกระจายโคแฟกเตอร์หรือการดำเนินการตามแถว
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Question 4 -->
+                <div class="border border-slate-200 rounded-2xl p-5 bg-slate-50/40 hover:border-indigo-300 transition">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="font-medium text-slate-900 text-base sm:text-lg">
+                            <span class="font-heading font-bold text-indigo-700 mr-1.5">ข้อ 4.</span>
+                            ถ้าเมทริกซ์มีแถวใดแถวหนึ่งเป็นศูนย์ทั้งหมด ค่าดีเทอร์มิแนนต์จะเป็นเท่าใด
+                        </div>
+                        <button onclick="toggleAnswer('post-4')" class="shrink-0 self-start sm:self-center px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-indigo-600 hover:text-white hover:border-indigo-600 transition">
+                            ดูเฉลย / วิธีคิด
+                        </button>
+                    </div>
+                    <div class="mt-3 flex flex-wrap items-center gap-2">
+                        <span class="text-xs text-slate-500">เลือกคำตอบ:</span>
+                        <button onclick="checkMCQ(this, 'post-4', true)" class="px-3 py-1 rounded-lg text-xs border border-slate-300 bg-white hover:bg-slate-100">$0$</button>
+                        <button onclick="checkMCQ(this, 'post-4', false)" class="px-3 py-1 rounded-lg text-xs border border-slate-300 bg-white hover:bg-slate-100">$1$</button>
+                        <button onclick="checkMCQ(this, 'post-4', false)" class="px-3 py-1 rounded-lg text-xs border border-slate-300 bg-white hover:bg-slate-100">$-1$</button>
+                        <button onclick="checkMCQ(this, 'post-4', false)" class="px-3 py-1 rounded-lg text-xs border border-slate-300 bg-white hover:bg-slate-100">หาค่าไม่ได้</button>
+                        <span id="feedback-post-4" class="text-xs font-semibold ml-1"></span>
+                    </div>
+                    <div id="ans-post-4" class="hidden mt-4 pt-4 border-t border-slate-200 text-slate-700 bg-indigo-50/70 rounded-xl p-4 space-y-1 text-sm sm:text-base">
+                        <div class="font-bold text-indigo-900">เฉลย: เท่ากับ $0$ เสมอ</div>
+                        <p>
+                            <strong>เหตุผล:</strong> ทุกเส้นทแยงมุมจะต้องพาดผ่านสมาชิกในแถวที่เป็นศูนย์อย่างน้อย 1 ตัว ทำให้ผลคูณของทุกเส้นเป็น $0$ หรือหากกระจายโคแฟกเตอร์ตามแถวนั้นจะได้ $0 \cdot C_{i1} + 0 \cdot C_{i2} + 0 \cdot C_{i3} = 0$
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Question 5 -->
+                <div class="border border-slate-200 rounded-2xl p-5 bg-slate-50/40 hover:border-indigo-300 transition">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="font-medium text-slate-900 text-base sm:text-lg">
+                            <span class="font-heading font-bold text-indigo-700 mr-1.5">ข้อ 5.</span>
+                            จงหา $\det(I_3)$ เมื่อ $I_3$ เป็นเมทริกซ์เอกลักษณ์มิติ $3 \times 3$
+                        </div>
+                        <button onclick="toggleAnswer('post-5')" class="shrink-0 self-start sm:self-center px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-indigo-600 hover:text-white hover:border-indigo-600 transition">
+                            ดูเฉลย / วิธีคิด
+                        </button>
+                    </div>
+                    <div class="mt-3 flex flex-wrap items-center gap-2">
+                        <span class="text-xs text-slate-500">เลือกคำตอบ:</span>
+                        <button onclick="checkMCQ(this, 'post-5', false)" class="px-3 py-1 rounded-lg text-xs border border-slate-300 bg-white hover:bg-slate-100">$0$</button>
+                        <button onclick="checkMCQ(this, 'post-5', true)" class="px-3 py-1 rounded-lg text-xs border border-slate-300 bg-white hover:bg-slate-100">$1$</button>
+                        <button onclick="checkMCQ(this, 'post-5', false)" class="px-3 py-1 rounded-lg text-xs border border-slate-300 bg-white hover:bg-slate-100">$3$</button>
+                        <button onclick="checkMCQ(this, 'post-5', false)" class="px-3 py-1 rounded-lg text-xs border border-slate-300 bg-white hover:bg-slate-100">$-1$</button>
+                        <span id="feedback-post-5" class="text-xs font-semibold ml-1"></span>
+                    </div>
+                    <div id="ans-post-5" class="hidden mt-4 pt-4 border-t border-slate-200 text-slate-700 bg-indigo-50/70 rounded-xl p-4 space-y-1.5 text-sm sm:text-base">
+                        <div class="font-bold text-indigo-900">เฉลย: $\det(I_3) = 1$</div>
+                        <div>
+                            $$I_3 = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{bmatrix} \implies \det(I_3) = (1 \cdot 1 \cdot 1 + 0 + 0) - (0 + 0 + 0) = 1$$
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5: คำถามสรุป 5 ข้อ -->
+        <section id="summary-questions" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8 scroll-mt-20">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 font-heading font-bold flex items-center justify-center text-lg">5</span>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">คำถามสรุปแนวคิด (5 ข้อ)</h2>
+                        <p class="text-sm text-slate-500">สรุปความหมายทางเรขาคณิต สมบัติการสลับแถว โคแฟกเตอร์ และตัวอย่างประกอบ</p>
+                    </div>
+                </div>
+                <button onclick="toggleAllAnswers('sum')" class="self-start sm:self-auto px-4 py-2 rounded-xl text-sm font-medium bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition">
+                    เปิด/ปิด แนวคำตอบทั้งหมด
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4">
+                <!-- Summary Q1 -->
+                <div class="rounded-2xl border border-slate-200 p-5 bg-gradient-to-r from-white to-slate-50/70">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <h3 class="font-medium text-slate-900 text-base sm:text-lg">
+                            <span class="font-heading font-bold text-blue-700 mr-1.5">1.</span>
+                            ค่าดีเทอร์มิแนนต์มีความหมายทางเรขาคณิตอย่างไร (เช่น พื้นที่หรือปริมาตร)
+                        </h3>
+                        <button onclick="toggleAnswer('sum-1')" class="shrink-0 self-start sm:self-center px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 transition">
+                            ดูแนวคำตอบ
+                        </button>
+                    </div>
+                    <div id="ans-sum-1" class="hidden mt-4 pt-4 border-t border-slate-200 text-slate-700 bg-blue-50/60 rounded-xl p-4 space-y-2 text-sm sm:text-base">
+                        <p>ค่าสัมบูรณ์ของดีเทอร์มิแนนต์ ($|\det(A)|$) บอกขนาดของพื้นที่หรือปริมาตรที่เกิดจากเวกเตอร์แถว (หรือเวกเตอร์หลัก) ของเมทริกซ์:</p>
+                        <ul class="list-disc list-inside space-y-1 ml-1">
+                            <li><strong>ในระบบ 2 มิติ ($2 \times 2$):</strong> $|\det(A)|$ คือ <strong>พื้นที่ของรูปสี่เหลี่ยมด้านขนาน (Parallelogram)</strong> ที่ล้อมรอบด้วยเวกเตอร์ทั้งสองของเมทริกซ์</li>
+                            <li><strong>ในระบบ 3 มิติ ($3 \times 3$):</strong> $|\det(A)|$ คือ <strong>ปริมาตรของทรงสี่เหลี่ยมด้านขนาน (Parallelepiped)</strong> ที่สร้างจากเวกเตอร์ทั้งสาม</li>
+                            <li>นอกจากนี้ ในการแปลงเชิงเส้น (Linear Transformation) ค่า $|\det(A)|$ ยังเป็นตัวประกอบการขยาย (Scaling Factor) ของพื้นที่หรือปริมาตรหลังการแปลง</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Summary Q2 -->
+                <div class="rounded-2xl border border-slate-200 p-5 bg-gradient-to-r from-white to-slate-50/70">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <h3 class="font-medium text-slate-900 text-base sm:text-lg">
+                            <span class="font-heading font-bold text-blue-700 mr-1.5">2.</span>
+                            ถ้าสลับแถวกัน 1 ครั้งในเมทริกซ์ ค่าดีเทอร์มิแนนต์จะเปลี่ยนแปลงอย่างไร
+                        </h3>
+                        <button onclick="toggleAnswer('sum-2')" class="shrink-0 self-start sm:self-center px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 transition">
+                            ดูแนวคำตอบ
+                        </button>
+                    </div>
+                    <div id="ans-sum-2" class="hidden mt-4 pt-4 border-t border-slate-200 text-slate-700 bg-blue-50/60 rounded-xl p-4 space-y-1.5 text-sm sm:text-base">
+                        <div class="font-bold text-indigo-950">เครื่องหมายของดีเทอร์มิแนนต์จะเปลี่ยนเป็นตรงกันข้าม ($\det(B) = -\det(A)$)</div>
+                        <p>
+                            หากนำเมทริกซ์ $A$ มาสลับแถวคู่ใดคู่หนึ่งเพียง 1 ครั้ง ได้เป็นเมทริกซ์ใหม่ $B$ ขนาดของค่าดีเทอร์มิแนนต์จะยังคงเท่าเดิม แต่เครื่องหมายจะกลับจากบวกเป็นลบ หรือจากลบเป็นบวก (เช่น เดิม $\det(A) = 7$ หลังสลับแถว 1 ครั้งจะได้ $\det(B) = -7$)
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Summary Q3 -->
+                <div class="rounded-2xl border border-slate-200 p-5 bg-gradient-to-r from-white to-slate-50/70">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <h3 class="font-medium text-slate-900 text-base sm:text-lg">
+                            <span class="font-heading font-bold text-blue-700 mr-1.5">3.</span>
+                            โคแฟกเตอร์ $C_{ij}$ คำนวณจากสูตรใด และมีความสัมพันธ์กับไมเนอร์ (Minor) อย่างไร
+                        </h3>
+                        <button onclick="toggleAnswer('sum-3')" class="shrink-0 self-start sm:self-center px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 transition">
+                            ดูแนวคำตอบ
+                        </button>
+                    </div>
+                    <div id="ans-sum-3" class="hidden mt-4 pt-4 border-t border-slate-200 text-slate-700 bg-blue-50/60 rounded-xl p-4 space-y-1.5 text-sm sm:text-base">
+                        <div class="font-bold text-indigo-950 text-center py-1">
+                            $$C_{ij} = (-1)^{i+j} M_{ij}$$
+                        </div>
+                        <p>
+                            <strong>ความสัมพันธ์:</strong> ไมเนอร์ $M_{ij}$ คือค่าดีเทอร์มิแนนต์ของเมทริกซ์ย่อยที่ได้จากการ <strong>ตัดแถวที่ $i$ และหลักที่ $j$ ทิ้ง</strong> ส่วนโคแฟกเตอร์ $C_{ij}$ คือการนำค่าไมเนอร์ $M_{ij}$ มาคูณด้วยเครื่องหมายประจำตำแหน่ง $(-1)^{i+j}$ (ถ้า $i+j$ เป็นเลขคู่ จะได้ $+M_{ij}$ แต่ถ้า $i+j$ เป็นเลขคี่ จะได้ $-M_{ij}$)
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Summary Q4 -->
+                <div class="rounded-2xl border border-slate-200 p-5 bg-gradient-to-r from-white to-slate-50/70">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <h3 class="font-medium text-slate-900 text-base sm:text-lg">
+                            <span class="font-heading font-bold text-blue-700 mr-1.5">4.</span>
+                            ถ้าเมทริกซ์ $A$ มีสองแถวที่เหมือนกันทุกประการ จงทำนายค่า $\det(A)$
+                        </h3>
+                        <button onclick="toggleAnswer('sum-4')" class="shrink-0 self-start sm:self-center px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 transition">
+                            ดูแนวคำตอบ
+                        </button>
+                    </div>
+                    <div id="ans-sum-4" class="hidden mt-4 pt-4 border-t border-slate-200 text-slate-700 bg-blue-50/60 rounded-xl p-4 space-y-1.5 text-sm sm:text-base">
+                        <div class="font-bold text-indigo-950">ทำนายผล: $\det(A) = 0$ เสมอ</div>
+                        <p>
+                            <strong>พิสูจน์จากสมบัติการสลับแถว:</strong> เมื่อสลับสองแถวที่เหมือนกันทุกประการ เมทริกซ์ที่ได้ยังคงเป็นเมทริกซ์ $A$ ตัวเดิม แต่จากสมบัติข้อ 2 ค่าดีเทอร์มิแนนต์ต้องเปลี่ยนเครื่องหมายเป็น $-\det(A)$ ดังนั้น:
+                            $$\det(A) = -\det(A) \implies 2\det(A) = 0 \implies \det(A) = 0$$
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Summary Q5 -->
+                <div class="rounded-2xl border border-slate-200 p-5 bg-gradient-to-r from-white to-slate-50/70">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <h3 class="font-medium text-slate-900 text-base sm:text-lg">
+                            <span class="font-heading font-bold text-blue-700 mr-1.5">5.</span>
+                            ค่าดีเทอร์มิแนนต์สามารถมีค่าติดลบได้หรือไม่ ยกตัวอย่าง
+                        </h3>
+                        <button onclick="toggleAnswer('sum-5')" class="shrink-0 self-start sm:self-center px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 transition">
+                            ดูแนวคำตอบ & ตัวอย่าง
+                        </button>
+                    </div>
+                    <div id="ans-sum-5" class="hidden mt-4 pt-4 border-t border-slate-200 text-slate-700 bg-blue-50/60 rounded-xl p-4 space-y-2 text-sm sm:text-base">
+                        <div class="font-bold text-indigo-950">สามารถมีค่าติดลบได้</div>
+                        <p>
+                            เกิดขึ้นเมื่อผลคูณทแยงลงมีค่าน้อยกว่าผลคูณทแยงขึ้น (ทางเรขาคณิตเครื่องหมายลบแสดงถึงการกลับทิศทาง หรือ Orientation ของระบบพิกัด)
+                        </p>
+                        <div class="bg-white border border-blue-200 rounded-lg p-3 overflow-x-auto">
+                            <strong>ตัวอย่าง:</strong> กำหนด $A = \begin{bmatrix} 1 & 4 \\ 3 & 2 \end{bmatrix}$ จะได้:
+                            $$\det(A) = {\color{#2563eb}(1)(2)} - {\color{#e11d48}(3)(4)} = 2 - 12 = -10$$
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer (Mandatory exact container width class) -->
+    <footer class="bg-slate-900 text-slate-400 border-t border-slate-800 mt-auto">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
+            <div>
+                <span class="font-heading font-semibold text-white">บทที่ 4: ดีเทอร์มิแนนต์ (Determinant) มิติ $2 \times 2$ และ $3 \times 3$</span>
+                <p class="text-xs text-slate-400 mt-0.5">สื่อการเรียนรู้คณิตศาสตร์เชิงโต้ตอบ • รองรับการแสดงผลสมการมาตรฐาน KaTeX</p>
+            </div>
+            <a href="#" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition">
+                ↑ กลับขึ้นด้านบน
+            </a>
+        </div>
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        function renderMathInNode(element = document.body) {
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(element, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false },
+                        { left: '\\(', right: '\\)', display: false },
+                        { left: '\\[', right: '\\]', display: true }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        // ==========================================
+        // INTERACTIVE DETERMINANT CALCULATOR STATE
+        // ==========================================
+        let calcMode = '2x2'; // '2x2' | '3x3-sarrus' | '3x3-cofactor'
+        let arrowFilter = 'all'; // 'all' | 'down' | 'up'
+        let highlightedDiagId = null; // e.g., 'down-0', 'up-1'
+        let stepTimer = null;
+
+        let mat2 = [
+            [4, -2],
+            [3, 5]
+        ];
+
+        let mat3 = [
+            [2, 1, 3],
+            [0, 4, -1],
+            [1, 2, 2]
+        ];
+
+        let cofactorLine = { type: 'row', index: 0 };
+
+        function setCalcMode(mode) {
+            stopStepTimer();
+            calcMode = mode;
+            highlightedDiagId = null;
+
+            // Update Mode Tab Buttons
+            ['2x2', '3x3-sarrus', '3x3-cofactor'].forEach(m => {
+                const btn = document.getElementById(`mode-${m}`);
+                if (m === mode) {
+                    btn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-heading font-semibold bg-white text-indigo-950 shadow transition';
+                } else {
+                    btn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-heading font-semibold text-slate-300 hover:text-white transition';
+                }
+            });
+
+            const diagWrapper = document.getElementById('diagonal-stage-wrapper');
+            const cofWrapper = document.getElementById('cofactor-stage-wrapper');
+            const filterControls = document.getElementById('arrow-filter-controls');
+
+            if (mode === '3x3-cofactor') {
+                diagWrapper.classList.add('hidden');
+                filterControls.classList.add('hidden');
+                cofWrapper.classList.remove('hidden');
+                renderCofactorStage();
+            } else {
+                cofWrapper.classList.add('hidden');
+                diagWrapper.classList.remove('hidden');
+                filterControls.classList.remove('hidden');
+                renderDiagonalStage();
+            }
+        }
+
+        function applyPreset(type) {
+            stopStepTimer();
+            highlightedDiagId = null;
+            if (calcMode === '2x2') {
+                if (type === 'default') mat2 = [[4, -2], [3, 5]];
+                else if (type === 'negative') mat2 = [[1, 4], [3, 2]];
+                else if (type === 'zero-row') mat2 = [[0, 0], [5, -3]];
+                else if (type === 'same-rows') mat2 = [[3, -1], [3, -1]];
+                else if (type === 'identity') mat2 = [[1, 0], [0, 1]];
+                else if (type === 'random') {
+                    mat2 = [
+                        [randInt(-5, 6), randInt(-5, 6)],
+                        [randInt(-5, 6), randInt(-5, 6)]
+                    ];
+                }
+            } else {
+                if (type === 'default') mat3 = [[2, 1, 3], [0, 4, -1], [1, 2, 2]];
+                else if (type === 'negative') mat3 = [[1, 3, 2], [4, 1, 0], [2, 5, 1]];
+                else if (type === 'zero-row') mat3 = [[3, -2, 5], [0, 0, 0], [4, 1, -1]];
+                else if (type === 'same-rows') mat3 = [[2, -1, 4], [5, 0, 3], [2, -1, 4]];
+                else if (type === 'identity') mat3 = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+                else if (type === 'random') {
+                    mat3 = Array.from({ length: 3 }, () => [randInt(-4, 5), randInt(-4, 5), randInt(-4, 5)]);
+                }
+            }
+
+            if (calcMode === '3x3-cofactor') {
+                renderCofactorStage();
+            } else {
+                renderDiagonalStage();
+            }
+        }
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function setArrowFilter(filter) {
+            stopStepTimer();
+            arrowFilter = filter;
+            highlightedDiagId = null;
+
+            ['all', 'down', 'up'].forEach(f => {
+                const btn = document.getElementById(`filter-${f}`);
+                if (f === filter) {
+                    if (f === 'all') btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-white transition';
+                    if (f === 'down') btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white transition';
+                    if (f === 'up') btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 text-white transition';
+                } else {
+                    if (f === 'all') btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+                    if (f === 'down') btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition';
+                    if (f === 'up') btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition';
+                }
+            });
+
+            drawDiagonalArrows();
+        }
+
+        function stepThroughDiagonals() {
+            if (stepTimer) {
+                stopStepTimer();
+                return;
+            }
+            arrowFilter = 'all';
+            const ids = calcMode === '2x2'
+                ? ['down-0', 'up-0']
+                : ['down-0', 'down-1', 'down-2', 'up-0', 'up-1', 'up-2'];
+
+            let idx = 0;
+            const btn = document.getElementById('btn-step-diag');
+            btn.textContent = '⏸ หยุดไล่เส้น';
+            btn.classList.replace('bg-emerald-600', 'bg-amber-600');
+
+            const tick = () => {
+                highlightedDiagId = ids[idx];
+                drawDiagonalArrows();
+                highlightFormulaRow(ids[idx]);
+                idx = (idx + 1) % ids.length;
+            };
+            tick();
+            stepTimer = setInterval(tick, 1400);
+        }
+
+        function stopStepTimer() {
+            if (stepTimer) {
+                clearInterval(stepTimer);
+                stepTimer = null;
+            }
+            const btn = document.getElementById('btn-step-diag');
+            if (btn) {
+                btn.textContent = '▶ ไล่ทีละเส้น';
+                btn.classList.replace('bg-amber-600', 'bg-emerald-600');
+            }
+        }
+
+        function onMatrixInputChange(r, c, val) {
+            const parsed = parseFloat(val);
+            const num = isNaN(parsed) ? 0 : parsed;
+            if (calcMode === '2x2') {
+                mat2[r][c] = num;
+                // Sync extended columns not needed for 2x2
+                updateDiagonalCalculationsOnly();
+            } else {
+                mat3[r][c] = num;
+                // Update Sarrus extended visual cells if col < 2
+                if (c < 2) {
+                    const extCell = document.getElementById(`ext-cell-${r}-${c}`);
+                    if (extCell) extCell.textContent = num;
+                }
+                if (calcMode === '3x3-sarrus') {
+                    updateDiagonalCalculationsOnly();
+                } else {
+                    renderCofactorStage(false);
+                }
+            }
+        }
+
+        function renderDiagonalStage() {
+            const is2x2 = calcMode === '2x2';
+            const size = is2x2 ? 2 : 3;
+            const mat = is2x2 ? mat2 : mat3;
+
+            const mainGrid = document.getElementById('main-matrix-grid');
+            mainGrid.style.gridTemplateColumns = `repeat(${size}, minmax(3.6rem, 1fr))`;
+
+            let htmlMain = '';
+            for (let r = 0; r < size; r++) {
+                for (let c = 0; c < size; c++) {
+                    htmlMain += `
+                        <input type="number" id="cell-${r}-${c}" value="${mat[r][c]}"
+                            oninput="onMatrixInputChange(${r}, ${c}, this.value)"
+                            aria-label="Row ${r+1} Col ${c+1}"
+                            class="w-14 h-14 sm:w-16 sm:h-16 text-center font-mono font-bold text-lg rounded-xl border-2 border-slate-300 bg-white/90 text-slate-900 shadow-sm focus:outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 transition">
+                    `;
+                }
+            }
+            mainGrid.innerHTML = htmlMain;
+
+            // Sarrus extension columns
+            const extWrapper = document.getElementById('sarrus-extension-wrapper');
+            const extGrid = document.getElementById('sarrus-ext-grid');
+            if (!is2x2) {
+                extWrapper.classList.remove('hidden');
+                extWrapper.classList.add('flex');
+                extGrid.style.gridTemplateColumns = `repeat(2, minmax(3.6rem, 1fr))`;
+                let htmlExt = '';
+                for (let r = 0; r < 3; r++) {
+                    for (let c = 0; c < 2; c++) {
+                        htmlExt += `
+                            <div id="ext-cell-${r}-${c}"
+                                class="w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center font-mono font-semibold text-lg rounded-xl border-2 border-dashed border-slate-300 bg-slate-100/80 text-slate-500">
+                                ${mat3[r][c]}
+                            </div>
+                        `;
+                    }
+                }
+                extGrid.innerHTML = htmlExt;
+            } else {
+                extWrapper.classList.add('hidden');
+                extWrapper.classList.remove('flex');
+                extGrid.innerHTML = '';
+            }
+
+            updateDiagonalCalculationsOnly();
+            // Draw SVG lines after layout paint
+            requestAnimationFrame(() => drawDiagonalArrows());
+        }
+
+        function getDiagonalData() {
+            if (calcMode === '2x2') {
+                const a = Number(mat2[0][0]) || 0;
+                const b = Number(mat2[0][1]) || 0;
+                const c = Number(mat2[1][0]) || 0;
+                const d = Number(mat2[1][1]) || 0;
+                return {
+                    down: [
+                        { id: 'down-0', coords: [[0, 0, 'main'], [1, 1, 'main']], nums: [a, d], prod: a * d }
+                    ],
+                    up: [
+                        { id: 'up-0', coords: [[1, 0, 'main'], [0, 1, 'main']], nums: [c, b], prod: c * b }
+                    ]
+                };
+            } else {
+                const m = mat3.map(row => row.map(v => Number(v) || 0));
+                return {
+                    down: [
+                        { id: 'down-0', coords: [[0, 0, 'main'], [1, 1, 'main'], [2, 2, 'main']], nums: [m[0][0], m[1][1], m[2][2]], prod: m[0][0] * m[1][1] * m[2][2] },
+                        { id: 'down-1', coords: [[0, 1, 'main'], [1, 2, 'main'], [2, 0, 'ext']], nums: [m[0][1], m[1][2], m[2][0]], prod: m[0][1] * m[1][2] * m[2][0] },
+                        { id: 'down-2', coords: [[0, 2, 'main'], [1, 0, 'ext'], [2, 1, 'ext']], nums: [m[0][2], m[1][0], m[2][1]], prod: m[0][2] * m[1][0] * m[2][1] }
+                    ],
+                    up: [
+                        { id: 'up-0', coords: [[2, 0, 'main'], [1, 1, 'main'], [0, 2, 'main']], nums: [m[2][0], m[1][1], m[0][2]], prod: m[2][0] * m[1][1] * m[0][2] },
+                        { id: 'up-1', coords: [[2, 1, 'main'], [1, 2, 'main'], [0, 0, 'ext']], nums: [m[2][1], m[1][2], m[0][0]], prod: m[2][1] * m[1][2] * m[0][0] },
+                        { id: 'up-2', coords: [[2, 2, 'main'], [1, 0, 'ext'], [0, 1, 'ext']], nums: [m[2][2], m[1][0], m[0][1]], prod: m[2][2] * m[1][0] * m[0][1] }
+                    ]
+                };
+            }
+        }
+
+        function fmtNum(n) {
+            return n < 0 ? `(${n})` : `${n}`;
+        }
+
+        function updateDiagonalCalculationsOnly() {
+            const data = getDiagonalData();
+            const blueSum = data.down.reduce((acc, item) => acc + item.prod, 0);
+            const redSum = data.up.reduce((acc, item) => acc + item.prod, 0);
+            const detVal = blueSum - redSum;
+
+            document.getElementById('blue-sum-badge').textContent = blueSum;
+            document.getElementById('red-sum-badge').textContent = redSum;
+            document.getElementById('final-det-value').textContent = detVal;
+
+            // Render Blue Terms
+            const blueList = document.getElementById('blue-terms-list');
+            blueList.innerHTML = data.down.map((d, idx) => `
+                <div data-diag-row="${d.id}"
+                    onmouseenter="hoverSingleDiagonal('${d.id}')"
+                    onmouseleave="clearHoverDiagonal()"
+                    class="diag-formula-row cursor-pointer px-3 py-1.5 rounded-lg bg-white border border-blue-200/80 hover:border-blue-500 flex items-center justify-between transition">
+                    <span>เส้นลงที่ ${idx + 1}: ${d.nums.map(fmtNum).join(' × ')}</span>
+                    <span class="font-bold text-blue-700">= ${d.prod}</span>
+                </div>
+            `).join('');
+
+            // Render Red Terms
+            const redList = document.getElementById('red-terms-list');
+            redList.innerHTML = data.up.map((u, idx) => `
+                <div data-diag-row="${u.id}"
+                    onmouseenter="hoverSingleDiagonal('${u.id}')"
+                    onmouseleave="clearHoverDiagonal()"
+                    class="diag-formula-row cursor-pointer px-3 py-1.5 rounded-lg bg-white border border-rose-200/80 hover:border-rose-500 flex items-center justify-between transition">
+                    <span>เส้นขึ้นที่ ${idx + 1}: ${u.nums.map(fmtNum).join(' × ')}</span>
+                    <span class="font-bold text-rose-700">= ${u.prod}</span>
+                </div>
+            `).join('');
+
+            // Final Formula Summary
+            document.getElementById('final-formula-summary').innerHTML = `
+                det(A) = <span class="text-blue-300 font-bold">(ผลคูณทแยงลง)</span> − <span class="text-rose-300 font-bold">(ผลคูณทแยงขึ้น)</span>
+                = <span class="text-blue-300 font-bold">${fmtNum(blueSum)}</span> − <span class="text-rose-300 font-bold">${fmtNum(redSum)}</span>
+                = <span class="text-amber-300 font-bold">${detVal}</span>
+            `;
+
+            drawDiagonalArrows();
+        }
+
+        function hoverSingleDiagonal(id) {
+            if (stepTimer) return;
+            highlightedDiagId = id;
+            drawDiagonalArrows();
+            highlightFormulaRow(id);
+        }
+
+        function clearHoverDiagonal() {
+            if (stepTimer) return;
+            highlightedDiagId = null;
+            drawDiagonalArrows();
+            highlightFormulaRow(null);
+        }
+
+        function highlightFormulaRow(id) {
+            document.querySelectorAll('.diag-formula-row').forEach(el => {
+                if (id && el.getAttribute('data-diag-row') === id) {
+                    el.classList.add('ring-2', 'ring-amber-400', 'scale-[1.01]');
+                } else {
+                    el.classList.remove('ring-2', 'ring-amber-400', 'scale-[1.01]');
+                }
+            });
+        }
+
+        function drawDiagonalArrows() {
+            const board = document.getElementById('visual-matrix-board');
+            const svgGroup = document.getElementById('svg-lines-group');
+            if (!board || !svgGroup) return;
+
+            const boardRect = board.getBoundingClientRect();
+            const data = getDiagonalData();
+            let svgContent = '';
+
+            const getCellCenter = (r, c, zone) => {
+                const elId = zone === 'main' ? `cell-${r}-${c}` : `ext-cell-${r}-${c}`;
+                const el = document.getElementById(elId);
+                if (!el) return null;
+                const rect = el.getBoundingClientRect();
+                return {
+                    x: rect.left - boardRect.left + rect.width / 2,
+                    y: rect.top - boardRect.top + rect.height / 2
+                };
+            };
+
+            const renderLine = (item, color, markerId, isDown) => {
+                if (arrowFilter === 'down' && !isDown) return;
+                if (arrowFilter === 'up' && isDown) return;
+
+                const pts = item.coords.map(([r, c, z]) => getCellCenter(r, c, z)).filter(Boolean);
+                if (pts.length < 2) return;
+
+                const pStart = pts[0];
+                const pEnd = pts[pts.length - 1];
+
+                // Extend slightly beyond center for clean arrow tip visibility
+                const dx = pEnd.x - pStart.x;
+                const dy = pEnd.y - pStart.y;
+                const len = Math.hypot(dx, dy) || 1;
+                const ux = dx / len;
+                const uy = dy / len;
+
+                const x1 = pStart.x - ux * 14;
+                const y1 = pStart.y - uy * 14;
+                const x2 = pEnd.x + ux * 18;
+                const y2 = pEnd.y + uy * 18;
+
+                const isHighlighted = highlightedDiagId === item.id;
+                const isDimmed = highlightedDiagId && !isHighlighted;
+                const opacity = isDimmed ? '0.15' : '0.82';
+                const strokeWidth = isHighlighted ? '5' : '3.5';
+
+                // Draw circle halos on active nodes
+                if (isHighlighted) {
+                    pts.forEach(pt => {
+                        svgContent += `<circle cx="${pt.x}" cy="${pt.y}" r="24" fill="${color}" fill-opacity="0.16" stroke="${color}" stroke-width="2" />`;
+                    });
+                }
+
+                svgContent += `
+                    <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"
+                        stroke="${color}"
+                        stroke-width="${strokeWidth}"
+                        stroke-linecap="round"
+                        stroke-opacity="${opacity}"
+                        marker-end="url(#${markerId})" />
+                `;
+            };
+
+            data.down.forEach(item => renderLine(item, '#2563eb', 'arrow-blue', true));
+            data.up.forEach(item => renderLine(item, '#e11d48', 'arrow-red', false));
+
+            svgGroup.innerHTML = svgContent;
+        }
+
+        // ==========================================
+        // 3x3 COFACTOR EXPANSION STAGE
+        // ==========================================
+        function selectCofactorLine(type, index) {
+            cofactorLine = { type, index };
+            document.querySelectorAll('.cof-sel-btn').forEach(btn => {
+                btn.className = 'cof-sel-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100';
+            });
+            const active = document.getElementById(`cof-btn-${type}-${index}`);
+            if (active) {
+                active.className = 'cof-sel-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-sm';
+            }
+            renderCofactorStage();
+        }
+
+        function renderCofactorStage(rebuildInputs = true) {
+            const grid = document.getElementById('cofactor-matrix-grid');
+            if (rebuildInputs) {
+                let html = '';
+                for (let r = 0; r < 3; r++) {
+                    for (let c = 0; c < 3; c++) {
+                        const isSelected = (cofactorLine.type === 'row' && cofactorLine.index === r) ||
+                                           (cofactorLine.type === 'col' && cofactorLine.index === c);
+                        const activeStyle = isSelected
+                            ? 'bg-indigo-100 border-indigo-500 text-indigo-950 font-bold ring-2 ring-indigo-300'
+                            : 'bg-slate-50 border-slate-300 text-slate-800';
+                        html += `
+                            <input type="number" value="${mat3[r][c]}"
+                                oninput="onMatrixInputChange(${r}, ${c}, this.value)"
+                                class="w-13 h-12 sm:w-14 sm:h-14 text-center font-mono text-base rounded-lg border-2 focus:outline-none ${activeStyle}">
+                        `;
+                    }
+                }
+                grid.innerHTML = html;
+            }
+
+            // Compute 3 cofactor terms
+            const terms = [];
+            for (let k = 0; k < 3; k++) {
+                const r = cofactorLine.type === 'row' ? cofactorLine.index : k;
+                const c = cofactorLine.type === 'col' ? cofactorLine.index : k;
+                const a_ij = Number(mat3[r][c]) || 0;
+                const sign = ((r + c) % 2 === 0) ? 1 : -1;
+
+                // Submatrix 2x2
+                const subRows = [0, 1, 2].filter(rowIdx => rowIdx !== r);
+                const subCols = [0, 1, 2].filter(colIdx => colIdx !== c);
+                const s00 = Number(mat3[subRows[0]][subCols[0]]) || 0;
+                const s01 = Number(mat3[subRows[0]][subCols[1]]) || 0;
+                const s10 = Number(mat3[subRows[1]][subCols[0]]) || 0;
+                const s11 = Number(mat3[subRows[1]][subCols[1]]) || 0;
+
+                const minorVal = (s00 * s11) - (s10 * s01);
+                const cofactorVal = sign * minorVal;
+                const productVal = a_ij * cofactorVal;
+
+                terms.push({ r, c, a_ij, sign, s00, s01, s10, s11, minorVal, cofactorVal, productVal });
+            }
+
+            const totalDet = terms.reduce((acc, t) => acc + t.productVal, 0);
+
+            const cardsContainer = document.getElementById('cofactor-minors-cards');
+            cardsContainer.innerHTML = terms.map(t => {
+                const signChar = t.sign > 0 ? '+' : '−';
+                const signColor = t.sign > 0 ? 'text-blue-700 bg-blue-100' : 'text-rose-700 bg-rose-100';
+                return `
+                    <div class="rounded-xl bg-white border border-slate-200 p-4 shadow-sm space-y-2">
+                        <div class="flex items-center justify-between text-xs font-semibold">
+                            <span class="text-slate-600">ตำแหน่ง $a_{${t.r+1}${t.c+1}} = ${t.a_ij}$</span>
+                            <span class="px-2 py-0.5 rounded ${signColor}">เครื่องหมาย (${signChar})</span>
+                        </div>
+                        <div class="flex items-center justify-center py-1">
+                            <div class="det-bars text-sm font-mono font-bold">
+                                <div class="grid grid-cols-2 gap-x-4 gap-y-1 text-center">
+                                    <span>${t.s00}</span><span>${t.s01}</span>
+                                    <span>${t.s10}</span><span>${t.s11}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-xs font-mono text-slate-600 space-y-0.5 border-t border-slate-100 pt-2">
+                            <div>$M_{${t.r+1}${t.c+1}}$ = (${t.s00})(${t.s11}) − (${t.s10})(${t.s01}) = <strong>${t.minorVal}</strong></div>
+                            <div>$C_{${t.r+1}${t.c+1}}$ = (${signChar}1)(${t.minorVal}) = <strong>${t.cofactorVal}</strong></div>
+                            <div class="text-indigo-800 font-bold pt-0.5">$a_{${t.r+1}${t.c+1}} C_{${t.r+1}${t.c+1}}$ = (${t.a_ij})(${t.cofactorVal}) = ${t.productVal}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('final-det-value').textContent = totalDet;
+            document.getElementById('final-formula-summary').innerHTML = `
+                det(A) = ${terms.map(t => `(${t.a_ij})(${t.cofactorVal})`).join(' + ')}
+                = ${terms.map(t => fmtNum(t.productVal)).join(' + ')}
+                = <span class="text-amber-300 font-bold">${totalDet}</span>
+            `;
+
+            renderMathInNode(document.getElementById('cofactor-stage-wrapper'));
+        }
+
+        // ==========================================
+        // QUIZ & ANSWER TOGGLES
+        // ==========================================
+        function toggleAnswer(id) {
+            const el = document.getElementById(`ans-${id}`);
+            if (!el) return;
+            el.classList.toggle('hidden');
+            if (!el.classList.contains('hidden')) {
+                renderMathInNode(el);
+            }
+        }
+
+        function toggleAllAnswers(prefix) {
+            const els = document.querySelectorAll(`[id^="ans-${prefix}-"]`);
+            const anyHidden = Array.from(els).some(el => el.classList.contains('hidden'));
+            els.forEach(el => {
+                if (anyHidden) {
+                    el.classList.remove('hidden');
+                    renderMathInNode(el);
+                } else {
+                    el.classList.add('hidden');
+                }
+            });
+        }
+
+        function checkMCQ(btn, qId, isCorrect) {
+            const parent = btn.parentElement;
+            parent.querySelectorAll('button').forEach(b => {
+                b.classList.remove('bg-emerald-100', 'border-emerald-500', 'text-emerald-900', 'bg-rose-100', 'border-rose-500', 'text-rose-900', 'font-bold');
+                b.classList.add('bg-white', 'border-slate-300');
+            });
+
+            const fb = document.getElementById(`feedback-${qId}`);
+            if (isCorrect) {
+                btn.classList.remove('bg-white', 'border-slate-300');
+                btn.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900', 'font-bold');
+                fb.textContent = '✓ ถูกต้อง! กด "ดูเฉลย / วิธีคิด" เพื่อดูขั้นตอนเพิ่มเติม';
+                fb.className = 'text-xs font-semibold ml-1 text-emerald-700';
+            } else {
+                btn.classList.remove('bg-white', 'border-slate-300');
+                btn.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900');
+                fb.textContent = '✗ ยังไม่ถูก ลองคำนวณใหม่อีกครั้ง';
+                fb.className = 'text-xs font-semibold ml-1 text-rose-600';
+            }
+        }
+
+        // Redraw SVG arrows on window resize
+        window.addEventListener('resize', () => {
+            if (calcMode !== '3x3-cofactor') {
+                drawDiagonalArrows();
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderDiagonalStage();
+            renderMathInNode(document.body);
+        });
+    </script>
+</body>
+</html>

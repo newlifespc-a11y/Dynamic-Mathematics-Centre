@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แบบทดสอบวัดผลสัมฤทธิ์ทางการเรียน เรื่อง จำนวนเชิงซ้อน (30 ข้อ)</title>
+    
+    <!-- Google Fonts: Sarabun & Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                        heading: ['Prompt', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- MathJax 3 Configuration & CDN -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre']
+            },
+            startup: {
+                pageReady: () => {
+                    return MathJax.startup.defaultPageReady();
+                }
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f1f5f9;
+            color: #1e293b;
+        }
+        h1, h2, h3, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+        /* ป้องกันสูตรคณิตศาสตร์ตกบรรทัดหรือล้นจอในมือถือ */
+        mjx-container {
+            display: inline-grid !important;
+            overflow-x: auto;
+            overflow-y: hidden;
+            max-width: 100%;
+            vertical-align: middle;
+        }
+        mjx-container[display="true"] {
+            display: block !important;
+            margin: 0.75rem 0 !important;
+        }
+        .option-btn {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+        }
+        .solution-box {
+            transition: all 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Top Sticky Header & Dashboard -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3 sm:py-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-0.5 text-xs font-semibold bg-indigo-100 text-indigo-700 rounded-full font-heading">คณิตศาสตร์เพิ่มเติม ม.5</span>
+                        <span class="px-2.5 py-0.5 text-xs font-semibold bg-slate-100 text-slate-600 rounded-full font-heading">จำนวน 30 ข้อ</span>
+                    </div>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-900 mt-1">แบบทดสอบวัดผลสัมฤทธิ์ทางการเรียน เรื่อง จำนวนเชิงซ้อน</h1>
+                </div>
+
+                <!-- Score & Action Controls -->
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                    <div class="bg-slate-100 px-3.5 py-1.5 rounded-xl border border-slate-200 flex items-center gap-3">
+                        <div class="text-xs text-slate-500">
+                            ทำแล้ว: <span id="answered-count" class="font-bold text-slate-800 text-sm">0</span>/30
+                        </div>
+                        <div class="h-4 w-[1px] bg-slate-300"></div>
+                        <div class="text-xs text-slate-500">
+                            คะแนน: <span id="score-display" class="font-bold text-indigo-600 text-sm">-</span>
+                        </div>
+                    </div>
+
+                    <button onclick="gradeAll()" id="btn-submit" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-xl shadow-sm transition cursor-pointer font-heading">
+                        ตรวจคำตอบทั้งหมด
+                    </button>
+                    <button onclick="showResetModal()" class="px-3 py-2 bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-sm font-medium rounded-xl transition cursor-pointer font-heading">
+                        รีเซ็ต
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="mt-3 pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm">
+                <!-- Difficulty Filter -->
+                <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+                    <span class="text-slate-500 font-medium whitespace-nowrap mr-1">ระดับความยาก:</span>
+                    <button onclick="setFilter('diff', 'all')" id="filter-diff-all" class="filter-diff-btn px-3 py-1 rounded-lg font-medium bg-slate-800 text-white cursor-pointer whitespace-nowrap">ทั้งหมด (30)</button>
+                    <button onclick="setFilter('diff', 'ง่าย')" id="filter-diff-ง่าย" class="filter-diff-btn px-3 py-1 rounded-lg font-medium bg-emerald-50 text-emerald-700 hover:bg-emerald-100 cursor-pointer whitespace-nowrap">ง่าย (10)</button>
+                    <button onclick="setFilter('diff', 'กลาง')" id="filter-diff-กลาง" class="filter-diff-btn px-3 py-1 rounded-lg font-medium bg-amber-50 text-amber-700 hover:bg-amber-100 cursor-pointer whitespace-nowrap">กลาง (10)</button>
+                    <button onclick="setFilter('diff', 'ยาก')" id="filter-diff-ยาก" class="filter-diff-btn px-3 py-1 rounded-lg font-medium bg-rose-50 text-rose-700 hover:bg-rose-100 cursor-pointer whitespace-nowrap">ยาก (10)</button>
+                </div>
+
+                <!-- KPA Filter -->
+                <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+                    <span class="text-slate-500 font-medium whitespace-nowrap mr-1">ด้านการวัด:</span>
+                    <button onclick="setFilter('kpa', 'all')" id="filter-kpa-all" class="filter-kpa-btn px-3 py-1 rounded-lg font-medium bg-slate-800 text-white cursor-pointer whitespace-nowrap">ทั้งหมด</button>
+                    <button onclick="setFilter('kpa', 'K')" id="filter-kpa-K" class="filter-kpa-btn px-3 py-1 rounded-lg font-medium bg-blue-50 text-blue-700 hover:bg-blue-100 cursor-pointer whitespace-nowrap">K (10)</button>
+                    <button onclick="setFilter('kpa', 'P')" id="filter-kpa-P" class="filter-kpa-btn px-3 py-1 rounded-lg font-medium bg-purple-50 text-purple-700 hover:bg-purple-100 cursor-pointer whitespace-nowrap">P (10)</button>
+                    <button onclick="setFilter('kpa', 'A')" id="filter-kpa-A" class="filter-kpa-btn px-3 py-1 rounded-lg font-medium bg-teal-50 text-teal-700 hover:bg-teal-100 cursor-pointer whitespace-nowrap">A (10)</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Summary Banner (Hidden until submitted) -->
+    <div id="summary-banner" class="hidden max-w-5xl mx-auto px-4 mt-6 w-full">
+        <div class="bg-gradient-to-r from-indigo-600 to-blue-600 rounded-2xl p-6 text-white shadow-lg">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-bold font-heading">สรุปผลการทำแบบทดสอบ</h2>
+                    <p id="summary-feedback" class="text-indigo-100 text-sm mt-1">ระบบได้ตรวจคำตอบทั้งหมดเรียบร้อยแล้ว คุณสามารถเปิดดูเฉลยละเอียดในแต่ละข้อได้ทันที</p>
+                </div>
+                <div class="flex items-center gap-4 bg-white/15 backdrop-blur-sm px-5 py-3 rounded-xl border border-white/20">
+                    <div class="text-center">
+                        <div class="text-xs text-indigo-100">คะแนนรวม</div>
+                        <div class="text-2xl font-bold font-heading"><span id="banner-score">0</span> / 30</div>
+                    </div>
+                    <div class="h-8 w-[1px] bg-white/30"></div>
+                    <div class="text-center">
+                        <div class="text-xs text-indigo-100">คิดเป็นร้อยละ</div>
+                        <div class="text-2xl font-bold font-heading"><span id="banner-percent">0</span>%</div>
+                    </div>
+                </div>
+            </div>
+            <!-- Breakdown by K, P, A -->
+            <div class="grid grid-cols-3 gap-3 mt-4 pt-4 border-t border-white/20 text-center text-xs sm:text-sm">
+                <div class="bg-white/10 rounded-lg py-2 px-3">
+                    <span class="block text-indigo-100">ด้านความรู้ (K)</span>
+                    <span id="score-k" class="font-bold text-base">0 / 10</span>
+                </div>
+                <div class="bg-white/10 rounded-lg py-2 px-3">
+                    <span class="block text-indigo-100">ด้านทักษะ (P)</span>
+                    <span id="score-p" class="font-bold text-base">0 / 10</span>
+                </div>
+                <div class="bg-white/10 rounded-lg py-2 px-3">
+                    <span class="block text-indigo-100">ด้านการประยุกต์ (A)</span>
+                    <span id="score-a" class="font-bold text-base">0 / 10</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Questions Container -->
+    <main class="max-w-5xl mx-auto px-4 py-6 w-full flex-grow">
+        <div id="filter-status-bar" class="mb-4 text-sm text-slate-600 flex items-center justify-between">
+            <span id="showing-count">กำลังแสดงข้อสอบทั้งหมด 30 ข้อ</span>
+            <button onclick="toggleAllSolutions()" id="btn-toggle-all-sol" class="text-indigo-600 hover:text-indigo-800 font-medium underline cursor-pointer">
+                เปิดเฉลยทุกข้อที่แสดง
+            </button>
+        </div>
+
+        <div id="questions-container" class="space-y-6">
+            <!-- Question Cards will be injected here via JavaScript -->
+        </div>
+    </main>
+
+    <!-- Bottom Action Bar -->
+    <footer class="bg-white border-t border-slate-200 py-6 mt-8">
+        <div class="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p class="text-sm text-slate-500 text-center sm:text-left">
+                แบบทดสอบวัดผลสัมฤทธิ์ทางการเรียน เรื่อง จำนวนเชิงซ้อน (ตามหลักสูตรแกนกลางฯ คณิตศาสตร์เพิ่มเติม ม.5)
+            </p>
+            <div class="flex items-center gap-3">
+                <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium rounded-xl transition cursor-pointer">
+                    กลับขึ้นด้านบน ↑
+                </button>
+                <button onclick="gradeAll()" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-xl shadow-sm transition cursor-pointer font-heading">
+                    ส่งคำตอบและดูคะแนน
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Custom Modal for Reset Confirmation & Alerts (No native alert/confirm) -->
+    <div id="custom-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-100 transform transition-all">
+            <h3 id="modal-title" class="text-lg font-bold text-slate-900 font-heading">ยืนยันการรีเซ็ตแบบทดสอบ</h3>
+            <p id="modal-message" class="text-slate-600 text-sm mt-2 leading-relaxed">
+                คุณต้องการล้างคำตอบที่เลือกไว้ทั้งหมดและเริ่มต้นทำแบบทดสอบใหม่ใช่หรือไม่?
+            </p>
+            <div class="mt-6 flex items-center justify-end gap-3">
+                <button onclick="closeModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium rounded-xl cursor-pointer">
+                    ยกเลิก
+                </button>
+                <button id="modal-confirm-btn" onclick="confirmReset()" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium rounded-xl cursor-pointer">
+                    ยืนยันการรีเซ็ต
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Data & Application Logic -->
+    <script>
+        // ตัวชี้วัดการเรียนรู้ 3 ตัวหลักตามหลักสูตรแกนกลางฯ
+        const IND_1 = "เข้าใจจำนวนเชิงซ้อนและใช้สมบัติของจำนวนเชิงซ้อนในการแก้ปัญหา";
+        const IND_2 = "หารากที่ $n$ ของจำนวนเชิงซ้อน เมื่อ $n$ เป็นจำนวนนับที่มากกว่า $1$";
+        const IND_3 = "แก้สมการพหุนามตัวแปรเดียวดีกรีไม่เกินสี่ที่มีสัมประสิทธิ์เป็นจำนวนเต็ม และนำไปใช้ในการแก้ปัญหา";
+
+        // คลังข้อสอบ 30 ข้อ (ง่าย 1-10, กลาง 11-20, ยาก 21-30 | K=10, P=10, A=10)
+        const questionsData = [
+            // ================= ระดับง่าย (Easy: ข้อ 1 - 10) =================
+            {
+                id: 1,
+                difficulty: "ง่าย",
+                kpa: "K",
+                kpaFull: "K (ความรู้ความเข้าใจ)",
+                indicator: IND_1,
+                question: "กำหนดให้ $i = \\sqrt{-1}$ ค่าของ $i^{2569} + i^{2570}$ เท่ากับข้อใดต่อไปนี้",
+                options: [
+                    "$1 + i$",
+                    "$1 - i$",
+                    "$-1 + i$",
+                    "$-1 - i$"
+                ],
+                correct: 1, // ข
+                solution: `
+                    <p><strong>หลักการ:</strong> สมบัติของหน่วยจินตภาพ $i^n$ ให้พิจารณาเศษจากการหารเลขชี้กำลัง $n$ ด้วย $4$</p>
+                    <p>1. พิจารณา $i^{2569}$: นำ $2569 \\div 4$ ได้ $642$ เศษ $1$ ดังนั้น $i^{2569} = i^1 = i$</p>
+                    <p>2. พิจารณา $i^{2570}$: นำ $2570 \\div 4$ ได้ $642$ เศษ $2$ ดังนั้น $i^{2570} = i^2 = -1$</p>
+                    <p>3. นำมาบวกกัน: $i^{2569} + i^{2570} = i + (-1) = -1 + i$</p>
+                    <p class="mt-2 font-semibold text-emerald-700">ดังนั้น คำตอบที่ถูกต้องคือตัวเลือก ค ($-1 + i$)</p>
+                `
+            },
+            {
+                id: 2,
+                difficulty: "ง่าย",
+                kpa: "K",
+                kpaFull: "K (ความรู้ความเข้าใจ)",
+                indicator: IND_1,
+                question: "กำหนดจำนวนเชิงซ้อน $z = -4 + 7i$ ข้อใดคือส่วนจริง $\\text{Re}(z)$ และส่วนจินตภาพ $\\text{Im}(z)$ ตามลำดับ",
+                options: [
+                    "$-4$ และ $7i$",
+                    "$-4$ และ $7$",
+                    "$7$ และ $-4$",
+                    "$4$ และ $-7$"
+                ],
+                correct: 1, // ข
+                solution: `
+                    <p><strong>หลักการ:</strong> สำหรับจำนวนเชิงซ้อน $z = a + bi$ โดยที่ $a, b \\in \\mathbb{R}$ จะเรียก $a$ ว่าส่วนจริง $\\text{Re}(z)$ และเรียก $b$ ว่าส่วนจินตภาพ $\\text{Im}(z)$ (ไม่รวม $i$)</p>
+                    <p>จาก $z = -4 + 7i$ จะได้ว่า $a = -4$ และ $b = 7$</p>
+                    <p>ดังนั้น $\\text{Re}(z) = -4$ และ $\\text{Im}(z) = 7$</p>
+                    <p class="mt-2 font-semibold text-emerald-700">ดังนั้น คำตอบที่ถูกต้องคือตัวเลือก ข ($-4$ และ $7$)</p>
+                `
+            },
+            {
+                id: 3,
+                difficulty: "ง่าย",
+                kpa: "P",
+                kpaFull: "P (ทักษะกระบวนการ)",
+                indicator: IND_1,
+                question: "กำหนดให้ $z_1 = 3 - 5i$ และ $z_2 = -2 + 8i$ ค่าของ $2z_1 - z_2$ เท่ากับข้อใด",
+                options: [
+                    "$8 - 18i$",
+                    "$4 - 2i$",
+                    "$8 - 2i$",
+                    "$4 - 18i$"
+                ],
+                correct: 0, // ก
+                solution: `
+                    <p><strong>วิธีทำ:</strong> แทนค่า $z_1$ และ $z_2$ ลงในนิพจน์ $2z_1 - z_2$</p>
+                    <p>$$2z_1 - z_2 = 2(3 - 5i) - (-2 + 8i)$$</p>
+                    <p>$$= (6 - 10i) + (2 - 8i)$$</p>
+                    <p>รวมส่วนจริงเข้าด้วยกันและส่วนจินตภาพเข้าด้วยกัน:</p>
+                    <p>$$= (6 + 2) + (-10 - 8)i = 8 - 18i$$</p>
+                    <p class="mt-2 font-semibold text-emerald-700">ดังนั้น คำตอบที่ถูกต้องคือตัวเลือก ก ($8 - 18i$)</p>
+                `
+            },
+            {
+                id: 4,
+                difficulty: "ง่าย",
+                kpa: "K",
+                kpaFull: "K (ความรู้ความเข้าใจ)",
+                indicator: IND_1,
+                question: "สังยุค (Conjugate) และค่าสัมบูรณ์ของจำนวนเชิงซ้อน $z = 5 - 12i$ คือข้อใดตามลำดับ",
+                options: [
+                    "$-5 + 12i$ และ $13$",
+                    "$5 + 12i$ และ $17$",
+                    "$5 + 12i$ และ $13$",
+                    "$-5 - 12i$ และ $13$"
+                ],
+                correct: 2, // ค
+                solution: `
+                    <p><strong>วิธีทำ:</strong> กำหนด $z = a + bi = 5 - 12i$</p>
+                    <p>1. <strong>สังยุคของ $z$ ($\\bar{z}$):</strong> เปลี่ยนเครื่องหมายหน้าส่วนจินตภาพ จะได้ $\\bar{z} = 5 + 12i$</p>
+                    <p>2. <strong>ค่าสัมบูรณ์ของ $z$ ($|z|$):</strong> ใช้สูตร $|z| = \\sqrt{a^2 + b^2}$</p>
+                    <p>$$|z| = \\sqrt{5^2 + (-12)^2} = \\sqrt{25 + 144} = \\sqrt{169} = 13$$</p>
+                    <p class="mt-2 font-semibold text-emerald-700">ดังนั้น คำตอบที่ถูกต้องคือตัวเลือก ค ($5 + 12i$ และ $13$)</p>
+                `
+            },
+            {
+                id: 5,
+                difficulty: "ง่าย",
+                kpa: "P",
+                kpaFull: "P (ทักษะกระบวนการ)",
+                indicator: IND_1,
+                question: "ผลคูณของ $(2 + 3i)(4 - i)$ มีค่าเท่ากับข้อใด",
+                options: [
+                    "$5 + 10i$",
+                    "$11 + 10i$",
+                    "$8 - 3i$",
+                    "$11 - 14i$"
+                ],
+                correct: 1, // ข
+                solution: `
+                    <p><strong>วิธีทำ:</strong> กระจายพหุนามและใช้สมบัติ $i^2 = -1$</p>
+                    <p>$$(2 + 3i)(4 - i) = 2(4) + 2(-i) + 3i(4) + 3i(-i)$$</p>
+                    <p>$$= 8 - 2i + 12i - 3i^2$$</p>
+                    <p>$$= 8 + 10i - 3(-1)$$</p>
+                    <p>$$= 8 + 10i + 3 = 11 + 10i$$</p>
+                    <p class="mt-2 font-semibold text-emerald-700">ดังนั้น คำตอบที่ถูกต้องคือตัวเลือก ข ($11 + 10i$)</p>
+                `
+            },
+            {
+                id: 6,
+                difficulty: "ง่าย",
+                kpa: "K",
+                kpaFull: "K (ความรู้ความเข้าใจ)",
+                indicator: IND_1,
+                question: "ตัวผกผันการคูณ (อินเวอร์สการคูณ) ของจำนวนเชิงซ้อน $z = 3 + 4i$ คือข้อใด",
+                options: [
+                    "$\\frac{3}{25} - \\frac{4}{25}i$",
+                    "$\\frac{3}{25} + \\frac{4}{25}i$",
+                    "$\\frac{3}{5} - \\frac{4}{5}i$",
+                    "$3 - 4i$"
+                ],
+                correct: 0, // ก
+                solution: `
+                    <p><strong>หลักการ:</strong> ตัวผกผันการคูณของ $z = a + bi$ คือ $z^{-1} = \\frac{\\bar{z}}{|z|^2} = \\frac{a - bi}{a^2 + b^2}$</p>
+                    <p>จาก $z = 3 + 4i$ จะได้ $a = 3, b = 4$</p>
+                    <p>$$z^{-1} = \\frac{3 - 4i}{3^2 + 4^2} = \\frac{3 - 4i}{9 + 16} = \\frac{3 - 4i}{25} = \\frac{3}{25} - \\frac{4}{25}i$$</p>
+                    <p class="mt-2 font-semibold text-emerald-700">ดังนั้น คำตอบที่ถูกต้องคือตัวเลือก ก ($\\frac{3}{25} - \\frac{4}{25}i$)</p>
+                `
+            },
+            {
+                id: 7,
+                difficulty: "ง่าย",
+                kpa: "K",
+                kpaFull: "K (ความรู้ความเข้าใจ)",
+                indicator: IND_2,
+                question: "จำนวนเชิงซ้อน $z = -1 + \\sqrt{3}i$ เขียนให้อยู่ในรูปเชิงขั้ว $r(\\cos\\theta + i\\sin\\theta)$ เมื่อ $0 \\le \\theta < 2\\pi$ ได้ตรงกับข้อใด",
+                options: [
+                    "$2\\left(\\cos\\frac{\\pi}{3} + i\\sin\\frac{\\pi}{3}\\right)$",
+                    "$2\\left(\\cos\\frac{2\\pi}{3} + i\\sin\\frac{2\\pi}{3}\\right)$",
+                    "$2\\left(\\cos\\frac{5\\pi}{6} + i\\sin\\frac{5\\pi}{6}\\right)$",
+                    "$4\\left(\\cos\\frac{2\\pi}{3} + i\\sin\\frac{2\\pi}{3}\\right)$"
+                ],
+                correct: 1, // ข
+                solution: `
+                    <p><strong>วิธีทำ:</strong> กำหนด $z = -1 + \\sqrt{3}i$ ซึ่งอยู่ในจตุภาคที่ 2 ($a < 0, b > 0$)</p>
+                    <p>1. หาขนาด $r = |z| = \\sqrt{(-1)^2 + (\\sqrt{3})^2} = \\sqrt{1 + 3} = 2$</p>
+                    <p>2. หามุม $\\theta$: $\\tan\\theta = \\frac{b}{a} = \\frac{\\sqrt{3}}{-1} = -\\sqrt{3}$</p>
+                    <p>เนื่องจากอยู่ในจตุภาคที่ 2 มุมอ้างอิงคือ $\\frac{\\pi}{3}$ ดังนั้น $\\theta = \\pi - \\frac{\\pi}{3} = \\frac{2\\pi}{3}$</p>
+                    <p>จะได้รูปเชิงขั้วคือ $2\\left(\\cos\\frac{2\\pi}{3} + i\\sin\\frac{2\\pi}{3}\\right)$</p>
+                    <p class="mt-2 font-semibold text-emerald-700">ดังนั้น คำตอบที่ถูกต้องคือตัวเลือก ข</p>
+                `
+            },
+            {
+                id: 8,
+                difficulty: "ง่าย",
+                kpa: "P",
+                kpaFull: "P (ทักษะกระบวนการ)",
+                indicator: IND_3,
+                question: "เซตคำตอบของสมการพหุนาม $x^2 + 2x + 5 = 0$ ในระบบจำนวนเชิงซ้อนคือข้อใด",
+                options: [
+                    "$\\{-1 + 2i, -1 - 2i\\}$",
+                    "$\\{1 + 2i, 1 - 2i\\}$",
+                    "$\\{-1 + 4i, -1 - 4i\\}$",
+                    "$\\{-2 + i, -2 - i\\}$"
+                ],
+                correct: 0, // ก
+                solution: `
+                    <p><strong>วิธีทำ:</strong> ใช้สูตรการแก้สมการกำลังสอง $x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$ โดยที่ $a = 1, b = 2, c = 5$</p>
+                    <p>$$x = \\frac{-2 \\pm \\sqrt{2^2 - 4(1)(5)}}{2(1)}$$</p>
+                    <p>$$x = \\frac{-2 \\pm \\sqrt{4 - 20}}{2} = \\frac{-2 \\pm \\sqrt{-16}}{2}$$</p>
+                    <p>$$x = \\frac{-2 \\pm 4i}{2} = -1 \\pm 2i$$</p>
+                    <p class="mt-2 font-semibold text-emerald-700">ดังนั้น คำตอบที่ถูกต้องคือตัวเลือก ก ($\\{-1 + 2i, -1 - 2i\\}$)</p>
+                `
+            },
+            {
+                id: 9,
+                difficulty: "ง่าย",
+                kpa: "A",
+                kpaFull: "A (การให้เหตุผลและการประยุกต์)",
+                indicator: IND_1,
+                question: "ในการวิเคราะห์วงจรไฟฟ้ากระแสสลับ ความต้านทานเชิงซ้อน (Impedance) รวมของวงจรอนุกรมหาได้จาก $Z_{\\text{รวม}} = Z_1 + Z_2$ หาก $Z_1 = 12 + 5i$ โอห์ม และ $Z_2 = 8 - 20i$ โอห์ม ขนาดของความต้านทานเชิงซ้อนรวม $|Z_{\\text{รวม}}|$ มีค่ากี่โอห์ม",
+                options: [
+                    "$15$ โอห์ม",
+                    "$20$ โอห์ม",
+                    "$25$ โอห์ม",
+                    "$35$ โอห์ม"
+                ],
+                correct: 2, // ค
+                solution: `
+                    <p><strong>วิธีทำ:</strong> ขั้นแรกหาความต้านทานเชิงซ้อนรวม $Z_{\\text{รวม}}$</p>
+                    <p>$$Z_{\\text{รวม}} = Z_1 + Z_2 = (12 + 5i) + (8 - 20i) = 20 - 15i \\text{ โอห์ม}$$</p>
+                    <p>ขั้นที่สอง หาขนาดของความต้านทานเชิงซ้อนรวม $|Z_{\\text{รวม}}|$</p>
+                    <p>$$|Z_{\\text{รวม}}| = \\sqrt{20^2 + (-15)^2} = \\sqrt{400 + 225} = \\sqrt{625} = 25 \\text{ โอห์ม}$$</p>
+                    <p class="mt-2 font-semibold text-emerald-700">ดังนั้น คำตอบที่ถูกต้องคือตัวเลือก ค ($25$ โอห์ม)</p>
+                `
+            },
+            {
+                id: 10,
+                difficulty: "ง่าย",
+                kpa: "A",
+                kpaFull: "A (การให้เหตุผลและการประยุกต์)",
+                indicator: IND_3,
+                question: "นักเรียนคนหนึ่งกล่าวว่า \"สมการพหุนาม $x^3 + 4x = 0$ มีคำตอบในระบบจำนวนเชิงซ้อนเพียงคำตอบเดียวคือ $x = 0$\" ข้อความนี้ถูกต้องหรือไม่ เพราะเหตุใด",
+                options: [
+                    "ถูกต้อง เพราะเมื่อนำ $x$ หารตลอดจะได้สมการที่ไม่มีคำตอบ",
+                    "ถูกต้อง เพราะจำนวนจริงลบไม่สามารถถอดรากที่สองได้",
+                    "ไม่ถูกต้อง เพราะสมการมีคำตอบอื่นอีกคือ $x = 2$ และ $x = -2$",
+                    "ไม่ถูกต้อง เพราะสมการดีกรี 3 มีคำตอบในระบบจำนวนเชิงซ้อน 3 คำตอบ คือ $0, 2i$ และ $-2i$"
+                ],
+                correct: 3, // ง
+                solution: `
+                    <p><strong>เหตุผลทางคณิตศาสตร์:</strong> ตามทฤษฎีบทหลักมูลของพีชคณิต สมการพหุนามดีกรี $n$ จะมีคำตอบในระบบจำนวนเชิงซ้อนทั้งหมด $n$ คำตอบ (นับรวมรากซ้ำ)</p>
+                    <p>แยกตัวประกอบของสมการ: $x^3 + 4x = 0 \\Rightarrow x(x^2 + 4) = 0$</p>
+                    <p>จะได้ $x = 0$ หรือ $x^2 = -4 \\Rightarrow x = \\pm\\sqrt{-4} = \\pm 2i$</p>
+                    <p>ดังนั้น คำตอบทั้งหมดคือ $0, 2i$ และ $-2i$</p>
+                    <p class="mt-2 font-semibold text-emerald-700">ดังนั้น คำตอบที่ถูกต้องคือตัวเลือก ง</p>
+                `
+            },
+
+            // ================= ระดับปานกลาง (Medium: ข้อ 11 - 20) =================
+            {
+                id: 11,
+                difficulty: "กลาง",
+                kpa: "P",
+                kpaFull: "P (ทักษะกระบวนการ)",
+                indicator: IND_1,
+                question: "ค่าของ $\\frac{5 + 5i}{1 - 2i} + \\frac{10}{3 + i}$ เท่ากับข้อใดต่อไปนี้",
+                options: [
+                    "$2 + 2i$",
+                    "$4 + 2i$",
+                    "$2 + 4i$",
+                    "$4 - 2i$"
+                ],
+                correct: 0, // ก
+                solution: `
+                    <p><strong>วิธีทำ:</strong> ทำให้ตัวส่วนเป็นจำนวนจริงโดยคูณด้วยสังยุคของตัวส่วนในแต่ละพจน์</p>
+                    <p>1. พจน์แรก: $\\frac{5 + 5i}{1 - 2i} \\cdot \\frac{1 + 2i}{1 + 2i} = \\frac{5 + 10i + 5i + 10i^2}{1^2 + 2^2} = \\frac{-5 + 15i}{5} = -1 + 3i$</p>
+                    <p>2. พจน์ที่สอง: $\\frac{10}{3 + i} \\cdot \\frac{3 - i}{3 - i} = \\frac{10(3 - i)}{3^2 + 1^2} = \\frac{30 - 10i}{10} = 3 - i$</p>
+                    <p>3. นำผลลัพธ์ทั้งสองมาบวกกัน: $(-1 + 3i) + (3 - i) = 2 + 2i$</p>
+                    <p class="mt-2 font-semibold text-emerald-700">ดังนั้น คำตอบที่ถูกต้องคือตัวเลือก ก ($2 + 2i$)</p>
+                `
+            },
+            {
+                id: 12,
+                difficulty: "กลาง",
+                kpa: "K",
+                kpaFull: "K (ความรู้ความเข้าใจ)",
+                indicator: IND_1,
+                question: "กำหนดให้ $x, y$ เป็นจำนวนจริงที่สอดคล้องกับสมการ $(2x - 1) + (y + 3)i = (x + 4) + (2y - 1)i$ ค่าของ $x + y$ เท่ากับข้อใด",
+                options: [
+                    "$7$",
+                    "$9$",
+                    "$1$",
+                    "$-1$"
+                ],
+                correct: 1, // ข
+                solution: `
+                    <p><strong>หลักการ:</strong> จำนวนเชิงซ้อนสองจำนวนจะเท่ากัน ก็ต่อเมื่อส่วนจริงเท่ากัน และส่วนจินตภาพเท่ากัน</p>
+                    <p>1. เทียบส่วนจริง: $2x - 1 = x + 4 \\Rightarrow x = 5$</p>
+                    <p>2. เทียบส่วนจินตภาพ: $y + 3 = 2y - 1 \\Rightarrow y = 4$</p>
+                    <p>ดังนั้น $x + y = 5 + 4 = 9$</p>
+                    <p class="mt-2 font-semibold text-emerald-700">ดังนั้น คำตอบที่ถูกต้องคือตัวเลือก ข ($9$)</p>
+                `
+            },
+            {
+                id: 13,
+                difficulty: "กลาง",
+                kpa: "P",
+                kpaFull: "P (ทักษะกระบวนการ)",
+                indicator: IND_1,
+                question: "กำหนดให้ $z = \\frac{(3 - 4i)(1 + i)^4}{(2 + i)^2}$ ค่าของ $|z|$ เท่ากับข้อใด",
+                options: [
+                    "$2$",
+                    "$4$",
+                    "$5$",
+                    "$10$"
+                ],
+                correct: 1, // ข
+                solution: `
+                    <p><strong>หลักการ:</strong> ใช้สมบัติของค่าสัมบูรณ์ $\\left|\\frac{z_1 \\cdot z_2^n}{z_3^m}\\right| = \\frac{|z_1| \\cdot |z_2|^n}{|z_3|^m}$</p>
+                    <p>$$|z| = \\frac{|3 - 4i| \\cdot |1 + i|^4}{|2 + i|^2}$$</p>
+                    <p>คำนวณค่าสัมบูรณ์แต่ละตัว:</p>
+                    <p>• $|3 - 4i| = \\sqrt{3^2 + (-4)^2} = \\sqrt{25} = 5$</p>
+                    <p>• $|1 + i| = \\sqrt{1^2 + 1^2} = \\sqrt{2} \\Rightarrow |1 + i|^4 = (\\sqrt{2})^4 = 4$</p>
+                    <p>• $|2 + i| = \\sqrt{2^2 + 1^2} = \\sqrt{5} \\Rightarrow |2 + i|^2 = (\\sqrt{5})^2 = 5$</p>
+                    <p>แทนค่า: $|z| = \\frac{5 \\cdot 4}{5} = 4$</p>
+                    <p class="mt-2 font-semibold text-emerald-700">ดังนั้น คำตอบที่ถูกต้องคือตัวเลือก ข ($4$)</p>
+                `
+            },
+            {
+                id: 14,
+                difficulty: "กลาง",
+                kpa: "P",
+                kpaFull: "P (ทักษะกระบวนการ)",
+                indicator: IND_2,
+                question: "โดยใช้ทฤษฎีบทของเดอมัวฟ์ (De Moivre's Theorem) ค่าของ $(1 - i)^8$ เท่ากับข้อใด",
+                options: [
+                    "$16$",
+                    "$-16$",
+                    "$16i$",
+                    "$-16i$"
+                ],
+                correct: 0, // ก
+                solution: `
+                    <p><strong>วิธีทำ:</strong> แปลง $z = 1 - i$ เป็นรูปเชิงขั้ว (อยู่ในจตุภาคที่ 4)</p>
+                    <p>$r = \\sqrt{1^2 + (-1)^2} = \\sqrt{2}$ และ $\\theta = \\frac{7\\pi}{4}$ (หรือ $-\\frac{\\pi}{4}$)</p>
+                    <p>ใช้ทฤษฎีบทของเดอมัวฟ์ $z^n = r^n(\\cos n\\theta + i\\sin n\\theta)$:</p>
+                    <p>$$(1 - i)^8 = (\\sqrt{2})^8 \\left[ \\cos\\left(8 \\cdot \\left(-\\frac{\\pi}{4}\\right)\\right) + i\\sin\\left(8 \\cdot \\left(-\\frac{\\pi}{4}\\right)\\right) \\right]$$</p>
+                    <p>$$= 2^4 (\\cos(-2\\pi) + i\\sin(-2\\pi)) = 16(1 + 0i) = 16$$</p>
+                    <p class="mt-2 font-semibold text-emerald-700">ดังนั้น คำตอบที่ถูกต้องคือตัวเลือก ก ($16$)</p>
+                `
+            },
+            {
+                id: 15,
+                difficulty: "กลาง",
+                kpa: "K",
+                kpaFull: "K (ความรู้ความเข้าใจ)",
+                indicator: IND_2,
+                question: "รากที่สองของจำนวนเชิงซ้อน $z = 5 - 12i$ คือข้อใดต่อไปนี้",
+                options: [
+                    "$3 - 2i$ และ $-3 + 2i$",
+                    "$3 + 2i$ และ $-3 - 2i$",
+                    "$2 - 3i$ และ $-2 + 3i$",
+                    "$4 - 3i$ และ $-4 + 3i$"
+                ],
+                correct: 0, // ก
+                solution: `
+                    <p><strong>วิธีทำ:</strong> ใช้สูตรหารากที่สองของ $z = a + bi$ เมื่อ $b < 0$ คือ $\\pm\\left(\\sqrt{\\frac{r+a}{2}} - \\sqrt{\\frac{r-a}{2}}i\\right)$</p>
+                    <p>จาก $z = 5 - 12i$ จะได้ $a = 5, b = -12$ และ $r = \\sqrt{5^2 + (-12)^2} = 13$</p>
+                    <p>• ส่วนจริง: $\\sqrt{\\frac{13 + 5}{2}} = \\sqrt{\\frac{18}{2}} = \\sqrt{9} = 3$</p>
+                    <p>• ส่วนจินตภาพ: $\\sqrt{\\frac{13 - 5}{2}} = \\sqrt{\\frac{8}{2}} = \\sqrt{4} = 2$</p>
+                    <p>เนื่องจาก $b = -12 < 0$ เครื่องหมายระหว่างส่วนจริงกับจินตภาพจึงต่างกัน รากที่สองคือ $\\pm(3 - 2i)$ ได้แก่ $3 - 2i$ และ $-3 + 2i$</p>
+                    <p class="mt-2 font-semibold text-emerald-700">ดังนั้น คำตอบที่ถูกต้องคือตัวเลือก ก ($3 - 2i$ และ $-3 + 2i$)</p>
+                `
+            },
+            {
+                id: 16,
+                difficulty: "กลาง",
+                kpa: "P",
+                kpaFull: "P (ทักษะกระบวนการ)",
+                indicator: IND_2,
+                question: "รากที่สามของ $8i$ ที่อยู่ในจตุภาคที่ 1 บนระนาบเชิงซ้อนคือข้อใด",
+                options: [
+                    "$\\sqrt{3} + i$",
+                    "$1 + \\sqrt{3}i$",
+                    "$2\\sqrt{3} + 2i$",
+                    "$\\frac{\\sqrt{3}}{2} + \\frac{1}{2}i$"
+                ],
+                correct: 0, // ก
+                solution: `
+                    <p><strong>วิธีทำ:</strong> เขียน $8i$ ในรูปเชิงขั้ว: $8i = 8\\left(\\cos\\frac{\\pi}{2} + i\\sin\\frac{\\pi}{2}\\right)$</p>
+                    <p>สูตรรากที่ $n$ ของ $z$: $z_k = r^{\\frac{1}{n}}\\left[\\cos\\left(\\frac{\\theta + 2k\\pi}{n}\\right) + i\\sin\\left(\\frac{\\theta + 2k\\pi}{n}\\right)\\right]$ เมื่อ $k = 0, 1, 2$</p>
+                    <p>เมื่อ $k = 0$ (ซึ่งจะตกในจตุภาคที่ 1):</p>
+                    <p>$$z_0 = 8^{\\frac{1}{3}}\\left(\\cos\\frac{\\pi/2}{3} + i\\sin\\frac{\\pi/2}{3}\\right) = 2\\left(\\cos\\frac{\\pi}{6} + i\\sin\\frac{\\pi}{6}\\right)$$</p>
+                    <p>$$z_0 = 2\\left(\\frac{\\sqrt{3}}{2} + \\frac{1}{2}i\\right) = \\sqrt{3} + i$$</p>
+                    <p class="mt-2 font-semibold text-emerald-700">ดังนั้น คำตอบที่ถูกต้องคือตัวเลือก ก ($\\sqrt{3} + i$)</p>
+                `
+            },
+            {
+                id: 17,
+                difficulty: "กลาง",
+                kpa: "K",
+                kpaFull: "K (ความรู้ความเข้าใจ)",
+                indicator: IND_3,
+                question: "ถ้า $2 - 3i$ เป็นคำตอบหนึ่งของสมการพหุนาม $x^2 + bx + c = 0$ โดยที่ $b$ และ $c$ เป็นจำนวนจริง ค่าของ $b + c$ เท่ากับข้อใด",
+                options: [
+                    "$9$",
+                    "$17$",
+                    "$-9$",
+                    "$13$"
+                ],
+                correct: 0, // ก
+                solution: `
+                    <p><strong>หลักการ:</strong> สำหรับสมการพหุนามที่มีสัมประสิทธิ์เป็นจำนวนจริง ถ้า $z = a + bi$ เป็นคำตอบ แล้วสังยุค $\\bar{z} = a - bi$ จะเป็นคำตอบด้วยเสมอ</p>
+                    <p>ดังนั้น คำตอบทั้งสองของสมการคือ $x_1 = 2 - 3i$ และ $x_2 = 2 + 3i$</p>
+                    <p>จากความสัมพันธ์ของรากและสัมประสิทธิ์ของสมการ $x^2 + bx + c = 0$:</p>
+                    <p>• ผลบวกของราก: $x_1 + x_2 = -b \\Rightarrow (2 - 3i) + (2 + 3i) = 4 \\Rightarrow b = -4$</p>
+                    <p>• ผลคูณของราก: $x_1 \\cdot x_2 = c \\Rightarrow (2 - 3i)(2 + 3i) = 2^2 + 3^2 = 13 \\Rightarrow c = 13$</p>
+                    <p>จะได้ $b + c = -4 + 13 = 9$</p>
+                    <p class="mt-2 font-semibold text-emerald-700">ดังนั้น คำตอบที่ถูกต้องคือตัวเลือก ก ($9$)</p>
+                `
+            },
+            {
+                id: 18,
+                difficulty: "กลาง",
+                kpa: "P",
+                kpaFull: "P (ทักษะกระบวนการ)",
+                indicator: IND_3,
+                question: "ผลบวกของค่าสัมบูรณ์ของคำตอบทั้งหมดของสมการ $x^3 - 3x^2 + 4x - 2 = 0$ เท่ากับข้อใด",
+                options: [
+                    "$1 + \\sqrt{2}$",
+                    "$1 + 2\\sqrt{2}$",
+                    "$3$",
+                    "$1 + 2\\sqrt{5}$"
+                ],
+                correct: 1, // ข
+                solution: `
+                    <p><strong>วิธีทำ:</strong> หาคำตอบจำนวนตรรกยะโดยการแทนค่าตัวประกอบของ $-2$ พบว่า $x = 1$ ทำให้สมการเป็นจริง ($1 - 3 + 4 - 2 = 0$)</p>
+                    <p>แยกตัวประกอบได้ $(x - 1)(x^2 - 2x + 2) = 0$</p>
+                    <p>แก้สมการ $x^2 - 2x + 2 = 0$: $x = \\frac{2 \\pm \\sqrt{(-2)^2 - 4(1)(2)}}{2} = \\frac{2 \\pm \\sqrt{-4}}{2} = 1 \\pm i$</p>
+                    <p>คำตอบทั้งหมดคือ $x_1 = 1$, $x_2 = 1 + i$, $x_3 = 1 - i$</p>
+                    <p>หาผลบวกของค่าสัมบูรณ์: $|1| + |1 + i| + |1 - i| = 1 + \\sqrt{2} + \\sqrt{2} = 1 + 2\\sqrt{2}$</p>
+                    <p class="mt-2 font-semibold text-emerald-700">ดังนั้น คำตอบที่ถูกต้องคือตัวเลือก ข ($1 + 2\\sqrt{2}$)</p>
+                `
+            },
+            {
+                id: 19,
+                difficulty: "กลาง",
+                kpa: "A",
+                kpaFull: "A (การให้เหตุผลและการประยุกต์)",
+                indicator: IND_1,
+                question: "กราฟของจำนวนเชิงซ้อน $z$ ทั้งหมดบนระนาบเชิงซ้อนที่สอดคล้องกับสมการ $|z - (2 - 3i)| = 4$ เป็นรูปเรขาคณิตชนิดใด",
+                options: [
+                    "วงกลมที่มีจุดศูนย์กลางที่ $(2, -3)$ และรัศมี $4$ หน่วย",
+                    "วงกลมที่มีจุดศูนย์กลางที่ $(-2, 3)$ และรัศมี $4$ หน่วย",
+                    "วงกลมที่มีจุดศูนย์กลางที่ $(2, -3)$ และรัศมี $2$ หน่วย",
+                    "เส้นตรงที่ผ่านจุด $(2, -3)$ และมีความชันเท่ากับ $4$"
+                ],
+                correct: 0, // ก
+                solution: `
+                    <p><strong>หลักการ:</strong> สมการ $|z - z_0| = r$ หมายถึงระยะห่างระหว่างจุด $z(x, y)$ กับจุดคงที่ $z_0(x_0, y_0)$ มีค่าคงที่เท่ากับ $r$ เสมอ ซึ่งเป็นนิยามของวงกลม</p>
+                    <p>ให้ $z = x + yi$ จะได้ $|(x + yi) - (2 - 3i)| = 4$</p>
+                    <p>$$|(x - 2) + (y + 3)i| = 4$$</p>
+                    <p>$$\\sqrt{(x - 2)^2 + (y + 3)^2} = 4 \\Rightarrow (x - 2)^2 + (y + 3)^2 = 4^2$$</p>
+                    <p>เป็นสมการวงกลมที่มีจุดศูนย์กลางที่ $(2, -3)$ และรัศมี $4$ หน่วย</p>
+                    <p class="mt-2 font-semibold text-emerald-700">ดังนั้น คำตอบที่ถูกต้องคือตัวเลือก ก</p>
+                `
+            },
+            {
+                id: 20,
+                difficulty: "กลาง",
+                kpa: "A",
+                kpaFull: "A (การให้เหตุผลและการประยุกต์)",
+                indicator: IND_2,
+                question: "รากที่ $4$ ทั้งหมดของจำนวนเชิงซ้อน $16$ เมื่อนำมาลงจุดบนระนาบเชิงซ้อนแล้วลากเส้นเชื่อมจุดยอดเรียงตามลำดับ จะเกิดเป็นรูปสี่เหลี่ยมที่มีพื้นที่กี่ตารางหน่วย",
+                options: [
+                    "$4$ ตารางหน่วย",
+                    "$8$ ตารางหน่วย",
+                    "$16$ ตารางหน่วย",
+                    "$32$ ตารางหน่วย"
+                ],
+                correct: 1, // ข
+                solution: `
+                    <p><strong>วิธีทำ:</strong> รากที่ $4$ ของ $16$ คือคำตอบของสมการ $z^4 = 16$</p>
+                    <p>$$z^4 - 16 = 0 \\Rightarrow (z^2 - 4)(z^2 + 4) = 0$$</p>
+                    <p>จะได้รากทั้ง 4 ตัวคือ $z_1 = 2$, $z_2 = 2i$, $z_3 = -2$, $z_4 = -2i$</p>
+                    <p>เมื่อลงจุดบนระนาบเชิงซ้อน จะได้จุด $(2, 0), (0, 2), (-2, 0), (0, -2)$ ซึ่งเป็นรูปสี่เหลี่ยมจัตุรัสที่มีเส้นทแยงมุมยาว $4$ หน่วยทั้งสองเส้น</p>
+                    <p>พื้นที่รูปสี่เหลี่ยม $= \\frac{1}{2} \\times \\text{ผลคูณของเส้นทแยงมุม} = \\frac{1}{2} \\times 4 \\times 4 = 8$ ตารางหน่วย</p>
+                    <p class="mt-2 font-semibold text-emerald-700">ดังนั้น คำตอบที่ถูกต้องคือตัวเลือก ข ($8$ ตารางหน่วย)</p>
+                `
+            },
+
+            // ================= ระดับยาก (Hard: ข้อ 21 - 30) =================
+            {
+                id: 21,
+                difficulty: "ยาก",
+                kpa: "P",
+                kpaFull: "P (ทักษะกระบวนการ)",
+                indicator: IND_1,
+                question: "กำหนดให้ $z$ เป็นจำนวนเชิงซ้อนที่สอดคล้องกับสมการ $z + 2\\bar{z} = 9 - 4i$ ค่าของ $|z|^2$ เท่ากับข้อใด",
+                options: [
+                    "$13$",
+                    "$25$",
+                    "$29$",
+                    "$41$"
+                ],
+                correct: 1, // ข
+                solution: `
+                    <p><strong>วิธีทำ:</strong> กำหนดให้ $z = a + bi$ ดังนั้น $\\bar{z} = a - bi$ เมื่อ $a, b \\in \\mathbb{R}$</p>
+                    <p>แทนลงในสมการ $z + 2\\bar{z} = 9 - 4i$:</p>
+                    <p>$$(a + bi) + 2(a - bi) = 9 - 4i$$</p>
+                    <p>$$3a - bi = 9 - 4i$$</p>
+                    <p>เทียบส่วนจริงและส่วนจินตภาพ:</p>
+                    <p>• $3a = 9 \\Rightarrow a = 3$</p>
+                    <p>• $-b = -4 \\Rightarrow b = 4$</p>
+                    <p>ดังนั้น $z = 3 + 4i$ จะได้ $|z|^2 = 3^2 + 4^2 = 9 + 16 = 25$</p>
+                    <p class="mt-2 font-semibold text-emerald-700">ดังนั้น คำตอบที่ถูกต้องคือตัวเลือก ข ($25$)</p>
+                `
+            },
+            {
+                id: 22,
+                difficulty: "ยาก",
+                kpa: "K",
+                kpaFull: "K (ความรู้ความเข้าใจ)",
+                indicator: IND_1,
+                question: "ค่าของผลบวกอนุกรม $\\sum_{k=1}^{2026} i^k = i + i^2 + i^3 + \\dots + i^{2026}$ เท่ากับข้อใด",
+                options: [
+                    "$0$",
+                    "$-1 + i$",
+                    "$1 + i$",
+                    "$-1 - i$"
+                ],
+                correct: 1, // ข
+                solution: `
+                    <p><strong>หลักการ:</strong> ผลบวกของ $i^k$ จำนวน $4$ พจน์ที่เรียงติดกันมีค่าเท่ากับ $0$ เสมอ ($i + i^2 + i^3 + i^4 = i - 1 - i + 1 = 0$)</p>
+                    <p>นำจำนวนพจน์ทั้งหมดคือ $2026$ หารด้วย $4$: $2026 = 4(506) + 2$ (เหลือเศษ $2$ พจน์)</p>
+                    <p>ดังนั้น ผลบวก $2024$ พจน์แรกมีค่าเป็น $0$ เหลือเพียง $2$ พจน์สุดท้าย (หรือเทียบเท่า $2$ พจน์แรก):</p>
+                    <p>$$\\sum_{k=1}^{2026} i^k = i^{2025} + i^{2026} = i^1 + i^2 = i - 1 = -1 + i$$</p>
+                    <p class="mt-2 font-semibold text-emerald-700">ดังนั้น คำตอบที่ถูกต้องคือตัวเลือก ข ($-1 + i$)</p>
+                `
+            },
+            {
+                id: 23,
+                difficulty: "ยาก",
+                kpa: "P",
+                kpaFull: "P (ทักษะกระบวนการ)",
+                indicator: IND_2,
+                question: "ค่าของ $\\frac{(\\cos 20^\\circ + i\\sin 20^\\circ)^5}{(\\cos 40^\\circ - i\\sin 40^\\circ)^2}$ ในรูป $a + bi$ เท่ากับข้อใด",
+                options: [
+                    "$1$",
+                    "$-1$",
+                    "$i$",
+                    "$-i$"
+                ],
+                correct: 1, // ข
+                solution: `
+                    <p><strong>วิธีทำ:</strong> จัดรูปตัวส่วนให้เป็นรูปแบบมาตรฐาน $\\cos\\theta + i\\sin\\theta$ โดยใช้สมบัติ $\\cos(-\\theta) = \\cos\\theta$ และ $\\sin(-\\theta) = -\\sin\\theta$</p>
+                    <p>จะได้ $\\cos 40^\\circ - i\\sin 40^\\circ = \\cos(-40^\\circ) + i\\sin(-40^\\circ)$</p>
+                    <p>ใช้ทฤษฎีบทของเดอมัวฟ์ทั้งเศษและส่วน:</p>
+                    <p>• ตัวเศษ: $(\\cos 20^\\circ + i\\sin 20^\\circ)^5 = \\cos 100^\\circ + i\\sin 100^\\circ$</p>
+                    <p>• ตัวส่วน: $(\\cos(-40^\\circ) + i\\sin(-40^\\circ))^2 = \\cos(-80^\\circ) + i\\sin(-80^\\circ)$</p>
+                    <p>นำมาหารกัน (นำมุมมาลบกัน): $\\cos(100^\\circ - (-80^\\circ)) + i\\sin(100^\\circ - (-80^\\circ))$</p>
+                    <p>$$= \\cos 180^\\circ + i\\sin 180^\\circ = -1 + 0i = -1$$</p>
+                    <p class="mt-2 font-semibold text-emerald-700">ดังนั้น คำตอบที่ถูกต้องคือตัวเลือก ข ($-1$)</p>
+                `
+            },
+            {
+                id: 24,
+                difficulty: "ยาก",
+                kpa: "A",
+                kpaFull: "A (การให้เหตุผลและการประยุกต์)",
+                indicator: IND_2,
+                question: "กำหนดให้ $\\omega$ เป็นรากที่ $3$ ของ $1$ ที่ไม่ใช่จำนวนจริง ค่าของ $(1 - \\omega + \\omega^2)(1 + \\omega - \\omega^2)$ เท่ากับข้อใด",
+                options: [
+                    "$1$",
+                    "$2$",
+                    "$4$",
+                    "$-4$"
+                ],
+                correct: 2, // ค
+                solution: `
+                    <p><strong>หลักการ:</strong> เนื่องจาก $\\omega$ เป็นรากที่ $3$ ของ $1$ ที่ไม่ใช่จำนวนจริง จะได้ว่า $\\omega^3 = 1$ และ $\\omega^3 - 1 = 0 \\Rightarrow (\\omega - 1)(\\omega^2 + \\omega + 1) = 0$</p>
+                    <p>เพราะ $\\omega \\ne 1$ ดังนั้น $1 + \\omega + \\omega^2 = 0$</p>
+                    <p>จาก $1 + \\omega + \\omega^2 = 0$ จัดรูปได้:</p>
+                    <p>• $1 + \\omega^2 = -\\omega \\Rightarrow 1 - \\omega + \\omega^2 = -\\omega - \\omega = -2\\omega$</p>
+                    <p>• $1 + \\omega = -\\omega^2 \\Rightarrow 1 + \\omega - \\omega^2 = -\\omega^2 - \\omega^2 = -2\\omega^2$</p>
+                    <p>นำมาคูณกัน: $(-2\\omega)(-2\\omega^2) = 4\\omega^3 = 4(1) = 4$</p>
+                    <p class="mt-2 font-semibold text-emerald-700">ดังนั้น คำตอบที่ถูกต้องคือตัวเลือก ค ($4$)</p>
+                `
+            },
+            {
+                id: 25,
+                difficulty: "ยาก",
+                kpa: "P",
+                kpaFull: "P (ทักษะกระบวนการ)",
+                indicator: IND_3,
+                question: "กำหนดให้ $1 + i$ เป็นคำตอบหนึ่งของสมการพหุนาม $x^4 - 2x^3 + 3x^2 - 2x + 2 = 0$ ผลบวกของส่วนจริงของคำตอบทั้งหมดที่ไม่ใช่จำนวนจริงเท่ากับข้อใด",
+                options: [
+                    "$1$",
+                    "$2$",
+                    "$3$",
+                    "$4$"
+                ],
+                correct: 1, // ข
+                solution: `
+                    <p><strong>วิธีทำ:</strong> สัมประสิทธิ์เป็นจำนวนจริง และ $1 + i$ เป็นคำตอบ ดังนั้น $1 - i$ เป็นคำตอบด้วย</p>
+                    <p>สร้างตัวประกอบกำลังสองจากรากทั้งสอง: $(x - (1 + i))(x - (1 - i)) = ((x - 1) - i)((x - 1) + i) = (x - 1)^2 + 1 = x^2 - 2x + 2$</p>
+                    <p>นำ $x^2 - 2x + 2$ ไปหาร $x^4 - 2x^3 + 3x^2 - 2x + 2$ จะได้ผลหารคือ $x^2 + 1$</p>
+                    <p>แก้สมการ $x^2 + 1 = 0 \\Rightarrow x = \\pm i$</p>
+                    <p>คำตอบทั้งหมดคือ $1 + i, 1 - i, i, -i$ ซึ่งล้วนไม่ใช่จำนวนจริงทั้งหมด</p>
+                    <p>ผลบวกของส่วนจริงทั้งหมด $= 1 + 1 + 0 + 0 = 2$</p>
+                    <p class="mt-2 font-semibold text-emerald-700">ดังนั้น คำตอบที่ถูกต้องคือตัวเลือก ข ($2$)</p>
+                `
+            },
+            {
+                id: 26,
+                difficulty: "ยาก",
+                kpa: "K",
+                kpaFull: "K (ความรู้ความเข้าใจ)",
+                indicator: IND_3,
+                question: "กำหนดให้ $P(x) = x^4 + ax^3 + bx^2 + cx + d$ เป็นพหุนามที่มีสัมประสิทธิ์เป็นจำนวนจริง ถ้า $2i$ และ $1 - i$ เป็นรากของ $P(x) = 0$ ค่าของ $a + b + c + d$ เท่ากับข้อใด",
+                options: [
+                    "$2$",
+                    "$4$",
+                    "$6$",
+                    "$8$"
+                ],
+                correct: 1, // ข
+                solution: `
+                    <p><strong>วิธีทำ:</strong> รากทั้งหมดของ $P(x) = 0$ คือ $2i, -2i, 1 - i, 1 + i$</p>
+                    <p>1. ตัวประกอบจาก $2i, -2i$: $(x - 2i)(x + 2i) = x^2 + 4$</p>
+                    <p>2. ตัวประกอบจาก $1 - i, 1 + i$: $(x - (1 - i))(x - (1 + i)) = x^2 - 2x + 2$</p>
+                    <p>ดังนั้น $P(x) = (x^2 + 4)(x^2 - 2x + 2)$</p>
+                    <p>สังเกตว่า $a + b + c + d = P(1) - 1$ แทนค่า $x = 1$ ลงใน $P(x)$:</p>
+                    <p>$$P(1) = (1^2 + 4)(1^2 - 2(1) + 2) = (5)(1) = 5$$</p>
+                    <p>จาก $P(1) = 1 + a + b + c + d = 5 \\Rightarrow a + b + c + d = 4$</p>
+                    <p class="mt-2 font-semibold text-emerald-700">ดังนั้น คำตอบที่ถูกต้องคือตัวเลือก ข ($4$)</p>
+                `
+            },
+            {
+                id: 27,
+                difficulty: "ยาก",
+                kpa: "A",
+                kpaFull: "A (การให้เหตุผลและการประยุกต์)",
+                indicator: IND_1,
+                question: "กำหนดให้ $z_1$ และ $z_2$ เป็นจำนวนเชิงซ้อน โดยที่ $|z_1| = 3$, $|z_2| = 4$ และ $|z_1 + z_2| = 6$ ค่าของ $|z_1 - z_2|$ เท่ากับข้อใด",
+                options: [
+                    "$\\sqrt{14}$",
+                    "$\\sqrt{15}$",
+                    "$\\sqrt{26}$",
+                    "$5$"
+                ],
+                correct: 0, // ก
+                solution: `
+                    <p><strong>หลักการ:</strong> ใช้กฎสี่เหลี่ยมด้านขนาน (Parallelogram Law) ของจำนวนเชิงซ้อน:</p>
+                    <p>$$|z_1 + z_2|^2 + |z_1 - z_2|^2 = 2(|z_1|^2 + |z_2|^2)$$</p>
+                    <p>แทนค่า $|z_1| = 3$, $|z_2| = 4$ และ $|z_1 + z_2| = 6$ ลงในสมการ:</p>
+                    <p>$$6^2 + |z_1 - z_2|^2 = 2(3^2 + 4^2)$$</p>
+                    <p>$$36 + |z_1 - z_2|^2 = 2(9 + 16) = 50$$</p>
+                    <p>$$|z_1 - z_2|^2 = 50 - 36 = 14 \\Rightarrow |z_1 - z_2| = \\sqrt{14}$$</p>
+                    <p class="mt-2 font-semibold text-emerald-700">ดังนั้น คำตอบที่ถูกต้องคือตัวเลือก ก ($\\sqrt{14}$)</p>
+                `
+            },
+            {
+                id: 28,
+                difficulty: "ยาก",
+                kpa: "A",
+                kpaFull: "A (การให้เหตุผลและการประยุกต์)",
+                indicator: IND_1,
+                question: "ถ้าจำนวนเชิงซ้อน $z$ สอดคล้องกับเงื่อนไข $|z - 3 + 4i| \\le 2$ ค่ามากที่สุดที่เป็นไปได้ของ $|z|$ เท่ากับข้อใด",
+                options: [
+                    "$3$",
+                    "$5$",
+                    "$7$",
+                    "$9$"
+                ],
+                correct: 2, // ค
+                solution: `
+                    <p><strong>วิธีทำ:</strong> จัดรูปอสมการ $|z - (3 - 4i)| \\le 2$</p>
+                    <p>สมการนี้แทนบริเวณภายในและขอบของวงกลมที่มีจุดศูนย์กลางที่ $C(3, -4)$ และมีรัศมี $r = 2$</p>
+                    <p>ระยะห่างจากจุดกำเนิด $(0, 0)$ ไปยังจุดศูนย์กลาง $C(3, -4)$ คือ $|3 - 4i| = \\sqrt{3^2 + (-4)^2} = 5$</p>
+                    <p>จุดบนวงกลมที่อยู่ห่างจากจุดกำเนิดมากที่สุด จะอยู่บนแนวเส้นตรงที่ลากจาก $(0,0)$ ผ่าน $(3,-4)$ ออกไปอีกเท่ากับรัศมี $r = 2$</p>
+                    <p>ดังนั้น ค่ามากที่สุดของ $|z|$ คือ $5 + 2 = 7$</p>
+                    <p class="mt-2 font-semibold text-emerald-700">ดังนั้น คำตอบที่ถูกต้องคือตัวเลือก ค ($7$)</p>
+                `
+            },
+            {
+                id: 29,
+                difficulty: "ยาก",
+                kpa: "A",
+                kpaFull: "A (การให้เหตุผลและการประยุกต์)",
+                indicator: IND_2,
+                question: "จำนวนเต็มบวก $n$ ที่น้อยที่สุดที่ทำให้ $\\left(\\frac{-1 + \\sqrt{3}i}{2}\\right)^n = 1$ มีค่าเท่ากับข้อใด",
+                options: [
+                    "$2$",
+                    "$3$",
+                    "$4$",
+                    "$6$"
+                ],
+                correct: 1, // ข
+                solution: `
+                    <p><strong>วิธีทำ:</strong> แปลง $z = -\\frac{1}{2} + \\frac{\\sqrt{3}}{2}i$ เป็นรูปเชิงขั้ว</p>
+                    <p>จะได้ $r = \\sqrt{\\left(-\\frac{1}{2}\\right)^2 + \\left(\\frac{\\sqrt{3}}{2}\\right)^2} = 1$ และมุม $\\theta = \\frac{2\\pi}{3}$</p>
+                    <p>ใช้ทฤษฎีบทของเดอมัวฟ์: $z^n = \\cos\\left(\\frac{2n\\pi}{3}\\right) + i\\sin\\left(\\frac{2n\\pi}{3}\\right) = 1$</p>
+                    <p>เงื่อนไขที่ทำให้ $\\cos\\alpha = 1$ และ $\\sin\\alpha = 0$ คือ $\\alpha = 2k\\pi$ เมื่อ $k \\in \\mathbb{Z}^+$</p>
+                    <p>$$\\frac{2n\\pi}{3} = 2k\\pi \\Rightarrow n = 3k$$</p>
+                    <p>เมื่อ $k = 1$ จะได้จำนวนเต็มบวก $n$ ที่น้อยที่สุดคือ $n = 3$</p>
+                    <p class="mt-2 font-semibold text-emerald-700">ดังนั้น คำตอบที่ถูกต้องคือตัวเลือก ข ($3$)</p>
+                `
+            },
+            {
+                id: 30,
+                difficulty: "ยาก",
+                kpa: "A",
+                kpaFull: "A (การให้เหตุผลและการประยุกต์)",
+                indicator: IND_3,
+                question: "ในการออกแบบโครงสร้างสะพานแขวน วิศวกรจำลองสมการการสั่นพ้องของโครงสร้างด้วยพหุนาม $P(x) = x^4 - 4x^3 + 9x^2 - 16x + 20$ โดยโครงสร้างจะปลอดภัยหากรากทุกตัวที่มีส่วนจริงเป็นบวกมีค่าสัมบูรณ์ไม่เกิน $3$ ข้อใดสรุปได้ถูกต้อง",
+                options: [
+                    "ปลอดภัย เพราะรากที่มีส่วนจริงเป็นบวกคือ $2 + i$ และ $2 - i$ ซึ่งมีค่าสัมบูรณ์เท่ากับ $\\sqrt{5} < 3$",
+                    "ปลอดภัย เพราะรากทุกตัวของสมการเป็นจำนวนจินตภาพแท้ ไม่มีส่วนจริง",
+                    "ไม่ปลอดภัย เพราะรากที่มีส่วนจริงเป็นบวกมีค่าสัมบูรณ์เท่ากับ $\\sqrt{10} > 3$",
+                    "ไม่ปลอดภัย เพราะสมการมีรากเป็นจำนวนจริงบวกคือ $x = 4$ ซึ่งมากกว่า $3$"
+                ],
+                correct: 0, // ก
+                solution: `
+                    <p><strong>วิธีทำ:</strong> แยกตัวประกอบของพหุนาม $P(x) = x^4 - 4x^3 + 9x^2 - 16x + 20$</p>
+                    <p>จัดกลุ่มพจน์: $(x^4 + 9x^2 + 20) - (4x^3 + 16x)$</p>
+                    <p>$$= (x^2 + 4)(x^2 + 5) - 4x(x^2 + 4)$$</p>
+                    <p>$$= (x^2 + 4)(x^2 - 4x + 5)$$</p>
+                    <p>หารากของสมการ $P(x) = 0$:</p>
+                    <p>• จาก $x^2 + 4 = 0 \\Rightarrow x = \\pm 2i$ (ส่วนจริงเป็น $0$)</p>
+                    <p>• จาก $x^2 - 4x + 5 = 0 \\Rightarrow x = \\frac{4 \\pm \\sqrt{16 - 20}}{2} = 2 \\pm i$ (ส่วนจริงเป็น $2 > 0$)</p>
+                    <p>ตรวจสอบค่าสัมบูรณ์ของ $2 \\pm i$: $|2 \\pm i| = \\sqrt{2^2 + 1^2} = \\sqrt{5} \\approx 2.24 < 3$ ดังนั้นโครงสร้างปลอดภัย</p>
+                    <p class="mt-2 font-semibold text-emerald-700">ดังนั้น คำตอบที่ถูกต้องคือตัวเลือก ก</p>
+                `
+            }
+        ];
+
+        // ตัวอักษรตัวเลือกภาษาไทย
+        const thaiLabels = ['ก', 'ข', 'ค', 'ง'];
+
+        // สถานะของแอปพลิเคชัน
+        let userAnswers = {}; // { questionId: selectedOptionIndex }
+        let isGraded = false;
+        let currentDiffFilter = 'all';
+        let currentKpaFilter = 'all';
+        let openSolutions = new Set();
+
+        // ฟังก์ชันกำหนดสี Badge ตามระดับความยาก
+        function getDifficultyBadgeStyle(diff) {
+            if (diff === 'ง่าย') return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+            if (diff === 'กลาง') return 'bg-amber-100 text-amber-800 border-amber-200';
+            return 'bg-rose-100 text-rose-800 border-rose-200';
+        }
+
+        // ฟังก์ชันกำหนดสี Badge ตามด้าน K, P, A
+        function getKpaBadgeStyle(kpa) {
+            if (kpa === 'K') return 'bg-blue-100 text-blue-800 border-blue-200';
+            if (kpa === 'P') return 'bg-purple-100 text-purple-800 border-purple-200';
+            return 'bg-teal-100 text-teal-800 border-teal-200';
+        }
+
+        // เรนเดอร์รายการข้อสอบตาม Filter ปัจจุบัน
+        function renderQuestions() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+
+            const filtered = questionsData.filter(q => {
+                const matchDiff = currentDiffFilter === 'all' || q.difficulty === currentDiffFilter;
+                const matchKpa = currentKpaFilter === 'all' || q.kpa === currentKpaFilter;
+                return matchDiff && matchKpa;
+            });
+
+            document.getElementById('showing-count').textContent = `กำลังแสดงข้อสอบ ${filtered.length} ข้อ (จากทั้งหมด 30 ข้อ)`;
+
+            filtered.forEach(q => {
+                const selectedIdx = userAnswers[q.id];
+                const isSolOpen = openSolutions.has(q.id);
+                
+                // สร้าง HTML ตัวเลือก ก ข ค ง
+                const optionsHtml = q.options.map((opt, idx) => {
+                    const isSelected = selectedIdx === idx;
+                    const isCorrectOpt = q.correct === idx;
+                    
+                    let btnClass = "bg-white border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 text-slate-700";
+                    let circleClass = "bg-slate-100 text-slate-700 border-slate-300";
+                    let statusIcon = "";
+
+                    if (isGraded) {
+                        if (isCorrectOpt) {
+                            btnClass = "bg-emerald-50 border-emerald-500 text-emerald-950 font-medium ring-1 ring-emerald-500";
+                            circleClass = "bg-emerald-600 text-white border-emerald-600";
+                            statusIcon = `<span class="ml-auto text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">✓ ถูกต้อง</span>`;
+                        } else if (isSelected && !isCorrectOpt) {
+                            btnClass = "bg-rose-50 border-rose-500 text-rose-950 ring-1 ring-rose-500";
+                            circleClass = "bg-rose-600 text-white border-rose-600";
+                            statusIcon = `<span class="ml-auto text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-full">✕ ผิด</span>`;
+                        } else {
+                            btnClass = "bg-slate-50/70 border-slate-200 text-slate-500 opacity-75";
+                        }
+                    } else if (isSelected) {
+                        btnClass = "bg-indigo-50/80 border-indigo-600 text-indigo-950 font-medium ring-1 ring-indigo-600";
+                        circleClass = "bg-indigo-600 text-white border-indigo-600";
+                    }
+
+                    return `
+                        <button type="button" 
+                                onclick="selectOption(${q.id}, ${idx})" 
+                                ${isGraded ? 'disabled' : ''}
+                                class="option-btn w-full text-left p-3.5 rounded-xl border flex items-center gap-3.5 cursor-pointer ${btnClass}">
+                            <span class="w-8 h-8 rounded-full border flex items-center justify-center font-bold text-sm shrink-0 font-heading transition-colors ${circleClass}">
+                                ${thaiLabels[idx]}
+                            </span>
+                            <span class="text-base leading-relaxed flex-grow">${opt}</span>
+                            ${statusIcon}
+                        </button>
+                    `;
+                }).join('');
+
+                // สร้าง Card ของแต่ละข้อ
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-2xl shadow-xs border border-slate-200/90 overflow-hidden transition-all";
+                card.id = `question-card-${q.id}`;
+
+                card.innerHTML = `
+                    <!-- Header Badges (4 ส่วนตามที่กำหนด) -->
+                    <div class="bg-slate-50/90 px-4 sm:px-6 py-3 border-b border-slate-100 flex flex-wrap items-center gap-2 text-xs">
+                        <span class="px-2.5 py-1 rounded-lg font-bold bg-slate-800 text-white font-heading">
+                            ข้อที่ ${q.id}
+                        </span>
+                        <span class="px-2.5 py-1 rounded-lg font-semibold border ${getDifficultyBadgeStyle(q.difficulty)}">
+                            ระดับ: ${q.difficulty}
+                        </span>
+                        <span class="px-2.5 py-1 rounded-lg font-semibold border ${getKpaBadgeStyle(q.kpa)}">
+                            ด้าน ${q.kpaFull}
+                        </span>
+                        <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 leading-snug">
+                            <strong>ตัวชี้วัด:</strong> ${q.indicator}
+                        </span>
+                    </div>
+
+                    <!-- Question Body -->
+                    <div class="p-4 sm:p-6">
+                        <div class="text-base sm:text-lg font-medium text-slate-900 leading-relaxed mb-5">
+                            ${q.question}
+                        </div>
+
+                        <!-- 4 Options -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            ${optionsHtml}
+                        </div>
+
+                        <!-- Bottom Controls: Toggle Solution Button -->
+                        <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between">
+                            <div class="text-xs text-slate-400">
+                                ${selectedIdx !== undefined ? `เลือกคำตอบแล้ว: <strong class="text-indigo-600">ข้อ ${thaiLabels[selectedIdx]}</strong>` : 'ยังไม่ได้เลือกคำตอบ'}
+                            </div>
+                            <button type="button" 
+                                    onclick="toggleSolution(${q.id})" 
+                                    class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium flex items-center gap-1.5 transition cursor-pointer ${isSolOpen ? 'bg-slate-800 text-white' : 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100'}">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                                </svg>
+                                <span>${isSolOpen ? 'ซ่อนเฉลยละเอียด' : 'เปิดเฉลยละเอียด'}</span>
+                            </button>
+                        </div>
+
+                        <!-- Detailed Solution Box (Hidden by default) -->
+                        <div id="solution-${q.id}" class="${isSolOpen ? 'block' : 'hidden'} mt-4 bg-emerald-50/60 border border-emerald-200 rounded-xl p-4 sm:p-5 text-sm sm:text-base text-slate-800 leading-relaxed space-y-1.5">
+                            <div class="flex items-center gap-2 text-emerald-800 font-bold border-b border-emerald-200/80 pb-2 mb-2 font-heading">
+                                <span>เฉลยคำตอบ: ตัวเลือก ${thaiLabels[q.correct]}</span>
+                            </div>
+                            ${q.solution}
+                        </div>
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+
+            // สั่งให้ MathJax เรนเดอร์สมการใหม่ทุกครั้งที่มีการอัปเดต DOM
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                window.MathJax.typesetPromise([container]).catch((err) => console.error('MathJax error:', err));
+            }
+        }
+
+        // เลือกคำตอบในแต่ละข้อ
+        function selectOption(questionId, optionIndex) {
+            if (isGraded) return;
+            userAnswers[questionId] = optionIndex;
+            updateAnsweredCounter();
+            renderQuestions();
+        }
+
+        // อัปเดตตัวนับจำนวนข้อที่ทำแล้ว
+        function updateAnsweredCounter() {
+            const count = Object.keys(userAnswers).length;
+            document.getElementById('answered-count').textContent = count;
+        }
+
+        // เปิด-ปิดเฉลยรายข้อ
+        function toggleSolution(questionId) {
+            if (openSolutions.has(questionId)) {
+                openSolutions.delete(questionId);
+            } else {
+                openSolutions.add(questionId);
+            }
+            const solBox = document.getElementById(`solution-${questionId}`);
+            if (solBox) {
+                solBox.classList.toggle('hidden');
+                // Re-renderเฉพาะปุ่มและกล่องเฉลยหรือ re-typeset
+                renderQuestions();
+            }
+        }
+
+        // เปิด/ปิด เฉลยทั้งหมดที่กำลังแสดงอยู่
+        function toggleAllSolutions() {
+            const filtered = questionsData.filter(q => {
+                const matchDiff = currentDiffFilter === 'all' || q.difficulty === currentDiffFilter;
+                const matchKpa = currentKpaFilter === 'all' || q.kpa === currentKpaFilter;
+                return matchDiff && matchKpa;
+            });
+
+            const allOpen = filtered.every(q => openSolutions.has(q.id));
+            if (allOpen) {
+                filtered.forEach(q => openSolutions.delete(q.id));
+                document.getElementById('btn-toggle-all-sol').textContent = 'เปิดเฉลยทุกข้อที่แสดง';
+            } else {
+                filtered.forEach(q => openSolutions.add(q.id));
+                document.getElementById('btn-toggle-all-sol').textContent = 'ซ่อนเฉลยทุกข้อที่แสดง';
+            }
+            renderQuestions();
+        }
+
+        // ระบบกรองข้อสอบ (Filter)
+        function setFilter(type, value) {
+            if (type === 'diff') {
+                currentDiffFilter = value;
+                document.querySelectorAll('.filter-diff-btn').forEach(btn => {
+                    btn.classList.remove('bg-slate-800', 'text-white', 'ring-2', 'ring-slate-400');
+                });
+                const activeBtn = document.getElementById(`filter-diff-${value}`);
+                if (activeBtn) {
+                    activeBtn.classList.add('bg-slate-800', 'text-white');
+                }
+            } else if (type === 'kpa') {
+                currentKpaFilter = value;
+                document.querySelectorAll('.filter-kpa-btn').forEach(btn => {
+                    btn.classList.remove('bg-slate-800', 'text-white');
+                });
+                const activeBtn = document.getElementById(`filter-kpa-${value}`);
+                if (activeBtn) {
+                    activeBtn.classList.add('bg-slate-800', 'text-white');
+                }
+            }
+            renderQuestions();
+        }
+
+        // ตรวจคำตอบทั้งหมดและคำนวณคะแนน
+        function gradeAll() {
+            isGraded = true;
+            let totalScore = 0;
+            let scoreK = 0;
+            let scoreP = 0;
+            let scoreA = 0;
+
+            questionsData.forEach(q => {
+                if (userAnswers[q.id] === q.correct) {
+                    totalScore++;
+                    if (q.kpa === 'K') scoreK++;
+                    if (q.kpa === 'P') scoreP++;
+                    if (q.kpa === 'A') scoreA++;
+                }
+            });
+
+            const percent = ((totalScore / 30) * 100).toFixed(1);
+
+            // อัปเดต UI ด้านบนและแบนเนอร์สรุปผล
+            document.getElementById('score-display').textContent = `${totalScore}/30`;
+            document.getElementById('banner-score').textContent = totalScore;
+            document.getElementById('banner-percent').textContent = percent;
+            document.getElementById('score-k').textContent = `${scoreK} / 10`;
+            document.getElementById('score-p').textContent = `${scoreP} / 10`;
+            document.getElementById('score-a').textContent = `${scoreA} / 10`;
+
+            const banner = document.getElementById('summary-banner');
+            banner.classList.remove('hidden');
+
+            // ปรับข้อความประเมินผล
+            const feedbackEl = document.getElementById('summary-feedback');
+            if (totalScore >= 24) {
+                feedbackEl.textContent = "ยอดเยี่ยมมาก! คุณมีความเข้าใจในเรื่องจำนวนเชิงซ้อนในระดับดีเยี่ยม ทั้งด้านความรู้ ทักษะ และการประยุกต์ใช้";
+            } else if (totalScore >= 15) {
+                feedbackEl.textContent = "ทำได้ดี! คุณผ่านเกณฑ์มาตรฐาน ลองเปิดดูเฉลยละเอียดในข้อที่ผิดเพื่อทบทวนจุดที่ควรเสริมเพิ่มเติม";
+            } else {
+                feedbackEl.textContent = "พยายามอีกนิดนะ! แนะนำให้เปิดอ่านเฉลยละเอียดทีละขั้นตอนในแต่ละข้อ เพื่อทำความเข้าใจหลักการสำคัญ";
+            }
+
+            // รีเซ็ตตัวกรองให้แสดงทั้งหมดเพื่อดูผลตรวจครบทุกข้อ
+            setFilter('diff', 'all');
+            setFilter('kpa', 'all');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // การจัดการ Modal รีเซ็ต
+        function showResetModal() {
+            document.getElementById('custom-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+
+        function confirmReset() {
+            userAnswers = {};
+            isGraded = false;
+            openSolutions.clear();
+            document.getElementById('answered-count').textContent = '0';
+            document.getElementById('score-display').textContent = '-';
+            document.getElementById('summary-banner').classList.add('hidden');
+            document.getElementById('btn-toggle-all-sol').textContent = 'เปิดเฉลยทุกข้อที่แสดง';
+            closeModal();
+            setFilter('diff', 'all');
+            setFilter('kpa', 'all');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // เริ่มต้นทำงานเมื่อโหลดหน้าเว็บเสร็จ
+        window.addEventListener('DOMContentLoaded', () => {
+            renderQuestions();
+        });
+    </script>
+</body>
+</html>

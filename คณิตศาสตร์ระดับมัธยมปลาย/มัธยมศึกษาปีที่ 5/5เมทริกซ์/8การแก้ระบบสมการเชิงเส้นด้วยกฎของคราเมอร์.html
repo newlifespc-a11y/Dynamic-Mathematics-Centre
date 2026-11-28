@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>8. การแก้ระบบสมการเชิงเส้นด้วยกฎของคราเมอร์ (Cramer's Rule)</title>
+
+  <!-- Google Fonts: Sarabun & Prompt for crisp Thai academic readability -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- KaTeX CSS & JS for high-precision math rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Sarabun', 'sans-serif'],
+            display: ['Prompt', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+    }
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Prompt', sans-serif;
+    }
+    /* Custom Matrix & Determinant Visual Brackets */
+    .det-bars {
+      position: relative;
+      display: inline-grid;
+      padding: 0.35rem 0.65rem;
+      border-left: 2px solid #334155;
+      border-right: 2px solid #334155;
+      border-radius: 2px;
+      background-color: #ffffff;
+    }
+    .mat-brackets {
+      position: relative;
+      display: inline-grid;
+      padding: 0.35rem 0.7rem;
+      border-left: 2.5px solid #334155;
+      border-right: 2.5px solid #334155;
+      border-radius: 6px;
+      background-color: #ffffff;
+    }
+    .mat-brackets::before,
+    .mat-brackets::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 6px;
+      border-top: 2.5px solid #334155;
+      border-bottom: 2.5px solid #334155;
+      pointer-events: none;
+    }
+    .mat-brackets::before {
+      left: 0;
+      border-top-left-radius: 5px;
+      border-bottom-left-radius: 5px;
+    }
+    .mat-brackets::after {
+      right: 0;
+      border-top-right-radius: 5px;
+      border-bottom-right-radius: 5px;
+    }
+    /* Hide number input spin buttons for cleaner equation inputs */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.25rem 0;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- ===================================================================== -->
+  <!-- HEADER SECTION (Fixed max-w-6xl container)                             -->
+  <!-- ===================================================================== -->
+  <header class="bg-gradient-to-br from-indigo-950 via-indigo-900 to-slate-900 text-white border-b border-indigo-800/60 shadow-sm">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs sm:text-sm font-medium mb-3">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            บทที่ 8 • พีชคณิตเชิงเส้นและเมทริกซ์ (Linear Algebra &amp; Matrices)
+          </div>
+          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white leading-snug">
+            8. การแก้ระบบสมการเชิงเส้นด้วยกฎของคราเมอร์ (Cramer's Rule)
+          </h1>
+          <p class="mt-2 text-indigo-200 text-sm sm:text-base max-w-3xl leading-relaxed">
+            เรียนรู้วิธีการคำนวณหาค่าตัวแปรในระบบสมการเชิงเส้นโดยใช้สัดส่วนของดีเทอร์มิแนนต์ พร้อมเครื่องมือจำลองการแทนที่หลักค่าคงที่แบบทีละขั้นตอน
+          </p>
+        </div>
+
+        <!-- Quick Navigation Pills -->
+        <nav aria-label="ทางลัดหัวข้อ" class="flex flex-wrap gap-2 shrink-0">
+          <a href="#sec-objectives" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-medium text-white transition">1. จุดประสงค์</a>
+          <a href="#sec-summary" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-medium text-white transition">2. สรุปเนื้อหา</a>
+          <a href="#sec-visualizer" class="px-3 py-1.5 rounded-lg bg-emerald-500/25 hover:bg-emerald-500/35 border border-emerald-400/40 text-xs sm:text-sm font-medium text-emerald-100 transition">3. โมเดลอินเทอร์แรกทีฟ</a>
+          <a href="#sec-postlab" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-medium text-white transition">4. คำถามหลังทดลอง</a>
+          <a href="#sec-synthesis" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-medium text-white transition">5. คำถามสรุป</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 divide-y divide-slate-200/80">
+
+    <!-- =================================================================== -->
+    <!-- SECTION 1: จุดประสงค์การเรียนรู้                                     -->
+    <!-- =================================================================== -->
+    <section id="sec-objectives" class="bg-white">
+      <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="flex items-center gap-3 mb-5">
+          <span class="flex items-center justify-center w-9 h-9 rounded-xl bg-indigo-600 text-white font-display font-bold text-base shadow-sm">
+            1
+          </span>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">จุดประสงค์การเรียนรู้</h2>
+            <p class="text-xs sm:text-sm text-slate-500">เป้าหมายสำคัญเมื่อศึกษาบทเรียนนี้จบ</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="flex items-start gap-4 p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90 hover:border-indigo-300 transition">
+            <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0 mt-0.5">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="font-semibold text-slate-900 text-base sm:text-lg">เข้าใจหลักการและสูตรคำนวณ</h3>
+              <p class="mt-1 text-slate-600 text-sm sm:text-base leading-relaxed">
+                เข้าใจหลักการและสูตรคำนวณของกฎของคราเมอร์ (Cramer's Rule) รวมถึงความหมายของการแทนที่หลักในเมทริกซ์ด้วยเวกเตอร์ค่าคงที่
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-4 p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90 hover:border-emerald-300 transition">
+            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="font-semibold text-slate-900 text-base sm:text-lg">แก้ระบบสมการเชิงเส้นได้คล่องแคล่ว</h3>
+              <p class="mt-1 text-slate-600 text-sm sm:text-base leading-relaxed">
+                สามารถแก้ระบบสมการเชิงเส้นขนาด $2 \times 2$ และ $3 \times 3$ โดยใช้ดีเทอร์มิแนนต์ได้อย่างถูกต้องและแม่นยำ
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 2: สรุปเนื้อหา                                              -->
+    <!-- =================================================================== -->
+    <section id="sec-summary" class="bg-slate-50/70">
+      <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="flex items-center gap-3 mb-5">
+          <span class="flex items-center justify-center w-9 h-9 rounded-xl bg-indigo-600 text-white font-display font-bold text-base shadow-sm">
+            2
+          </span>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">สรุปเนื้อหา (Core Concept &amp; Formulas)</h2>
+            <p class="text-xs sm:text-sm text-slate-500">ทฤษฎีบท สูตรการคำนวณ และเงื่อนไขสำคัญของกฎของคราเมอร์</p>
+          </div>
+        </div>
+
+        <div class="space-y-5">
+          <!-- Principle Card -->
+          <div class="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-sm">
+            <div class="flex items-center gap-2.5 text-indigo-700 font-display font-semibold text-base sm:text-lg mb-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+              หลักการสำคัญ (Principle)
+            </div>
+            <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+              กฎของคราเมอร์ (Cramer's Rule) เป็นวิธีการหาคำตอบของระบบสมการเชิงเส้น $A\vec{x} = \vec{b}$ ที่มีจำนวนสมการเท่ากับจำนวนตัวแปร ($n \times n$) โดยหาค่าของตัวแปรแต่ละตัวจาก <strong>สัดส่วนของดีเทอร์มิแนนต์</strong> ระหว่างเมทริกซ์ที่ถูกแทนที่หลักของตัวแปรนั้นด้วยเวกเตอร์ค่าคงที่ $\vec{b}$ เทียบกับดีเทอร์มิแนนต์ของเมทริกซ์สัมประสิทธิ์หลัก $A$
+            </p>
+          </div>
+
+          <!-- 2x2 & 3x3 Formulas Grid -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- 2x2 System Formula -->
+            <div class="lg:col-span-7 p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <span class="font-display font-semibold text-slate-900 text-base sm:text-lg">
+                    สูตรสำหรับระบบสมการ 2 ตัวแปร ($2 \times 2$)
+                  </span>
+                  <span class="px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-xs font-semibold border border-indigo-200">
+                    พื้นฐานสำคัญ
+                  </span>
+                </div>
+
+                <p class="text-slate-600 text-sm sm:text-base mb-3">
+                  กำหนดระบบสมการเชิงเส้น 2 ตัวแปร:
+                </p>
+
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-center mb-4">
+                  $$\begin{cases} a_1x + b_1y = c_1 \\ a_2x + b_2y = c_2 \end{cases} \quad \Longleftrightarrow \quad \begin{bmatrix} a_1 & b_1 \\ a_2 & b_2 \end{bmatrix} \begin{bmatrix} x \\ y \end{bmatrix} = \begin{bmatrix} c_1 \\ c_2 \end{bmatrix}$$
+                </div>
+
+                <p class="text-slate-600 text-sm sm:text-base mb-2">
+                  สามารถหาค่า $x$ และ $y$ ได้จากสูตร:
+                </p>
+
+                <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-200 text-center overflow-x-auto">
+                  $$x = \frac{D_x}{D} = \frac{\begin{vmatrix} \color{#d97706}{c_1} & b_1 \\ \color{#d97706}{c_2} & b_2 \end{vmatrix}}{\begin{vmatrix} a_1 & b_1 \\ a_2 & b_2 \end{vmatrix}}, \qquad y = \frac{D_y}{D} = \frac{\begin{vmatrix} a_1 & \color{#059669}{c_1} \\ a_2 & \color{#059669}{c_2} \end{vmatrix}}{\begin{vmatrix} a_1 & b_1 \\ a_2 & b_2 \end{vmatrix}}$$
+                </div>
+              </div>
+
+              <div class="mt-4 pt-3 border-t border-slate-100 text-xs sm:text-sm text-slate-600 space-y-1">
+                <p>• โดยที่ $D = \det(A) = a_1b_2 - a_2b_1$ คือดีเทอร์มิแนนต์ของเมทริกซ์สัมประสิทธิ์</p>
+                <p>• $D_x$ และ $D_y$ คือดีเทอร์มิแนนต์ที่แทนที่ <strong>หลักที่ 1</strong> และ <strong>หลักที่ 2</strong> ด้วยเวกเตอร์คำตอบ (ค่าคงที่) $\vec{b} = \begin{bmatrix} c_1 \\ c_2 \end{bmatrix}$ ตามลำดับ</p>
+              </div>
+            </div>
+
+            <!-- 3x3 Extension & Critical Condition -->
+            <div class="lg:col-span-5 flex flex-col gap-5">
+              <!-- 3x3 Card -->
+              <div class="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-sm">
+                <span class="font-display font-semibold text-slate-900 text-base sm:text-lg block mb-2">
+                  การขยายสู่ระบบสมการ 3 ตัวแปร ($3 \times 3$)
+                </span>
+                <p class="text-slate-600 text-sm leading-relaxed mb-3">
+                  สำหรับระบบสมการ 3 ตัวแปร $x, y, z$ ใช้หลักการเดียวกันโดยแทนที่เวกเตอร์ค่าคงที่ $\vec{b}$ ลงในหลักที่ 1, 2 และ 3 ตามลำดับ:
+                </p>
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-center">
+                  $$x = \frac{D_x}{D}, \quad y = \frac{D_y}{D}, \quad z = \frac{D_z}{D}$$
+                </div>
+              </div>
+
+              <!-- Critical Condition Warning Card -->
+              <div class="p-5 sm:p-6 rounded-2xl bg-amber-50/90 border-2 border-amber-300 shadow-sm flex-1 flex flex-col justify-center">
+                <div class="flex items-center gap-2.5 text-amber-900 font-display font-bold text-base sm:text-lg mb-2">
+                  <svg class="w-6 h-6 text-amber-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                  </svg>
+                  เงื่อนไขสำคัญ: ตัวหาร $D \neq 0$ เสมอ
+                </div>
+                <p class="text-amber-900/90 text-sm sm:text-base leading-relaxed">
+                  กฎของคราเมอร์ใช้หาคำตอบเดียวได้ก็ต่อเมื่อ <strong>$D \neq 0$</strong> เท่านั้น หากคำนวณได้ $D = 0$ จะไม่สามารถหารด้วยศูนย์ได้ โดยระบบสมการจะแยกออกเป็น 2 กรณี คือ:
+                </p>
+                <ul class="mt-2 text-xs sm:text-sm text-amber-950 space-y-1 pl-4 list-disc">
+                  <li>หากมี $D_{x_i} \neq 0$ อย่างน้อยหนึ่งตัว $\rightarrow$ <strong>ไม่มีคำตอบ</strong></li>
+                  <li>หาก $D_{x_i} = 0$ ทุกตัว $\rightarrow$ <strong>มีคำตอบมากมายไม่จำกัด</strong> (หรือไม่มีคำตอบในบางกรณีของ $3 \times 3$)</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 3: โมเดลอินเทอร์แรกทีฟ — Cramer's Rule Visualizer           -->
+    <!-- =================================================================== -->
+    <section id="sec-visualizer" class="bg-white">
+      <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+          <div class="flex items-center gap-3">
+            <span class="flex items-center justify-center w-9 h-9 rounded-xl bg-emerald-600 text-white font-display font-bold text-base shadow-sm">
+              3
+            </span>
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900">โมเดลอินเทอร์แรกทีฟ: Cramer's Rule Step-by-Step Visualizer</h2>
+              <p class="text-xs sm:text-sm text-slate-500">ปรับเปลี่ยนสัมประสิทธิ์เพื่อดูการแทนที่หลักค่าคงที่และการคำนวณดีเทอร์มิแนนต์แบบเรียลไทม์</p>
+            </div>
+          </div>
+
+          <!-- Mode Switcher: 2x2 vs 3x3 -->
+          <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200 self-start sm:self-auto">
+            <button type="button" id="btn-mode-2" onclick="setSystemSize(2)" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-display font-semibold transition bg-indigo-600 text-white shadow-sm">
+              ระบบ 2 ตัวแปร (2×2)
+            </button>
+            <button type="button" id="btn-mode-3" onclick="setSystemSize(3)" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-display font-semibold transition text-slate-600 hover:text-slate-900">
+              ระบบ 3 ตัวแปร (3×3)
+            </button>
+          </div>
+        </div>
+
+        <!-- Preset Scenarios Bar -->
+        <div class="mb-6 p-3.5 sm:p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-wrap items-center gap-2">
+          <span class="text-xs sm:text-sm font-semibold text-slate-700 mr-1">ตัวอย่างสำเร็จรูป:</span>
+          <div id="preset-buttons" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Interactive Input Equations Panel -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
+          <div class="lg:col-span-7 p-5 rounded-2xl bg-indigo-50/50 border border-indigo-200/80">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-display font-semibold text-indigo-950 text-base">
+                1. กำหนดระบบสมการเชิงเส้น
+              </h3>
+              <span class="text-xs text-indigo-700 bg-indigo-100 px-2.5 py-1 rounded-md font-medium">
+                สีเหลืองอำพัน = เวกเตอร์ค่าคงที่ $\vec{b}$
+              </span>
+            </div>
+
+            <div id="equation-inputs-container" class="space-y-3">
+              <!-- Populated dynamically by JS -->
+            </div>
+          </div>
+
+          <!-- Matrix Form Representation AX = B -->
+          <div class="lg:col-span-5 p-5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-center">
+            <h3 class="font-display font-semibold text-slate-900 text-base mb-3">
+              2. รูปสมการเมทริกซ์ $A\vec{x} = \vec{b}$
+            </h3>
+            <div id="matrix-equation-preview" class="flex items-center justify-center gap-2 sm:gap-3 overflow-x-auto py-2">
+              <!-- Populated dynamically by JS -->
+            </div>
+            <p class="mt-3 text-xs text-slate-500 text-center">
+              สังเกตสีของหลักในเมทริกซ์ $A$ ที่จะถูกแทนที่ด้วยเวกเตอร์ $\vec{b}$ สีอำพันในแต่ละขั้นตอน
+            </p>
+          </div>
+        </div>
+
+        <!-- Step-by-Step Determinant Breakdown -->
+        <div id="visualizer-steps-output" class="space-y-5">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 4: คำถามหลังการทดลอง 5 ข้อ                                  -->
+    <!-- =================================================================== -->
+    <section id="sec-postlab" class="bg-slate-50/70">
+      <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+          <div class="flex items-center gap-3">
+            <span class="flex items-center justify-center w-9 h-9 rounded-xl bg-indigo-600 text-white font-display font-bold text-base shadow-sm">
+              4
+            </span>
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900">คำถามหลังการทดลอง 5 ข้อ (Post-Lab Questions)</h2>
+              <p class="text-xs sm:text-sm text-slate-500">ฝึกทักษะการคำนวณดีเทอร์มิแนนต์และการประยุกต์ใช้กฎของคราเมอร์</p>
+            </div>
+          </div>
+
+          <button type="button" onclick="toggleAllAnswers('postlab')" id="btn-toggle-all-postlab" class="px-4 py-2 rounded-xl bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs sm:text-sm font-semibold shadow-sm transition self-start sm:self-auto">
+            แสดงเฉลยทั้งหมด
+          </button>
+        </div>
+
+        <div class="space-y-4" id="postlab-questions-list">
+          <!-- Question 1 -->
+          <article class="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+              <div class="flex items-start gap-3">
+                <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 font-display font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">1</span>
+                <div class="text-slate-800 text-sm sm:text-base leading-relaxed">
+                  จงหาค่า $D$ (Determinant หลัก) ของระบบสมการ: $2x + 3y = 8$ และ $5x - y = 3$
+                </div>
+              </div>
+              <button type="button" onclick="toggleAnswer('postlab-1', this)" class="px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 text-xs sm:text-sm font-medium transition shrink-0 self-start">
+                แสดงเฉลย
+              </button>
+            </div>
+            <div id="postlab-1" class="hidden mt-4 pt-4 border-t border-slate-100 bg-emerald-50/60 rounded-xl p-4 text-sm sm:text-base text-slate-800">
+              <p class="font-semibold text-emerald-900 mb-1">แนวคิดและคำตอบ:</p>
+              <p class="mb-2">สร้างเมทริกซ์สัมประสิทธิ์ $A$ จากสัมประสิทธิ์หน้าตัวแปร $x$ และ $y$ แล้วคำนวณดีเทอร์มิแนนต์:</p>
+              <div class="overflow-x-auto">
+                $$D = \begin{vmatrix} 2 & 3 \\ 5 & -1 \end{vmatrix} = (2)(-1) - (3)(5) = -2 - 15 = -17$$
+              </div>
+              <p class="mt-1 font-semibold text-emerald-800">ดังนั้น ค่า $D = -17$</p>
+            </div>
+          </article>
+
+          <!-- Question 2 -->
+          <article class="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+              <div class="flex items-start gap-3">
+                <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 font-display font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">2</span>
+                <div class="text-slate-800 text-sm sm:text-base leading-relaxed">
+                  การหาค่า $y$ ด้วยกฎของคราเมอร์ จะต้องนำหลักของค่าคงที่ไปแทนที่ในหลักใดของเมทริกซ์สัมประสิทธิ์
+                </div>
+              </div>
+              <button type="button" onclick="toggleAnswer('postlab-2', this)" class="px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 text-xs sm:text-sm font-medium transition shrink-0 self-start">
+                แสดงเฉลย
+              </button>
+            </div>
+            <div id="postlab-2" class="hidden mt-4 pt-4 border-t border-slate-100 bg-emerald-50/60 rounded-xl p-4 text-sm sm:text-base text-slate-800">
+              <p class="font-semibold text-emerald-900 mb-1">แนวคิดและคำตอบ:</p>
+              <p>
+                จะต้องนำหลักของค่าคงที่ $\begin{bmatrix} c_1 \\ c_2 \end{bmatrix}$ ไปแทนที่ใน <strong>หลักที่ 2</strong> ซึ่งเป็นหลักสัมประสิทธิ์ของตัวแปร $y$ (โดยคงหลักที่ 1 ซึ่งเป็นสัมประสิทธิ์ของ $x$ ไว้ตามเดิม) เพื่อสร้างดีเทอร์มิแนนต์ $D_y = \begin{vmatrix} a_1 & c_1 \\ a_2 & c_2 \end{vmatrix}$
+              </p>
+            </div>
+          </article>
+
+          <!-- Question 3 -->
+          <article class="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+              <div class="flex items-start gap-3">
+                <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 font-display font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">3</span>
+                <div class="text-slate-800 text-sm sm:text-base leading-relaxed">
+                  ถ้าคำนวณได้ $D = 0$ แต่ $D_x \neq 0$ (หรือ $D_y \neq 0$) ระบบสมการนี้จะมีลักษณะคำตอบอย่างไร
+                </div>
+              </div>
+              <button type="button" onclick="toggleAnswer('postlab-3', this)" class="px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 text-xs sm:text-sm font-medium transition shrink-0 self-start">
+                แสดงเฉลย
+              </button>
+            </div>
+            <div id="postlab-3" class="hidden mt-4 pt-4 border-t border-slate-100 bg-emerald-50/60 rounded-xl p-4 text-sm sm:text-base text-slate-800">
+              <p class="font-semibold text-emerald-900 mb-1">แนวคิดและคำตอบ:</p>
+              <p>
+                <strong>ระบบสมการนี้ไม่มีคำตอบ (Inconsistent System)</strong> เพราะจากความสัมพันธ์ $D \cdot x = D_x$ เมื่อแทน $D = 0$ จะได้สมการ $0 \cdot x = D_x$ ซึ่งฝั่งซ้ายเป็น $0$ แต่ฝั่งขวาไม่เท่ากับ $0$ ทำให้สมการเป็นเท็จเสมอ ในทางเรขาคณิตกราฟของสมการทั้งสองเป็นเส้นตรงที่ขนานกันและไม่ตัดกัน
+              </p>
+            </div>
+          </article>
+
+          <!-- Question 4 -->
+          <article class="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+              <div class="flex items-start gap-3">
+                <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 font-display font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">4</span>
+                <div class="text-slate-800 text-sm sm:text-base leading-relaxed">
+                  จงใช้กฎของคราเมอร์หาค่า $x$ และ $y$ จากระบบสมการในข้อ 1 ($2x + 3y = 8$ และ $5x - y = 3$)
+                </div>
+              </div>
+              <button type="button" onclick="toggleAnswer('postlab-4', this)" class="px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 text-xs sm:text-sm font-medium transition shrink-0 self-start">
+                แสดงเฉลย
+              </button>
+            </div>
+            <div id="postlab-4" class="hidden mt-4 pt-4 border-t border-slate-100 bg-emerald-50/60 rounded-xl p-4 text-sm sm:text-base text-slate-800">
+              <p class="font-semibold text-emerald-900 mb-1">แนวคิดและคำตอบ:</p>
+              <p class="mb-2">จากข้อ 1 เราทราบว่า $D = -17$ ขั้นต่อไปหา $D_x$ และ $D_y$:</p>
+              <div class="overflow-x-auto space-y-2">
+                $$D_x = \begin{vmatrix} 8 & 3 \\ 3 & -1 \end{vmatrix} = (8)(-1) - (3)(3) = -8 - 9 = -17 \implies x = \frac{D_x}{D} = \frac{-17}{-17} = 1$$
+                $$D_y = \begin{vmatrix} 2 & 8 \\ 5 & 3 \end{vmatrix} = (2)(3) - (8)(5) = 6 - 40 = -34 \implies y = \frac{D_y}{D} = \frac{-34}{-17} = 2$$
+              </div>
+              <p class="mt-2 font-semibold text-emerald-800">ดังนั้น คำตอบของระบบสมการคือ $(x, y) = (1, 2)$</p>
+            </div>
+          </article>
+
+          <!-- Question 5 -->
+          <article class="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+              <div class="flex items-start gap-3">
+                <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 font-display font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">5</span>
+                <div class="text-slate-800 text-sm sm:text-base leading-relaxed">
+                  กฎของคราเมอร์สามารถใช้กับระบบสมการเชิงเส้นที่มี 4 ตัวแปรได้หรือไม่
+                </div>
+              </div>
+              <button type="button" onclick="toggleAnswer('postlab-5', this)" class="px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 text-xs sm:text-sm font-medium transition shrink-0 self-start">
+                แสดงเฉลย
+              </button>
+            </div>
+            <div id="postlab-5" class="hidden mt-4 pt-4 border-t border-slate-100 bg-emerald-50/60 rounded-xl p-4 text-sm sm:text-base text-slate-800">
+              <p class="font-semibold text-emerald-900 mb-1">แนวคิดและคำตอบ:</p>
+              <p>
+                <strong>ใช้ได้</strong> กฎของคราเมอร์เป็นจริงสำหรับระบบสมการเชิงเส้นจัตุรัสขนาด $n \times n$ ใดๆ (เช่น $4 \times 4, 5 \times 5$) ตราบใดที่จำนวนสมการเท่ากับจำนวนตัวแปร (4 สมการ 4 ตัวแปร) และดีเทอร์มิแนนต์ของเมทริกซ์สัมประสิทธิ์หลัก $D \neq 0$ โดยหาค่าแต่ละตัวแปรได้จากสูตร $x_i = \frac{D_{x_i}}{D}$ สำหรับ $i = 1, 2, 3, 4$
+              </p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 5: คำถามสรุป 5 ข้อ                                          -->
+    <!-- =================================================================== -->
+    <section id="sec-synthesis" class="bg-white">
+      <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+          <div class="flex items-center gap-3">
+            <span class="flex items-center justify-center w-9 h-9 rounded-xl bg-indigo-600 text-white font-display font-bold text-base shadow-sm">
+              5
+            </span>
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900">คำถามสรุป 5 ข้อ (Conceptual Synthesis Questions)</h2>
+              <p class="text-xs sm:text-sm text-slate-500">วิเคราะห์เชิงลึก เปรียบเทียบวิธีการ และประยุกต์ใช้ในวิทยาการคอมพิวเตอร์</p>
+            </div>
+          </div>
+
+          <button type="button" onclick="toggleAllAnswers('synthesis')" id="btn-toggle-all-synthesis" class="px-4 py-2 rounded-xl bg-slate-50 hover:bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs sm:text-sm font-semibold shadow-sm transition self-start sm:self-auto">
+            แสดงเฉลยทั้งหมด
+          </button>
+        </div>
+
+        <div class="space-y-4" id="synthesis-questions-list">
+          <!-- Synthesis 1 -->
+          <article class="p-5 rounded-2xl bg-slate-50/70 border border-slate-200">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+              <div class="flex items-start gap-3">
+                <span class="w-7 h-7 rounded-lg bg-slate-800 text-white font-display font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">1</span>
+                <div class="text-slate-800 text-sm sm:text-base leading-relaxed">
+                  เปรียบเทียบความสะดวกในการใช้กฎของคราเมอร์กับการใช้เมทริกซ์ผกผันในระบบสมการขนาด $2 \times 2$ และ $3 \times 3$
+                </div>
+              </div>
+              <button type="button" onclick="toggleAnswer('synthesis-1', this)" class="px-3.5 py-1.5 rounded-lg bg-white hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 border border-slate-200 text-xs sm:text-sm font-medium transition shrink-0 self-start">
+                แสดงเฉลย
+              </button>
+            </div>
+            <div id="synthesis-1" class="hidden mt-4 pt-4 border-t border-slate-200/80 bg-white rounded-xl p-4 text-sm sm:text-base text-slate-800 space-y-2">
+              <p class="font-semibold text-indigo-900">แนวทางการเปรียบเทียบ:</p>
+              <ul class="list-disc pl-5 space-y-1.5">
+                <li><strong>กฎของคราเมอร์ ($x_i = \frac{D_{x_i}}{D}$):</strong> สะดวกและรวดเร็วกว่ามากเมื่อต้องการหาคำตอบ <strong>เพียงบางตัวแปร</strong> (เช่น ต้องการหาเฉพาะค่า $z$ ตัวเดียวในระบบ $3 \times 3$) เพราะคำนวณแค่ $D$ และ $D_z$ โดยไม่ต้องเสียเวลาหาเมทริกซ์ผกผันทั้งชุด นอกจากนี้ในขนาด $2 \times 2$ สามารถคิดในใจได้รวดเร็ว</li>
+                <li><strong>เมทริกซ์ผกผัน ($\vec{x} = A^{-1}\vec{b}$):</strong> สะดวกกว่าในกรณีที่ต้องแก้ระบบสมการหลายชุดที่มี <strong>เมทริกซ์สัมประสิทธิ์ $A$ ชุดเดิม แต่เปลี่ยนเวกเตอร์ค่าคงที่ $\vec{b}$ ไปเรื่อยๆ</strong> เพราะคำนวณหา $A^{-1}$ เพียงครั้งเดียวแล้วนำไปคูณกับ $\vec{b}$ ชุดใหม่ได้ทันที</li>
+              </ul>
+            </div>
+          </article>
+
+          <!-- Synthesis 2 -->
+          <article class="p-5 rounded-2xl bg-slate-50/70 border border-slate-200">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+              <div class="flex items-start gap-3">
+                <span class="w-7 h-7 rounded-lg bg-slate-800 text-white font-display font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">2</span>
+                <div class="text-slate-800 text-sm sm:text-base leading-relaxed">
+                  เหตุใดกฎของคราเมอร์จึงใช้งานไม่ได้เมื่อดีเทอร์มิแนนต์ของเมทริกซ์หลักมีค่าเท่ากับศูนย์
+                </div>
+              </div>
+              <button type="button" onclick="toggleAnswer('synthesis-2', this)" class="px-3.5 py-1.5 rounded-lg bg-white hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 border border-slate-200 text-xs sm:text-sm font-medium transition shrink-0 self-start">
+                แสดงเฉลย
+              </button>
+            </div>
+            <div id="synthesis-2" class="hidden mt-4 pt-4 border-t border-slate-200/80 bg-white rounded-xl p-4 text-sm sm:text-base text-slate-800">
+              <p class="font-semibold text-indigo-900 mb-1">คำอธิบาย:</p>
+              <p>
+                เนื่องจากสูตรของกฎของคราเมอร์คือ $x_i = \frac{D_{x_i}}{D}$ ซึ่งมี $D$ เป็น <strong>ตัวหาร</strong> เมื่อ $D = 0$ จะเกิดการหารด้วยศูนย์ซึ่งไม่มีนิยามทางคณิตศาสตร์ อีกทั้งในทางพีชคณิตเชิงเส้น $D = 0$ หมายความว่าเมทริกซ์สัมประสิทธิ์เป็นเมทริกซ์เอกฐาน (Singular Matrix) ไม่มีเมทริกซ์ผกผัน ทำให้ระบบสมการไม่มีคำตอบเดียว (จะไม่มีคำตอบเลย หรือมีคำตอบมากมายไม่จำกัด)
+              </p>
+            </div>
+          </article>
+
+          <!-- Synthesis 3 -->
+          <article class="p-5 rounded-2xl bg-slate-50/70 border border-slate-200">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+              <div class="flex items-start gap-3">
+                <span class="w-7 h-7 rounded-lg bg-slate-800 text-white font-display font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">3</span>
+                <div class="text-slate-800 text-sm sm:text-base leading-relaxed">
+                  จงอธิบายความหมายกรณีที่ทั้ง $D = 0$ และ $D_x = D_y = 0$ พร้อมกัน
+                </div>
+              </div>
+              <button type="button" onclick="toggleAnswer('synthesis-3', this)" class="px-3.5 py-1.5 rounded-lg bg-white hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 border border-slate-200 text-xs sm:text-sm font-medium transition shrink-0 self-start">
+                แสดงเฉลย
+              </button>
+            </div>
+            <div id="synthesis-3" class="hidden mt-4 pt-4 border-t border-slate-200/80 bg-white rounded-xl p-4 text-sm sm:text-base text-slate-800">
+              <p class="font-semibold text-indigo-900 mb-1">คำอธิบาย:</p>
+              <p>
+                สำหรับระบบสมการ 2 ตัวแปร (ที่สมการไม่เป็น $0x + 0y = c$ ซึ่ง $c \neq 0$) กรณีที่ $D = 0$ และ $D_x = D_y = 0$ พร้อมกัน หมายความว่าระบบสมการนี้ <strong>มีคำตอบมากมายไม่จำกัด (Infinitely Many Solutions / Dependent System)</strong> เมื่อพิจารณาสมการ $D \cdot x = D_x$ จะได้ $0 \cdot x = 0$ ซึ่งเป็นจริงสำหรับจำนวนจริงใดๆ ในทางเรขาคณิต สมการทั้งสองแทนเส้นตรงสองเส้นที่ <strong>ทับซ้อนกันเป็นเส้นเดียว</strong> (สมการหนึ่งเป็นพหุคูณของอีกสมการหนึ่ง)
+              </p>
+            </div>
+          </article>
+
+          <!-- Synthesis 4 -->
+          <article class="p-5 rounded-2xl bg-slate-50/70 border border-slate-200">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+              <div class="flex items-start gap-3">
+                <span class="w-7 h-7 rounded-lg bg-slate-800 text-white font-display font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">4</span>
+                <div class="text-slate-800 text-sm sm:text-base leading-relaxed">
+                  กฎของคราเมอร์มีประโยชน์อย่างไรในงานเขียนโปรแกรมหรือการคำนวณเชิงตัวเลข
+                </div>
+              </div>
+              <button type="button" onclick="toggleAnswer('synthesis-4', this)" class="px-3.5 py-1.5 rounded-lg bg-white hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 border border-slate-200 text-xs sm:text-sm font-medium transition shrink-0 self-start">
+                แสดงเฉลย
+              </button>
+            </div>
+            <div id="synthesis-4" class="hidden mt-4 pt-4 border-t border-slate-200/80 bg-white rounded-xl p-4 text-sm sm:text-base text-slate-800 space-y-2">
+              <p class="font-semibold text-indigo-900">ประโยชน์ในงานเขียนโปรแกรมและการคำนวณเชิงตัวเลข:</p>
+              <ul class="list-disc pl-5 space-y-1.5">
+                <li><strong>การประมวลผลแบบขนาน (Parallel Computing):</strong> สูตรของตัวแปรแต่ละตัว ($x_1, x_2, \dots, x_n$) เป็นอิสระต่อกันโดยสิ้นเชิง สามารถส่งไปคำนวณพร้อมกันคนละ Thread หรือ GPU Core ได้โดยไม่ต้องรอผลลัพธ์ของตัวแปรก่อนหน้า</li>
+                <li><strong>งานคอมพิวเตอร์กราฟิกส์และเกม (Computer Graphics &amp; Ray Tracing):</strong> ใช้แก้สมการขนาดเล็ก $2 \times 2$ และ $3 \times 3$ ในรูปสูตรปิด (Closed-form expression) ที่สั้นและไม่มีการวนลูป เช่น การหาจุดตัดของรังสีกับรูปสามเหลี่ยม (อัลกอริทึม Möller–Trumbore) และการคำนวณพิกัด Barycentric</li>
+                <li><strong>การคำนวณเชิงสัญลักษณ์ (Symbolic Algebra):</strong> ใช้เขียนสูตรสำเร็จรูปของคำตอบในกรณีที่สัมประสิทธิ์ติดตัวแปรพารามิเตอร์</li>
+              </ul>
+            </div>
+          </article>
+
+          <!-- Synthesis 5 -->
+          <article class="p-5 rounded-2xl bg-slate-50/70 border border-slate-200">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+              <div class="flex items-start gap-3">
+                <span class="w-7 h-7 rounded-lg bg-slate-800 text-white font-display font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">5</span>
+                <div class="text-slate-800 text-sm sm:text-base leading-relaxed">
+                  หากระบบสมการมีตัวแปรถึง 10 ตัว การคำนวณด้วยกฎของคราเมอร์จะมีประสิทธิภาพดีหรือไม่ เพราะเหตุใด
+                </div>
+              </div>
+              <button type="button" onclick="toggleAnswer('synthesis-5', this)" class="px-3.5 py-1.5 rounded-lg bg-white hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 border border-slate-200 text-xs sm:text-sm font-medium transition shrink-0 self-start">
+                แสดงเฉลย
+              </button>
+            </div>
+            <div id="synthesis-5" class="hidden mt-4 pt-4 border-t border-slate-200/80 bg-white rounded-xl p-4 text-sm sm:text-base text-slate-800">
+              <p class="font-semibold text-indigo-900 mb-1">คำตอบและเหตุผล:</p>
+              <p>
+                <strong>ไม่มีประสิทธิภาพอย่างยิ่ง (ไม่เหมาะสมที่จะใช้งาน)</strong> เพราะสำหรับระบบสมการขนาด $10 \times 10$ จะต้องคำนวณดีเทอร์มิแนนต์ขนาด $10 \times 10$ ถึง <strong>11 ครั้ง</strong> ($D$ และ $D_{x_1}$ ถึง $D_{x_{10}}$) หากใช้วิธีกระจายโคแฟกเตอร์ (Cofactor Expansion) จะมีความซับซ้อนเชิงเวลาสูงถึง $O(n \cdot n!)$ ซึ่งสำหรับ $n = 10$ ต้องคำนวณการคูณระดับหลายสิบล้านครั้ง (และหาก $n = 20$ จะใช้เวลาคำนวณนานนับพันปี) ในทางปฏิบัติสำหรับระบบสมการขนาดใหญ่จะใช้วิธี <strong>การกำจัดแบบเกาส์ (Gaussian Elimination)</strong> หรือ <strong>การแยกตัวประกอบ LU (LU Decomposition)</strong> ซึ่งใช้เวลาเพียง $O(n^3)$ เท่านั้น
+              </p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- FOOTER SECTION (Fixed max-w-6xl container)                             -->
+  <!-- ===================================================================== -->
+  <footer class="bg-slate-900 text-slate-400 border-t border-slate-800">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm">
+      <div>
+        บทเรียนคณิตศาสตร์เชิงโต้ตอบ • <span class="text-slate-200 font-medium">8. การแก้ระบบสมการเชิงเส้นด้วยกฎของคราเมอร์ (Cramer's Rule)</span>
+      </div>
+      <div class="text-slate-500">
+        ออกแบบเพื่อการเรียนรู้เรื่องดีเทอร์มิแนนต์และระบบสมการเชิงเส้น
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- INTERACTIVE VISUALIZER & KA-TEX SCRIPT                                 -->
+  <!-- ===================================================================== -->
+  <script>
+    // State for the Cramer's Rule Interactive Visualizer
+    let systemSize = 2;
+
+    // Matrix coefficients A and constant vector B
+    let state2 = {
+      A: [
+        [2, 3],
+        [5, -1],
+      ],
+      B: [8, 3],
+    };
+
+    let state3 = {
+      A: [
+        [2, 1, -1],
+        [-3, -1, 2],
+        [-2, 1, 2],
+      ],
+      B: [8, -11, -3],
+    };
+
+    const presets2 = [
+      {
+        label: 'ตัวอย่างข้อ 1: (x=1, y=2)',
+        A: [[2, 3], [5, -1]],
+        B: [8, 3],
+      },
+      {
+        label: 'คำตอบเศษส่วน',
+        A: [[3, 2], [4, -1]],
+        B: [7, 2],
+      },
+      {
+        label: 'D = 0 (ไม่มีคำตอบ)',
+        A: [[2, 4], [1, 2]],
+        B: [6, 5],
+      },
+      {
+        label: 'D = 0, Dx = Dy = 0 (คำตอบอนันต์)',
+        A: [[2, 4], [1, 2]],
+        B: [6, 3],
+      },
+    ];
+
+    const presets3 = [
+      {
+        label: 'มาตรฐาน 3×3: (2, 3, -1)',
+        A: [
+          [2, 1, -1],
+          [-3, -1, 2],
+          [-2, 1, 2],
+        ],
+        B: [8, -11, -3],
+      },
+      {
+        label: 'ตัวอย่างเข้าใจง่าย: (1, 2, 3)',
+        A: [
+          [1, 1, 1],
+          [2, -1, 1],
+          [1, 2, -1],
+        ],
+        B: [6, 3, 2],
+      },
+      {
+        label: 'D = 0 (ไม่มีคำตอบ)',
+        A: [
+          [1, 2, 3],
+          [2, 4, 6],
+          [1, -1, 2],
+        ],
+        B: [4, 10, 3],
+      },
+    ];
+
+    // Helper: Format number cleanly (avoid -0, round floating noise)
+    function fmtNum(n) {
+      if (Math.abs(n) < 1e-10) return '0';
+      const rounded = Math.round(n * 10000) / 10000;
+      return Number.isInteger(rounded) ? rounded.toString() : rounded.toFixed(4).replace(/\.?0+$/, '');
+    }
+
+    // Helper: Greatest Common Divisor for clean fraction display
+    function gcd(a, b) {
+      a = Math.abs(Math.round(a));
+      b = Math.abs(Math.round(b));
+      while (b !== 0) {
+        const t = b;
+        b = a % b;
+        a = t;
+      }
+      return a || 1;
+    }
+
+    function formatFractionHTML(num, den) {
+      if (Math.abs(den) < 1e-10) return '<span class="text-rose-600 font-semibold">ไม่นิยาม (หารด้วย 0)</span>';
+      if (Math.abs(num) < 1e-10) return '<span class="font-bold text-indigo-700">0</span>';
+
+      const val = num / den;
+      const decStr = fmtNum(val);
+
+      // Check if both are integers to show reduced fraction
+      if (Number.isInteger(num) && Number.isInteger(den)) {
+        let n = num;
+        let d = den;
+        if (d < 0) {
+          n = -n;
+          d = -d;
+        }
+        const g = gcd(n, d);
+        n /= g;
+        d /= g;
+        if (d === 1) {
+          return `<span class="font-bold text-indigo-700 text-lg">${n}</span>`;
+        }
+        return `
+          <span class="inline-flex items-center gap-2">
+            <span class="inline-flex flex-col items-center leading-none font-bold text-indigo-700">
+              <span class="border-b border-indigo-700 px-1 pb-0.5">${n}</span>
+              <span class="pt-0.5">${d}</span>
+            </span>
+            <span class="text-slate-500 text-sm">(${decStr})</span>
+          </span>
+        `;
+      }
+      return `<span class="font-bold text-indigo-700 text-lg">${decStr}</span>`;
+    }
+
+    // Determinant calculators
+    function det2(m) {
+      return m[0][0] * m[1][1] - m[0][1] * m[1][0];
+    }
+
+    function det3(m) {
+      const a = m[0][0], b = m[0][1], c = m[0][2];
+      const d = m[1][0], e = m[1][1], f = m[1][2];
+      const g = m[2][0], h = m[2][1], i = m[2][2];
+      return a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g);
+    }
+
+    // Build replaced matrix where column `colIdx` is replaced by vector B
+    function getReplacedMatrix(A, B, colIdx) {
+      return A.map((row, rIdx) =>
+        row.map((val, cIdx) => (cIdx === colIdx ? B[rIdx] : val))
+      );
+    }
+
+    // Render HTML for a determinant block with optional highlighted column
+    function renderDetGridHTML(mat, highlightCol = -1) {
+      const n = mat.length;
+      const colsClass = n === 2 ? 'grid-cols-2' : 'grid-cols-3';
+      let cells = '';
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          const isHl = c === highlightCol;
+          const cellStyle = isHl
+            ? 'bg-amber-100 text-amber-900 font-bold ring-1 ring-amber-300 rounded px-1.5 py-0.5'
+            : 'text-slate-800 px-1.5 py-0.5';
+          cells += `<div class="text-center font-mono text-sm sm:text-base ${cellStyle}">${fmtNum(mat[r][c])}</div>`;
+        }
+      }
+      return `<div class="det-bars ${colsClass} gap-x-3 gap-y-1.5 align-middle">${cells}</div>`;
+    }
+
+    // Switch between 2x2 and 3x3
+    function setSystemSize(n) {
+      systemSize = n;
+      const btn2 = document.getElementById('btn-mode-2');
+      const btn3 = document.getElementById('btn-mode-3');
+      if (n === 2) {
+        btn2.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-display font-semibold transition bg-indigo-600 text-white shadow-sm';
+        btn3.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-display font-semibold transition text-slate-600 hover:text-slate-900';
+      } else {
+        btn3.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-display font-semibold transition bg-indigo-600 text-white shadow-sm';
+        btn2.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-display font-semibold transition text-slate-600 hover:text-slate-900';
+      }
+      renderPresets();
+      renderInputs();
+      updateVisualizer();
+    }
+
+    function renderPresets() {
+      const container = document.getElementById('preset-buttons');
+      const list = systemSize === 2 ? presets2 : presets3;
+      container.innerHTML = list
+        .map(
+          (p, idx) => `
+          <button type="button" onclick="applyPreset(${idx})"
+            class="px-3 py-1.5 rounded-lg bg-white hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-300 text-xs font-medium transition shadow-2xs">
+            ${p.label}
+          </button>`
+        )
+        .join('');
+    }
+
+    function applyPreset(idx) {
+      if (systemSize === 2) {
+        state2.A = presets2[idx].A.map((r) => [...r]);
+        state2.B = [...presets2[idx].B];
+      } else {
+        state3.A = presets3[idx].A.map((r) => [...r]);
+        state3.B = [...presets3[idx].B];
+      }
+      renderInputs();
+      updateVisualizer();
+    }
+
+    function handleInputChange(type, r, c, value) {
+      const parsed = parseFloat(value);
+      const safeVal = Number.isFinite(parsed) ? parsed : 0;
+      const current = systemSize === 2 ? state2 : state3;
+      if (type === 'A') {
+        current.A[r][c] = safeVal;
+      } else {
+        current.B[r] = safeVal;
+      }
+      updateVisualizer();
+    }
+
+    function renderInputs() {
+      const container = document.getElementById('equation-inputs-container');
+      const vars = systemSize === 2 ? ['x', 'y'] : ['x', 'y', 'z'];
+      const current = systemSize === 2 ? state2 : state3;
+
+      let html = '';
+      for (let r = 0; r < systemSize; r++) {
+        let rowHtml = `<div class="flex flex-wrap items-center gap-1.5 sm:gap-2 bg-white p-2.5 sm:p-3 rounded-xl border border-indigo-100 shadow-2xs">`;
+        rowHtml += `<span class="text-xs font-semibold text-slate-400 w-6">(${r + 1})</span>`;
+        for (let c = 0; c < systemSize; c++) {
+          if (c > 0) {
+            rowHtml += `<span class="text-slate-500 font-bold text-sm">+</span>`;
+          }
+          rowHtml += `
+            <div class="inline-flex items-center gap-1">
+              <input type="number" step="any" aria-label="สัมประสิทธิ์แถว ${r + 1} หลัก ${c + 1}"
+                value="${current.A[r][c]}"
+                oninput="handleInputChange('A', ${r}, ${c}, this.value)"
+                class="w-14 sm:w-16 px-2 py-1.5 text-center font-mono text-sm font-semibold text-slate-900 bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
+              <span class="font-serif italic font-semibold text-indigo-900 text-base">${vars[c]}</span>
+            </div>
+          `;
+        }
+        rowHtml += `
+          <span class="text-slate-600 font-bold text-base mx-1">=</span>
+          <input type="number" step="any" aria-label="ค่าคงที่สมการที่ ${r + 1}"
+            value="${current.B[r]}"
+            oninput="handleInputChange('B', ${r}, 0, this.value)"
+            class="w-16 sm:w-20 px-2 py-1.5 text-center font-mono text-sm font-bold text-amber-900 bg-amber-50 border-2 border-amber-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        `;
+        rowHtml += `</div>`;
+        html += rowHtml;
+      }
+      container.innerHTML = html;
+    }
+
+    function updateVisualizer() {
+      const current = systemSize === 2 ? state2 : state3;
+      const A = current.A;
+      const B = current.B;
+      const vars = systemSize === 2 ? ['x', 'y'] : ['x', 'y', 'z'];
+
+      // 1. Update Matrix Equation Preview AX = B
+      const previewEl = document.getElementById('matrix-equation-preview');
+      const colsClass = systemSize === 2 ? 'grid-cols-2' : 'grid-cols-3';
+
+      let aCells = '';
+      for (let r = 0; r < systemSize; r++) {
+        for (let c = 0; c < systemSize; c++) {
+          aCells += `<div class="text-center font-mono text-sm sm:text-base px-1.5 py-0.5 text-slate-800">${fmtNum(A[r][c])}</div>`;
+        }
+      }
+      let xCells = vars
+        .map((v) => `<div class="text-center font-serif italic font-semibold text-sm sm:text-base px-1.5 py-0.5 text-indigo-800">${v}</div>`)
+        .join('');
+      let bCells = B
+        .map((val) => `<div class="text-center font-mono font-bold text-sm sm:text-base px-2 py-0.5 bg-amber-100 text-amber-900 rounded">${fmtNum(val)}</div>`)
+        .join('');
+
+      previewEl.innerHTML = `
+        <div class="mat-brackets ${colsClass} gap-x-2.5 gap-y-1">${aCells}</div>
+        <div class="mat-brackets grid-cols-1 gap-y-1">${xCells}</div>
+        <span class="font-bold text-slate-600 text-lg">=</span>
+        <div class="mat-brackets grid-cols-1 gap-y-1">${bCells}</div>
+      `;
+
+      // 2. Compute Determinants
+      const calcDet = systemSize === 2 ? det2 : det3;
+      const D = calcDet(A);
+      const subMatrices = vars.map((_, idx) => getReplacedMatrix(A, B, idx));
+      const subDets = subMatrices.map((m) => calcDet(m));
+
+      // Step 1 HTML: Main Determinant D
+      let step1Formula = '';
+      if (systemSize === 2) {
+        const ad = fmtNum(A[0][0] * A[1][1]);
+        const bc = fmtNum(A[0][1] * A[1][0]);
+        step1Formula = `
+          <div class="text-xs sm:text-sm text-slate-600 mt-2 font-mono bg-slate-50 px-3 py-2 rounded-lg border border-slate-200/80">
+            D = (${fmtNum(A[0][0])})(${fmtNum(A[1][1])}) &minus; (${fmtNum(A[0][1])})(${fmtNum(A[1][0])}) = ${ad} &minus; (${bc}) = <strong class="text-indigo-700 text-base">${fmtNum(D)}</strong>
+          </div>
+        `;
+      } else {
+        const m1 = A[1][1] * A[2][2] - A[1][2] * A[2][1];
+        const m2 = A[1][0] * A[2][2] - A[1][2] * A[2][0];
+        const m3 = A[1][0] * A[2][1] - A[1][1] * A[2][0];
+        step1Formula = `
+          <div class="text-xs sm:text-sm text-slate-600 mt-2 font-mono bg-slate-50 px-3 py-2 rounded-lg border border-slate-200/80 overflow-x-auto">
+            D = (${fmtNum(A[0][0])})(${fmtNum(m1)}) &minus; (${fmtNum(A[0][1])})(${fmtNum(m2)}) + (${fmtNum(A[0][2])})(${fmtNum(m3)}) = <strong class="text-indigo-700 text-base">${fmtNum(D)}</strong>
+          </div>
+        `;
+      }
+
+      // Step 2 HTML: Replaced Matrices Dx, Dy, (Dz)
+      const subCardsHtml = vars
+        .map((v, idx) => {
+          const mSub = subMatrices[idx];
+          const dSub = subDets[idx];
+          let subCalcText = '';
+          if (systemSize === 2) {
+            const p1 = fmtNum(mSub[0][0] * mSub[1][1]);
+            const p2 = fmtNum(mSub[0][1] * mSub[1][0]);
+            subCalcText = `(${fmtNum(mSub[0][0])})(${fmtNum(mSub[1][1])}) &minus; (${fmtNum(mSub[0][1])})(${fmtNum(mSub[1][0])}) = ${p1} &minus; (${p2}) = <strong>${fmtNum(dSub)}</strong>`;
+          } else {
+            subCalcText = `D<sub>${v}</sub> = <strong>${fmtNum(dSub)}</strong>`;
+          }
+
+          return `
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col items-center text-center">
+              <div class="text-xs font-semibold text-amber-800 bg-amber-100/80 border border-amber-200 px-2.5 py-0.5 rounded-full mb-2.5">
+                แทนที่หลักที่ ${idx + 1} (หลักของ ${v})
+              </div>
+              <div class="flex items-center gap-3 my-1">
+                <span class="font-serif italic font-bold text-slate-800 text-base">D<sub>${v}</sub> =</span>
+                ${renderDetGridHTML(mSub, idx)}
+              </div>
+              <div class="mt-3 text-xs sm:text-sm font-mono text-slate-700 bg-white px-3 py-1.5 rounded-lg border border-slate-200 w-full">
+                ${subCalcText}
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      // Step 3 HTML: Final Solution or Zero-Determinant Diagnosis
+      let step3Html = '';
+      const isDZero = Math.abs(D) < 1e-10;
+      if (!isDZero) {
+        const solCards = vars
+          .map((v, idx) => {
+            return `
+              <div class="p-4 rounded-xl bg-white border border-emerald-200 shadow-2xs flex flex-col items-center justify-center">
+                <div class="text-sm text-slate-600 mb-1">
+                  <span class="font-serif italic font-bold text-slate-900">${v}</span> =
+                  <span class="font-serif italic">D<sub>${v}</sub> / D</span> =
+                  <span class="font-mono">${fmtNum(subDets[idx])} / ${fmtNum(D)}</span>
+                </div>
+                <div class="mt-1">
+                  ${formatFractionHTML(subDets[idx], D)}
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        const gridColsSol = systemSize === 2 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1 sm:grid-cols-3';
+        step3Html = `
+          <div class="p-5 rounded-2xl bg-emerald-50/80 border border-emerald-200">
+            <div class="flex items-center gap-2 text-emerald-900 font-display font-bold text-base mb-3">
+              <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs flex items-center justify-center">✓</span>
+              ขั้นตอนที่ 3: คำนวณค่าตัวแปร (เนื่องจาก D = ${fmtNum(D)} &ne; 0 จึงมีคำตอบเดียว)
+            </div>
+            <div class="grid ${gridColsSol} gap-3">
+              ${solCards}
+            </div>
+          </div>
+        `;
+      } else {
+        const allSubZero = subDets.every((val) => Math.abs(val) < 1e-10);
+        if (!allSubZero) {
+          step3Html = `
+            <div class="p-5 rounded-2xl bg-rose-50 border-2 border-rose-300">
+              <div class="flex items-start gap-3">
+                <span class="w-7 h-7 rounded-full bg-rose-600 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">!</span>
+                <div>
+                  <h4 class="font-display font-bold text-rose-900 text-base">
+                    ไม่สามารถใช้กฎของคราเมอร์ได้: D = 0 แต่มี D<sub>ตัวแปร</sub> &ne; 0
+                  </h4>
+                  <p class="mt-1 text-sm text-rose-800 leading-relaxed">
+                    เนื่องจากดีเทอร์มิแนนต์หลัก <strong>D = 0</strong> แต่ดีเทอร์มิแนนต์ย่อยไม่เป็นศูนย์ทั้งหมด ระบบสมการนี้จึง <strong>ไม่มีคำตอบ (Inconsistent System)</strong>
+                  </p>
+                </div>
+              </div>
+            </div>
+          `;
+        } else {
+          step3Html = `
+            <div class="p-5 rounded-2xl bg-amber-50 border-2 border-amber-300">
+              <div class="flex items-start gap-3">
+                <span class="w-7 h-7 rounded-full bg-amber-600 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">∞</span>
+                <div>
+                  <h4 class="font-display font-bold text-amber-950 text-base">
+                    ไม่สามารถใช้กฎของคราเมอร์หาคำตอบเดียวได้: D = 0 และ D<sub>ตัวแปร</sub> = 0 ทุกตัว
+                  </h4>
+                  <p class="mt-1 text-sm text-amber-900 leading-relaxed">
+                    เมื่อทั้ง <strong>D = 0</strong> และดีเทอร์มิแนนต์ย่อยทุกตัวเป็นศูนย์ ระบบสมการมักจะมี <strong>คำตอบมากมายไม่จำกัด (Dependent System)</strong> (หรือในระบบ 3×3 อาจเป็นระนาบที่ขนานกัน) ต้องใช้วิธีการกำจัดแบบเกาส์ (Gaussian Elimination) ตรวจสอบเพิ่มเติม
+                  </p>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      const stepsContainer = document.getElementById('visualizer-steps-output');
+      const subGridCols = systemSize === 2 ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1 md:grid-cols-3';
+
+      stepsContainer.innerHTML = `
+        <!-- Step 1 -->
+        <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs">
+          <h4 class="font-display font-bold text-slate-900 text-base mb-3">
+            ขั้นตอนที่ 1: คำนวณดีเทอร์มิแนนต์ของเมทริกซ์สัมประสิทธิ์หลัก (D)
+          </h4>
+          <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+            <div class="flex items-center gap-3">
+              <span class="font-serif italic font-bold text-slate-800 text-base">D =</span>
+              ${renderDetGridHTML(A, -1)}
+            </div>
+            <div class="flex-1">
+              ${step1Formula}
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs">
+          <h4 class="font-display font-bold text-slate-900 text-base mb-1">
+            ขั้นตอนที่ 2: สร้างดีเทอร์มิแนนต์ย่อยโดยแทนที่หลักด้วยเวกเตอร์ค่าคงที่
+          </h4>
+          <p class="text-xs sm:text-sm text-slate-500 mb-4">
+            สังเกตช่องไฮไลต์สีเหลืองอำพันที่เข้ามาแทนที่หลักของตัวแปรแต่ละตัว
+          </p>
+          <div class="grid ${subGridCols} gap-4">
+            ${subCardsHtml}
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        ${step3Html}
+      `;
+    }
+
+    // Toggle individual answer card
+    function toggleAnswer(panelId, btnEl) {
+      const panel = document.getElementById(panelId);
+      if (!panel) return;
+      const isHidden = panel.classList.contains('hidden');
+      if (isHidden) {
+        panel.classList.remove('hidden');
+        btnEl.textContent = 'ซ่อนเฉลย';
+        btnEl.classList.add('bg-indigo-100', 'text-indigo-800');
+      } else {
+        panel.classList.add('hidden');
+        btnEl.textContent = 'แสดงเฉลย';
+        btnEl.classList.remove('bg-indigo-100', 'text-indigo-800');
+      }
+    }
+
+    // Toggle all answers in a section ('postlab' or 'synthesis')
+    function toggleAllAnswers(prefix) {
+      const masterBtn = document.getElementById(`btn-toggle-all-${prefix}`);
+      const panels = document.querySelectorAll(`[id^="${prefix}-"]`);
+      const anyHidden = Array.from(panels).some((p) => p.classList.contains('hidden'));
+
+      panels.forEach((panel) => {
+        const article = panel.closest('article');
+        const btn = article ? article.querySelector('button') : null;
+        if (anyHidden) {
+          panel.classList.remove('hidden');
+          if (btn) {
+            btn.textContent = 'ซ่อนเฉลย';
+            btn.classList.add('bg-indigo-100', 'text-indigo-800');
+          }
+        } else {
+          panel.classList.add('hidden');
+          if (btn) {
+            btn.textContent = 'แสดงเฉลย';
+            btn.classList.remove('bg-indigo-100', 'text-indigo-800');
+          }
+        }
+      });
+
+      if (masterBtn) {
+        masterBtn.textContent = anyHidden ? 'ซ่อนเฉลยทั้งหมด' : 'แสดงเฉลยทั้งหมด';
+      }
+    }
+
+    // Initialize everything on DOMContentLoaded
+    document.addEventListener('DOMContentLoaded', () => {
+      setSystemSize(2);
+
+      // Render all KaTeX math delimiters safely
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+          ],
+          throwOnError: false,
+        });
+      }
+    });
+  </script>
+</body>
+</html>

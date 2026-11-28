@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>แผนที่ 1: ระบบพิกัดฉากสามมิติและระยะทางระหว่างจุด</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Prompt, Sarabun & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- KaTeX for 100% accurate mathematical typography -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  
+  <!-- Three.js (r128) & OrbitControls -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'Sarabun', 'sans-serif'],
+            body: ['Sarabun', 'Prompt', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    .font-sarabun {
+      font-family: 'Sarabun', sans-serif;
+    }
+    /* Custom Range Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      outline: none;
+    }
+    input[type="range"].slider-a::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #e11d48;
+      cursor: pointer;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(225, 29, 72, 0.45);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].slider-a::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    input[type="range"].slider-b::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #2563eb;
+      cursor: pointer;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(37, 99, 235, 0.45);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].slider-b::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    .katex-display {
+      margin: 0.75rem 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+    #three-container canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      outline: none;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Toast Notification Box (Replaces alert) -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-4 opacity-0">
+    <div class="bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-xl border border-slate-700 flex items-center gap-3 max-w-sm">
+      <span id="toast-icon" class="text-emerald-400 text-lg font-bold">✓</span>
+      <p id="toast-message" class="text-sm font-medium leading-snug"></p>
+    </div>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <nav class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-600 text-white flex items-center justify-center font-bold shadow-sm">
+          3D
+        </div>
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600 block">คณิตศาสตร์เพิ่มเติม • เวกเตอร์ในสามมิติ</span>
+          <span class="text-sm font-bold text-slate-800">แผนที่ 1: ระบบพิกัดฉากสามมิติ</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-4 text-xs sm:text-sm font-medium text-slate-600">
+        <a href="#section-summary" class="hover:text-indigo-600 transition px-2 py-1 rounded-lg hover:bg-indigo-50">สรุปเนื้อหา</a>
+        <a href="#section-model" class="hover:text-indigo-600 transition px-2 py-1 rounded-lg hover:bg-indigo-50">โมเดล 3D</a>
+        <a href="#section-experiment" class="hover:text-indigo-600 transition px-2 py-1 rounded-lg hover:bg-indigo-50">คำถามทดลอง</a>
+        <a href="#section-quiz" class="hover:text-indigo-600 transition px-2 py-1 rounded-lg hover:bg-indigo-50">แบบทดสอบ</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 1. Header & Learning Objectives -->
+  <header class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-6 sm:p-10 text-white shadow-xl relative overflow-hidden border border-indigo-500/20">
+      <!-- Decorative Background Grid -->
+      <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(#818cf8 1px, transparent 1px); background-size: 24px 24px;"></div>
+      
+      <div class="relative z-10">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs sm:text-sm font-medium mb-4">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          สื่อการเรียนรู้คณิตศาสตร์เชิงโต้ตอบ (Interactive 3D Learning)
+        </div>
+        
+        <h1 class="text-2xl sm:text-4xl font-bold tracking-tight text-white leading-tight mb-3">
+          แผนที่ 1: ระบบพิกัดฉากสามมิติและระยะทางระหว่างจุด
+        </h1>
+        <p class="text-slate-300 font-sarabun text-base sm:text-lg max-w-3xl mb-7 leading-relaxed">
+          สำรวจตำแหน่งของจุดในปริภูมิสามมิติ เข้าใจการแบ่งอัฐภาค (Octants) ตามกฎมือขวา และพิสูจน์สูตรระยะทางระหว่างจุดสองจุดผ่านการประยุกต์ใช้ทฤษฎีบทพีทาโกรัส 2 ชั้นแบบเห็นภาพจริง
+        </p>
+
+        <!-- Learning Objectives Card -->
+        <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-5 sm:p-6">
+          <h2 class="text-base sm:text-lg font-semibold text-amber-300 flex items-center gap-2 mb-3">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            จุดประสงค์การเรียนรู้ (Learning Objectives)
+          </h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="flex items-start gap-3 bg-slate-900/50 rounded-xl p-4 border border-white/10">
+              <span class="w-7 h-7 rounded-lg bg-indigo-500 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">1</span>
+              <p class="text-sm sm:text-base text-slate-100 leading-relaxed">
+                ระบุพิกัด $(x, y, z)$ ของจุดในระบบพิกัดฉากสามมิติ และบอกตำแหน่งอัฐภาค (Octant) ได้อย่างถูกต้อง
+              </p>
+            </div>
+            <div class="flex items-start gap-3 bg-slate-900/50 rounded-xl p-4 border border-white/10">
+              <span class="w-7 h-7 rounded-lg bg-emerald-500 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">2</span>
+              <p class="text-sm sm:text-base text-slate-100 leading-relaxed">
+                คำนวณหาระยะทางระหว่างจุดสองจุดในปริภูมิสามมิติโดยใช้สูตรระยะทางได้อย่างแม่นยำ
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. Concept Summary -->
+  <section id="section-summary" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <div class="bg-white rounded-3xl shadow-sm border border-slate-200/90 p-6 sm:p-8">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-lg">
+          📖
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">สรุปเนื้อหา (Concept Summary)</h2>
+          <p class="text-sm text-slate-500">โครงสร้างระบบพิกัดฉากสามมิติ อัฐภาคทั้ง 8 และสูตรคำนวณระยะทาง</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <!-- Left Column: Explanation & Formula -->
+        <div class="lg:col-span-7 flex flex-col justify-between space-y-5">
+          <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200/80 space-y-3">
+            <h3 class="font-semibold text-slate-800 text-base sm:text-lg flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+              1. ระบบพิกัดฉากสามมิติและกฎมือขวา (Right-Hand Rule)
+            </h3>
+            <p class="font-sarabun text-slate-700 text-base leading-relaxed">
+              ระบบพิกัดฉากสามมิติประกอบด้วยเส้นตรง 3 เส้น ได้แก่ <strong>แกน $X$</strong>, <strong>แกน $Y$</strong> และ <strong>แกน $Z$</strong> ที่ตั้งฉากซึ่งกันและกันที่ <strong>จุดกำเนิด (Origin) $O(0, 0, 0)$</strong> โดยใช้กฎมือขวาในการกำหนดทิศทางบวกของแกน:
+            </p>
+            <ul class="font-sarabun text-slate-700 text-sm sm:text-base space-y-1.5 pl-4 list-disc marker:text-indigo-500">
+              <li><span class="font-semibold text-rose-600">แกน $+X$</span> : พุ่งออกมาด้านหน้า (เข้าหาผู้สังเกต)</li>
+              <li><span class="font-semibold text-emerald-600">แกน $+Y$</span> : ชี้ไปทางด้านขวา</li>
+              <li><span class="font-semibold text-blue-600">แกน $+Z$</span> : ชี้ตรงขึ้นไปด้านบน</li>
+            </ul>
+            <p class="font-sarabun text-slate-700 text-sm sm:text-base pt-1">
+              ระนาบอ้างอิงทั้งสาม ได้แก่ <strong>ระนาบ $XY$</strong> ($z=0$), <strong>ระนาบ $YZ$</strong> ($x=0$) และ <strong>ระนาบ $XZ$</strong> ($y=0$) จะแบ่งปริภูมิออกเป็น 8 ส่วนเรียกว่า <strong>อัฐภาค (Octants)</strong>
+            </p>
+          </div>
+
+          <!-- Distance Formula Card -->
+          <div class="bg-gradient-to-r from-indigo-50 via-blue-50 to-indigo-50 rounded-2xl p-5 sm:p-6 border border-indigo-200/80 shadow-inner">
+            <h3 class="font-semibold text-indigo-950 text-base sm:text-lg mb-2 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+              2. สูตรระยะทางระหว่างจุดสองจุดในปริภูมิสามมิติ
+            </h3>
+            <p class="font-sarabun text-slate-700 text-sm sm:text-base mb-2">
+              กำหนดจุด $P_1(x_1, y_1, z_1)$ และจุด $P_2(x_2, y_2, z_2)$ ในระบบพิกัดฉากสามมิติ ระยะทาง $d$ ระหว่างจุดทั้งสองหาได้จากสูตร:
+            </p>
+            <div class="bg-white rounded-xl py-3 px-4 border border-indigo-100 shadow-sm text-center text-slate-900">
+              $$d = \sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2 + (z_2 - z_1)^2}$$
+            </div>
+            <p class="font-sarabun text-xs sm:text-sm text-indigo-800 mt-2.5">
+              <strong>หมายเหตุ:</strong> กรณีพิเศษเมื่อจุดหนึ่งอยู่ที่จุดกำเนิด $O(0, 0, 0)$ ระยะทางถึงจุด $P(x, y, z)$ คือ $OP = \sqrt{x^2 + y^2 + z^2}$
+            </p>
+          </div>
+        </div>
+
+        <!-- Right Column: 8 Octants Reference Table -->
+        <div class="lg:col-span-5 bg-slate-50 rounded-2xl p-5 border border-slate-200/80 flex flex-col justify-between">
+          <div>
+            <h3 class="font-semibold text-slate-800 text-base sm:text-lg mb-1">ตารางเครื่องหมายของพิกัด $(x, y, z)$ ในทั้ง 8 อัฐภาค</h3>
+            <p class="text-xs text-slate-500 mb-3">สังเกตว่าอัฐภาคที่ 1–4 อยู่เหนือระนาบ $XY$ ($z > 0$) และอัฐภาคที่ 5–8 อยู่ใต้ระนาบ $XY$ ($z < 0$)</p>
+            
+            <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <table class="w-full text-sm text-center border-collapse">
+                <thead>
+                  <tr class="bg-slate-800 text-white text-xs uppercase">
+                    <th class="py-2.5 px-3 font-semibold">อัฐภาค (Octant)</th>
+                    <th class="py-2.5 px-2 font-semibold text-rose-300">ค่า $x$</th>
+                    <th class="py-2.5 px-2 font-semibold text-emerald-300">ค่า $y$</th>
+                    <th class="py-2.5 px-2 font-semibold text-blue-300">ค่า $z$</th>
+                    <th class="py-2.5 px-3 font-semibold">ตำแหน่ง</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 font-mono text-xs sm:text-sm">
+                  <tr class="hover:bg-indigo-50/60 transition">
+                    <td class="py-2 px-3 font-sans font-semibold text-slate-800">อัฐภาคที่ 1</td>
+                    <td class="py-2 px-2 text-emerald-600 font-bold">+</td>
+                    <td class="py-2 px-2 text-emerald-600 font-bold">+</td>
+                    <td class="py-2 px-2 text-emerald-600 font-bold">+</td>
+                    <td class="py-2 px-3 font-sans text-xs text-slate-600">หน้า-ขวา-บน</td>
+                  </tr>
+                  <tr class="hover:bg-indigo-50/60 transition">
+                    <td class="py-2 px-3 font-sans font-semibold text-slate-800">อัฐภาคที่ 2</td>
+                    <td class="py-2 px-2 text-rose-600 font-bold">&minus;</td>
+                    <td class="py-2 px-2 text-emerald-600 font-bold">+</td>
+                    <td class="py-2 px-2 text-emerald-600 font-bold">+</td>
+                    <td class="py-2 px-3 font-sans text-xs text-slate-600">หลัง-ขวา-บน</td>
+                  </tr>
+                  <tr class="hover:bg-indigo-50/60 transition">
+                    <td class="py-2 px-3 font-sans font-semibold text-slate-800">อัฐภาคที่ 3</td>
+                    <td class="py-2 px-2 text-rose-600 font-bold">&minus;</td>
+                    <td class="py-2 px-2 text-rose-600 font-bold">&minus;</td>
+                    <td class="py-2 px-2 text-emerald-600 font-bold">+</td>
+                    <td class="py-2 px-3 font-sans text-xs text-slate-600">หลัง-ซ้าย-บน</td>
+                  </tr>
+                  <tr class="hover:bg-indigo-50/60 transition bg-amber-50/50">
+                    <td class="py-2 px-3 font-sans font-semibold text-slate-800">อัฐภาคที่ 4</td>
+                    <td class="py-2 px-2 text-emerald-600 font-bold">+</td>
+                    <td class="py-2 px-2 text-rose-600 font-bold">&minus;</td>
+                    <td class="py-2 px-2 text-emerald-600 font-bold">+</td>
+                    <td class="py-2 px-3 font-sans text-xs text-slate-600">หน้า-ซ้าย-บน</td>
+                  </tr>
+                  <tr class="hover:bg-indigo-50/60 transition">
+                    <td class="py-2 px-3 font-sans font-semibold text-slate-800">อัฐภาคที่ 5</td>
+                    <td class="py-2 px-2 text-emerald-600 font-bold">+</td>
+                    <td class="py-2 px-2 text-emerald-600 font-bold">+</td>
+                    <td class="py-2 px-2 text-rose-600 font-bold">&minus;</td>
+                    <td class="py-2 px-3 font-sans text-xs text-slate-600">หน้า-ขวา-ล่าง</td>
+                  </tr>
+                  <tr class="hover:bg-indigo-50/60 transition">
+                    <td class="py-2 px-3 font-sans font-semibold text-slate-800">อัฐภาคที่ 6</td>
+                    <td class="py-2 px-2 text-rose-600 font-bold">&minus;</td>
+                    <td class="py-2 px-2 text-emerald-600 font-bold">+</td>
+                    <td class="py-2 px-2 text-rose-600 font-bold">&minus;</td>
+                    <td class="py-2 px-3 font-sans text-xs text-slate-600">หลัง-ขวา-ล่าง</td>
+                  </tr>
+                  <tr class="hover:bg-indigo-50/60 transition">
+                    <td class="py-2 px-3 font-sans font-semibold text-slate-800">อัฐภาคที่ 7</td>
+                    <td class="py-2 px-2 text-rose-600 font-bold">&minus;</td>
+                    <td class="py-2 px-2 text-rose-600 font-bold">&minus;</td>
+                    <td class="py-2 px-2 text-rose-600 font-bold">&minus;</td>
+                    <td class="py-2 px-3 font-sans text-xs text-slate-600">หลัง-ซ้าย-ล่าง</td>
+                  </tr>
+                  <tr class="hover:bg-indigo-50/60 transition">
+                    <td class="py-2 px-3 font-sans font-semibold text-slate-800">อัฐภาคที่ 8</td>
+                    <td class="py-2 px-2 text-emerald-600 font-bold">+</td>
+                    <td class="py-2 px-2 text-rose-600 font-bold">&minus;</td>
+                    <td class="py-2 px-2 text-rose-600 font-bold">&minus;</td>
+                    <td class="py-2 px-3 font-sans text-xs text-slate-600">หน้า-ซ้าย-ล่าง</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="mt-3 text-xs text-slate-600 bg-white p-3 rounded-xl border border-slate-200">
+            💡 <strong>ทริคจำง่าย:</strong> หากพิกัดตัวใดตัวหนึ่งเป็น $0$ จุดนั้นจะไม่ได้อยู่ในอัฐภาคใดเลย แต่จะอยู่บน <strong>ระนาบพิกัด</strong> หรือ <strong>แกนพิกัด</strong> แทน
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Interactive 3D Model -->
+  <section id="section-model" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <div class="bg-white rounded-3xl shadow-sm border border-slate-200/90 p-6 sm:p-8">
+      <!-- Model Header -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-lg">
+            🧊
+          </div>
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Interactive Simulation</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">3D Coordinate Explorer & Distance Visualizer</h2>
+          </div>
+        </div>
+
+        <!-- Quick Experiment Presets -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold text-slate-500 mr-1">ทดลองด่วน:</span>
+          <button onclick="applyPreset('octant4')" class="text-xs font-medium px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition cursor-pointer">
+            จุด $A(2, -3, 4)$
+          </button>
+          <button onclick="applyPreset('originA')" class="text-xs font-medium px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition cursor-pointer">
+            ตรึง $A(0,0,0)$
+          </button>
+          <button onclick="applyPreset('dist5')" class="text-xs font-medium px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition cursor-pointer">
+            ระยะห่าง $5$ หน่วย (ไม่เป็น $0$)
+          </button>
+          <button onclick="applyPreset('flipB')" class="text-xs font-medium px-3 py-1.5 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition cursor-pointer">
+            กลับเครื่องหมายจุด $B$
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Interactive Workspace Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- 3D Viewport Column (7 cols) -->
+        <div class="lg:col-span-7 flex flex-col gap-3">
+          <div class="relative w-full h-[380px] sm:h-[460px] rounded-2xl overflow-hidden border border-slate-300 bg-slate-950 shadow-inner">
+            <div id="three-container" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+
+            <!-- Top-Left Camera Controls Overlay -->
+            <div class="absolute top-3 left-3 flex flex-wrap gap-1.5 z-10">
+              <button onclick="resetCameraView()" class="bg-slate-900/80 hover:bg-slate-800 text-white text-xs font-medium px-3 py-1.5 rounded-xl border border-white/15 backdrop-blur-md transition cursor-pointer flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                รีเซ็ตมุมมอง
+              </button>
+              <button onclick="setCameraTopXY()" class="bg-slate-900/80 hover:bg-slate-800 text-slate-200 text-xs font-medium px-2.5 py-1.5 rounded-xl border border-white/15 backdrop-blur-md transition cursor-pointer">
+                มองด้านบน (XY)
+              </button>
+              <button onclick="setCameraFrontYZ()" class="bg-slate-900/80 hover:bg-slate-800 text-slate-200 text-xs font-medium px-2.5 py-1.5 rounded-xl border border-white/15 backdrop-blur-md transition cursor-pointer">
+                มองด้านหน้า (YZ)
+              </button>
+            </div>
+
+            <!-- Bottom Legend Overlay -->
+            <div class="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 bg-slate-900/80 backdrop-blur-md text-white px-3.5 py-2 rounded-xl border border-white/10 text-xs pointer-events-none">
+              <div class="flex items-center gap-3">
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> จุด $A$</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-500 inline-block"></span> จุด $B$</span>
+                <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-amber-400 inline-block"></span> ระยะทาง $AB$</span>
+                <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-emerald-400 inline-block"></span> เส้นทแยงมุมฐาน</span>
+              </div>
+              <span class="text-slate-400 hidden sm:inline">ลากเมาส์/นิ้วเพื่อหมุน 360° • เลื่อนลูกกลิ้งเพื่อซูม</span>
+            </div>
+          </div>
+
+          <!-- Display Toggle Switches -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+            <label class="flex items-center gap-2.5 cursor-pointer select-none bg-white px-3 py-2 rounded-xl border border-slate-200/80 hover:border-indigo-300 transition">
+              <input type="checkbox" id="toggle-projections" checked onchange="update3DScene()" class="w-4 h-4 accent-indigo-600 rounded cursor-pointer">
+              <span class="text-xs font-medium text-slate-700">เส้นประฉายสู่แกนและระนาบ</span>
+            </label>
+            <label class="flex items-center gap-2.5 cursor-pointer select-none bg-white px-3 py-2 rounded-xl border border-slate-200/80 hover:border-indigo-300 transition">
+              <input type="checkbox" id="toggle-box" checked onchange="update3DScene()" class="w-4 h-4 accent-indigo-600 rounded cursor-pointer">
+              <span class="text-xs font-medium text-slate-700">กล่องสี่เหลี่ยมมุมฉากเสมือน</span>
+            </label>
+            <label class="flex items-center gap-2.5 cursor-pointer select-none bg-white px-3 py-2 rounded-xl border border-slate-200/80 hover:border-indigo-300 transition">
+              <input type="checkbox" id="toggle-pythagoras" checked onchange="update3DScene()" class="w-4 h-4 accent-indigo-600 rounded cursor-pointer">
+              <span class="text-xs font-medium text-slate-700">พีทาโกรัส 2 ชั้น (สามเหลี่ยม)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Controls & Real-time Math Readout Column (5 cols) -->
+        <div class="lg:col-span-5 flex flex-col justify-between gap-4">
+          <!-- Point A Sliders -->
+          <div class="bg-rose-50/60 rounded-2xl p-4 border border-rose-200/80">
+            <div class="flex items-center justify-between mb-2.5">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-rose-600 text-white font-bold text-xs flex items-center justify-center">A</span>
+                <span class="font-bold text-slate-800 text-sm">พิกัดจุด $A(x_1, y_1, z_1)$</span>
+              </div>
+              <span id="octant-a-badge" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800">อัฐภาคที่ 4</span>
+            </div>
+
+            <div class="space-y-2.5">
+              <!-- Ax -->
+              <div class="flex items-center gap-3">
+                <label class="w-10 text-xs font-mono font-bold text-slate-700">$x_1$ =</label>
+                <input type="range" id="ax-slider" min="-5" max="5" step="1" value="2" oninput="syncInput('ax', this.value)" class="flex-1 slider-a">
+                <input type="number" id="ax-num" min="-5" max="5" step="1" value="2" oninput="syncInput('ax', this.value)" class="w-14 text-center font-mono text-sm font-semibold bg-white border border-rose-200 rounded-lg py-1">
+              </div>
+              <!-- Ay -->
+              <div class="flex items-center gap-3">
+                <label class="w-10 text-xs font-mono font-bold text-slate-700">$y_1$ =</label>
+                <input type="range" id="ay-slider" min="-5" max="5" step="1" value="-3" oninput="syncInput('ay', this.value)" class="flex-1 slider-a">
+                <input type="number" id="ay-num" min="-5" max="5" step="1" value="-3" oninput="syncInput('ay', this.value)" class="w-14 text-center font-mono text-sm font-semibold bg-white border border-rose-200 rounded-lg py-1">
+              </div>
+              <!-- Az -->
+              <div class="flex items-center gap-3">
+                <label class="w-10 text-xs font-mono font-bold text-slate-700">$z_1$ =</label>
+                <input type="range" id="az-slider" min="-5" max="5" step="1" value="4" oninput="syncInput('az', this.value)" class="flex-1 slider-a">
+                <input type="number" id="az-num" min="-5" max="5" step="1" value="4" oninput="syncInput('az', this.value)" class="w-14 text-center font-mono text-sm font-semibold bg-white border border-rose-200 rounded-lg py-1">
+              </div>
+            </div>
+          </div>
+
+          <!-- Point B Sliders -->
+          <div class="bg-blue-50/60 rounded-2xl p-4 border border-blue-200/80">
+            <div class="flex items-center justify-between mb-2.5">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-blue-600 text-white font-bold text-xs flex items-center justify-center">B</span>
+                <span class="font-bold text-slate-800 text-sm">พิกัดจุด $B(x_2, y_2, z_2)$</span>
+              </div>
+              <span id="octant-b-badge" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-blue-100 text-blue-800">จุดกำเนิด (0,0,0)</span>
+            </div>
+
+            <div class="space-y-2.5">
+              <!-- Bx -->
+              <div class="flex items-center gap-3">
+                <label class="w-10 text-xs font-mono font-bold text-slate-700">$x_2$ =</label>
+                <input type="range" id="bx-slider" min="-5" max="5" step="1" value="0" oninput="syncInput('bx', this.value)" class="flex-1 slider-b">
+                <input type="number" id="bx-num" min="-5" max="5" step="1" value="0" oninput="syncInput('bx', this.value)" class="w-14 text-center font-mono text-sm font-semibold bg-white border border-blue-200 rounded-lg py-1">
+              </div>
+              <!-- By -->
+              <div class="flex items-center gap-3">
+                <label class="w-10 text-xs font-mono font-bold text-slate-700">$y_2$ =</label>
+                <input type="range" id="by-slider" min="-5" max="5" step="1" value="0" oninput="syncInput('by', this.value)" class="flex-1 slider-b">
+                <input type="number" id="by-num" min="-5" max="5" step="1" value="0" oninput="syncInput('by', this.value)" class="w-14 text-center font-mono text-sm font-semibold bg-white border border-blue-200 rounded-lg py-1">
+              </div>
+              <!-- Bz -->
+              <div class="flex items-center gap-3">
+                <label class="w-10 text-xs font-mono font-bold text-slate-700">$z_2$ =</label>
+                <input type="range" id="bz-slider" min="-5" max="5" step="1" value="0" oninput="syncInput('bz', this.value)" class="flex-1 slider-b">
+                <input type="number" id="bz-num" min="-5" max="5" step="1" value="0" oninput="syncInput('bz', this.value)" class="w-14 text-center font-mono text-sm font-semibold bg-white border border-blue-200 rounded-lg py-1">
+              </div>
+            </div>
+          </div>
+
+          <!-- Real-Time Calculation & 2-Step Pythagoras Panel -->
+          <div class="bg-slate-900 text-white rounded-2xl p-4 sm:p-5 border border-slate-800 shadow-md">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2.5 mb-3">
+              <span class="text-xs font-semibold uppercase tracking-wider text-amber-400">การคำนวณแบบเรียลไทม์ (พีทาโกรัส 2 ชั้น)</span>
+              <span id="live-coords-label" class="font-mono text-xs text-slate-400">A(2,-3,4) → B(0,0,0)</span>
+            </div>
+
+            <div class="space-y-2 text-xs sm:text-sm font-sarabun">
+              <div class="flex justify-between items-center bg-slate-800/70 px-3 py-2 rounded-xl">
+                <span class="text-slate-300">ชั้นที่ 1 (เส้นทแยงมุมฐาน $d_{xy}$):</span>
+                <span id="calc-step1" class="font-mono text-emerald-400 font-semibold">√(4 + 9) = √13 ≈ 3.61</span>
+              </div>
+              <div class="flex justify-between items-center bg-slate-800/70 px-3 py-2 rounded-xl">
+                <span class="text-slate-300">ชั้นที่ 2 (ความสูงแนวดิ่ง $|\Delta z|$):</span>
+                <span id="calc-step2" class="font-mono text-sky-400 font-semibold">|0 - 4| = 4 หน่วย</span>
+              </div>
+              <div class="bg-indigo-950/90 border border-indigo-500/40 px-3.5 py-2.5 rounded-xl mt-2">
+                <div class="text-xs text-indigo-300 mb-1">ระยะทางรวม $AB = \sqrt{\Delta x^2 + \Delta y^2 + \Delta z^2}$:</div>
+                <div id="calc-final" class="font-mono text-sm sm:text-base font-bold text-amber-300">
+                  √((-2)² + 3² + (-4)²) = √29 ≈ 5.39 หน่วย
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Post-Experiment Questions (5 Questions) -->
+  <section id="section-experiment" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <div class="bg-white rounded-3xl shadow-sm border border-slate-200/90 p-6 sm:p-8">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-lg">
+          🔬
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">คำถามหลังการทดลอง (5 ข้อ)</h2>
+          <p class="text-sm text-slate-500">ทดลองปรับค่าในโมเดล 3D ด้านบน บันทึกข้อสังเกต แล้วกดตรวจแนวคำตอบ</p>
+        </div>
+      </div>
+
+      <div class="space-y-5">
+        <!-- Question 1 -->
+        <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200/80">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <h3 class="font-semibold text-slate-800 text-base">
+              <span class="text-indigo-600 font-bold mr-1">ข้อที่ 1.</span>
+              เมื่อเลื่อนจุด $A$ ให้มีค่า $z = 0$ จุด $A$ จะไปปรากฏอยู่บนระนาบใดของระบบพิกัดฉาก?
+            </h3>
+            <button onclick="testInModel(2, -3, 0, 0, 0, 0, 'ตั้งค่า A(2, -3, 0) บนโมเดลแล้ว')" class="shrink-0 text-xs font-medium px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-300 transition cursor-pointer">
+              ลองตั้งค่า $z=0$
+            </button>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input type="text" id="exp-input-1" placeholder="พิมพ์คำตอบของคุณที่นี่ (เช่น ระนาบ XY)..." class="flex-1 bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <button onclick="toggleExpAnswer(1)" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition cursor-pointer shrink-0">
+              ดูแนวคำตอบ
+            </button>
+          </div>
+          <div id="exp-ans-1" class="hidden mt-3 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-950 font-sarabun">
+            <strong>แนวคำตอบ:</strong> จุด $A$ จะไปปรากฏอยู่บน <strong>ระนาบ $XY$</strong> (เพราะทุกจุดที่อยู่บนระนาบ $XY$ จะไม่มีความสูงหรือความลึกในแนวแกน $Z$ ทำให้พิกัด $z = 0$ เสมอ)
+          </div>
+        </div>
+
+        <!-- Question 2 -->
+        <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200/80">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <h3 class="font-semibold text-slate-800 text-base">
+              <span class="text-indigo-600 font-bold mr-1">ข้อที่ 2.</span>
+              หากกำหนดพิกัด $A(2, -3, 4)$ จุดนี้จะไปตกอยู่ในอัฐภาค (Octant) ที่เท่าใด และเครื่องหมายของพิกัดแต่ละตัวสัมพันธ์กับตำแหน่งอย่างไร?
+            </h3>
+            <button onclick="testInModel(2, -3, 4, 0, 0, 0, 'ตั้งค่าจุด A(2, -3, 4) บนโมเดลแล้ว')" class="shrink-0 text-xs font-medium px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-300 transition cursor-pointer">
+              แสดงจุด $A(2,-3,4)$
+            </button>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input type="text" id="exp-input-2" placeholder="พิมพ์อัฐภาคและคำอธิบายความสัมพันธ์ของเครื่องหมาย..." class="flex-1 bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <button onclick="toggleExpAnswer(2)" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition cursor-pointer shrink-0">
+              ดูแนวคำตอบ
+            </button>
+          </div>
+          <div id="exp-ans-2" class="hidden mt-3 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-950 font-sarabun">
+            <strong>แนวคำตอบ:</strong> ตกอยู่ใน <strong>อัฐภาคที่ 4 (Octant IV)</strong> โดยเครื่องหมายของพิกัด $(+, -, +)$ สัมพันธ์กับตำแหน่งดังนี้:
+            <ul class="list-disc pl-5 mt-1 space-y-0.5">
+              <li>$x = 2 > 0$ : เลื่อนไปตามแกน $+X$ (ด้านหน้า) $2$ หน่วย</li>
+              <li>$y = -3 < 0$ : เลื่อนไปตามแกน $-Y$ (ด้านซ้าย) $3$ หน่วย</li>
+              <li>$z = 4 > 0$ : เลื่อนขึ้นไปตามแกน $+Z$ (ด้านบน) $4$ หน่วย</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Question 3 -->
+        <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200/80">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <h3 class="font-semibold text-slate-800 text-base">
+              <span class="text-indigo-600 font-bold mr-1">ข้อที่ 3.</span>
+              เมื่อตรึงจุด $A$ ไว้ที่จุดกำเนิด $(0, 0, 0)$ และปรับค่า $x, y, z$ ของจุด $B$ เส้นทแยงมุมที่เชื่อมจุดทั้งสองสัมพันธ์กับด้านของทรงสี่เหลี่ยมมุมฉากที่โมเดลสร้างขึ้นอย่างไร?
+            </h3>
+            <button onclick="testInModel(0, 0, 0, 3, 4, 2, 'ตรึง A(0,0,0) และตั้งค่า B(3,4,2) แล้ว')" class="shrink-0 text-xs font-medium px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-300 transition cursor-pointer">
+              ตรึง $A(0,0,0)$
+            </button>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input type="text" id="exp-input-3" placeholder="พิมพ์ความสัมพันธ์ระหว่างเส้นทแยงมุมกับทรงสี่เหลี่ยมมุมฉาก..." class="flex-1 bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <button onclick="toggleExpAnswer(3)" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition cursor-pointer shrink-0">
+              ดูแนวคำตอบ
+            </button>
+          </div>
+          <div id="exp-ans-3" class="hidden mt-3 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-950 font-sarabun">
+            <strong>แนวคำตอบ:</strong> เส้นเชื่อม $AB$ คือ <strong>เส้นทแยงมุมหลัก (Main Diagonal)</strong> ของทรงสี่เหลี่ยมมุมฉากที่มีความกว้าง ความยาว และความสูงเท่ากับ $|x|, |y|$ และ $|z|$ ตามลำดับ ซึ่งหาความยาวได้จากการใช้ทฤษฎีบทพีทาโกรัส 2 ชั้น: ชั้นแรกหาเส้นทแยงมุมที่ฐาน $\sqrt{x^2 + y^2}$ แล้วนำมาประกอบกับความสูง $|z|$ ได้เป็น $AB = \sqrt{(\sqrt{x^2 + y^2})^2 + z^2} = \sqrt{x^2 + y^2 + z^2}$
+          </div>
+        </div>
+
+        <!-- Question 4 -->
+        <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200/80">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <h3 class="font-semibold text-slate-800 text-base">
+              <span class="text-indigo-600 font-bold mr-1">ข้อที่ 4.</span>
+              หากเปลี่ยนเครื่องหมายของพิกัดทุกตัวของจุด $B$ เป็นตรงข้าม ระยะทางระหว่างจุดกำเนิดกับจุด $B$ เปลี่ยนแปลงหรือไม่ เพราะเหตุใด?
+            </h3>
+            <button onclick="applyPreset('flipB')" class="shrink-0 text-xs font-medium px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-300 transition cursor-pointer">
+              สลับเครื่องหมาย $B$
+            </button>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input type="text" id="exp-input-4" placeholder="เปลี่ยนแปลงหรือไม่ และเพราะเหตุใด..." class="flex-1 bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <button onclick="toggleExpAnswer(4)" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition cursor-pointer shrink-0">
+              ดูแนวคำตอบ
+            </button>
+          </div>
+          <div id="exp-ans-4" class="hidden mt-3 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-950 font-sarabun">
+            <strong>แนวคำตอบ:</strong> <strong>ไม่เปลี่ยนแปลง (ระยะทางเท่าเดิม)</strong> เพราะในสูตรคำนวณระยะทางเรานำค่าพิกัดแต่ละตัวมายกกำลังสอง ซึ่ง $(-x)^2 = x^2$, $(-y)^2 = y^2$ และ $(-z)^2 = z^2$ จุดใหม่เป็นเพียงจุดที่สมมาตรกับจุดเดิมผ่านจุดกำเนิด $(0, 0, 0)$ เท่านั้น
+          </div>
+        </div>
+
+        <!-- Question 5 (Interactive Model Verification) -->
+        <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200/80">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <h3 class="font-semibold text-slate-800 text-base">
+              <span class="text-indigo-600 font-bold mr-1">ข้อที่ 5.</span>
+              จงปรับค่าพิกัดในโมเดลให้ได้จุด $A(x_1, y_1, z_1)$ และ $B(x_2, y_2, z_2)$ ที่มีระยะห่างกันเท่ากับ $5$ หน่วย โดยที่ไม่มีพิกัดใดเป็น $0$ เลย (ยกตัวอย่าง 1 ชุดพิกัด)
+            </h3>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button onclick="verifyModelChallenge5()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition cursor-pointer shadow-sm">
+              ตรวจสอบพิกัดจากโมเดล 3D ปัจจุบัน
+            </button>
+            <button onclick="toggleExpAnswer(5)" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition cursor-pointer">
+              ดูตัวอย่างคำตอบ
+            </button>
+          </div>
+          <div id="challenge-5-feedback" class="hidden mt-3 p-3.5 rounded-xl text-sm font-sarabun"></div>
+          <div id="exp-ans-5" class="hidden mt-3 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-950 font-sarabun">
+            <strong>ตัวอย่างคำตอบ:</strong> เช่น <strong>$A(1, 2, 1)$ และ $B(4, 2, 5)$</strong> (ไม่มีพิกัดใดเป็น $0$ เลย)<br>
+            ตรวจสอบระยะทาง: $AB = \sqrt{(4-1)^2 + (2-2)^2 + (5-1)^2} = \sqrt{3^2 + 0^2 + 4^2} = \sqrt{9 + 16} = \sqrt{25} = 5$ หน่วย
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Summary Assessment Quiz (5 Questions with Complete Equations) -->
+  <section id="section-quiz" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <div class="bg-white rounded-3xl shadow-sm border border-slate-200/90 p-6 sm:p-8">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-100">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-lg">
+            📝
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">คำถามสรุป (5 ข้อ)</h2>
+            <p class="text-sm text-slate-500">แบบทดสอบวัดความเข้าใจหลังเรียน พร้อมตรวจคะแนนและเฉลยละเอียด</p>
+          </div>
+        </div>
+        <div id="quiz-score-badge" class="hidden px-4 py-2 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-900 font-bold text-sm">
+          คะแนนของคุณ: <span id="quiz-score-text">0 / 5</span>
+        </div>
+      </div>
+
+      <div id="quiz-container" class="space-y-6">
+        <!-- Quiz 1 -->
+        <div class="quiz-item bg-slate-50/80 rounded-2xl p-5 border border-slate-200" data-q="1" data-answer="3">
+          <p class="font-semibold text-slate-900 text-base mb-3">
+            <span class="inline-block bg-slate-800 text-white text-xs font-bold px-2.5 py-1 rounded-lg mr-2">ข้อ 1</span>
+            จุด $P(-3, -4, 5)$ อยู่ในอัฐภาคที่เท่าใด?
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+              <input type="radio" name="q1" value="1" class="w-4 h-4 accent-indigo-600">
+              <span>ก. อัฐภาคที่ 1 (Octant I)</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+              <input type="radio" name="q1" value="2" class="w-4 h-4 accent-indigo-600">
+              <span>ข. อัฐภาคที่ 2 (Octant II)</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+              <input type="radio" name="q1" value="3" class="w-4 h-4 accent-indigo-600">
+              <span>ค. อัฐภาคที่ 3 (Octant III)</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+              <input type="radio" name="q1" value="4" class="w-4 h-4 accent-indigo-600">
+              <span>ง. อัฐภาคที่ 4 (Octant IV)</span>
+            </label>
+          </div>
+          <div class="quiz-feedback hidden mt-3 p-3.5 rounded-xl text-sm font-sarabun"></div>
+        </div>
+
+        <!-- Quiz 2 -->
+        <div class="quiz-item bg-slate-50/80 rounded-2xl p-5 border border-slate-200" data-q="2" data-answer="13">
+          <p class="font-semibold text-slate-900 text-base mb-3">
+            <span class="inline-block bg-slate-800 text-white text-xs font-bold px-2.5 py-1 rounded-lg mr-2">ข้อ 2</span>
+            จงหาระยะทางระหว่างจุด $A(1, -2, 3)$ และ $B(4, 2, 15)$
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+              <input type="radio" name="q2" value="11" class="w-4 h-4 accent-indigo-600">
+              <span>ก. $11$ หน่วย</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+              <input type="radio" name="q2" value="13" class="w-4 h-4 accent-indigo-600">
+              <span>ข. $13$ หน่วย</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+              <input type="radio" name="q2" value="15" class="w-4 h-4 accent-indigo-600">
+              <span>ค. $15$ หน่วย</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+              <input type="radio" name="q2" value="19" class="w-4 h-4 accent-indigo-600">
+              <span>ง. $\sqrt{161}$ หน่วย</span>
+            </label>
+          </div>
+          <div class="quiz-feedback hidden mt-3 p-3.5 rounded-xl text-sm font-sarabun"></div>
+        </div>
+
+        <!-- Quiz 3 -->
+        <div class="quiz-item bg-slate-50/80 rounded-2xl p-5 border border-slate-200" data-q="3" data-answer="Q">
+          <p class="font-semibold text-slate-900 text-base mb-3">
+            <span class="inline-block bg-slate-800 text-white text-xs font-bold px-2.5 py-1 rounded-lg mr-2">ข้อ 3</span>
+            จุดใดอยู่ใกล้จุดกำเนิด $O(0, 0, 0)$ มากกว่ากัน ระหว่าง $P(2, -3, 6)$ กับ $Q(-4, 4, 4)$?
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+              <input type="radio" name="q3" value="P" class="w-4 h-4 accent-indigo-600">
+              <span>ก. จุด $P(2, -3, 6)$ อยู่ใกล้กว่า</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+              <input type="radio" name="q3" value="Q" class="w-4 h-4 accent-indigo-600">
+              <span>ข. จุด $Q(-4, 4, 4)$ อยู่ใกล้กว่า</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+              <input type="radio" name="q3" value="equal" class="w-4 h-4 accent-indigo-600">
+              <span>ค. อยู่ห่างจากจุดกำเนิดเท่ากัน</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+              <input type="radio" name="q3" value="none" class="w-4 h-4 accent-indigo-600">
+              <span>ง. ไม่สามารถเปรียบเทียบได้</span>
+            </label>
+          </div>
+          <div class="quiz-feedback hidden mt-3 p-3.5 rounded-xl text-sm font-sarabun"></div>
+        </div>
+
+        <!-- Quiz 4 -->
+        <div class="quiz-item bg-slate-50/80 rounded-2xl p-5 border border-slate-200" data-q="4" data-answer="5,0,7">
+          <p class="font-semibold text-slate-900 text-base mb-3">
+            <span class="inline-block bg-slate-800 text-white text-xs font-bold px-2.5 py-1 rounded-lg mr-2">ข้อ 4</span>
+            ภาพฉาย (Projection) ของจุด $M(5, -2, 7)$ บนระนาบ $XZ$ คือจุดพิกัดใด?
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+              <input type="radio" name="q4" value="5,-2,0" class="w-4 h-4 accent-indigo-600">
+              <span>ก. $(5, -2, 0)$</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+              <input type="radio" name="q4" value="0,-2,7" class="w-4 h-4 accent-indigo-600">
+              <span>ข. $(0, -2, 7)$</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+              <input type="radio" name="q4" value="5,0,7" class="w-4 h-4 accent-indigo-600">
+              <span>ค. $(5, 0, 7)$</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+              <input type="radio" name="q4" value="0,0,7" class="w-4 h-4 accent-indigo-600">
+              <span>ง. $(0, 0, 7)$</span>
+            </label>
+          </div>
+          <div class="quiz-feedback hidden mt-3 p-3.5 rounded-xl text-sm font-sarabun"></div>
+        </div>
+
+        <!-- Quiz 5 -->
+        <div class="quiz-item bg-slate-50/80 rounded-2xl p-5 border border-slate-200" data-q="5" data-answer="scalene_obtuse">
+          <p class="font-semibold text-slate-900 text-base mb-3">
+            <span class="inline-block bg-slate-800 text-white text-xs font-bold px-2.5 py-1 rounded-lg mr-2">ข้อ 5</span>
+            รูปสามเหลี่ยมที่มีจุดยอดอยู่ที่ $A(1, 2, 3)$, $B(3, 4, 2)$ และ $C(2, 1, 5)$ เป็นรูปสามเหลี่ยมชนิดใด?
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+              <input type="radio" name="q5" value="equilateral" class="w-4 h-4 accent-indigo-600">
+              <span>ก. รูปสามเหลี่ยมด้านเท่า</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+              <input type="radio" name="q5" value="isosceles" class="w-4 h-4 accent-indigo-600">
+              <span>ข. รูปสามเหลี่ยมหน้าจั่ว</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+              <input type="radio" name="q5" value="right" class="w-4 h-4 accent-indigo-600">
+              <span>ค. รูปสามเหลี่ยมมุมฉาก</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+              <input type="radio" name="q5" value="scalene_obtuse" class="w-4 h-4 accent-indigo-600">
+              <span>ง. รูปสามเหลี่ยมด้านไม่เท่า (และเป็นสามเหลี่ยมมุมป้าน)</span>
+            </label>
+          </div>
+          <div class="quiz-feedback hidden mt-3 p-3.5 rounded-xl text-sm font-sarabun"></div>
+        </div>
+      </div>
+
+      <!-- Quiz Action Buttons -->
+      <div class="mt-6 flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-slate-100">
+        <button onclick="gradeSummaryQuiz()" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-semibold text-sm sm:text-base shadow-md transition cursor-pointer">
+          ตรวจคำตอบและดูเฉลยละเอียด
+        </button>
+        <button onclick="resetSummaryQuiz()" class="px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-sm transition cursor-pointer">
+          ล้างคำตอบทำใหม่
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 text-center text-xs sm:text-sm text-slate-500">
+    <div class="border-t border-slate-200 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <p>สื่อการเรียนรู้คณิตศาสตร์เชิงโต้ตอบ • แผนที่ 1: ระบบพิกัดฉากสามมิติและระยะทางระหว่างจุด</p>
+      <p class="font-mono text-xs text-slate-400">Rendered with Three.js & KaTeX</p>
+    </div>
+  </footer>
+
+  <!-- Interactive JavaScript Logic -->
+  <script>
+    // ==========================================
+    // 1. KaTeX Math Rendering Initialization
+    // ==========================================
+    function renderAllMath() {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    // ==========================================
+    // 2. Notification Toast Helper (No alert())
+    // ==========================================
+    let toastTimeout = null;
+    function showToast(message, isSuccess = true) {
+      const box = document.getElementById('toast-box');
+      const msg = document.getElementById('toast-message');
+      const icon = document.getElementById('toast-icon');
+      
+      msg.textContent = message;
+      icon.textContent = isSuccess ? '✓' : '!';
+      icon.className = isSuccess ? 'text-emerald-400 text-lg font-bold' : 'text-amber-400 text-lg font-bold';
+      
+      box.classList.remove('hidden');
+      setTimeout(() => {
+        box.classList.remove('translate-y-4', 'opacity-0');
+      }, 10);
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        box.classList.add('translate-y-4', 'opacity-0');
+        setTimeout(() => box.classList.add('hidden'), 300);
+      }, 3200);
+    }
+
+    // ==========================================
+    // 3. Three.js 3D Coordinate & Distance Engine
+    // ==========================================
+    let scene, camera, renderer, controls;
+    let dynamicGroup;
+
+    // Mathematical Right-Hand Rule Mapping to Three.js World Space:
+    // Math X (Front-Left)  -> Three.js Z (+z)
+    // Math Y (Right)       -> Three.js X (+x)
+    // Math Z (Up)          -> Three.js Y (+y)
+    function mathToThree(mx, my, mz) {
+      return new THREE.Vector3(my, mz, mx);
+    }
+
+    function createTextSprite(text, colorStr = '#ffffff', fontSize = 48, bgFill = null) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 128;
+      const ctx = canvas.getContext('2d');
+
+      if (bgFill) {
+        ctx.fillStyle = bgFill;
+        ctx.beginPath();
+        ctx.roundRect(24, 24, 208, 80, 20);
+        ctx.fill();
+      }
+
+      ctx.font = `bold ${fontSize}px "Prompt", "JetBrains Mono", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = colorStr;
+      ctx.fillText(text, 128, 66);
+
+      const texture = new THREE.CanvasTexture(canvas);
+      const material = new THREE.SpriteMaterial({ map: texture, depthTest: false });
+      const sprite = new THREE.Sprite(material);
+      sprite.scale.set(2.4, 1.2, 1);
+      return sprite;
+    }
+
+    function createDashedLine(p1, p2, colorHex, dashSize = 0.22, gapSize = 0.14) {
+      const geometry = new THREE.BufferGeometry().setFromPoints([p1, p2]);
+      const material = new THREE.LineDashedMaterial({
+        color: colorHex,
+        dashSize: dashSize,
+        gapSize: gapSize,
+        linewidth: 1
+      });
+      const line = new THREE.Line(geometry, material);
+      line.computeLineDistances();
+      return line;
+    }
+
+    function createSolidLine(p1, p2, colorHex) {
+      const geometry = new THREE.BufferGeometry().setFromPoints([p1, p2]);
+      const material = new THREE.LineBasicMaterial({ color: colorHex });
+      return new THREE.Line(geometry, material);
+    }
+
+    function createThickCylinder(p1, p2, radius, colorHex) {
+      const dir = new THREE.Vector3().subVectors(p2, p1);
+      const len = dir.length();
+      if (len < 0.001) return new THREE.Group();
+      const geom = new THREE.CylinderGeometry(radius, radius, len, 16);
+      const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.3, metalness: 0.1 });
+      const mesh = new THREE.Mesh(geom, mat);
+      const mid = new THREE.Vector3().addVectors(p1, p2).multiplyScalar(0.5);
+      mesh.position.copy(mid);
+      mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+      return mesh;
+    }
+
+    function initThreeJS() {
+      const container = document.getElementById('three-container');
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x090d16);
+
+      const width = container.clientWidth || 600;
+      const height = container.clientHeight || 440;
+      camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
+      resetCameraPositionOnly();
+
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.appendChild(renderer.domElement);
+
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.07;
+      controls.minDistance = 5;
+      controls.maxDistance = 30;
+
+      // Lights
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.75);
+      scene.add(ambientLight);
+      const dirLight = new THREE.DirectionalLight(0xffffff, 0.85);
+      dirLight.position.set(10, 18, 12);
+      scene.add(dirLight);
+
+      // Subtle XY Reference Grid (z = 0 in Math space -> y = 0 in Three space)
+      const gridXY = new THREE.GridHelper(10, 10, 0x334155, 0x1e293b);
+      scene.add(gridXY);
+
+      // Coordinate Axes (-5.5 to +5.5)
+      const axisLen = 5.6;
+      // Math +X (Front) -> Three +Z (Rose/Red)
+      scene.add(createThickCylinder(mathToThree(-axisLen, 0, 0), mathToThree(axisLen, 0, 0), 0.035, 0xf43f5e));
+      // Math +Y (Right) -> Three +X (Emerald/Green)
+      scene.add(createThickCylinder(mathToThree(0, -axisLen, 0), mathToThree(0, axisLen, 0), 0.035, 0x10b981));
+      // Math +Z (Up)    -> Three +Y (Blue)
+      scene.add(createThickCylinder(mathToThree(0, 0, -axisLen), mathToThree(0, 0, axisLen), 0.035, 0x3b82f6));
+
+      // Axis Arrow Cones
+      const coneGeo = new THREE.ConeGeometry(0.14, 0.36, 16);
+      const coneX = new THREE.Mesh(coneGeo, new THREE.MeshBasicMaterial({ color: 0xf43f5e }));
+      coneX.position.copy(mathToThree(axisLen, 0, 0));
+      coneX.rotation.x = Math.PI / 2;
+      scene.add(coneX);
+
+      const coneY = new THREE.Mesh(coneGeo, new THREE.MeshBasicMaterial({ color: 0x10b981 }));
+      coneY.position.copy(mathToThree(0, axisLen, 0));
+      coneY.rotation.z = -Math.PI / 2;
+      scene.add(coneY);
+
+      const coneZ = new THREE.Mesh(coneGeo, new THREE.MeshBasicMaterial({ color: 0x3b82f6 }));
+      coneZ.position.copy(mathToThree(0, 0, axisLen));
+      scene.add(coneZ);
+
+      // Axis Labels (+X, +Y, +Z, O)
+      const labelX = createTextSprite('+X', '#fda4af', 52);
+      labelX.position.copy(mathToThree(axisLen + 0.6, 0, 0));
+      scene.add(labelX);
+
+      const labelY = createTextSprite('+Y', '#6ee7b7', 52);
+      labelY.position.copy(mathToThree(0, axisLen + 0.6, 0));
+      scene.add(labelY);
+
+      const labelZ = createTextSprite('+Z', '#93c5fd', 52);
+      labelZ.position.copy(mathToThree(0, 0, axisLen + 0.6));
+      scene.add(labelZ);
+
+      // Tick Marks on Axes (-5 to 5)
+      const tickMat = new THREE.MeshBasicMaterial({ color: 0x94a3b8 });
+      const tickGeo = new THREE.SphereGeometry(0.055, 8, 8);
+      for (let i = -5; i <= 5; i++) {
+        if (i === 0) continue;
+        const tx = new THREE.Mesh(tickGeo, tickMat);
+        tx.position.copy(mathToThree(i, 0, 0));
+        scene.add(tx);
+
+        const ty = new THREE.Mesh(tickGeo, tickMat);
+        ty.position.copy(mathToThree(0, i, 0));
+        scene.add(ty);
+
+        const tz = new THREE.Mesh(tickGeo, tickMat);
+        tz.position.copy(mathToThree(0, 0, i));
+        scene.add(tz);
+      }
+
+      dynamicGroup = new THREE.Group();
+      scene.add(dynamicGroup);
+
+      update3DScene();
+
+      // Responsive Resize Handler
+      window.addEventListener('resize', () => {
+        if (!container || !renderer || !camera) return;
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      });
+    }
+
+    function resetCameraPositionOnly() {
+      // Positioned in Octant 1 looking towards origin so +X comes forward-left, +Y goes right, +Z goes up
+      camera.position.set(10.5, 8.5, 11.5);
+      camera.lookAt(0, 0, 0);
+    }
+
+    function resetCameraView() {
+      resetCameraPositionOnly();
+      if (controls) {
+        controls.target.set(0, 0, 0);
+        controls.update();
+      }
+    }
+
+    function setCameraTopXY() {
+      camera.position.set(0.01, 16, 0.01);
+      camera.lookAt(0, 0, 0);
+      if (controls) {
+        controls.target.set(0, 0, 0);
+        controls.update();
+      }
+    }
+
+    function setCameraFrontYZ() {
+      camera.position.set(0, 1.5, 16);
+      camera.lookAt(0, 0, 0);
+      if (controls) {
+        controls.target.set(0, 0, 0);
+        controls.update();
+      }
+    }
+
+    function determineOctantLabel(x, y, z) {
+      if (x === 0 && y === 0 && z === 0) return 'จุดกำเนิด O(0,0,0)';
+      if (x === 0 && y === 0) return 'อยู่บนแกน Z';
+      if (x === 0 && z === 0) return 'อยู่บนแกน Y';
+      if (y === 0 && z === 0) return 'อยู่บนแกน X';
+      if (z === 0) return 'อยู่บนระนาบ XY';
+      if (x === 0) return 'อยู่บนระนาบ YZ';
+      if (y === 0) return 'อยู่บนระนาบ XZ';
+
+      if (z > 0) {
+        if (x > 0 && y > 0) return 'อัฐภาคที่ 1 (Octant I)';
+        if (x < 0 && y > 0) return 'อัฐภาคที่ 2 (Octant II)';
+        if (x < 0 && y < 0) return 'อัฐภาคที่ 3 (Octant III)';
+        if (x > 0 && y < 0) return 'อัฐภาคที่ 4 (Octant IV)';
+      } else {
+        if (x > 0 && y > 0) return 'อัฐภาคที่ 5 (Octant V)';
+        if (x < 0 && y > 0) return 'อัฐภาคที่ 6 (Octant VI)';
+        if (x < 0 && y < 0) return 'อัฐภาคที่ 7 (Octant VII)';
+        if (x > 0 && y < 0) return 'อัฐภาคที่ 8 (Octant VIII)';
+      }
+      return '';
+    }
+
+    function syncInput(key, val) {
+      let num = parseInt(val, 10);
+      if (isNaN(num)) num = 0;
+      num = Math.max(-5, Math.min(5, num));
+      document.getElementById(`${key}-slider`).value = num;
+      document.getElementById(`${key}-num`).value = num;
+      update3DScene();
+    }
+
+    function update3DScene() {
+      if (!dynamicGroup) return;
+
+      // Clear previous dynamic meshes
+      while (dynamicGroup.children.length > 0) {
+        const obj = dynamicGroup.children[0];
+        dynamicGroup.remove(obj);
+      }
+
+      const ax = parseInt(document.getElementById('ax-num').value, 10) || 0;
+      const ay = parseInt(document.getElementById('ay-num').value, 10) || 0;
+      const az = parseInt(document.getElementById('az-num').value, 10) || 0;
+
+      const bx = parseInt(document.getElementById('bx-num').value, 10) || 0;
+      const by = parseInt(document.getElementById('by-num').value, 10) || 0;
+      const bz = parseInt(document.getElementById('bz-num').value, 10) || 0;
+
+      const showProjections = document.getElementById('toggle-projections').checked;
+      const showBox = document.getElementById('toggle-box').checked;
+      const showPythagoras = document.getElementById('toggle-pythagoras').checked;
+
+      const posA = mathToThree(ax, ay, az);
+      const posB = mathToThree(bx, by, bz);
+
+      // Sphere A (Rose)
+      const sphereA = new THREE.Mesh(
+        new THREE.SphereGeometry(0.24, 24, 24),
+        new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0x881337, roughness: 0.2 })
+      );
+      sphereA.position.copy(posA);
+      dynamicGroup.add(sphereA);
+
+      const labelA = createTextSprite(`A(${ax},${ay},${az})`, '#fecdd3', 38, 'rgba(159, 18, 57, 0.85)');
+      labelA.position.copy(posA).add(new THREE.Vector3(0, 0.55, 0));
+      dynamicGroup.add(labelA);
+
+      // Sphere B (Blue)
+      const sphereB = new THREE.Mesh(
+        new THREE.SphereGeometry(0.24, 24, 24),
+        new THREE.MeshStandardMaterial({ color: 0x3b82f6, emissive: 0x1e3a8a, roughness: 0.2 })
+      );
+      sphereB.position.copy(posB);
+      dynamicGroup.add(sphereB);
+
+      const labelB = createTextSprite(`B(${bx},${by},${bz})`, '#dbeafe', 38, 'rgba(30, 58, 138, 0.85)');
+      labelB.position.copy(posB).add(new THREE.Vector3(0, -0.55, 0));
+      dynamicGroup.add(labelB);
+
+      // Main Distance Segment AB (Amber/Gold)
+      const dist = Math.hypot(bx - ax, by - ay, bz - az);
+      if (dist > 0.001) {
+        dynamicGroup.add(createThickCylinder(posA, posB, 0.045, 0xfbbf24));
+      }
+
+      // Projection dashed lines onto coordinate planes & axes
+      if (showProjections) {
+        // Point A projections
+        const aXY = mathToThree(ax, ay, 0);
+        const aXZ = mathToThree(ax, 0, az);
+        const aYZ = mathToThree(0, ay, az);
+        const aX = mathToThree(ax, 0, 0);
+        const aY = mathToThree(0, ay, 0);
+
+        dynamicGroup.add(createDashedLine(posA, aXY, 0xfda4af));
+        dynamicGroup.add(createDashedLine(posA, aXZ, 0xfda4af));
+        dynamicGroup.add(createDashedLine(posA, aYZ, 0xfda4af));
+        dynamicGroup.add(createDashedLine(aXY, aX, 0xf43f5e));
+        dynamicGroup.add(createDashedLine(aXY, aY, 0xf43f5e));
+
+        // Point B projections
+        const bXY = mathToThree(bx, by, 0);
+        const bXZ = mathToThree(bx, 0, bz);
+        const bYZ = mathToThree(0, by, bz);
+        const bX = mathToThree(bx, 0, 0);
+        const bY = mathToThree(0, by, 0);
+
+        dynamicGroup.add(createDashedLine(posB, bXY, 0x93c5fd));
+        dynamicGroup.add(createDashedLine(posB, bXZ, 0x93c5fd));
+        dynamicGroup.add(createDashedLine(posB, bYZ, 0x93c5fd));
+        dynamicGroup.add(createDashedLine(bXY, bX, 0x3b82f6));
+        dynamicGroup.add(createDashedLine(bXY, bY, 0x3b82f6));
+      }
+
+      // Virtual Rectangular Bounding Box between A and B
+      const dx = Math.abs(bx - ax);
+      const dy = Math.abs(by - ay);
+      const dz = Math.abs(bz - az);
+
+      if (showBox && (dx > 0 || dy > 0 || dz > 0)) {
+        const c000 = mathToThree(ax, ay, az);
+        const c100 = mathToThree(bx, ay, az);
+        const c010 = mathToThree(ax, by, az);
+        const c110 = mathToThree(bx, by, az);
+
+        const c001 = mathToThree(ax, ay, bz);
+        const c101 = mathToThree(bx, ay, bz);
+        const c011 = mathToThree(ax, by, bz);
+        const c111 = mathToThree(bx, by, bz);
+
+        // Translucent box volume if all 3 dimensions > 0
+        if (dx > 0 && dy > 0 && dz > 0) {
+          const boxGeo = new THREE.BoxGeometry(dy, dz, dx);
+          const boxMat = new THREE.MeshBasicMaterial({
+            color: 0x38bdf8,
+            transparent: true,
+            opacity: 0.08,
+            depthWrite: false
+          });
+          const boxMesh = new THREE.Mesh(boxGeo, boxMat);
+          boxMesh.position.set((ay + by) / 2, (az + bz) / 2, (ax + bx) / 2);
+          dynamicGroup.add(boxMesh);
+        }
+
+        // Wireframe edges
+        const edgeColor = 0x64748b;
+        const edges = [
+          [c000, c100], [c100, c110], [c110, c010], [c010, c000],
+          [c001, c101], [c101, c111], [c111, c011], [c011, c001],
+          [c000, c001], [c100, c101], [c010, c011], [c110, c111]
+        ];
+        edges.forEach(([pStart, pEnd]) => {
+          dynamicGroup.add(createDashedLine(pStart, pEnd, edgeColor, 0.15, 0.1));
+        });
+      }
+
+      // 2-Step Pythagoras Highlight (Base diagonal + Vertical leg)
+      if (showPythagoras && dist > 0.001) {
+        const cornerBase = mathToThree(bx, by, az); // Point directly below/above B at A's z-level
+        // Step 1: Base diagonal from A(ax,ay,az) to (bx,by,az) in Emerald
+        if (dx > 0 || dy > 0) {
+          dynamicGroup.add(createThickCylinder(posA, cornerBase, 0.035, 0x10b981));
+        }
+        // Step 2: Vertical leg from (bx,by,az) to B(bx,by,bz) in Sky Blue
+        if (dz > 0) {
+          dynamicGroup.add(createThickCylinder(cornerBase, posB, 0.035, 0x38bdf8));
+        }
+      }
+
+      // Update UI Badges & Real-time Math Readout
+      document.getElementById('octant-a-badge').textContent = determineOctantLabel(ax, ay, az);
+      document.getElementById('octant-b-badge').textContent = determineOctantLabel(bx, by, bz);
+      document.getElementById('live-coords-label').textContent = `A(${ax},${ay},${az}) → B(${bx},${by},${bz})`;
+
+      const dx2 = (bx - ax) ** 2;
+      const dy2 = (by - ay) ** 2;
+      const dz2 = (bz - az) ** 2;
+      const baseSum = dx2 + dy2;
+      const totalSum = baseSum + dz2;
+      const baseDist = Math.sqrt(baseSum);
+      const totalDist = Math.sqrt(totalSum);
+
+      document.getElementById('calc-step1').textContent =
+        `√(${dx2} + ${dy2}) = √${baseSum} ≈ ${baseDist.toFixed(2)}`;
+      document.getElementById('calc-step2').textContent =
+        `|${bz} - (${az})| = ${dz} หน่วย`;
+
+      const exactRootStr = Number.isInteger(totalDist)
+        ? `${totalDist} หน่วย (ลงตัวพอดี!)`
+        : `√${totalSum} ≈ ${totalDist.toFixed(2)} หน่วย`;
+
+      document.getElementById('calc-final').textContent =
+        `√(${dx2} + ${dy2} + ${dz2}) = ${exactRootStr}`;
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (controls) controls.update();
+      if (renderer && scene && camera) {
+        renderer.render(scene, camera);
+      }
+    }
+
+    // ==========================================
+    // 4. Presets & Interactive Experiment Handlers
+    // ==========================================
+    function setModelCoords(ax, ay, az, bx, by, bz) {
+      syncInput('ax', ax);
+      syncInput('ay', ay);
+      syncInput('az', az);
+      syncInput('bx', bx);
+      syncInput('by', by);
+      syncInput('bz', bz);
+    }
+
+    function applyPreset(type) {
+      if (type === 'octant4') {
+        setModelCoords(2, -3, 4, 0, 0, 0);
+        showToast('ตั้งค่าจุด A(2, -3, 4) ในอัฐภาคที่ 4 เรียบร้อยแล้ว');
+      } else if (type === 'originA') {
+        const bx = parseInt(document.getElementById('bx-num').value, 10) || 3;
+        const by = parseInt(document.getElementById('by-num').value, 10) || 4;
+        const bz = parseInt(document.getElementById('bz-num').value, 10) || 2;
+        setModelCoords(0, 0, 0, bx === 0 ? 3 : bx, by === 0 ? 4 : by, bz === 0 ? 2 : bz);
+        showToast('ตรึงจุด A ที่จุดกำเนิด (0, 0, 0) แล้ว');
+      } else if (type === 'dist5') {
+        setModelCoords(1, 2, 1, 4, 2, 5);
+        showToast('ตั้งค่า A(1, 2, 1) และ B(4, 2, 5) ระยะห่าง 5 หน่วย');
+      } else if (type === 'flipB') {
+        const ax = parseInt(document.getElementById('ax-num').value, 10);
+        const ay = parseInt(document.getElementById('ay-num').value, 10);
+        const az = parseInt(document.getElementById('az-num').value, 10);
+        let bx = parseInt(document.getElementById('bx-num').value, 10);
+        let by = parseInt(document.getElementById('by-num').value, 10);
+        let bz = parseInt(document.getElementById('bz-num').value, 10);
+        if (bx === 0 && by === 0 && bz === 0) {
+          bx = 2; by = -3; bz = 4;
+        } else {
+          bx = -bx; by = -by; bz = -bz;
+        }
+        setModelCoords(0, 0, 0, bx, by, bz);
+        showToast(`สลับเครื่องหมายจุด B เป็น (${bx}, ${by}, ${bz}) เทียบกับจุดกำเนิด`);
+      }
+    }
+
+    function testInModel(ax, ay, az, bx, by, bz, msg) {
+      setModelCoords(ax, ay, az, bx, by, bz);
+      document.getElementById('section-model').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      showToast(msg);
+    }
+
+    function toggleExpAnswer(qNum) {
+      const el = document.getElementById(`exp-ans-${qNum}`);
+      el.classList.toggle('hidden');
+    }
+
+    function verifyModelChallenge5() {
+      const ax = parseInt(document.getElementById('ax-num').value, 10);
+      const ay = parseInt(document.getElementById('ay-num').value, 10);
+      const az = parseInt(document.getElementById('az-num').value, 10);
+      const bx = parseInt(document.getElementById('bx-num').value, 10);
+      const by = parseInt(document.getElementById('by-num').value, 10);
+      const bz = parseInt(document.getElementById('bz-num').value, 10);
+
+      const hasZero = [ax, ay, az, bx, by, bz].some(v => v === 0);
+      const dist = Math.hypot(bx - ax, by - ay, bz - az);
+      const feedback = document.getElementById('challenge-5-feedback');
+      feedback.classList.remove('hidden');
+
+      if (!hasZero && Math.abs(dist - 5) < 1e-6) {
+        feedback.className = 'mt-3 p-3.5 rounded-xl text-sm font-sarabun bg-emerald-100 border border-emerald-300 text-emerald-950';
+        feedback.innerHTML = `🎉 <strong>ยอดเยี่ยม! ถูกต้อง 100%</strong> พิกัดปัจจุบันคือ $A(${ax}, ${ay}, ${az})$ และ $B(${bx}, ${by}, ${bz})$ ไม่มีพิกัดใดเป็น $0$ และมีระยะห่างเท่ากับ $5$ หน่วยพอดี`;
+        renderAllMath();
+      } else {
+        feedback.className = 'mt-3 p-3.5 rounded-xl text-sm font-sarabun bg-amber-50 border border-amber-300 text-amber-950';
+        feedback.innerHTML = `⚠️ <strong>ยังไม่ตรงเงื่อนไข:</strong> พิกัดปัจจุบันคือ $A(${ax}, ${ay}, ${az})$ และ $B(${bx}, ${by}, ${bz})$ มีระยะห่าง $d = ${dist.toFixed(2)}$ หน่วย ${hasZero ? '(และยังมีพิกัดที่เป็น $0$ อยู่)' : ''} ลองปรับในโมเดลให้ $\\Delta x^2 + \\Delta y^2 + \\Delta z^2 = 25$ และไม่มีเลข $0$ นะครับ`;
+        renderAllMath();
+      }
+    }
+
+    // ==========================================
+    // 5. Summary Quiz Grading & Explanations
+    // ==========================================
+    const quizExplanations = {
+      1: '<strong>เฉลย ค. อัฐภาคที่ 3:</strong> จุด $P(-3, -4, 5)$ มีค่า $x = -3 < 0$ (ด้านหลัง), $y = -4 < 0$ (ด้านซ้าย) และ $z = 5 > 0$ (ด้านบน) ซึ่งตรงกับเครื่องหมาย $(-, -, +)$ ของอัฐภาคที่ 3',
+      2: '<strong>เฉลย ข. $13$ หน่วย:</strong> จากสูตร $d = \\sqrt{(4 - 1)^2 + (2 - (-2))^2 + (15 - 3)^2} = \\sqrt{3^2 + 4^2 + 12^2} = \\sqrt{9 + 16 + 144} = \\sqrt{169} = 13$ หน่วย',
+      3: '<strong>เฉลย ข. จุด $Q(-4, 4, 4)$ อยู่ใกล้กว่า:</strong><br>• ระยะ $OP = \\sqrt{2^2 + (-3)^2 + 6^2} = \\sqrt{4 + 9 + 36} = \\sqrt{49} = 7$ หน่วย<br>• ระยะ $OQ = \\sqrt{(-4)^2 + 4^2 + 4^2} = \\sqrt{16 + 16 + 16} = \\sqrt{48} \\approx 6.93$ หน่วย ดังนั้นจุด $Q$ อยู่ใกล้จุดกำเนิดมากกว่า',
+      4: '<strong>เฉลย ค. $(5, 0, 7)$:</strong> การฉายจุดลงบนระนาบ $XZ$ คือการลากเส้นตั้งฉากลงบนระนาบ $XZ$ ซึ่งทุกจุดบนระนาบนี้จะมีพิกัด $y = 0$ ส่วนค่า $x$ และ $z$ คงเดิม จึงได้จุด $(5, 0, 7)$',
+      5: '<strong>เฉลย ง. รูปสามเหลี่ยมด้านไม่เท่า (และเป็นสามเหลี่ยมมุมป้าน):</strong><br>• $AB^2 = (3-1)^2 + (4-2)^2 + (2-3)^2 = 4 + 4 + 1 = 9 \\implies AB = 3$<br>• $AC^2 = (2-1)^2 + (1-2)^2 + (5-3)^2 = 1 + 1 + 4 = 6 \\implies AC = \\sqrt{6}$<br>• $BC^2 = (2-3)^2 + (1-4)^2 + (5-2)^2 = 1 + 9 + 9 = 19 \\implies BC = \\sqrt{19}$<br>ด้านทั้งสามยาวไม่เท่ากัน และ $BC^2 = 19 > AB^2 + AC^2 = 9 + 6 = 15$ จึงเป็นรูปสามเหลี่ยมด้านไม่เท่าและมุมป้าน'
+    };
+
+    function gradeSummaryQuiz() {
+      let score = 0;
+      let unanswered = 0;
+      const items = document.querySelectorAll('.quiz-item');
+
+      items.forEach(item => {
+        const qNum = item.getAttribute('data-q');
+        const correctVal = item.getAttribute('data-answer');
+        const selected = item.querySelector(`input[name="q${qNum}"]:checked`);
+        const feedbackEl = item.querySelector('.quiz-feedback');
+
+        if (!selected) {
+          unanswered++;
+          feedbackEl.className = 'quiz-feedback mt-3 p-3.5 rounded-xl text-sm font-sarabun bg-amber-50 border border-amber-200 text-amber-900';
+          feedbackEl.innerHTML = `⚠️ กรุณาเลือกคำตอบสำหรับข้อที่ ${qNum} ก่อนตรวจคะแนน`;
+          feedbackEl.classList.remove('hidden');
+          return;
+        }
+
+        const isCorrect = selected.value === correctVal;
+        if (isCorrect) score++;
+
+        feedbackEl.className = isCorrect
+          ? 'quiz-feedback mt-3 p-3.5 rounded-xl text-sm font-sarabun bg-emerald-50 border border-emerald-200 text-emerald-950'
+          : 'quiz-feedback mt-3 p-3.5 rounded-xl text-sm font-sarabun bg-rose-50 border border-rose-200 text-rose-950';
+
+        const prefix = isCorrect ? '✅ ถูกต้อง! ' : '❌ ยังไม่ถูกต้อง — ';
+        feedbackEl.innerHTML = prefix + quizExplanations[qNum];
+        feedbackEl.classList.remove('hidden');
+      });
+
+      const badge = document.getElementById('quiz-score-badge');
+      const scoreText = document.getElementById('quiz-score-text');
+      badge.classList.remove('hidden');
+      scoreText.textContent = `${score} / 5 คะแนน`;
+
+      renderAllMath();
+      if (unanswered > 0) {
+        showToast(`คุณยังไม่ได้ตอบ ${unanswered} ข้อ (ได้ ${score}/5 คะแนน)`, false);
+      } else {
+        showToast(`ตรวจคำตอบเรียบร้อย! คุณได้ ${score} เต็ม 5 คะแนน`, true);
+      }
+    }
+
+    function resetSummaryQuiz() {
+      document.querySelectorAll('#quiz-container input[type="radio"]').forEach(r => r.checked = false);
+      document.querySelectorAll('.quiz-feedback').forEach(f => f.classList.add('hidden'));
+      document.getElementById('quiz-score-badge').classList.add('hidden');
+      showToast('รีเซ็ตแบบทดสอบเรียบร้อยแล้ว');
+    }
+
+    // ==========================================
+    // 6. Self-Contained HTML File Download
+    // ==========================================
+
+    // ==========================================
+    // 7. Boot on Window Load
+    // ==========================================
+    window.addEventListener('load', () => {
+      renderAllMath();
+      initThreeJS();
+      animate();
+    });
+  </script>
+</body>
+</html>

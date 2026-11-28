@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แผนที่ 6: การประยุกต์ Dot Product (การตั้งฉากและโคไซน์แสดงทิศทาง)</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Prompt, Sarabun & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- KaTeX for Mathematical Notation -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    
+    <!-- Three.js for 3D Interactive Simulation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .katex {
+            font-size: 1.08em;
+        }
+        /* Custom Range Sliders */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 6px;
+            border-radius: 999px;
+            background: #e2e8f0;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            border: 2px solid #ffffff;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        .slider-cyan::-webkit-slider-thumb { background: #06b6d4; }
+        .slider-amber::-webkit-slider-thumb { background: #f59e0b; }
+        .slider-violet::-webkit-slider-thumb { background: #7c3aed; }
+
+        #canvas-container {
+            position: relative;
+            width: 100%;
+            height: 480px;
+            border-radius: 0.75rem;
+            overflow: hidden;
+            background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+            touch-action: none;
+        }
+        @media (max-width: 640px) {
+            #canvas-container {
+                height: 360px;
+            }
+        }
+        .axis-label-3d {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 4px;
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            white-space: nowrap;
+            transition: opacity 0.15s ease;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-violet-100 selection:text-violet-900">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-xl bg-violet-600 text-white flex items-center justify-center font-heading font-bold text-lg shadow-sm flex-shrink-0">
+                    M6
+                </div>
+                <div>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-violet-600 block">เรขาคณิตวิเคราะห์และเวกเตอร์ใน 3 มิติ</span>
+                    <h1 class="text-base sm:text-xl font-bold text-slate-900 leading-tight">แผนที่ 6: การประยุกต์ Dot Product (การตั้งฉากและโคไซน์แสดงทิศทาง)</h1>
+                </div>
+            </div>
+            <nav class="hidden lg:flex items-center gap-1.5 text-sm font-medium text-slate-600">
+                <a href="#objectives" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 hover:text-violet-600 transition">จุดประสงค์</a>
+                <a href="#summary" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 hover:text-violet-600 transition">สรุปเนื้อหา</a>
+                <a href="#interactive-lab" class="px-3 py-1.5 rounded-lg bg-violet-50 text-violet-700 hover:bg-violet-100 transition font-semibold">โมเดล 3D</a>
+                <a href="#post-lab" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 hover:text-violet-600 transition">คำถามหลังทดลอง</a>
+                <a href="#quiz" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 hover:text-violet-600 transition">คำถามสรุป</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Banner -->
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <section class="bg-gradient-to-br from-slate-900 via-violet-950 to-indigo-950 rounded-2xl p-6 sm:p-8 text-white shadow-lg relative overflow-hidden">
+            <div class="absolute -right-16 -top-16 w-72 h-72 bg-violet-500/20 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -left-16 -bottom-16 w-72 h-72 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none"></div>
+            
+            <div class="relative z-10 max-w-3xl">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-violet-200 text-xs font-medium mb-4">
+                    <span>บทเรียนเชิงโต้ตอบ 3 มิติ (3D Interactive Learning)</span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-bold leading-snug mb-3">
+                    แผนที่ 6: การประยุกต์ Dot Product (การตั้งฉากและโคไซน์แสดงทิศทาง)
+                    <span class="block text-violet-300 text-lg sm:text-xl font-normal mt-1">(Orthogonality & Direction Cosines in 3D Space)</span>
+                </h2>
+                <p class="text-slate-200 text-sm sm:text-base leading-relaxed">
+                    นำสมบัติของผลคูณเชิงสเกลาร์มาใช้ตรวจสอบการตั้งฉากกันของเวกเตอร์ในปริภูมิสามมิติ ($\vec{u} \cdot \vec{v} = 0$) และวิเคราะห์มุมกำหนดทิศทาง $\alpha, \beta, \gamma$ ที่เวกเตอร์ทำกับแกนพิกัดทั้งสามผ่านโมเดลจำลอง 3 มิติ
+                </p>
+            </div>
+        </section>
+    </div>
+
+    <!-- Section 1: Learning Objectives -->
+    <section id="objectives" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+            <div class="flex items-center gap-3 mb-5">
+                <div class="w-9 h-9 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </div>
+                <h3 class="text-xl font-bold text-slate-900">จุดประสงค์การเรียนรู้</h3>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="flex items-start gap-4 p-4 rounded-xl bg-slate-50 border border-slate-100">
+                    <span class="flex-shrink-0 w-8 h-8 rounded-full bg-violet-600 text-white font-heading font-bold flex items-center justify-center text-sm">1</span>
+                    <p class="text-slate-700 text-base leading-relaxed">
+                        ใช้ผลคูณเชิงสเกลาร์ตรวจสอบการตั้งฉากกันของเวกเตอร์ และหาค่าตัวแปรที่ไม่ทราบค่าเมื่อกำหนดเงื่อนไขการตั้งฉากได้
+                    </p>
+                </div>
+                <div class="flex items-start gap-4 p-4 rounded-xl bg-slate-50 border border-slate-100">
+                    <span class="flex-shrink-0 w-8 h-8 rounded-full bg-violet-600 text-white font-heading font-bold flex items-center justify-center text-sm">2</span>
+                    <p class="text-slate-700 text-base leading-relaxed">
+                        หามุมกำหนดทิศทาง (Direction Angles) และโคไซน์แสดงทิศทาง (Direction Cosines) ของเวกเตอร์ได้
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 2: Concept Summary -->
+    <section id="summary" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="flex items-center gap-3 mb-4">
+            <div class="w-9 h-9 rounded-lg bg-violet-100 text-violet-700 flex items-center justify-center">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+            </div>
+            <div>
+                <h3 class="text-xl font-bold text-slate-900">สรุปเนื้อหา</h3>
+                <p class="text-sm text-slate-600">การนำผลคูณเชิงสเกลาร์ไปประยุกต์ใช้ในการตรวจสอบการตั้งฉากและการระบุทิศทางใน 3 มิติ</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Card 1: Orthogonality -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
+                <div>
+                    <div class="inline-block px-3 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-semibold mb-3">
+                        หัวข้อที่ 1 : การตั้งฉาก (Orthogonality)
+                    </div>
+                    <h4 class="text-lg font-bold text-slate-900 mb-3">เงื่อนไขการตั้งฉากกันของเวกเตอร์</h4>
+                    <p class="text-slate-700 text-sm sm:text-base leading-relaxed mb-4">
+                        เวกเตอร์ที่ไม่ใช่เวกเตอร์ศูนย์ $\vec{u} = \begin{bmatrix} x_1 \\ y_1 \\ z_1 \end{bmatrix}$ และ $\vec{v} = \begin{bmatrix} x_2 \\ y_2 \\ z_2 \end{bmatrix}$ ตั้งฉากกัน ($\vec{u} \perp \vec{v}$) ก็ต่อเมื่อ
+                    </p>
+                    <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-4 text-center mb-4">
+                        $$\vec{u} \cdot \vec{v} = 0 \quad \Longleftrightarrow \quad x_1x_2 + y_1y_2 + z_1z_2 = 0$$
+                    </div>
+                    <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">
+                        <strong>เหตุผลทางเรขาคณิต:</strong> เนื่องจาก $\vec{u} \cdot \vec{v} = |\vec{u}||\vec{v}|\cos 90^\circ$ และ $\cos 90^\circ = 0$ ทำให้ผลคูณเชิงสเกลาร์เป็นศูนย์เสมอเมื่อเวกเตอร์ทั้งสองทำมุมฉากกัน
+                    </p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500">
+                    • หมายเหตุ: เวกเตอร์ศูนย์ $\vec{0}$ ถูกนิยามให้ตั้งฉากกับทุกเวกเตอร์
+                </div>
+            </div>
+
+            <!-- Card 2: Direction Cosines -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
+                <div>
+                    <div class="inline-block px-3 py-1 rounded-lg bg-violet-100 text-violet-800 text-xs font-semibold mb-3">
+                        หัวข้อที่ 2 : โคไซน์แสดงทิศทาง (Direction Cosines)
+                    </div>
+                    <h4 class="text-lg font-bold text-slate-900 mb-3">มุมกำหนดทิศทางและโคไซน์แสดงทิศทาง</h4>
+                    <p class="text-slate-700 text-sm sm:text-base leading-relaxed mb-3">
+                        ถ้า $\alpha, \beta, \gamma$ เป็นมุมที่เวกเตอร์ $\vec{u} = a\vec{i} + b\vec{j} + c\vec{k}$ ($\vec{u} \neq \vec{0}$) ทำกับแกน $X, Y, Z$ ด้านบวกตามลำดับ โคไซน์แสดงทิศทางคือ:
+                    </p>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-center mb-3 overflow-x-auto">
+                        $$\cos\alpha = \frac{a}{|\vec{u}|}, \quad \cos\beta = \frac{b}{|\vec{u}|}, \quad \cos\gamma = \frac{c}{|\vec{u}|}$$
+                    </div>
+                    <div class="bg-violet-50 border border-violet-200 rounded-xl p-3.5 text-center">
+                        <span class="text-xs font-bold text-violet-800 block mb-1">โดยมีสมบัติสำคัญคือ</span>
+                        $$\cos^2\alpha + \cos^2\beta + \cos^2\gamma = 1$$
+                    </div>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500">
+                    • เวกเตอร์หนึ่งหน่วยที่มีทิศทางเดียวกับ $\vec{u}$ คือ $\hat{u} = (\cos\alpha)\vec{i} + (\cos\beta)\vec{j} + (\cos\gamma)\vec{k}$
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 3: Interactive 3D Model -->
+    <section id="interactive-lab" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <!-- Model Header & Mode Switcher -->
+            <div class="p-6 sm:p-8 border-b border-slate-200 bg-slate-50/70">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-violet-600">โมเดลอินเทอร์แรกทีฟ 3 มิติ (Interactive 3D Lab)</span>
+                        <h3 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Orthogonality & Direction Cosines Analyzer</h3>
+                        <p class="text-sm text-slate-600 mt-1">คลิกค้างและลากบนฉาก 3D เพื่อหมุนมุมมอง • เลื่อนลูกกลิ้งเมาส์หรือจีบนิ้วเพื่อซูม</p>
+                    </div>
+                    
+                    <!-- Mode Switcher Tabs -->
+                    <div class="inline-flex p-1 rounded-xl bg-slate-200/80 border border-slate-300/60 self-start lg:self-auto">
+                        <button id="tab-ortho" onclick="switchMode('ortho')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-white text-violet-700 shadow-sm">
+                            โหมดที่ 1: ตรวจสอบการตั้งฉาก ($\vec{u} \perp \vec{v}$)
+                        </button>
+                        <button id="tab-dir" onclick="switchMode('dir')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 hover:text-slate-900">
+                            โหมดที่ 2: โคไซน์แสดงทิศทาง ($\alpha, \beta, \gamma$)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Workspace Grid -->
+            <div class="p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- Left Column: 3D Viewport & Visual Meter (7 cols) -->
+                <div class="lg:col-span-7 space-y-4">
+                    <div id="canvas-container" class="shadow-inner border border-slate-800">
+                        <!-- Top-left Legend Overlay -->
+                        <div id="canvas-legend" class="absolute top-3 left-3 z-10 flex flex-wrap gap-1.5 pointer-events-none">
+                            <span class="px-2.5 py-1 rounded-md bg-slate-900/85 backdrop-blur text-xs font-semibold text-cyan-400 border border-cyan-500/30">เวกเตอร์ $\vec{u}$</span>
+                            <span class="px-2.5 py-1 rounded-md bg-slate-900/85 backdrop-blur text-xs font-semibold text-amber-400 border border-amber-500/30">เวกเตอร์ $\vec{v}$</span>
+                            <span class="px-2.5 py-1 rounded-md bg-slate-900/85 backdrop-blur text-xs font-semibold text-fuchsia-300 border border-fuchsia-500/30">เงาฉาย $\text{proj}_{\vec{v}}\vec{u}$</span>
+                        </div>
+
+                        <!-- Top-right Status Badge -->
+                        <div class="absolute top-3 right-3 z-10 pointer-events-none">
+                            <div id="overlay-status-box" class="px-3 py-1.5 rounded-xl bg-slate-900/90 backdrop-blur border border-slate-700 text-right">
+                                <span id="overlay-label" class="text-[11px] text-slate-400 block">มุมระหว่างเวกเตอร์</span>
+                                <span id="overlay-value" class="text-base sm:text-lg font-bold text-white font-mono">90.0°</span>
+                            </div>
+                        </div>
+
+                        <!-- 3D Floating Axis Labels -->
+                        <div id="label-x" class="axis-label-3d text-red-400">+X</div>
+                        <div id="label-y" class="axis-label-3d text-emerald-400">+Y</div>
+                        <div id="label-z" class="axis-label-3d text-blue-400">+Z</div>
+
+                        <!-- Bottom Controls inside Canvas -->
+                        <div class="absolute bottom-3 left-3 right-3 z-10 flex flex-wrap items-center justify-between gap-2">
+                            <div class="text-[11px] text-slate-300 bg-slate-900/80 backdrop-blur px-3 py-1.5 rounded-lg border border-slate-700">
+                                แกนพิกัด: <span class="text-red-400 font-bold">X (แดง)</span> • <span class="text-emerald-400 font-bold">Y (เขียว)</span> • <span class="text-blue-400 font-bold">Z (น้ำเงิน)</span>
+                            </div>
+                            <button onclick="resetCamera()" class="px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-white text-xs font-medium border border-slate-600 transition shadow">
+                                รีเซ็ตมุมกล้อง
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Mode 1 Bottom Card: Orthogonality Status & Projection Length -->
+                    <div id="bottom-card-ortho" class="rounded-xl p-4 border-2 transition-all duration-300 bg-emerald-50 border-emerald-400">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <span id="ortho-indicator-dot" class="w-3.5 h-3.5 rounded-full bg-emerald-500 animate-ping"></span>
+                                <div>
+                                    <div id="ortho-status-title" class="text-base font-bold text-emerald-900">
+                                        เวกเตอร์ทั้งสองตั้งฉากกัน ($\vec{u} \perp \vec{v}$)
+                                    </div>
+                                    <div id="ortho-proj-text" class="text-xs text-emerald-800 mt-0.5">
+                                        สัญลักษณ์มุมฉากสว่างขึ้น • ความยาวเงาฉายของ $\vec{u}$ บน $\vec{v}$ เท่ากับ <strong>0.00 หน่วย</strong>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-[11px] font-semibold text-slate-500 block">ค่าผลคูณเชิงสเกลาร์</span>
+                                <span id="ortho-dot-val" class="text-xl font-extrabold font-mono text-emerald-700">$\vec{u} \cdot \vec{v} = 0$</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mode 2 Bottom Card: Constant Sum of Squares Bar = 1 -->
+                    <div id="bottom-card-dir" class="hidden rounded-xl p-4 border-2 border-violet-200 bg-violet-50/60 space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-sm font-bold text-slate-800">
+                                แถบกราฟผลรวมกำลังสอง: $\cos^2\alpha + \cos^2\beta + \cos^2\gamma$
+                            </span>
+                            <span id="dir-sum-badge" class="px-3 py-0.5 rounded-full text-xs font-bold font-mono bg-violet-600 text-white shadow-sm">
+                                = 1.0000 (คงที่เสมอ)
+                            </span>
+                        </div>
+
+                        <!-- Stacked Proportion Bar -->
+                        <div class="w-full h-5 rounded-full bg-slate-200 overflow-hidden flex border border-slate-300 shadow-inner">
+                            <div id="bar-cos-a" class="h-full bg-red-500 transition-all duration-200 flex items-center justify-center text-[10px] font-mono font-bold text-white" style="width: 33.3%;"></div>
+                            <div id="bar-cos-b" class="h-full bg-emerald-500 transition-all duration-200 flex items-center justify-center text-[10px] font-mono font-bold text-white" style="width: 33.3%;"></div>
+                            <div id="bar-cos-c" class="h-full bg-blue-500 transition-all duration-200 flex items-center justify-center text-[10px] font-mono font-bold text-white" style="width: 33.4%;"></div>
+                        </div>
+
+                        <div class="flex flex-wrap justify-between text-xs font-mono text-slate-700 gap-2">
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-red-500 inline-block"></span><span id="txt-sq-a">$\cos^2\alpha = 0.33$</span></span>
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span><span id="txt-sq-b">$\cos^2\beta = 0.33$</span></span>
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-blue-500 inline-block"></span><span id="txt-sq-c">$\cos^2\gamma = 0.33$</span></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Controls Panel (5 cols) -->
+                <div class="lg:col-span-5 space-y-4">
+                    
+                    <!-- MODE 1 CONTROLS: Orthogonality Checker -->
+                    <div id="controls-ortho" class="space-y-4">
+                        <!-- Quick Action Buttons -->
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="makeOrthogonalAuto()" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition flex items-center justify-center gap-1.5">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                ปรับให้ตั้งฉากอัตโนมัติ ($\vec{u} \cdot \vec{v} = 0$)
+                            </button>
+                            <button onclick="applyOrthoPreset(3, 2, 1, -2, 3, 0)" class="py-2 px-3 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition">
+                                ตัวอย่างตั้งฉาก 3D
+                            </button>
+                        </div>
+
+                        <!-- Vector u Sliders -->
+                        <div class="bg-cyan-50/60 border border-cyan-200 rounded-xl p-4 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-bold text-cyan-900">เวกเตอร์ $\vec{u} = x_1\vec{i} + y_1\vec{j} + z_1\vec{k}$</span>
+                                <span id="ortho-vec-u-text" class="text-xs font-mono font-semibold px-2 py-0.5 rounded bg-cyan-100 text-cyan-800">(3, 2, 1)</span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-3">
+                                <div>
+                                    <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                                        <span>$x_1$</span>
+                                        <span id="val-ux" class="font-mono text-cyan-700">3</span>
+                                    </div>
+                                    <input type="range" id="ux" min="-5" max="5" step="1" value="3" class="w-full slider-cyan" oninput="updateSimulation()">
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                                        <span>$y_1$</span>
+                                        <span id="val-uy" class="font-mono text-cyan-700">2</span>
+                                    </div>
+                                    <input type="range" id="uy" min="-5" max="5" step="1" value="2" class="w-full slider-cyan" oninput="updateSimulation()">
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                                        <span>$z_1$</span>
+                                        <span id="val-uz" class="font-mono text-cyan-700">1</span>
+                                    </div>
+                                    <input type="range" id="uz" min="-5" max="5" step="1" value="1" class="w-full slider-cyan" oninput="updateSimulation()">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Vector v Sliders -->
+                        <div class="bg-amber-50/60 border border-amber-200 rounded-xl p-4 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-bold text-amber-900">เวกเตอร์ $\vec{v} = x_2\vec{i} + y_2\vec{j} + z_2\vec{k}$</span>
+                                <span id="ortho-vec-v-text" class="text-xs font-mono font-semibold px-2 py-0.5 rounded bg-amber-100 text-amber-800">(-2, 3, 0)</span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-3">
+                                <div>
+                                    <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                                        <span>$x_2$</span>
+                                        <span id="val-vx" class="font-mono text-amber-700">-2</span>
+                                    </div>
+                                    <input type="range" id="vx" min="-5" max="5" step="1" value="-2" class="w-full slider-amber" oninput="updateSimulation()">
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                                        <span>$y_2$</span>
+                                        <span id="val-vy" class="font-mono text-amber-700">3</span>
+                                    </div>
+                                    <input type="range" id="vy" min="-5" max="5" step="1" value="3" class="w-full slider-amber" oninput="updateSimulation()">
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                                        <span>$z_2$</span>
+                                        <span id="val-vz" class="font-mono text-amber-700">0</span>
+                                    </div>
+                                    <input type="range" id="vz" min="-5" max="5" step="1" value="0" class="w-full slider-amber" oninput="updateSimulation()">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Live Calculation Box -->
+                        <div class="bg-slate-900 text-slate-100 rounded-xl p-4 space-y-2 border border-slate-800">
+                            <div class="text-xs font-semibold uppercase tracking-wider text-emerald-400">การตรวจสอบสมการ $\vec{u} \cdot \vec{v} = 0$</div>
+                            <div id="ortho-formula-box" class="text-xs sm:text-sm bg-slate-800/90 p-3 rounded-lg border border-slate-700 overflow-x-auto">
+                                <!-- Filled via JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- MODE 2 CONTROLS: Direction Cosines & Angles -->
+                    <div id="controls-dir" class="hidden space-y-4">
+                        <!-- Quick Presets for Direction Cosines -->
+                        <div class="flex flex-wrap gap-1.5">
+                            <span class="text-xs font-semibold text-slate-500 w-full mb-0.5">เลือกทิศทางทดสอบด่วน:</span>
+                            <button onclick="applyDirPreset(3, 3, 3)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-violet-50 text-violet-700 border border-violet-200 hover:bg-violet-100 transition">
+                                มุมเท่ากัน 3 แกน
+                            </button>
+                            <button onclick="applyDirPreset(3, 4, 0)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 transition">
+                                ระนาบ $XY$ ($\gamma=90^\circ$)
+                            </button>
+                            <button onclick="applyDirPreset(0, 0, -4)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">
+                                แกน $-Z$ ($\gamma=180^\circ$)
+                            </button>
+                            <button onclick="applyDirPreset(2, -3, 6)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-300 hover:bg-slate-200 transition">
+                                เวกเตอร์ $(2,-3,6)$
+                            </button>
+                        </div>
+
+                        <!-- Vector w Sliders -->
+                        <div class="bg-violet-50/70 border border-violet-200 rounded-xl p-4 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-bold text-violet-950">เวกเตอร์ $\vec{u} = a\vec{i} + b\vec{j} + c\vec{k}$</span>
+                                <span id="dir-mag-badge" class="text-xs font-mono font-semibold px-2 py-0.5 rounded bg-violet-100 text-violet-800">$|\vec{u}| = 5.20$</span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-3">
+                                <div>
+                                    <div class="flex justify-between text-xs font-semibold text-red-700 mb-1">
+                                        <span>$a$ (แกน X)</span>
+                                        <span id="val-da" class="font-mono">3</span>
+                                    </div>
+                                    <input type="range" id="da" min="-6" max="6" step="1" value="3" class="w-full slider-violet" oninput="updateSimulation()">
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-xs font-semibold text-emerald-700 mb-1">
+                                        <span>$b$ (แกน Y)</span>
+                                        <span id="val-db" class="font-mono">3</span>
+                                    </div>
+                                    <input type="range" id="db" min="-6" max="6" step="1" value="3" class="w-full slider-violet" oninput="updateSimulation()">
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-xs font-semibold text-blue-700 mb-1">
+                                        <span>$c$ (แกน Z)</span>
+                                        <span id="val-dc" class="font-mono">3</span>
+                                    </div>
+                                    <input type="range" id="dc" min="-6" max="6" step="1" value="3" class="w-full slider-violet" oninput="updateSimulation()">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 3 Direction Angles & Cosines Cards -->
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-center">
+                                <span class="text-[11px] font-bold text-red-700 block">มุมกับแกน $+X$</span>
+                                <span id="angle-alpha" class="text-base font-extrabold font-mono text-red-900 block my-0.5">$\alpha = 54.7^\circ$</span>
+                                <span id="cos-alpha" class="text-xs font-mono text-red-700 block">$\cos\alpha = 0.58$</span>
+                            </div>
+                            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
+                                <span class="text-[11px] font-bold text-emerald-700 block">มุมกับแกน $+Y$</span>
+                                <span id="angle-beta" class="text-base font-extrabold font-mono text-emerald-900 block my-0.5">$\beta = 54.7^\circ$</span>
+                                <span id="cos-beta" class="text-xs font-mono text-emerald-700 block">$\cos\beta = 0.58$</span>
+                            </div>
+                            <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-center">
+                                <span class="text-[11px] font-bold text-blue-700 block">มุมกับแกน $+Z$</span>
+                                <span id="angle-gamma" class="text-base font-extrabold font-mono text-blue-900 block my-0.5">$\gamma = 54.7^\circ$</span>
+                                <span id="cos-gamma" class="text-xs font-mono text-blue-700 block">$\cos\gamma = 0.58$</span>
+                            </div>
+                        </div>
+
+                        <!-- Live Unit Vector Readout -->
+                        <div class="bg-slate-900 text-slate-100 rounded-xl p-3.5 text-xs border border-slate-800">
+                            <span class="text-violet-400 font-semibold block mb-1">เวกเตอร์หนึ่งหน่วยแสดงทิศทาง ($\hat{u}$):</span>
+                            <div id="dir-unit-box" class="font-mono text-slate-200 overflow-x-auto"></div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 4: Post-Lab Questions (5 Questions) -->
+    <section id="post-lab" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+            <div class="flex items-center gap-3 mb-2">
+                <div class="w-9 h-9 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
+                </div>
+                <h3 class="text-xl font-bold text-slate-900">คำถามหลังการทดลอง (5 ข้อ)</h3>
+            </div>
+            <p class="text-sm text-slate-600 mb-6">ทดลองปรับเวกเตอร์ในโมเดล 3 มิติทั้งสองโหมด พิมพ์บันทึกข้อสังเกตของคุณ แล้วคลิกปุ่มเพื่อตรวจสอบแนวคำตอบ</p>
+
+            <div class="space-y-4">
+                <!-- Q1 -->
+                <div class="border border-slate-200 rounded-xl p-4 sm:p-5 hover:border-violet-200 transition space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <p class="font-medium text-slate-800">
+                            <span class="font-bold text-violet-600 mr-1">1.</span> เมื่อปรับเวกเตอร์ $\vec{u}$ ให้ตั้งฉากกับ $\vec{v}$ ในโมเดล นอกจาก $\vec{u} \cdot \vec{v} = 0$ แล้ว เงาฉายของ $\vec{u}$ บน $\vec{v}$ มีความยาวเท่าใด?
+                        </p>
+                        <button onclick="toggleReveal('post-ans-1')" class="self-start sm:self-center flex-shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-violet-50 text-violet-700 hover:bg-violet-100 transition">
+                            ดูแนวคำตอบ
+                        </button>
+                    </div>
+                    <input type="text" placeholder="พิมพ์บันทึกคำตอบของคุณที่นี่..." class="w-full px-3.5 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:border-violet-400 bg-slate-50/50">
+                    <div id="post-ans-1" class="hidden pt-3 border-t border-slate-100 text-sm text-slate-700 bg-emerald-50/70 border border-emerald-100 p-3.5 rounded-lg leading-relaxed">
+                        <strong>แนวคำตอบ:</strong> เงาฉายของ $\vec{u}$ บน $\vec{v}$ มีความยาวเท่ากับ <strong>$0$ หน่วย</strong> (หดเหลือเพียงจุดที่จุดกำเนิด) เพราะขนาดของเงาฉายคือ $|\vec{u}|\cos 90^\circ = 0$
+                    </div>
+                </div>
+
+                <!-- Q2 -->
+                <div class="border border-slate-200 rounded-xl p-4 sm:p-5 hover:border-violet-200 transition space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <p class="font-medium text-slate-800">
+                            <span class="font-bold text-violet-600 mr-1">2.</span> ในโหมดโคไซน์แสดงทิศทาง เมื่อหมุนเวกเตอร์ไปในทิศทางใดๆ ใน 3 มิติ ค่าของ $\cos^2\alpha + \cos^2\beta + \cos^2\gamma$ เปลี่ยนแปลงหรือไม่?
+                        </p>
+                        <button onclick="toggleReveal('post-ans-2')" class="self-start sm:self-center flex-shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-violet-50 text-violet-700 hover:bg-violet-100 transition">
+                            ดูแนวคำตอบ
+                        </button>
+                    </div>
+                    <input type="text" placeholder="พิมพ์บันทึกคำตอบของคุณที่นี่..." class="w-full px-3.5 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:border-violet-400 bg-slate-50/50">
+                    <div id="post-ans-2" class="hidden pt-3 border-t border-slate-100 text-sm text-slate-700 bg-emerald-50/70 border border-emerald-100 p-3.5 rounded-lg leading-relaxed">
+                        <strong>แนวคำตอบ:</strong> <strong>ไม่เปลี่ยนแปลง</strong> ค่าของ $\cos^2\alpha + \cos^2\beta + \cos^2\gamma$ จะคงที่เท่ากับ <strong>$1$ เสมอ</strong> ไม่ว่าเวกเตอร์จะชี้ไปในทิศทางใดหรือมีขนาดเท่าใดก็ตาม (เพราะ $\frac{a^2+b^2+c^2}{|\vec{u}|^2} = \frac{|\vec{u}|^2}{|\vec{u}|^2} = 1$)
+                    </div>
+                </div>
+
+                <!-- Q3 -->
+                <div class="border border-slate-200 rounded-xl p-4 sm:p-5 hover:border-violet-200 transition space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <p class="font-medium text-slate-800">
+                            <span class="font-bold text-violet-600 mr-1">3.</span> หากปรับเวกเตอร์ให้ทำมุม $\gamma = 90^\circ$ กับแกน $Z$ ด้านบวก เวกเตอร์นั้นจะวางตัวอยู่บนระนาบใด?
+                        </p>
+                        <button onclick="toggleReveal('post-ans-3')" class="self-start sm:self-center flex-shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-violet-50 text-violet-700 hover:bg-violet-100 transition">
+                            ดูแนวคำตอบ
+                        </button>
+                    </div>
+                    <input type="text" placeholder="พิมพ์บันทึกคำตอบของคุณที่นี่..." class="w-full px-3.5 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:border-violet-400 bg-slate-50/50">
+                    <div id="post-ans-3" class="hidden pt-3 border-t border-slate-100 text-sm text-slate-700 bg-emerald-50/70 border border-emerald-100 p-3.5 rounded-lg leading-relaxed">
+                        <strong>แนวคำตอบ:</strong> เวกเตอร์นั้นจะวางตัวอยู่บน <strong>ระนาบ $XY$</strong> เพราะเมื่อ $\gamma = 90^\circ$ จะได้ $\cos\gamma = \frac{c}{|\vec{u}|} = \cos 90^\circ = 0$ ทำให้องค์ประกอบแนวแกน $Z$ ($c = 0$) เสมอ
+                    </div>
+                </div>
+
+                <!-- Q4 -->
+                <div class="border border-slate-200 rounded-xl p-4 sm:p-5 hover:border-violet-200 transition space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <p class="font-medium text-slate-800">
+                            <span class="font-bold text-violet-600 mr-1">4.</span> เป็นไปได้หรือไม่ที่จะปรับเวกเตอร์ให้ทำมุม $\alpha = 30^\circ$ และ $\beta = 45^\circ$ พร้อมกัน? เพราะเหตุใด (ตรวจสอบจากค่า $\cos^2\alpha + \cos^2\beta + \cos^2\gamma = 1$)?
+                        </p>
+                        <button onclick="toggleReveal('post-ans-4')" class="self-start sm:self-center flex-shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-violet-50 text-violet-700 hover:bg-violet-100 transition">
+                            ดูแนวคำตอบ
+                        </button>
+                    </div>
+                    <input type="text" placeholder="พิมพ์บันทึกคำตอบของคุณที่นี่..." class="w-full px-3.5 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:border-violet-400 bg-slate-50/50">
+                    <div id="post-ans-4" class="hidden pt-3 border-t border-slate-100 text-sm text-slate-700 bg-emerald-50/70 border border-emerald-100 p-3.5 rounded-lg leading-relaxed">
+                        <strong>แนวคำตอบ:</strong> <strong>เป็นไปไม่ได้</strong> เพราะเมื่อแทนค่าจะได้ $\cos^2 30^\circ + \cos^2 45^\circ = \left(\frac{\sqrt{3}}{2}\right)^2 + \left(\frac{\sqrt{2}}{2}\right)^2 = \frac{3}{4} + \frac{2}{4} = 1.25$ ซึ่งเกิน $1$ ทำให้ $\cos^2\gamma = 1 - 1.25 = -0.25 < 0$ ซึ่งเป็นไปไม่ได้ในระบบจำนวนจริง
+                    </div>
+                </div>
+
+                <!-- Q5 -->
+                <div class="border border-slate-200 rounded-xl p-4 sm:p-5 hover:border-violet-200 transition space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <p class="font-medium text-slate-800">
+                            <span class="font-bold text-violet-600 mr-1">5.</span> หากปรับเวกเตอร์ให้มีทิศทางชี้ไปตามแกน $Z$ ด้านลบ มุมกำหนดทิศทาง $\alpha, \beta, \gamma$ มีค่าเท่ากับกี่องศาตามลำดับ?
+                        </p>
+                        <button onclick="toggleReveal('post-ans-5')" class="self-start sm:self-center flex-shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-violet-50 text-violet-700 hover:bg-violet-100 transition">
+                            ดูแนวคำตอบ
+                        </button>
+                    </div>
+                    <input type="text" placeholder="พิมพ์บันทึกคำตอบของคุณที่นี่..." class="w-full px-3.5 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:border-violet-400 bg-slate-50/50">
+                    <div id="post-ans-5" class="hidden pt-3 border-t border-slate-100 text-sm text-slate-700 bg-emerald-50/70 border border-emerald-100 p-3.5 rounded-lg leading-relaxed">
+                        <strong>แนวคำตอบ:</strong> มุมกำหนดทิศทางมีค่าเท่ากับ <strong>$\alpha = 90^\circ$, $\beta = 90^\circ$ และ $\gamma = 180^\circ$</strong> ตามลำดับ (ตั้งฉากกับแกน $+X$ และ $+Y$ แต่ทำมุมตรงข้าม $180^\circ$ กับแกน $+Z$)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 5: Summary Questions (5 Questions) -->
+    <section id="quiz" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-lg bg-violet-600 text-white flex items-center justify-center">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-slate-900">คำถามสรุป (5 ข้อ)</h3>
+                        <p class="text-sm text-slate-600">ฝึกคำนวณโจทย์ประยุกต์การตั้งฉากและโคไซน์แสดงทิศทาง พร้อมตรวจวิธีทำละเอียดทุกขั้นตอน</p>
+                    </div>
+                </div>
+                <button onclick="revealAllQuiz()" class="self-start sm:self-auto px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                    แสดงเฉลยทุกข้อ
+                </button>
+            </div>
+
+            <div class="space-y-5">
+                <!-- Summary Q1 -->
+                <div class="p-5 rounded-xl bg-slate-50 border border-slate-200">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div class="text-slate-800 font-medium">
+                            <span class="inline-block px-2.5 py-0.5 rounded bg-violet-600 text-white text-xs font-bold mr-2">ข้อ 1</span>
+                            จงหาค่า $k$ ที่ทำให้เวกเตอร์ $\vec{u} = 2\vec{i} + k\vec{j} - 3\vec{k}$ ตั้งฉากกับเวกเตอร์ $\vec{v} = 4\vec{i} - 2\vec{j} + 2\vec{k}$
+                        </div>
+                        <button onclick="toggleReveal('sum-ans-1')" class="self-start md:self-center flex-shrink-0 px-4 py-2 rounded-lg text-xs font-semibold bg-violet-600 text-white hover:bg-violet-700 transition shadow-sm">
+                            ดูวิธีทำและเฉลย
+                        </button>
+                    </div>
+                    <div id="sum-ans-1" class="hidden mt-4 pt-4 border-t border-slate-200 bg-white p-4 rounded-xl text-sm text-slate-700 space-y-2">
+                        <div class="font-bold text-emerald-700">วิธีทำละเอียด:</div>
+                        <p>เมื่อ $\vec{u} \perp \vec{v}$ จะได้เงื่อนไข $\vec{u} \cdot \vec{v} = 0$:</p>
+                        <div class="overflow-x-auto py-1">
+                            $$(2)(4) + (k)(-2) + (-3)(2) = 0$$
+                            $$8 - 2k - 6 = 0 \implies 2 - 2k = 0 \implies k = 1$$
+                        </div>
+                        <p class="font-semibold text-violet-900">คำตอบ: $k = 1$</p>
+                    </div>
+                </div>
+
+                <!-- Summary Q2 -->
+                <div class="p-5 rounded-xl bg-slate-50 border border-slate-200">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div class="text-slate-800 font-medium">
+                            <span class="inline-block px-2.5 py-0.5 rounded bg-violet-600 text-white text-xs font-bold mr-2">ข้อ 2</span>
+                            จงหาโคไซน์แสดงทิศทางของเวกเตอร์ $\vec{u} = 2\vec{i} - 3\vec{j} + 6\vec{k}$
+                        </div>
+                        <button onclick="toggleReveal('sum-ans-2')" class="self-start md:self-center flex-shrink-0 px-4 py-2 rounded-lg text-xs font-semibold bg-violet-600 text-white hover:bg-violet-700 transition shadow-sm">
+                            ดูวิธีทำและเฉลย
+                        </button>
+                    </div>
+                    <div id="sum-ans-2" class="hidden mt-4 pt-4 border-t border-slate-200 bg-white p-4 rounded-xl text-sm text-slate-700 space-y-2">
+                        <div class="font-bold text-emerald-700">วิธีทำละเอียด:</div>
+                        <p>1. หาขนาดของเวกเตอร์ $\vec{u}$: $|\vec{u}| = \sqrt{2^2 + (-3)^2 + 6^2} = \sqrt{4 + 9 + 36} = \sqrt{49} = 7$</p>
+                        <p>2. หาโคไซน์แสดงทิศทางแต่ละแกน:</p>
+                        <div class="overflow-x-auto py-1">
+                            $$\cos\alpha = \frac{2}{7}, \qquad \cos\beta = -\frac{3}{7}, \qquad \cos\gamma = \frac{6}{7}$$
+                        </div>
+                        <p class="font-semibold text-violet-900">คำตอบ: โคไซน์แสดงทิศทางคือ $\frac{2}{7}, -\frac{3}{7}, \frac{6}{7}$</p>
+                    </div>
+                </div>
+
+                <!-- Summary Q3 -->
+                <div class="p-5 rounded-xl bg-slate-50 border border-slate-200">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div class="text-slate-800 font-medium">
+                            <span class="inline-block px-2.5 py-0.5 rounded bg-violet-600 text-white text-xs font-bold mr-2">ข้อ 3</span>
+                            เวกเตอร์หนึ่งทำมุม $\alpha = 60^\circ$ กับแกน $X$ ด้านบวก และทำมุม $\beta = 45^\circ$ กับแกน $Y$ ด้านบวก จงหามุมแหลม $\gamma$ ที่เวกเตอร์นี้ทำกับแกน $Z$ ด้านบวก
+                        </div>
+                        <button onclick="toggleReveal('sum-ans-3')" class="self-start md:self-center flex-shrink-0 px-4 py-2 rounded-lg text-xs font-semibold bg-violet-600 text-white hover:bg-violet-700 transition shadow-sm">
+                            ดูวิธีทำและเฉลย
+                        </button>
+                    </div>
+                    <div id="sum-ans-3" class="hidden mt-4 pt-4 border-t border-slate-200 bg-white p-4 rounded-xl text-sm text-slate-700 space-y-2">
+                        <div class="font-bold text-emerald-700">วิธีทำละเอียด:</div>
+                        <p>ใช้สมบัติ $\cos^2\alpha + \cos^2\beta + \cos^2\gamma = 1$:</p>
+                        <div class="overflow-x-auto py-1">
+                            $$\cos^2 60^\circ + \cos^2 45^\circ + \cos^2\gamma = 1$$
+                            $$\left(\frac{1}{2}\right)^2 + \left(\frac{\sqrt{2}}{2}\right)^2 + \cos^2\gamma = 1 \implies \frac{1}{4} + \frac{1}{2} + \cos^2\gamma = 1$$
+                            $$\cos^2\gamma = 1 - \frac{3}{4} = \frac{1}{4} \implies \cos\gamma = \pm\frac{1}{2}$$
+                        </div>
+                        <p class="font-semibold text-violet-900">คำตอบ: เนื่องจากโจทย์ต้องการมุมแหลม ($\cos\gamma > 0$) จะได้ $\cos\gamma = \frac{1}{2} \implies \gamma = 60^\circ$</p>
+                    </div>
+                </div>
+
+                <!-- Summary Q4 -->
+                <div class="p-5 rounded-xl bg-slate-50 border border-slate-200">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div class="text-slate-800 font-medium">
+                            <span class="inline-block px-2.5 py-0.5 rounded bg-violet-600 text-white text-xs font-bold mr-2">ข้อ 4</span>
+                            กำหนดจุด $A(1, 2, 3)$, $B(3, 5, 2)$ และ $C(4, 3, 5)$ จงตรวจสอบว่ามุม $\angle ABC$ เป็นมุมฉากหรือไม่
+                        </div>
+                        <button onclick="toggleReveal('sum-ans-4')" class="self-start md:self-center flex-shrink-0 px-4 py-2 rounded-lg text-xs font-semibold bg-violet-600 text-white hover:bg-violet-700 transition shadow-sm">
+                            ดูวิธีทำและเฉลย
+                        </button>
+                    </div>
+                    <div id="sum-ans-4" class="hidden mt-4 pt-4 border-t border-slate-200 bg-white p-4 rounded-xl text-sm text-slate-700 space-y-2">
+                        <div class="font-bold text-emerald-700">วิธีทำละเอียด:</div>
+                        <p>1. สร้างเวกเตอร์ที่มีจุดเริ่มต้นร่วมกันที่จุดยอดมุม $B$ คือ $\vec{BA}$ และ $\vec{BC}$:</p>
+                        <div class="overflow-x-auto py-1">
+                            $$\vec{BA} = \begin{bmatrix} 1-3 \\ 2-5 \\ 3-2 \end{bmatrix} = \begin{bmatrix} -2 \\ -3 \\ 1 \end{bmatrix}, \qquad \vec{BC} = \begin{bmatrix} 4-3 \\ 3-5 \\ 5-2 \end{bmatrix} = \begin{bmatrix} 1 \\ -2 \\ 3 \end{bmatrix}$$
+                        </div>
+                        <p>2. หาผลคูณเชิงสเกลาร์: $\vec{BA} \cdot \vec{BC} = (-2)(1) + (-3)(-2) + (1)(3) = -2 + 6 + 3 = 7 \neq 0$</p>
+                        <p class="font-semibold text-violet-900">คำตอบ: เนื่องจาก $\vec{BA} \cdot \vec{BC} = 7 \neq 0$ ดังนั้น มุม $\angle ABC$ <strong>ไม่เป็นมุมฉาก</strong></p>
+                    </div>
+                </div>
+
+                <!-- Summary Q5 -->
+                <div class="p-5 rounded-xl bg-slate-50 border border-slate-200">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div class="text-slate-800 font-medium">
+                            <span class="inline-block px-2.5 py-0.5 rounded bg-violet-600 text-white text-xs font-bold mr-2">ข้อ 5</span>
+                            จงหาเวกเตอร์หนึ่งหน่วยที่ตั้งฉากกับเวกเตอร์ $\vec{u} = 3\vec{i} - 4\vec{j} + 5\vec{k}$ และอยู่ในระนาบ $XY$
+                        </div>
+                        <button onclick="toggleReveal('sum-ans-5')" class="self-start md:self-center flex-shrink-0 px-4 py-2 rounded-lg text-xs font-semibold bg-violet-600 text-white hover:bg-violet-700 transition shadow-sm">
+                            ดูวิธีทำและเฉลย
+                        </button>
+                    </div>
+                    <div id="sum-ans-5" class="hidden mt-4 pt-4 border-t border-slate-200 bg-white p-4 rounded-xl text-sm text-slate-700 space-y-2">
+                        <div class="font-bold text-emerald-700">วิธีทำละเอียด:</div>
+                        <p>1. เวกเตอร์ที่อยู่ในระนาบ $XY$ จะมีองค์ประกอบแกน $Z$ เป็นศูนย์ สมมติให้คือ $\vec{v} = x\vec{i} + y\vec{j} + 0\vec{k}$</p>
+                        <p>2. เมื่อ $\vec{v} \perp \vec{u}$ จะได้ $\vec{u} \cdot \vec{v} = 3x - 4y + 5(0) = 0 \implies 3x = 4y$</p>
+                        <p>3. เลือกเวกเตอร์พื้นฐานที่สอดคล้อง เช่น $\vec{v} = 4\vec{i} + 3\vec{j}$ ซึ่งมีขนาด $|\vec{v}| = \sqrt{4^2 + 3^2} = 5$</p>
+                        <div class="overflow-x-auto py-1">
+                            $$\hat{v} = \pm\frac{\vec{v}}{|\vec{v}|} = \pm\left(\frac{4}{5}\vec{i} + \frac{3}{5}\vec{j}\right)$$
+                        </div>
+                        <p class="font-semibold text-violet-900">คำตอบ: $\frac{4}{5}\vec{i} + \frac{3}{5}\vec{j}$ หรือ $-\frac{4}{5}\vec{i} - \frac{3}{5}\vec{j}$</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 bg-white mt-6">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 text-center text-xs sm:text-sm text-slate-500">
+            สื่อการเรียนรู้คณิตศาสตร์เชิงโต้ตอบ • แผนที่ 6: การประยุกต์ Dot Product (การตั้งฉากและโคไซน์แสดงทิศทาง)
+        </div>
+    </footer>
+
+    <!-- Application Logic & Three.js 3D Engine -->
+    <script>
+        // --- 1. KaTeX Rendering Helper ---
+        function renderMathSafe(el) {
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(el || document.body, {
+                    delimiters: [
+                        {left: '$$', right: '$$', display: true},
+                        {left: '$', right: '$', display: false}
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        // --- 2. Accordion / Reveal Controls ---
+        function toggleReveal(id) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.classList.toggle('hidden');
+                renderMathSafe(el);
+            }
+        }
+
+        function revealAllQuiz() {
+            for (let i = 1; i <= 5; i++) {
+                const el = document.getElementById('sum-ans-' + i);
+                if (el && el.classList.contains('hidden')) {
+                    el.classList.remove('hidden');
+                    renderMathSafe(el);
+                }
+            }
+        }
+
+        // --- 3. Three.js 3D Scene Setup (Orthogonality & Direction Cosines Analyzer) ---
+        let scene, camera, renderer, dynamicGroup;
+        let currentMode = 'ortho'; // 'ortho' or 'dir'
+
+        // Z-Up Orbit Camera Parameters
+        let camRadius = 13.5;
+        let camTheta = Math.PI / 4;
+        let camPhi = Math.PI / 3;
+        let isDragging = false;
+        let prevMouse = { x: 0, y: 0 };
+
+        function init3D() {
+            const container = document.getElementById('canvas-container');
+            scene = new THREE.Scene();
+
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+            camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
+            updateCameraPosition();
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            // Lighting
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.85);
+            scene.add(ambientLight);
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.65);
+            dirLight.position.set(10, 12, 15);
+            scene.add(dirLight);
+
+            // XY Reference Grid (Z-up)
+            const gridHelper = new THREE.GridHelper(12, 12, 0x475569, 0x334155);
+            gridHelper.rotation.x = Math.PI / 2;
+            scene.add(gridHelper);
+
+            // Coordinate Axes (X: Red, Y: Green, Z: Blue)
+            buildAxes();
+
+            // Dynamic Objects Container
+            dynamicGroup = new THREE.Group();
+            scene.add(dynamicGroup);
+
+            setupCameraControls(container);
+            window.addEventListener('resize', onWindowResize);
+
+            updateSimulation();
+            animate();
+        }
+
+        function buildAxes() {
+            const len = 6.2;
+            // +X, +Y, +Z thin reference arrows
+            scene.add(createArrow(new THREE.Vector3(0,0,0), new THREE.Vector3(len,0,0), 0xef4444, 0.03, 0.22));
+            scene.add(createArrow(new THREE.Vector3(0,0,0), new THREE.Vector3(0,len,0), 0x10b981, 0.03, 0.22));
+            scene.add(createArrow(new THREE.Vector3(0,0,0), new THREE.Vector3(0,0,len), 0x3b82f6, 0.03, 0.22));
+
+            // Negative dashed axes
+            scene.add(createDashedLine(new THREE.Vector3(0,0,0), new THREE.Vector3(-len,0,0), 0x7f1d1d));
+            scene.add(createDashedLine(new THREE.Vector3(0,0,0), new THREE.Vector3(0,-len,0), 0x064e3b));
+            scene.add(createDashedLine(new THREE.Vector3(0,0,0), new THREE.Vector3(0,0,-len), 0x1e3a8a));
+
+            // Origin Dot
+            const originMesh = new THREE.Mesh(
+                new THREE.SphereGeometry(0.14, 16, 16),
+                new THREE.MeshBasicMaterial({ color: 0xffffff })
+            );
+            scene.add(originMesh);
+        }
+
+        function createArrow(start, end, colorHex, shaftRadius = 0.08, headLength = 0.36) {
+            const group = new THREE.Group();
+            const dir = new THREE.Vector3().subVectors(end, start);
+            const length = dir.length();
+            if (length < 0.001) return group;
+
+            const actualHeadLen = Math.min(headLength, length * 0.45);
+            const shaftLen = Math.max(0, length - actualHeadLen);
+            const material = new THREE.MeshPhongMaterial({ color: colorHex, shininess: 65 });
+
+            if (shaftLen > 0) {
+                const shaftGeo = new THREE.CylinderGeometry(shaftRadius, shaftRadius, shaftLen, 14);
+                const shaftMesh = new THREE.Mesh(shaftGeo, material);
+                shaftMesh.position.y = shaftLen / 2;
+                group.add(shaftMesh);
+            }
+
+            const headGeo = new THREE.ConeGeometry(shaftRadius * 2.4, actualHeadLen, 16);
+            const headMesh = new THREE.Mesh(headGeo, material);
+            headMesh.position.y = shaftLen + actualHeadLen / 2;
+            group.add(headMesh);
+
+            group.position.copy(start);
+            group.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+            return group;
+        }
+
+        function createDashedLine(start, end, colorHex) {
+            const geo = new THREE.BufferGeometry().setFromPoints([start, end]);
+            const mat = new THREE.LineDashedMaterial({
+                color: colorHex,
+                dashSize: 0.22,
+                gapSize: 0.14
+            });
+            const line = new THREE.Line(geo, mat);
+            line.computeLineDistances();
+            return line;
+        }
+
+        /**
+         * Creates a 3D Angle Arc + Translucent Sector between two vectors
+         */
+        function createAngleArc3D(vecA, vecB, colorHex, radius = 1.6, isRightAngle = false) {
+            const group = new THREE.Group();
+            const magA = vecA.length();
+            const magB = vecB.length();
+            if (magA < 0.001 || magB < 0.001) return group;
+
+            const dirA = vecA.clone().normalize();
+            const dirB = vecB.clone().normalize();
+            const cosVal = Math.max(-1, Math.min(1, dirA.dot(dirB)));
+            const angleRad = Math.acos(cosVal);
+            if (angleRad < 0.01) return group;
+
+            let normal = new THREE.Vector3().crossVectors(dirA, dirB);
+            if (normal.length() < 0.001) {
+                const arb = Math.abs(dirA.z) < 0.9 ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(1, 0, 0);
+                normal = new THREE.Vector3().crossVectors(dirA, arb);
+            }
+            normal.normalize();
+
+            const e1 = dirA.clone();
+            const e2 = new THREE.Vector3().crossVectors(normal, e1).normalize();
+
+            // Glowing Right-Angle Square if orthogonal
+            if (isRightAngle) {
+                const sq = Math.min(1.15, radius * 0.75);
+                const p1 = e1.clone().multiplyScalar(sq);
+                const p2 = new THREE.Vector3().addScaledVector(e1, sq).addScaledVector(e2, sq);
+                const p3 = e2.clone().multiplyScalar(sq);
+
+                const sqLineGeo = new THREE.BufferGeometry().setFromPoints([p1, p2, p3]);
+                const sqLineMat = new THREE.LineBasicMaterial({ color: 0x34d399, linewidth: 3 });
+                group.add(new THREE.Line(sqLineGeo, sqLineMat));
+
+                // Translucent glowing square fill
+                const fillGeo = new THREE.BufferGeometry();
+                fillGeo.setAttribute('position', new THREE.Float32BufferAttribute([
+                    0,0,0, p1.x,p1.y,p1.z, p2.x,p2.y,p2.z,
+                    0,0,0, p2.x,p2.y,p2.z, p3.x,p3.y,p3.z
+                ], 3));
+                fillGeo.computeVertexNormals();
+                const fillMat = new THREE.MeshBasicMaterial({
+                    color: 0x10b981,
+                    transparent: true,
+                    opacity: 0.45,
+                    side: THREE.DoubleSide,
+                    depthWrite: false
+                });
+                group.add(new THREE.Mesh(fillGeo, fillMat));
+                return group;
+            }
+
+            // Standard Curved Arc & Sector
+            const segments = Math.max(12, Math.round((angleRad / Math.PI) * 40));
+            const arcPoints = [];
+            const vertices = [];
+
+            for (let i = 0; i <= segments; i++) {
+                const t = (i / segments) * angleRad;
+                const pt = new THREE.Vector3()
+                    .addScaledVector(e1, radius * Math.cos(t))
+                    .addScaledVector(e2, radius * Math.sin(t));
+                arcPoints.push(pt);
+
+                if (i < segments) {
+                    const tNext = ((i + 1) / segments) * angleRad;
+                    const ptNext = new THREE.Vector3()
+                        .addScaledVector(e1, radius * Math.cos(tNext))
+                        .addScaledVector(e2, radius * Math.sin(tNext));
+                    vertices.push(0,0,0, pt.x,pt.y,pt.z, ptNext.x,ptNext.y,ptNext.z);
+                }
+            }
+
+            const secGeo = new THREE.BufferGeometry();
+            secGeo.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+            const secMat = new THREE.MeshBasicMaterial({
+                color: colorHex,
+                transparent: true,
+                opacity: 0.22,
+                side: THREE.DoubleSide,
+                depthWrite: false
+            });
+            group.add(new THREE.Mesh(secGeo, secMat));
+
+            const arcGeo = new THREE.BufferGeometry().setFromPoints(arcPoints);
+            const arcMat = new THREE.LineBasicMaterial({ color: colorHex, linewidth: 2 });
+            group.add(new THREE.Line(arcGeo, arcMat));
+
+            return group;
+        }
+
+        // --- 4. Camera & 3D Labels Update ---
+        function updateCameraPosition() {
+            const x = camRadius * Math.sin(camPhi) * Math.cos(camTheta);
+            const y = camRadius * Math.sin(camPhi) * Math.sin(camTheta);
+            const z = camRadius * Math.cos(camPhi);
+            camera.position.set(x, y, z);
+            camera.up.set(0, 0, 1);
+            camera.lookAt(0, 0, 0);
+        }
+
+        function resetCamera() {
+            camRadius = 13.5;
+            camTheta = Math.PI / 4;
+            camPhi = Math.PI / 3;
+            updateCameraPosition();
+        }
+
+        function project3DLabel(pos3D, elementId) {
+            const container = document.getElementById('canvas-container');
+            const label = document.getElementById(elementId);
+            if (!container || !label || !camera) return;
+
+            const vec = pos3D.clone().project(camera);
+            if (vec.z > 1) {
+                label.style.opacity = '0';
+                return;
+            }
+            const x = (vec.x * 0.5 + 0.5) * container.clientWidth;
+            const y = (-vec.y * 0.5 + 0.5) * container.clientHeight;
+            label.style.left = `${x}px`;
+            label.style.top = `${y}px`;
+            label.style.opacity = '1';
+        }
+
+        function setupCameraControls(domElement) {
+            domElement.addEventListener('mousedown', (e) => {
+                isDragging = true;
+                prevMouse = { x: e.clientX, y: e.clientY };
+            });
+            window.addEventListener('mouseup', () => { isDragging = false; });
+            window.addEventListener('mousemove', (e) => {
+                if (!isDragging) return;
+                const dx = e.clientX - prevMouse.x;
+                const dy = e.clientY - prevMouse.y;
+                camTheta -= dx * 0.008;
+                camPhi = Math.max(0.15, Math.min(Math.PI - 0.15, camPhi - dy * 0.008));
+                updateCameraPosition();
+                prevMouse = { x: e.clientX, y: e.clientY };
+            });
+
+            domElement.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                camRadius = Math.max(6, Math.min(26, camRadius + e.deltaY * 0.01));
+                updateCameraPosition();
+            }, { passive: false });
+
+            let initialPinch = null;
+            domElement.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) {
+                    isDragging = true;
+                    prevMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                } else if (e.touches.length === 2) {
+                    isDragging = false;
+                    initialPinch = Math.hypot(
+                        e.touches[0].clientX - e.touches[1].clientX,
+                        e.touches[0].clientY - e.touches[1].clientY
+                    );
+                }
+            }, { passive: false });
+
+            domElement.addEventListener('touchmove', (e) => {
+                e.preventDefault();
+                if (e.touches.length === 1 && isDragging) {
+                    const dx = e.touches[0].clientX - prevMouse.x;
+                    const dy = e.touches[0].clientY - prevMouse.y;
+                    camTheta -= dx * 0.01;
+                    camPhi = Math.max(0.15, Math.min(Math.PI - 0.15, camPhi - dy * 0.01));
+                    updateCameraPosition();
+                    prevMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                } else if (e.touches.length === 2 && initialPinch) {
+                    const dist = Math.hypot(
+                        e.touches[0].clientX - e.touches[1].clientX,
+                        e.touches[0].clientY - e.touches[1].clientY
+                    );
+                    camRadius = Math.max(6, Math.min(26, camRadius + (initialPinch - dist) * 0.03));
+                    updateCameraPosition();
+                    initialPinch = dist;
+                }
+            }, { passive: false });
+
+            domElement.addEventListener('touchend', () => {
+                isDragging = false;
+                initialPinch = null;
+            });
+        }
+
+        function onWindowResize() {
+            const container = document.getElementById('canvas-container');
+            if (!container || !renderer || !camera) return;
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            project3DLabel(new THREE.Vector3(6.5, 0, 0), 'label-x');
+            project3DLabel(new THREE.Vector3(0, 6.5, 0), 'label-y');
+            project3DLabel(new THREE.Vector3(0, 0, 6.5), 'label-z');
+            renderer.render(scene, camera);
+        }
+
+        // --- 5. Mode Switching & Presets ---
+        function switchMode(mode) {
+            currentMode = mode;
+            const tabOrtho = document.getElementById('tab-ortho');
+            const tabDir = document.getElementById('tab-dir');
+            const ctrlOrtho = document.getElementById('controls-ortho');
+            const ctrlDir = document.getElementById('controls-dir');
+            const cardOrtho = document.getElementById('bottom-card-ortho');
+            const cardDir = document.getElementById('bottom-card-dir');
+            const legend = document.getElementById('canvas-legend');
+
+            if (mode === 'ortho') {
+                tabOrtho.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-white text-violet-700 shadow-sm';
+                tabDir.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 hover:text-slate-900';
+                ctrlOrtho.classList.remove('hidden');
+                ctrlDir.classList.add('hidden');
+                cardOrtho.classList.remove('hidden');
+                cardDir.classList.add('hidden');
+                legend.innerHTML = `
+                    <span class="px-2.5 py-1 rounded-md bg-slate-900/85 backdrop-blur text-xs font-semibold text-cyan-400 border border-cyan-500/30">เวกเตอร์ $\\vec{u}$</span>
+                    <span class="px-2.5 py-1 rounded-md bg-slate-900/85 backdrop-blur text-xs font-semibold text-amber-400 border border-amber-500/30">เวกเตอร์ $\\vec{v}$</span>
+                    <span class="px-2.5 py-1 rounded-md bg-slate-900/85 backdrop-blur text-xs font-semibold text-fuchsia-300 border border-fuchsia-500/30">เงาฉาย $\\text{proj}_{\\vec{v}}\\vec{u}$</span>
+                `;
+            } else {
+                tabDir.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-white text-violet-700 shadow-sm';
+                tabOrtho.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 hover:text-slate-900';
+                ctrlDir.classList.remove('hidden');
+                ctrlOrtho.classList.add('hidden');
+                cardDir.classList.remove('hidden');
+                cardOrtho.classList.add('hidden');
+                legend.innerHTML = `
+                    <span class="px-2.5 py-1 rounded-md bg-slate-900/85 backdrop-blur text-xs font-semibold text-violet-300 border border-violet-500/30">เวกเตอร์ $\\vec{u}$</span>
+                    <span class="px-2.5 py-1 rounded-md bg-slate-900/85 backdrop-blur text-xs font-semibold text-red-400 border border-red-500/30">มุม $\\alpha$</span>
+                    <span class="px-2.5 py-1 rounded-md bg-slate-900/85 backdrop-blur text-xs font-semibold text-emerald-400 border border-emerald-500/30">มุม $\\beta$</span>
+                    <span class="px-2.5 py-1 rounded-md bg-slate-900/85 backdrop-blur text-xs font-semibold text-blue-400 border border-blue-500/30">มุม $\\gamma$</span>
+                `;
+            }
+            renderMathSafe(legend);
+            updateSimulation();
+        }
+
+        function applyOrthoPreset(ux, uy, uz, vx, vy, vz) {
+            document.getElementById('ux').value = ux;
+            document.getElementById('uy').value = uy;
+            document.getElementById('uz').value = uz;
+            document.getElementById('vx').value = vx;
+            document.getElementById('vy').value = vy;
+            document.getElementById('vz').value = vz;
+            updateSimulation();
+        }
+
+        function makeOrthogonalAuto() {
+            const ux = parseFloat(document.getElementById('ux').value);
+            const uy = parseFloat(document.getElementById('uy').value);
+            const uz = parseFloat(document.getElementById('uz').value);
+
+            // Find a clean integer vector v orthogonal to u
+            let vx = 0, vy = 0, vz = 0;
+            if (ux === 0 && uy === 0 && uz === 0) {
+                vx = 3; vy = 0; vz = 0;
+            } else if (ux !== 0 || uy !== 0) {
+                vx = -uy;
+                vy = ux;
+                vz = 0;
+                // Clamp to slider range [-5, 5]
+                vx = Math.max(-5, Math.min(5, vx));
+                vy = Math.max(-5, Math.min(5, vy));
+            } else {
+                vx = 3; vy = 0; vz = 0;
+            }
+            applyOrthoPreset(ux, uy, uz, vx, vy, vz);
+        }
+
+        function applyDirPreset(a, b, c) {
+            document.getElementById('da').value = a;
+            document.getElementById('db').value = b;
+            document.getElementById('dc').value = c;
+            updateSimulation();
+        }
+
+        // --- 6. Core Simulation Update ---
+        function updateSimulation() {
+            while (dynamicGroup.children.length > 0) {
+                dynamicGroup.remove(dynamicGroup.children[0]);
+            }
+            const origin = new THREE.Vector3(0, 0, 0);
+
+            if (currentMode === 'ortho') {
+                const ux = parseFloat(document.getElementById('ux').value);
+                const uy = parseFloat(document.getElementById('uy').value);
+                const uz = parseFloat(document.getElementById('uz').value);
+                const vx = parseFloat(document.getElementById('vx').value);
+                const vy = parseFloat(document.getElementById('vy').value);
+                const vz = parseFloat(document.getElementById('vz').value);
+
+                document.getElementById('val-ux').textContent = ux;
+                document.getElementById('val-uy').textContent = uy;
+                document.getElementById('val-uz').textContent = uz;
+                document.getElementById('val-vx').textContent = vx;
+                document.getElementById('val-vy').textContent = vy;
+                document.getElementById('val-vz').textContent = vz;
+
+                document.getElementById('ortho-vec-u-text').textContent = `(${ux}, ${uy}, ${uz})`;
+                document.getElementById('ortho-vec-v-text').textContent = `(${vx}, ${vy}, ${vz})`;
+
+                const uVec = new THREE.Vector3(ux, uy, uz);
+                const vVec = new THREE.Vector3(vx, vy, vz);
+                const magU = uVec.length();
+                const magV = vVec.length();
+                const dotVal = uVec.dot(vVec);
+
+                const isNonZero = (magU > 0.001 && magV > 0.001);
+                const isOrthogonal = isNonZero && (Math.abs(dotVal) < 0.001);
+
+                // Angle calculation
+                let angleDeg = 0;
+                if (isNonZero) {
+                    const cosT = Math.max(-1, Math.min(1, dotVal / (magU * magV)));
+                    angleDeg = (Math.acos(cosT) * 180) / Math.PI;
+                    document.getElementById('overlay-label').textContent = 'มุมระหว่างเวกเตอร์';
+                    document.getElementById('overlay-value').textContent = `${angleDeg.toFixed(1)}°`;
+                } else {
+                    document.getElementById('overlay-label').textContent = 'สถานะ';
+                    document.getElementById('overlay-value').textContent = 'เวกเตอร์ศูนย์';
+                }
+
+                // Update Bottom Status Card & Glowing Indicator
+                const card = document.getElementById('bottom-card-ortho');
+                const dotInd = document.getElementById('ortho-indicator-dot');
+                const titleEl = document.getElementById('ortho-status-title');
+                const projEl = document.getElementById('ortho-proj-text');
+                const dotValEl = document.getElementById('ortho-dot-val');
+
+                const projLen = magV > 0.001 ? Math.abs(dotVal) / magV : 0;
+
+                if (isOrthogonal) {
+                    card.className = 'rounded-xl p-4 border-2 transition-all duration-300 bg-emerald-50 border-emerald-400 shadow-sm';
+                    dotInd.className = 'w-3.5 h-3.5 rounded-full bg-emerald-500 animate-ping';
+                    titleEl.className = 'text-base font-bold text-emerald-900';
+                    titleEl.innerHTML = 'เวกเตอร์ทั้งสองตั้งฉากกัน ($\\vec{u} \\perp \\vec{v}$)';
+                    projEl.className = 'text-xs text-emerald-800 mt-0.5';
+                    projEl.innerHTML = 'สัญลักษณ์มุมฉากสว่างขึ้น • ความยาวเงาฉายของ $\\vec{u}$ บน $\\vec{v}$ เท่ากับ <strong>0.00 หน่วย</strong>';
+                    dotValEl.className = 'text-xl font-extrabold font-mono text-emerald-700';
+                    dotValEl.innerHTML = `$\\vec{u} \\cdot \\vec{v} = 0$`;
+                } else {
+                    card.className = 'rounded-xl p-4 border-2 transition-all duration-300 bg-amber-50/70 border-amber-300';
+                    dotInd.className = 'w-3.5 h-3.5 rounded-full bg-amber-400';
+                    titleEl.className = 'text-base font-bold text-amber-900';
+                    titleEl.innerHTML = isNonZero ? 'เวกเตอร์ทั้งสองยังไม่ตั้งฉากกัน ($\\vec{u} \\not\\perp \\vec{v}$)' : 'กรุณากำหนดเวกเตอร์ที่ไม่ใช่เวกเตอร์ศูนย์';
+                    projEl.className = 'text-xs text-amber-800 mt-0.5';
+                    projEl.innerHTML = `ความยาวเงาฉายของ $\\vec{u}$ บน $\\vec{v}$ เท่ากับ <strong>${projLen.toFixed(2)} หน่วย</strong>`;
+                    dotValEl.className = 'text-xl font-extrabold font-mono text-amber-700';
+                    dotValEl.innerHTML = `$\\vec{u} \\cdot \\vec{v} = ${dotVal}$`;
+                }
+
+                // Live Formula Box
+                const fBox = document.getElementById('ortho-formula-box');
+                fBox.innerHTML = `$$\\vec{u} \\cdot \\vec{v} = (${ux})(${vx}) + (${uy})(${vy}) + (${uz})(${vz}) = ${dotVal}$$`;
+
+                renderMathSafe(titleEl);
+                renderMathSafe(projEl);
+                renderMathSafe(dotValEl);
+                renderMathSafe(fBox);
+
+                // Draw 3D Vectors
+                if (magU > 0.001) dynamicGroup.add(createArrow(origin, uVec, 0x22d3ee, 0.085, 0.38));
+                if (magV > 0.001) dynamicGroup.add(createArrow(origin, vVec, 0xfbbf24, 0.085, 0.38));
+
+                // Draw Right-Angle Symbol (glowing emerald when orthogonal) or standard angle arc
+                if (isNonZero) {
+                    dynamicGroup.add(createAngleArc3D(uVec, vVec, isOrthogonal ? 0x10b981 : 0x94a3b8, 1.5, isOrthogonal));
+                }
+
+                // Draw Projection of u on v
+                if (magV > 0.001) {
+                    const projVec = vVec.clone().multiplyScalar(dotVal / (magV * magV));
+                    if (projVec.length() > 0.03) {
+                        dynamicGroup.add(createArrow(origin, projVec, 0xe879f9, 0.06, 0.28));
+                    }
+                    if (magU > 0.001 && !isOrthogonal) {
+                        dynamicGroup.add(createDashedLine(uVec, projVec, 0xf0abfc));
+                    }
+                }
+
+            } else {
+                // MODE 2: Direction Cosines & Angles
+                const a = parseFloat(document.getElementById('da').value);
+                const b = parseFloat(document.getElementById('db').value);
+                const c = parseFloat(document.getElementById('dc').value);
+
+                document.getElementById('val-da').textContent = a;
+                document.getElementById('val-db').textContent = b;
+                document.getElementById('val-dc').textContent = c;
+
+                const uVec = new THREE.Vector3(a, b, c);
+                const mag = uVec.length();
+
+                const magBadge = document.getElementById('dir-mag-badge');
+                magBadge.innerHTML = `$|\\vec{u}| = ${mag.toFixed(2)}$`;
+                renderMathSafe(magBadge);
+
+                document.getElementById('overlay-label').textContent = 'ผลรวมกำลังสองโคไซน์';
+                document.getElementById('overlay-value').textContent = mag > 0.001 ? '1.0000' : 'ไม่นิยาม';
+
+                if (mag > 0.001) {
+                    const cosA = a / mag;
+                    const cosB = b / mag;
+                    const cosC = c / mag;
+
+                    const degA = (Math.acos(Math.max(-1, Math.min(1, cosA))) * 180) / Math.PI;
+                    const degB = (Math.acos(Math.max(-1, Math.min(1, cosB))) * 180) / Math.PI;
+                    const degC = (Math.acos(Math.max(-1, Math.min(1, cosC))) * 180) / Math.PI;
+
+                    const sqA = cosA * cosA;
+                    const sqB = cosB * cosB;
+                    const sqC = cosC * cosC;
+
+                    // Update Angle Cards
+                    const elAngA = document.getElementById('angle-alpha');
+                    const elAngB = document.getElementById('angle-beta');
+                    const elAngC = document.getElementById('angle-gamma');
+                    const elCosA = document.getElementById('cos-alpha');
+                    const elCosB = document.getElementById('cos-beta');
+                    const elCosC = document.getElementById('cos-gamma');
+
+                    elAngA.innerHTML = `$\\alpha = ${degA.toFixed(1)}^\\circ$`;
+                    elAngB.innerHTML = `$\\beta = ${degB.toFixed(1)}^\\circ$`;
+                    elAngC.innerHTML = `$\\gamma = ${degC.toFixed(1)}^\\circ$`;
+                    elCosA.innerHTML = `$\\cos\\alpha = ${cosA.toFixed(2)}$`;
+                    elCosB.innerHTML = `$\\cos\\beta = ${cosB.toFixed(2)}$`;
+                    elCosC.innerHTML = `$\\cos\\gamma = ${cosC.toFixed(2)}$`;
+
+                    // Update Stacked Bar Chart (= 1)
+                    const pA = (sqA * 100).toFixed(1);
+                    const pB = (sqB * 100).toFixed(1);
+                    const pC = (sqC * 100).toFixed(1);
+
+                    const barA = document.getElementById('bar-cos-a');
+                    const barB = document.getElementById('bar-cos-b');
+                    const barC = document.getElementById('bar-cos-c');
+
+                    barA.style.width = `${pA}%`;
+                    barB.style.width = `${pB}%`;
+                    barC.style.width = `${pC}%`;
+
+                    barA.textContent = sqA >= 0.12 ? sqA.toFixed(2) : '';
+                    barB.textContent = sqB >= 0.12 ? sqB.toFixed(2) : '';
+                    barC.textContent = sqC >= 0.12 ? sqC.toFixed(2) : '';
+
+                    const txtSqA = document.getElementById('txt-sq-a');
+                    const txtSqB = document.getElementById('txt-sq-b');
+                    const txtSqC = document.getElementById('txt-sq-c');
+                    txtSqA.innerHTML = `$\\cos^2\\alpha = ${sqA.toFixed(2)}$`;
+                    txtSqB.innerHTML = `$\\cos^2\\beta = ${sqB.toFixed(2)}$`;
+                    txtSqC.innerHTML = `$\\cos^2\\gamma = ${sqC.toFixed(2)}$`;
+
+                    // Unit vector readout
+                    const unitBox = document.getElementById('dir-unit-box');
+                    const sB = cosB >= 0 ? `+ ${cosB.toFixed(2)}` : `- ${Math.abs(cosB).toFixed(2)}`;
+                    const sC = cosC >= 0 ? `+ ${cosC.toFixed(2)}` : `- ${Math.abs(cosC).toFixed(2)}`;
+                    unitBox.innerHTML = `$\\hat{u} = ${cosA.toFixed(2)}\\vec{i} ${sB}\\vec{j} ${sC}\\vec{k}$`;
+
+                    renderMathSafe(document.getElementById('controls-dir'));
+                    renderMathSafe(document.getElementById('bottom-card-dir'));
+
+                    // Draw 3D Vector u (Violet/White) & 3 Direction Angle Arcs to +X, +Y, +Z
+                    dynamicGroup.add(createArrow(origin, uVec, 0xa78bfa, 0.09, 0.4));
+
+                    // Projections dashed box to axes for spatial clarity
+                    dynamicGroup.add(createDashedLine(uVec, new THREE.Vector3(a, 0, 0), 0xf87171));
+                    dynamicGroup.add(createDashedLine(uVec, new THREE.Vector3(0, b, 0), 0x34d399));
+                    dynamicGroup.add(createDashedLine(uVec, new THREE.Vector3(0, 0, c), 0x60a5fa));
+
+                    // 3 Angle Arcs: alpha (Red), beta (Green), gamma (Blue)
+                    const arcRad = Math.min(2.2, mag * 0.75);
+                    dynamicGroup.add(createAngleArc3D(new THREE.Vector3(1,0,0), uVec, 0xef4444, arcRad, false));
+                    dynamicGroup.add(createAngleArc3D(new THREE.Vector3(0,1,0), uVec, 0x10b981, arcRad * 1.08, false));
+                    dynamicGroup.add(createAngleArc3D(new THREE.Vector3(0,0,1), uVec, 0x3b82f6, arcRad * 1.16, false));
+                }
+            }
+        }
+
+        // --- 7. Initialize on Window Load ---
+        window.onload = function() {
+            renderMathSafe(document.body);
+            init3D();
+        };
+    </script>
+</body>
+</html>

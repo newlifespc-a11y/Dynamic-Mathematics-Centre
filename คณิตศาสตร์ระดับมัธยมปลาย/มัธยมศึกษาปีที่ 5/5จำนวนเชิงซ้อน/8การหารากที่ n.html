@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แผนที่ 8: การหารากที่ n ของจำนวนเชิงซ้อนและการแก้สมการพหุนาม</title>
+    
+    <!-- Google Fonts: Sarabun & Prompt & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                        display: ['Prompt', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- KaTeX CSS & JS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #1e293b;
+            -webkit-font-smoothing: antialiased;
+        }
+        .katex-display {
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 0.5rem 0;
+            margin: 0.5rem 0;
+        }
+        /* Custom Range Slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 0.5rem;
+            border-radius: 9999px;
+            background: #e2e8f0;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -4px;
+            background-color: #4f46e5;
+            height: 1rem;
+            width: 1rem;
+            border-radius: 9999px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            background-color: #4338ca;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Top Navigation / Header Wrapper -->
+    <header class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white border-b border-indigo-800/50 shadow-md">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs sm:text-sm font-display font-medium mb-3">
+                        <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+                        คณิตศาสตร์เพิ่มเติม • ระบบจำนวนเชิงซ้อน
+                    </div>
+                    <h1 class="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white leading-snug">
+                        แผนที่ 8: การหารากที่ $n$ ของจำนวนเชิงซ้อนและการแก้สมการพหุนาม
+                    </h1>
+                    <p class="mt-2 text-slate-300 text-sm sm:text-base max-w-3xl">
+                        สำรวจความงดงามทางเรขาคณิตของรากจำนวนเชิงซ้อนบนระนาบอาร์กานด์ (Argand Plane) ทฤษฎีบทของเดอมัวร์ และทฤษฎีบทมูลฐานของพีชคณิต
+                    </p>
+                </div>
+                <div class="flex flex-wrap gap-2 shrink-0">
+                    <a href="#objectives" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-display transition">1. จุดประสงค์</a>
+                    <a href="#summary" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-display transition">2. สรุปเนื้อหา</a>
+                    <a href="#visualizer" class="px-3 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 text-xs sm:text-sm font-display transition">3. โมเดลจำลอง</a>
+                    <a href="#lab-questions" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-display transition">4. โจทย์ฝึกทักษะ</a>
+                    <a href="#wrapup-questions" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-display transition">5. คำถามสรุป</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1">
+
+        <!-- Section 1: จุดประสงค์การเรียนรู้ -->
+        <section id="objectives" class="border-b border-slate-200/80 bg-white">
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <div class="flex items-center gap-3 mb-5">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-display font-bold text-lg shadow-sm">
+                        1
+                    </div>
+                    <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-900">
+                        จุดประสงค์การเรียนรู้
+                    </h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-5 rounded-2xl bg-indigo-50/70 border border-indigo-100 flex items-start gap-4">
+                        <div class="w-8 h-8 rounded-lg bg-indigo-600/10 text-indigo-700 flex items-center justify-center shrink-0 mt-0.5">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="font-display font-semibold text-indigo-950 text-base sm:text-lg mb-1">การหารากที่ $n$ ในรูปเชิงขั้ว</h3>
+                            <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                                เพื่อให้นักเรียนสามารถหารากที่ $n$ ของจำนวนเชิงซ้อนโดยใช้รูปเชิงขั้วและทฤษฎีบทของเดอมัวร์ (De Moivre's Theorem) ได้อย่างถูกต้อง
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="p-5 rounded-2xl bg-cyan-50/70 border border-cyan-100 flex items-start gap-4">
+                        <div class="w-8 h-8 rounded-lg bg-cyan-600/10 text-cyan-700 flex items-center justify-center shrink-0 mt-0.5">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="font-display font-semibold text-cyan-950 text-base sm:text-lg mb-1">การแก้สมการพหุนามดีกรีสูง</h3>
+                            <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                                เพื่อให้นักเรียนสามารถแก้สมการพหุนามดีกรีสูงในระบบจำนวนเชิงซ้อนและเข้าใจทฤษฎีบทมูลฐานของพีชคณิตได้
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: สรุปเนื้อหา -->
+        <section id="summary" class="border-b border-slate-200/80 bg-slate-50">
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-display font-bold text-lg shadow-sm">
+                        2
+                    </div>
+                    <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-900">
+                        สรุปเนื้อหาและทฤษฎีบทสำคัญ
+                    </h2>
+                </div>
+
+                <div class="space-y-5">
+                    <!-- Card 2.1: สูตรการหารากที่ n -->
+                    <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+                        <div class="flex items-center gap-2 text-indigo-700 font-display font-semibold text-lg mb-3">
+                            <span class="px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-sm">2.1</span>
+                            การหารากที่ $n$ ของจำนวนเชิงซ้อน ($n$-th Roots of a Complex Number)
+                        </div>
+                        <p class="text-slate-700 leading-relaxed mb-3">
+                            กำหนดให้จำนวนเชิงซ้อน $z = r(\cos\theta + i\sin\theta)$ โดยที่ $z \neq 0$ และ $n$ เป็นจำนวนเต็มบวก ($n \ge 2$) รากที่ $n$ ของ $z$ จะมีทั้งหมด <strong class="text-indigo-700">$n$ รากที่แตกต่างกัน</strong> ซึ่งกำหนดโดยสูตร:
+                        </p>
+                        <div class="bg-slate-900 text-white rounded-xl p-4 sm:p-5 my-3 overflow-x-auto border border-slate-800 shadow-inner">
+                            $$z_k = \sqrt[n]{r} \left[ \cos\left(\frac{\theta + 2k\pi}{n}\right) + i\sin\left(\frac{\theta + 2k\pi}{n}\right) \right]$$
+                            <div class="text-center text-cyan-300 text-sm sm:text-base mt-1">
+                                เมื่อ $k = 0, 1, 2, \dots, n-1$
+                            </div>
+                        </div>
+                        <p class="text-sm text-slate-600">
+                            <strong>หมายเหตุ:</strong> หากวัดมุมเป็นองศา สามารถเขียนสูตรในรูป $\theta^\circ$ ได้เป็น $z_k = r^{\frac{1}{n}} \left[ \cos\left(\frac{\theta^\circ + 360^\circ k}{n}\right) + i\sin\left(\frac{\theta^\circ + 360^\circ k}{n}\right) \right]$ เมื่อ $k = 0, 1, 2, \dots, n-1$
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <!-- Card 2.2: ลักษณะทางเรขาคณิต -->
+                        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center gap-2 text-cyan-700 font-display font-semibold text-lg mb-3">
+                                    <span class="px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-800 text-sm">2.2</span>
+                                    ลักษณะทางเรขาคณิตบนระนาบเชิงซ้อน
+                                </div>
+                                <ul class="space-y-2.5 text-slate-700 text-sm sm:text-base leading-relaxed">
+                                    <li class="flex items-start gap-2.5">
+                                        <span class="text-cyan-600 font-bold mt-0.5">•</span>
+                                        <span>รากที่ $n$ ทั้งหมดจะมีขนาดเท่ากันคือ $|z_k| = \sqrt[n]{r}$ จึงวางตัวอยู่บน<strong>วงกลมรัศมี $\sqrt[n]{r}$</strong> ที่มีจุดศูนย์กลางที่จุดกำเนิด $(0, 0)$</span>
+                                    </li>
+                                    <li class="flex items-start gap-2.5">
+                                        <span class="text-cyan-600 font-bold mt-0.5">•</span>
+                                        <span>รากที่อยู่ติดกันจะทำมุมห่างกันคงที่เท่ากับ $\frac{2\pi}{n}$ เรเดียน (หรือ $\frac{360^\circ}{n}$)</span>
+                                    </li>
+                                    <li class="flex items-start gap-2.5">
+                                        <span class="text-cyan-600 font-bold mt-0.5">•</span>
+                                        <span>เมื่อลากเส้นเชื่อมจุดรากทั้ง $n$ จุด จะเกิดเป็น<strong>รูปหลายเหลี่ยมด้านเท่ามุมเท่า $n$ เหลี่ยม</strong> (สำหรับ $n \ge 3$)</span>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="mt-4 pt-3 border-t border-slate-100 text-xs sm:text-sm text-cyan-800 bg-cyan-50/60 px-3 py-2 rounded-lg">
+                                <strong>สมบัติผลบวกของราก:</strong> สำหรับ $n \ge 2$ ผลบวกของรากที่ $n$ ทั้งหมดจะเท่ากับศูนย์เสมอ ($z_0 + z_1 + \dots + z_{n-1} = 0$)
+                            </div>
+                        </div>
+
+                        <!-- Card 2.3: ทฤษฎีบทมูลฐานของพีชคณิต -->
+                        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center gap-2 text-emerald-700 font-display font-semibold text-lg mb-3">
+                                    <span class="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-sm">2.3</span>
+                                    ทฤษฎีบทมูลฐานของพีชคณิต
+                                </div>
+                                <p class="text-slate-700 text-sm sm:text-base leading-relaxed mb-3">
+                                    <strong>Fundamental Theorem of Algebra:</strong> สมการพหุนามดีกรี $n$ ใดๆ ในรูป
+                                </p>
+                                <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl px-4 py-2.5 text-center text-emerald-950 my-2">
+                                    $$P(z) = a_n z^n + a_{n-1} z^{n-1} + \dots + a_1 z + a_0 = 0$$
+                                    <span class="text-xs text-emerald-700">(โดยที่ $a_n \neq 0$ และ $n \ge 1$)</span>
+                                </div>
+                                <p class="text-slate-700 text-sm sm:text-base leading-relaxed mt-3">
+                                    จะมีคำตอบ (รากของสมการ) ในระบบจำนวนเชิงซ้อนรวมทั้งหมด <strong class="text-emerald-700">$n$ รากพอดี</strong> (เมื่อนับรากซ้ำตามภาวะรากซ้ำ)
+                                </p>
+                            </div>
+                            <div class="mt-4 pt-3 border-t border-slate-100 text-xs sm:text-sm text-emerald-800 bg-emerald-50/60 px-3 py-2 rounded-lg">
+                                <strong>ทฤษฎีบทสังยุค:</strong> หากสัมประสิทธิ์ $a_i$ ทุกตัวเป็นจำนวนจริง และ $a + bi$ ($b \neq 0$) เป็นรากของสมการ แล้วสังยุค $a - bi$ จะเป็นรากของสมการด้วยเสมอ
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: โมเดลอินเทอร์แอคทีฟ -->
+        <section id="visualizer" class="border-b border-slate-200/80 bg-white">
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-cyan-600 text-white flex items-center justify-center font-display font-bold text-lg shadow-sm">
+                            3
+                        </div>
+                        <div>
+                            <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-900">
+                                โมเดลอินเทอร์แอคทีฟ: ตัวจำลองการกระจายรากบนวงกลม
+                            </h2>
+                            <p class="text-xs sm:text-sm text-slate-500">Root of Unity & Complex Roots Visualizer</p>
+                        </div>
+                    </div>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-50 text-cyan-700 border border-cyan-200 text-xs font-medium self-start sm:self-auto">
+                        ลองปรับค่า $n$, รัศมี $r$ และมุมเริ่มต้น $\theta$ เพื่อดูการหมุนของรูปหลายเหลี่ยม
+                    </span>
+                </div>
+
+                <!-- Interactive Panel Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    
+                    <!-- Left Controls & Root Table (5 cols) -->
+                    <div class="lg:col-span-5 space-y-4">
+                        <!-- Control Box -->
+                        <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 space-y-5">
+                            <div>
+                                <label class="block font-display font-semibold text-slate-800 text-sm mb-2">
+                                    1. เลือกอันดับของราก ($n$): <span id="nDisplay" class="text-indigo-600 font-bold text-base">3</span>
+                                </label>
+                                <div class="grid grid-cols-6 gap-1.5" id="nButtons">
+                                    <button type="button" data-n="2" class="n-btn py-2 rounded-lg font-mono text-sm font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-indigo-50 transition">n=2</button>
+                                    <button type="button" data-n="3" class="n-btn py-2 rounded-lg font-mono text-sm font-semibold border border-indigo-600 bg-indigo-600 text-white shadow-sm transition">n=3</button>
+                                    <button type="button" data-n="4" class="n-btn py-2 rounded-lg font-mono text-sm font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-indigo-50 transition">n=4</button>
+                                    <button type="button" data-n="5" class="n-btn py-2 rounded-lg font-mono text-sm font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-indigo-50 transition">n=5</button>
+                                    <button type="button" data-n="6" class="n-btn py-2 rounded-lg font-mono text-sm font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-indigo-50 transition">n=6</button>
+                                    <button type="button" data-n="8" class="n-btn py-2 rounded-lg font-mono text-sm font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-indigo-50 transition">n=8</button>
+                                </div>
+                            </div>
+
+                            <!-- Radius r slider -->
+                            <div>
+                                <div class="flex justify-between items-center text-sm mb-1.5">
+                                    <label for="rSlider" class="font-display font-semibold text-slate-800">
+                                        2. ขนาดของ $z$ ($r = |z|$):
+                                    </label>
+                                    <span class="font-mono text-xs sm:text-sm bg-white px-2.5 py-0.5 rounded border border-slate-200 text-indigo-700 font-semibold">
+                                        r = <span id="rVal">8</span> &nbsp;|&nbsp; r^(1/n) = <span id="rootRVal">2.00</span>
+                                    </span>
+                                </div>
+                                <input id="rSlider" type="range" min="1" max="16" step="1" value="8" class="w-full">
+                                <div class="flex justify-between text-[11px] text-slate-400 font-mono mt-1">
+                                    <span>1</span>
+                                    <span>4</span>
+                                    <span>8</span>
+                                    <span>12</span>
+                                    <span>16</span>
+                                </div>
+                            </div>
+
+                            <!-- Angle theta slider -->
+                            <div>
+                                <div class="flex justify-between items-center text-sm mb-1.5">
+                                    <label for="thetaSlider" class="font-display font-semibold text-slate-800">
+                                        3. มุมเริ่มต้น ($\theta$):
+                                    </label>
+                                    <span class="font-mono text-xs sm:text-sm bg-white px-2.5 py-0.5 rounded border border-slate-200 text-cyan-700 font-semibold">
+                                        <span id="thetaDegVal">90</span>° (<span id="thetaRadVal">π/2</span> rad)
+                                    </span>
+                                </div>
+                                <input id="thetaSlider" type="range" min="0" max="360" step="5" value="90" class="w-full">
+                                <div class="flex justify-between text-[11px] text-slate-400 font-mono mt-1">
+                                    <span>0°</span>
+                                    <span>90°</span>
+                                    <span>180°</span>
+                                    <span>270°</span>
+                                    <span>360°</span>
+                                </div>
+                            </div>
+
+                            <!-- Presets matching lab questions -->
+                            <div class="pt-2 border-t border-slate-200">
+                                <span class="block text-xs font-display font-semibold text-slate-600 mb-2">
+                                    โจทย์ตัวอย่างสำเร็จรูป (Presets):
+                                </span>
+                                <div class="flex flex-wrap gap-1.5">
+                                    <button type="button" onclick="applyPreset(3, 1, 0)" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-indigo-50 border border-slate-300 text-xs font-mono text-slate-700 transition">
+                                        รากที่ 3 ของ 1
+                                    </button>
+                                    <button type="button" onclick="applyPreset(3, 8, 90)" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-indigo-50 border border-slate-300 text-xs font-mono text-slate-700 transition">
+                                        รากที่ 3 ของ 8i (ข้อ 1)
+                                    </button>
+                                    <button type="button" onclick="applyPreset(2, 2, 120)" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-indigo-50 border border-slate-300 text-xs font-mono text-slate-700 transition">
+                                        รากที่ 2 ของ -1+√3i (ข้อ 2)
+                                    </button>
+                                    <button type="button" onclick="applyPreset(4, 16, 180)" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-indigo-50 border border-slate-300 text-xs font-mono text-slate-700 transition">
+                                        รากที่ 4 ของ -16 (ข้อ 3)
+                                    </button>
+                                    <button type="button" onclick="applyPreset(4, 1, 180)" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-indigo-50 border border-slate-300 text-xs font-mono text-slate-700 transition">
+                                        z⁴ + 1 = 0 (ข้อ 4)
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Calculated Roots List -->
+                        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+                            <div class="bg-slate-800 text-white px-4 py-2.5 flex items-center justify-between">
+                                <span class="font-display text-sm font-semibold">รายการรากทั้ง <span id="rootCountLabel">3</span> ตัว ($z_k$)</span>
+                                <span class="text-xs font-mono text-cyan-300" id="zSummaryLabel">z = 8 cis 90°</span>
+                            </div>
+                            <div id="rootsListContainer" class="divide-y divide-slate-100 max-h-64 overflow-y-auto text-xs sm:text-sm font-mono">
+                                <!-- Populated via JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Interactive Canvas (7 cols) -->
+                    <div class="lg:col-span-7 bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-800 shadow-lg flex flex-col">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3 text-xs text-slate-300">
+                            <div class="flex items-center gap-4">
+                                <span class="inline-flex items-center gap-1.5">
+                                    <span class="w-3 h-3 rounded-full bg-cyan-400 inline-block"></span>
+                                    ตำแหน่งราก $z_k$
+                                </span>
+                                <span class="inline-flex items-center gap-1.5">
+                                    <span class="w-3 h-3 rounded-full bg-amber-400 inline-block"></span>
+                                    รากหลัก $z_0$
+                                </span>
+                                <span class="inline-flex items-center gap-1.5">
+                                    <span class="w-3 h-0.5 bg-indigo-400 inline-block"></span>
+                                    รูปหลายเหลี่ยมด้านเท่า
+                                </span>
+                            </div>
+                            <div id="polygonShapeBadge" class="px-2.5 py-0.5 rounded bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 font-display">
+                                รูปสามเหลี่ยมด้านเท่า
+                            </div>
+                        </div>
+
+                        <!-- Responsive Canvas Container -->
+                        <div id="canvasWrapper" class="relative w-full aspect-square max-h-[500px] mx-auto bg-slate-950 rounded-xl overflow-hidden border border-slate-800">
+                            <canvas id="rootsCanvas" class="w-full h-full block"></canvas>
+                        </div>
+
+                        <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+                            <span>มุมห่างระหว่างรากที่ติดกัน: <strong id="stepAngleLabel" class="text-cyan-300 font-mono">120° (2π/3)</strong></span>
+                            <span>ผลรวมรากทั้งหมด: <strong class="text-emerald-400 font-mono">∑ z_k = 0 + 0i</strong></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: คำถามหลังการทดลอง 5 ข้อ -->
+        <section id="lab-questions" class="border-b border-slate-200/80 bg-slate-50">
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <div class="flex items-center gap-3 mb-2">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-display font-bold text-lg shadow-sm">
+                        4
+                    </div>
+                    <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-900">
+                        คำถามหลังการทดลอง (5 ข้อ)
+                    </h2>
+                </div>
+                <p class="text-slate-600 text-sm sm:text-base mb-6">
+                    ฝึกคำนวณการหารากที่ $n$ ของจำนวนเชิงซ้อนและการแก้สมการพหุนาม สามารถใช้โมเดลด้านบนช่วยตรวจสอบรูปเรขาคณิต และกดปุ่ม <strong>"แสดงวิธีทำและเฉลย"</strong> เพื่อตรวจคำตอบ
+                </p>
+
+                <div class="space-y-4">
+                    <!-- Question 1 -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="p-5">
+                            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                                <div class="flex items-start gap-3">
+                                    <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-800 font-display font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">1</span>
+                                    <div class="text-slate-800 text-base leading-relaxed">
+                                        จงหารากที่ 3 ทั้งหมดของ $8i$ (หรือรากที่ 3 ของจำนวนเชิงซ้อน $z = 8\left(\cos\frac{\pi}{2} + i\sin\frac{\pi}{2}\right)$)
+                                    </div>
+                                </div>
+                                <button type="button" onclick="toggleSolution('sol-lab-1', this)" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-display text-xs sm:text-sm font-semibold shrink-0 transition self-start">
+                                    แสดงวิธีทำและเฉลย
+                                </button>
+                            </div>
+                        </div>
+                        <div id="sol-lab-1" class="hidden bg-indigo-50/50 border-t border-indigo-100 p-5 text-sm sm:text-base text-slate-700 space-y-2">
+                            <div class="font-display font-semibold text-indigo-900">แนวคิดและวิธีทำ:</div>
+                            <p>เขียน $z = 8i$ ในรูปเชิงขั้วได้ $r = 8$ และ $\theta = \frac{\pi}{2}$ (หรือ $90^\circ$)</p>
+                            <p>จากสูตร $z_k = \sqrt[3]{8}\left[\cos\left(\frac{\frac{\pi}{2} + 2k\pi}{3}\right) + i\sin\left(\frac{\frac{\pi}{2} + 2k\pi}{3}\right)\right]$ เมื่อ $k = 0, 1, 2$ จะได้ $\sqrt[3]{8} = 2$:</p>
+                            <ul class="list-disc pl-6 space-y-1.5">
+                                <li><strong>เมื่อ $k = 0$:</strong> $z_0 = 2\left(\cos\frac{\pi}{6} + i\sin\frac{\pi}{6}\right) = 2\left(\frac{\sqrt{3}}{2} + \frac{1}{2}i\right) = \mathbf{\sqrt{3} + i}$</li>
+                                <li><strong>เมื่อ $k = 1$:</strong> $z_1 = 2\left(\cos\frac{5\pi}{6} + i\sin\frac{5\pi}{6}\right) = 2\left(-\frac{\sqrt{3}}{2} + \frac{1}{2}i\right) = \mathbf{-\sqrt{3} + i}$</li>
+                                <li><strong>เมื่อ $k = 2$:</strong> $z_2 = 2\left(\cos\frac{3\pi}{2} + i\sin\frac{3\pi}{2}\right) = 2(0 - i) = \mathbf{-2i}$</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Question 2 -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="p-5">
+                            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                                <div class="flex items-start gap-3">
+                                    <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-800 font-display font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">2</span>
+                                    <div class="text-slate-800 text-base leading-relaxed">
+                                        จงหารากที่ 2 (Square roots) ของจำนวนเชิงซ้อน $z = -1 + \sqrt{3}i$
+                                    </div>
+                                </div>
+                                <button type="button" onclick="toggleSolution('sol-lab-2', this)" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-display text-xs sm:text-sm font-semibold shrink-0 transition self-start">
+                                    แสดงวิธีทำและเฉลย
+                                </button>
+                            </div>
+                        </div>
+                        <div id="sol-lab-2" class="hidden bg-indigo-50/50 border-t border-indigo-100 p-5 text-sm sm:text-base text-slate-700 space-y-2">
+                            <div class="font-display font-semibold text-indigo-900">แนวคิดและวิธีทำ:</div>
+                            <p>หาขนาด $r = \sqrt{(-1)^2 + (\sqrt{3})^2} = \sqrt{1 + 3} = 2$ และจุด $(-1, \sqrt{3})$ อยู่ในจตุภาคที่ 2 ดังนั้น $\theta = \frac{2\pi}{3}$ (หรือ $120^\circ$)</p>
+                            <p>หารากที่ 2 ($n = 2$, $k = 0, 1$) โดยใช้ $\sqrt{r} = \sqrt{2}$:</p>
+                            <ul class="list-disc pl-6 space-y-1.5">
+                                <li><strong>เมื่อ $k = 0$:</strong> $z_0 = \sqrt{2}\left(\cos\frac{\pi}{3} + i\sin\frac{\pi}{3}\right) = \sqrt{2}\left(\frac{1}{2} + \frac{\sqrt{3}}{2}i\right) = \mathbf{\frac{\sqrt{2}}{2} + \frac{\sqrt{6}}{2}i}$</li>
+                                <li><strong>เมื่อ $k = 1$:</strong> $z_1 = \sqrt{2}\left(\cos\frac{4\pi}{3} + i\sin\frac{4\pi}{3}\right) = \sqrt{2}\left(-\frac{1}{2} - \frac{\sqrt{3}}{2}i\right) = \mathbf{-\frac{\sqrt{2}}{2} - \frac{\sqrt{6}}{2}i}$</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Question 3 -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="p-5">
+                            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                                <div class="flex items-start gap-3">
+                                    <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-800 font-display font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">3</span>
+                                    <div class="text-slate-800 text-base leading-relaxed">
+                                        รากที่ 4 ทั้งหมดของ $-16$ บนระนาบเชิงซ้อนมีค่าเท่าใดบ้าง?
+                                    </div>
+                                </div>
+                                <button type="button" onclick="toggleSolution('sol-lab-3', this)" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-display text-xs sm:text-sm font-semibold shrink-0 transition self-start">
+                                    แสดงวิธีทำและเฉลย
+                                </button>
+                            </div>
+                        </div>
+                        <div id="sol-lab-3" class="hidden bg-indigo-50/50 border-t border-indigo-100 p-5 text-sm sm:text-base text-slate-700 space-y-2">
+                            <div class="font-display font-semibold text-indigo-900">แนวคิดและวิธีทำ:</div>
+                            <p>เขียน $-16$ ในรูปเชิงขั้วได้ $r = 16$ และ $\theta = \pi$ (หรือ $180^\circ$) และ $\sqrt[4]{16} = 2$</p>
+                            <p>มุมเริ่มต้น $k=0$ คือ $\frac{\pi}{4}$ และเพิ่มขึ้นทีละ $\frac{2\pi}{4} = \frac{\pi}{2}$:</p>
+                            <ul class="list-disc pl-6 space-y-1.5">
+                                <li>$z_0 = 2\left(\cos\frac{\pi}{4} + i\sin\frac{\pi}{4}\right) = \mathbf{\sqrt{2} + \sqrt{2}i}$</li>
+                                <li>$z_1 = 2\left(\cos\frac{3\pi}{4} + i\sin\frac{3\pi}{4}\right) = \mathbf{-\sqrt{2} + \sqrt{2}i}$</li>
+                                <li>$z_2 = 2\left(\cos\frac{5\pi}{4} + i\sin\frac{5\pi}{4}\right) = \mathbf{-\sqrt{2} - \sqrt{2}i}$</li>
+                                <li>$z_3 = 2\left(\cos\frac{7\pi}{4} + i\sin\frac{7\pi}{4}\right) = \mathbf{\sqrt{2} - \sqrt{2}i}$</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Question 4 -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="p-5">
+                            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                                <div class="flex items-start gap-3">
+                                    <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-800 font-display font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">4</span>
+                                    <div class="text-slate-800 text-base leading-relaxed">
+                                        จงแก้สมการพหุนาม $z^4 + 1 = 0$ ในระบบจำนวนเชิงซ้อนให้ครบทุกคำตอบ
+                                    </div>
+                                </div>
+                                <button type="button" onclick="toggleSolution('sol-lab-4', this)" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-display text-xs sm:text-sm font-semibold shrink-0 transition self-start">
+                                    แสดงวิธีทำและเฉลย
+                                </button>
+                            </div>
+                        </div>
+                        <div id="sol-lab-4" class="hidden bg-indigo-50/50 border-t border-indigo-100 p-5 text-sm sm:text-base text-slate-700 space-y-2">
+                            <div class="font-display font-semibold text-indigo-900">แนวคิดและวิธีทำ:</div>
+                            <p>จาก $z^4 + 1 = 0 \implies z^4 = -1$ คือการหารากที่ 4 ของ $-1 = 1(\cos\pi + i\sin\pi)$</p>
+                            <p>จะได้รัศมี $\sqrt[4]{1} = 1$ และมุม $\frac{\pi + 2k\pi}{4}$ สำหรับ $k = 0, 1, 2, 3$:</p>
+                            <ul class="list-disc pl-6 space-y-1.5">
+                                <li>$z_0 = \cos\frac{\pi}{4} + i\sin\frac{\pi}{4} = \mathbf{\frac{\sqrt{2}}{2} + \frac{\sqrt{2}}{2}i}$</li>
+                                <li>$z_1 = \cos\frac{3\pi}{4} + i\sin\frac{3\pi}{4} = \mathbf{-\frac{\sqrt{2}}{2} + \frac{\sqrt{2}}{2}i}$</li>
+                                <li>$z_2 = \cos\frac{5\pi}{4} + i\sin\frac{5\pi}{4} = \mathbf{-\frac{\sqrt{2}}{2} - \frac{\sqrt{2}}{2}i}$</li>
+                                <li>$z_3 = \cos\frac{7\pi}{4} + i\sin\frac{7\pi}{4} = \mathbf{\frac{\sqrt{2}}{2} - \frac{\sqrt{2}}{2}i}$</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Question 5 -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="p-5">
+                            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                                <div class="flex items-start gap-3">
+                                    <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-800 font-display font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">5</span>
+                                    <div class="text-slate-800 text-base leading-relaxed">
+                                        ถ้าทราบว่าหนึ่งในรากที่ 4 ของจำนวนเชิงซ้อน $z$ คือ $w_0 = 1 + \sqrt{3}i$ จงหารากที่เหลือทั้งหมดของ $z$
+                                    </div>
+                                </div>
+                                <button type="button" onclick="toggleSolution('sol-lab-5', this)" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-display text-xs sm:text-sm font-semibold shrink-0 transition self-start">
+                                    แสดงวิธีทำและเฉลย
+                                </button>
+                            </div>
+                        </div>
+                        <div id="sol-lab-5" class="hidden bg-indigo-50/50 border-t border-indigo-100 p-5 text-sm sm:text-base text-slate-700 space-y-2">
+                            <div class="font-display font-semibold text-indigo-900">แนวคิดและวิธีทำ:</div>
+                            <p>รากที่ 4 ทั้งหมดของ $z$ จะอยู่ห่างกันเชิงมุมทีละ $\frac{2\pi}{4} = \frac{\pi}{2}$ (หรือหมุนทวนเข็มนาฬิกาทีละ $90^\circ$ ซึ่งเทียบเท่ากับการคูณด้วย $i$)</p>
+                            <ul class="list-disc pl-6 space-y-1.5">
+                                <li><strong>รากที่ 2 ($w_1$):</strong> หมุนไป $90^\circ$ คือ $w_0 \cdot i = (1 + \sqrt{3}i)i = \mathbf{-\sqrt{3} + i}$</li>
+                                <li><strong>รากที่ 3 ($w_2$):</strong> หมุนไป $180^\circ$ คือ $-w_0 = \mathbf{-1 - \sqrt{3}i}$</li>
+                                <li><strong>รากที่ 4 ($w_3$):</strong> หมุนไป $270^\circ$ คือ $w_0 \cdot (-i) = \mathbf{\sqrt{3} - i}$</li>
+                            </ul>
+                            <p class="text-xs text-slate-500 pt-1">(หมายเหตุ: ค่าของ $z$ เดิมคือ $(1+\sqrt{3}i)^4 = -8 - 8\sqrt{3}i$)</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5: คำถามสรุป 5 ข้อ -->
+        <section id="wrapup-questions" class="bg-white">
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <div class="flex items-center gap-3 mb-2">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-display font-bold text-lg shadow-sm">
+                        5
+                    </div>
+                    <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-900">
+                        คำถามสรุปความคิดรวบยอด (5 ข้อ)
+                    </h2>
+                </div>
+                <p class="text-slate-600 text-sm sm:text-base mb-6">
+                    ทบทวนความเข้าใจเชิงมโนทัศน์และสมบัติสำคัญของรากจำนวนเชิงซ้อน
+                </p>
+
+                <div class="space-y-4">
+                    <!-- Summary Q1 -->
+                    <div class="bg-slate-50 rounded-2xl border border-slate-200 overflow-hidden">
+                        <div class="p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                            <div class="flex items-start gap-3">
+                                <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-800 font-display font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">1</span>
+                                <p class="text-slate-800 text-base leading-relaxed">
+                                    จำนวนเชิงซ้อนใดๆ (ที่ไม่ใช่ศูนย์) จะมีรากที่ $n$ ทั้งหมดกี่ราก และตำแหน่งบนระนาบเชิงซ้อนเรียงตัวกันอย่างไร?
+                                </p>
+                            </div>
+                            <button type="button" onclick="toggleSolution('sol-sum-1', this)" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-display text-xs sm:text-sm font-semibold shrink-0 transition self-start">
+                                ดูแนวคำตอบ
+                            </button>
+                        </div>
+                        <div id="sol-sum-1" class="hidden bg-emerald-50/60 border-t border-emerald-100 p-5 text-sm sm:text-base text-slate-700">
+                            <strong>แนวคำตอบ:</strong> มีทั้งหมด <strong>$n$ รากที่แตกต่างกัน</strong> โดยตำแหน่งของรากทั้งหมดจะวางตัวอยู่บน<strong>วงกลมที่มีจุดศูนย์กลางที่จุดกำเนิด $(0,0)$ รัศมี $\sqrt[n]{r}$</strong> และแบ่งเส้นรอบวงออกเป็น $n$ ส่วนเท่าๆ กัน (ห่างกันมุมละ $\frac{2\pi}{n}$ เรเดียน) เกิดเป็นจุดยอดของ<strong>รูปหลายเหลี่ยมด้านเท่ามุมเท่า $n$ เหลี่ยม</strong> (สำหรับ $n \ge 3$)
+                        </div>
+                    </div>
+
+                    <!-- Summary Q2 -->
+                    <div class="bg-slate-50 rounded-2xl border border-slate-200 overflow-hidden">
+                        <div class="p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                            <div class="flex items-start gap-3">
+                                <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-800 font-display font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">2</span>
+                                <p class="text-slate-800 text-base leading-relaxed">
+                                    ทฤษฎีบทมูลฐานของพีชคณิต (Fundamental Theorem of Algebra) กล่าวไว้ว่าอย่างไร และมีความสำคัญต่อจำนวนเชิงซ้อนอย่างไร?
+                                </p>
+                            </div>
+                            <button type="button" onclick="toggleSolution('sol-sum-2', this)" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-display text-xs sm:text-sm font-semibold shrink-0 transition self-start">
+                                ดูแนวคำตอบ
+                            </button>
+                        </div>
+                        <div id="sol-sum-2" class="hidden bg-emerald-50/60 border-t border-emerald-100 p-5 text-sm sm:text-base text-slate-700">
+                            <strong>แนวคำตอบ:</strong> กล่าวว่า <em>"สมการพหุนามดีกรี $n$ ($n \ge 1$) ใดๆ ที่มีสัมประสิทธิ์เป็นจำนวนเชิงซ้อน จะมีรากในระบบจำนวนเชิงซ้อนอย่างน้อย 1 ราก"</em> ซึ่งเมื่อใช้ร่วมกับการแยกตัวประกอบจะสรุปได้ว่าสมการพหุนามดีกรี $n$ มีรากทั้งหมด <strong>$n$ รากพอดี</strong> (นับรากซ้ำ) ความสำคัญคือแสดงให้เห็นว่าระบบจำนวนเชิงซ้อนมีสมบัติปิดทางพีชคณิต (Algebraically Closed) ทำให้สมการพหุนามทุกสมการหาคำตอบได้ครบถ้วนโดยไม่ต้องขยายระบบจำนวนอีก
+                        </div>
+                    </div>
+
+                    <!-- Summary Q3 -->
+                    <div class="bg-slate-50 rounded-2xl border border-slate-200 overflow-hidden">
+                        <div class="p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                            <div class="flex items-start gap-3">
+                                <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-800 font-display font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">3</span>
+                                <p class="text-slate-800 text-base leading-relaxed">
+                                    เมื่อนำรากที่ $n$ ทั้งหมดมาบวกกัน (สำหรับ $n \ge 2$) จะได้ผลลัพธ์เป็นเท่าใดเสมอ เพราะเหตุใด?
+                                </p>
+                            </div>
+                            <button type="button" onclick="toggleSolution('sol-sum-3', this)" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-display text-xs sm:text-sm font-semibold shrink-0 transition self-start">
+                                ดูแนวคำตอบ
+                            </button>
+                        </div>
+                        <div id="sol-sum-3" class="hidden bg-emerald-50/60 border-t border-emerald-100 p-5 text-sm sm:text-base text-slate-700">
+                            <strong>แนวคำตอบ:</strong> ได้ผลลัพธ์เท่ากับ <strong>$0$ เสมอ</strong> เพราะในทางเรขาคณิต เวกเตอร์ของรากทั้ง $n$ ตัวมีความยาวเท่ากันและกระจายตัวสมมาตรรอบจุดกำเนิด (จุดศูนย์ถ่วงของรูปหลายเหลี่ยมด้านเท่ามุมเท่าอยู่ที่จุด $(0,0)$) จึงหักล้างกันหมด และในทางพีชคณิต รากเหล่านั้นคือคำตอบของสมการ $w^n - z = 0$ ซึ่งมีสัมประสิทธิ์ของพจน์ $w^{n-1}$ เป็น $0$ ตามความสัมพันธ์ของเวียต (Vieta's Formulas) ผลบวกของรากจึงเป็น $0$
+                        </div>
+                    </div>
+
+                    <!-- Summary Q4 -->
+                    <div class="bg-slate-50 rounded-2xl border border-slate-200 overflow-hidden">
+                        <div class="p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                            <div class="flex items-start gap-3">
+                                <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-800 font-display font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">4</span>
+                                <p class="text-slate-800 text-base leading-relaxed">
+                                    การหารากที่ $n$ แตกต่างจากการยกกำลังด้วยทฤษฎีบทของเดอมัวร์ในแง่ของจำนวนคำตอบที่ได้อยู่อย่างไร?
+                                </p>
+                            </div>
+                            <button type="button" onclick="toggleSolution('sol-sum-4', this)" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-display text-xs sm:text-sm font-semibold shrink-0 transition self-start">
+                                ดูแนวคำตอบ
+                            </button>
+                        </div>
+                        <div id="sol-sum-4" class="hidden bg-emerald-50/60 border-t border-emerald-100 p-5 text-sm sm:text-base text-slate-700">
+                            <strong>แนวคำตอบ:</strong> การยกกำลังด้วยจำนวนเต็ม $z^n$ โดยใช้ทฤษฎีบทของเดอมัวร์จะให้<strong>ผลลัพธ์เพียงค่าเดียวเท่านั้น</strong> (Unique value) ในขณะที่การหารากที่ $n$ ของ $z$ (เมื่อ $z \neq 0$) จะให้<strong>คำตอบที่แตกต่างกันทั้งหมด $n$ ค่า</strong> (เนื่องจากการบวกมุมครบรอบ $2k\pi$ ก่อนหารด้วย $n$ ทำให้เกิดมุมที่ไม่ซ้ำกัน $n$ มุมในช่วง $[0, 2\pi)$)
+                        </div>
+                    </div>
+
+                    <!-- Summary Q5 -->
+                    <div class="bg-slate-50 rounded-2xl border border-slate-200 overflow-hidden">
+                        <div class="p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                            <div class="flex items-start gap-3">
+                                <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-800 font-display font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">5</span>
+                                <p class="text-slate-800 text-base leading-relaxed">
+                                    หากพหุนามมีสัมประสิทธิ์เป็นจำนวนจริง รากที่เป็นจำนวนเชิงซ้อน (ที่ไม่ใช่จำนวนจริง) มักจะมาในลักษณะใดเสมอ?
+                                </p>
+                            </div>
+                            <button type="button" onclick="toggleSolution('sol-sum-5', this)" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-display text-xs sm:text-sm font-semibold shrink-0 transition self-start">
+                                ดูแนวคำตอบ
+                            </button>
+                        </div>
+                        <div id="sol-sum-5" class="hidden bg-emerald-50/60 border-t border-emerald-100 p-5 text-sm sm:text-base text-slate-700">
+                            <strong>แนวคำตอบ:</strong> จะมาเป็น<strong>คู่สังยุค (Conjugate Pairs) เสมอ</strong> กล่าวคือ หาก $a + bi$ (เมื่อ $b \neq 0$) เป็นรากของสมการพหุนามที่มีสัมประสิทธิ์เป็นจำนวนจริง แล้วสังยุคของมันคือ $a - bi$ จะต้องเป็นรากของสมการนั้นด้วยเสมอ (บนระนาบเชิงซ้อนจุดรากจะสมมาตรกันข้ามแกนจริง $\text{Re}$)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 border-t border-slate-800">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
+            <div>
+                <span class="font-display font-semibold text-slate-200">แผนที่ 8: การหารากที่ $n$ ของจำนวนเชิงซ้อนและการแก้สมการพหุนาม</span>
+                <p class="text-slate-500 mt-0.5">สื่อการเรียนรู้คณิตศาสตร์เชิงโต้ตอบ • ระบบจำนวนเชิงซ้อน</p>
+            </div>
+            <div class="font-mono text-xs text-slate-500">
+                z_k = r^(1/n) cis((θ + 2kπ)/n)
+            </div>
+        </div>
+    </footer>
+
+    <!-- Interactive Logic & KaTeX Initialization -->
+    <script>
+        // State for the Complex Roots Visualizer
+        const state = {
+            n: 3,
+            r: 8,
+            thetaDeg: 90
+        };
+
+        const polygonNames = {
+            2: "เส้นตรงผ่านจุดกำเนิด (2 จุดสมมาตร)",
+            3: "รูปสามเหลี่ยมด้านเท่า (Equilateral Triangle)",
+            4: "รูปสี่เหลี่ยมจัตุรัส (Square)",
+            5: "รูปห้าเหลี่ยมด้านเท่ามุมเท่า (Regular Pentagon)",
+            6: "รูปหกเหลี่ยมด้านเท่ามุมเท่า (Regular Hexagon)",
+            8: "รูปแปดเหลี่ยมด้านเท่ามุมเท่า (Regular Octagon)"
+        };
+
+        // Helper: Toggle solution visibility
+        function toggleSolution(id, btn) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const isHidden = el.classList.contains('hidden');
+            if (isHidden) {
+                el.classList.remove('hidden');
+                btn.textContent = btn.textContent.includes('แนวคำตอบ') ? 'ซ่อนแนวคำตอบ' : 'ซ่อนวิธีทำและเฉลย';
+            } else {
+                el.classList.add('hidden');
+                btn.textContent = btn.textContent.includes('แนวคำตอบ') ? 'ดูแนวคำตอบ' : 'แสดงวิธีทำและเฉลย';
+            }
+        }
+
+        // Helper: Format angle in radians nicely as fraction of pi if possible
+        function formatPiFraction(deg) {
+            const normalized = ((deg % 360) + 360) % 360;
+            if (normalized === 0) return "0";
+            // GCD helper
+            const gcd = (a, b) => b === 0 ? a : gcd(b, a % b);
+            const g = gcd(normalized, 180);
+            const num = normalized / g;
+            const den = 180 / g;
+            if (den === 1) return num === 1 ? "π" : `${num}π`;
+            return num === 1 ? `π/${den}` : `${num}π/${den}`;
+        }
+
+        // Apply Preset values
+        function applyPreset(n, r, thetaDeg) {
+            state.n = n;
+            state.r = r;
+            state.thetaDeg = thetaDeg;
+
+            // Sync UI controls
+            document.getElementById('rSlider').value = r;
+            document.getElementById('thetaSlider').value = thetaDeg;
+
+            document.querySelectorAll('.n-btn').forEach(btn => {
+                const btnN = parseInt(btn.dataset.n, 10);
+                if (btnN === n) {
+                    btn.className = "n-btn py-2 rounded-lg font-mono text-sm font-semibold border border-indigo-600 bg-indigo-600 text-white shadow-sm transition";
+                } else {
+                    btn.className = "n-btn py-2 rounded-lg font-mono text-sm font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-indigo-50 transition";
+                }
+            });
+
+            updateVisualizer();
+        }
+
+        // Update calculations, UI labels, list, and canvas
+        function updateVisualizer() {
+            const { n, r, thetaDeg } = state;
+            const rootR = Math.pow(r, 1 / n);
+            const stepDeg = 360 / n;
+
+            // Update numeric displays
+            document.getElementById('nDisplay').textContent = n;
+            document.getElementById('rVal').textContent = r;
+            document.getElementById('rootRVal').textContent = rootR.toFixed(2);
+            document.getElementById('thetaDegVal').textContent = thetaDeg;
+            document.getElementById('thetaRadVal').textContent = formatPiFraction(thetaDeg);
+            document.getElementById('rootCountLabel').textContent = n;
+            document.getElementById('zSummaryLabel').textContent = `z = ${r} cis ${thetaDeg}°`;
+            document.getElementById('polygonShapeBadge').textContent = polygonNames[n] || `รูปหลายเหลี่ยมด้านเท่า ${n} เหลี่ยม`;
+            document.getElementById('stepAngleLabel').textContent = `${Number.isInteger(stepDeg) ? stepDeg : stepDeg.toFixed(1)}° (${formatPiFraction(stepDeg)})`;
+
+            // Calculate all n roots
+            const roots = [];
+            for (let k = 0; k < n; k++) {
+                const angleDeg = (thetaDeg + 360 * k) / n;
+                const angleRad = (angleDeg * Math.PI) / 180;
+                const re = rootR * Math.cos(angleRad);
+                const im = rootR * Math.sin(angleRad);
+                roots.push({
+                    k,
+                    angleDeg,
+                    angleRad,
+                    re,
+                    im
+                });
+            }
+
+            // Render roots list
+            const listContainer = document.getElementById('rootsListContainer');
+            listContainer.innerHTML = roots.map(root => {
+                const reStr = Math.abs(root.re) < 1e-10 ? "0.00" : root.re.toFixed(2);
+                const imAbs = Math.abs(root.im) < 1e-10 ? 0 : Math.abs(root.im);
+                const imSign = root.im < -1e-10 ? "-" : "+";
+                const degStr = Number.isInteger(root.angleDeg) ? `${root.angleDeg}°` : `${root.angleDeg.toFixed(1)}°`;
+                const badgeColor = root.k === 0
+                    ? "bg-amber-100 text-amber-800 border-amber-300"
+                    : "bg-cyan-50 text-cyan-800 border-cyan-200";
+
+                return `
+                    <div class="px-4 py-2.5 flex items-center justify-between gap-2 hover:bg-slate-50 transition">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 rounded border text-xs font-bold ${badgeColor}">z_${root.k}</span>
+                            <span class="text-slate-600 text-xs">${rootR.toFixed(2)} cis ${degStr}</span>
+                        </div>
+                        <div class="font-semibold text-slate-800 text-right">
+                            ${reStr} ${imSign} ${imAbs.toFixed(2)}i
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            drawCanvas(roots, rootR);
+        }
+
+        // Draw Argand Plane & Roots on HiDPI Canvas
+        function drawCanvas(roots, rootR) {
+            const canvas = document.getElementById('rootsCanvas');
+            const wrapper = document.getElementById('canvasWrapper');
+            if (!canvas || !wrapper) return;
+
+            const rect = wrapper.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            const width = rect.width;
+            const height = rect.height;
+
+            canvas.width = width * dpr;
+            canvas.height = height * dpr;
+
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+
+            // Clear background
+            ctx.fillStyle = '#020617';
+            ctx.fillRect(0, 0, width, height);
+
+            const cx = width / 2;
+            const cy = height / 2;
+
+            // Dynamic scale so max radius (up to 16^(1/2) = 4) fits comfortably
+            const maxVisibleUnits = Math.max(3.2, rootR * 1.35);
+            const scale = (Math.min(width, height) / 2) / maxVisibleUnits;
+
+            // 1. Draw Grid Lines
+            ctx.lineWidth = 1;
+            const gridStep = 1;
+            const maxGrid = Math.ceil(maxVisibleUnits);
+
+            for (let i = -maxGrid; i <= maxGrid; i += gridStep) {
+                const gx = cx + i * scale;
+                const gy = cy - i * scale;
+
+                ctx.strokeStyle = i === 0 ? '#475569' : '#1e293b';
+                ctx.lineWidth = i === 0 ? 1.5 : 1;
+
+                // Vertical line
+                ctx.beginPath();
+                ctx.moveTo(gx, 0);
+                ctx.lineTo(gx, height);
+                ctx.stroke();
+
+                // Horizontal line
+                ctx.beginPath();
+                ctx.moveTo(0, gy);
+                ctx.lineTo(width, gy);
+                ctx.stroke();
+
+                // Axis tick numbers
+                if (i !== 0 && Math.abs(i) <= Math.floor(maxVisibleUnits)) {
+                    ctx.fillStyle = '#64748b';
+                    ctx.font = '11px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(i.toString(), gx, cy + 14);
+                    ctx.textAlign = 'right';
+                    ctx.fillText(`${i}i`, cx - 6, gy + 4);
+                }
+            }
+
+            // Axis Labels (Re & Im)
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = 'bold 12px "Prompt", sans-serif';
+            ctx.textAlign = 'right';
+            ctx.fillText('Re (แกนจริง)', width - 12, cy - 8);
+            ctx.textAlign = 'left';
+            ctx.fillText('Im (แกนจินตภาพ)', cx + 10, 18);
+
+            // 2. Unit Circle Reference (r = 1) if rootR is noticeably different
+            if (Math.abs(rootR - 1) > 0.08) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(cx, cy, 1 * scale, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+                ctx.setLineDash([4, 4]);
+                ctx.lineWidth = 1;
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // 3. Root Circle (Radius = r^(1/n))
+            const radiusPx = rootR * scale;
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(cx, cy, radiusPx, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+            ctx.setLineDash([6, 4]);
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            ctx.restore();
+
+            // 4. Polygon connecting the n roots
+            if (roots.length >= 2) {
+                ctx.save();
+                ctx.beginPath();
+                roots.forEach((pt, idx) => {
+                    const px = cx + pt.re * scale;
+                    const py = cy - pt.im * scale;
+                    if (idx === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                });
+                ctx.closePath();
+                ctx.fillStyle = 'rgba(99, 102, 241, 0.16)';
+                ctx.fill();
+                ctx.strokeStyle = '#818cf8';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // 5. Vectors from origin & Root Points
+            roots.forEach((pt) => {
+                const px = cx + pt.re * scale;
+                const py = cy - pt.im * scale;
+                const isPrimary = pt.k === 0;
+
+                // Vector line
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.lineTo(px, py);
+                ctx.strokeStyle = isPrimary ? 'rgba(251, 191, 36, 0.8)' : 'rgba(34, 211, 238, 0.45)';
+                ctx.lineWidth = isPrimary ? 2 : 1.25;
+                ctx.stroke();
+
+                // Angle arc for z_0
+                if (isPrimary && pt.angleRad > 0.02) {
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, Math.min(28, radiusPx * 0.35), 0, -pt.angleRad, true);
+                    ctx.strokeStyle = '#fbbf24';
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+                }
+
+                // Point glow & dot
+                ctx.beginPath();
+                ctx.arc(px, py, isPrimary ? 7 : 5.5, 0, Math.PI * 2);
+                ctx.fillStyle = isPrimary ? '#fbbf24' : '#22d3ee';
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#020617';
+                ctx.stroke();
+
+                // Label z_k outside circle
+                const labelDist = radiusPx + 18;
+                const lx = cx + Math.cos(pt.angleRad) * labelDist;
+                const ly = cy - Math.sin(pt.angleRad) * labelDist;
+
+                ctx.fillStyle = isPrimary ? '#fde68a' : '#e0f2fe';
+                ctx.font = 'bold 12px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(`z${pt.k}`, lx, ly);
+            });
+        }
+
+        // Event Listeners & Initialization
+        document.addEventListener('DOMContentLoaded', () => {
+            // Render all math using KaTeX auto-render
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false },
+                        { left: '\\(', right: '\\)', display: false },
+                        { left: '\\[', right: '\\]', display: true }
+                    ],
+                    throwOnError: false
+                });
+            }
+
+            // n-button clicks
+            document.querySelectorAll('.n-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const newN = parseInt(btn.dataset.n, 10);
+                    applyPreset(newN, state.r, state.thetaDeg);
+                });
+            });
+
+            // r slider
+            document.getElementById('rSlider').addEventListener('input', (e) => {
+                state.r = parseInt(e.target.value, 10);
+                updateVisualizer();
+            });
+
+            // theta slider
+            document.getElementById('thetaSlider').addEventListener('input', (e) => {
+                state.thetaDeg = parseInt(e.target.value, 10);
+                updateVisualizer();
+            });
+
+            // Responsive resize redraw
+            window.addEventListener('resize', () => {
+                updateVisualizer();
+            });
+
+            // Initial draw
+            updateVisualizer();
+        });
+    </script>
+</body>
+</html>

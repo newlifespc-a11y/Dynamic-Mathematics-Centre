@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>แผนที่ 3: การบวก การลบ และการคูณเวกเตอร์ด้วยสเกลาร์ใน 2 มิติและ 3 มิติ</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Prompt, Sarabun & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- KaTeX for Mathematical Typography -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Three.js (r128) & OrbitControls -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'Sarabun', 'sans-serif'],
+            body: ['Sarabun', 'Prompt', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    .font-sarabun {
+      font-family: 'Sarabun', sans-serif;
+    }
+    /* Custom Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      outline: none;
+    }
+    input[type="range"].slider-u::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: #e11d48;
+      cursor: pointer;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(225, 29, 72, 0.45);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].slider-u::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    input[type="range"].slider-v::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: #2563eb;
+      cursor: pointer;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(37, 99, 235, 0.45);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].slider-v::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    input[type="range"].slider-k::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: #d97706;
+      cursor: pointer;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(217, 119, 6, 0.5);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].slider-k::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    .katex-display {
+      margin: 0.55rem 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+    #three-container canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      outline: none;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Toast Notification Box (Replaces alert) -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-4 opacity-0">
+    <div class="bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-xl border border-slate-700 flex items-center gap-3 max-w-sm">
+      <span id="toast-icon" class="text-emerald-400 text-lg font-bold">✓</span>
+      <p id="toast-message" class="text-sm font-medium leading-snug"></p>
+    </div>
+  </div>
+
+  <!-- Top Sticky Navigation Bar -->
+  <nav class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-600 text-white flex items-center justify-center font-bold shadow-sm text-sm">
+          $\vec{u}+\vec{v}$
+        </div>
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600 block">คณิตศาสตร์เพิ่มเติม • เวกเตอร์ในสามมิติ</span>
+          <span class="text-sm font-bold text-slate-800">แผนที่ 3: การบวก การลบ และการคูณด้วยสเกลาร์</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-4 text-xs sm:text-sm font-medium text-slate-600">
+        <a href="#section-summary" class="hover:text-indigo-600 transition px-2 py-1 rounded-lg hover:bg-indigo-50">สรุปเนื้อหา</a>
+        <a href="#section-model" class="hover:text-indigo-600 transition px-2 py-1 rounded-lg hover:bg-indigo-50">โมเดล 3D</a>
+        <a href="#section-experiment" class="hover:text-indigo-600 transition px-2 py-1 rounded-lg hover:bg-indigo-50">คำถามทดลอง</a>
+        <a href="#section-quiz" class="hover:text-indigo-600 transition px-2 py-1 rounded-lg hover:bg-indigo-50">คำถามสรุป</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 1. Header & Learning Objectives & Concept Summary -->
+  <header class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-6 sm:p-10 text-white shadow-xl relative overflow-hidden border border-indigo-500/20">
+      <!-- Decorative Dot Grid -->
+      <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(#93c5fd 1px, transparent 1px); background-size: 24px 24px;"></div>
+
+      <div class="relative z-10">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs sm:text-sm font-medium mb-4">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          สื่อการเรียนรู้คณิตศาสตร์เชิงโต้ตอบ • เวกเตอร์ใน 2 มิติและ 3 มิติ
+        </div>
+
+        <h1 class="text-2xl sm:text-4xl font-bold tracking-tight text-white leading-tight mb-3">
+          แผนที่ 3: การบวก การลบ และการคูณเวกเตอร์ด้วยสเกลาร์ใน 2 มิติและ 3 มิติ
+        </h1>
+        <p class="text-slate-300 font-sarabun text-base sm:text-lg max-w-3xl mb-7 leading-relaxed">
+          เรียนรู้การดำเนินการของเวกเตอร์ทั้งในเชิงเรขาคณิต (กฎรูปสามเหลี่ยมแบบหางต่อหัวและกฎรูปสี่เหลี่ยมด้านขนาน) และเชิงพีชคณิตในรูปเมทริกซ์หลัก พร้อมทดลองยืด หด และกลับทิศทางเวกเตอร์ด้วยสเกลาร์ $k$ แบบเห็นภาพจริง
+        </p>
+
+        <!-- Learning Objectives Card -->
+        <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-5 sm:p-6">
+          <h2 class="text-base sm:text-lg font-semibold text-amber-300 flex items-center gap-2 mb-3">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            จุดประสงค์การเรียนรู้ (Learning Objectives)
+          </h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="flex items-start gap-3 bg-slate-900/50 rounded-xl p-4 border border-white/10">
+              <span class="w-7 h-7 rounded-lg bg-indigo-500 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">1</span>
+              <p class="text-sm sm:text-base text-slate-100 leading-relaxed">
+                หาผลบวก ผลลบ และผลคูณของเวกเตอร์ด้วยสเกลาร์ทั้งในเชิงเรขาคณิตและเชิงพีชคณิตได้
+              </p>
+            </div>
+            <div class="flex items-start gap-3 bg-slate-900/50 rounded-xl p-4 border border-white/10">
+              <span class="w-7 h-7 rounded-lg bg-emerald-500 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">2</span>
+              <p class="text-sm sm:text-base text-slate-100 leading-relaxed">
+                อธิบายผลของการคูณเวกเตอร์ด้วยจำนวนจริงบวก ลบ และศูนย์ได้
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. Concept Summary Section -->
+  <section id="section-summary" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <div class="bg-white rounded-3xl shadow-sm border border-slate-200/90 p-6 sm:p-8">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-lg">
+          🧮
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">สรุปเนื้อหา (Concept Summary)</h2>
+          <p class="text-sm text-slate-500">กำหนด $\vec{u} = \begin{bmatrix} x_1 \\ y_1 \\ z_1 \end{bmatrix}$, $\vec{v} = \begin{bmatrix} x_2 \\ y_2 \\ z_2 \end{bmatrix}$ และจำนวนจริง $k$</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Card 1: Vector Addition & Subtraction -->
+        <div class="bg-gradient-to-br from-slate-50 to-indigo-50/50 rounded-2xl p-5 sm:p-6 border border-indigo-200/80 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-2.5 mb-3">
+              <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-xs flex items-center justify-center">1</span>
+              <h3 class="font-bold text-slate-900 text-base sm:text-lg">การบวกและการลบเวกเตอร์ ($\vec{u} \pm \vec{v}$)</h3>
+            </div>
+            <p class="font-sarabun text-slate-700 text-sm sm:text-base leading-relaxed mb-3">
+              <strong>เชิงพีชคณิต:</strong> นำองค์ประกอบในตำแหน่งเดียวกันมาบวกหรือลบกันโดยตรง (และ $\vec{u} - \vec{v} = \vec{u} + (-\vec{v})$):
+            </p>
+            <div class="bg-white rounded-xl py-3 px-4 border border-indigo-100 shadow-sm text-center text-slate-900 mb-4">
+              $$\vec{u} \pm \vec{v} = \begin{bmatrix} x_1 \\ y_1 \\ z_1 \end{bmatrix} \pm \begin{bmatrix} x_2 \\ y_2 \\ z_2 \end{bmatrix} = \begin{bmatrix} x_1 \pm x_2 \\ y_1 \pm y_2 \\ z_1 \pm z_2 \end{bmatrix}$$
+            </div>
+          </div>
+
+          <div class="bg-white/90 rounded-xl p-4 border border-slate-200/80 space-y-2 text-xs sm:text-sm font-sarabun text-slate-700">
+            <p class="font-semibold text-indigo-900">เชิงเรขาคณิต (Geometric Interpretation):</p>
+            <ul class="list-disc pl-5 space-y-1.5">
+              <li><strong>กฎรูปสามเหลี่ยมแบบหางต่อหัว (Tip-to-Tail):</strong> นำจุดเริ่มต้น (หาง) ของ $\vec{v}$ มาต่อที่จุดสิ้นสุด (หัว) ของ $\vec{u}$ เวกเตอร์ลัพธ์ $\vec{u} + \vec{v}$ จะลากจากหางของ $\vec{u}$ ไปยังหัวของ $\vec{v}$</li>
+              <li><strong>กฎรูปสี่เหลี่ยมด้านขนาน (Parallelogram Rule):</strong> นำหางของ $\vec{u}$ และ $\vec{v}$ มาวางที่จุดเดียวกันแล้วสร้างรูปสี่เหลี่ยมด้านขนาน เส้นทแยงมุมที่พุ่งออกจากจุดร่วมคือ $\vec{u} + \vec{v}$ และเส้นทแยงมุมอีกเส้นคือ $\vec{u} - \vec{v}$</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Card 2: Scalar Multiplication -->
+        <div class="bg-gradient-to-br from-slate-50 to-amber-50/50 rounded-2xl p-5 sm:p-6 border border-amber-200/80 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-2.5 mb-3">
+              <span class="w-7 h-7 rounded-lg bg-amber-600 text-white font-bold text-xs flex items-center justify-center">2</span>
+              <h3 class="font-bold text-slate-900 text-base sm:text-lg">การคูณเวกเตอร์ด้วยสเกลาร์ ($k\vec{u}$)</h3>
+            </div>
+            <p class="font-sarabun text-slate-700 text-sm sm:text-base leading-relaxed mb-3">
+              <strong>เชิงพีชคณิต:</strong> นำจำนวนจริง (สเกลาร์) $k$ คูณเข้ากับองค์ประกอบทุกตัวของเวกเตอร์ $\vec{u}$:
+            </p>
+            <div class="bg-white rounded-xl py-3 px-4 border border-amber-100 shadow-sm text-center text-slate-900 mb-4">
+              $$k\vec{u} = k\begin{bmatrix} x_1 \\ y_1 \\ z_1 \end{bmatrix} = \begin{bmatrix} kx_1 \\ ky_1 \\ kz_1 \end{bmatrix} \quad \text{โดยขนาดคือ } \|k\vec{u}\| = |k|\|\vec{u}\|$$
+            </div>
+          </div>
+
+          <div class="bg-white/90 rounded-xl p-4 border border-slate-200/80 space-y-2 text-xs sm:text-sm font-sarabun text-slate-700">
+            <p class="font-semibold text-amber-900">ผลของค่าสเกลาร์ $k$ ต่อขนาดและทิศทาง:</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+              <div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200">
+                <span class="font-bold text-emerald-800 block">หาก $k > 0$</span>
+                <span class="text-xs text-emerald-900">มี<strong>ทิศทางเดิม</strong> และยาวเป็น $k$ เท่าของ $\|\vec{u}\|$</span>
+              </div>
+              <div class="p-2.5 rounded-lg bg-rose-50 border border-rose-200">
+                <span class="font-bold text-rose-800 block">หาก $k < 0$</span>
+                <span class="text-xs text-rose-900">มี<strong>ทิศทางตรงข้าม</strong> และยาวเป็น $|k|$ เท่าของ $\|\vec{u}\|$</span>
+              </div>
+              <div class="p-2.5 rounded-lg bg-slate-100 border border-slate-300">
+                <span class="font-bold text-slate-800 block">หาก $k = 0$</span>
+                <span class="text-xs text-slate-700">ได้<strong>เวกเตอร์ศูนย์</strong> $0\vec{u} = \vec{0}$ (ขนาด $0$)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Interactive 3D Model: 3D Vector Operations Sandbox -->
+  <section id="section-model" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <div class="bg-white rounded-3xl shadow-sm border border-slate-200/90 p-6 sm:p-8">
+      <!-- Model Header -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-lg">
+            🧊
+          </div>
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Interactive 3D Sandbox</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">3D Vector Operations Sandbox</h2>
+          </div>
+        </div>
+
+        <!-- Mode Switcher Pills -->
+        <div class="flex flex-wrap items-center gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200">
+          <button id="mode-tip-btn" onclick="setDisplayMode('tip')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-indigo-600 text-white shadow-sm">
+            วิธีหางต่อหัว (Tip-to-Tail)
+          </button>
+          <button id="mode-para-btn" onclick="setDisplayMode('parallelogram')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer text-slate-700 hover:bg-white/80">
+            กฎสี่เหลี่ยมด้านขนาน (Parallelogram)
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Workspace Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left 7 Cols: 3D Viewport & Animation Controls -->
+        <div class="lg:col-span-7 flex flex-col gap-3">
+          <div class="relative w-full h-[400px] sm:h-[490px] rounded-2xl overflow-hidden border border-slate-300 bg-slate-950 shadow-inner">
+            <div id="three-container" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+
+            <!-- Top Overlay Controls: Camera 3D / 2D & Subtraction Toggle -->
+            <div class="absolute top-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 z-10 pointer-events-none">
+              <div class="flex flex-wrap gap-1.5 pointer-events-auto">
+                <button onclick="setCamera3D()" class="bg-slate-900/85 hover:bg-slate-800 text-white text-xs font-medium px-3 py-1.5 rounded-xl border border-white/15 backdrop-blur-md transition cursor-pointer">
+                  มุมมอง 3D
+                </button>
+                <button onclick="setCamera2D()" class="bg-slate-900/85 hover:bg-slate-800 text-emerald-300 text-xs font-medium px-3 py-1.5 rounded-xl border border-emerald-400/30 backdrop-blur-md transition cursor-pointer">
+                  มุมมอง 2D (ระนาบ XY)
+                </button>
+              </div>
+
+              <div class="flex flex-wrap gap-1.5 pointer-events-auto">
+                <button id="btn-swap-order" onclick="toggleAddOrder()" class="bg-indigo-950/90 hover:bg-indigo-900 text-indigo-200 text-xs font-medium px-3 py-1.5 rounded-xl border border-indigo-400/30 backdrop-blur-md transition cursor-pointer">
+                  ลำดับ: $k\vec{u} + \vec{v}$
+                </button>
+                <button id="btn-toggle-sub" onclick="toggleSubtractionVector()" class="bg-slate-900/85 hover:bg-slate-800 text-purple-300 text-xs font-medium px-3 py-1.5 rounded-xl border border-purple-400/30 backdrop-blur-md transition cursor-pointer">
+                  เวกเตอร์ผลลบ ($k\vec{u}-\vec{v}$): ปิด
+                </button>
+              </div>
+            </div>
+
+            <!-- Bottom Color Legend -->
+            <div class="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 bg-slate-900/85 backdrop-blur-md text-white px-3.5 py-2 rounded-xl border border-white/10 text-xs pointer-events-none">
+              <div class="flex flex-wrap items-center gap-3">
+                <span class="flex items-center gap-1.5"><span class="w-3 h-1 bg-rose-500 inline-block rounded"></span> $k\vec{u}$</span>
+                <span class="flex items-center gap-1.5"><span class="w-3 h-1 bg-blue-500 inline-block rounded"></span> $\vec{v}$</span>
+                <span class="flex items-center gap-1.5"><span class="w-3 h-1 bg-emerald-400 inline-block rounded"></span> ผลบวก ($k\vec{u}+\vec{v}$)</span>
+                <span class="flex items-center gap-1.5"><span class="w-3 h-1 bg-purple-400 inline-block rounded"></span> ผลลบ ($k\vec{u}-\vec{v}$)</span>
+              </div>
+              <span class="text-slate-400 hidden sm:inline">ลากเมาส์หมุน 360° • ซูมด้วยลูกกลิ้ง</span>
+            </div>
+          </div>
+
+          <!-- Animation & Quick Preset Action Bar -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button onclick="playSlideAnimation()" class="py-3 px-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-semibold text-sm shadow-md transition cursor-pointer flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />
+              </svg>
+              <span>เล่นแอนิเมชันเลื่อนขนานเวกเตอร์</span>
+            </button>
+            <button onclick="resetDefaultVectors()" class="py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm border border-slate-200 transition cursor-pointer flex items-center justify-center gap-2">
+              <span>↺ รีเซ็ตค่าเวกเตอร์เริ่มต้น</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right 5 Cols: Sliders (u, v, k) & Real-time KaTeX Math Readout -->
+        <div class="lg:col-span-5 flex flex-col justify-between gap-3.5">
+          <!-- Scalar k Control Card -->
+          <div class="bg-amber-50/80 rounded-2xl p-4 border border-amber-200/90">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-bold text-slate-900 text-sm">สเกลาร์ $k$ (คูณเวกเตอร์ $\vec{u}$)</span>
+              <span id="k-status-pill" class="text-xs font-semibold px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-900">k = 1.0 (ทิศทางเดิม)</span>
+            </div>
+            <div class="flex items-center gap-3 mb-2.5">
+              <label class="w-8 text-xs font-mono font-bold text-amber-800">$k$ =</label>
+              <input type="range" id="k-slider" min="-3" max="3" step="0.1" value="1" oninput="syncScalarK(this.value)" class="flex-1 slider-k">
+              <input type="number" id="k-num" min="-3" max="3" step="0.1" value="1" oninput="syncScalarK(this.value)" class="w-16 text-center font-mono text-sm font-bold bg-white border border-amber-300 rounded-lg py-1">
+            </div>
+            <!-- Quick k preset pills -->
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] text-slate-500 mr-1">ค่าลัด:</span>
+              <button onclick="syncScalarK(-2)" class="px-2 py-0.5 rounded-md bg-white border border-amber-200 hover:bg-amber-100 text-xs font-mono font-semibold text-slate-700 cursor-pointer">-2</button>
+              <button onclick="syncScalarK(-1)" class="px-2 py-0.5 rounded-md bg-white border border-amber-200 hover:bg-amber-100 text-xs font-mono font-semibold text-slate-700 cursor-pointer">-1</button>
+              <button onclick="syncScalarK(0)" class="px-2 py-0.5 rounded-md bg-white border border-amber-200 hover:bg-amber-100 text-xs font-mono font-semibold text-slate-700 cursor-pointer">0</button>
+              <button onclick="syncScalarK(0.5)" class="px-2 py-0.5 rounded-md bg-white border border-amber-200 hover:bg-amber-100 text-xs font-mono font-semibold text-slate-700 cursor-pointer">0.5</button>
+              <button onclick="syncScalarK(1)" class="px-2 py-0.5 rounded-md bg-white border border-amber-200 hover:bg-amber-100 text-xs font-mono font-semibold text-slate-700 cursor-pointer">1</button>
+              <button onclick="syncScalarK(2)" class="px-2 py-0.5 rounded-md bg-white border border-amber-200 hover:bg-amber-100 text-xs font-mono font-semibold text-slate-700 cursor-pointer">2</button>
+            </div>
+          </div>
+
+          <!-- Vector u and Vector v Sliders Side-by-Side -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Vector u -->
+            <div class="bg-rose-50/70 rounded-2xl p-3.5 border border-rose-200/80">
+              <div class="font-bold text-rose-900 text-xs sm:text-sm mb-2 flex items-center justify-between">
+                <span>เวกเตอร์ $\vec{u}$</span>
+                <span class="font-mono text-[11px] text-rose-600">[x₁, y₁, z₁]ᵀ</span>
+              </div>
+              <div class="space-y-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-mono font-bold text-slate-600 w-5">$x_1$</span>
+                  <input type="range" id="ux-slider" min="-4" max="4" step="0.5" value="2" oninput="syncVec('u', 'x', this.value)" class="flex-1 slider-u">
+                  <input type="number" id="ux-num" min="-4" max="4" step="0.5" value="2" oninput="syncVec('u', 'x', this.value)" class="w-12 text-center font-mono text-xs font-semibold bg-white border border-rose-200 rounded py-0.5">
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-mono font-bold text-slate-600 w-5">$y_1$</span>
+                  <input type="range" id="uy-slider" min="-4" max="4" step="0.5" value="1" oninput="syncVec('u', 'y', this.value)" class="flex-1 slider-u">
+                  <input type="number" id="uy-num" min="-4" max="4" step="0.5" value="1" oninput="syncVec('u', 'y', this.value)" class="w-12 text-center font-mono text-xs font-semibold bg-white border border-rose-200 rounded py-0.5">
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-mono font-bold text-slate-600 w-5">$z_1$</span>
+                  <input type="range" id="uz-slider" min="-4" max="4" step="0.5" value="1" oninput="syncVec('u', 'z', this.value)" class="flex-1 slider-u">
+                  <input type="number" id="uz-num" min="-4" max="4" step="0.5" value="1" oninput="syncVec('u', 'z', this.value)" class="w-12 text-center font-mono text-xs font-semibold bg-white border border-rose-200 rounded py-0.5">
+                </div>
+              </div>
+            </div>
+
+            <!-- Vector v -->
+            <div class="bg-blue-50/70 rounded-2xl p-3.5 border border-blue-200/80">
+              <div class="font-bold text-blue-900 text-xs sm:text-sm mb-2 flex items-center justify-between">
+                <span>เวกเตอร์ $\vec{v}$</span>
+                <span class="font-mono text-[11px] text-blue-600">[x₂, y₂, z₂]ᵀ</span>
+              </div>
+              <div class="space-y-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-mono font-bold text-slate-600 w-5">$x_2$</span>
+                  <input type="range" id="vx-slider" min="-4" max="4" step="0.5" value="-1" oninput="syncVec('v', 'x', this.value)" class="flex-1 slider-v">
+                  <input type="number" id="vx-num" min="-4" max="4" step="0.5" value="-1" oninput="syncVec('v', 'x', this.value)" class="w-12 text-center font-mono text-xs font-semibold bg-white border border-blue-200 rounded py-0.5">
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-mono font-bold text-slate-600 w-5">$y_2$</span>
+                  <input type="range" id="vy-slider" min="-4" max="4" step="0.5" value="2" oninput="syncVec('v', 'y', this.value)" class="flex-1 slider-v">
+                  <input type="number" id="vy-num" min="-4" max="4" step="0.5" value="2" oninput="syncVec('v', 'y', this.value)" class="w-12 text-center font-mono text-xs font-semibold bg-white border border-blue-200 rounded py-0.5">
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-mono font-bold text-slate-600 w-5">$z_2$</span>
+                  <input type="range" id="vz-slider" min="-4" max="4" step="0.5" value="2" oninput="syncVec('v', 'z', this.value)" class="flex-1 slider-v">
+                  <input type="number" id="vz-num" min="-4" max="4" step="0.5" value="2" oninput="syncVec('v', 'z', this.value)" class="w-12 text-center font-mono text-xs font-semibold bg-white border border-blue-200 rounded py-0.5">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Real-Time KaTeX Calculation Panel -->
+          <div class="bg-slate-900 text-white rounded-2xl p-4 border border-slate-800 shadow-md">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-2.5">
+              <span class="text-xs font-semibold uppercase tracking-wider text-amber-400">ผลลัพธ์เชิงพีชคณิตแบบเรียลไทม์</span>
+              <span id="area-readout" class="text-xs font-mono text-cyan-300">พื้นที่ ▱ = 6.71 ตร.หน่วย</span>
+            </div>
+
+            <div id="katex-live-output" class="overflow-x-auto text-xs sm:text-sm py-1 text-slate-100">
+              <!-- Populated dynamically via KaTeX -->
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 mt-2 pt-2 border-t border-slate-800 text-[11px] font-mono text-center">
+              <div class="bg-slate-800/80 rounded-lg py-1.5 px-2">
+                <span class="text-rose-300 block">$\|k\vec{u}\|$</span>
+                <span id="mag-ku" class="font-bold text-white">2.45</span>
+              </div>
+              <div class="bg-slate-800/80 rounded-lg py-1.5 px-2">
+                <span class="text-emerald-300 block">$\|k\vec{u}+\vec{v}\|$</span>
+                <span id="mag-sum" class="font-bold text-white">4.36</span>
+              </div>
+              <div class="bg-slate-800/80 rounded-lg py-1.5 px-2">
+                <span class="text-purple-300 block">$\|k\vec{u}-\vec{v}\|$</span>
+                <span id="mag-diff" class="font-bold text-white">3.32</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Post-Experiment Questions (5 Questions) -->
+  <section id="section-experiment" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <div class="bg-white rounded-3xl shadow-sm border border-slate-200/90 p-6 sm:p-8">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-lg">
+          🔬
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">คำถามหลังการทดลอง (5 ข้อ)</h2>
+          <p class="text-sm text-slate-500">คลิก "ตั้งค่าในโมเดล 3D" เพื่อจำลองสถานการณ์แต่ละข้อ แล้วกดดูแนวคำตอบ</p>
+        </div>
+      </div>
+
+      <div class="space-y-5">
+        <!-- Exp Q1 -->
+        <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200/80">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <h3 class="font-semibold text-slate-800 text-base">
+              <span class="text-indigo-600 font-bold mr-1">ข้อที่ 1.</span>
+              ในโหมด "กฎสี่เหลี่ยมด้านขนาน" เส้นทแยงมุมเส้นใดแทนเวกเตอร์ $\vec{u} + \vec{v}$ และเส้นทแยงมุมอีกเส้นหนึ่งแทนเวกเตอร์ใด?
+            </h3>
+            <button onclick="runExpSetup(1)" class="shrink-0 text-xs font-medium px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-300 transition cursor-pointer">
+              ตั้งค่าในโมเดล 3D
+            </button>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input type="text" placeholder="พิมพ์ข้อสังเกตของคุณเกี่ยวกับเส้นทแยงมุมทั้งสอง..." class="flex-1 bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <button onclick="toggleExpAnswer(1)" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition cursor-pointer shrink-0">
+              ดูแนวคำตอบ
+            </button>
+          </div>
+          <div id="exp-ans-1" class="hidden mt-3 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-950 font-sarabun">
+            <strong>แนวคำตอบ:</strong>
+            <ul class="list-disc pl-5 space-y-1 mt-1">
+              <li><strong>เส้นทแยงมุมหลักที่พุ่งออกจากจุดเริ่มต้นร่วม (Origin):</strong> แทนเวกเตอร์ผลบวก <strong>$\vec{u} + \vec{v}$</strong></li>
+              <li><strong>เส้นทแยงมุมอีกเส้นหนึ่ง (ที่เชื่อมระหว่างปลายลูกศรของ $\vec{v}$ ไปยังปลายลูกศรของ $\vec{u}$):</strong> แทนเวกเตอร์ผลลบ <strong>$\vec{u} - \vec{v}$</strong> (หรือหากชี้จากปลาย $\vec{u}$ ไปปลาย $\vec{v}$ จะแทน $\vec{v} - \vec{u}$)</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Exp Q2 -->
+        <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200/80">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <h3 class="font-semibold text-slate-800 text-base">
+              <span class="text-indigo-600 font-bold mr-1">ข้อที่ 2.</span>
+              เมื่อปรับแถบเลื่อนสเกลาร์ $k$ จาก $1$ ลดลงเรื่อยๆ จนผ่าน $0$ ไปถึง $-2$ ความยาวและทิศทางของเวกเตอร์ $k\vec{u}$ เปลี่ยนแปลงอย่างไรบ้าง?
+            </h3>
+            <button onclick="runExpSetup(2)" class="shrink-0 text-xs font-medium px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-300 transition cursor-pointer">
+              ตั้งค่าในโมเดล 3D
+            </button>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input type="text" placeholder="พิมพ์การเปลี่ยนแปลงช่วง k > 0, k = 0 และ k < 0..." class="flex-1 bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <button onclick="toggleExpAnswer(2)" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition cursor-pointer shrink-0">
+              ดูแนวคำตอบ
+            </button>
+          </div>
+          <div id="exp-ans-2" class="hidden mt-3 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-950 font-sarabun">
+            <strong>แนวคำตอบ:</strong>
+            <ul class="list-disc pl-5 space-y-1 mt-1">
+              <li><strong>ช่วง $1 \to 0$ ($0 < k \le 1$):</strong> เวกเตอร์ $k\vec{u}$ หดสั้นลงเรื่อยๆ แต่ยังคงมี <strong>ทิศทางเดียวกับ $\vec{u}$</strong></li>
+              <li><strong>เมื่อ $k = 0$:</strong> ความยาวหดเหลือ $0$ หน่วย กลายเป็น <strong>เวกเตอร์ศูนย์ $\vec{0}$</strong> (ไม่มีทิศทาง)</li>
+              <li><strong>ช่วง $0 \to -2$ ($k < 0$):</strong> เวกเตอร์ <strong>พลิกกลับทิศทางตรงข้าม</strong> กับ $\vec{u}$ และยืดยาวขึ้นเรื่อยๆ จนเมื่อ $k = -2$ จะมีขนาดเป็น $2$ เท่าของ $\|\vec{u}\|$ ในทิศทางตรงข้าม</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Exp Q3 -->
+        <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200/80">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <h3 class="font-semibold text-slate-800 text-base">
+              <span class="text-indigo-600 font-bold mr-1">ข้อที่ 3.</span>
+              หากกำหนดให้ $\vec{u}$ และ $\vec{v}$ มีขนาดเท่ากันแต่ทิศทางตรงข้ามกัน เวกเตอร์ลัพธ์ $\vec{u} + \vec{v}$ ในโมเดลจะมีลักษณะอย่างไร?
+            </h3>
+            <button onclick="runExpSetup(3)" class="shrink-0 text-xs font-medium px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-300 transition cursor-pointer">
+              ตั้งค่าในโมเดล 3D
+            </button>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input type="text" placeholder="พิมพ์ลักษณะของเวกเตอร์ลัพธ์ u + v..." class="flex-1 bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <button onclick="toggleExpAnswer(3)" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition cursor-pointer shrink-0">
+              ดูแนวคำตอบ
+            </button>
+          </div>
+          <div id="exp-ans-3" class="hidden mt-3 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-950 font-sarabun">
+            <strong>แนวคำตอบ:</strong> เมื่อนำมาต่อกันแบบหางต่อหัว ปลายลูกศรของ $\vec{v}$ จะย้อนกลับมาทับที่จุดเริ่มต้น (หาง) ของ $\vec{u}$ พอดี ทำให้เวกเตอร์ลัพธ์ $\vec{u} + \vec{v} = \vec{0}$ กลายเป็น <strong>เวกเตอร์ศูนย์ (Zero Vector)</strong> ที่มีขนาด $0$ หน่วย ปรากฏเป็นจุดอยู่ที่จุดกำเนิด
+          </div>
+        </div>
+
+        <!-- Exp Q4 -->
+        <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200/80">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <h3 class="font-semibold text-slate-800 text-base">
+              <span class="text-indigo-600 font-bold mr-1">ข้อที่ 4.</span>
+              การสลับลำดับการบวกจาก $\vec{u} + \vec{v}$ เป็น $\vec{v} + \vec{u}$ ในโหมดหางต่อหัว ทำให้จุดสิ้นสุดของเวกเตอร์ลัพธ์เปลี่ยนไปหรือไม่?
+            </h3>
+            <button onclick="runExpSetup(4)" class="shrink-0 text-xs font-medium px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-300 transition cursor-pointer">
+              สลับลำดับในโมเดล 3D
+            </button>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input type="text" placeholder="พิมพ์คำตอบเกี่ยวกับสมบัติการสลับที่ของการบวกเวกเตอร์..." class="flex-1 bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <button onclick="toggleExpAnswer(4)" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition cursor-pointer shrink-0">
+              ดูแนวคำตอบ
+            </button>
+          </div>
+          <div id="exp-ans-4" class="hidden mt-3 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-950 font-sarabun">
+            <strong>แนวคำตอบ:</strong> <strong>ไม่เปลี่ยนไป (จุดสิ้นสุดอยู่ที่เดิมทุกประการ)</strong> แม้เส้นทางเดินแบบหางต่อหัวจะเปลี่ยนไปอีกด้านหนึ่งของรูปสี่เหลี่ยมด้านขนาน แต่เวกเตอร์ลัพธ์ทั้งสองเส้นทางยังคงชี้ไปยังจุดเดียวกัน แสดงถึง <strong>สมบัติการสลับที่ของการบวกเวกเตอร์ ($\vec{u} + \vec{v} = \vec{v} + \vec{u}$)</strong>
+          </div>
+        </div>
+
+        <!-- Exp Q5 -->
+        <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200/80">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <h3 class="font-semibold text-slate-800 text-base">
+              <span class="text-indigo-600 font-bold mr-1">ข้อที่ 5.</span>
+              เมื่อปรับค่า $k = 0.5$ พื้นที่ของรูปสี่เหลี่ยมด้านขนานที่เกิดจาก $k\vec{u}$ และ $\vec{v}$ เปลี่ยนแปลงไปอย่างไรเมื่อเทียบกับตอน $k = 1$?
+            </h3>
+            <button onclick="runExpSetup(5)" class="shrink-0 text-xs font-medium px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-300 transition cursor-pointer">
+              ตั้งค่า k = 0.5 ในโมเดล
+            </button>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input type="text" placeholder="พิมพ์การเปลี่ยนแปลงของพื้นที่รูปสี่เหลี่ยมด้านขนาน..." class="flex-1 bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <button onclick="toggleExpAnswer(5)" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition cursor-pointer shrink-0">
+              ดูแนวคำตอบ
+            </button>
+          </div>
+          <div id="exp-ans-5" class="hidden mt-3 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-950 font-sarabun">
+            <strong>แนวคำตอบ:</strong> พื้นที่ของรูปสี่เหลี่ยมด้านขนานจะ <strong>ลดลงเหลือครึ่งหนึ่ง ($0.5$ เท่า)</strong> ของพื้นที่เดิมตอน $k = 1$ เนื่องจากฐานของรูปสี่เหลี่ยมด้านขนานหดสั้นลงเหลือ $0.5\|\vec{u}\|$ ในขณะที่มุมระหว่างเวกเตอร์และความยาวด้าน $\vec{v}$ ยังคงเท่าเดิม (ตามสมบัติ $\|k\vec{u} \times \vec{v}\| = |k|\|\vec{u} \times \vec{v}\|$)
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Summary Assessment Quiz (5 Questions with Step-by-Step Solutions) -->
+  <section id="section-quiz" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <div class="bg-white rounded-3xl shadow-sm border border-slate-200/90 p-6 sm:p-8">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-100">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-lg">
+            📝
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">คำถามสรุป (5 ข้อ)</h2>
+            <p class="text-sm text-slate-500">แบบทดสอบวัดความเข้าใจ พร้อมตรวจคำตอบอัตโนมัติและแสดงวิธีทำละเอียดทีละขั้น</p>
+          </div>
+        </div>
+        <div id="quiz-score-badge" class="hidden px-4 py-2 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-900 font-bold text-sm">
+          คะแนนของคุณ: <span id="quiz-score-text">0 / 5</span>
+        </div>
+      </div>
+
+      <div id="quiz-container" class="space-y-6">
+        <!-- Quiz 1 -->
+        <div class="quiz-item bg-slate-50/80 rounded-2xl p-5 border border-slate-200" data-q="1" data-answer="C">
+          <p class="font-semibold text-slate-900 text-base mb-3">
+            <span class="inline-block bg-slate-800 text-white text-xs font-bold px-2.5 py-1 rounded-lg mr-2">ข้อ 1</span>
+            กำหนด $\vec{u} = \begin{bmatrix} 2 \\ -1 \\ 4 \end{bmatrix}$ และ $\vec{v} = \begin{bmatrix} -3 \\ 5 \\ 1 \end{bmatrix}$ จงหา $2\vec{u} - \vec{v}$
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-sm">
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+              <input type="radio" name="q1" value="A" class="w-4 h-4 accent-indigo-600">
+              <span>ก. $\begin{bmatrix} 1 \\ -7 \\ 7 \end{bmatrix}$</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+              <input type="radio" name="q1" value="B" class="w-4 h-4 accent-indigo-600">
+              <span>ข. $\begin{bmatrix} 7 \\ 3 \\ 9 \end{bmatrix}$</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+              <input type="radio" name="q1" value="C" class="w-4 h-4 accent-indigo-600">
+              <span>ค. $\begin{bmatrix} 7 \\ -7 \\ 7 \end{bmatrix}$</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+              <input type="radio" name="q1" value="D" class="w-4 h-4 accent-indigo-600">
+              <span>ง. $\begin{bmatrix} -1 \\ -7 \\ 7 \end{bmatrix}$</span>
+            </label>
+          </div>
+          <div class="quiz-feedback hidden mt-3 p-4 rounded-xl text-sm font-sarabun"></div>
+        </div>
+
+        <!-- Quiz 2 -->
+        <div class="quiz-item bg-slate-50/80 rounded-2xl p-5 border border-slate-200" data-q="2" data-answer="B">
+          <p class="font-semibold text-slate-900 text-base mb-3">
+            <span class="inline-block bg-slate-800 text-white text-xs font-bold px-2.5 py-1 rounded-lg mr-2">ข้อ 2</span>
+            จงหาค่า $a, b, c$ ที่ทำให้ $\begin{bmatrix} a \\ 2 \\ -1 \end{bmatrix} + 3\begin{bmatrix} 1 \\ b \\ c \end{bmatrix} = \begin{bmatrix} 5 \\ -4 \\ 5 \end{bmatrix}$
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-sm">
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+              <input type="radio" name="q2" value="A" class="w-4 h-4 accent-indigo-600">
+              <span>ก. $a = 2, b = 2, c = 2$</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+              <input type="radio" name="q2" value="B" class="w-4 h-4 accent-indigo-600">
+              <span>ข. $a = 2, b = -2, c = 2$</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+              <input type="radio" name="q2" value="C" class="w-4 h-4 accent-indigo-600">
+              <span>ค. $a = 4, b = -2, c = 2$</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+              <input type="radio" name="q2" value="D" class="w-4 h-4 accent-indigo-600">
+              <span>ง. $a = 2, b = -2, c = -2$</span>
+            </label>
+          </div>
+          <div class="quiz-feedback hidden mt-3 p-4 rounded-xl text-sm font-sarabun"></div>
+        </div>
+
+        <!-- Quiz 3 -->
+        <div class="quiz-item bg-slate-50/80 rounded-2xl p-5 border border-slate-200" data-q="3" data-answer="D">
+          <p class="font-semibold text-slate-900 text-base mb-3">
+            <span class="inline-block bg-slate-800 text-white text-xs font-bold px-2.5 py-1 rounded-lg mr-2">ข้อ 3</span>
+            กำหนด $\vec{a}$ มีขนาด $4$ หน่วย เวกเตอร์ $-2.5\vec{a}$ มีขนาดกี่หน่วย และมีทิศทางอย่างไรเทียบกับ $\vec{a}$?
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+              <input type="radio" name="q3" value="A" class="w-4 h-4 accent-indigo-600">
+              <span>ก. ขนาด $-10$ หน่วย และมีทิศทางตรงข้ามกับ $\vec{a}$</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+              <input type="radio" name="q3" value="B" class="w-4 h-4 accent-indigo-600">
+              <span>ข. ขนาด $10$ หน่วย และมีทิศทางเดียวกับ $\vec{a}$</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+              <input type="radio" name="q3" value="C" class="w-4 h-4 accent-indigo-600">
+              <span>ค. ขนาด $1.5$ หน่วย และมีทิศทางตรงข้ามกับ $\vec{a}$</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+              <input type="radio" name="q3" value="D" class="w-4 h-4 accent-indigo-600">
+              <span>ง. ขนาด $10$ หน่วย และมีทิศทางตรงข้ามกับ $\vec{a}$</span>
+            </label>
+          </div>
+          <div class="quiz-feedback hidden mt-3 p-4 rounded-xl text-sm font-sarabun"></div>
+        </div>
+
+        <!-- Quiz 4 -->
+        <div class="quiz-item bg-slate-50/80 rounded-2xl p-5 border border-slate-200" data-q="4" data-answer="A">
+          <p class="font-semibold text-slate-900 text-base mb-3">
+            <span class="inline-block bg-slate-800 text-white text-xs font-bold px-2.5 py-1 rounded-lg mr-2">ข้อ 4</span>
+            รูปสี่เหลี่ยม $ABCD$ มีด้านตรงข้ามขนานและยาวเท่ากัน หาก $\overrightarrow{AB} = \vec{u}$ และ $\overrightarrow{AD} = \vec{v}$ จงเขียน $\overrightarrow{CA}$ ในรูปของ $\vec{u}$ และ $\vec{v}$
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-sm">
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+              <input type="radio" name="q4" value="A" class="w-4 h-4 accent-indigo-600">
+              <span>ก. $-\vec{u} - \vec{v}$</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+              <input type="radio" name="q4" value="B" class="w-4 h-4 accent-indigo-600">
+              <span>ข. $\vec{u} + \vec{v}$</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+              <input type="radio" name="q4" value="C" class="w-4 h-4 accent-indigo-600">
+              <span>ค. $\vec{u} - \vec{v}$</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+              <input type="radio" name="q4" value="D" class="w-4 h-4 accent-indigo-600">
+              <span>ง. $\vec{v} - \vec{u}$</span>
+            </label>
+          </div>
+          <div class="quiz-feedback hidden mt-3 p-4 rounded-xl text-sm font-sarabun"></div>
+        </div>
+
+        <!-- Quiz 5 -->
+        <div class="quiz-item bg-slate-50/80 rounded-2xl p-5 border border-slate-200" data-q="5" data-answer="C">
+          <p class="font-semibold text-slate-900 text-base mb-3">
+            <span class="inline-block bg-slate-800 text-white text-xs font-bold px-2.5 py-1 rounded-lg mr-2">ข้อ 5</span>
+            จงหาเวกเตอร์ $\vec{x}$ จากสมการ $2\vec{x} + \begin{bmatrix} 4 \\ -2 \\ 6 \end{bmatrix} = \begin{bmatrix} 0 \\ 4 \\ -2 \end{bmatrix}$
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-sm">
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+              <input type="radio" name="q5" value="A" class="w-4 h-4 accent-indigo-600">
+              <span>ก. $\begin{bmatrix} -4 \\ 6 \\ -8 \end{bmatrix}$</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+              <input type="radio" name="q5" value="B" class="w-4 h-4 accent-indigo-600">
+              <span>ข. $\begin{bmatrix} 2 \\ 1 \\ 2 \end{bmatrix}$</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+              <input type="radio" name="q5" value="C" class="w-4 h-4 accent-indigo-600">
+              <span>ค. $\begin{bmatrix} -2 \\ 3 \\ -4 \end{bmatrix}$</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+              <input type="radio" name="q5" value="D" class="w-4 h-4 accent-indigo-600">
+              <span>ง. $\begin{bmatrix} -2 \\ -3 \\ 4 \end{bmatrix}$</span>
+            </label>
+          </div>
+          <div class="quiz-feedback hidden mt-3 p-4 rounded-xl text-sm font-sarabun"></div>
+        </div>
+      </div>
+
+      <!-- Quiz Action Buttons -->
+      <div class="mt-6 flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-slate-100">
+        <button onclick="gradeSummaryQuiz()" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-semibold text-sm sm:text-base shadow-md transition cursor-pointer">
+          ตรวจคำตอบและดูวิธีทำละเอียด
+        </button>
+        <button onclick="resetSummaryQuiz()" class="px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-sm transition cursor-pointer">
+          ล้างคำตอบทำใหม่
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 text-center text-xs sm:text-sm text-slate-500">
+    <div class="border-t border-slate-200 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <p>สื่อการเรียนรู้คณิตศาสตร์เชิงโต้ตอบ • แผนที่ 3: การบวก การลบ และการคูณเวกเตอร์ด้วยสเกลาร์ใน 2 มิติและ 3 มิติ</p>
+      <p class="font-mono text-xs text-slate-400">Rendered with Three.js & KaTeX</p>
+    </div>
+  </footer>
+
+  <!-- Interactive JavaScript Logic -->
+  <script>
+    // ==========================================
+    // 1. KaTeX Math Rendering Helper
+    // ==========================================
+    function renderAllMath() {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    // ==========================================
+    // 2. Toast Notification Helper (Replaces alert)
+    // ==========================================
+    let toastTimeout = null;
+    function showToast(message, isSuccess = true) {
+      const box = document.getElementById('toast-box');
+      const msg = document.getElementById('toast-message');
+      const icon = document.getElementById('toast-icon');
+
+      msg.textContent = message;
+      icon.textContent = isSuccess ? '✓' : '!';
+      icon.className = isSuccess ? 'text-emerald-400 text-lg font-bold' : 'text-amber-400 text-lg font-bold';
+
+      box.classList.remove('hidden');
+      setTimeout(() => box.classList.remove('translate-y-4', 'opacity-0'), 10);
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        box.classList.add('translate-y-4', 'opacity-0');
+        setTimeout(() => box.classList.add('hidden'), 300);
+      }, 3400);
+    }
+
+    // ==========================================
+    // 3. Three.js 3D Vector Operations Sandbox
+    // ==========================================
+    let scene, camera, renderer, controls;
+    let dynamicGroup;
+
+    // Sandbox State
+    let displayMode = 'tip'; // 'tip' | 'parallelogram'
+    let addOrder = 'u_plus_v'; // 'u_plus_v' | 'v_plus_u'
+    let showSubtraction = false;
+
+    // Parallel-shift Animation State
+    let isAnimatingSlide = false;
+    let slideProgress = 1; // 0 -> 1
+
+    // Right-Hand Rule Mapping:
+    // Math X (Front) -> Three +Z
+    // Math Y (Right) -> Three +X
+    // Math Z (Up)    -> Three +Y
+    function mathToThree(mx, my, mz) {
+      return new THREE.Vector3(my, mz, mx);
+    }
+
+    function createTextSprite(text, colorStr = '#ffffff', fontSize = 44, bgFill = null) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 320;
+      canvas.height = 128;
+      const ctx = canvas.getContext('2d');
+
+      if (bgFill) {
+        ctx.fillStyle = bgFill;
+        ctx.beginPath();
+        ctx.roundRect(16, 24, 288, 80, 20);
+        ctx.fill();
+      }
+
+      ctx.font = `bold ${fontSize}px "Prompt", "JetBrains Mono", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = colorStr;
+      ctx.fillText(text, 160, 66);
+
+      const texture = new THREE.CanvasTexture(canvas);
+      const material = new THREE.SpriteMaterial({ map: texture, depthTest: false });
+      const sprite = new THREE.Sprite(material);
+      sprite.scale.set(2.7, 1.08, 1);
+      return sprite;
+    }
+
+    function createCylinderBetween(p1, p2, radius, colorHex, emissiveHex = 0x000000) {
+      const dir = new THREE.Vector3().subVectors(p2, p1);
+      const len = dir.length();
+      if (len < 0.001) return new THREE.Group();
+      const geom = new THREE.CylinderGeometry(radius, radius, len, 18);
+      const mat = new THREE.MeshStandardMaterial({
+        color: colorHex,
+        emissive: emissiveHex,
+        roughness: 0.25,
+        metalness: 0.1
+      });
+      const mesh = new THREE.Mesh(geom, mat);
+      mesh.position.copy(p1).add(p2).multiplyScalar(0.5);
+      mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+      return mesh;
+    }
+
+    function createVectorArrow(pStart, pEnd, colorHex, emissiveHex = 0x000000, radius = 0.048) {
+      const group = new THREE.Group();
+      const dir = new THREE.Vector3().subVectors(pEnd, pStart);
+      const len = dir.length();
+      if (len < 0.02) return group;
+
+      const coneHeight = Math.min(0.42, len * 0.35);
+      const coneRadius = radius * 3.1;
+      const dirNorm = dir.clone().normalize();
+      const shaftEnd = pEnd.clone().addScaledVector(dirNorm, -coneHeight);
+
+      if (len > coneHeight) {
+        group.add(createCylinderBetween(pStart, shaftEnd, radius, colorHex, emissiveHex));
+      }
+
+      const coneGeo = new THREE.ConeGeometry(coneRadius, coneHeight, 20);
+      const coneMat = new THREE.MeshStandardMaterial({
+        color: colorHex,
+        emissive: emissiveHex,
+        roughness: 0.25
+      });
+      const coneMesh = new THREE.Mesh(coneGeo, coneMat);
+      coneMesh.position.copy(pEnd).addScaledVector(dirNorm, -coneHeight / 2);
+      coneMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dirNorm);
+      group.add(coneMesh);
+
+      return group;
+    }
+
+    function createDashedLine(p1, p2, colorHex) {
+      const geom = new THREE.BufferGeometry().setFromPoints([p1, p2]);
+      const mat = new THREE.LineDashedMaterial({
+        color: colorHex,
+        dashSize: 0.2,
+        gapSize: 0.13
+      });
+      const line = new THREE.Line(geom, mat);
+      line.computeLineDistances();
+      return line;
+    }
+
+    function initThreeJS() {
+      const container = document.getElementById('three-container');
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x090d16);
+
+      const width = container.clientWidth || 600;
+      const height = container.clientHeight || 460;
+      camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 120);
+      setCamera3DPosition();
+
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.appendChild(renderer.domElement);
+
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.07;
+      controls.minDistance = 4;
+      controls.maxDistance = 32;
+
+      // Lighting
+      scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+      const dirLight = new THREE.DirectionalLight(0xffffff, 0.85);
+      dirLight.position.set(10, 18, 12);
+      scene.add(dirLight);
+
+      // XY Reference Grid (z = 0)
+      const gridXY = new THREE.GridHelper(12, 12, 0x334155, 0x1e293b);
+      scene.add(gridXY);
+
+      // Coordinate Axes (-6.5 to +6.5)
+      const axisLen = 6.5;
+      scene.add(createCylinderBetween(mathToThree(-axisLen, 0, 0), mathToThree(axisLen, 0, 0), 0.025, 0xf43f5e));
+      scene.add(createCylinderBetween(mathToThree(0, -axisLen, 0), mathToThree(0, axisLen, 0), 0.025, 0x10b981));
+      scene.add(createCylinderBetween(mathToThree(0, 0, -axisLen), mathToThree(0, 0, axisLen), 0.025, 0x3b82f6));
+
+      const labelX = createTextSprite('+X', '#fda4af', 48);
+      labelX.position.copy(mathToThree(axisLen + 0.55, 0, 0));
+      scene.add(labelX);
+
+      const labelY = createTextSprite('+Y', '#6ee7b7', 48);
+      labelY.position.copy(mathToThree(0, axisLen + 0.55, 0));
+      scene.add(labelY);
+
+      const labelZ = createTextSprite('+Z', '#93c5fd', 48);
+      labelZ.position.copy(mathToThree(0, 0, axisLen + 0.55));
+      scene.add(labelZ);
+
+      // Origin Dot
+      const originDot = new THREE.Mesh(
+        new THREE.SphereGeometry(0.12, 16, 16),
+        new THREE.MeshBasicMaterial({ color: 0xffffff })
+      );
+      scene.add(originDot);
+
+      dynamicGroup = new THREE.Group();
+      scene.add(dynamicGroup);
+
+      updateSandbox();
+
+      window.addEventListener('resize', () => {
+        if (!container || !renderer || !camera) return;
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      });
+    }
+
+    function setCamera3DPosition() {
+      camera.position.set(10.5, 8.2, 11.2);
+      camera.lookAt(0, 0, 0);
+    }
+
+    function setCamera3D() {
+      setCamera3DPosition();
+      if (controls) {
+        controls.target.set(0, 0, 0);
+        controls.update();
+      }
+      showToast('เปลี่ยนเป็นมุมมอง 3 มิติ (3D Perspective)');
+    }
+
+    function setCamera2D() {
+      // Top-down view looking directly onto the XY plane
+      camera.position.set(0.01, 15.5, 0.01);
+      camera.lookAt(0, 0, 0);
+      if (controls) {
+        controls.target.set(0, 0, 0);
+        controls.update();
+      }
+      showToast('เปลี่ยนเป็นมุมมอง 2 มิติ (มองตั้งฉากบนระนาบ XY)');
+    }
+
+    function setDisplayMode(mode) {
+      displayMode = mode;
+      const tipBtn = document.getElementById('mode-tip-btn');
+      const paraBtn = document.getElementById('mode-para-btn');
+      const swapBtn = document.getElementById('btn-swap-order');
+
+      if (mode === 'tip') {
+        tipBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-indigo-600 text-white shadow-sm';
+        paraBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer text-slate-700 hover:bg-white/80';
+        swapBtn.classList.remove('opacity-40', 'pointer-events-none');
+      } else {
+        paraBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-indigo-600 text-white shadow-sm';
+        tipBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer text-slate-700 hover:bg-white/80';
+        swapBtn.classList.add('opacity-40', 'pointer-events-none');
+      }
+      updateSandbox();
+    }
+
+    function toggleAddOrder() {
+      addOrder = addOrder === 'u_plus_v' ? 'v_plus_u' : 'u_plus_v';
+      const btn = document.getElementById('btn-swap-order');
+      btn.innerHTML = addOrder === 'u_plus_v' ? 'ลำดับ: $k\\vec{u} + \\vec{v}$' : 'ลำดับ: $\\vec{v} + k\\vec{u}$';
+      renderAllMath();
+      playSlideAnimation();
+    }
+
+    function toggleSubtractionVector() {
+      showSubtraction = !showSubtraction;
+      const btn = document.getElementById('btn-toggle-sub');
+      btn.innerHTML = showSubtraction
+        ? 'เวกเตอร์ผลลบ ($k\\vec{u}-\\vec{v}$): เปิด'
+        : 'เวกเตอร์ผลลบ ($k\\vec{u}-\\vec{v}$): ปิด';
+      btn.className = showSubtraction
+        ? 'bg-purple-700/90 hover:bg-purple-600 text-white text-xs font-semibold px-3 py-1.5 rounded-xl border border-purple-300/40 backdrop-blur-md transition cursor-pointer'
+        : 'bg-slate-900/85 hover:bg-slate-800 text-purple-300 text-xs font-medium px-3 py-1.5 rounded-xl border border-purple-400/30 backdrop-blur-md transition cursor-pointer';
+      renderAllMath();
+      updateSandbox();
+    }
+
+    function syncScalarK(val) {
+      let num = parseFloat(val);
+      if (isNaN(num)) num = 1;
+      num = Math.max(-3, Math.min(3, Math.round(num * 10) / 10));
+      document.getElementById('k-slider').value = num;
+      document.getElementById('k-num').value = num;
+      updateSandbox();
+    }
+
+    function syncVec(vecName, axis, val) {
+      let num = parseFloat(val);
+      if (isNaN(num)) num = 0;
+      num = Math.max(-4, Math.min(4, Math.round(num * 10) / 10));
+      document.getElementById(`${vecName}${axis}-slider`).value = num;
+      document.getElementById(`${vecName}${axis}-num`).value = num;
+      updateSandbox();
+    }
+
+    function playSlideAnimation() {
+      isAnimatingSlide = true;
+      slideProgress = 0;
+    }
+
+    function updateSandbox() {
+      if (!dynamicGroup) return;
+
+      while (dynamicGroup.children.length > 0) {
+        dynamicGroup.remove(dynamicGroup.children[0]);
+      }
+
+      const k = parseFloat(document.getElementById('k-num').value) || 0;
+      const ux = parseFloat(document.getElementById('ux-num').value) || 0;
+      const uy = parseFloat(document.getElementById('uy-num').value) || 0;
+      const uz = parseFloat(document.getElementById('uz-num').value) || 0;
+
+      const vx = parseFloat(document.getElementById('vx-num').value) || 0;
+      const vy = parseFloat(document.getElementById('vy-num').value) || 0;
+      const vz = parseFloat(document.getElementById('vz-num').value) || 0;
+
+      const kux = k * ux;
+      const kuy = k * uy;
+      const kuz = k * uz;
+
+      const sumX = kux + vx;
+      const sumY = kuy + vy;
+      const sumZ = kuz + vz;
+
+      const diffX = kux - vx;
+      const diffY = kuy - vy;
+      const diffZ = kuz - vz;
+
+      const O = mathToThree(0, 0, 0);
+      const posU = mathToThree(ux, uy, uz);
+      const posKU = mathToThree(kux, kuy, kuz);
+      const posV = mathToThree(vx, vy, vz);
+      const posSum = mathToThree(sumX, sumY, sumZ);
+
+      // Ghost reference for original u if k != 1
+      if (Math.abs(k - 1) > 0.05 && Math.hypot(ux, uy, uz) > 0.02) {
+        dynamicGroup.add(createDashedLine(O, posU, 0xfda4af));
+        const ghostLbl = createTextSprite('u (เดิม)', '#fda4af', 32);
+        ghostLbl.position.copy(posU).add(new THREE.Vector3(0, 0.35, 0));
+        dynamicGroup.add(ghostLbl);
+      }
+
+      // Draw Resultant Sum Vector (Emerald Green) when animation is near complete or static
+      const showResultant = !isAnimatingSlide || slideProgress > 0.92;
+
+      if (displayMode === 'tip') {
+        if (addOrder === 'u_plus_v') {
+          // Draw ku from Origin
+          if (Math.hypot(kux, kuy, kuz) > 0.02) {
+            dynamicGroup.add(createVectorArrow(O, posKU, 0xf43f5e, 0x881337, 0.052));
+            const lblKU = createTextSprite(k === 1 ? 'u' : `${k}u`, '#fecdd3', 40, 'rgba(159, 18, 57, 0.85)');
+            lblKU.position.copy(posKU).multiplyScalar(0.5).add(new THREE.Vector3(0, 0.45, 0));
+            dynamicGroup.add(lblKU);
+          }
+
+          // Slide v from Origin to Tip of ku
+          const slideStart = O.clone().lerp(posKU, slideProgress);
+          const slideEnd = slideStart.clone().add(posV);
+          if (Math.hypot(vx, vy, vz) > 0.02) {
+            dynamicGroup.add(createVectorArrow(slideStart, slideEnd, 0x3b82f6, 0x1e3a8a, 0.052));
+            const lblV = createTextSprite('v', '#dbeafe', 40, 'rgba(30, 58, 138, 0.85)');
+            lblV.position.copy(slideStart).add(slideEnd).multiplyScalar(0.5).add(new THREE.Vector3(0, 0.45, 0));
+            dynamicGroup.add(lblV);
+          }
+        } else {
+          // Order: v + ku
+          if (Math.hypot(vx, vy, vz) > 0.02) {
+            dynamicGroup.add(createVectorArrow(O, posV, 0x3b82f6, 0x1e3a8a, 0.052));
+            const lblV = createTextSprite('v', '#dbeafe', 40, 'rgba(30, 58, 138, 0.85)');
+            lblV.position.copy(posV).multiplyScalar(0.5).add(new THREE.Vector3(0, 0.45, 0));
+            dynamicGroup.add(lblV);
+          }
+
+          // Slide ku from Origin to Tip of v
+          const slideStart = O.clone().lerp(posV, slideProgress);
+          const slideEnd = slideStart.clone().add(posKU);
+          if (Math.hypot(kux, kuy, kuz) > 0.02) {
+            dynamicGroup.add(createVectorArrow(slideStart, slideEnd, 0xf43f5e, 0x881337, 0.052));
+            const lblKU = createTextSprite(k === 1 ? 'u' : `${k}u`, '#fecdd3', 40, 'rgba(159, 18, 57, 0.85)');
+            lblKU.position.copy(slideStart).add(slideEnd).multiplyScalar(0.5).add(new THREE.Vector3(0, 0.45, 0));
+            dynamicGroup.add(lblKU);
+          }
+        }
+      } else {
+        // Parallelogram Mode: Both ku and v start at Origin
+        if (Math.hypot(kux, kuy, kuz) > 0.02) {
+          dynamicGroup.add(createVectorArrow(O, posKU, 0xf43f5e, 0x881337, 0.052));
+          const lblKU = createTextSprite(k === 1 ? 'u' : `${k}u`, '#fecdd3', 40, 'rgba(159, 18, 57, 0.85)');
+          lblKU.position.copy(posKU).multiplyScalar(0.5).add(new THREE.Vector3(0, 0.45, 0));
+          dynamicGroup.add(lblKU);
+        }
+        if (Math.hypot(vx, vy, vz) > 0.02) {
+          dynamicGroup.add(createVectorArrow(O, posV, 0x3b82f6, 0x1e3a8a, 0.052));
+          const lblV = createTextSprite('v', '#dbeafe', 40, 'rgba(30, 58, 138, 0.85)');
+          lblV.position.copy(posV).multiplyScalar(0.5).add(new THREE.Vector3(0, 0.45, 0));
+          dynamicGroup.add(lblV);
+        }
+
+        // Parallelogram dashed completion sides (animated via slideProgress)
+        const pKU_to_Sum = posKU.clone().lerp(posSum, slideProgress);
+        const pV_to_Sum = posV.clone().lerp(posSum, slideProgress);
+        dynamicGroup.add(createDashedLine(posKU, pKU_to_Sum, 0x60a5fa));
+        dynamicGroup.add(createDashedLine(posV, pV_to_Sum, 0xfb7185));
+
+        // Translucent Parallelogram Surface
+        if (slideProgress > 0.5) {
+          const paraGeo = new THREE.BufferGeometry();
+          const vertices = new Float32Array([
+            O.x, O.y, O.z,
+            posKU.x, posKU.y, posKU.z,
+            posSum.x, posSum.y, posSum.z,
+            O.x, O.y, O.z,
+            posSum.x, posSum.y, posSum.z,
+            posV.x, posV.y, posV.z
+          ]);
+          paraGeo.setAttribute('position', new THREE.BufferAttribute(vertices, 3));
+          paraGeo.computeVertexNormals();
+          const paraMat = new THREE.MeshBasicMaterial({
+            color: 0x38bdf8,
+            transparent: true,
+            opacity: 0.16,
+            side: THREE.DoubleSide,
+            depthWrite: false
+          });
+          dynamicGroup.add(new THREE.Mesh(paraGeo, paraMat));
+        }
+      }
+
+      // Resultant Sum Vector (ku + v)
+      const magSum = Math.hypot(sumX, sumY, sumZ);
+      if (showResultant) {
+        if (magSum > 0.02) {
+          dynamicGroup.add(createVectorArrow(O, posSum, 0x10b981, 0x065f46, 0.058));
+          const sumTitle = k === 1 ? 'u + v' : `${k}u + v`;
+          const lblSum = createTextSprite(sumTitle, '#d1fae5', 40, 'rgba(6, 95, 70, 0.9)');
+          lblSum.position.copy(posSum).add(new THREE.Vector3(0, 0.5, 0));
+          dynamicGroup.add(lblSum);
+        } else {
+          // Zero resultant vector marker
+          const zeroPulse = new THREE.Mesh(
+            new THREE.SphereGeometry(0.24, 20, 20),
+            new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.7 })
+          );
+          dynamicGroup.add(zeroPulse);
+          const lblZero = createTextSprite('ผลลัพธ์ = 0 (เวกเตอร์ศูนย์)', '#6ee7b7', 34, 'rgba(6, 78, 59, 0.9)');
+          lblZero.position.set(0, 0.65, 0);
+          dynamicGroup.add(lblZero);
+        }
+      }
+
+      // Subtraction Vector (ku - v): points from tip of v to tip of ku (or from Origin if preferred; geometrically tip of v -> tip of ku shows the second diagonal of parallelogram!)
+      if (showSubtraction && Math.hypot(diffX, diffY, diffZ) > 0.02) {
+        dynamicGroup.add(createVectorArrow(posV, posKU, 0xc084fc, 0x581c87, 0.048));
+        const diffTitle = k === 1 ? 'u - v' : `${k}u - v`;
+        const lblDiff = createTextSprite(diffTitle, '#f3e8ff', 38, 'rgba(88, 28, 135, 0.9)');
+        lblDiff.position.copy(posV).add(posKU).multiplyScalar(0.5).add(new THREE.Vector3(0, -0.45, 0));
+        dynamicGroup.add(lblDiff);
+      }
+
+      // Update UI Readouts
+      const kPill = document.getElementById('k-status-pill');
+      if (k > 0) {
+        kPill.textContent = `k = ${k} (ทิศทางเดิม, ${k} เท่า)`;
+        kPill.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-900';
+      } else if (k < 0) {
+        kPill.textContent = `k = ${k} (ทิศทางตรงข้าม, ${Math.abs(k)} เท่า)`;
+        kPill.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-lg bg-rose-100 text-rose-900';
+      } else {
+        kPill.textContent = `k = 0 (ได้เวกเตอร์ศูนย์ 0)`;
+        kPill.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-lg bg-slate-200 text-slate-800';
+      }
+
+      // Parallelogram Area = ||(ku) x v||
+      const cx = kuy * vz - kuz * vy;
+      const cy = kuz * vx - kux * vz;
+      const cz = kux * vy - kuy * vx;
+      const paraArea = Math.hypot(cx, cy, cz);
+      document.getElementById('area-readout').textContent = `พื้นที่ ▱ = ${paraArea.toFixed(2)} ตร.หน่วย`;
+
+      // Magnitudes
+      document.getElementById('mag-ku').textContent = Math.hypot(kux, kuy, kuz).toFixed(2);
+      document.getElementById('mag-sum').textContent = magSum.toFixed(2);
+      document.getElementById('mag-diff').textContent = Math.hypot(diffX, diffY, diffZ).toFixed(2);
+
+      // Render Real-time KaTeX Matrix Equation
+      const f = (n) => Number.isInteger(n) ? n : n.toFixed(1);
+      const kLabel = k === 1 ? '' : `${f(k)}`;
+      const texString = `$$${kLabel}\\vec{u} + \\vec{v} = \\begin{bmatrix} ${f(kux)} \\\\ ${f(kuy)} \\\\ ${f(kuz)} \\end{bmatrix} + \\begin{bmatrix} ${f(vx)} \\\\ ${f(vy)} \\\\ ${f(vz)} \\end{bmatrix} = \\begin{bmatrix} ${f(sumX)} \\\\ ${f(sumY)} \\\\ ${f(sumZ)} \\end{bmatrix}, \\quad ${kLabel}\\vec{u} - \\vec{v} = \\begin{bmatrix} ${f(diffX)} \\\\ ${f(diffY)} \\\\ ${f(diffZ)} \\end{bmatrix}$$`;
+
+      const katexContainer = document.getElementById('katex-live-output');
+      if (typeof katex !== 'undefined') {
+        katexContainer.innerHTML = texString;
+        renderMathInElement(katexContainer, {
+          delimiters: [{ left: '$$', right: '$$', display: true }],
+          throwOnError: false
+        });
+      }
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      if (isAnimatingSlide) {
+        slideProgress += 0.025;
+        if (slideProgress >= 1) {
+          slideProgress = 1;
+          isAnimatingSlide = false;
+        }
+        updateSandbox();
+      }
+
+      if (controls) controls.update();
+      if (renderer && scene && camera) {
+        renderer.render(scene, camera);
+      }
+    }
+
+    // ==========================================
+    // 4. Presets & Post-Experiment Setup Functions
+    // ==========================================
+    function setAllValues(k, ux, uy, uz, vx, vy, vz) {
+      document.getElementById('k-slider').value = k;
+      document.getElementById('k-num').value = k;
+      document.getElementById('ux-slider').value = ux;
+      document.getElementById('ux-num').value = ux;
+      document.getElementById('uy-slider').value = uy;
+      document.getElementById('uy-num').value = uy;
+      document.getElementById('uz-slider').value = uz;
+      document.getElementById('uz-num').value = uz;
+      document.getElementById('vx-slider').value = vx;
+      document.getElementById('vx-num').value = vx;
+      document.getElementById('vy-slider').value = vy;
+      document.getElementById('vy-num').value = vy;
+      document.getElementById('vz-slider').value = vz;
+      document.getElementById('vz-num').value = vz;
+      updateSandbox();
+    }
+
+    function resetDefaultVectors() {
+      setDisplayMode('tip');
+      addOrder = 'u_plus_v';
+      document.getElementById('btn-swap-order').innerHTML = 'ลำดับ: $k\\vec{u} + \\vec{v}$';
+      if (showSubtraction) toggleSubtractionVector();
+      setAllValues(1, 2, 1, 1, -1, 2, 2);
+      renderAllMath();
+      playSlideAnimation();
+      showToast('รีเซ็ตค่าเวกเตอร์เริ่มต้นเรียบร้อยแล้ว');
+    }
+
+    function runExpSetup(qNum) {
+      document.getElementById('section-model').scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+      if (qNum === 1) {
+        setAllValues(1, 2, 1, 1, -1, 2, 1);
+        setDisplayMode('parallelogram');
+        if (!showSubtraction) toggleSubtractionVector();
+        playSlideAnimation();
+        showToast('เปิดโหมดกฎสี่เหลี่ยมด้านขนานพร้อมเส้นทแยงมุม u+v และ u-v แล้ว');
+      } else if (qNum === 2) {
+        setDisplayMode('tip');
+        setAllValues(-2, 2, 1, 1, 0, 0, 0);
+        showToast('ตั้งค่า k = -2 (ลองเลื่อนแถบ k จาก 1 → 0 → -2 เพื่อสังเกตการเปลี่ยนแปลง)');
+      } else if (qNum === 3) {
+        setDisplayMode('tip');
+        setAllValues(1, 2, 1, 1, -2, -1, -1);
+        playSlideAnimation();
+        showToast('ตั้งค่า u = [2,1,1]ᵀ และ v = [-2,-1,-1]ᵀ (ขนาดเท่ากัน ทิศทางตรงข้าม)');
+      } else if (qNum === 4) {
+        setDisplayMode('tip');
+        setAllValues(1, 2, 1, 1, -1, 2, 2);
+        toggleAddOrder();
+        showToast('สลับลำดับการบวกแบบหางต่อหัว — สังเกตจุดสิ้นสุดของเวกเตอร์ลัพธ์!');
+      } else if (qNum === 5) {
+        setAllValues(0.5, 2, 0, 0, 0, 3, 0);
+        setDisplayMode('parallelogram');
+        showToast('ตั้งค่า k = 0.5 ในโหมดสี่เหลี่ยมด้านขนาน (เทียบพื้นที่กับ k = 1)');
+      }
+    }
+
+    function toggleExpAnswer(qNum) {
+      document.getElementById(`exp-ans-${qNum}`).classList.toggle('hidden');
+    }
+
+    // ==========================================
+    // 5. Summary Quiz Auto-Grading & Detailed Steps
+    // ==========================================
+    const quizSolutions = {
+      1: '<strong>เฉลย ค. $\\begin{bmatrix} 7 \\\\ -7 \\\\ 7 \\end{bmatrix}$:</strong><br>' +
+         'ขั้นที่ 1: คูณสเกลาร์ $2\\vec{u} = 2\\begin{bmatrix} 2 \\\\ -1 \\\\ 4 \\end{bmatrix} = \\begin{bmatrix} 4 \\\\ -2 \\\\ 8 \\end{bmatrix}$<br>' +
+         'ขั้นที่ 2: นำมาลบกับ $\\vec{v}$: $2\\vec{u} - \\vec{v} = \\begin{bmatrix} 4 \\\\ -2 \\\\ 8 \\end{bmatrix} - \\begin{bmatrix} -3 \\\\ 5 \\\\ 1 \\end{bmatrix} = \\begin{bmatrix} 4 - (-3) \\\\ -2 - 5 \\\\ 8 - 1 \\end{bmatrix} = \\begin{bmatrix} 7 \\\\ -7 \\\\ 7 \\end{bmatrix}$',
+      2: '<strong>เฉลย ข. $a = 2, b = -2, c = 2$:</strong><br>' +
+         'กระจายสเกลาร์และบวกเมทริกซ์: $\\begin{bmatrix} a + 3 \\\\ 2 + 3b \\\\ -1 + 3c \\end{bmatrix} = \\begin{bmatrix} 5 \\\\ -4 \\\\ 5 \\end{bmatrix}$<br>' +
+         'เทียบสมาชิกแต่ละแถว:<br>' +
+         '• แถวที่ 1: $a + 3 = 5 \\implies a = 2$<br>' +
+         '• แถวที่ 2: $2 + 3b = -4 \\implies 3b = -6 \\implies b = -2$<br>' +
+         '• แถวที่ 3: $-1 + 3c = 5 \\implies 3c = 6 \\implies c = 2$',
+      3: '<strong>เฉลย ง. ขนาด $10$ หน่วย และมีทิศทางตรงข้ามกับ $\\vec{a}$:</strong><br>' +
+         'จากสูตรขนาดการคูณด้วยสเกลาร์ $\\|k\\vec{a}\\| = |k|\\|\\vec{a}\\| = |-2.5| \\times 4 = 2.5 \\times 4 = 10$ หน่วย และเนื่องจากสเกลาร์ $k = -2.5 < 0$ จึงมี <strong>ทิศทางตรงข้ามกับ $\\vec{a}$</strong>',
+      4: '<strong>เฉลย ก. $-\\vec{u} - \\vec{v}$:</strong><br>' +
+         'เนื่องจาก $ABCD$ เป็นรูปสี่เหลี่ยมด้านขนาน จะได้ว่า $\\overrightarrow{BC} = \\overrightarrow{AD} = \\vec{v}$<br>' +
+         'ดังนั้น $\\overrightarrow{AC} = \\overrightarrow{AB} + \\overrightarrow{BC} = \\vec{u} + \\vec{v}$<br>' +
+         'โจทย์ถามหา $\\overrightarrow{CA}$ ซึ่งเป็นนิเสธของ $\\overrightarrow{AC}$ จึงได้ $\\overrightarrow{CA} = -\\overrightarrow{AC} = -(\\vec{u} + \\vec{v}) = -\\vec{u} - \\vec{v}$',
+      5: '<strong>เฉลย ค. $\\begin{bmatrix} -2 \\\\ 3 \\\\ -4 \\end{bmatrix}$:</strong><br>' +
+         'ขั้นที่ 1: ย้ายข้างลบเวกเตอร์ $2\\vec{x} = \\begin{bmatrix} 0 \\\\ 4 \\\\ -2 \\end{bmatrix} - \\begin{bmatrix} 4 \\\\ -2 \\\\ 6 \\end{bmatrix} = \\begin{bmatrix} -4 \\\\ 6 \\\\ -8 \\end{bmatrix}$<br>' +
+         'ขั้นที่ 2: คูณด้วย $\\frac{1}{2}$ ทั้งสองข้าง: $\\vec{x} = \\frac{1}{2}\\begin{bmatrix} -4 \\\\ 6 \\\\ -8 \\end{bmatrix} = \\begin{bmatrix} -2 \\\\ 3 \\\\ -4 \\end{bmatrix}$'
+    };
+
+    function gradeSummaryQuiz() {
+      let score = 0;
+      let unanswered = 0;
+      const items = document.querySelectorAll('.quiz-item');
+
+      items.forEach(item => {
+        const qNum = item.getAttribute('data-q');
+        const correctVal = item.getAttribute('data-answer');
+        const selected = item.querySelector(`input[name="q${qNum}"]:checked`);
+        const feedbackEl = item.querySelector('.quiz-feedback');
+
+        if (!selected) {
+          unanswered++;
+          feedbackEl.className = 'quiz-feedback mt-3 p-4 rounded-xl text-sm font-sarabun bg-amber-50 border border-amber-200 text-amber-900';
+          feedbackEl.innerHTML = `⚠️ กรุณาเลือกคำตอบสำหรับข้อที่ ${qNum} ก่อนตรวจคะแนน`;
+          feedbackEl.classList.remove('hidden');
+          return;
+        }
+
+        const isCorrect = selected.value === correctVal;
+        if (isCorrect) score++;
+
+        feedbackEl.className = isCorrect
+          ? 'quiz-feedback mt-3 p-4 rounded-xl text-sm font-sarabun bg-emerald-50 border border-emerald-200 text-emerald-950'
+          : 'quiz-feedback mt-3 p-4 rounded-xl text-sm font-sarabun bg-rose-50 border border-rose-200 text-rose-950';
+
+        const prefix = isCorrect ? '✅ ถูกต้อง! ' : '❌ ยังไม่ถูกต้อง — ';
+        feedbackEl.innerHTML = prefix + quizSolutions[qNum];
+        feedbackEl.classList.remove('hidden');
+      });
+
+      const badge = document.getElementById('quiz-score-badge');
+      const scoreText = document.getElementById('quiz-score-text');
+      badge.classList.remove('hidden');
+      scoreText.textContent = `${score} / 5 คะแนน`;
+
+      renderAllMath();
+      if (unanswered > 0) {
+        showToast(`คุณยังไม่ได้ตอบ ${unanswered} ข้อ (ได้ ${score}/5 คะแนน)`, false);
+      } else {
+        showToast(`ตรวจคำตอบเรียบร้อย! คุณได้ ${score} เต็ม 5 คะแนน`, true);
+      }
+    }
+
+    function resetSummaryQuiz() {
+      document.querySelectorAll('#quiz-container input[type="radio"]').forEach(r => r.checked = false);
+      document.querySelectorAll('.quiz-feedback').forEach(f => f.classList.add('hidden'));
+      document.getElementById('quiz-score-badge').classList.add('hidden');
+      showToast('ล้างคำตอบเรียบร้อยแล้ว');
+    }
+
+    // ==========================================
+    // 6. Standalone HTML Export
+    // ==========================================
+
+    // ==========================================
+    // 7. Boot on Window Load
+    // ==========================================
+    window.addEventListener('load', () => {
+      renderAllMath();
+      initThreeJS();
+      animate();
+    });
+  </script>
+</body>
+</html>

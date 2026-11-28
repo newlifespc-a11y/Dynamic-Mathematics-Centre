@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3. การคูณเมทริกซ์กับเมทริกซ์ และเมทริกซ์สลับเปลี่ยน ($A^T$)</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Prompt, Sarabun, JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX CSS & JS CDN -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                        heading: ['Prompt', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        academic: {
+                            50: '#eef4ff',
+                            100: '#d9e6ff',
+                            200: '#bcd4ff',
+                            300: '#8ebaff',
+                            400: '#5994ff',
+                            500: '#336eff',
+                            600: '#1b4cf5',
+                            700: '#1438e1',
+                            800: '#172fb6',
+                            900: '#192d8f',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Matrix Bracket Styling */
+        .matrix-bracket {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            padding: 0.5rem 0.75rem;
+        }
+        .matrix-bracket::before,
+        .matrix-bracket::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 8px;
+            border: 2.5px solid #1e293b;
+        }
+        .matrix-bracket::before {
+            left: 0;
+            border-right: none;
+            border-top-left-radius: 6px;
+            border-bottom-left-radius: 6px;
+        }
+        .matrix-bracket::after {
+            right: 0;
+            border-left: none;
+            border-top-right-radius: 6px;
+            border-bottom-right-radius: 6px;
+        }
+        /* Custom input spin button hide */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+        /* Smooth KaTeX scaling on small screens */
+        .katex-display {
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 0.25rem 0;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Top Navigation Bar (Consistent Container Width) -->
+    <nav class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center font-heading font-bold shadow-sm">
+                    $[M]$
+                </div>
+                <span class="font-heading font-semibold text-slate-800 text-sm sm:text-base">บทเรียนคณิตศาสตร์เชิงโต้ตอบ: เมทริกซ์</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-medium">
+                <a href="#objectives" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition">1. จุดประสงค์</a>
+                <a href="#summary" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition">2. สรุปเนื้อหา</a>
+                <a href="#interactive-lab" class="px-2.5 py-1.5 rounded-lg text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition font-semibold">3. โมเดลจำลอง</a>
+                <a href="#post-test" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition">4. คำถามหลังทดลอง</a>
+                <a href="#summary-questions" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition">5. คำถามสรุป</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header Section (Mandatory exact container width class) -->
+    <header class="bg-gradient-to-br from-slate-900 via-indigo-950 to-blue-900 text-white border-b border-indigo-800">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+                <div class="space-y-3">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs font-medium">
+                        <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+                        พีชคณิตเชิงเส้นเบื้องต้น • Interactive Mathematics
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight leading-snug">
+                        3. การคูณเมทริกซ์กับเมทริกซ์ และเมทริกซ์สลับเปลี่ยน ($A^T$)
+                    </h1>
+                    <p class="text-slate-300 text-base sm:text-lg max-w-3xl leading-relaxed">
+                        เรียนรู้หลักการคูณเมทริกซ์แบบแถวคูณหลัก ($\text{Row} \times \text{Column}$) เงื่อนไขมิติของเมทริกซ์ สมบัติที่สำคัญ และการหาเมทริกซ์สลับเปลี่ยนผ่านห้องปฏิบัติการจำลองแบบทีละขั้นตอน
+                    </p>
+                </div>
+                <div class="shrink-0 bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-4 text-center md:text-right">
+                    <div class="text-xs text-indigo-200 uppercase tracking-wider font-semibold mb-1">สูตรหัวใจสำคัญ</div>
+                    <div class="text-lg sm:text-xl font-medium text-white">
+                        $$(AB)_{ij} = \sum_{k=1}^{n} a_{ik}b_{kj}$$
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content (Mandatory exact container width class) -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-10">
+
+        <!-- Section 1: จุดประสงค์การเรียนรู้ -->
+        <section id="objectives" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8 scroll-mt-20">
+            <div class="flex items-center gap-3 mb-5">
+                <span class="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 font-heading font-bold flex items-center justify-center text-lg">1</span>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">จุดประสงค์การเรียนรู้</h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="flex items-start gap-3.5 p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+                    <div class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                    </div>
+                    <p class="text-slate-700 text-base leading-relaxed">
+                        ตรวจสอบเงื่อนไขการคูณระหว่างสองเมทริกซ์ได้
+                    </p>
+                </div>
+                <div class="flex items-start gap-3.5 p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+                    <div class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                    </div>
+                    <p class="text-slate-700 text-base leading-relaxed">
+                        คำนวณการคูณเมทริกซ์กับเมทริกซ์ได้อย่างถูกต้องแม่นยำ
+                    </p>
+                </div>
+                <div class="flex items-start gap-3.5 p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+                    <div class="w-7 h-7 rounded-lg bg-sky-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                    </div>
+                    <p class="text-slate-700 text-base leading-relaxed">
+                        หาเมทริกซ์สลับเปลี่ยน ($A^T$) และเข้าใจสมบัติของมัน
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: สรุปเนื้อหา -->
+        <section id="summary" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8 scroll-mt-20">
+            <div class="flex items-center gap-3 mb-6">
+                <span class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 font-heading font-bold flex items-center justify-center text-lg">2</span>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">สรุปเนื้อหาสำคัญ</h2>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Card 2.1: เงื่อนไขการคูณ -->
+                <div class="rounded-2xl border border-blue-100 bg-gradient-to-b from-blue-50/60 to-white p-5 sm:p-6 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-lg text-blue-950">2.1 เงื่อนไขการคูณ ($A \times B$)</h3>
+                        <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-100 text-blue-800">Dimension Rule</span>
+                    </div>
+                    <p class="text-slate-700 leading-relaxed">
+                        จำนวนหลักของ $A$ ต้องเท่ากับจำนวนแถวของ $B$ ($n = p$ เมื่อ $A$ มีมิติ $m \times n$ และ $B$ มีมิติ $p \times q$) และผลลัพธ์ $AB$ จะมีมิติเป็น $m \times q$
+                    </p>
+                    <div class="bg-white border border-blue-200/80 rounded-xl p-4 text-center">
+                        <div class="text-base sm:text-lg text-slate-800">
+                            $$A_{m \times \mathbf{n}} \times B_{\mathbf{n} \times q} = (AB)_{m \times q}$$
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1">ตัวในต้องเท่ากัน ($n = p$) • ตัวนอกคือมิติผลลัพธ์ ($m \times q$)</p>
+                    </div>
+                </div>
+
+                <!-- Card 2.2: วิธีการคูณ -->
+                <div class="rounded-2xl border border-indigo-100 bg-gradient-to-b from-indigo-50/60 to-white p-5 sm:p-6 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-lg text-indigo-950">2.2 วิธีการคูณเมทริกซ์</h3>
+                        <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800">Row × Column</span>
+                    </div>
+                    <p class="text-slate-700 leading-relaxed">
+                        แถวคูณหลัก ($\text{Row} \times \text{Column}$) แล้วนำผลคูณมาบวกกัน สมาชิกในแถวที่ $i$ หลักที่ $j$ ของ $AB$ หาได้จาก:
+                    </p>
+                    <div class="bg-white border border-indigo-200/80 rounded-xl p-4 text-center">
+                        <div class="text-base sm:text-lg text-slate-800">
+                            $$(AB)_{ij} = \sum_{k=1}^{n} a_{ik}b_{kj} = a_{i1}b_{1j} + a_{i2}b_{2j} + \dots + a_{in}b_{nj}$$
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1">นำสมาชิกตัวที่ $k$ ของแถวที่ $i$ คูณสมาชิกตัวที่ $k$ ของหลักที่ $j$ แล้วรวมกัน</p>
+                    </div>
+                </div>
+
+                <!-- Card 2.3: สมบัติการคูณ -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 sm:p-6 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-lg text-slate-900">2.3 สมบัติการคูณเมทริกซ์</h3>
+                        <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">ข้อควรระวัง!</span>
+                    </div>
+                    <ul class="space-y-2.5 text-slate-700 leading-relaxed">
+                        <li class="flex items-start gap-2">
+                            <span class="text-rose-600 font-bold">•</span>
+                            <span><strong>ไม่มีสมบัติการสลับที่:</strong> โดยทั่วไป $AB \neq BA$ (แม้จะหาผลคูณได้ทั้งคู่ ก็มักมีค่าไม่เท่ากัน)</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-indigo-600 font-bold">•</span>
+                            <span><strong>สมบัติการเปลี่ยนหมู่:</strong> $(AB)C = A(BC)$</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-indigo-600 font-bold">•</span>
+                            <span><strong>สมบัติการแจกแจง:</strong> $A(B+C) = AB + AC$ และ $(A+B)C = AC + BC$</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-indigo-600 font-bold">•</span>
+                            <span><strong>เมทริกซ์เอกลักษณ์ ($I$):</strong> $AI = IA = A$</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Card 2.4: เมทริกซ์สลับเปลี่ยน -->
+                <div class="rounded-2xl border border-sky-100 bg-gradient-to-b from-sky-50/60 to-white p-5 sm:p-6 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-lg text-sky-950">2.4 เมทริกซ์สลับเปลี่ยน ($A^T$ หรือ $A'$)</h3>
+                        <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-sky-100 text-sky-800">Transpose</span>
+                    </div>
+                    <p class="text-slate-700 leading-relaxed">
+                        เปลี่ยนแถวเป็นหลัก และหลักเป็นแถว ถ้า $A = [a_{ij}]_{m \times n}$ แล้ว $A^T = [a_{ji}]_{n \times m}$
+                    </p>
+                    <div class="bg-white border border-sky-200/80 rounded-xl p-3.5 text-sm text-slate-700 space-y-1.5">
+                        <div class="font-semibold text-sky-900">สมบัติสำคัญของเมทริกซ์สลับเปลี่ยน:</div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
+                            <div>1) $(A^T)^T = A$</div>
+                            <div>2) $(cA)^T = cA^T$</div>
+                            <div>3) $(A + B)^T = A^T + B^T$</div>
+                            <div>4) $(AB)^T = B^T A^T$</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: โมเดลอินเทอร์แรกทีฟ -->
+        <section id="interactive-lab" class="bg-white rounded-2xl shadow-md border border-indigo-200/80 overflow-hidden scroll-mt-20">
+            <div class="bg-gradient-to-r from-indigo-900 via-blue-900 to-indigo-900 text-white p-6 sm:p-8">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <div class="flex items-center gap-3 mb-1.5">
+                            <span class="w-9 h-9 rounded-xl bg-white/15 text-white font-heading font-bold flex items-center justify-center text-lg">3</span>
+                            <h2 class="text-xl sm:text-2xl font-bold">โมเดลอินเทอร์แรกทีฟ (Interactive Simulator)</h2>
+                        </div>
+                        <p class="text-indigo-200 text-sm sm:text-base">
+                            ทดลองคูณเมทริกซ์แบบทีละขั้นตอน (Row-Column Highlighting) หรือสลับดูการหาเมทริกซ์สลับเปลี่ยน ($A^T$)
+                        </p>
+                    </div>
+
+                    <!-- Mode Switcher Tabs -->
+                    <div class="inline-flex p-1 rounded-xl bg-slate-950/50 border border-white/15 self-start">
+                        <button id="tab-mult" onclick="switchLabMode('mult')" class="px-4 py-2 rounded-lg text-sm font-heading font-semibold bg-white text-indigo-950 shadow transition">
+                            การคูณ $A \times B$
+                        </button>
+                        <button id="tab-trans" onclick="switchLabMode('trans')" class="px-4 py-2 rounded-lg text-sm font-heading font-semibold text-indigo-200 hover:text-white transition">
+                            สลับเปลี่ยน $A^T$
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MODE A: MATRIX MULTIPLICATION SIMULATOR -->
+            <div id="panel-mult" class="p-6 sm:p-8 space-y-6">
+                <!-- Controls & Presets Bar -->
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-200">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-sm font-semibold text-slate-700 mr-1">เลือกตัวอย่างโจทย์:</span>
+                        <button onclick="loadPreset('2x3_3x2')" id="preset-2x3_3x2" class="preset-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-indigo-600 text-white shadow-sm transition">
+                            $2\times 3$ คูณ $3\times 2$
+                        </button>
+                        <button onclick="loadPreset('2x2_2x2')" id="preset-2x2_2x2" class="preset-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                            $2\times 2$ คูณ $2\times 2$
+                        </button>
+                        <button onclick="loadPreset('2x3_3x3')" id="preset-2x3_3x3" class="preset-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                            $2\times 3$ คูณ $3\times 3$
+                        </button>
+                        <button onclick="randomizeMatrices()" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">
+                            🎲 สุ่มตัวเลขใหม่
+                        </button>
+                    </div>
+
+                    <!-- Step Playback Controls -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="prevStep()" id="btn-prev" class="px-3.5 py-2 rounded-xl text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-1.5">
+                            <span>◀</span> ก่อนหน้า
+                        </button>
+                        <button onclick="nextStep()" id="btn-next" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-1.5">
+                            ถัดไป (ทีละขั้นตอน) <span>▶</span>
+                        </button>
+                        <button onclick="toggleAutoPlay()" id="btn-auto" class="px-3.5 py-2 rounded-xl text-sm font-medium bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition flex items-center gap-1.5">
+                            <span id="auto-icon">⏯</span> <span id="auto-text">เล่นอัตโนมัติ</span>
+                        </button>
+                        <button onclick="resetSimulation()" class="px-3.5 py-2 rounded-xl text-sm font-medium bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition">
+                            รีเซ็ต
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Dimension Check Banner -->
+                <div id="dim-banner" class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl bg-blue-50 border border-blue-200 text-sm">
+                    <div class="flex items-center gap-2 text-blue-900">
+                        <span class="px-2 py-0.5 rounded bg-blue-600 text-white text-xs font-bold">ตรวจสอบมิติ</span>
+                        <span id="dim-info-text">เมทริกซ์ $A$ ($2 \times 3$) $\times$ เมทริกซ์ $B$ ($3 \times 2$) $\rightarrow$ ผลลัพธ์ $C$ มีมิติ $2 \times 2$</span>
+                    </div>
+                    <div class="text-xs font-semibold text-indigo-700 bg-white px-3 py-1 rounded-lg border border-blue-200">
+                        ขั้นตอนที่ <span id="step-counter">1</span> / <span id="step-total">4</span>
+                    </div>
+                </div>
+
+                <!-- Interactive Matrix Stage -->
+                <div class="bg-slate-50 rounded-2xl border border-slate-200/90 p-5 sm:p-8 overflow-x-auto">
+                    <div class="flex flex-col lg:flex-row items-center justify-center gap-6 lg:gap-8 min-w-max mx-auto">
+
+                        <!-- Matrix A -->
+                        <div class="flex flex-col items-center">
+                            <div class="mb-2 flex items-center gap-2">
+                                <span class="font-heading font-bold text-rose-700 text-base">เมทริกซ์ $A$</span>
+                                <span id="badge-dim-a" class="text-xs font-mono px-2 py-0.5 rounded bg-rose-100 text-rose-800">2×3</span>
+                            </div>
+                            <div id="matrix-a-container" class="matrix-bracket bg-white shadow-sm rounded-lg">
+                                <!-- Rendered by JS -->
+                            </div>
+                            <span class="text-xs text-slate-400 mt-2">คลิกแก้ตัวเลขได้โดยตรง</span>
+                        </div>
+
+                        <!-- Multiplication Sign -->
+                        <div class="text-2xl font-bold text-slate-400 select-none">×</div>
+
+                        <!-- Matrix B -->
+                        <div class="flex flex-col items-center">
+                            <div class="mb-2 flex items-center gap-2">
+                                <span class="font-heading font-bold text-sky-700 text-base">เมทริกซ์ $B$</span>
+                                <span id="badge-dim-b" class="text-xs font-mono px-2 py-0.5 rounded bg-sky-100 text-sky-800">3×2</span>
+                            </div>
+                            <div id="matrix-b-container" class="matrix-bracket bg-white shadow-sm rounded-lg">
+                                <!-- Rendered by JS -->
+                            </div>
+                            <span class="text-xs text-slate-400 mt-2">คลิกแก้ตัวเลขได้โดยตรง</span>
+                        </div>
+
+                        <!-- Equals Sign -->
+                        <div class="text-2xl font-bold text-slate-400 select-none">=</div>
+
+                        <!-- Result Matrix C = AB -->
+                        <div class="flex flex-col items-center">
+                            <div class="mb-2 flex items-center gap-2">
+                                <span class="font-heading font-bold text-indigo-800 text-base">ผลลัพธ์ $C = AB$</span>
+                                <span id="badge-dim-c" class="text-xs font-mono px-2 py-0.5 rounded bg-indigo-100 text-indigo-800">2×2</span>
+                            </div>
+                            <div id="matrix-c-container" class="matrix-bracket bg-white shadow-md rounded-lg">
+                                <!-- Rendered by JS -->
+                            </div>
+                            <span class="text-xs text-indigo-600 font-medium mt-2">คลิกช่องเพื่อข้ามไปยังตำแหน่งนั้น</span>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Live Step-by-Step Calculation Box -->
+                <div class="rounded-2xl bg-gradient-to-r from-slate-900 to-indigo-950 text-white p-5 sm:p-6 shadow-inner">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                            <h4 class="font-heading font-semibold text-sm sm:text-base text-indigo-200">
+                                การคำนวณตำแหน่งปัจจุบัน: <span id="current-pos-label" class="text-white font-bold">แถวที่ 1 ของ $A$ × หลักที่ 1 ของ $B$ $\rightarrow$ ตำแหน่ง $c_{11}$</span>
+                            </h4>
+                        </div>
+                        <span class="text-xs text-slate-400 font-mono">Dot Product Calculation</span>
+                    </div>
+                    <div id="live-formula-box" class="bg-white/10 border border-white/15 rounded-xl p-4 font-mono text-sm sm:text-base text-amber-200 overflow-x-auto leading-relaxed">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- MODE B: TRANSPOSE SIMULATOR -->
+            <div id="panel-trans" class="hidden p-6 sm:p-8 space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-slate-200">
+                    <div>
+                        <h3 class="font-bold text-lg text-slate-900">การสลับเปลี่ยนเมทริกซ์ ($A \rightarrow A^T$)</h3>
+                        <p class="text-sm text-slate-600">ลองชี้เมาส์ (Hover) หรือกดที่แถว/สมาชิกใดๆ ของเมทริกซ์ $A$ เพื่อดูการเปลี่ยนจาก <strong>แถวที่ $i$</strong> ไปเป็น <strong>หลักที่ $i$</strong> ใน $A^T$</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="setTransposePreset('2x3')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-indigo-100 text-indigo-800 hover:bg-indigo-200 transition">ตัวอย่าง $2 \times 3$</button>
+                        <button onclick="setTransposePreset('3x3')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">ตัวอย่าง $3 \times 3$</button>
+                        <button onclick="animateTransposeToggle()" id="btn-trans-anim" class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition">
+                            ✨ สลับแถว-หลักอัตโนมัติ
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 rounded-2xl border border-slate-200 p-6 sm:p-8">
+                    <div class="flex flex-col md:flex-row items-center justify-center gap-8 md:gap-12">
+                        <!-- Original Matrix A -->
+                        <div class="flex flex-col items-center">
+                            <div class="mb-2 flex items-center gap-2">
+                                <span class="font-heading font-bold text-slate-800">เมทริกซ์ต้นฉบับ $A$</span>
+                                <span id="trans-dim-a" class="text-xs font-mono px-2 py-0.5 rounded bg-blue-100 text-blue-800">2×3</span>
+                            </div>
+                            <div id="trans-a-box" class="matrix-bracket bg-white shadow-sm rounded-lg"></div>
+                            <div class="mt-3 flex gap-1.5 text-xs">
+                                <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-medium">แถวที่ 1</span>
+                                <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-medium">แถวที่ 2</span>
+                                <span id="trans-row3-legend" class="hidden px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-medium">แถวที่ 3</span>
+                            </div>
+                        </div>
+
+                        <!-- Arrow -->
+                        <div class="flex flex-col items-center text-indigo-600">
+                            <span class="text-xs font-bold uppercase tracking-wider mb-1">Transpose ($T$)</span>
+                            <div class="w-12 h-12 rounded-full bg-indigo-100 flex items-center justify-center text-xl font-bold shadow-sm">
+                                ⇄
+                            </div>
+                            <span class="text-xs text-slate-500 mt-1">$a_{ij} \rightarrow a_{ji}$</span>
+                        </div>
+
+                        <!-- Transposed Matrix A^T -->
+                        <div class="flex flex-col items-center">
+                            <div class="mb-2 flex items-center gap-2">
+                                <span class="font-heading font-bold text-indigo-800">เมทริกซ์สลับเปลี่ยน $A^T$</span>
+                                <span id="trans-dim-at" class="text-xs font-mono px-2 py-0.5 rounded bg-indigo-100 text-indigo-800">3×2</span>
+                            </div>
+                            <div id="trans-at-box" class="matrix-bracket bg-white shadow-md rounded-lg"></div>
+                            <div class="mt-3 flex gap-1.5 text-xs">
+                                <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-medium">หลักที่ 1</span>
+                                <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-medium">หลักที่ 2</span>
+                                <span id="trans-col3-legend" class="hidden px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-medium">หลักที่ 3</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="trans-status-bar" class="mt-6 text-center text-sm text-slate-700 bg-white border border-slate-200 rounded-xl py-3 px-4">
+                        นำเมาส์ไปวางเหนือสมาชิกในเมทริกซ์ $A$ หรือ $A^T$ เพื่อดูคู่ตำแหน่งที่สลับกัน ($a_{ij} \leftrightarrow a_{ji}$)
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: คำถามหลังการทดลอง 5 ข้อ -->
+        <section id="post-test" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8 scroll-mt-20">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 font-heading font-bold flex items-center justify-center text-lg">4</span>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">คำถามหลังการทดลอง (5 ข้อ)</h2>
+                        <p class="text-sm text-slate-500">ฝึกคิดและทดสอบความเข้าใจจากการทดลองด้วยตนเองก่อนกดดูเฉลย</p>
+                    </div>
+                </div>
+                <button onclick="toggleAllAnswers('post')" id="btn-toggle-all-post" class="self-start sm:self-auto px-4 py-2 rounded-xl text-sm font-medium bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition">
+                    เปิด/ปิด เฉลยทั้งหมด
+                </button>
+            </div>
+
+            <div class="space-y-4" id="post-questions-list">
+                <!-- Question 1 -->
+                <div class="border border-slate-200 rounded-2xl p-5 hover:border-indigo-300 transition bg-slate-50/40">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="font-medium text-slate-900 text-base sm:text-lg">
+                            <span class="inline-block font-heading font-bold text-indigo-700 mr-1.5">ข้อ 1.</span>
+                            ถ้าเมทริกซ์ $A$ มีมิติ $2 \times 3$ และเมทริกซ์ $B$ มีมิติ $3 \times 4$ ผลคูณ $AB$ จะมีมิติเท่าใด
+                        </div>
+                        <button onclick="toggleAnswer('post-1')" class="shrink-0 self-start sm:self-center px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-indigo-600 hover:text-white hover:border-indigo-600 transition">
+                            ดูเฉลย / วิธีคิด
+                        </button>
+                    </div>
+                    <!-- Quick self-check input -->
+                    <div class="mt-3 flex flex-wrap items-center gap-2">
+                        <span class="text-xs text-slate-500">ลองเลือกคำตอบ:</span>
+                        <button onclick="checkQuickMCQ(this, 'post-1', false)" class="px-3 py-1 rounded-lg text-xs border border-slate-300 bg-white hover:bg-slate-100">$3 \times 3$</button>
+                        <button onclick="checkQuickMCQ(this, 'post-1', true)" class="px-3 py-1 rounded-lg text-xs border border-slate-300 bg-white hover:bg-slate-100">$2 \times 4$</button>
+                        <button onclick="checkQuickMCQ(this, 'post-1', false)" class="px-3 py-1 rounded-lg text-xs border border-slate-300 bg-white hover:bg-slate-100">$4 \times 2$</button>
+                        <button onclick="checkQuickMCQ(this, 'post-1', false)" class="px-3 py-1 rounded-lg text-xs border border-slate-300 bg-white hover:bg-slate-100">หาค่าไม่ได้</button>
+                        <span id="feedback-post-1" class="text-xs font-semibold ml-1"></span>
+                    </div>
+                    <div id="ans-post-1" class="hidden mt-4 pt-4 border-t border-slate-200 text-slate-700 bg-indigo-50/70 rounded-xl p-4 space-y-1.5">
+                        <div class="font-bold text-indigo-900">เฉลย: มิติ $2 \times 4$</div>
+                        <p class="text-sm sm:text-base leading-relaxed">
+                            <strong>เหตุผล:</strong> เมทริกซ์ $A$ มีมิติ $2 \times \mathbf{3}$ และ $B$ มีมิติ $\mathbf{3} \times 4$ จะเห็นว่าจำนวนหลักของ $A$ ($3$) เท่ากับจำนวนแถวของ $B$ ($3$) จึงคูณกันได้ และได้ผลลัพธ์ $AB$ ที่มีมิติเท่ากับจำนวนแถวของ $A$ คูณจำนวนหลักของ $B$ คือ $2 \times 4$
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Question 2 -->
+                <div class="border border-slate-200 rounded-2xl p-5 hover:border-indigo-300 transition bg-slate-50/40">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="font-medium text-slate-900 text-base sm:text-lg">
+                            <span class="inline-block font-heading font-bold text-indigo-700 mr-1.5">ข้อ 2.</span>
+                            จากข้อ 1 สามารถหาผลคูณ $BA$ ได้หรือไม่ เพราะเหตุใด
+                        </div>
+                        <button onclick="toggleAnswer('post-2')" class="shrink-0 self-start sm:self-center px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-indigo-600 hover:text-white hover:border-indigo-600 transition">
+                            ดูเฉลย / วิธีคิด
+                        </button>
+                    </div>
+                    <div class="mt-3 flex flex-wrap items-center gap-2">
+                        <span class="text-xs text-slate-500">ลองเลือกคำตอบ:</span>
+                        <button onclick="checkQuickMCQ(this, 'post-2', false)" class="px-3 py-1 rounded-lg text-xs border border-slate-300 bg-white hover:bg-slate-100">หาได้ มีมิติ $4 \times 2$</button>
+                        <button onclick="checkQuickMCQ(this, 'post-2', true)" class="px-3 py-1 rounded-lg text-xs border border-slate-300 bg-white hover:bg-slate-100">หาไม่ได้</button>
+                        <button onclick="checkQuickMCQ(this, 'post-2', false)" class="px-3 py-1 rounded-lg text-xs border border-slate-300 bg-white hover:bg-slate-100">หาได้ มีมิติ $3 \times 3$</button>
+                        <span id="feedback-post-2" class="text-xs font-semibold ml-1"></span>
+                    </div>
+                    <div id="ans-post-2" class="hidden mt-4 pt-4 border-t border-slate-200 text-slate-700 bg-indigo-50/70 rounded-xl p-4 space-y-1.5">
+                        <div class="font-bold text-indigo-900">เฉลย: หาผลคูณ $BA$ ไม่ได้ (นิยามไม่ได้)</div>
+                        <p class="text-sm sm:text-base leading-relaxed">
+                            <strong>เหตุผล:</strong> เมื่อนำ $B$ (มิติ $3 \times \mathbf{4}$) มาตั้งคูณกับ $A$ (มิติ $\mathbf{2} \times 3$) พบว่าจำนวนหลักของเมทริกซ์ตัวหน้า ($B$ มี $4$ หลัก) <strong>ไม่เท่ากับ</strong> จำนวนแถวของเมทริกซ์ตัวหลัง ($A$ มี $2$ แถว) ($4 \neq 2$) จึงไม่สามารถคูณกันได้
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Question 3 -->
+                <div class="border border-slate-200 rounded-2xl p-5 hover:border-indigo-300 transition bg-slate-50/40">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="font-medium text-slate-900 text-base sm:text-lg">
+                            <span class="inline-block font-heading font-bold text-indigo-700 mr-1.5">ข้อ 3.</span>
+                            กำหนด $A = \begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix}$ และ $B = \begin{bmatrix} 2 & 0 \\ 1 & 3 \end{bmatrix}$ จงหาผลคูณ $AB$
+                        </div>
+                        <button onclick="toggleAnswer('post-3')" class="shrink-0 self-start sm:self-center px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-indigo-600 hover:text-white hover:border-indigo-600 transition">
+                            ดูเฉลย / วิธีคิด
+                        </button>
+                    </div>
+                    <div id="ans-post-3" class="hidden mt-4 pt-4 border-t border-slate-200 text-slate-700 bg-indigo-50/70 rounded-xl p-4 space-y-2">
+                        <div class="font-bold text-indigo-900">เฉลย: $AB = \begin{bmatrix} 4 & 6 \\ 10 & 12 \end{bmatrix}$</div>
+                        <div class="text-sm sm:text-base overflow-x-auto">
+                            $$AB = \begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix} \begin{bmatrix} 2 & 0 \\ 1 & 3 \end{bmatrix} = \begin{bmatrix} (1)(2) + (2)(1) & (1)(0) + (2)(3) \\ (3)(2) + (4)(1) & (3)(0) + (4)(3) \end{bmatrix} = \begin{bmatrix} 2 + 2 & 0 + 6 \\ 6 + 4 & 0 + 12 \end{bmatrix} = \begin{bmatrix} 4 & 6 \\ 10 & 12 \end{bmatrix}$$
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question 4 -->
+                <div class="border border-slate-200 rounded-2xl p-5 hover:border-indigo-300 transition bg-slate-50/40">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="font-medium text-slate-900 text-base sm:text-lg">
+                            <span class="inline-block font-heading font-bold text-indigo-700 mr-1.5">ข้อ 4.</span>
+                            ถ้า $A = \begin{bmatrix} 1 & 2 & 3 \\ 4 & 5 & 6 \end{bmatrix}$ จงหา $A^T$
+                        </div>
+                        <button onclick="toggleAnswer('post-4')" class="shrink-0 self-start sm:self-center px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-indigo-600 hover:text-white hover:border-indigo-600 transition">
+                            ดูเฉลย / วิธีคิด
+                        </button>
+                    </div>
+                    <div id="ans-post-4" class="hidden mt-4 pt-4 border-t border-slate-200 text-slate-700 bg-indigo-50/70 rounded-xl p-4 space-y-1.5">
+                        <div class="font-bold text-indigo-900">เฉลย: $A^T = \begin{bmatrix} 1 & 4 \\ 2 & 5 \\ 3 & 6 \end{bmatrix}$</div>
+                        <p class="text-sm sm:text-base leading-relaxed">
+                            <strong>วิธีคิด:</strong> เมทริกซ์ $A$ เดิมมีมิติ $2 \times 3$ เมื่อทำการสลับเปลี่ยน ($A^T$) จะเปลี่ยนแถวที่ 1 ($\begin{bmatrix} 1 & 2 & 3 \end{bmatrix}$) เป็นหลักที่ 1 และเปลี่ยนแถวที่ 2 ($\begin{bmatrix} 4 & 5 & 6 \end{bmatrix}$) เป็นหลักที่ 2 ได้เมทริกซ์ใหม่ที่มีมิติ $3 \times 2$
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Question 5 -->
+                <div class="border border-slate-200 rounded-2xl p-5 hover:border-indigo-300 transition bg-slate-50/40">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="font-medium text-slate-900 text-base sm:text-lg">
+                            <span class="inline-block font-heading font-bold text-indigo-700 mr-1.5">ข้อ 5.</span>
+                            สมบัติของ $(A^T)^T$ มีค่าเท่ากับเท่าใด
+                        </div>
+                        <button onclick="toggleAnswer('post-5')" class="shrink-0 self-start sm:self-center px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-indigo-600 hover:text-white hover:border-indigo-600 transition">
+                            ดูเฉลย / วิธีคิด
+                        </button>
+                    </div>
+                    <div class="mt-3 flex flex-wrap items-center gap-2">
+                        <span class="text-xs text-slate-500">ลองเลือกคำตอบ:</span>
+                        <button onclick="checkQuickMCQ(this, 'post-5', false)" class="px-3 py-1 rounded-lg text-xs border border-slate-300 bg-white hover:bg-slate-100">$A^T$</button>
+                        <button onclick="checkQuickMCQ(this, 'post-5', true)" class="px-3 py-1 rounded-lg text-xs border border-slate-300 bg-white hover:bg-slate-100">$A$</button>
+                        <button onclick="checkQuickMCQ(this, 'post-5', false)" class="px-3 py-1 rounded-lg text-xs border border-slate-300 bg-white hover:bg-slate-100">$I$</button>
+                        <button onclick="checkQuickMCQ(this, 'post-5', false)" class="px-3 py-1 rounded-lg text-xs border border-slate-300 bg-white hover:bg-slate-100">$-A$</button>
+                        <span id="feedback-post-5" class="text-xs font-semibold ml-1"></span>
+                    </div>
+                    <div id="ans-post-5" class="hidden mt-4 pt-4 border-t border-slate-200 text-slate-700 bg-indigo-50/70 rounded-xl p-4 space-y-1.5">
+                        <div class="font-bold text-indigo-900">เฉลย: $(A^T)^T = A$</div>
+                        <p class="text-sm sm:text-base leading-relaxed">
+                            <strong>เหตุผล:</strong> การทำเมทริกซ์สลับเปลี่ยนซ้อนกัน 2 ครั้ง คือการสลับแถวเป็นหลักในครั้งแรก แล้วสลับหลักกลับมาเป็นแถวในครั้งที่สอง ทำให้สมาชิกทุกตำแหน่ง $(a_{ij} \rightarrow a_{ji} \rightarrow a_{ij})$ กลับคืนสู่ตำแหน่งเดิมของเมทริกซ์ $A$ ทุกประการ
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5: คำถามสรุป 5 ข้อ -->
+        <section id="summary-questions" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8 scroll-mt-20">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 font-heading font-bold flex items-center justify-center text-lg">5</span>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">คำถามสรุปแนวคิด (5 ข้อ)</h2>
+                        <p class="text-sm text-slate-500">สรุปความเข้าใจเชิงลึก สมบัติทางพีชคณิต และตัวอย่างค้าน</p>
+                    </div>
+                </div>
+                <button onclick="toggleAllAnswers('sum')" id="btn-toggle-all-sum" class="self-start sm:self-auto px-4 py-2 rounded-xl text-sm font-medium bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition">
+                    เปิด/ปิด แนวคำตอบทั้งหมด
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4">
+                <!-- Summary Q1 -->
+                <div class="rounded-2xl border border-slate-200 p-5 bg-gradient-to-r from-white to-slate-50/70">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <h3 class="font-medium text-slate-900 text-base sm:text-lg">
+                            <span class="font-heading font-bold text-blue-700 mr-1.5">1.</span>
+                            เหตุใดการคูณเมทริกซ์จึงไม่มีสมบัติการสลับที่ (Give counterexample)
+                        </h3>
+                        <button onclick="toggleAnswer('sum-1')" class="shrink-0 self-start sm:self-center px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 transition">
+                            ดูแนวคำตอบ & ตัวอย่างค้าน
+                        </button>
+                    </div>
+                    <div id="ans-sum-1" class="hidden mt-4 pt-4 border-t border-slate-200 text-slate-700 bg-blue-50/60 rounded-xl p-4 space-y-2 text-sm sm:text-base">
+                        <p><strong>เหตุผล 2 ประการ:</strong></p>
+                        <ul class="list-disc list-inside space-y-1 ml-1">
+                            <li><strong>กรณีมิติไม่สมมาตร:</strong> หาก $A$ มีมิติ $2 \times 3$ และ $B$ มีมิติ $3 \times 2$ จะหา $AB$ ได้ (มิติ $2 \times 2$) และหา $BA$ ได้ (มิติ $3 \times 3$) ซึ่งมิติไม่เท่ากันจึงไม่เท่ากันแน่นอน หรือบางกรณี $AB$ หาได้ แต่ $BA$ นิยามไม่ได้เลย</li>
+                            <li><strong>กรณีเมทริกซ์จัตุรัสมิติเท่ากัน:</strong> ผลลัพธ์จากการคูณแถวกับหลักในลำดับที่ต่างกันให้ค่าสมาชิกไม่เท่ากัน</li>
+                        </ul>
+                        <div class="bg-white border border-blue-200 rounded-lg p-3 overflow-x-auto">
+                            <strong>ตัวอย่างค้าน (Counterexample):</strong> กำหนด $A = \begin{bmatrix} 1 & 2 \\ 0 & 0 \end{bmatrix}$ และ $B = \begin{bmatrix} 0 & 1 \\ 0 & 0 \end{bmatrix}$
+                            $$AB = \begin{bmatrix} 1 & 2 \\ 0 & 0 \end{bmatrix}\begin{bmatrix} 0 & 1 \\ 0 & 0 \end{bmatrix} = \begin{bmatrix} 0 & 1 \\ 0 & 0 \end{bmatrix} \quad \text{แต่} \quad BA = \begin{bmatrix} 0 & 1 \\ 0 & 0 \end{bmatrix}\begin{bmatrix} 1 & 2 \\ 0 & 0 \end{bmatrix} = \begin{bmatrix} 0 & 0 \\ 0 & 0 \end{bmatrix}$$
+                            จะเห็นว่า $AB \neq BA$
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary Q2 -->
+                <div class="rounded-2xl border border-slate-200 p-5 bg-gradient-to-r from-white to-slate-50/70">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <h3 class="font-medium text-slate-900 text-base sm:text-lg">
+                            <span class="font-heading font-bold text-blue-700 mr-1.5">2.</span>
+                            เมทริกซ์เอกลักษณ์ $I$ มีสมบัติการคูณอย่างไรเมื่อเทียบกับจำนวนจริงเลข 1
+                        </h3>
+                        <button onclick="toggleAnswer('sum-2')" class="shrink-0 self-start sm:self-center px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 transition">
+                            ดูแนวคำตอบ
+                        </button>
+                    </div>
+                    <div id="ans-sum-2" class="hidden mt-4 pt-4 border-t border-slate-200 text-slate-700 bg-blue-50/60 rounded-xl p-4 space-y-1.5 text-sm sm:text-base">
+                        <p>
+                            เมทริกซ์เอกลักษณ์ $I_n$ (เมทริกซ์จัตุรัสที่มีสมาชิกแนวทแยงมุมหลักเป็น $1$ และตำแหน่งอื่นเป็น $0$) ทำหน้าที่เป็น <strong>เอกลักษณ์การคูณของเมทริกซ์</strong> เช่นเดียวกับเลข $1$ ในระบบจำนวนจริง ($a \cdot 1 = 1 \cdot a = a$) กล่าวคือ สำหรับเมทริกซ์จัตุรัส $A$ มิติ $n \times n$ ใดๆ:
+                        </p>
+                        <div class="font-semibold text-indigo-950 text-center py-1">
+                            $$AI_n = I_nA = A$$
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary Q3 -->
+                <div class="rounded-2xl border border-slate-200 p-5 bg-gradient-to-r from-white to-slate-50/70">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <h3 class="font-medium text-slate-900 text-base sm:text-lg">
+                            <span class="font-heading font-bold text-blue-700 mr-1.5">3.</span>
+                            จงอธิบายสมบัติของเมทริกซ์สลับเปลี่ยนของการบวก: $(A + B)^T$ มีค่าเท่ากับเท่าใด
+                        </h3>
+                        <button onclick="toggleAnswer('sum-3')" class="shrink-0 self-start sm:self-center px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 transition">
+                            ดูแนวคำตอบ
+                        </button>
+                    </div>
+                    <div id="ans-sum-3" class="hidden mt-4 pt-4 border-t border-slate-200 text-slate-700 bg-blue-50/60 rounded-xl p-4 space-y-1.5 text-sm sm:text-base">
+                        <div class="font-bold text-indigo-950">$(A + B)^T = A^T + B^T$</div>
+                        <p>
+                            <strong>คำอธิบาย:</strong> เมทริกซ์สลับเปลี่ยนของผลบวกของเมทริกซ์สองเมทริกซ์ (ที่มีมิติเท่ากัน) จะเท่ากับผลบวกของเมทริกซ์สลับเปลี่ยนของแต่ละตัว สามารถกระจายสัญลักษณ์ทรานสโพส ($T$) เข้าไปในวงเล็บของการบวกและการลบได้โดยตรง: $(A \pm B)^T = A^T \pm B^T$
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Summary Q4 -->
+                <div class="rounded-2xl border border-slate-200 p-5 bg-gradient-to-r from-white to-slate-50/70">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <h3 class="font-medium text-slate-900 text-base sm:text-lg">
+                            <span class="font-heading font-bold text-blue-700 mr-1.5">4.</span>
+                            จงอธิบายสมบัติของเมทริกซ์สลับเปลี่ยนของการคูณ: $(AB)^T$ มีค่าเท่ากับเท่าใด
+                        </h3>
+                        <button onclick="toggleAnswer('sum-4')" class="shrink-0 self-start sm:self-center px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 transition">
+                            ดูแนวคำตอบ
+                        </button>
+                    </div>
+                    <div id="ans-sum-4" class="hidden mt-4 pt-4 border-t border-slate-200 text-slate-700 bg-blue-50/60 rounded-xl p-4 space-y-1.5 text-sm sm:text-base">
+                        <div class="font-bold text-indigo-950">$(AB)^T = B^T A^T$</div>
+                        <p>
+                            <strong>คำอธิบาย:</strong> เมทริกซ์สลับเปลี่ยนของผลคูณ เท่ากับ <strong>ผลคูณของเมทริกซ์สลับเปลี่ยนในลำดับที่ย้อนกลับ</strong> (Shoes-and-Socks Property) เพราะเมื่อ $A$ มีมิติ $m \times n$ และ $B$ มีมิติ $n \times q$ ผลลัพธ์ $(AB)^T$ จะมีมิติ $q \times m$ ซึ่งสอดคล้องกับ $B^T$ ($q \times n$) คูณกับ $A^T$ ($n \times m$)
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Summary Q5 -->
+                <div class="rounded-2xl border border-slate-200 p-5 bg-gradient-to-r from-white to-slate-50/70">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <h3 class="font-medium text-slate-900 text-base sm:text-lg">
+                            <span class="font-heading font-bold text-blue-700 mr-1.5">5.</span>
+                            เมทริกซ์สมมาตร (Symmetric Matrix) นิยามความสัมพันธ์กับ $A^T$ อย่างไร
+                        </h3>
+                        <button onclick="toggleAnswer('sum-5')" class="shrink-0 self-start sm:self-center px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 transition">
+                            ดูแนวคำตอบ
+                        </button>
+                    </div>
+                    <div id="ans-sum-5" class="hidden mt-4 pt-4 border-t border-slate-200 text-slate-700 bg-blue-50/60 rounded-xl p-4 space-y-2 text-sm sm:text-base">
+                        <div class="font-bold text-indigo-950">นิยาม: เมทริกซ์จัตุรัส $A$ เป็นเมทริกซ์สมมาตร ก็ต่อเมื่อ $A^T = A$</div>
+                        <p>
+                            นั่นคือ สมาชิกที่อยู่สมมาตรกันเทียบกับเส้นทแยงมุมหลักจะมีค่าเท่ากันทุกตำแหน่ง ($a_{ij} = a_{ji}$ สำหรับทุก $i, j$) เช่น:
+                            $$A = \begin{bmatrix} 2 & \mathbf{5} & \mathbf{-1} \\ \mathbf{5} & 4 & \mathbf{3} \\ \mathbf{-1} & \mathbf{3} & 7 \end{bmatrix} \implies A^T = \begin{bmatrix} 2 & \mathbf{5} & \mathbf{-1} \\ \mathbf{5} & 4 & \mathbf{3} \\ \mathbf{-1} & \mathbf{3} & 7 \end{bmatrix} = A$$
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer (Mandatory exact container width class) -->
+    <footer class="bg-slate-900 text-slate-400 border-t border-slate-800 mt-auto">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
+            <div>
+                <span class="font-heading font-semibold text-white">บทที่ 3: การคูณเมทริกซ์กับเมทริกซ์ และเมทริกซ์สลับเปลี่ยน ($A^T$)</span>
+                <p class="text-xs text-slate-400 mt-0.5">สื่อการเรียนรู้คณิตศาสตร์เชิงโต้ตอบ • รองรับการแสดงผลสมการมาตรฐาน KaTeX</p>
+            </div>
+            <a href="#" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition">
+                ↑ กลับขึ้นด้านบน
+            </a>
+        </div>
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        // Render KaTeX across the entire document safely
+        function renderMathInNode(element = document.body) {
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(element, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false },
+                        { left: '\\(', right: '\\)', display: false },
+                        { left: '\\[', right: '\\]', display: true }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        // ==========================================
+        // INTERACTIVE MULTIPLICATION SIMULATOR STATE
+        // ==========================================
+        const presets = {
+            '2x3_3x2': {
+                A: [
+                    [1, 2, 3],
+                    [4, 0, -1]
+                ],
+                B: [
+                    [2, 1],
+                    [0, 3],
+                    [4, -2]
+                ]
+            },
+            '2x2_2x2': {
+                A: [
+                    [1, 2],
+                    [3, 4]
+                ],
+                B: [
+                    [2, 0],
+                    [1, 3]
+                ]
+            },
+            '2x3_3x3': {
+                A: [
+                    [2, -1, 3],
+                    [1, 4, 0]
+                ],
+                B: [
+                    [1, 0, 2],
+                    [3, -2, 1],
+                    [0, 4, -1]
+                ]
+            }
+        };
+
+        let currentPresetKey = '2x3_3x2';
+        let matA = JSON.parse(JSON.stringify(presets['2x3_3x2'].A));
+        let matB = JSON.parse(JSON.stringify(presets['2x3_3x2'].B));
+        let currentStep = 0; // 0-indexed up to (rowsA * colsB - 1)
+        let autoPlayTimer = null;
+
+        function getDimensions() {
+            const m = matA.length;
+            const n = matA[0].length;
+            const q = matB[0].length;
+            return { m, n, q, totalSteps: m * q };
+        }
+
+        function computeCell(r, c) {
+            let sum = 0;
+            const terms = [];
+            for (let k = 0; k < matA[0].length; k++) {
+                const aVal = Number(matA[r][k]) || 0;
+                const bVal = Number(matB[k][c]) || 0;
+                sum += aVal * bVal;
+                terms.push({ aVal, bVal, prod: aVal * bVal });
+            }
+            return { sum, terms };
+        }
+
+        function loadPreset(key) {
+            stopAutoPlay();
+            currentPresetKey = key;
+            matA = JSON.parse(JSON.stringify(presets[key].A));
+            matB = JSON.parse(JSON.stringify(presets[key].B));
+            currentStep = 0;
+
+            // Update preset button active states
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+                btn.classList.add('bg-slate-100', 'text-slate-700');
+            });
+            const activeBtn = document.getElementById(`preset-${key}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('bg-slate-100', 'text-slate-700');
+                activeBtn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
+            }
+
+            renderMultiplicationSimulator();
+        }
+
+        function randomizeMatrices() {
+            stopAutoPlay();
+            const { m, n, q } = getDimensions();
+            for (let i = 0; i < m; i++) {
+                for (let k = 0; k < n; k++) {
+                    matA[i][k] = Math.floor(Math.random() * 9) - 3; // -3 to 5
+                }
+            }
+            for (let k = 0; k < n; k++) {
+                for (let j = 0; j < q; j++) {
+                    matB[k][j] = Math.floor(Math.random() * 9) - 3;
+                }
+            }
+            currentStep = 0;
+            renderMultiplicationSimulator();
+        }
+
+        function updateMatrixValue(matrixName, r, c, value) {
+            const parsed = parseFloat(value);
+            const num = isNaN(parsed) ? 0 : parsed;
+            if (matrixName === 'A') {
+                matA[r][c] = num;
+            } else {
+                matB[r][c] = num;
+            }
+            renderMultiplicationSimulator(false); // keep focus smooth
+        }
+
+        function nextStep() {
+            const { totalSteps } = getDimensions();
+            if (currentStep < totalSteps - 1) {
+                currentStep++;
+                renderMultiplicationSimulator();
+            } else {
+                stopAutoPlay();
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 0) {
+                currentStep--;
+                renderMultiplicationSimulator();
+            }
+        }
+
+        function resetSimulation() {
+            stopAutoPlay();
+            currentStep = 0;
+            renderMultiplicationSimulator();
+        }
+
+        function jumpToStep(stepIdx) {
+            stopAutoPlay();
+            currentStep = stepIdx;
+            renderMultiplicationSimulator();
+        }
+
+        function toggleAutoPlay() {
+            if (autoPlayTimer) {
+                stopAutoPlay();
+            } else {
+                const { totalSteps } = getDimensions();
+                if (currentStep >= totalSteps - 1) {
+                    currentStep = 0;
+                    renderMultiplicationSimulator();
+                }
+                document.getElementById('auto-text').textContent = 'หยุดชั่วคราว';
+                document.getElementById('btn-auto').classList.replace('bg-emerald-600', 'bg-amber-600');
+                document.getElementById('btn-auto').classList.replace('hover:bg-emerald-700', 'hover:bg-amber-700');
+
+                autoPlayTimer = setInterval(() => {
+                    const { totalSteps: maxSteps } = getDimensions();
+                    if (currentStep < maxSteps - 1) {
+                        currentStep++;
+                        renderMultiplicationSimulator();
+                    } else {
+                        stopAutoPlay();
+                    }
+                }, 1500);
+            }
+        }
+
+        function stopAutoPlay() {
+            if (autoPlayTimer) {
+                clearInterval(autoPlayTimer);
+                autoPlayTimer = null;
+            }
+            const autoText = document.getElementById('auto-text');
+            const btnAuto = document.getElementById('btn-auto');
+            if (autoText && btnAuto) {
+                autoText.textContent = 'เล่นอัตโนมัติ';
+                btnAuto.classList.replace('bg-amber-600', 'bg-emerald-600');
+                btnAuto.classList.replace('hover:bg-amber-700', 'hover:bg-emerald-700');
+            }
+        }
+
+        function renderMultiplicationSimulator(rebuildInputs = true) {
+            const { m, n, q, totalSteps } = getDimensions();
+            const activeRow = Math.floor(currentStep / q);
+            const activeCol = currentStep % q;
+
+            // Update dimension badges & banner
+            document.getElementById('badge-dim-a').textContent = `${m}×${n}`;
+            document.getElementById('badge-dim-b').textContent = `${n}×${q}`;
+            document.getElementById('badge-dim-c').textContent = `${m}×${q}`;
+            document.getElementById('step-counter').textContent = currentStep + 1;
+            document.getElementById('step-total').textContent = totalSteps;
+
+            const dimBannerText = document.getElementById('dim-info-text');
+            dimBannerText.innerHTML = `เมทริกซ์ $A$ ($${m} \\times ${n}$) $\\times$ เมทริกซ์ $B$ ($${n} \\times ${q}$) $\\rightarrow$ ผลลัพธ์ $C$ มีมิติ $${m} \\times ${q}$`;
+
+            // Update buttons disabled state
+            document.getElementById('btn-prev').disabled = currentStep === 0;
+            document.getElementById('btn-next').disabled = currentStep >= totalSteps - 1;
+
+            // Render Matrix A
+            const containerA = document.getElementById('matrix-a-container');
+            if (rebuildInputs) {
+                let htmlA = `<div class="grid gap-2" style="grid-template-columns: repeat(${n}, minmax(3.2rem, 1fr));">`;
+                for (let i = 0; i < m; i++) {
+                    const isRowActive = i === activeRow;
+                    for (let k = 0; k < n; k++) {
+                        const cellHighlight = isRowActive
+                            ? 'bg-rose-100 border-rose-500 text-rose-950 font-bold ring-2 ring-rose-300 scale-105'
+                            : 'bg-slate-50 border-slate-200 text-slate-700';
+                        htmlA += `
+                            <input type="number" value="${matA[i][k]}"
+                                onchange="updateMatrixValue('A', ${i}, ${k}, this.value)"
+                                aria-label="A row ${i+1} col ${k+1}"
+                                class="w-14 h-12 text-center font-mono text-base rounded-lg border transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-rose-500 ${cellHighlight}">
+                        `;
+                    }
+                }
+                htmlA += `</div>`;
+                containerA.innerHTML = htmlA;
+            } else {
+                // Just update styling classes if inputs were edited directly
+                const inputsA = containerA.querySelectorAll('input');
+                inputsA.forEach((inp, idx) => {
+                    const r = Math.floor(idx / n);
+                    inp.classList.toggle('bg-rose-100', r === activeRow);
+                    inp.classList.toggle('border-rose-500', r === activeRow);
+                });
+            }
+
+            // Render Matrix B
+            const containerB = document.getElementById('matrix-b-container');
+            if (rebuildInputs) {
+                let htmlB = `<div class="grid gap-2" style="grid-template-columns: repeat(${q}, minmax(3.2rem, 1fr));">`;
+                for (let k = 0; k < n; k++) {
+                    for (let j = 0; j < q; j++) {
+                        const isColActive = j === activeCol;
+                        const cellHighlight = isColActive
+                            ? 'bg-sky-100 border-sky-500 text-sky-950 font-bold ring-2 ring-sky-300 scale-105'
+                            : 'bg-slate-50 border-slate-200 text-slate-700';
+                        htmlB += `
+                            <input type="number" value="${matB[k][j]}"
+                                onchange="updateMatrixValue('B', ${k}, ${j}, this.value)"
+                                aria-label="B row ${k+1} col ${j+1}"
+                                class="w-14 h-12 text-center font-mono text-base rounded-lg border transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-sky-500 ${cellHighlight}">
+                        `;
+                    }
+                }
+                htmlB += `</div>`;
+                containerB.innerHTML = htmlB;
+            }
+
+            // Render Matrix C (Result)
+            const containerC = document.getElementById('matrix-c-container');
+            let htmlC = `<div class="grid gap-2" style="grid-template-columns: repeat(${q}, minmax(3.5rem, 1fr));">`;
+            for (let i = 0; i < m; i++) {
+                for (let j = 0; j < q; j++) {
+                    const stepIdx = i * q + j;
+                    const { sum } = computeCell(i, j);
+                    const isCurrent = stepIdx === currentStep;
+                    const isComputed = stepIdx < currentStep;
+
+                    let cellClasses = '';
+                    let displayVal = '';
+                    if (isCurrent) {
+                        cellClasses = 'bg-amber-100 border-amber-500 text-amber-950 font-bold ring-2 ring-amber-400 scale-105 shadow-sm';
+                        displayVal = sum;
+                    } else if (isComputed) {
+                        cellClasses = 'bg-indigo-50 border-indigo-300 text-indigo-900 font-semibold';
+                        displayVal = sum;
+                    } else {
+                        cellClasses = 'bg-slate-100/70 border-dashed border-slate-300 text-slate-400';
+                        displayVal = '?';
+                    }
+
+                    htmlC += `
+                        <button type="button" onclick="jumpToStep(${stepIdx})"
+                            title="คลิกเพื่อดูวิธีคำนวณตำแหน่ง c_${i+1}${j+1}"
+                            class="w-14 h-12 rounded-lg border font-mono text-base flex items-center justify-center transition-all duration-200 hover:border-indigo-500 ${cellClasses}">
+                            ${displayVal}
+                        </button>
+                    `;
+                }
+            }
+            htmlC += `</div>`;
+            containerC.innerHTML = htmlC;
+
+            // Update Live Formula Box
+            const { sum, terms } = computeCell(activeRow, activeCol);
+            const posLabel = document.getElementById('current-pos-label');
+            posLabel.innerHTML = `แถวที่ ${activeRow + 1} ของ $A$ × หลักที่ ${activeCol + 1} ของ $B$ $\\rightarrow$ ตำแหน่ง $c_{${activeRow + 1}${activeCol + 1}}$`;
+
+            const multStr = terms.map(t => {
+                const aFmt = t.aVal < 0 ? `(${t.aVal})` : `${t.aVal}`;
+                const bFmt = t.bVal < 0 ? `(${t.bVal})` : `${t.bVal}`;
+                return `(<span class="text-rose-300">${aFmt}</span> × <span class="text-sky-300">${bFmt}</span>)`;
+            }).join(' + ');
+
+            const prodStr = terms.map(t => (t.prod < 0 ? `(${t.prod})` : `${t.prod}`)).join(' + ');
+
+            document.getElementById('live-formula-box').innerHTML = `
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-white font-bold">c<sub>${activeRow + 1}${activeCol + 1}</sub></span>
+                    <span>=</span>
+                    <span>${multStr}</span>
+                    <span>=</span>
+                    <span class="text-slate-200">${prodStr}</span>
+                    <span>=</span>
+                    <span class="px-2.5 py-0.5 rounded-lg bg-amber-400 text-slate-950 font-bold text-lg">${sum}</span>
+                </div>
+            `;
+
+            renderMathInNode(document.getElementById('panel-mult'));
+        }
+
+        // ==========================================
+        // INTERACTIVE TRANSPOSE SIMULATOR STATE
+        // ==========================================
+        const transposePresets = {
+            '2x3': [
+                [1, 2, 3],
+                [4, 5, 6]
+            ],
+            '3x3': [
+                [2, 5, -1],
+                [8, 4, 3],
+                [0, -2, 7]
+            ]
+        };
+        let transMat = JSON.parse(JSON.stringify(transposePresets['2x3']));
+        let transAnimTimer = null;
+
+        const rowColorStyles = [
+            { bg: 'bg-rose-100', border: 'border-rose-400', text: 'text-rose-950', activeRing: 'ring-2 ring-rose-500 scale-105 bg-rose-200' },
+            { bg: 'bg-emerald-100', border: 'border-emerald-400', text: 'text-emerald-950', activeRing: 'ring-2 ring-emerald-500 scale-105 bg-emerald-200' },
+            { bg: 'bg-amber-100', border: 'border-amber-400', text: 'text-amber-950', activeRing: 'ring-2 ring-amber-500 scale-105 bg-amber-200' }
+        ];
+
+        function setTransposePreset(key) {
+            if (transAnimTimer) {
+                clearInterval(transAnimTimer);
+                transAnimTimer = null;
+            }
+            transMat = JSON.parse(JSON.stringify(transposePresets[key]));
+            renderTransposeSimulator();
+        }
+
+        function renderTransposeSimulator() {
+            const rows = transMat.length;
+            const cols = transMat[0].length;
+
+            document.getElementById('trans-dim-a').textContent = `${rows}×${cols}`;
+            document.getElementById('trans-dim-at').textContent = `${cols}×${rows}`;
+
+            const row3Leg = document.getElementById('trans-row3-legend');
+            const col3Leg = document.getElementById('trans-col3-legend');
+            if (rows >= 3) {
+                row3Leg.classList.remove('hidden');
+                col3Leg.classList.remove('hidden');
+            } else {
+                row3Leg.classList.add('hidden');
+                col3Leg.classList.add('hidden');
+            }
+
+            // Matrix A
+            let htmlA = `<div class="grid gap-2" style="grid-template-columns: repeat(${cols}, minmax(3.2rem, 1fr));">`;
+            for (let i = 0; i < rows; i++) {
+                const style = rowColorStyles[i % rowColorStyles.length];
+                for (let j = 0; j < cols; j++) {
+                    htmlA += `
+                        <div data-trans-cell="${i}-${j}"
+                            onmouseenter="highlightTransposePair(${i}, ${j})"
+                            onmouseleave="clearTransposeHighlight()"
+                            class="trans-cell w-13 h-12 px-3 rounded-lg border font-mono font-bold text-base flex items-center justify-center cursor-pointer transition-all duration-200 ${style.bg} ${style.border} ${style.text}">
+                            ${transMat[i][j]}
+                        </div>
+                    `;
+                }
+            }
+            htmlA += `</div>`;
+            document.getElementById('trans-a-box').innerHTML = htmlA;
+
+            // Matrix A^T (cols x rows)
+            let htmlAT = `<div class="grid gap-2" style="grid-template-columns: repeat(${rows}, minmax(3.2rem, 1fr));">`;
+            for (let j = 0; j < cols; j++) {
+                for (let i = 0; i < rows; i++) {
+                    const style = rowColorStyles[i % rowColorStyles.length];
+                    htmlAT += `
+                        <div data-trans-target="${i}-${j}"
+                            onmouseenter="highlightTransposePair(${i}, ${j})"
+                            onmouseleave="clearTransposeHighlight()"
+                            class="trans-cell w-13 h-12 px-3 rounded-lg border font-mono font-bold text-base flex items-center justify-center cursor-pointer transition-all duration-200 ${style.bg} ${style.border} ${style.text}">
+                            ${transMat[i][j]}
+                        </div>
+                    `;
+                }
+            }
+            htmlAT += `</div>`;
+            document.getElementById('trans-at-box').innerHTML = htmlAT;
+        }
+
+        function highlightTransposePair(i, j) {
+            clearTransposeHighlight();
+            const src = document.querySelector(`[data-trans-cell="${i}-${j}"]`);
+            const dst = document.querySelector(`[data-trans-target="${i}-${j}"]`);
+            if (src) src.classList.add('ring-2', 'ring-indigo-600', 'scale-110', 'shadow-md');
+            if (dst) dst.classList.add('ring-2', 'ring-indigo-600', 'scale-110', 'shadow-md');
+
+            const val = transMat[i][j];
+            const bar = document.getElementById('trans-status-bar');
+            bar.innerHTML = `สมาชิก <strong>$a_{${i+1}${j+1}} = ${val}$</strong> (แถวที่ ${i+1} หลักที่ ${j+1} ของ $A$) ย้ายไปเป็น <strong>$(A^T)_{${j+1}${i+1}} = ${val}$</strong> (แถวที่ ${j+1} หลักที่ ${i+1} ของ $A^T$)`;
+            renderMathInNode(bar);
+        }
+
+        function clearTransposeHighlight() {
+            document.querySelectorAll('.trans-cell').forEach(el => {
+                el.classList.remove('ring-2', 'ring-indigo-600', 'scale-110', 'shadow-md');
+            });
+        }
+
+        function animateTransposeToggle() {
+            if (transAnimTimer) {
+                clearInterval(transAnimTimer);
+                transAnimTimer = null;
+                clearTransposeHighlight();
+                return;
+            }
+            const rows = transMat.length;
+            const cols = transMat[0].length;
+            let idx = 0;
+            const total = rows * cols;
+
+            const stepHighlight = () => {
+                const r = Math.floor(idx / cols);
+                const c = idx % cols;
+                highlightTransposePair(r, c);
+                idx = (idx + 1) % total;
+            };
+            stepHighlight();
+            transAnimTimer = setInterval(stepHighlight, 1100);
+        }
+
+        // ==========================================
+        // MODE SWITCHER & QUIZ INTERACTIONS
+        // ==========================================
+        function switchLabMode(mode) {
+            const tabMult = document.getElementById('tab-mult');
+            const tabTrans = document.getElementById('tab-trans');
+            const panelMult = document.getElementById('panel-mult');
+            const panelTrans = document.getElementById('panel-trans');
+
+            if (mode === 'mult') {
+                tabMult.className = 'px-4 py-2 rounded-lg text-sm font-heading font-semibold bg-white text-indigo-950 shadow transition';
+                tabTrans.className = 'px-4 py-2 rounded-lg text-sm font-heading font-semibold text-indigo-200 hover:text-white transition';
+                panelMult.classList.remove('hidden');
+                panelTrans.classList.add('hidden');
+            } else {
+                stopAutoPlay();
+                tabTrans.className = 'px-4 py-2 rounded-lg text-sm font-heading font-semibold bg-white text-indigo-950 shadow transition';
+                tabMult.className = 'px-4 py-2 rounded-lg text-sm font-heading font-semibold text-indigo-200 hover:text-white transition';
+                panelTrans.classList.remove('hidden');
+                panelMult.classList.add('hidden');
+                renderTransposeSimulator();
+                renderMathInNode(panelTrans);
+            }
+        }
+
+        function toggleAnswer(id) {
+            const el = document.getElementById(`ans-${id}`);
+            if (!el) return;
+            el.classList.toggle('hidden');
+            if (!el.classList.contains('hidden')) {
+                renderMathInNode(el);
+            }
+        }
+
+        function toggleAllAnswers(prefix) {
+            const elements = document.querySelectorAll(`[id^="ans-${prefix}-"]`);
+            const anyHidden = Array.from(elements).some(el => el.classList.contains('hidden'));
+            elements.forEach(el => {
+                if (anyHidden) {
+                    el.classList.remove('hidden');
+                    renderMathInNode(el);
+                } else {
+                    el.classList.add('hidden');
+                }
+            });
+        }
+
+        function checkQuickMCQ(btn, qId, isCorrect) {
+            const parent = btn.parentElement;
+            parent.querySelectorAll('button').forEach(b => {
+                b.classList.remove('bg-emerald-100', 'border-emerald-500', 'text-emerald-900', 'bg-rose-100', 'border-rose-500', 'text-rose-900');
+                b.classList.add('bg-white', 'border-slate-300');
+            });
+
+            const feedback = document.getElementById(`feedback-${qId}`);
+            if (isCorrect) {
+                btn.classList.remove('bg-white', 'border-slate-300');
+                btn.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900', 'font-bold');
+                feedback.textContent = '✓ ถูกต้อง! กด "ดูเฉลย / วิธีคิด" เพื่ออ่านคำอธิบายเพิ่มเติม';
+                feedback.className = 'text-xs font-semibold ml-1 text-emerald-700';
+            } else {
+                btn.classList.remove('bg-white', 'border-slate-300');
+                btn.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900');
+                feedback.textContent = '✗ ยังไม่ถูก ลองตรวจสอบเงื่อนไขมิติอีกครั้ง';
+                feedback.className = 'text-xs font-semibold ml-1 text-rose-600';
+            }
+        }
+
+        // Initialize on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            renderMultiplicationSimulator();
+            renderTransposeSimulator();
+            renderMathInNode(document.body);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แผนที่ 2: แฟกทอเรียล (n!) และการเรียงสับเปลี่ยนเชิงเส้นของสิ่งของที่แตกต่างกัน</title>
+
+    <!-- Google Fonts: Prompt (หัวข้อ), Sarabun (เนื้อหา), JetBrains Mono (ตัวเลขและโค้ด) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Prompt:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                        heading: ['Prompt', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- KaTeX สำหรับเรนเดอร์สัญลักษณ์ทางคณิตศาสตร์อย่างแม่นยำ 100% -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+        .katex {
+            font-size: 1.08em;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* เอฟเฟกต์ช่องวางหุ่นฟิกเกอร์เมื่อ Drag Over */
+        .slot-drag-over {
+            border-color: #6366f1 !important;
+            background-color: #eef2ff !important;
+            transform: scale(1.03);
+        }
+        /* แอนิเมชันเรืองแสงสำหรับช่องแทรก */
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.35); }
+            50% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+        }
+        .gap-glow {
+            animation: pulseGlow 2s infinite;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-200 selection:text-indigo-950">
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="bg-gradient-to-br from-slate-900 via-indigo-950 to-violet-950 text-white border-b border-indigo-800/40 shadow-md">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 font-heading text-sm font-semibold mb-3">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        แผนที่ 2 • คณิตศาสตร์พื้นฐาน (หลักการนับเบื้องต้น)
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white leading-snug">
+                        แฟกทอเรียล ($n!$) <span class="text-indigo-300 block sm:inline">และการเรียงสับเปลี่ยนเชิงเส้นของสิ่งของที่แตกต่างกัน</span>
+                    </h1>
+                    <p class="mt-2.5 text-slate-300 text-base sm:text-lg max-w-3xl">
+                        เจาะลึกนิยามของแฟกทอเรียล สูตรการเรียงสับเปลี่ยนเชิงเส้น $P_{n,r}$ และเทคนิคการแก้โจทย์เงื่อนไข "อยู่ติดกัน" และ "ห้ามอยู่ติดกัน" ผ่านตู้โชว์หุ่นฟิกเกอร์จำลอง
+                    </p>
+                </div>
+
+                <!-- เมนูลัดข้ามไปยังแต่ละส่วน -->
+                <nav class="flex flex-wrap gap-2 text-xs sm:text-sm font-heading shrink-0">
+                    <a href="#sec-objectives" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 transition">1. จุดประสงค์</a>
+                    <a href="#sec-summary" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 transition">2. สรุปเนื้อหา</a>
+                    <a href="#sec-simulation" class="px-3 py-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-400 text-white font-semibold transition shadow">3. ตู้โชว์ฟิกเกอร์</a>
+                    <a href="#sec-lab-questions" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 transition">4. คำถามหลังทดลอง</a>
+                    <a href="#sec-summary-quiz" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 transition">5. คำถามสรุป</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- ==================== ส่วนที่ 1: จุดประสงค์การเรียนรู้ ==================== -->
+        <section id="sec-objectives" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-6 sm:p-8">
+                <div class="flex items-center gap-3 mb-5">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-800 flex items-center justify-center font-heading font-bold text-lg shrink-0">
+                        1
+                    </div>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">จุดประสงค์การเรียนรู้</h2>
+                        <p class="text-sm text-slate-500">ทักษะและความเข้าใจที่ผู้เรียนจะได้รับจากแผนที่การเรียนรู้นี้</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="flex items-start gap-3.5 p-4 rounded-xl bg-indigo-50/60 border border-indigo-200/70">
+                        <div class="w-7 h-7 rounded-full bg-indigo-600 text-white flex items-center justify-center shrink-0 mt-0.5 font-heading text-sm font-bold">1</div>
+                        <p class="text-slate-700 leading-relaxed">
+                            หาค่าของ<strong>แฟกทอเรียล ($n!$)</strong> และจัดรูปนิพจน์ที่ติดแฟกทอเรียลให้อยู่ในรูปอย่างง่ายได้
+                        </p>
+                    </div>
+                    <div class="flex items-start gap-3.5 p-4 rounded-xl bg-violet-50/60 border border-violet-200/70">
+                        <div class="w-7 h-7 rounded-full bg-violet-600 text-white flex items-center justify-center shrink-0 mt-0.5 font-heading text-sm font-bold">2</div>
+                        <p class="text-slate-700 leading-relaxed">
+                            คำนวณจำนวนวิธี<strong>เรียงสับเปลี่ยนเชิงเส้น</strong>ของสิ่งของที่แตกต่างกันทั้งหมด $n$ ชิ้น และเลือกมาเรียง $r$ ชิ้น ($P_{n,r}$) ได้
+                        </p>
+                    </div>
+                    <div class="flex items-start gap-3.5 p-4 rounded-xl bg-emerald-50/60 border border-emerald-200/70">
+                        <div class="w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5 font-heading text-sm font-bold">3</div>
+                        <p class="text-slate-700 leading-relaxed">
+                            แก้โจทย์ปัญหาการเรียงสับเปลี่ยนเชิงเส้นที่มี<strong>เงื่อนไขเฉพาะ</strong> (เช่น อยู่ติดกัน อยู่แยกกัน หรือกำหนดตำแหน่งหัวท้าย) ได้
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ส่วนที่ 2: สรุปเนื้อหา ==================== -->
+        <section id="sec-summary" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-6 sm:p-8">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 rounded-xl bg-violet-100 text-violet-800 flex items-center justify-center font-heading font-bold text-lg shrink-0">
+                        2
+                    </div>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">สรุปเนื้อหาสำคัญ</h2>
+                        <p class="text-sm text-slate-500">บทนิยาม สูตรการคำนวณ และเทคนิคการจัดเรียงเมื่อมีเงื่อนไข</p>
+                    </div>
+                </div>
+
+                <!-- 2.1 แฟกทอเรียล (Factorial) -->
+                <div class="rounded-2xl border-2 border-indigo-200 bg-gradient-to-br from-indigo-50/70 via-white to-violet-50/40 p-6 mb-6">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-4">
+                        <div>
+                            <span class="px-3 py-1 rounded-full bg-indigo-600 text-white font-heading text-xs font-semibold">บทนิยามพื้นฐาน</span>
+                            <h3 class="text-lg sm:text-xl font-bold text-indigo-950 mt-2">แฟกทอเรียล (Factorial)</h3>
+                            <p class="text-slate-700 mt-1 leading-relaxed">
+                                สำหรับจำนวนเต็มบวก $n$ ใดๆ ผลคูณของจำนวนเต็มบวกตั้งแต่ $1$ ถึง $n$ เขียนแทนด้วยสัญลักษณ์ $n!$ (อ่านว่า <em>เอ็นแฟกทอเรียล</em>) และกำหนดให้ $0! = 1$
+                            </p>
+                        </div>
+                        <div class="bg-white border border-indigo-200 rounded-xl px-5 py-3.5 text-center shadow-sm shrink-0">
+                            <div class="text-base sm:text-lg font-bold text-indigo-950">
+                                $$n! = n \times (n-1) \times (n-2) \times \dots \times 3 \times 2 \times 1$$
+                            </div>
+                            <div class="text-xs text-slate-500 mt-1">โดยที่ $0! = 1$ และ $n! = n \times (n-1)!$</div>
+                        </div>
+                    </div>
+
+                    <!-- ตารางค่า 0! ถึง 6! -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 pt-2">
+                        <div class="bg-white rounded-xl border border-indigo-100 p-3 text-center shadow-sm">
+                            <div class="text-xs font-semibold text-indigo-600 mb-0.5">$0!$ (นิยาม)</div>
+                            <div class="font-mono font-bold text-slate-900 text-base">1</div>
+                        </div>
+                        <div class="bg-white rounded-xl border border-indigo-100 p-3 text-center shadow-sm">
+                            <div class="text-xs font-semibold text-slate-500 mb-0.5">$1!$</div>
+                            <div class="font-mono font-bold text-slate-900 text-base">1</div>
+                        </div>
+                        <div class="bg-white rounded-xl border border-indigo-100 p-3 text-center shadow-sm">
+                            <div class="text-xs font-semibold text-slate-500 mb-0.5">$2!$</div>
+                            <div class="font-mono font-bold text-slate-900 text-base">2</div>
+                        </div>
+                        <div class="bg-white rounded-xl border border-indigo-100 p-3 text-center shadow-sm">
+                            <div class="text-xs font-semibold text-slate-500 mb-0.5">$3!$</div>
+                            <div class="font-mono font-bold text-slate-900 text-base">6</div>
+                        </div>
+                        <div class="bg-white rounded-xl border border-indigo-100 p-3 text-center shadow-sm">
+                            <div class="text-xs font-semibold text-slate-500 mb-0.5">$4!$</div>
+                            <div class="font-mono font-bold text-slate-900 text-base">24</div>
+                        </div>
+                        <div class="bg-white rounded-xl border border-indigo-100 p-3 text-center shadow-sm">
+                            <div class="text-xs font-semibold text-slate-500 mb-0.5">$5!$</div>
+                            <div class="font-mono font-bold text-slate-900 text-base">120</div>
+                        </div>
+                        <div class="bg-white rounded-xl border border-indigo-100 p-3 text-center shadow-sm col-span-2 sm:col-span-1">
+                            <div class="text-xs font-semibold text-slate-500 mb-0.5">$6!$</div>
+                            <div class="font-mono font-bold text-slate-900 text-base">720</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2.2 การเรียงสับเปลี่ยนเชิงเส้น (Linear Permutation) -->
+                <h3 class="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
+                    <span class="w-2 h-6 rounded-full bg-violet-600 inline-block"></span>
+                    การเรียงสับเปลี่ยนเชิงเส้น (Linear Permutation) — ลำดับที่แตกต่างถือเป็นวิธีที่ต่างกัน
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
+                    <div class="rounded-2xl border border-violet-200 bg-violet-50/40 p-5 flex flex-col justify-between">
+                        <div>
+                            <div class="text-xs font-heading font-semibold text-violet-700 uppercase tracking-wider mb-1">กรณีที่ 1: นำมาเรียงทั้งหมด</div>
+                            <h4 class="text-base sm:text-lg font-bold text-slate-900 mb-2">เรียงสิ่งของที่แตกต่างกัน $n$ ชิ้น ทั้งหมดในแนวเส้นตรง</h4>
+                            <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                                ตำแหน่งที่ $1$ เลือกได้ $n$ วิธี, ตำแหน่งที่ $2$ เลือกได้ $n-1$ วิธี, $\dots$, ตำแหน่งสุดท้ายเลือกได้ $1$ วิธี
+                            </p>
+                        </div>
+                        <div class="bg-white border border-violet-200 rounded-xl p-3.5 text-center shadow-inner">
+                            <div class="text-lg font-bold text-violet-950">$$P_{n,n} = n! \text{ วิธี}$$</div>
+                        </div>
+                    </div>
+
+                    <div class="rounded-2xl border border-violet-200 bg-violet-50/40 p-5 flex flex-col justify-between">
+                        <div>
+                            <div class="text-xs font-heading font-semibold text-violet-700 uppercase tracking-wider mb-1">กรณีที่ 2: เลือกมาเรียงบางส่วน</div>
+                            <h4 class="text-base sm:text-lg font-bold text-slate-900 mb-2">นำสิ่งของที่แตกต่างกัน $n$ ชิ้น มาเรียงคราวละ $r$ ชิ้น ($0 \le r \le n$)</h4>
+                            <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                                นำมาจัดเรียงตามลำดับในตำแหน่งที่มีอยู่เพียง $r$ ตำแหน่ง
+                            </p>
+                        </div>
+                        <div class="bg-white border border-violet-200 rounded-xl p-3.5 text-center shadow-inner">
+                            <div class="text-lg font-bold text-violet-950">$$P_{n,r} = \frac{n!}{(n-r)!} \text{ วิธี}$$</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2.3 เทคนิคเงื่อนไขพิเศษ -->
+                <h3 class="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
+                    <span class="w-2 h-6 rounded-full bg-emerald-600 inline-block"></span>
+                    เทคนิคเงื่อนไขพิเศษ (Special Conditions)
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div class="rounded-2xl border border-amber-200 bg-amber-50/50 p-5">
+                        <div class="flex items-center gap-2.5 mb-2">
+                            <span class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-heading text-xs font-bold">เทคนิคที่ 1</span>
+                            <h4 class="font-bold text-amber-950 text-base sm:text-lg">เงื่อนไข "อยู่ติดกัน" (มัดรวมเป็นก้อน)</h4>
+                        </div>
+                        <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                            <strong>มัดสิ่งของที่ต้องติดกันรวมเป็น 1 ก้อนใหญ่</strong> นำไปเรียงสับเปลี่ยนภายนอกร่วมกับสิ่งของที่เหลือก่อน แล้วค่อยคูณด้วยจำนวนวิธีเรียงสับเปลี่ยน<strong>ภายในมัด</strong>
+                        </p>
+                    </div>
+
+                    <div class="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-5">
+                        <div class="flex items-center gap-2.5 mb-2">
+                            <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-heading text-xs font-bold">เทคนิคที่ 2</span>
+                            <h4 class="font-bold text-emerald-950 text-base sm:text-lg">เงื่อนไข "ห้ามอยู่ติดกัน" (แทรกช่องว่าง)</h4>
+                        </div>
+                        <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                            <strong>เรียงสิ่งของอื่นที่ไม่ติดเงื่อนไขก่อน</strong> แล้วนำสิ่งของที่มีเงื่อนไขห้ามติดกันไป<strong>แทรกตามช่องว่าง</strong>ระหว่างของเหล่านั้น (อย่าลืมนับช่องว่างหัวแถวและท้ายแถวด้วย)
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ส่วนที่ 3: โมเดลอินเทอร์แรกทีฟ ==================== -->
+        <section id="sec-simulation" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+                <!-- Header ของโมเดล -->
+                <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-6 sm:p-8">
+                    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <div class="w-11 h-11 rounded-xl bg-indigo-500 text-white flex items-center justify-center font-heading font-bold text-xl shrink-0 shadow">
+                                3
+                            </div>
+                            <div>
+                                <div class="text-indigo-300 font-heading text-xs uppercase tracking-wider font-semibold">Interactive Lab • โมเดลอินเทอร์แรกทีฟ</div>
+                                <h2 class="text-xl sm:text-2xl font-bold text-white mt-0.5">ตู้โชว์หุ่นฟิกเกอร์ (Lineup Arranger)</h2>
+                                <p class="text-slate-300 text-sm mt-1">ทดลองลากหรือคลิกวางหุ่นฟิกเกอร์ทั้ง 5 ตัว ปรับจำนวนช่องบนแท่นโชว์ หรือใช้คำสั่งพิเศษเพื่อดูสูตรคำนวณแบบเรียลไทม์</p>
+                            </div>
+                        </div>
+
+                        <!-- ปุ่มสลับ 3 โหมดการทำงาน -->
+                        <div class="bg-slate-950/70 p-1.5 rounded-xl border border-white/15 flex flex-wrap gap-1.5 shrink-0">
+                            <button id="tab-normal" onclick="switchSimMode('normal')" class="px-3.5 py-2 rounded-lg font-heading text-xs sm:text-sm font-semibold transition bg-indigo-500 text-white shadow">
+                                จัดเรียงปกติ ($P_{n,r}$)
+                            </button>
+                            <button id="tab-group" onclick="switchSimMode('group')" class="px-3.5 py-2 rounded-lg font-heading text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white hover:bg-white/10 flex items-center gap-1.5">
+                                <span>🔗 มัดรวมตัวละคร (Group)</span>
+                            </button>
+                            <button id="tab-separate" onclick="switchSimMode('separate')" class="px-3.5 py-2 rounded-lg font-heading text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white hover:bg-white/10 flex items-center gap-1.5">
+                                <span>↔️ แทรกช่องว่าง (Separate)</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- พื้นที่ทำงานหลักของโมเดล (อัปเดตตามโหมดที่เลือก) -->
+                <div id="sim-workspace" class="p-6 sm:p-8 bg-slate-50/60">
+                    <!-- เรนเดอร์ด้วย JavaScript -->
+                </div>
+
+                <!-- แถบสมการการคำนวณด้านล่างแบบเรียลไทม์ -->
+                <div class="bg-slate-900 text-white px-6 py-5 sm:px-8 border-t border-slate-800">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                            <span id="sim-eq-badge" class="inline-block px-2.5 py-0.5 rounded bg-indigo-500/25 text-indigo-300 font-heading text-xs font-semibold mb-1.5">
+                                สูตรการเรียงสับเปลี่ยนเชิงเส้น
+                            </span>
+                            <div id="sim-eq-formula" class="text-base sm:text-xl font-bold text-white tracking-wide">
+                                <!-- สมการ KaTeX -->
+                            </div>
+                            <p id="sim-eq-desc" class="text-xs sm:text-sm text-slate-300 mt-1"></p>
+                        </div>
+                        <div class="bg-white/10 border border-white/15 rounded-xl px-5 py-3 text-center md:text-right shrink-0">
+                            <span class="text-xs text-slate-300 block font-heading">จำนวนวิธีเรียงสับเปลี่ยนทั้งหมด</span>
+                            <span id="sim-eq-total" class="text-2xl sm:text-3xl font-heading font-bold text-emerald-400">120 วิธี</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ส่วนที่ 4: คำถามหลังการทดลอง (5 ข้อ) ==================== -->
+        <section id="sec-lab-questions" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-6 sm:p-8">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center font-heading font-bold text-lg shrink-0">
+                        4
+                    </div>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">คำถามหลังการทดลอง (5 ข้อ)</h2>
+                        <p class="text-sm text-slate-500">ทดลองปรับค่าในตู้โชว์หุ่นฟิกเกอร์ด้านบน แล้วบันทึกคำตอบก่อนเปิดดูแนวคำตอบ</p>
+                    </div>
+                </div>
+
+                <div id="lab-questions-list" class="space-y-5">
+                    <!-- สร้างการ์ดคำถามทั้ง 5 ข้อด้วย JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ส่วนที่ 5: คำถามสรุป (5 ข้อ) ==================== -->
+        <section id="sec-summary-quiz" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-6 sm:p-8">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-heading font-bold text-lg shrink-0">
+                            5
+                        </div>
+                        <div>
+                            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">คำถามสรุปความเข้าใจ (5 ข้อ)</h2>
+                            <p class="text-sm text-slate-500">ทดสอบความเข้าใจเรื่องแฟกทอเรียลและการเรียงสับเปลี่ยนเชิงเส้น พร้อมวิธีทำละเอียด</p>
+                        </div>
+                    </div>
+                    <div class="px-4 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-heading text-sm font-semibold self-start sm:self-auto">
+                        ตรวจคำตอบแล้ว: <span id="quiz-checked-count">0</span> / 5 ข้อ
+                    </div>
+                </div>
+
+                <div id="summary-quiz-list" class="space-y-5">
+                    <!-- สร้างแบบฝึกหัดทั้ง 5 ข้อด้วย JavaScript -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="border-t border-slate-200 bg-slate-100 mt-6">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500">
+            <div class="font-heading font-semibold text-slate-700">
+                แผนที่ 2: แฟกทอเรียล ($n!$) และการเรียงสับเปลี่ยนเชิงเส้นของสิ่งของที่แตกต่างกัน
+            </div>
+            <div>
+                สื่อการเรียนรู้คณิตศาสตร์เชิงโต้ตอบ • ออกแบบเพื่อความเข้าใจที่เป็นระบบ
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+    <script>
+        // -------------------------------------------------------------
+        // 1. ข้อมูลตัวละครหุ่นฟิกเกอร์ทั้ง 5 ตัว (พร้อม SVG Icon น่ารักคมชัด)
+        // -------------------------------------------------------------
+        const FIGURES = [
+            {
+                id: 'A',
+                name: 'อัศวิน A',
+                shortName: 'A',
+                role: 'Knight',
+                bgClass: 'bg-rose-100 border-rose-400 text-rose-950',
+                badgeClass: 'bg-rose-600 text-white',
+                svg: `<svg class="w-10 h-10" viewBox="0 0 64 64" fill="none">
+                    <circle cx="32" cy="32" r="28" fill="#ffe4e6"/>
+                    <path d="M20 28C20 19 25 14 32 14C39 14 44 19 44 28V38C44 44 38 49 32 49C26 49 20 44 20 38V28Z" fill="#e11d48"/>
+                    <rect x="23" y="25" width="18" height="8" rx="4" fill="#fecdd3"/>
+                    <circle cx="28" cy="29" r="2" fill="#881337"/>
+                    <circle cx="36" cy="29" r="2" fill="#881337"/>
+                    <path d="M32 8L35 15H29L32 8Z" fill="#f59e0b"/>
+                </svg>`
+            },
+            {
+                id: 'B',
+                name: 'นักเวท B',
+                shortName: 'B',
+                role: 'Mage',
+                bgClass: 'bg-violet-100 border-violet-400 text-violet-950',
+                badgeClass: 'bg-violet-600 text-white',
+                svg: `<svg class="w-10 h-10" viewBox="0 0 64 64" fill="none">
+                    <circle cx="32" cy="32" r="28" fill="#ede9fe"/>
+                    <path d="M16 26L32 10L48 26H16Z" fill="#7c3aed"/>
+                    <ellipse cx="32" cy="26" rx="20" ry="4" fill="#5b21b6"/>
+                    <circle cx="32" cy="36" r="11" fill="#ddd6fe"/>
+                    <circle cx="28" cy="35" r="2" fill="#4c1d95"/>
+                    <circle cx="36" cy="35" r="2" fill="#4c1d95"/>
+                    <path d="M29 40Q32 43 35 40" stroke="#4c1d95" stroke-width="2" stroke-linecap="round"/>
+                </svg>`
+            },
+            {
+                id: 'C',
+                name: 'นักธนู C',
+                shortName: 'C',
+                role: 'Archer',
+                bgClass: 'bg-emerald-100 border-emerald-400 text-emerald-950',
+                badgeClass: 'bg-emerald-600 text-white',
+                svg: `<svg class="w-10 h-10" viewBox="0 0 64 64" fill="none">
+                    <circle cx="32" cy="32" r="28" fill="#d1fae5"/>
+                    <path d="M20 26C20 18 26 14 32 14C38 14 44 18 44 26L46 31H18L20 26Z" fill="#059669"/>
+                    <circle cx="32" cy="35" r="11" fill="#a7f3d0"/>
+                    <circle cx="28" cy="34" r="2" fill="#064e3b"/>
+                    <circle cx="36" cy="34" r="2" fill="#064e3b"/>
+                    <path d="M29 39Q32 42 35 39" stroke="#064e3b" stroke-width="2" stroke-linecap="round"/>
+                </svg>`
+            },
+            {
+                id: 'D',
+                name: 'หุ่นยนต์ D',
+                shortName: 'D',
+                role: 'Mecha',
+                bgClass: 'bg-sky-100 border-sky-400 text-sky-950',
+                badgeClass: 'bg-sky-600 text-white',
+                svg: `<svg class="w-10 h-10" viewBox="0 0 64 64" fill="none">
+                    <circle cx="32" cy="32" r="28" fill="#e0f2fe"/>
+                    <rect x="20" y="20" width="24" height="24" rx="6" fill="#0284c7"/>
+                    <rect x="24" y="26" width="16" height="8" rx="3" fill="#bae6fd"/>
+                    <circle cx="28" cy="30" r="2" fill="#0c4a6e"/>
+                    <circle cx="36" cy="30" r="2" fill="#0c4a6e"/>
+                    <line x1="32" y1="13" x2="32" y2="20" stroke="#0284c7" stroke-width="3"/>
+                    <circle cx="32" cy="12" r="3" fill="#f59e0b"/>
+                </svg>`
+            },
+            {
+                id: 'E',
+                name: 'นินจา E',
+                shortName: 'E',
+                role: 'Ninja',
+                bgClass: 'bg-amber-100 border-amber-400 text-amber-950',
+                badgeClass: 'bg-amber-600 text-white',
+                svg: `<svg class="w-10 h-10" viewBox="0 0 64 64" fill="none">
+                    <circle cx="32" cy="32" r="28" fill="#fef3c7"/>
+                    <circle cx="32" cy="33" r="14" fill="#334155"/>
+                    <rect x="22" y="28" width="20" height="7" rx="3.5" fill="#fde68a"/>
+                    <circle cx="28" cy="31.5" r="2" fill="#0f172a"/>
+                    <circle cx="36" cy="31.5" r="2" fill="#0f172a"/>
+                    <path d="M18 24H46" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>
+                </svg>`
+            }
+        ];
+
+        // ฟังก์ชันคำนวณแฟกทอเรียล
+        function factorial(num) {
+            if (num <= 1) return 1;
+            let res = 1;
+            for (let i = 2; i <= num; i++) res *= i;
+            return res;
+        }
+
+        // ฟังก์ชันเรนเดอร์ KaTeX บน Element ที่กำหนด
+        function renderMath(el = document.body) {
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(el, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        // -------------------------------------------------------------
+        // 2. สถานะของโมเดลอินเทอร์แรกทีฟ "ตู้โชว์หุ่นฟิกเกอร์"
+        // -------------------------------------------------------------
+        let sim = {
+            mode: 'normal',        // 'normal' | 'group' | 'separate'
+            totalN: 5,             // จำนวนหุ่นฟิกเกอร์ทั้งหมด (คงที่ 5 ตัว)
+            slotsCount: 5,         // จำนวนช่องบนแท่นโชว์ r (0 ถึง 5)
+            slots: ['A', 'B', 'C', 'D', 'E'], // ตัวละครที่วางในแต่ละช่อง (null = ว่าง)
+            selectedFigureId: null, // ตัวละครที่คลิกเลือกจากคลังเพื่อนำไปวางบนช่อง
+
+            // สถานะสำหรับโหมด Group (มัดรวม A และ B)
+            groupUnits: ['AB', 'C', 'D', 'E'], // 4 ก้อนหลัก
+            abReversed: false,     // false = A-B, true = B-A
+
+            // สถานะสำหรับโหมด Separate (แทรกช่องว่าง: วาง C, D, E ก่อน เกิดช่องว่าง 4 ช่อง)
+            baseOrder: ['C', 'D', 'E'],
+            gapSlots: [null, null, null, null], // 4 ช่องว่าง: _ C _ D _ E _
+            activeGapFigure: 'A'   // ตัวละครที่กำลังเลือกแทรก ('A' หรือ 'B')
+        };
+
+        // สลับโหมดการทำงานทั้ง 3 โหมด
+        function switchSimMode(mode) {
+            sim.mode = mode;
+            sim.selectedFigureId = null;
+
+            const tabs = ['normal', 'group', 'separate'];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                if (t === mode) {
+                    btn.className = 'px-3.5 py-2 rounded-lg font-heading text-xs sm:text-sm font-semibold transition bg-indigo-500 text-white shadow flex items-center gap-1.5';
+                } else {
+                    btn.className = 'px-3.5 py-2 rounded-lg font-heading text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white hover:bg-white/10 flex items-center gap-1.5';
+                }
+            });
+
+            renderSimulationWorkspace();
+        }
+
+        // -------------------------------------------------------------
+        // 2.1 ฟังก์ชันจัดการโหมดจัดเรียงปกติ (P_{n,r})
+        // -------------------------------------------------------------
+        function setSlotsCount(r) {
+            sim.slotsCount = Number(r);
+            // ปรับขนาดอาเรย์ slots ให้ตรงกับ r
+            const newSlots = [];
+            const used = new Set();
+            for (let i = 0; i < sim.slotsCount; i++) {
+                if (i < sim.slots.length && sim.slots[i] && !used.has(sim.slots[i])) {
+                    newSlots.push(sim.slots[i]);
+                    used.add(sim.slots[i]);
+                } else {
+                    newSlots.push(null);
+                }
+            }
+            sim.slots = newSlots;
+            sim.selectedFigureId = null;
+            renderSimulationWorkspace();
+        }
+
+        function selectBenchFigure(figId) {
+            // ตรวจสอบว่าตัวละครนี้ถูกวางบนแท่นโชว์แล้วหรือยัง
+            const existingIdx = sim.slots.indexOf(figId);
+            if (existingIdx !== -1) {
+                // ถอดออกจากแท่นโชว์กลับเข้าคลัง
+                sim.slots[existingIdx] = null;
+                sim.selectedFigureId = null;
+            } else {
+                sim.selectedFigureId = (sim.selectedFigureId === figId) ? null : figId;
+            }
+            renderSimulationWorkspace();
+        }
+
+        function handleSlotClick(slotIdx) {
+            if (sim.selectedFigureId) {
+                // นำตัวละครที่เลือกมาวางลงช่องนี้
+                const prevIdx = sim.slots.indexOf(sim.selectedFigureId);
+                if (prevIdx !== -1) sim.slots[prevIdx] = null;
+                sim.slots[slotIdx] = sim.selectedFigureId;
+                sim.selectedFigureId = null;
+            } else if (sim.slots[slotIdx]) {
+                // ถ้าคลิกช่องที่มีตัวละครอยู่แล้ว ให้ถอดออก
+                sim.slots[slotIdx] = null;
+            } else {
+                // ถ้าคลิกช่องว่างโดยไม่ได้เลือกตัวละคร ให้หยิบตัวแรกที่ว่างในคลังมาวางให้ทันที
+                const firstAvailable = FIGURES.find(f => !sim.slots.includes(f.id));
+                if (firstAvailable) {
+                    sim.slots[slotIdx] = firstAvailable.id;
+                }
+            }
+            renderSimulationWorkspace();
+        }
+
+        // รองรับ HTML5 Drag and Drop
+        function onDragStartFigure(event, figId, fromSlotIdx = -1) {
+            event.dataTransfer.setData('text/plain', JSON.stringify({ figId, fromSlotIdx }));
+        }
+
+        function onDragOverSlot(event) {
+            event.preventDefault();
+            event.currentTarget.classList.add('slot-drag-over');
+        }
+
+        function onDragLeaveSlot(event) {
+            event.currentTarget.classList.remove('slot-drag-over');
+        }
+
+        function onDropOnSlot(event, targetSlotIdx) {
+            event.preventDefault();
+            event.currentTarget.classList.remove('slot-drag-over');
+            try {
+                const data = JSON.parse(event.dataTransfer.getData('text/plain'));
+                const { figId, fromSlotIdx } = data;
+                if (!figId) return;
+
+                if (fromSlotIdx !== -1 && fromSlotIdx < sim.slots.length) {
+                    // สลับตำแหน่งระหว่างช่องบนแท่นโชว์
+                    const temp = sim.slots[targetSlotIdx];
+                    sim.slots[targetSlotIdx] = figId;
+                    sim.slots[fromSlotIdx] = temp;
+                } else {
+                    // ลากจากคลังมาวางบนช่อง
+                    const existingIdx = sim.slots.indexOf(figId);
+                    if (existingIdx !== -1) sim.slots[existingIdx] = null;
+                    sim.slots[targetSlotIdx] = figId;
+                }
+                sim.selectedFigureId = null;
+                renderSimulationWorkspace();
+            } catch (e) {}
+        }
+
+        function randomizeNormalSlots() {
+            const ids = FIGURES.map(f => f.id);
+            for (let i = ids.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [ids[i], ids[j]] = [ids[j], ids[i]];
+            }
+            sim.slots = ids.slice(0, sim.slotsCount);
+            sim.selectedFigureId = null;
+            renderSimulationWorkspace();
+        }
+
+        function clearNormalSlots() {
+            sim.slots = Array(sim.slotsCount).fill(null);
+            sim.selectedFigureId = null;
+            renderSimulationWorkspace();
+        }
+
+        // -------------------------------------------------------------
+        // 2.2 ฟังก์ชันจัดการโหมด "มัดรวมตัวละคร (Group)"
+        // -------------------------------------------------------------
+        function toggleReverseAB() {
+            sim.abReversed = !sim.abReversed;
+            renderSimulationWorkspace();
+        }
+
+        function shiftGroupUnit(idx, dir) {
+            const targetIdx = idx + dir;
+            if (targetIdx < 0 || targetIdx >= sim.groupUnits.length) return;
+            const temp = sim.groupUnits[idx];
+            sim.groupUnits[idx] = sim.groupUnits[targetIdx];
+            sim.groupUnits[targetIdx] = temp;
+            renderSimulationWorkspace();
+        }
+
+        function randomizeGroupUnits() {
+            const units = ['AB', 'C', 'D', 'E'];
+            for (let i = units.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [units[i], units[j]] = [units[j], units[i]];
+            }
+            sim.groupUnits = units;
+            sim.abReversed = Math.random() > 0.5;
+            renderSimulationWorkspace();
+        }
+
+        // -------------------------------------------------------------
+        // 2.3 ฟังก์ชันจัดการโหมด "แทรกช่องว่าง (Separate)"
+        // -------------------------------------------------------------
+        function selectSeparateFigure(figId) {
+            sim.activeGapFigure = figId;
+            renderSimulationWorkspace();
+        }
+
+        function toggleGapPlacement(gapIdx) {
+            const currentInGap = sim.gapSlots[gapIdx];
+            if (currentInGap === sim.activeGapFigure) {
+                // คลิกซ้ำเพื่อถอดออก
+                sim.gapSlots[gapIdx] = null;
+            } else {
+                // ลบตัวละครนี้ออกจากช่องอื่นก่อน (1 ตัววางได้ 1 ช่อง)
+                const oldIdx = sim.gapSlots.indexOf(sim.activeGapFigure);
+                if (oldIdx !== -1) sim.gapSlots[oldIdx] = null;
+                sim.gapSlots[gapIdx] = sim.activeGapFigure;
+
+                // สลับตัวเลือกอัตโนมัติไปยังอีกตัวที่ยังไม่วาง
+                const other = sim.activeGapFigure === 'A' ? 'B' : 'A';
+                if (!sim.gapSlots.includes(other)) {
+                    sim.activeGapFigure = other;
+                }
+            }
+            renderSimulationWorkspace();
+        }
+
+        function rotateBaseOrder() {
+            const first = sim.baseOrder.shift();
+            sim.baseOrder.push(first);
+            renderSimulationWorkspace();
+        }
+
+        // -------------------------------------------------------------
+        // 2.4 เรนเดอร์หน้าจอโมเดลอินเทอร์แรกทีฟทั้งหมด
+        // -------------------------------------------------------------
+        function renderSimulationWorkspace() {
+            const workspace = document.getElementById('sim-workspace');
+            const eqBadge = document.getElementById('sim-eq-badge');
+            const eqFormula = document.getElementById('sim-eq-formula');
+            const eqDesc = document.getElementById('sim-eq-desc');
+            const eqTotal = document.getElementById('sim-eq-total');
+
+            if (sim.mode === 'normal') {
+                const n = sim.totalN;
+                const r = sim.slotsCount;
+                const permWays = factorial(n) / factorial(n - r);
+
+                // คลังตัวละครทั้ง 5 ตัว
+                const benchHtml = FIGURES.map(fig => {
+                    const isPlaced = sim.slots.includes(fig.id);
+                    const isSelected = sim.selectedFigureId === fig.id;
+                    let cardStyle = `${fig.bgClass} cursor-grab hover:-translate-y-1 shadow-sm`;
+                    if (isPlaced) {
+                        cardStyle = 'bg-slate-100 border-slate-300 text-slate-400 opacity-55 cursor-pointer';
+                    } else if (isSelected) {
+                        cardStyle = `${fig.bgClass} ring-4 ring-indigo-500 -translate-y-1 shadow-md cursor-pointer`;
+                    }
+
+                    return `
+                        <div draggable="${!isPlaced}"
+                             ondragstart="onDragStartFigure(event, '${fig.id}', -1)"
+                             onclick="selectBenchFigure('${fig.id}')"
+                             class="flex flex-col items-center p-2.5 rounded-xl border-2 transition select-none w-24 sm:w-28 ${cardStyle}">
+                            ${fig.svg}
+                            <span class="font-heading font-bold text-xs sm:text-sm mt-1.5">${fig.name}</span>
+                            <span class="text-[11px] font-medium mt-0.5">${isPlaced ? 'วางบนแท่นแล้ว' : (isSelected ? 'กำลังเลือก...' : 'คลิก/ลากวาง')}</span>
+                        </div>
+                    `;
+                }).join('');
+
+                // แท่นโชว์ r ช่อง
+                let shelfHtml = '';
+                if (r === 0) {
+                    shelfHtml = `
+                        <div class="w-full py-10 px-4 rounded-2xl border-2 border-dashed border-indigo-300 bg-indigo-50/50 text-center">
+                            <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-indigo-100 text-indigo-700 font-mono font-bold text-xl mb-2">
+                                0
+                            </div>
+                            <h4 class="font-heading font-bold text-indigo-950 text-base sm:text-lg">แท่นโชว์มี $0$ ช่อง ($r = 0$)</h4>
+                            <p class="text-sm text-slate-600 max-w-lg mx-auto mt-1">
+                                เมื่อไม่มีช่องว่างให้วางหุ่นฟิกเกอร์เลย จะมีวิธีจัดวางได้เพียง <strong>$1$ วิธี</strong> เท่านั้น (คือ "ไม่วางตัวละครใดเลย") ซึ่งสอดคล้องกับ $P_{5,0} = \\frac{5!}{(5-0)!} = \\frac{5!}{5!} = 1$ และนิยาม $0! = 1$
+                            </p>
+                        </div>
+                    `;
+                } else {
+                    const slotCards = Array.from({ length: r }, (_, idx) => {
+                        const placedId = sim.slots[idx];
+                        const fig = FIGURES.find(f => f.id === placedId);
+                        const choicesLeft = n - idx; // จำนวนตัวเลือกในช่องที่ idx+1
+
+                        const innerContent = fig
+                            ? `
+                                <div draggable="true"
+                                     ondragstart="onDragStartFigure(event, '${fig.id}', ${idx})"
+                                     class="flex flex-col items-center cursor-grab">
+                                    ${fig.svg}
+                                    <span class="font-heading font-bold text-sm text-slate-900 mt-1">${fig.name}</span>
+                                    <span class="text-[11px] text-rose-600 font-medium mt-0.5">คลิกเพื่อถอดออก</span>
+                                </div>
+                              `
+                            : `
+                                <div class="flex flex-col items-center justify-center h-24 text-slate-400">
+                                    <span class="text-2xl font-light">+</span>
+                                    <span class="text-xs font-medium mt-1">ว่าง</span>
+                                </div>
+                              `;
+
+                        return `
+                            <div class="flex flex-col items-center">
+                                <span class="text-xs font-heading font-semibold text-slate-500 mb-1.5">ช่องที่ ${idx + 1}</span>
+                                <div onclick="handleSlotClick(${idx})"
+                                     ondragover="onDragOverSlot(event)"
+                                     ondragleave="onDragLeaveSlot(event)"
+                                     ondrop="onDropOnSlot(event, ${idx})"
+                                     class="w-28 sm:w-32 h-36 rounded-2xl border-2 ${fig ? 'border-indigo-400 bg-white shadow-sm' : 'border-dashed border-slate-300 bg-slate-100/70 hover:border-indigo-400'} flex flex-col items-center justify-center p-2 cursor-pointer transition">
+                                    ${innerContent}
+                                </div>
+                                <!-- กล่องแสดงตัวเลขจำนวนวิธีที่เลือกได้ในช่องนี้ -->
+                                <div class="mt-2.5 px-3 py-1 rounded-lg bg-indigo-100 border border-indigo-200 text-indigo-950 font-mono font-bold text-sm shadow-sm">
+                                    เลือกได้ ${choicesLeft} วิธี
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+
+                    shelfHtml = `
+                        <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-5 py-4 px-3 rounded-2xl bg-gradient-to-b from-slate-100 to-slate-200/70 border border-slate-300/80 shadow-inner">
+                            ${slotCards}
+                        </div>
+                    `;
+                }
+
+                workspace.innerHTML = `
+                    <!-- แถบควบคุมจำนวนช่อง r และปุ่มช่วยจัด -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-5 border-b border-slate-200">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <span class="font-heading font-bold text-slate-800 text-sm sm:text-base">จำนวนช่องบนแท่นโชว์ ($r$):</span>
+                            <div class="inline-flex rounded-xl bg-white border border-slate-300 p-1 shadow-sm">
+                                ${[0, 1, 2, 3, 4, 5].map(num => `
+                                    <button onclick="setSlotsCount(${num})" 
+                                        class="w-9 h-8 rounded-lg font-mono font-bold text-sm transition ${r === num ? 'bg-indigo-600 text-white shadow' : 'text-slate-600 hover:bg-slate-100'}">
+                                        ${num}
+                                    </button>
+                                `).join('')}
+                            </div>
+                            <span class="text-xs text-slate-500">(จากตัวละครทั้งหมด $n = 5$ ตัว)</span>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <button onclick="randomizeNormalSlots()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:border-indigo-400 text-slate-700 font-heading text-xs font-semibold shadow-sm transition">
+                                🎲 สุ่มการจัดเรียง
+                            </button>
+                            <button onclick="clearNormalSlots()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:border-rose-400 text-slate-700 font-heading text-xs font-semibold shadow-sm transition">
+                                ล้างแท่นโชว์
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- คลังหุ่นฟิกเกอร์ 5 ตัว -->
+                    <div class="mb-6">
+                        <div class="text-xs font-heading font-semibold text-slate-500 uppercase tracking-wider mb-2.5">
+                            คลังตัวละครทั้ง 5 ตัว (ลากไปวางบนแท่นโชว์ หรือคลิกเลือกแล้วคลิกช่องวาง)
+                        </div>
+                        <div class="flex flex-wrap gap-2.5 sm:gap-3">
+                            ${benchHtml}
+                        </div>
+                    </div>
+
+                    <!-- แท่นโชว์ -->
+                    <div>
+                        <div class="text-xs font-heading font-semibold text-slate-500 uppercase tracking-wider mb-2.5">
+                            แท่นโชว์หุ่นฟิกเกอร์ (${r} ตำแหน่ง)
+                        </div>
+                        ${shelfHtml}
+                    </div>
+                `;
+
+                // อัปเดตแถบสมการด้านล่าง
+                eqBadge.textContent = `โหมดจัดเรียงปกติ: เลือกตัวละครจาก n = 5 ตัว มาเรียง r = ${r} ช่อง`;
+                if (r === 0) {
+                    eqFormula.innerHTML = `$$P_{5,0} = \\frac{5!}{(5-0)!} = \\frac{5!}{5!} = 1 \\text{ วิธี}$$`;
+                    eqDesc.textContent = 'ไม่มีช่องว่างให้วางตัวละคร จึงจัดเรียงได้เพียง 1 วิธี (คือเซตว่าง/ไม่วางตัวใดเลย)';
+                } else {
+                    const factors = Array.from({ length: r }, (_, i) => 5 - i).join(' \\times ');
+                    eqFormula.innerHTML = `$$P_{5,${r}} = \\frac{5!}{(5-${r})!} = ${factors} = ${permWays} \\text{ วิธี}$$`;
+                    eqDesc.textContent = `ตัวเลขจำนวนตัวเลือกในแต่ละช่องลดลงทีละ 1 ตามลำดับ (${Array.from({ length: r }, (_, i) => 5 - i).join(' → ')})`;
+                }
+                eqTotal.textContent = `${permWays} วิธี`;
+
+            } else if (sim.mode === 'group') {
+                // โหมดมัดรวมตัวละคร (A และ B อยู่ติดกัน)
+                const figA = FIGURES.find(f => f.id === 'A');
+                const figB = FIGURES.find(f => f.id === 'B');
+                const innerPair = sim.abReversed ? [figB, figA] : [figA, figB];
+
+                const unitsHtml = sim.groupUnits.map((unitKey, idx) => {
+                    const moveBtns = `
+                        <div class="flex items-center gap-1 mt-2">
+                            <button onclick="shiftGroupUnit(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="px-2 py-0.5 rounded bg-slate-200 hover:bg-slate-300 disabled:opacity-30 text-xs font-bold">◀</button>
+                            <span class="text-[11px] font-heading font-semibold text-slate-500">ก้อนที่ ${idx + 1}</span>
+                            <button onclick="shiftGroupUnit(${idx}, 1)" ${idx === sim.groupUnits.length - 1 ? 'disabled' : ''} class="px-2 py-0.5 rounded bg-slate-200 hover:bg-slate-300 disabled:opacity-30 text-xs font-bold">▶</button>
+                        </div>
+                    `;
+
+                    if (unitKey === 'AB') {
+                        return `
+                            <div class="flex flex-col items-center">
+                                <div class="relative p-3 rounded-2xl border-2 border-amber-500 bg-amber-50/90 shadow-md">
+                                    <span class="absolute -top-3 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-amber-500 text-slate-950 font-heading text-[11px] font-bold whitespace-nowrap shadow-sm">
+                                        🔗 มัดรวมเป็น 1 ก้อน
+                                    </span>
+                                    <div class="flex items-center gap-2 mt-1">
+                                        ${innerPair.map(f => `
+                                            <div class="flex flex-col items-center bg-white p-2 rounded-xl border border-amber-300 w-20 sm:w-24">
+                                                ${f.svg}
+                                                <span class="font-heading font-bold text-xs mt-1">${f.name}</span>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                    <button onclick="toggleReverseAB()" class="mt-2 w-full py-1 rounded-lg bg-amber-200/80 hover:bg-amber-300 text-amber-950 font-heading text-xs font-bold transition">
+                                        🔄 สลับภายในมัด (${innerPair[0].shortName}-${innerPair[1].shortName})
+                                    </button>
+                                </div>
+                                ${moveBtns}
+                            </div>
+                        `;
+                    } else {
+                        const fig = FIGURES.find(f => f.id === unitKey);
+                        return `
+                            <div class="flex flex-col items-center">
+                                <div class="p-3 rounded-2xl border-2 border-slate-300 bg-white shadow-sm flex flex-col items-center justify-center h-[156px] w-28 sm:w-32">
+                                    ${fig.svg}
+                                    <span class="font-heading font-bold text-sm text-slate-900 mt-1.5">${fig.name}</span>
+                                    <span class="text-[11px] text-slate-400 mt-0.5">ตัวละครอิสระ</span>
+                                </div>
+                                ${moveBtns}
+                            </div>
+                        `;
+                    }
+                }).join('');
+
+                workspace.innerHTML = `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-200">
+                        <div>
+                            <h3 class="font-heading font-bold text-slate-900 text-base sm:text-lg">
+                                เงื่อนไข: ให้อัศวิน A และ นักเวท B "ยืนติดกันเสมอ"
+                            </h3>
+                            <p class="text-sm text-slate-600 mt-0.5">
+                                มัด A และ B รวมกันเป็น <strong>1 ก้อนใหญ่</strong> ร่วมกับ C, D, E รวมเป็นทั้งหมด <strong>4 ก้อนหลัก</strong>
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button onclick="toggleReverseAB()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-heading text-xs font-bold shadow-sm transition">
+                                🔄 สลับที่ภายในมัด ($2!$)
+                            </button>
+                            <button onclick="randomizeGroupUnits()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:border-indigo-400 text-slate-700 font-heading text-xs font-semibold shadow-sm transition">
+                                🎲 สุ่มเรียง 4 ก้อน
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-end justify-center gap-3 sm:gap-4 py-6 px-4 rounded-2xl bg-gradient-to-b from-slate-100 to-amber-50/40 border border-slate-200">
+                        ${unitsHtml}
+                    </div>
+                `;
+
+                eqBadge.textContent = 'เทคนิค "อยู่ติดกัน": เรียงภายนอก (4 ก้อน) × เรียงภายในมัด (2 ตัว)';
+                eqFormula.innerHTML = `$$4! \\times 2! = 24 \\times 2 = 48 \\text{ วิธี}$$`;
+                eqDesc.textContent = 'ขั้นที่ 1: เรียง 4 ก้อนหลักได้ 4! = 24 วิธี | ขั้นที่ 2: สลับตำแหน่ง A และ B ภายในมัดได้ 2! = 2 วิธี';
+                eqTotal.textContent = '48 วิธี';
+
+            } else if (sim.mode === 'separate') {
+                // โหมดแทรกช่องว่าง (A และ B ห้ามยืนติดกัน)
+                const figA = FIGURES.find(f => f.id === 'A');
+                const figB = FIGURES.find(f => f.id === 'B');
+
+                // สร้างแถวแสดง: [ช่องแทรก 0] [C] [ช่องแทรก 1] [D] [ช่องแทรก 2] [E] [ช่องแทรก 3]
+                let timelineHtml = '';
+                for (let g = 0; g < 4; g++) {
+                    const placedInGap = sim.gapSlots[g];
+                    const gapFig = FIGURES.find(f => f.id === placedInGap);
+
+                    const gapCard = gapFig
+                        ? `
+                            <div onclick="toggleGapPlacement(${g})" class="cursor-pointer flex flex-col items-center p-2.5 rounded-2xl border-2 border-emerald-500 bg-emerald-50 shadow-md w-24 sm:w-28 transition hover:scale-105">
+                                <span class="text-[10px] font-heading font-bold text-emerald-700 uppercase">ช่องแทรกที่ ${g + 1}</span>
+                                ${gapFig.svg}
+                                <span class="font-heading font-bold text-xs text-emerald-950 mt-1">${gapFig.name}</span>
+                            </div>
+                          `
+                        : `
+                            <div onclick="toggleGapPlacement(${g})" class="gap-glow cursor-pointer flex flex-col items-center justify-center p-2.5 rounded-2xl border-2 border-dashed border-emerald-400 bg-emerald-50/50 hover:bg-emerald-100/70 w-24 sm:w-28 h-32 transition">
+                                <span class="text-[10px] font-heading font-bold text-emerald-700">ช่องว่างที่ ${g + 1}</span>
+                                <span class="text-xl font-bold text-emerald-600 my-1">+</span>
+                                <span class="text-[11px] font-heading font-semibold text-emerald-800 text-center">คลิกแทรก ${sim.activeGapFigure}</span>
+                            </div>
+                          `;
+
+                    timelineHtml += gapCard;
+
+                    if (g < 3) {
+                        const baseFig = FIGURES.find(f => f.id === sim.baseOrder[g]);
+                        timelineHtml += `
+                            <div class="flex flex-col items-center p-2.5 rounded-2xl border-2 border-slate-300 bg-white shadow-sm w-24 sm:w-28 h-32 justify-center">
+                                <span class="text-[10px] font-heading font-semibold text-slate-400">ตัวหลักที่ ${g + 1}</span>
+                                ${baseFig.svg}
+                                <span class="font-heading font-bold text-xs text-slate-800 mt-1">${baseFig.name}</span>
+                            </div>
+                        `;
+                    }
+                }
+
+                workspace.innerHTML = `
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-200">
+                        <div>
+                            <h3 class="font-heading font-bold text-slate-900 text-base sm:text-lg">
+                                เงื่อนไข: ให้อัศวิน A และ นักเวท B "ห้ามยืนติดกัน"
+                            </h3>
+                            <p class="text-sm text-slate-600 mt-0.5">
+                                <strong>ขั้นที่ 1:</strong> วางตัวละครอื่น 3 ตัว (C, D, E) ก่อน ($3!$ วิธี) จะเกิด<strong>ช่องว่างทั้งหมด 4 ช่อง</strong> (รวมหัวและท้าย) ให้ A และ B เลือกแทรก
+                            </p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2 shrink-0">
+                            <span class="text-xs font-heading font-semibold text-slate-600">เลือกตัวแทรก:</span>
+                            <button onclick="selectSeparateFigure('A')" class="px-3 py-1.5 rounded-xl border-2 font-heading text-xs font-bold transition ${sim.activeGapFigure === 'A' ? 'bg-rose-600 border-rose-600 text-white shadow' : 'bg-white border-slate-300 text-slate-700'}">
+                                ${figA.name} ${sim.gapSlots.includes('A') ? '✓' : ''}
+                            </button>
+                            <button onclick="selectSeparateFigure('B')" class="px-3 py-1.5 rounded-xl border-2 font-heading text-xs font-bold transition ${sim.activeGapFigure === 'B' ? 'bg-violet-600 border-violet-600 text-white shadow' : 'bg-white border-slate-300 text-slate-700'}">
+                                ${figB.name} ${sim.gapSlots.includes('B') ? '✓' : ''}
+                            </button>
+                            <button onclick="rotateBaseOrder()" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:border-indigo-400 text-slate-700 font-heading text-xs font-semibold shadow-sm transition">
+                                🔄 สลับ C-D-E ($3!$)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 py-6 px-3 rounded-2xl bg-gradient-to-b from-slate-100 to-emerald-50/40 border border-slate-200">
+                        ${timelineHtml}
+                    </div>
+                `;
+
+                eqBadge.textContent = 'เทคนิค "ห้ามอยู่ติดกัน": เรียงตัวหลัก 3 ตัว (3!) × แทรก 2 ตัวลงใน 4 ช่องว่าง (P_{4,2})';
+                eqFormula.innerHTML = `$$3! \\times P_{4,2} = 6 \\times (4 \\times 3) = 6 \\times 12 = 72 \\text{ วิธี}$$`;
+                eqDesc.textContent = 'A เลือกแทรกได้ 4 ช่องว่าง และ B เลือกแทรกในช่องที่เหลือได้ 3 ช่องว่าง (รวมเป็น P_{4,2} = 12 วิธี)';
+                eqTotal.textContent = '72 วิธี';
+            }
+
+            renderMath(document.getElementById('sec-simulation'));
+        }
+
+        // -------------------------------------------------------------
+        // 3. ข้อมูลคำถามหลังการทดลอง (5 ข้อ)
+        // -------------------------------------------------------------
+        const labQuestions = [
+            {
+                q: 'เมื่อกำหนดให้มีตัวละคร $5$ ตัว แต่ปรับแท่นโชว์ให้เหลือเพียง $3$ ช่อง ตัวเลขในช่องว่างแต่ละช่องลดลงทีละเท่าใด และสอดคล้องกับสูตร $P_{n,r} = \\frac{n!}{(n-r)!}$ อย่างไร?',
+                hint: 'ลองกดเลือกจำนวนช่อง r = 3 ในโหมดจัดเรียงปกติ แล้วสังเกตตัวเลขใต้ช่องที่ 1, 2 และ 3',
+                answer: `
+                    <p class="mb-2"><strong>คำตอบ:</strong> ตัวเลขจำนวนตัวเลือกในแต่ละช่องจะ<strong>ลดลงทีละ $1$</strong> (ช่องที่ 1 เลือกได้ $5$ วิธี, ช่องที่ 2 เลือกได้ $4$ วิธี, ช่องที่ 3 เลือกได้ $3$ วิธี)</p>
+                    <p><strong>ความสอดคล้องกับสูตร:</strong> เมื่อแทนค่า $n = 5$ และ $r = 3$ ลงในสูตรจะได้
+                    $$P_{5,3} = \\frac{5!}{(5-3)!} = \\frac{5 \\times 4 \\times 3 \\times 2!}{2!} = 5 \\times 4 \\times 3 = 60 \\text{ วิธี}$$
+                    ซึ่งตัวเศษที่เหลือจากการตัดทอน $(n-r)!$ ออกไป คือผลคูณที่ลดลงทีละ $1$ จำนวน $r$ พจน์พอดี</p>
+                `
+            },
+            {
+                q: 'เมื่อกดปุ่ม "มัดรวมตัวละคร" $2$ ตัวเข้าด้วยกัน จำนวนตำแหน่งหลักบนแท่นโชว์เปลี่ยนจาก $5$ ตำแหน่ง เหลือกี่ตำแหน่ง?',
+                hint: 'ลองกดแท็บ "🔗 มัดรวมตัวละคร (Group)" แล้วนับจำนวนก้อนหลักที่วางเรียงกัน',
+                answer: `
+                    <p class="mb-2"><strong>คำตอบ:</strong> เปลี่ยนจาก $5$ ตำแหน่ง เหลือ <strong>$4$ ตำแหน่งหลัก</strong></p>
+                    <p><strong>เหตุผล:</strong> เพราะตัวละคร $2$ ตัวที่ถูกมัดรวมกันจะถูกนับเสมือนเป็น <strong>$1$ ก้อนใหญ่</strong> เมื่อนำไปรวมกับตัวละครอิสระอีก $3$ ตัวที่เหลือ จึงมีสิ่งที่ต้องจัดเรียงภายนอกทั้งหมด $1 + 3 = 4$ ตำแหน่ง (เรียงได้ $4!$ วิธี)</p>
+                `
+            },
+            {
+                q: 'จากข้อ 2 เหตุใดเมื่อสลับตำแหน่งภายในมัดตัวละคร จำนวนวิธีทั้งหมดจึงต้องคูณเพิ่มเข้าไปอีก $2!$ เท่า?',
+                hint: 'ลองกดปุ่ม "🔄 สลับภายในมัด (A-B / B-A)" และเชื่อมโยงกับหลักการคูณจากแผนที่ 1',
+                answer: `
+                    <p class="mb-2"><strong>คำตอบ:</strong> เพราะการจัดเรียงให้เสร็จสมบูรณ์ประกอบด้วย <strong>$2$ ขั้นตอนที่ต้องทำต่อเนื่องกัน</strong> (หลักการคูณ)</p>
+                    <p>ในแต่ละรูปแบบการจัดเรียงภายนอก $4$ ก้อน ตัวละคร $2$ ตัวที่อยู่ภายในมัดยังสามารถสลับตำแหน่งกันเองได้อีก $2! = 2$ วิธี (คือวางแบบ $AB$ หรือ $BA$) จึงต้องนำจำนวนวิธีเรียงภายนอก ($4!$) มาคูณกับจำนวนวิธีเรียงภายในมัด ($2!$) ได้เป็น $4! \\times 2! = 48$ วิธี</p>
+                `
+            },
+            {
+                q: 'หากต้องการให้ตัวละคร A และ B "ห้ามยืนติดกัน" เมื่อวางตัวละครอื่น $3$ ตัวลงไปก่อน จะเกิดช่องว่างให้ A และ B แทรกได้ทั้งหมดกี่ช่อง (รวมหัวและท้าย)?',
+                hint: 'ลองกดแท็บ "↔️ แทรกช่องว่าง (Separate)" แล้วนับจำนวนกรอบเส้นประสีเขียวที่เรืองแสง',
+                answer: `
+                    <p class="mb-2"><strong>คำตอบ:</strong> เกิดช่องว่างให้แทรกได้ทั้งหมด <strong>$4$ ช่อง</strong> (โครงสร้างคือ $\\_ \\; C \\; \\_ \\; D \\; \\_ \\; E \\; \\_$)</p>
+                    <p><strong>หลักการทั่วไป:</strong> เมื่อวางสิ่งของที่ไม่ติดเงื่อนไขลงไป $k$ ชิ้น จะเกิดช่องว่างระหว่างสิ่งของรวมหัวและท้ายเสมอเท่ากับ <strong>$k + 1$ ช่อง</strong> (ในที่นี้ $k = 3$ จึงเกิด $3 + 1 = 4$ ช่องว่าง)</p>
+                `
+            },
+            {
+                q: 'ถ้าปรับจำนวนช่องบนแท่นโชว์เป็น $0$ ช่อง ($r = 0$) โมเดลแสดงผลลัพธ์เป็นกี่วิธี และอธิบายความหมายได้อย่างไร?',
+                hint: 'ลองกดปุ่มเลข "0" ที่ตัวเลือกจำนวนช่องบนแท่นโชว์ในโหมดจัดเรียงปกติ',
+                answer: `
+                    <p class="mb-2"><strong>คำตอบ:</strong> โมเดลแสดงผลลัพธ์เป็น <strong>$1$ วิธี</strong></p>
+                    <p><strong>ความหมาย:</strong> การนำสิ่งของ $5$ ชิ้น มาจัดเรียงคราวละ $0$ ชิ้น หมายถึง <strong>"การไม่เลือกตัวละครใดมาวางบนแท่นโชว์เลย"</strong> ซึ่งถือเป็นเหตุการณ์ที่กระทำได้ $1$ รูปแบบ สอดคล้องกับสูตร $P_{5,0} = \\frac{5!}{(5-0)!} = \\frac{5!}{5!} = 1$ และเป็นที่มาของบทนิยามทางคณิตศาสตร์ที่ว่า $0! = 1$</p>
+                `
+            }
+        ];
+
+        function renderLabQuestions() {
+            const container = document.getElementById('lab-questions-list');
+            container.innerHTML = labQuestions.map((item, idx) => `
+                <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-5 transition hover:border-indigo-300">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="w-7 h-7 rounded-lg bg-amber-500 text-slate-950 font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">
+                            ${idx + 1}
+                        </span>
+                        <div class="flex-1">
+                            <p class="font-semibold text-slate-900 text-base leading-relaxed">${item.q}</p>
+                            <p class="text-xs text-indigo-700 mt-1">💡 คำแนะนำ: ${item.hint}</p>
+                        </div>
+                    </div>
+                    <div class="pl-0 sm:pl-10">
+                        <textarea rows="2" placeholder="พิมพ์บันทึกคำตอบหรือแนวคิดของคุณที่นี่..." 
+                            class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition"></textarea>
+                        
+                        <div class="mt-2.5">
+                            <button onclick="toggleLabAnswer(${idx})" 
+                                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-950 font-heading text-xs font-semibold transition">
+                                <span>ดูแนวคำตอบ / เฉลยละเอียด</span>
+                                <svg id="lab-icon-${idx}" class="w-3.5 h-3.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+                        </div>
+
+                        <div id="lab-ans-${idx}" class="hidden mt-3 p-4 rounded-xl bg-emerald-50/90 border border-emerald-200 text-slate-800 text-sm leading-relaxed fade-in">
+                            ${item.answer}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleLabAnswer(idx) {
+            const box = document.getElementById(`lab-ans-${idx}`);
+            const icon = document.getElementById(`lab-icon-${idx}`);
+            if (box.classList.contains('hidden')) {
+                box.classList.remove('hidden');
+                icon.classList.add('rotate-180');
+                renderMath(box);
+            } else {
+                box.classList.add('hidden');
+                icon.classList.remove('rotate-180');
+            }
+        }
+
+        // -------------------------------------------------------------
+        // 4. ข้อมูลคำถามสรุป (5 ข้อ) พร้อมระบบตรวจคำตอบและแสดงวิธีทำ
+        // -------------------------------------------------------------
+        const summaryQuizzes = [
+            {
+                type: 'numeric',
+                q: 'จงหาค่าของ $\\dfrac{8!}{6! \\cdot 2!}$',
+                unit: '',
+                correctAnswer: 28,
+                solution: `
+                    <p class="font-semibold text-emerald-900 mb-1">✓ วิธีทำ (การกระจายและตัดทอนแฟกทอเรียล):</p>
+                    <p>กระจาย $8!$ ถอยหลังไปจนถึง $6!$ เพื่อตัดทอนกับตัวส่วน:</p>
+                    <div class="my-1.5">
+                        $$\\frac{8!}{6! \\cdot 2!} = \\frac{8 \\times 7 \\times 6!}{6! \\times (2 \\times 1)} = \\frac{8 \\times 7}{2} = 4 \\times 7 = 28$$
+                    </div>
+                `
+            },
+            {
+                type: 'choice',
+                q: 'การเรียงสับเปลี่ยนแตกต่างจากหลักการคูณทั่วไปอย่างไรในแง่ของเงื่อนไข <strong>"ลำดับที่"</strong>?',
+                options: [
+                    'การเรียงสับเปลี่ยนถือว่า "ลำดับที่แตกต่างกันเป็นวิธีที่แตกต่างกัน" และจำนวนตัวเลือกในแต่ละตำแหน่งจะลดลงทีละ 1 (ใช้ของไม่ซ้ำ)',
+                    'การเรียงสับเปลี่ยนไม่สนใจลำดับก่อน-หลัง ขอเพียงเลือกได้ของชุดเดียวกันก็ถือเป็นวิธีเดียวกัน',
+                    'การเรียงสับเปลี่ยนสามารถใช้สิ่งของชิ้นเดิมซ้ำกันในทุกตำแหน่งได้เสมอ'
+                ],
+                correctIndex: 0,
+                solution: `
+                    <p class="font-semibold text-emerald-900 mb-1">✓ แนวคิดเปรียบเทียบ:</p>
+                    <p>1. <strong>ความสำคัญของลำดับที่:</strong> การเรียงสับเปลี่ยน (Permutation) ยึดถือ <strong>"ลำดับที่ (Order)"</strong> เป็นสำคัญ เช่น การจัดลำดับ $AB$ กับ $BA$ ถือเป็น $2$ วิธีที่แตกต่างกัน</p>
+                    <p>2. <strong>การใช้สิ่งของไม่ซ้ำ:</strong> เป็นกรณีเฉพาะของหลักการคูณที่นำสิ่งของที่แตกต่างกันมาจัดเรียงโดยไม่ใช้ซ้ำ ทำให้จำนวนตัวเลือกในแต่ละขั้นลดลงทีละ $1$ ($n, n-1, n-2, \\dots$)</p>
+                `
+            },
+            {
+                type: 'numeric',
+                q: 'นำตัวอักษรจากคำว่า <strong>MATH</strong> มาเรียงเป็นคำใหม่ (ไม่จำเป็นต้องมีความหมาย) ได้ทั้งหมดกี่คำ?',
+                unit: 'คำ',
+                correctAnswer: 24,
+                solution: `
+                    <p class="font-semibold text-emerald-900 mb-1">✓ วิธีทำ:</p>
+                    <p>คำว่า <strong>MATH</strong> ประกอบด้วยตัวอักษรที่แตกต่างกันทั้งหมด $4$ ตัว ได้แก่ M, A, T, H</p>
+                    <p>นำตัวอักษรทั้งหมด $4$ ตัว มาเรียงสับเปลี่ยนในแนวเส้นตรง ทำได้:</p>
+                    <div class="my-1.5">
+                        $$P_{4,4} = 4! = 4 \\times 3 \\times 2 \\times 1 = 24 \\text{ คำ}$$
+                    </div>
+                `
+            },
+            {
+                type: 'numeric',
+                q: 'มีหนังสือคณิตศาสตร์ $3$ เล่ม วิทยาศาสตร์ $2$ เล่ม (ทุกเล่มต่างกัน) ต้องการจัดเรียงบนชั้นหนังสือโดยให้<strong>หนังสือวิชาเดียวกันอยู่ติดกันเสมอ</strong> จะจัดได้กี่วิธี?',
+                unit: 'วิธี',
+                correctAnswer: 24,
+                solution: `
+                    <p class="font-semibold text-emerald-900 mb-1">✓ วิธีทำ (เทคนิคมัดรวมเป็นก้อน):</p>
+                    <ul class="list-disc pl-5 my-1.5 space-y-1">
+                        <li><strong>ขั้นที่ 1 (เรียงภายนอก):</strong> มัดหนังสือคณิตศาสตร์รวมเป็น $1$ ก้อน และมัดหนังสือวิทยาศาสตร์รวมเป็น $1$ ก้อน รวมมี $2$ ก้อน จัดเรียงสลับกลุ่มกันได้ $2! = 2$ วิธี</li>
+                        <li><strong>ขั้นที่ 2 (เรียงภายในมัดคณิตศาสตร์):</strong> หนังสือคณิตศาสตร์ $3$ เล่ม สลับที่กันเองภายในมัดได้ $3! = 6$ วิธี</li>
+                        <li><strong>ขั้นที่ 3 (เรียงภายในมัดวิทยาศาสตร์):</strong> หนังสือวิทยาศาสตร์ $2$ เล่ม สลับที่กันเองภายในมัดได้ $2! = 2$ วิธี</li>
+                    </ul>
+                    <p class="font-semibold text-slate-900 mt-1">ดังนั้น จำนวนวิธีจัดเรียงทั้งหมด $= 2! \\times 3! \\times 2! = 2 \\times 6 \\times 2 = 24$ วิธี</p>
+                `
+            },
+            {
+                type: 'numeric',
+                q: 'ชาย $4$ คน หญิง $3$ คน ยืนเข้าแถวหน้ากระดาน จะจัดได้กี่วิธีถ้า<strong>ไม่ให้ผู้หญิงยืนติดกันเลย</strong>?',
+                unit: 'วิธี',
+                correctAnswer: 1440,
+                solution: `
+                    <p class="font-semibold text-emerald-900 mb-1">✓ วิธีทำ (เทคนิคแทรกช่องว่าง):</p>
+                    <ul class="list-disc pl-5 my-1.5 space-y-1">
+                        <li><strong>ขั้นที่ 1 (เรียงผู้ชายก่อน):</strong> จัดผู้ชาย $4$ คน ยืนเข้าแถวหน้ากระดานได้ $4! = 24$ วิธี</li>
+                        <li><strong>ขั้นที่ 2 (แทรกผู้หญิงในช่องว่าง):</strong> เมื่อผู้ชายยืนเรียงกัน $4$ คน จะเกิดช่องว่างระหว่างผู้ชาย (รวมหัวแถวและท้ายแถว) ทั้งหมด $4 + 1 = 5$ ช่องว่าง (โครงสร้าง: $\\_ \\; \\text{ช}_1 \\; \\_ \\; \\text{ช}_2 \\; \\_ \\; \\text{ช}_3 \\; \\_ \\; \\text{ช}_4 \\; \\_$)</li>
+                        <li>นำผู้หญิง $3$ คน ไปยืนแทรกในช่องว่าง $5$ ช่อง ได้ $P_{5,3} = \\frac{5!}{(5-3)!} = 5 \\times 4 \\times 3 = 60$ วิธี</li>
+                    </ul>
+                    <p class="font-semibold text-slate-900 mt-1">ดังนั้น จำนวนวิธีเข้าแถวทั้งหมด $= 4! \\times P_{5,3} = 24 \\times 60 = 1,440$ วิธี</p>
+                `
+            }
+        ];
+
+        const checkedQuizzesSet = new Set();
+
+        function renderSummaryQuizzes() {
+            const container = document.getElementById('summary-quiz-list');
+            container.innerHTML = summaryQuizzes.map((item, idx) => {
+                let inputHtml = '';
+                if (item.type === 'choice') {
+                    inputHtml = `
+                        <div class="space-y-2 mb-3">
+                            ${item.options.map((opt, optIdx) => `
+                                <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 bg-white hover:bg-emerald-50/40 cursor-pointer transition">
+                                    <input type="radio" name="sum-choice-${idx}" value="${optIdx}" class="w-4 h-4 mt-0.5 text-emerald-600 focus:ring-emerald-500">
+                                    <span class="text-sm text-slate-800 leading-relaxed">${opt}</span>
+                                </label>
+                            `).join('')}
+                        </div>
+                    `;
+                } else {
+                    inputHtml = `
+                        <div class="flex flex-wrap items-center gap-2.5 mb-3">
+                            <input type="number" id="sum-num-${idx}" placeholder="กรอกคำตอบ..." 
+                                class="w-48 rounded-xl border border-slate-300 bg-white px-3.5 py-2 font-mono text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500">
+                            ${item.unit ? `<span class="text-sm font-semibold text-slate-600">${item.unit}</span>` : ''}
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-5 transition hover:border-emerald-300">
+                        <div class="flex items-start gap-3 mb-3">
+                            <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">
+                                ${idx + 1}
+                            </span>
+                            <p class="font-medium text-slate-900 text-base leading-relaxed">${item.q}</p>
+                        </div>
+
+                        <div class="pl-0 sm:pl-10">
+                            ${inputHtml}
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <button onclick="checkSummaryQuiz(${idx})" 
+                                    class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-heading text-xs font-semibold shadow-sm transition">
+                                    ตรวจคำตอบและแสดงวิธีทำ
+                                </button>
+                                <span id="sum-fb-${idx}" class="text-xs sm:text-sm font-heading font-semibold"></span>
+                            </div>
+
+                            <div id="sum-sol-${idx}" class="hidden mt-3 p-4 rounded-xl bg-emerald-50/90 border border-emerald-200 text-slate-800 text-sm leading-relaxed fade-in">
+                                ${item.solution}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function checkSummaryQuiz(idx) {
+            const item = summaryQuizzes[idx];
+            const fbEl = document.getElementById(`sum-fb-${idx}`);
+            const solEl = document.getElementById(`sum-sol-${idx}`);
+
+            let hasInput = false;
+            let isCorrect = false;
+
+            if (item.type === 'choice') {
+                const chosen = document.querySelector(`input[name="sum-choice-${idx}"]:checked`);
+                if (chosen) {
+                    hasInput = true;
+                    isCorrect = parseInt(chosen.value, 10) === item.correctIndex;
+                }
+            } else {
+                const rawVal = document.getElementById(`sum-num-${idx}`).value.trim();
+                if (rawVal !== '') {
+                    hasInput = true;
+                    isCorrect = Number(rawVal) === item.correctAnswer;
+                }
+            }
+
+            if (!hasInput) {
+                fbEl.className = 'text-xs sm:text-sm font-heading font-semibold text-amber-700';
+                fbEl.textContent = '⚠ กรุณาเลือกหรือกรอกคำตอบก่อนตรวจ (เปิดวิธีทำด้านล่างให้แล้ว)';
+            } else if (isCorrect) {
+                fbEl.className = 'text-xs sm:text-sm font-heading font-semibold text-emerald-700';
+                fbEl.textContent = '🎉 ถูกต้องยอดเยี่ยม!';
+            } else {
+                fbEl.className = 'text-xs sm:text-sm font-heading font-semibold text-rose-600';
+                const ansText = item.type === 'numeric' ? `${item.correctAnswer.toLocaleString()} ${item.unit}`.trim() : 'ตัวเลือกที่ 1';
+                fbEl.textContent = `❌ ยังไม่ถูกต้อง (คำตอบคือ ${ansText})`;
+            }
+
+            solEl.classList.remove('hidden');
+            checkedQuizzesSet.add(idx);
+            document.getElementById('quiz-checked-count').textContent = checkedQuizzesSet.size;
+            renderMath(solEl);
+        }
+
+        // -------------------------------------------------------------
+        // 5. เริ่มต้นการทำงานเมื่อโหลดหน้าเว็บเสร็จ
+        // -------------------------------------------------------------
+        window.addEventListener('DOMContentLoaded', () => {
+            renderSimulationWorkspace();
+            renderLabQuestions();
+            renderSummaryQuizzes();
+            setTimeout(() => renderMath(document.body), 150);
+        });
+    </script>
+</body>
+</html>

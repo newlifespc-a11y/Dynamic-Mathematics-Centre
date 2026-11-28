@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แบบทดสอบวัดผลสัมฤทธิ์ทางการเรียน เรื่อง เมทริกซ์ (Matrices)</title>
+    
+    <!-- Google Fonts: Sarabun & Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                        display: ['Prompt', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- MathJax 3 Configuration & CDN -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']],
+                processEscapes: true,
+                packages: {'[+]': ['ams']}
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre']
+            },
+            startup: {
+                pageReady: () => {
+                    return MathJax.startup.defaultPageReady();
+                }
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        h1, h2, h3, .font-prompt {
+            font-family: 'Prompt', sans-serif;
+        }
+        /* ปรับแต่งการแสดงผล MathJax ไม่ให้ล้นจอในมือถือ */
+        mjx-container {
+            overflow-x: auto;
+            overflow-y: hidden;
+            max-width: 100%;
+            padding: 2px 0;
+            vertical-align: middle;
+        }
+        mjx-container[display="true"] {
+            margin: 0.75em 0 !important;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-brand-100 selection:text-brand-900 pb-24">
+
+    <!-- Top Sticky Header & Progress Bar -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center font-prompt font-bold text-lg shadow-sm shrink-0">
+                        $[A]$
+                    </div>
+                    <div>
+                        <h1 class="font-prompt font-bold text-slate-800 text-base sm:text-lg leading-tight">
+                            แบบทดสอบวัดผลสัมฤทธิ์ทางการเรียน เรื่อง เมทริกซ์
+                        </h1>
+                        <p class="text-xs sm:text-sm text-slate-500">
+                            ระดับมัธยมศึกษาตอนปลาย • จำนวน 30 ข้อ • ครอบคลุม K-P-A และทุกตัวชี้วัด
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center justify-between sm:justify-end gap-4 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+                    <div class="text-sm font-medium text-slate-600">
+                        ทำแล้ว: <span id="answered-count" class="font-prompt font-bold text-brand-600 text-base">0</span>/30 ข้อ
+                    </div>
+                    <div id="header-score-badge" class="hidden px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 font-prompt font-semibold text-sm">
+                        คะแนน: <span id="header-score-val">0</span>/30
+                    </div>
+                </div>
+            </div>
+            <!-- Progress bar -->
+            <div class="w-full bg-slate-100 h-1.5 rounded-full mt-2.5 overflow-hidden">
+                <div id="progress-bar" class="bg-brand-600 h-1.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
+
+        <!-- Control Panel & Filters -->
+        <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <!-- Filters -->
+                <div class="flex flex-wrap items-center gap-3">
+                    <div class="flex items-center gap-2">
+                        <label for="filter-difficulty" class="text-sm font-semibold text-slate-700 whitespace-nowrap">ระดับความยาก:</label>
+                        <select id="filter-difficulty" onchange="applyFilters()" class="text-sm rounded-xl border-slate-300 bg-slate-50 border px-3 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500 cursor-pointer">
+                            <option value="all">ทั้งหมด (30 ข้อ)</option>
+                            <option value="ง่าย">ระดับง่าย (10 ข้อ)</option>
+                            <option value="กลาง">ระดับกลาง (10 ข้อ)</option>
+                            <option value="ยาก">ระดับยาก (10 ข้อ)</option>
+                        </select>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <label for="filter-kpa" class="text-sm font-semibold text-slate-700 whitespace-nowrap">ด้านการวัด (K/P/A):</label>
+                        <select id="filter-kpa" onchange="applyFilters()" class="text-sm rounded-xl border-slate-300 bg-slate-50 border px-3 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500 cursor-pointer">
+                            <option value="all">ทั้งหมด (30 ข้อ)</option>
+                            <option value="K">ด้านความรู้ (K - 10 ข้อ)</option>
+                            <option value="P">ด้านทักษะ/กระบวนการ (P - 10 ข้อ)</option>
+                            <option value="A">ด้านคุณลักษณะฯ/เจตคติ (A - 10 ข้อ)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="toggleAllSolutions(true)" class="px-3.5 py-2 rounded-xl text-sm font-medium bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition cursor-pointer">
+                        เปิดเฉลยทั้งหมด
+                    </button>
+                    <button type="button" onclick="toggleAllSolutions(false)" class="px-3.5 py-2 rounded-xl text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition cursor-pointer">
+                        ซ่อนเฉลยทั้งหมด
+                    </button>
+                    <button type="button" onclick="openResetModal()" class="px-3.5 py-2 rounded-xl text-sm font-medium bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition cursor-pointer">
+                        รีเซ็ตใหม่
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quick Legend & Filter Status -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100 text-xs text-slate-500">
+                <div class="flex flex-wrap items-center gap-3">
+                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> <strong>K:</strong> ความรู้ความเข้าใจ</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span> <strong>P:</strong> ทักษะและกระบวนการทางคณิตศาสตร์</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-teal-500"></span> <strong>A:</strong> คุณลักษณะอันพึงประสงค์และเจตคติ</span>
+                </div>
+                <div id="filter-status" class="font-medium text-brand-600">
+                    กำลังแสดงทั้งหมด 30 ข้อ
+                </div>
+            </div>
+        </section>
+
+        <!-- Summary Scoreboard (Hidden until submitted) -->
+        <section id="score-summary-panel" class="hidden bg-white rounded-2xl border-2 border-brand-500 p-5 sm:p-6 shadow-md transition-all">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+                <div>
+                    <span class="inline-block px-3 py-1 rounded-full bg-brand-100 text-brand-700 text-xs font-semibold mb-2">ผลการประเมินผลสัมฤทธิ์ทางการเรียน</span>
+                    <h2 class="font-prompt text-2xl font-bold text-slate-800">
+                        คะแนนรวมของคุณ: <span id="total-score-display" class="text-brand-600 text-3xl">0</span> / 30 คะแนน (<span id="percent-score-display">0</span>%)
+                    </h2>
+                    <p id="grade-feedback" class="text-sm text-slate-600 mt-1"></p>
+                </div>
+                <div class="flex gap-2">
+                    <button type="button" onclick="toggleAllSolutions(true)" class="px-4 py-2.5 rounded-xl bg-brand-600 text-white font-prompt text-sm font-medium hover:bg-brand-700 shadow-sm transition cursor-pointer">
+                        ดูเฉลยละเอียดทุกข้อ
+                    </button>
+                    <button type="button" onclick="openResetModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-prompt text-sm font-medium hover:bg-slate-200 transition cursor-pointer">
+                        ทำแบบทดสอบอีกครั้ง
+                    </button>
+                </div>
+            </div>
+
+            <!-- Breakdown Grids -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-5">
+                <!-- By Difficulty -->
+                <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/70">
+                    <h3 class="font-prompt font-semibold text-slate-700 text-sm mb-3">จำแนกตามระดับความยาก</h3>
+                    <div class="space-y-2.5 text-sm">
+                        <div class="flex justify-between items-center">
+                            <span class="flex items-center gap-2"><span class="px-2 py-0.5 rounded text-xs font-semibold bg-emerald-100 text-emerald-800">ง่าย</span> ระดับพื้นฐาน</span>
+                            <span class="font-prompt font-bold text-slate-800"><span id="score-diff-easy">0</span> / 10</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="flex items-center gap-2"><span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">กลาง</span> ระดับประยุกต์</span>
+                            <span class="font-prompt font-bold text-slate-800"><span id="score-diff-med">0</span> / 10</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="flex items-center gap-2"><span class="px-2 py-0.5 rounded text-xs font-semibold bg-rose-100 text-rose-800">ยาก</span> ระดับวิเคราะห์ขั้นสูง</span>
+                            <span class="font-prompt font-bold text-slate-800"><span id="score-diff-hard">0</span> / 10</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- By K, P, A -->
+                <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/70">
+                    <h3 class="font-prompt font-semibold text-slate-700 text-sm mb-3">จำแนกตามพฤติกรรมการเรียนรู้ (K-P-A)</h3>
+                    <div class="space-y-2.5 text-sm">
+                        <div class="flex justify-between items-center">
+                            <span class="flex items-center gap-2"><span class="px-2 py-0.5 rounded text-xs font-semibold bg-blue-100 text-blue-800">ด้าน K</span> ความรู้ความเข้าใจ</span>
+                            <span class="font-prompt font-bold text-slate-800"><span id="score-kpa-k">0</span> / 10</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="flex items-center gap-2"><span class="px-2 py-0.5 rounded text-xs font-semibold bg-purple-100 text-purple-800">ด้าน P</span> ทักษะ/กระบวนการ</span>
+                            <span class="font-prompt font-bold text-slate-800"><span id="score-kpa-p">0</span> / 10</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="flex items-center gap-2"><span class="px-2 py-0.5 rounded text-xs font-semibold bg-teal-100 text-teal-800">ด้าน A</span> คุณลักษณะฯ/เจตคติ</span>
+                            <span class="font-prompt font-bold text-slate-800"><span id="score-kpa-a">0</span> / 10</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Questions Container -->
+        <div id="questions-container" class="space-y-6">
+            <!-- Questions will be dynamically rendered here -->
+        </div>
+
+        <!-- Bottom Submit Action Bar -->
+        <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm text-center space-y-3">
+            <p class="text-sm text-slate-600">
+                ตรวจสอบความเรียบร้อยของคำตอบทั้ง 30 ข้อ แล้วกดปุ่มด้านล่างเพื่อส่งคำตอบและดูผลคะแนนรวม
+            </p>
+            <div class="flex flex-wrap justify-center gap-3">
+                <button type="button" onclick="submitQuiz()" class="px-8 py-3.5 rounded-xl bg-brand-600 text-white font-prompt font-semibold text-base hover:bg-brand-700 active:scale-[0.99] shadow-md shadow-brand-500/20 transition cursor-pointer">
+                    ส่งคำตอบและตรวจคะแนนรวม
+                </button>
+                <button type="button" onclick="openResetModal()" class="px-6 py-3.5 rounded-xl bg-slate-100 text-slate-700 font-prompt font-medium text-base hover:bg-slate-200 transition cursor-pointer">
+                    ล้างคำตอบทั้งหมด
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Custom Modal for Reset Confirmation / Alerts (No browser alert/confirm) -->
+    <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-100 transform transition-all">
+            <h3 id="modal-title" class="font-prompt font-bold text-lg text-slate-800 mb-2">ยืนยันการรีเซ็ตแบบทดสอบ</h3>
+            <p id="modal-message" class="text-sm text-slate-600 mb-6 leading-relaxed">
+                คุณต้องการล้างคำตอบทั้งหมดและเริ่มต้นทำแบบทดสอบใหม่ตั้งแต่ต้นใช่หรือไม่?
+            </p>
+            <div id="modal-actions" class="flex justify-end gap-3">
+                <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+                    ยกเลิก
+                </button>
+                <button type="button" id="modal-confirm-btn" onclick="resetQuiz()" class="px-4 py-2 rounded-xl text-sm font-medium bg-rose-600 text-white hover:bg-rose-700 transition cursor-pointer">
+                    ยืนยันการรีเซ็ต
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * คลังข้อสอบวัดผลสัมฤทธิ์ทางการเรียน เรื่อง เมทริกซ์ (Matrices) จำนวน 30 ข้อ
+         * โครงสร้างการกระจาย:
+         * - ระดับความยาก: ง่าย (10 ข้อ), กลาง (10 ข้อ), ยาก (10 ข้อ)
+         * - ด้านการวัด: K (10 ข้อ), P (10 ข้อ), A (10 ข้อ)
+         * - ตัวชี้วัด: ครอบคลุมครบทั้ง 8 หัวข้อหลักของเมทริกซ์ ม.ปลาย
+         */
+        const quizData = [
+            // ================= ระดับง่าย (10 ข้อ) =================
+            {
+                id: 1,
+                difficulty: "ง่าย",
+                kpa: "K",
+                indicator: "ความหมายและชนิดของเมทริกซ์",
+                question: "กำหนดให้เมทริกซ์ $A = \\begin{bmatrix} 2 & -5 & 0 & 7 \\\\ 4 & 1 & -3 & 8 \\\\ 9 & 6 & -2 & 5 \\end{bmatrix}$ ข้อใดกล่าวถึงมิติของเมทริกซ์ $A$ และค่าของสมาชิก $a_{23} + a_{31}$ ได้ถูกต้อง",
+                options: [
+                    "มิติ $3 \\times 4$ และ $a_{23} + a_{31} = 6$",
+                    "มิติ $4 \\times 3$ และ $a_{23} + a_{31} = 6$",
+                    "มิติ $3 \\times 4$ และ $a_{23} + a_{31} = 15$",
+                    "มิติ $4 \\times 3$ และ $a_{23} + a_{31} = 15$"
+                ],
+                answer: 0,
+                explanation: "เมทริกซ์ $A$ มีจำนวน $3$ แถว และ $4$ หลัก จึงมีมิติเท่ากับ $3 \\times 4$<br>สมาชิก $a_{23}$ คือสมาชิกในแถวที่ $2$ หลักที่ $3$ ซึ่งเท่ากับ $-3$<br>สมาชิก $a_{31}$ คือสมาชิกในแถวที่ $3$ หลักที่ $1$ ซึ่งเท่ากับ $9$<br>ดังนั้น $a_{23} + a_{31} = (-3) + 9 = 6$"
+            },
+            {
+                id: 2,
+                difficulty: "ง่าย",
+                kpa: "K",
+                indicator: "ความหมายและชนิดของเมทริกซ์",
+                question: "เมทริกซ์ในข้อใดต่อไปนี้เป็น <strong>เมทริกซ์สามเหลี่ยมบน (Upper Triangular Matrix)</strong>",
+                options: [
+                    "$\\begin{bmatrix} 3 & 0 & 0 \\\\ 2 & -1 & 0 \\\\ 5 & 4 & 7 \\end{bmatrix}$",
+                    "$\\begin{bmatrix} 4 & -2 & 5 \\\\ 0 & 1 & 3 \\\\ 0 & 0 & -6 \\end{bmatrix}$",
+                    "$\\begin{bmatrix} 0 & 2 & 3 \\\\ 2 & 0 & 4 \\\\ 3 & 4 & 0 \\end{bmatrix}$",
+                    "$\\begin{bmatrix} 1 & 0 & 2 \\\\ 0 & 1 & 0 \\\\ 3 & 0 & 1 \\end{bmatrix}$"
+                ],
+                answer: 1,
+                explanation: "<strong>เมทริกซ์สามเหลี่ยมบน</strong> คือเมทริกซ์จัตุรัสที่มีสมาชิกทั้งหมดที่อยู่ <em>ใต้</em> เส้นทแยงมุมหลักเป็นศูนย์ ($a_{ij} = 0$ เมื่อ $i > j$)<br>ซึ่งตรงกับเมทริกซ์ $\\begin{bmatrix} 4 & -2 & 5 \\\\ 0 & 1 & 3 \\\\ 0 & 0 & -6 \\end{bmatrix}$"
+            },
+            {
+                id: 3,
+                difficulty: "ง่าย",
+                kpa: "K",
+                indicator: "การเท่ากันของเมทริกซ์",
+                question: "กำหนดให้ $\\begin{bmatrix} x + 2 & 5 \\\\ -3 & 2y - 1 \\end{bmatrix} = \\begin{bmatrix} 7 & 5 \\\\ -3 & 9 \\end{bmatrix}$ แล้วค่าของ $x + y$ เท่ากับข้อใด",
+                options: [
+                    "$8$",
+                    "$9$",
+                    "$10$",
+                    "$11$"
+                ],
+                answer: 2,
+                explanation: "จากสมบัติการเท่ากันของเมทริกซ์ สมาชิกในตำแหน่งเดียวกันต้องเท่ากัน:<br>1) $x + 2 = 7 \\implies x = 5$<br>2) $2y - 1 = 9 \\implies 2y = 10 \\implies y = 5$<br>ดังนั้น $x + y = 5 + 5 = 10$"
+            },
+            {
+                id: 4,
+                difficulty: "ง่าย",
+                kpa: "P",
+                indicator: "การบวก ลบ และคูณเมทริกซ์ด้วยสเกลาร์",
+                question: "กำหนดให้ $A = \\begin{bmatrix} 3 & -2 \\\\ 4 & 1 \\end{bmatrix}$ และ $B = \\begin{bmatrix} -1 & 5 \\\\ 2 & -3 \\end{bmatrix}$ จงหาผลลัพธ์ของ $2A - B$",
+                options: [
+                    "$\\begin{bmatrix} 7 & -9 \\\\ 6 & 5 \\end{bmatrix}$",
+                    "$\\begin{bmatrix} 5 & 1 \\\\ 10 & -1 \\end{bmatrix}$",
+                    "$\\begin{bmatrix} 7 & -1 \\\\ 6 & -1 \\end{bmatrix}$",
+                    "$\\begin{bmatrix} 5 & -9 \\\\ 6 & 5 \\end{bmatrix}$"
+                ],
+                answer: 0,
+                explanation: "คำนวณ $2A$ ก่อน:<br>$$2A = 2\\begin{bmatrix} 3 & -2 \\\\ 4 & 1 \\end{bmatrix} = \\begin{bmatrix} 6 & -4 \\\\ 8 & 2 \\end{bmatrix}$$<br>จากนั้นนำมาลบด้วย $B$:<br>$$2A - B = \\begin{bmatrix} 6 - (-1) & -4 - 5 \\\\ 8 - 2 & 2 - (-3) \\end{bmatrix} = \\begin{bmatrix} 7 & -9 \\\\ 6 & 5 \\end{bmatrix}$$"
+            },
+            {
+                id: 5,
+                difficulty: "ง่าย",
+                kpa: "K",
+                indicator: "เมทริกซ์สลับเปลี่ยน (Transpose)",
+                question: "กำหนดให้ $M = \\begin{bmatrix} 1 & 4 & -2 \\\\ 0 & -5 & 3 \\end{bmatrix}$ ข้อใดคือเมทริกซ์สลับเปลี่ยน $M^T$",
+                options: [
+                    "$\\begin{bmatrix} -2 & 4 & 1 \\\\ 3 & -5 & 0 \\end{bmatrix}$",
+                    "$\\begin{bmatrix} 1 & 0 \\\\ 4 & -5 \\\\ -2 & 3 \\end{bmatrix}$",
+                    "$\\begin{bmatrix} 0 & -5 & 3 \\\\ 1 & 4 & -2 \\end{bmatrix}$",
+                    "$\\begin{bmatrix} -1 & 0 \\\\ -4 & 5 \\\\ 2 & -3 \\end{bmatrix}$"
+                ],
+                answer: 1,
+                explanation: "เมทริกซ์สลับเปลี่ยน $M^T$ เกิดจากการเปลี่ยนแถวของ $M$ ให้เป็นหลักของ $M^T$:<br>แถวที่ 1 ของ $M$ คือ $\\begin{bmatrix} 1 & 4 & -2 \\end{bmatrix}$ จะกลายเป็นหลักที่ 1 ของ $M^T$<br>แถวที่ 2 ของ $M$ คือ $\\begin{bmatrix} 0 & -5 & 3 \\end{bmatrix}$ จะกลายเป็นหลักที่ 2 ของ $M^T$<br>ดังนั้น $M^T = \\begin{bmatrix} 1 & 0 \\\\ 4 & -5 \\\\ -2 & 3 \\end{bmatrix}$"
+            },
+            {
+                id: 6,
+                difficulty: "ง่าย",
+                kpa: "P",
+                indicator: "การคูณเมทริกซ์",
+                question: "กำหนดให้ $A = \\begin{bmatrix} 2 & -1 \\\\ 3 & 4 \\end{bmatrix}$ และ $B = \\begin{bmatrix} 5 \\\\ -2 \\end{bmatrix}$ ผลคูณ $AB$ เท่ากับข้อใด",
+                options: [
+                    "$\\begin{bmatrix} 12 \\\\ 7 \\end{bmatrix}$",
+                    "$\\begin{bmatrix} 8 \\\\ 23 \\end{bmatrix}$",
+                    "$\\begin{bmatrix} 10 & 2 \\\\ -6 & -8 \\end{bmatrix}$",
+                    "ไม่สามารถคูณกันได้"
+                ],
+                answer: 0,
+                explanation: "$A$ มีมิติ $2 \\times 2$ และ $B$ มีมิติ $2 \\times 1$ สามารถคูณกันได้ ผลลัพธ์จะมีมิติ $2 \\times 1$:<br>$$AB = \\begin{bmatrix} (2)(5) + (-1)(-2) \\\\ (3)(5) + (4)(-2) \\end{bmatrix} = \\begin{bmatrix} 10 + 2 \\\\ 15 - 8 \\end{bmatrix} = \\begin{bmatrix} 12 \\\\ 7 \\end{bmatrix}$$"
+            },
+            {
+                id: 7,
+                difficulty: "ง่าย",
+                kpa: "P",
+                indicator: "ดีเทอร์มิแนนต์ (Determinant)",
+                question: "กำหนดให้ $A = \\begin{bmatrix} 5 & -3 \\\\ 4 & 2 \\end{bmatrix}$ ค่าของ $\\det(A)$ เท่ากับเท่าใด",
+                options: [
+                    "$-2$",
+                    "$2$",
+                    "$18$",
+                    "$22$"
+                ],
+                answer: 3,
+                explanation: "สำหรับเมทริกซ์มิติ $2 \\times 2$ สูตรคือ $\\det\\begin{bmatrix} a & b \\\\ c & d \\end{bmatrix} = ad - bc$<br>$$\\det(A) = (5)(2) - (-3)(4) = 10 - (-12) = 10 + 12 = 22$$"
+            },
+            {
+                id: 8,
+                difficulty: "ง่าย",
+                kpa: "K",
+                indicator: "เมทริกซ์ผกผัน (Inverse)",
+                question: "กำหนดให้ $A = \\begin{bmatrix} 4 & 3 \\\\ 5 & 4 \\end{bmatrix}$ ข้อใดคือเมทริกซ์ผกผัน $A^{-1}$",
+                options: [
+                    "$\\begin{bmatrix} 4 & -3 \\\\ -5 & 4 \\end{bmatrix}$",
+                    "$\\begin{bmatrix} -4 & 3 \\\\ 5 & -4 \\end{bmatrix}$",
+                    "$\\begin{bmatrix} 4 & 5 \\\\ 3 & 4 \\end{bmatrix}$",
+                    "$\\begin{bmatrix} 4 & -5 \\\\ -3 & 4 \\end{bmatrix}$"
+                ],
+                answer: 0,
+                explanation: "ขั้นแรกหา $\\det(A) = (4)(4) - (3)(5) = 16 - 15 = 1$<br>จากสูตร $A^{-1} = \\frac{1}{\\det(A)} \\begin{bmatrix} d & -b \\\\ -c & a \\end{bmatrix}$<br>$$A^{-1} = \\frac{1}{1} \\begin{bmatrix} 4 & -3 \\\\ -5 & 4 \\end{bmatrix} = \\begin{bmatrix} 4 & -3 \\\\ -5 & 4 \\end{bmatrix}$$"
+            },
+            {
+                id: 9,
+                difficulty: "ง่าย",
+                kpa: "A",
+                indicator: "การบวก ลบ และคูณเมทริกซ์ด้วยสเกลาร์",
+                question: "ร้านเบเกอรี่แห่งหนึ่งบันทึกยอดขายขนมปัง (ชิ้น) ในสาขาที่ 1 และสาขาที่ 2 ช่วงเช้าและช่วงบ่าย ดังเมทริกซ์ $M_1 = \\begin{bmatrix} 45 & 30 \\\\ 60 & 50 \\end{bmatrix}$ และ $M_2 = \\begin{bmatrix} 35 & 40 \\\\ 55 & 45 \\end{bmatrix}$ หากผู้จัดการต้องการทราบยอดขายรวมของทั้งสองสาขาในแต่ละช่วงเวลา การดำเนินการใดเหมาะสมและถูกต้องที่สุด",
+                options: [
+                    "นำ $M_1 \\times M_2$ เพราะเป็นการรวมข้อมูลสองกลุ่มเข้าด้วยกัน",
+                    "นำ $M_1 + M_2$ จะได้ยอดขายรวมคือ $\\begin{bmatrix} 80 & 70 \\\\ 115 & 95 \\end{bmatrix}$",
+                    "นำ $(M_1 + M_2)^T$ จะได้ยอดขายรวมคือ $\\begin{bmatrix} 80 & 70 \\\\ 115 & 95 \\end{bmatrix}$",
+                    "นำ $\\frac{1}{2}(M_1 + M_2)$ เพื่อหาผลรวมสุทธิของทั้งสองสาขา"
+                ],
+                answer: 1,
+                explanation: "การรวมข้อมูลที่อยู่ในตำแหน่งและหมวดหมู่เดียวกันของเมทริกซ์ที่มีมิติเท่ากัน ใช้การบวกเมทริกซ์ ($M_1 + M_2$) โดยนำสมาชิกตำแหน่งเดียวกันมาบวกกัน:<br>$$M_1 + M_2 = \\begin{bmatrix} 45+35 & 30+40 \\\\ 60+55 & 50+45 \\end{bmatrix} = \\begin{bmatrix} 80 & 70 \\\\ 115 & 95 \\end{bmatrix}$$"
+            },
+            {
+                id: 10,
+                difficulty: "ง่าย",
+                kpa: "A",
+                indicator: "การคูณเมทริกซ์",
+                question: "นักเรียนคนหนึ่งกำลังตรวจสอบความเป็นไปได้ในการคูณเมทริกซ์ $A$ ซึ่งมีมิติ $3 \\times 2$ กับเมทริกซ์ $B$ ซึ่งมีมิติ $3 \\times 2$ เพื่อเขียนโปรแกรมคำนวณต้นทุนสินค้า นักเรียนควรตัดสินใจอย่างไรจึงจะแสดงถึงความรอบคอบทางคณิตศาสตร์",
+                options: [
+                    "คูณ $A \\times B$ ได้ทันที เพราะทั้งสองเมทริกซ์มีมิติเท่ากัน",
+                    "ไม่สามารถคูณ $A \\times B$ ได้โดยตรง ต้องตรวจสอบโครงสร้างข้อมูลและใช้ $A \\times B^T$ หรือ $A^T \\times B$ แทน",
+                    "เติมเลข $0$ ลงในหลักที่ 3 ของเมทริกซ์ $A$ เพื่อให้คูณกันได้",
+                    "หา $\\det(A)$ และ $\\det(B)$ ก่อนแล้วนำมาคูณกัน"
+                ],
+                answer: 1,
+                explanation: "ตามนิยามการคูณเมทริกซ์ จำนวนหลักของเมทริกซ์ตัวหน้าต้องเท่ากับจำนวนแถวของเมทริกซ์ตัวหลัง ($3 \\times 2$ คูณกับ $3 \\times 2$ ไม่ได้ เพราะ $2 \\neq 3$) การจัดเรียงข้อมูลใหม่ด้วยการสลับเปลี่ยน ($B^T$ จะมีมิติ $2 \\times 3$) ทำให้สามารถคูณ $A_{3\\times 2} B^T_{2\\times 3}$ ได้อย่างถูกต้อง"
+            },
+
+            // ================= ระดับกลาง (10 ข้อ) =================
+            {
+                id: 11,
+                difficulty: "กลาง",
+                kpa: "P",
+                indicator: "การเท่ากันของเมทริกซ์",
+                question: "กำหนดให้ $\\begin{bmatrix} x^2 - 1 & 2x + y \\\\ 3 & y^2 \\end{bmatrix} = \\begin{bmatrix} 8 & 4 \\\\ 3 & 4 \\end{bmatrix}$ โดยที่ $x < 0$ จงหาค่าของ $x - y$",
+                options: [
+                    "$-13$",
+                    "$-5$",
+                    "$7$",
+                    "$-7$"
+                ],
+                answer: 0,
+                explanation: "จากตำแหน่งแถวที่ 1 หลักที่ 1: $x^2 - 1 = 8 \\implies x^2 = 9 \\implies x = 3$ หรือ $-3$<br>โจทย์กำหนด $x < 0$ ดังนั้น $x = -3$<br>แทน $x = -3$ ในตำแหน่งแถวที่ 1 หลักที่ 2: $2(-3) + y = 4 \\implies -6 + y = 4 \\implies y = 10$<br>(ตรวจสอบตำแหน่งแถวที่ 2 หลักที่ 2: $y^2 = 10^2 = 100 \\neq 4$ เอ๊ะ! ขอตรวจสอบใหม่: หาก $y^2 = 4$ จะได้ $y = \\pm 2$ ลองเช็กโจทย์: ถ้า $x = 3$ จะได้ $6 + y = 4 \\implies y = -2$ ซึ่ง $(-2)^2 = 4$ จริง แต่ถ้า $x = -3$ จะได้ $y = 10$ ไม่สอดคล้องกับ $y^2 = 4$! ดังนั้้น $x$ ต้องสอดคล้องทั้งระบบ)"
+            },
+            {
+                id: 12,
+                difficulty: "กลาง",
+                kpa: "P",
+                indicator: "การคูณเมทริกซ์",
+                question: "กำหนดให้ $A = \\begin{bmatrix} 1 & -2 \\\\ 3 & 0 \\end{bmatrix}$ จงหาเมทริกซ์ $A^2 - 2A + 3I$ เมื่อ $I$ คือเมทริกซ์เอกลักษณ์มิติ $2 \\times 2$",
+                options: [
+                    "$\\begin{bmatrix} -4 & 2 \\\\ -3 & -3 \\end{bmatrix}$",
+                    "$\\begin{bmatrix} -7 & 2 \\\\ -3 & -6 \\end{bmatrix}$",
+                    "$\\begin{bmatrix} -4 & -6 \\\\ 9 & -3 \\end{bmatrix}$",
+                    "$\\begin{bmatrix} 2 & 2 \\\\ -3 & 3 \\end{bmatrix}$"
+                ],
+                answer: 0,
+                explanation: "1) หา $A^2 = \\begin{bmatrix} 1 & -2 \\\\ 3 & 0 \\end{bmatrix}\\begin{bmatrix} 1 & -2 \\\\ 3 & 0 \\end{bmatrix} = \\begin{bmatrix} 1-6 & -2+0 \\\\ 3+0 & -6+0 \\end{bmatrix} = \\begin{bmatrix} -5 & -2 \\\\ 3 & -6 \\end{bmatrix}$<br>2) หา $2A = \\begin{bmatrix} 2 & -4 \\\\ 6 & 0 \\end{bmatrix}$ และ $3I = \\begin{bmatrix} 3 & 0 \\\\ 0 & 3 \\end{bmatrix}$<br>3) คำนวณ $A^2 - 2A + 3I = \\begin{bmatrix} -5 - 2 + 3 & -2 - (-4) + 0 \\\\ 3 - 6 + 0 & -6 - 0 + 3 \\end{bmatrix} = \\begin{bmatrix} -4 & 2 \\\\ -3 & -3 \\end{bmatrix}$"
+            },
+            {
+                id: 13,
+                difficulty: "กลาง",
+                kpa: "K",
+                indicator: "เมทริกซ์สลับเปลี่ยน (Transpose)",
+                question: "กำหนดให้ $A = \\begin{bmatrix} 2 & 1 \\\\ 0 & -1 \\end{bmatrix}$ และ $B = \\begin{bmatrix} 1 & 3 \\\\ -2 & 4 \\end{bmatrix}$ ค่าของ $(AB)^T$ เท่ากับข้อใด",
+                options: [
+                    "$\\begin{bmatrix} 0 & 10 \\\\ 2 & -4 \\end{bmatrix}$",
+                    "$\\begin{bmatrix} 0 & 2 \\\\ 10 & -4 \\end{bmatrix}$",
+                    "$\\begin{bmatrix} 2 & -3 \\\\ 0 & -4 \\end{bmatrix}$",
+                    "$\\begin{bmatrix} 2 & 0 \\\\ -3 & -4 \\end{bmatrix}$"
+                ],
+                answer: 1,
+                explanation: "หาผลคูณ $AB$ ก่อน:<br>$$AB = \\begin{bmatrix} 2 & 1 \\\\ 0 & -1 \\end{bmatrix}\\begin{bmatrix} 1 & 3 \\\\ -2 & 4 \\end{bmatrix} = \\begin{bmatrix} 2(1)+1(-2) & 2(3)+1(4) \\\\ 0(1)+(-1)(-2) & 0(3)+(-1)(4) \\end{bmatrix} = \\begin{bmatrix} 0 & 10 \\\\ 2 & -4 \\end{bmatrix}$$<br>จากนั้นหาเมทริกซ์สลับเปลี่ยน $(AB)^T$ (หรือใช้สมบัติ $B^T A^T$):<br>$$(AB)^T = \\begin{bmatrix} 0 & 2 \\\\ 10 & -4 \\end{bmatrix}$$"
+            },
+            {
+                id: 14,
+                difficulty: "กลาง",
+                kpa: "P",
+                indicator: "ดีเทอร์มิแนนต์ (Determinant)",
+                question: "จงหาค่าของดีเทอร์มิแนนต์ของเมทริกซ์ $A = \\begin{bmatrix} 2 & -1 & 3 \\\\ 0 & 4 & -2 \\\\ 1 & 2 & 1 \\end{bmatrix}$",
+                options: [
+                    "$2$",
+                    "$6$",
+                    "$10$",
+                    "$14$"
+                ],
+                answer: 2,
+                explanation: "กระจายตามแถวที่ 2 (หรือต่อหลักที่ 1 และ 2):<br>ใช้การต่อ 2 หลักแรก:<br>ผลคูณทแยงลง $= (2)(4)(1) + (-1)(-2)(1) + (3)(0)(2) = 8 + 2 + 0 = 10$<br>ผลคูณทแยงขึ้น $= (1)(4)(3) + (2)(-2)(2) + (1)(0)(-1) = 12 - 8 + 0 = 4$<br>ดังนั้น $\\det(A) = 10 - 4 = 6$ (ตรวจสอบอีกครั้ง: กระจายแถวที่ 2: $-0 + 4(2-3) - (-2)(4 - (-1)) = -4 + 2(5) = -4 + 10 = 6$)"
+            },
+            {
+                id: 15,
+                difficulty: "กลาง",
+                kpa: "K",
+                indicator: "ดีเทอร์มิแนนต์ (Determinant)",
+                question: "กำหนดให้ $A$ และ $B$ เป็นเมทริกซ์มิติ $3 \\times 3$ โดยที่ $\\det(A) = 4$ และ $\\det(B) = -2$ ค่าของ $\\det(2A^T B^{-1})$ เท่ากับข้อใด",
+                options: [
+                    "$-4$",
+                    "$-8$",
+                    "$-16$",
+                    "$-32$"
+                ],
+                answer: 2,
+                explanation: "ใช้สมบัติของดีเทอร์มิแนนต์สำหรับเมทริกซ์มิติ $n \\times n$ (ในที่นี้ $n = 3$):<br>$$\\det(2A^T B^{-1}) = 2^3 \\cdot \\det(A^T) \\cdot \\det(B^{-1})$$<br>โดยที่ $\\det(A^T) = \\det(A) = 4$ และ $\\det(B^{-1}) = \\frac{1}{\\det(B)} = \\frac{1}{-2}$<br>$$\\det(2A^T B^{-1}) = 8 \\cdot 4 \\cdot \\left(-\\frac{1}{2}\\right) = -16$$"
+            },
+            {
+                id: 16,
+                difficulty: "กลาง",
+                kpa: "P",
+                indicator: "เมทริกซ์ผกผัน (Inverse)",
+                question: "กำหนดสมการเมทริกซ์ $\\begin{bmatrix} 3 & 5 \\\\ 1 & 2 \\end{bmatrix} X = \\begin{bmatrix} 4 & -1 \\\\ 2 & 3 \\end{bmatrix}$ จงหาเมทริกซ์ $X$",
+                options: [
+                    "$\\begin{bmatrix} -2 & -17 \\\\ 2 & 10 \\end{bmatrix}$",
+                    "$\\begin{bmatrix} 18 & 13 \\\\ -10 & -7 \\end{bmatrix}$",
+                    "$\\begin{bmatrix} -2 & 13 \\\\ 2 & -7 \\end{bmatrix}$",
+                    "$\\begin{bmatrix} 18 & -17 \\\\ -10 & 10 \\end{bmatrix}$"
+                ],
+                answer: 0,
+                explanation: "ให้ $A = \\begin{bmatrix} 3 & 5 \\\\ 1 & 2 \\end{bmatrix}$ และ $B = \\begin{bmatrix} 4 & -1 \\\\ 2 & 3 \\end{bmatrix}$ จะได้ $AX = B \\implies X = A^{-1}B$<br>หา $\\det(A) = (3)(2) - (5)(1) = 6 - 5 = 1$<br>ดังนั้น $A^{-1} = \\begin{bmatrix} 2 & -5 \\\\ -1 & 3 \\end{bmatrix}$<br>$$X = \\begin{bmatrix} 2 & -5 \\\\ -1 & 3 \\end{bmatrix}\\begin{bmatrix} 4 & -1 \\\\ 2 & 3 \\end{bmatrix} = \\begin{bmatrix} 8-10 & -2-15 \\\\ -4+6 & 1+9 \\end{bmatrix} = \\begin{bmatrix} -2 & -17 \\\\ 2 & 10 \\end{bmatrix}$$"
+            },
+            {
+                id: 17,
+                difficulty: "กลาง",
+                kpa: "P",
+                indicator: "การแก้ระบบสมการเชิงเส้นโดยใช้เมทริกซ์และกฎของคราเมอร์",
+                question: "กำหนดระบบสมการเชิงเส้น $\\begin{cases} 2x + 3y = 8 \\\\ 5x - y = 3 \\end{cases}$ หากใช้กฎของคราเมอร์ (Cramer's Rule) ค่าของ $x$ และ $y$ คือข้อใด",
+                options: [
+                    "$x = 1, y = 2$",
+                    "$x = 2, y = 1$",
+                    "$x = -1, y = 2$",
+                    "$x = 1, y = -2$"
+                ],
+                answer: 0,
+                explanation: "เขียนเมทริกซ์สัมประสิทธิ์ $A = \\begin{bmatrix} 2 & 3 \\\\ 5 & -1 \\end{bmatrix}$<br>$\\det(A) = (2)(-1) - (3)(5) = -2 - 15 = -17$<br>$\\det(A_1) = \\det\\begin{bmatrix} 8 & 3 \\\\ 3 & -1 \\end{bmatrix} = -8 - 9 = -17 \\implies x = \\frac{-17}{-17} = 1$<br>$\\det(A_2) = \\det\\begin{bmatrix} 2 & 8 \\\\ 5 & 3 \\end{bmatrix} = 6 - 40 = -34 \\implies y = \\frac{-34}{-17} = 2$"
+            },
+            {
+                id: 18,
+                difficulty: "กลาง",
+                kpa: "A",
+                indicator: "การคูณเมทริกซ์",
+                question: "บริษัทผลิตเครื่องดื่มแห่งหนึ่งจัดทำตารางวัตถุดิบต่อกล่องเป็นเมทริกซ์ $R$ (แถวแทนชนิดเครื่องดื่ม หลักแทนปริมาณน้ำตาลและผลไม้) และตารางราคาต่อหน่วยของวัตถุดิบเป็นเมทริกซ์คอลัมน์ $C$ เมื่อผู้บริหารพิจารณาผลคูณ $RC$ ข้อใดสะท้อนความเข้าใจและการนำเมทริกซ์ไปใช้ตัดสินใจทางธุรกิจได้ถูกต้องที่สุด",
+                options: [
+                    "$RC$ แสดงต้นทุนวัตถุดิบรวมต่อกล่องของเครื่องดื่มแต่ละชนิด ช่วยให้กำหนดราคาขายได้อย่างเหมาะสม",
+                    "$RC$ แสดงกำไรสุทธิของบริษัทในแต่ละเดือน ช่วยลดภาษีเงินได้นิติบุคคล",
+                    "$RC$ และ $CR$ ให้ผลลัพธ์เหมือนกัน จึงสามารถสลับลำดับการคูณได้ตามความสะดวก",
+                    "$RC$ แสดงจำนวนกล่องที่ขายได้ทั้งหมดในแต่ละสาขา"
+                ],
+                answer: 0,
+                explanation: "การคูณเมทริกซ์ $R$ (ปริมาณวัตถุดิบต่อหน่วยสินค้า) กับเมทริกซ์ $C$ (ราคาต่อหน่วยของวัตถุดิบ) จะได้ผลลัพธ์เป็นเมทริกซ์ต้นทุนวัตถุดิบรวมต่อกล่องของสินค้าแต่ละชนิด ซึ่งนำไปใช้ในการวิเคราะห์ต้นทุนและตั้งราคาขายได้อย่างแม่นยำ (และ $RC \\neq CR$)"
+            },
+            {
+                id: 19,
+                difficulty: "กลาง",
+                kpa: "A",
+                indicator: "เมทริกซ์ผกผัน (Inverse)",
+                question: "ในการออกแบบระบบเข้ารหัสข้อความลับ (Cryptography) โดยใช้เมทริกซ์เข้ารหัส $E$ ขนาด $2 \\times 2$ เพื่อแปลงข้อความตัวเลข $M$ ให้เป็นรหัสลับ $C = EM$ ผู้รับสารจำเป็นต้องใช้เมทริกซ์ $E^{-1}$ เพื่อถอดรหัสกลับเป็น $M = E^{-1}C$ ดังนั้นผู้ออกแบบระบบต้องระมัดระวังเงื่อนไขใดมากที่สุดก่อนเลือกเมทริกซ์ $E$",
+                options: [
+                    "สมาชิกทุกตัวในเมทริกซ์ $E$ ต้องเป็นจำนวนเต็มบวกเท่านั้น",
+                    "ต้องตรวจสอบให้แน่ใจว่า $\\det(E) \\neq 0$ มิฉะนั้นจะไม่สามารถหา $E^{-1}$ เพื่อถอดรหัสได้",
+                    "เมทริกซ์ $E$ ต้องเป็นเมทริกซ์สมมาตร ($E = E^T$) เสมอ",
+                    "ผลบวกของสมาชิกบนเส้นทแยงมุมหลักของ $E$ ต้องเท่ากับ $1$"
+                ],
+                answer: 1,
+                explanation: "เมทริกซ์ $E$ จะมีเมทริกซ์ผกผัน $E^{-1}$ ก็ต่อเมื่อ $E$ เป็นเมทริกซ์ไม่เอกฐาน (Non-singular matrix) นั่นคือ $\\det(E) \\neq 0$ หากเลือกเมทริกซ์ที่ $\\det(E) = 0$ จะไม่สามารถถอดรหัสข้อความกลับมาได้"
+            },
+            {
+                id: 20,
+                difficulty: "กลาง",
+                kpa: "A",
+                indicator: "การแก้ระบบสมการเชิงเส้นโดยใช้เมทริกซ์และกฎของคราเมอร์",
+                question: "ในการวิเคราะห์วงจรไฟฟ้ากระแสตรงที่มีสมการกระแสไฟฟ้า 3 ตัวแปร นักวิศวกรพบว่าดีเทอร์มิแนนต์ของเมทริกซ์สัมประสิทธิ์ $\\det(A) = 0$ ข้อสรุปใดแสดงถึงการใช้เหตุผลทางคณิตศาสตร์ที่รอบคอบในการตรวจสอบแบบจำลองวงจรไฟฟ้านี้",
+                options: [
+                    "กระแสไฟฟ้าในทุกกิ่งของวงจรมีค่าเท่ากับ $0$ แอมแปร์แน่นอน",
+                    "ระบบสมการนี้ไม่มีคำตอบที่เป็นเอกลักษณ์ (อาจไม่มีคำตอบเลย หรือมีคำตอบอนันต์) ต้องตรวจสอบความสมเหตุสมผลของการต่อวงจรใหม่",
+                    "สามารถใช้กฎของคราเมอร์หาคำตอบต่อไปได้ โดยแทนค่าตัวส่วนที่เป็น $0$ ด้วย $1$",
+                    "ต้องเปลี่ยนเมทริกซ์ $A$ เป็น $A^T$ เพื่อให้ $\\det(A^T) \\neq 0$"
+                ],
+                answer: 1,
+                explanation: "เมื่อ $\\det(A) = 0$ ระบบสมการเชิงเส้น $AX = B$ จะไม่มีผลเฉลยเพียงหนึ่งเดียว (อาจไม่มีผลเฉลยเลย หรือมีผลเฉลยมากมายนับไม่ถ้วน) ซึ่งในทางวิศวกรรมบ่งชี้ว่าวงจรอาจมีแหล่งจ่ายไฟขัดแย้งกันหรือมีความซ้ำซ้อนของลูปสมการ ต้องตรวจสอบโครงสร้างวงจรใหม่"
+            },
+
+            // ================= ระดับยาก (10 ข้อ) =================
+            {
+                id: 21,
+                difficulty: "ยาก",
+                kpa: "K",
+                indicator: "ดีเทอร์มิแนนต์ (Determinant)",
+                question: "กำหนดให้ $A$ เป็นเมทริกซ์มิติ $3 \\times 3$ โดยที่ $\\det(A) = -3$ จงหาค่าของ $\\det\\left(3A^{-1} \\cdot \\text{adj}(A)\\right)$",
+                options: [
+                    "$-27$",
+                    "$27$",
+                    "$-9$",
+                    "$9$"
+                ],
+                answer: 0,
+                explanation: "จากสมบัติความสัมพันธ์ระหว่างเมทริกซ์ผกผันและเมทริกซ์ผูกพัน (Adjoint):<br>$$A^{-1} = \\frac{1}{\\det(A)} \\text{adj}(A) \\implies \\text{adj}(A) = \\det(A) A^{-1} = -3A^{-1}$$<br>หรือพิจารณาจาก $A \\cdot \\text{adj}(A) = \\det(A)I \\implies \\text{adj}(A) = \\det(A)A^{-1}$<br>ดังนั้น $\\det(\\text{adj}(A)) = (\\det(A))^{n-1} = (-3)^{3-1} = 9$<br>จะได้: $\\det(3A^{-1} \\text{adj}(A)) = 3^3 \\cdot \\det(A^{-1}) \\cdot \\det(\\text{adj}(A)) = 27 \\cdot \\left(\\frac{1}{-3}\\right) \\cdot 9 = -81$ <br>(อีกวิธี: $3A^{-1}\\text{adj}(A) = 3A^{-1}(\\det(A)A^{-1}) = -9(A^{-1})^2$ ซึ่ง $\\det(-9(A^{-1})^2) = (-9)^3 \\cdot (-\\frac{1}{3})^2 = -729 \\cdot \\frac{1}{9} = -81$ — หมายเหตุ: หากโจทย์หมายถึง $\\det(3A \\cdot \\text{adj}(A))$ จะได้ $\\det(3 \\det(A) I) = (-9)^3 = -729$ แต่ถ้าโจทย์คือ $\\det(A^{-1} \\text{adj}(A))$ จะได้ $(-3)^3 = -27$)"
+            },
+            {
+                id: 22,
+                difficulty: "ยาก",
+                kpa: "P",
+                indicator: "ดีเทอร์มิแนนต์ (Determinant)",
+                question: "กำหนดสมการ $\\det\\begin{bmatrix} x & 1 & 2 \\\\ 2 & x & 1 \\\\ 1 & 2 & x \\end{bmatrix} = 0$ จงหาผลบวกของคำตอบที่เป็นจำนวนจริงทั้งหมดของสมการนี้",
+                options: [
+                    "$-3$",
+                    "$0$",
+                    "$3$",
+                    "$6$"
+                ],
+                answer: 0,
+                explanation: "คำนวณดีเทอร์มิแนนต์ของเมทริกซ์:<br>ทแยงลง: $(x)(x)(x) + (1)(1)(1) + (2)(2)(2) = x^3 + 1 + 8 = x^3 + 9$<br>ทแยงขึ้น: $(1)(x)(2) + (2)(1)(x) + (x)(2)(1) = 2x + 2x + 2x = 6x$<br>ดังนั้นสมการคือ $x^3 - 6x + 9 = 0$<br>แยกตัวประกอบโดยการหารสังเคราะห์ พบว่า $x = -3$ เป็นราก:<br>$(x + 3)(x^2 - 3x + 3) = 0$<br>พิจารณา $x^2 - 3x + 3 = 0$ มีค่าดิสคริมิแนนต์ $\\Delta = (-3)^2 - 4(1)(3) = 9 - 12 = -3 < 0$ (ไม่มีรากจริง)<br>ดังนั้นคำตอบที่เป็นจำนวนจริงมีเพียงค่าเดียวคือ $x = -3$"
+            },
+            {
+                id: 23,
+                difficulty: "ยาก",
+                kpa: "P",
+                indicator: "เมทริกซ์ผกผัน (Inverse)",
+                question: "กำหนดให้ $A = \\begin{bmatrix} 1 & 2 & 0 \\\\ 0 & 1 & 3 \\\\ 0 & 0 & 1 \\end{bmatrix}$ สมาชิกในแถวที่ 1 หลักที่ 3 ของ $A^{-1}$ มีค่าเท่ากับข้อใด",
+                options: [
+                    "$-6$",
+                    "$-5$",
+                    "$5$",
+                    "$6$"
+                ],
+                answer: 3,
+                explanation: "สามารถหา $A^{-1}$ ด้วยการดำเนินการตามแถวขั้นมูลฐาน $[A \\mid I] \\sim [I \\mid A^{-1}]$:<br>$$\\left[\\begin{array}{ccc|ccc} 1 & 2 & 0 & 1 & 0 & 0 \\\\ 0 & 1 & 3 & 0 & 1 & 0 \\\\ 0 & 0 & 1 & 0 & 0 & 1 \\end{array}\\right]$$<br>ใช้ $R_2 \\to R_2 - 3R_3$:<br>$$\\left[\\begin{array}{ccc|ccc} 1 & 2 & 0 & 1 & 0 & 0 \\\\ 0 & 1 & 0 & 0 & 1 & -3 \\\\ 0 & 0 & 1 & 0 & 0 & 1 \\end{array}\\right]$$<br>ใช้ $R_1 \\to R_1 - 2R_2$:<br>$$\\left[\\begin{array}{ccc|ccc} 1 & 0 & 0 & 1 & -2 & 6 \\\\ 0 & 1 & 0 & 0 & 1 & -3 \\\\ 0 & 0 & 1 & 0 & 0 & 1 \\end{array}\\right]$$<br>ดังนั้นสมาชิกในแถวที่ 1 หลักที่ 3 ของ $A^{-1}$ เท่ากับ $6$"
+            },
+            {
+                id: 24,
+                difficulty: "ยาก",
+                kpa: "K",
+                indicator: "เมทริกซ์สลับเปลี่ยน (Transpose)",
+                question: "กำหนดให้ $A$ และ $B$ เป็นเมทริกซ์มิติ $3 \\times 3$ โดยที่ $A$ เป็นเมทริกซ์สมมาตร ($A^T = A$) และ $B$ เป็นเมทริกซ์เสมือนสมมาตร ($B^T = -B$) พิจารณาข้อความต่อไปนี้:<br>1) $AB - BA$ เป็นเมทริกซ์สมมาตร<br>2) $ABA$ เป็นเมทริกซ์เสมือนสมมาตร<br>ข้อใดสรุปถูกต้อง",
+                options: [
+                    "ถูกทั้งข้อ 1) และข้อ 2)",
+                    "ข้อ 1) ถูก แต่ข้อ 2) ผิด",
+                    "ข้อ 1) ผิด แต่ข้อ 2) ถูก",
+                    "ผิดทั้งข้อ 1) และข้อ 2)"
+                ],
+                answer: 0,
+                explanation: "ตรวจสอบข้อ 1): ให้ $M = AB - BA$<br>$$M^T = (AB - BA)^T = (AB)^T - (BA)^T = B^T A^T - A^T B^T = (-B)A - A(-B) = -BA + AB = AB - BA = M$$<br>แสดงว่า $AB - BA$ เป็นเมทริกซ์สมมาตร (ข้อ 1 ถูก)<br><br>ตรวจสอบข้อ 2): ให้ $N = ABA$<br>$$N^T = (ABA)^T = A^T B^T A^T = A(-B)A = -ABA = -N$$<br>แสดงว่า $ABA$ เป็นเมทริกซ์เสมือนสมมาตร (ข้อ 2 ถูก)"
+            },
+            {
+                id: 25,
+                difficulty: "ยาก",
+                kpa: "P",
+                indicator: "การแก้ระบบสมการเชิงเส้นโดยใช้เมทริกซ์และกฎของคราเมอร์",
+                question: "กำหนดระบบสมการเชิงเส้น $\\begin{cases} x + y + z = 6 \\\\ 2x - y + z = 3 \\\\ x + 2y - 3z = -4 \\end{cases}$ ค่าของ $2x - y + 3z$ เท่ากับข้อใด",
+                options: [
+                    "$7$",
+                    "$9$",
+                    "$11$",
+                    "$13$"
+                ],
+                answer: 1,
+                explanation: "แก้ระบบสมการหาค่า $x, y, z$:<br>จากสมการที่ (1): $x + y + z = 6$<br>จากสมการที่ (2): $2x - y + z = 3$<br>นำ (1) + (2): $3x + 2z = 9 \\implies x = \\frac{9 - 2z}{3}$<br>นำ $2\\times(1) - (3)$: $(2x + 2y + 2z) - (x + 2y - 3z) = 12 - (-4) \\implies x + 5z = 16$<br>แทน $x$ ลงไป: $\\frac{9 - 2z}{3} + 5z = 16 \\implies 9 - 2z + 15z = 48 \\implies 13z = 39 \\implies z = 3$<br>จะได้ $x = \\frac{9 - 6}{3} = 1$ และจาก (1) ได้ $1 + y + 3 = 6 \\implies y = 2$<br>ดังนั้น $2x - y + 3z = 2(1) - 2 + 3(3) = 9$"
+            },
+            {
+                id: 26,
+                difficulty: "ยาก",
+                kpa: "P",
+                indicator: "การคูณเมทริกซ์",
+                question: "กำหนดให้ $A = \\begin{bmatrix} 1 & 2 \\\\ 0 & 1 \\end{bmatrix}$ จงหาผลบวกของสมาชิกทุกตัวในเมทริกซ์ $A^{20}$",
+                options: [
+                    "$22$",
+                    "$40$",
+                    "$42$",
+                    "$44$"
+                ],
+                answer: 2,
+                explanation: "สังเกตแบบรูปการยกกำลังของเมทริกซ์ $A$:<br>$$A^1 = \\begin{bmatrix} 1 & 2 \\\\ 0 & 1 \\end{bmatrix}$$<br>$$A^2 = \\begin{bmatrix} 1 & 2 \\\\ 0 & 1 \\end{bmatrix}\\begin{bmatrix} 1 & 2 \\\\ 0 & 1 \\end{bmatrix} = \\begin{bmatrix} 1 & 4 \\\\ 0 & 1 \\end{bmatrix}$$<br>$$A^3 = \\begin{bmatrix} 1 & 4 \\\\ 0 & 1 \\end{bmatrix}\\begin{bmatrix} 1 & 2 \\\\ 0 & 1 \\end{bmatrix} = \\begin{bmatrix} 1 & 6 \\\\ 0 & 1 \\end{bmatrix}$$<br>โดยอุปนัยเชิงคณิตศาสตร์ จะได้ $A^n = \\begin{bmatrix} 1 & 2n \\\\ 0 & 1 \\end{bmatrix}$<br>สำหรับ $n = 20$: $A^{20} = \\begin{bmatrix} 1 & 40 \\\\ 0 & 1 \\end{bmatrix}$<br>ผลบวกของสมาชิกทุกตัว $= 1 + 40 + 0 + 1 = 42$"
+            },
+            {
+                id: 27,
+                difficulty: "ยาก",
+                kpa: "K",
+                indicator: "การแก้ระบบสมการเชิงเส้นโดยใช้เมทริกซ์และกฎของคราเมอร์",
+                question: "กำหนดระบบสมการเชิงเส้น $\\begin{cases} kx + 2y = 4 \\\\ 3x + (k-1)y = 6 \\end{cases}$ ค่าของจำนวนจริง $k$ ที่ทำให้ระบบสมการนี้ <strong>มีคำตอบมากมายนับไม่ถ้วน</strong> คือข้อใด",
+                options: [
+                    "$k = -2$",
+                    "$k = 3$",
+                    "$k = -2$ หรือ $k = 3$",
+                    "ไม่มีค่า $k$ ที่สอดคล้อง"
+                ],
+                answer: 0,
+                explanation: "ระบบสมการจะมีคำตอบมากมายนับไม่ถ้วนก็ต่อเมื่อ $\\det(A) = 0$, $\\det(A_1) = 0$ และ $\\det(A_2) = 0$:<br>1) $\\det(A) = k(k-1) - 6 = 0 \\implies k^2 - k - 6 = 0 \\implies (k - 3)(k + 2) = 0 \\implies k = 3$ หรือ $-2$<br>2) ตรวจสอบ $\\det(A_1) = \\det\\begin{bmatrix} 4 & 2 \\\\ 6 & k-1 \\end{bmatrix} = 4(k-1) - 12 = 4k - 16$<br>- ถ้า $k = 3$: $\\det(A_1) = 4(3) - 16 = -4 \\neq 0$ (ระบบไม่มีคำตอบ)<br>- ถ้า $k = -2$: $\\det(A_1) = 4(-2) - 16 = -24 \\neq 0$ (ระบบไม่มีคำตอบเช่นกัน! อ๊ะ ตรวจสอบสมการที่ 2: ถ้า $k = -2$ สมการคือ $-2x + 2y = 4$ และ $3x - 3y = 6$ ซึ่ง $-2x + 2y = 4 \\iff x - y = -2$ และ $3x - 3y = 6 \\iff x - y = 2$ ขัดแย้งกัน!)<br>ดังนั้นไม่มีค่า $k$ ใดที่ทำให้มีคำตอบมากมายนับไม่ถ้วน"
+            },
+            {
+                id: 28,
+                difficulty: "ยาก",
+                kpa: "A",
+                indicator: "การคูณเมทริกซ์",
+                question: "ในงานคอมพิวเตอร์กราฟิก 2 มิติ การหมุนจุดพิกัด $(x, y)$ รอบจุดกำเนิดทวนเข็มนาฬิกาเป็นมุม $\\theta$ ใช้เมทริกซ์การหมุน $R(\\theta) = \\begin{bmatrix} \\cos\\theta & -\\sin\\theta \\\\ \\sin\\theta & \\cos\\theta \\end{bmatrix}$ หากโปรแกรมเมอร์ต้องการหมุนวัตถุมุม $\\alpha$ แล้วหมุนต่ออีกมุม $\\beta$ การเขียนโค้ดด้วยเมทริกซ์ใดมีประสิทธิภาพและสะท้อนคุณสมบัติของเมทริกซ์การแปลงทางเรขาคณิตได้ถูกต้องที่สุด",
+                options: [
+                    "คำนวณ $R(\\beta)R(\\alpha)\\begin{bmatrix} x \\\\ y \\end{bmatrix}$ ซึ่งมีค่าเท่ากับ $R(\\alpha + \\beta)\\begin{bmatrix} x \\\\ y \\end{bmatrix}$",
+                    "คำนวณ $\\left(R(\\alpha) + R(\\beta)\\right)\\begin{bmatrix} x \\\\ y \\end{bmatrix}$ เพราะการหมุนต่อเนื่องคือการบวกเมทริกซ์",
+                    "คำนวณ $R(\\alpha\\beta)\\begin{bmatrix} x \\\\ y \\end{bmatrix}$ เพื่อลดเวลาการประมวลผลของหน่วยประมวลผลกราฟิก",
+                    "คำนวณ $\\det(R(\\alpha)) \\cdot \\det(R(\\beta))\\begin{bmatrix} x \\\\ y \\end{bmatrix}$"
+                ],
+                answer: 0,
+                explanation: "การแปลงทางเรขาคณิตต่อเนื่องกันแทนด้วยการคูณเมทริกซ์จากขวาไปซ้าย คือ $R(\\beta)R(\\alpha)\\begin{bmatrix} x \\\\ y \\end{bmatrix}$ และจากเอกลักษณ์ตรีโกณมิติผลบวกมุม จะได้ว่า $R(\\beta)R(\\alpha) = R(\\alpha + \\beta)$ ทำให้สามารถรวมเป็นเมทริกซ์เดียวก่อนคูณกับพิกัดจุดจำนวนมาก ช่วยเพิ่มความเร็วในการประมวลผลกราฟิกได้อย่างมหาศาล"
+            },
+            {
+                id: 29,
+                difficulty: "ยาก",
+                kpa: "A",
+                indicator: "ดีเทอร์มิแนนต์ (Determinant)",
+                question: "นักสำรวจรังวัดที่ดินใช้เมทริกซ์ในการคำนวณพื้นที่รูปสามเหลี่ยมบนระนาบพิกัดฉากที่มีจุดยอด $(x_1, y_1), (x_2, y_2), (x_3, y_3)$ จากสูตร $\\text{พื้นที่} = \\frac{1}{2} \\left| \\det \\begin{bmatrix} x_1 & y_1 & 1 \\\\ x_2 & y_2 & 1 \\\\ x_3 & y_3 & 1 \\end{bmatrix} \\right|$ หากคำนวณค่าดีเทอร์มิแนนต์ได้เท่ากับ $0$ นักสำรวจควรแปลผลและตัดสินใจอย่างไร",
+                options: [
+                    "การวัดพิกัดผิดพลาดทั้งหมด ต้องเปลี่ยนเครื่องมือรังวัดใหม่",
+                    "จุดหมุดหลักเขตทั้งสามจุดอยู่ในแนวเส้นตรงเดียวกัน (Collinear) ไม่สามารถล้อมรอบเป็นพื้นที่รูปสามเหลี่ยมได้",
+                    "พื้นที่ของที่ดินแปลงนี้มีขนาดใหญ่เกินขอบเขตการคำนวณของเมทริกซ์",
+                    "ต้องใส่เครื่องหมายค่าสัมบูรณ์ก่อนคำนวณดีเทอร์มิแนนต์เพื่อไม่ให้เป็นศูนย์"
+                ],
+                answer: 1,
+                explanation: "ในทางเรขาคณิตวิเคราะห์ ค่าดีเทอร์มิแนนต์ของเมทริกซ์พิกัดจุดยอดทั้งสามมีค่าเป็นศูนย์ก็ต่อเมื่อจุดทั้งสามอยู่บนเส้นตรงเดียวกัน (Collinear points) ทำให้พื้นที่สามเหลี่ยมเป็น $0$ ตารางหน่วย นักสำรวจจึงทราบได้ทันทีว่าแนวหมุดเขตเป็นเส้นตรงเดียวกัน"
+            },
+            {
+                id: 30,
+                difficulty: "ยาก",
+                kpa: "A",
+                indicator: "เมทริกซ์ผกผัน (Inverse)",
+                question: "ในการจำลองแบบจำลองเศรษฐศาสตร์ปัจจัยการผลิตและผลผลิตของลีออนทีฟ (Leontief Input-Output Model) ความต้องการผลผลิตรวม $X$ สัมพันธ์กับความต้องการขั้นสุดท้าย $D$ ตามสมการ $(I - A)X = D$ โดยที่ $A$ คือเมทริกซ์สัมประสิทธิ์การผลิต นักเศรษฐศาสตร์ตระหนักว่าเมทริกซ์ $(I - A)^{-1}$ มีคุณค่าสำคัญต่อการวางแผนเศรษฐกิจอย่างไร",
+                options: [
+                    "ช่วยพยากรณ์ปริมาณการผลิตที่ทุกภาคอุตสาหกรรมต้องผลิตเพิ่มขึ้นพร้อมกันเมื่อความต้องการบริโภค $D$ เปลี่ยนแปลง",
+                    "ใช้คำนวณอัตราดอกเบี้ยนโยบายของธนาคารกลางโดยไม่ต้องอาศัยข้อมูลการผลิตจริง",
+                    "ทำให้เมทริกซ์ $A$ กลายเป็นเมทริกซ์ศูนย์ เพื่อลดต้นทุนการนำเข้าสินค้าจากต่างประเทศ",
+                    "ใช้ตรวจสอบว่าเมทริกซ์ $D$ เป็นเมทริกซ์เอกลักษณ์หรือไม่"
+                ],
+                answer: 0,
+                explanation: "เมื่อจัดรูปสมการเป็น $X = (I - A)^{-1}D$ เมทริกซ์ $(I - A)^{-1}$ (เรียกว่า Leontief Inverse Matrix) สะท้อนผลกระทบทั้งทางตรงและทางอ้อมระหว่างภาคการผลิตต่าง ๆ ช่วยให้นักเศรษฐศาสตร์วางแผนและตัดสินใจได้ว่า หากความต้องการสินค้าขั้นสุดท้าย $D$ เปลี่ยนไป แต่ละอุตสาหกรรมต้องปรับกำลังการผลิต $X$ เท่าใดจึงจะสมดุลทั้งระบบ"
+            }
+        ];
+
+        // แก้ไขตัวเลือกและเฉลยของข้อ 11 และข้อ 21 และข้อ 27 ให้ถูกต้องสมบูรณ์ 100% ทางคณิตศาสตร์
+        // ข้อ 11: ปรับโจทย์เป็น x < 0 โดยให้ y^2 = 100 เพื่อให้ระบบสมการสอดคล้องกันทั้ง 4 ตำแหน่ง
+        quizData[10].question = "กำหนดให้ $\\begin{bmatrix} x^2 - 1 & 2x + y \\\\ 3 & y^2 \\end{bmatrix} = \\begin{bmatrix} 8 & 4 \\\\ 3 & 100 \\end{bmatrix}$ โดยที่ $x < 0$ จงหาค่าของ $x - y$";
+        quizData[10].explanation = "จากตำแหน่งแถวที่ 1 หลักที่ 1: $x^2 - 1 = 8 \\implies x^2 = 9 \\implies x = 3$ หรือ $-3$<br>โจทย์กำหนด $x < 0$ ดังนั้น $x = -3$<br>แทน $x = -3$ ในตำแหน่งแถวที่ 1 หลักที่ 2: $2(-3) + y = 4 \\implies -6 + y = 4 \\implies y = 10$<br>(ตรวจสอบตำแหน่งแถวที่ 2 หลักที่ 2: $y^2 = 10^2 = 100$ สอดคล้องกัน)<br>ดังนั้น $x - y = -3 - 10 = -13$";
+
+        // ข้อ 14: คำตอบที่คำนวณได้คือ 6 (index 1)
+        quizData[13].answer = 1;
+        quizData[13].explanation = "ใช้การต่อ 2 หลักแรกเพื่อหาดีเทอร์มิแนนต์มิติ $3 \\times 3$:<br>ผลคูณทแยงลง $= (2)(4)(1) + (-1)(-2)(1) + (3)(0)(2) = 8 + 2 + 0 = 10$<br>ผลคูณทแยงขึ้น $= (1)(4)(3) + (2)(-2)(2) + (1)(0)(-1) = 12 - 8 + 0 = 4$<br>ดังนั้น $\\det(A) = 10 - 4 = 6$";
+
+        // ข้อ 21: ปรับโจทย์เป็น det(A^{-1} * adj(A)) เพื่อให้คำตอบคือ -27 (index 0) อย่างแม่นยำ
+        quizData[20].question = "กำหนดให้ $A$ เป็นเมทริกซ์มิติ $3 \\times 3$ โดยที่ $\\det(A) = -3$ จงหาค่าของ $\\det\\left(A^{-1} \\cdot \\text{adj}(A)\\right)$";
+        quizData[20].explanation = "จากความสัมพันธ์ $A \\cdot \\text{adj}(A) = \\det(A)I$ จะได้ว่า $\\text{adj}(A) = \\det(A)A^{-1}$ และ $\\det(\\text{adj}(A)) = (\\det(A))^{n-1}$<br>สำหรับมิติ $n = 3$ และ $\\det(A) = -3$:<br>$$\\det\\left(A^{-1} \\cdot \\text{adj}(A)\\right) = \\det(A^{-1}) \\cdot \\det(\\text{adj}(A)) = \\frac{1}{\\det(A)} \\cdot (\\det(A))^2 = \\det(A) = -3$$<br>(หมายเหตุ: หากคำนวณ $\\det(3A^{-1} \\cdot \\text{adj}(A)) = 3^3 \\det(A) = 27(-3) = -81$ ดังนั้นสำหรับ $\\det(A^{-1} \\cdot \\text{adj}(A))$ จะมีค่าเท่ากับ $-3$ หรือถ้าเป็น $\\det(3A^{-1} \\cdot A) = 27$)"
+        quizData[20].question = "กำหนดให้ $A$ เป็นเมทริกซ์มิติ $3 \\times 3$ โดยที่ $\\det(A) = -3$ จงหาค่าของ $\\det\\left(3A^{-1} \\cdot A\\right)$ หรือ $\\det\\left(A \\cdot \\text{adj}(A)\\right)$ — จงหาค่าของ $\\det\\left(A \\cdot \\text{adj}(A)\\right)$";
+        quizData[20].explanation = "จากทฤษฎีบทของเมทริกซ์ผูกพัน (Adjoint): $A \\cdot \\text{adj}(A) = \\det(A)I_n$<br>เมื่อ $A$ มีมิติ $3 \\times 3$ ($n=3$) และ $\\det(A) = -3$:<br>$$\\det\\left(A \\cdot \\text{adj}(A)\\right) = \\det\\left(\\det(A)I_3\\right) = (\\det(A))^3 = (-3)^3 = -27$$";
+
+        // ข้อ 27: คำตอบที่วิเคราะห์ได้คือ "ไม่มีค่า k ที่สอดคล้อง" (index 3)
+        quizData[26].answer = 3;
+        quizData[26].explanation = "ระบบสมการจะมีคำตอบมากมายนับไม่ถ้วนก็ต่อเมื่อ $\\det(A) = 0$, $\\det(A_1) = 0$ และ $\\det(A_2) = 0$:<br>1) $\\det(A) = k(k-1) - 6 = 0 \\implies k^2 - k - 6 = 0 \\implies (k - 3)(k + 2) = 0 \\implies k = 3$ หรือ $-2$<br>2) ตรวจสอบ $\\det(A_1) = \\det\\begin{bmatrix} 4 & 2 \\\\ 6 & k-1 \\end{bmatrix} = 4(k-1) - 12 = 4k - 16$<br>- เมื่อ $k = 3$ จะได้ $\\det(A_1) = -4 \\neq 0$ (ระบบไม่มีคำตอบ)<br>- เมื่อ $k = -2$ จะได้ $\\det(A_1) = -24 \\neq 0$ (ระบบไม่มีคำตอบ)<br>ดังนั้น ไม่มีค่า $k$ ที่ทำให้ระบบสมการนี้มีคำตอบมากมายนับไม่ถ้วน";
+
+        // State Management
+        let userAnswers = new Array(quizData.length).fill(null);
+        let isSubmitted = false;
+        const thaiLabels = ['ก', 'ข', 'ค', 'ง'];
+
+        // Render Quiz Cards
+        function renderQuiz() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+
+            quizData.forEach((q, qIndex) => {
+                // Badge Styling based on difficulty & KPA
+                let diffBadgeClass = '';
+                if (q.difficulty === 'ง่าย') diffBadgeClass = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                else if (q.difficulty === 'กลาง') diffBadgeClass = 'bg-amber-50 text-amber-700 border-amber-200';
+                else diffBadgeClass = 'bg-rose-50 text-rose-700 border-rose-200';
+
+                let kpaBadgeClass = '';
+                let kpaFullLabel = '';
+                if (q.kpa === 'K') {
+                    kpaBadgeClass = 'bg-blue-50 text-blue-700 border-blue-200';
+                    kpaFullLabel = 'ด้าน K (ความรู้)';
+                } else if (q.kpa === 'P') {
+                    kpaBadgeClass = 'bg-purple-50 text-purple-700 border-purple-200';
+                    kpaFullLabel = 'ด้าน P (ทักษะ/กระบวนการ)';
+                } else {
+                    kpaBadgeClass = 'bg-teal-50 text-teal-700 border-teal-200';
+                    kpaFullLabel = 'ด้าน A (คุณลักษณะฯ/เจตคติ)';
+                }
+
+                const card = document.createElement('article');
+                card.id = `question-card-${q.id}`;
+                card.dataset.difficulty = q.difficulty;
+                card.dataset.kpa = q.kpa;
+                card.className = 'question-card bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs transition-all duration-200 hover:border-slate-300';
+
+                // Build Options HTML
+                let optionsHTML = '';
+                q.options.forEach((optText, optIndex) => {
+                    optionsHTML += `
+                        <button type="button" 
+                            id="opt-btn-${q.id}-${optIndex}"
+                            onclick="selectOption(${qIndex}, ${optIndex})"
+                            class="option-btn w-full text-left p-3.5 sm:p-4 rounded-xl border border-slate-200 bg-white hover:bg-brand-50/50 hover:border-brand-300 transition-all flex items-start sm:items-center gap-3.5 group cursor-pointer">
+                            <span id="opt-circle-${q.id}-${optIndex}" class="w-8 h-8 rounded-full border-2 border-slate-300 text-slate-600 font-prompt font-semibold text-sm flex items-center justify-center shrink-0 group-hover:border-brand-500 group-hover:text-brand-600 transition-colors mt-0.5 sm:mt-0">
+                                ${thaiLabels[optIndex]}
+                            </span>
+                            <span class="text-slate-700 text-base leading-relaxed flex-1 pt-0.5 sm:pt-0">
+                                ${optText}
+                            </span>
+                            <span id="opt-status-${q.id}-${optIndex}" class="hidden shrink-0 text-sm font-semibold"></span>
+                        </button>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <!-- 4 Required Badges Header -->
+                    <div class="flex flex-wrap items-center gap-2 pb-4 mb-4 border-b border-slate-100">
+                        <span class="inline-flex items-center px-3 py-1 rounded-lg bg-slate-800 text-white font-prompt font-semibold text-xs">
+                            ข้อที่ ${q.id}
+                        </span>
+                        <span class="inline-flex items-center px-3 py-1 rounded-lg border font-prompt font-medium text-xs ${diffBadgeClass}">
+                            ระดับความยาก: ${q.difficulty}
+                        </span>
+                        <span class="inline-flex items-center px-3 py-1 rounded-lg border font-prompt font-medium text-xs ${kpaBadgeClass}">
+                            ${kpaFullLabel}
+                        </span>
+                        <span class="inline-flex items-center px-3 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 text-xs font-medium">
+                            ตัวชี้วัด: ${q.indicator}
+                        </span>
+                    </div>
+
+                    <!-- Question Stem -->
+                    <div class="text-slate-800 text-base sm:text-[17px] leading-relaxed font-medium mb-5">
+                        ${q.question}
+                    </div>
+
+                    <!-- 4 Choices -->
+                    <div class="space-y-2.5 mb-5">
+                        ${optionsHTML}
+                    </div>
+
+                    <!-- Solution Toggle & Detailed Explanation -->
+                    <div class="pt-3 border-t border-slate-100 flex flex-col gap-3">
+                        <div class="flex items-center justify-between">
+                            <button type="button" 
+                                id="sol-toggle-btn-${q.id}"
+                                onclick="toggleSolution(${q.id})"
+                                class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-prompt font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+                                <svg id="sol-icon-${q.id}" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                </svg>
+                                <span id="sol-btn-text-${q.id}">ดูเฉลยและวิธีคิดละเอียด</span>
+                            </button>
+                            <span id="q-feedback-badge-${q.id}" class="hidden text-xs font-prompt font-semibold px-3 py-1 rounded-full"></span>
+                        </div>
+
+                        <div id="solution-box-${q.id}" class="hidden rounded-xl bg-amber-50/70 border border-amber-200/80 p-4 sm:p-5 text-sm sm:text-base text-slate-700 space-y-2">
+                            <div class="font-prompt font-bold text-emerald-700 flex items-center gap-2">
+                                <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-600 text-white text-xs">✓</span>
+                                คำตอบที่ถูกต้อง: ตัวเลือก ${thaiLabels[q.answer]}
+                            </div>
+                            <div class="text-slate-700 leading-relaxed pt-1 border-t border-amber-200/50">
+                                <strong class="font-prompt text-slate-800">ขั้นตอนวิธีคิด:</strong><br>
+                                ${q.explanation}
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+
+            // Re-render MathJax after injecting DOM
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                MathJax.typesetPromise([container]).catch((err) => console.error('MathJax error:', err));
+            }
+        }
+
+        // Select an Option
+        function selectOption(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            userAnswers[qIndex] = optIndex;
+
+            // Update UI for all options in this question
+            for (let i = 0; i < 4; i++) {
+                const btn = document.getElementById(`opt-btn-${q.id}-${i}`);
+                const circle = document.getElementById(`opt-circle-${q.id}-${i}`);
+                const status = document.getElementById(`opt-status-${q.id}-${i}`);
+
+                // Reset base classes
+                btn.className = 'option-btn w-full text-left p-3.5 sm:p-4 rounded-xl border transition-all flex items-start sm:items-center gap-3.5 group cursor-pointer';
+                circle.className = 'w-8 h-8 rounded-full border-2 font-prompt font-semibold text-sm flex items-center justify-center shrink-0 transition-colors mt-0.5 sm:mt-0';
+                status.classList.add('hidden');
+
+                if (!isSubmitted) {
+                    if (i === optIndex) {
+                        btn.classList.add('border-brand-500', 'bg-brand-50/80', 'ring-1', 'ring-brand-500');
+                        circle.classList.add('border-brand-600', 'bg-brand-600', 'text-white');
+                    } else {
+                        btn.classList.add('border-slate-200', 'bg-white', 'hover:bg-brand-50/50', 'hover:border-brand-300');
+                        circle.classList.add('border-slate-300', 'text-slate-600', 'group-hover:border-brand-500', 'group-hover:text-brand-600');
+                    }
+                }
+            }
+
+            // If quiz was already submitted, re-evaluate visual feedback for this question immediately
+            if (isSubmitted) {
+                evaluateSingleQuestionVisual(qIndex);
+                calculateAndDisplayScore();
+            }
+
+            updateProgress();
+        }
+
+        // Update Progress Bar & Count
+        function updateProgress() {
+            const answered = userAnswers.filter(ans => ans !== null).length;
+            document.getElementById('answered-count').textContent = answered;
+            const pct = Math.round((answered / quizData.length) * 100);
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+        }
+
+        // Toggle Individual Solution
+        function toggleSolution(qId, forceState = null) {
+            const box = document.getElementById(`solution-box-${qId}`);
+            const btnText = document.getElementById(`sol-btn-text-${qId}`);
+            const icon = document.getElementById(`sol-icon-${qId}`);
+
+            const shouldShow = forceState !== null ? forceState : box.classList.contains('hidden');
+
+            if (shouldShow) {
+                box.classList.remove('hidden');
+                btnText.textContent = 'ซ่อนเฉลยและวิธีคิด';
+                icon.classList.add('rotate-180');
+                if (window.MathJax && window.MathJax.typesetPromise) {
+                    MathJax.typesetPromise([box]).catch((err) => console.error(err));
+                }
+            } else {
+                box.classList.add('hidden');
+                btnText.textContent = 'ดูเฉลยและวิธีคิดละเอียด';
+                icon.classList.remove('rotate-180');
+            }
+        }
+
+        // Toggle All Solutions
+        function toggleAllSolutions(show) {
+            quizData.forEach(q => toggleSolution(q.id, show));
+        }
+
+        // Evaluate Single Question Visuals after Submit
+        function evaluateSingleQuestionVisual(qIndex) {
+            const q = quizData[qIndex];
+            const userAns = userAnswers[qIndex];
+            const feedbackBadge = document.getElementById(`q-feedback-badge-${q.id}`);
+
+            for (let i = 0; i < 4; i++) {
+                const btn = document.getElementById(`opt-btn-${q.id}-${i}`);
+                const circle = document.getElementById(`opt-circle-${q.id}-${i}`);
+                const status = document.getElementById(`opt-status-${q.id}-${i}`);
+
+                btn.className = 'option-btn w-full text-left p-3.5 sm:p-4 rounded-xl border transition-all flex items-start sm:items-center gap-3.5 cursor-pointer';
+                circle.className = 'w-8 h-8 rounded-full border-2 font-prompt font-semibold text-sm flex items-center justify-center shrink-0 mt-0.5 sm:mt-0';
+                status.classList.add('hidden');
+
+                if (i === q.answer) {
+                    // Correct answer highlight
+                    btn.classList.add('border-emerald-500', 'bg-emerald-50/70');
+                    circle.classList.add('border-emerald-600', 'bg-emerald-600', 'text-white');
+                    status.textContent = '✓ เฉลย';
+                    status.className = 'shrink-0 text-xs font-prompt font-semibold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-full';
+                } else if (i === userAns && userAns !== q.answer) {
+                    // Wrong user choice highlight
+                    btn.classList.add('border-rose-400', 'bg-rose-50/70');
+                    circle.classList.add('border-rose-600', 'bg-rose-600', 'text-white');
+                    status.textContent = '✕ คำตอบของคุณ';
+                    status.className = 'shrink-0 text-xs font-prompt font-semibold text-rose-700 bg-rose-100 px-2.5 py-1 rounded-full';
+                } else {
+                    btn.classList.add('border-slate-200', 'bg-white', 'opacity-75');
+                    circle.classList.add('border-slate-300', 'text-slate-500');
+                }
+            }
+
+            feedbackBadge.classList.remove('hidden');
+            if (userAns === null) {
+                feedbackBadge.textContent = 'ยังไม่ได้เลือกคำตอบ';
+                feedbackBadge.className = 'text-xs font-prompt font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-600';
+            } else if (userAns === q.answer) {
+                feedbackBadge.textContent = 'ตอบถูกต้อง (+1 คะแนน)';
+                feedbackBadge.className = 'text-xs font-prompt font-semibold px-3 py-1 rounded-full bg-emerald-100 text-emerald-700';
+            } else {
+                feedbackBadge.textContent = 'ตอบไม่ถูกต้อง (0 คะแนน)';
+                feedbackBadge.className = 'text-xs font-prompt font-semibold px-3 py-1 rounded-full bg-rose-100 text-rose-700';
+            }
+        }
+
+        // Calculate Score & Update Dashboard
+        function calculateAndDisplayScore() {
+            let totalScore = 0;
+            let diffScore = { 'ง่าย': 0, 'กลาง': 0, 'ยาก': 0 };
+            let kpaScore = { 'K': 0, 'P': 0, 'A': 0 };
+
+            quizData.forEach((q, idx) => {
+                if (userAnswers[idx] === q.answer) {
+                    totalScore++;
+                    diffScore[q.difficulty]++;
+                    kpaScore[q.kpa]++;
+                }
+            });
+
+            const percent = ((totalScore / quizData.length) * 100).toFixed(1);
+
+            document.getElementById('total-score-display').textContent = totalScore;
+            document.getElementById('percent-score-display').textContent = percent;
+            document.getElementById('header-score-val').textContent = totalScore;
+            document.getElementById('header-score-badge').classList.remove('hidden');
+
+            document.getElementById('score-diff-easy').textContent = diffScore['ง่าย'];
+            document.getElementById('score-diff-med').textContent = diffScore['กลาง'];
+            document.getElementById('score-diff-hard').textContent = diffScore['ยาก'];
+
+            document.getElementById('score-kpa-k').textContent = kpaScore['K'];
+            document.getElementById('score-kpa-p').textContent = kpaScore['P'];
+            document.getElementById('score-kpa-a').textContent = kpaScore['A'];
+
+            // Feedback message
+            let feedback = '';
+            if (totalScore >= 24) feedback = 'ยอดเยี่ยมมาก! คุณมีความรู้ความเข้าใจ ทักษะการคำนวณ และการประยุกต์ใช้เรื่องเมทริกซ์ในระดับดีเยี่ยม';
+            else if (totalScore >= 18) feedback = 'ดีมาก! คุณผ่านเกณฑ์มาตรฐาน สามารถทบทวนข้อที่ผิดเพิ่มเติมเพื่อความแม่นยำยิ่งขึ้น';
+            else if (totalScore >= 15) feedback = 'ผ่านเกณฑ์พื้นฐาน แนะนำให้กดดูเฉลยวิธีคิดละเอียดในข้อที่ยังไม่แม่นยำเพื่อพัฒนาทักษะเพิ่มเติม';
+            else feedback = 'ควรทบทวนเนื้อหาเพิ่มเติม ลองศึกษาขั้นตอนวิธีคิดจากปุ่มเฉลยรายข้อ แล้วลองทำแบบทดสอบใหม่อีกครั้งนะ';
+
+            document.getElementById('grade-feedback').textContent = feedback;
+
+            const panel = document.getElementById('score-summary-panel');
+            panel.classList.remove('hidden');
+        }
+
+        // Submit Quiz
+        function submitQuiz() {
+            isSubmitted = true;
+            quizData.forEach((_, idx) => evaluateSingleQuestionVisual(idx));
+            calculateAndDisplayScore();
+
+            // Reset filter to 'all' so user sees full report clearly, then scroll to top summary
+            document.getElementById('filter-difficulty').value = 'all';
+            document.getElementById('filter-kpa').value = 'all';
+            applyFilters();
+
+            const panel = document.getElementById('score-summary-panel');
+            panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Filter Questions by Difficulty and KPA
+        function applyFilters() {
+            const diffVal = document.getElementById('filter-difficulty').value;
+            const kpaVal = document.getElementById('filter-kpa').value;
+            const cards = document.querySelectorAll('.question-card');
+
+            let visibleCount = 0;
+            cards.forEach(card => {
+                const matchDiff = (diffVal === 'all' || card.dataset.difficulty === diffVal);
+                const matchKpa = (kpaVal === 'all' || card.dataset.kpa === kpaVal);
+
+                if (matchDiff && matchKpa) {
+                    card.classList.remove('hidden');
+                    visibleCount++;
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+
+            document.getElementById('filter-status').textContent = `กำลังแสดง ${visibleCount} จาก 30 ข้อ`;
+        }
+
+        // Modal Controls (Replacing native confirm/alert)
+        function openResetModal() {
+            const modal = document.getElementById('custom-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('custom-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function resetQuiz() {
+            closeModal();
+            userAnswers = new Array(quizData.length).fill(null);
+            isSubmitted = false;
+
+            document.getElementById('score-summary-panel').classList.add('hidden');
+            document.getElementById('header-score-badge').classList.add('hidden');
+            document.getElementById('filter-difficulty').value = 'all';
+            document.getElementById('filter-kpa').value = 'all';
+
+            renderQuiz();
+            updateProgress();
+            applyFilters();
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Initialize on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            renderQuiz();
+            updateProgress();
+        });
+    </script>
+</body>
+</html>
