@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ผู้เข้าแข่งขัน - คณิตคิดเร็ว (ป.1–ป.3)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg-dark: #0f172a; --card-bg: #162033; --gold: #eab308; }
+    * { box-sizing: border-box; font-family: 'Prompt', sans-serif; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { width: 100%; overflow-x: hidden; background: var(--bg-dark); color: #f8fafc; }
+    body { padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .container { width: 100%; max-width: 960px; display: flex; flex-direction: column; gap: 12px; }
+    .alert-bar { background: #991b1b; color: #fecaca; padding: 10px 16px; border-radius: 10px; text-align: center; font-weight: 600; display: none; }
+    .header { background: var(--card-bg); border: 1px solid #334155; border-radius: 16px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .badges { display: flex; align-items: center; gap: 6px; margin-top: 4px; flex-wrap: wrap; }
+    .badge-level { background: #0369a1; color: #bae6fd; padding: 2px 8px; border-radius: 99px; font-weight: 700; font-size: 0.75rem; border: 1px solid #0ea5e9; }
+    .badge-round { background: #1e3a8a; color: #93c5fd; padding: 2px 10px; border-radius: 99px; font-weight: 700; font-size: 0.8rem; border: 1px solid #3b82f6; }
+    .badge-status { padding: 2px 10px; border-radius: 99px; font-weight: 700; font-size: 0.8rem; }
+    .status-open { background: #065f46; color: #6ee7b7; border: 1px solid #10b981; }
+    .status-closed { background: #7f1d1d; color: #fca5a5; border: 1px solid #ef4444; }
+    .timer-box { text-align: right; min-width: 95px; flex-shrink: 0; }
+    .timer-val { font-size: 1.5rem; font-weight: 800; color: #facc15; font-variant-numeric: tabular-nums; }
+    .timer-danger { color: #ef4444 !important; }
+    .grid-2 { display: grid; grid-template-columns: 1.3fr 0.9fr; gap: 12px; }
+    @media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
+    .panel { background: var(--card-bg); border-radius: 16px; padding: 14px; border: 1.5px solid #334155; display: flex; flex-direction: column; justify-content: space-between; }
+    .digits-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 10px 0; }
+    .digit-btn { background: #fff; color: #0f172a; font-size: 2.3rem; font-weight: 800; border: none; border-radius: 14px; padding: 14px 0; cursor: pointer; box-shadow: 0 4px 0 #cbd5e1; touch-action: manipulation; }
+    .digit-btn:active { transform: translateY(2px); }
+    .digit-btn.used { background: #334155; color: #64748b; box-shadow: none; cursor: not-allowed; opacity: 0.55; }
+    .target-box { background: linear-gradient(180deg, #fef9c3, #fde047); border-radius: 14px; padding: 14px; text-align: center; margin: 8px 0; }
+    .target-val { font-size: 3.3rem; font-weight: 800; color: #422006; line-height: 1; }
+    .form-box { background: var(--card-bg); border: 1.5px solid #2563eb; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .row-inputs { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
+    input { background: #0f172a; border: 1px solid #475569; color: #fff; padding: 10px 12px; border-radius: 10px; font-size: 1rem; width: 100%; }
+    .ops-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .op-btn { background: #334155; color: #fff; border: none; padding: 14px 4px; border-radius: 12px; font-size: 1.25rem; font-weight: 700; cursor: pointer; touch-action: manipulation; }
+    .op-btn:active { background: #64748b; }
+    .submit-btn { background: #16a34a; color: #fff; border: none; padding: 14px; border-radius: 12px; font-size: 1.15rem; font-weight: 700; cursor: pointer; touch-action: manipulation; }
+    .submit-btn:disabled { background: #475569; color: #94a3b8; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="alertBar" class="alert-bar"></div>
+
+    <div class="header">
+      <div>
+        <h2 style="font-size:1.15rem;">🧮 การแข่งขันคณิตคิดเร็ว</h2>
+        <div class="badges">
+          <span class="badge-level">ป.1–ป.3</span>
+          <span id="roundBadge" class="badge-round">ข้อที่: -</span>
+          <span id="statusBadge" class="badge-status status-closed">CLOSED</span>
+        </div>
+      </div>
+      <div class="timer-box">
+        <div style="font-size:0.75rem; color:#94a3b8;">เวลาที่เหลือ</div>
+        <div id="remainingTimer" class="timer-val">0.0 วิ</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel" style="border-color:rgba(59,130,246,0.5);">
+        <div style="font-size:0.85rem; color:#60a5fa;">เลขโดดที่ใช้ได้ (แตะเพื่อใส่ในสมการ)</div>
+        <div class="digits-grid" id="studentDigits">
+          <button class="digit-btn" type="button">?</button>
+          <button class="digit-btn" type="button">?</button>
+          <button class="digit-btn" type="button">?</button>
+          <button class="digit-btn" type="button">?</button>
+        </div>
+        <small style="color:#4ade80; font-size:0.78rem;">✓ ใช้เลขครบทั้ง 4 ตัว (ตัวละ 1 ครั้ง) ห้ามต่อเลข</small>
+      </div>
+
+      <div class="panel" style="border-color:rgba(234,179,8,0.5);">
+        <div style="font-size:0.85rem; color:#facc15;">ผลลัพธ์เป้าหมาย (TARGET 2 หลัก)</div>
+        <div class="target-box">
+          <div style="font-size:0.8rem; color:#854d0e; font-weight:700;">เป้าหมายคำตอบ</div>
+          <div class="target-val" id="studentTarget">??</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-box">
+      <div class="row-inputs">
+        <input type="text" id="studentId" placeholder="เลขที่ / รหัส" oninput="saveStudentProfile()">
+        <input type="text" id="stName" placeholder="ชื่อ - นามสกุล" oninput="saveStudentProfile()">
+      </div>
+
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <label style="font-size:0.8rem; color:#94a3b8;">สมการวิธีคิด (เช่น (1 + 2 + 3) × 4)</label>
+          <button type="button" onclick="toggleKeyboardMode()" id="kbToggleBtn" style="background:#1e293b; color:#93c5fd; border:1px solid #3b82f6; padding:2px 8px; border-radius:6px; font-size:0.75rem;">⌨️ เปิดแป้นพิมพ์มือถือ</button>
+        </div>
+        <input type="text" id="stSolutionInput" readonly placeholder="แตะปุ่มตัวเลขและเครื่องหมายด้านล่าง" oninput="onSolutionChange()">
+      </div>
+
+      <div class="ops-bar">
+        <button class="op-btn" type="button" onclick="appendToken('(')">(</button>
+        <button class="op-btn" type="button" onclick="appendToken(')')">)</button>
+        <button class="op-btn" type="button" style="background:#b45309; font-size:1rem;" onclick="backspaceToken()">⌫ ลบ</button>
+        <button class="op-btn" type="button" style="background:#dc2626; font-size:1rem;" onclick="clearSolution()">ล้าง</button>
+        <button class="op-btn" type="button" onclick="appendToken('+')">+</button>
+        <button class="op-btn" type="button" onclick="appendToken('-')">-</button>
+        <button class="op-btn" type="button" onclick="appendToken('×')">×</button>
+        <button class="op-btn" type="button" onclick="appendToken('÷')">÷</button>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; background:#0f172a; padding:10px 12px; border-radius:10px;">
+        <span style="font-size:0.9rem;">คำตอบที่คำนวณได้:</span>
+        <strong id="stAnswerPreview" style="font-size:1.3rem; color:#38bdf8;">-</strong>
+      </div>
+
+      <button id="submitBtn" class="submit-btn" type="button" disabled onclick="handleSubmit()">⏳ รอกรรมการสุ่มโจทย์...</button>
+    </div>
+  </div>
+
+  <script>
+    // 🔴 วางลิงก์ /exec ของ Google Apps Script ชุด ป.1-ป.3 ตรงนี้ 🔴
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwuVjnZs0tO1Viafkcg1CrEsOMcjiZB_ljXSbE29-7842F7_kYk5CPrMYa_lH6yKVYb_A/exec";
+
+    let currentRoundId = '';
+    let currentRoundStatus = 'CLOSED';
+    let currentDigits = [];
+    let isRoundActive = false;
+    let isSubmitting = false;
+    let clientStartTime = 0;
+    let clientEndTime = 0;
+    let currentTimeLimit = 30;
+    let submittedRounds = JSON.parse(localStorage.getItem('math_submitted_p13') || '{}');
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('studentId').value = localStorage.getItem('math_sid') || '';
+      document.getElementById('stName').value = localStorage.getItem('math_sname') || '';
+    });
+
+    function saveStudentProfile() {
+      localStorage.setItem('math_sid', document.getElementById('studentId').value.trim());
+      localStorage.setItem('math_sname', document.getElementById('stName').value.trim());
+    }
+
+    function toggleKeyboardMode() {
+      const inp = document.getElementById('stSolutionInput');
+      const btn = document.getElementById('kbToggleBtn');
+      if (inp.hasAttribute('readonly')) {
+        inp.removeAttribute('readonly');
+        inp.focus();
+        btn.innerText = '🔒 ล็อกแป้นพิมพ์มือถือ';
+      } else {
+        inp.setAttribute('readonly', true);
+        btn.innerText = '⌨️ เปิดแป้นพิมพ์มือถือ';
+      }
+    }
+
+    function showError(msg) {
+      const bar = document.getElementById('alertBar');
+      if (msg) { bar.innerText = msg; bar.style.display = 'block'; }
+      else { bar.style.display = 'none'; }
+    }
+
+    setInterval(() => {
+      const timerEl = document.getElementById('remainingTimer');
+      if (isRoundActive && clientEndTime > 0 && !submittedRounds[currentRoundId]) {
+        const now = Date.now();
+        if (now < clientStartTime) {
+          timerEl.innerText = currentTimeLimit.toFixed(1) + ' วิ';
+          return;
+        }
+        const remainingSec = (clientEndTime - now) / 1000;
+        if (remainingSec > 0) {
+          timerEl.innerText = remainingSec.toFixed(1) + ' วิ';
+          if (remainingSec <= 5) timerEl.classList.add('timer-danger');
+          else timerEl.classList.remove('timer-danger');
+        } else {
+          timerEl.innerText = '0.0 วิ';
+          timerEl.classList.remove('timer-danger');
+          isRoundActive = false;
+          const btn = document.getElementById('submitBtn');
+          btn.disabled = true;
+          btn.innerText = '⏰ หมดเวลาส่งคำตอบแล้ว!';
+          const stBadge = document.getElementById('statusBadge');
+          stBadge.innerText = 'CLOSED';
+          stBadge.className = 'badge-status status-closed';
+        }
+      }
+    }, 100);
+
+    async function pollLoop() {
+      if (!SCRIPT_URL.startsWith('http')) {
+        showError('⚠️ กรุณานำลิงก์ /exec ของ Google Apps Script ชุด ป.1-ป.3 มาใส่ในตัวแปร SCRIPT_URL ก่อนใช้งาน');
+        return;
+      }
+      try {
+        const res = await fetch(`${SCRIPT_URL}?action=getGameData&mode=player&t=${Date.now()}`, { cache: 'no-store' });
+        const json = await res.json();
+        if (json.success && json.data) {
+          showError('');
+          updateStudentUI(json.data.round);
+        }
+      } catch (e) {
+        showError('⚠️ สัญญาณอินเทอร์เน็ตขัดข้อง กำลังเชื่อมต่อใหม่...');
+      }
+      const nextDelay = isRoundActive ? 4000 : 2000;
+      setTimeout(pollLoop, nextDelay);
+    }
+
+    function updateStudentUI(r) {
+      document.getElementById('roundBadge').innerText = 'ข้อที่: ' + r.roundId;
+
+      if (!r.roundId || r.roundId === '-') {
+        isRoundActive = false;
+        currentRoundId = '';
+        currentRoundStatus = 'CLOSED';
+        currentDigits = [];
+        document.getElementById('remainingTimer').innerText = '0.0 วิ';
+        document.getElementById('studentTarget').innerText = '??';
+        const btn = document.getElementById('submitBtn');
+        btn.disabled = true;
+        btn.innerText = '⏳ รอกรรมการสุ่มโจทย์...';
+        return;
+      }
+
+      const isNewRound = (r.roundId !== currentRoundId);
+      const isReopened = (r.status === 'OPEN' && currentRoundStatus !== 'OPEN');
+
+      if (isNewRound) {
+        currentRoundId = r.roundId;
+        currentDigits = r.numbersRand;
+        document.getElementById('stSolutionInput').value = '';
+        document.getElementById('stAnswerPreview').innerText = '-';
+        renderDigitButtons();
+      }
+
+      currentRoundStatus = r.status;
+      currentTimeLimit = r.timeLimit || 30;
+      const elapsedOnServer = r.serverNow - r.startTime;
+      const remainingMs = (currentTimeLimit * 1000) - elapsedOnServer;
+
+      const stBadge = document.getElementById('statusBadge');
+      const btn = document.getElementById('submitBtn');
+
+      if (r.status === 'OPEN' && remainingMs > 0) {
+        stBadge.innerText = 'OPEN';
+        stBadge.className = 'badge-status status-open';
+        
+        if (isNewRound || isReopened || clientEndTime === 0) {
+          clientStartTime = Date.now() - elapsedOnServer;
+          clientEndTime = Date.now() + remainingMs;
+        }
+
+        if (!submittedRounds[currentRoundId]) {
+          isRoundActive = true;
+          if (!isSubmitting) {
+            btn.disabled = false;
+            btn.innerText = '🚀 ส่งคำตอบทันที';
+          }
+        } else {
+          isRoundActive = false;
+          btn.disabled = true;
+          btn.innerText = '✅ ส่งคำตอบข้อนี้เรียบร้อยแล้ว';
+        }
+      } else {
+        isRoundActive = false;
+        clientEndTime = 0;
+        stBadge.innerText = 'CLOSED';
+        stBadge.className = 'badge-status status-closed';
+        if (!submittedRounds[currentRoundId] && !isSubmitting) {
+          document.getElementById('remainingTimer').innerText = '0.0 วิ';
+          btn.disabled = true;
+          btn.innerText = '🔒 ปิดรับคำตอบแล้ว';
+        }
+      }
+
+      document.getElementById('studentTarget').innerText = r.targetRand;
+    }
+
+    function renderDigitButtons() {
+      const container = document.getElementById('studentDigits');
+      if (!currentDigits || currentDigits.length !== 4 || currentDigits[0] === '?') return;
+
+      const typedDigits = (document.getElementById('stSolutionInput').value.match(/\d/g) || []);
+      const usedPool = [...typedDigits];
+
+      container.innerHTML = currentDigits.map(n => {
+        const strN = String(n);
+        const foundIdx = usedPool.indexOf(strN);
+        let isUsed = false;
+        if (foundIdx !== -1) {
+          isUsed = true;
+          usedPool.splice(foundIdx, 1);
+        }
+        return `<button class="digit-btn ${isUsed ? 'used' : ''}" type="button" ${isUsed ? 'disabled' : ''} onclick="appendToken('${strN}')">${strN}</button>`;
+      }).join('');
+    }
+
+    function appendToken(t) {
+      if (!isRoundActive) return;
+      const inp = document.getElementById('stSolutionInput');
+      inp.value += t;
+      onSolutionChange();
+    }
+
+    function backspaceToken() {
+      if (!isRoundActive) return;
+      const inp = document.getElementById('stSolutionInput');
+      inp.value = inp.value.slice(0, -1);
+      onSolutionChange();
+    }
+
+    function clearSolution() {
+      if (!isRoundActive) return;
+      document.getElementById('stSolutionInput').value = '';
+      onSolutionChange();
+    }
+
+    function onSolutionChange() {
+      renderDigitButtons();
+      autoCalc();
+    }
+
+    function autoCalc() {
+      const preview = document.getElementById('stAnswerPreview');
+      try {
+        let raw = document.getElementById('stSolutionInput').value.trim();
+        if (!raw) {
+          preview.innerText = '-';
+          return;
+        }
+        let expr = raw.replace(/×/g, '*').replace(/÷/g, '/').replace(/\s+/g, '');
+        if (/^[0-9+\-*/()]+$/.test(expr)) {
+          let val = Function('"use strict";return (' + expr + ')')();
+          if (Math.abs(val - Math.round(val)) < 1e-9) val = Math.round(val);
+          if (isFinite(val)) {
+            preview.innerText = Number.isInteger(val) ? val : `${Number(val.toFixed(4))} (ต้องเป็นจำนวนเต็ม)`;
+          } else {
+            preview.innerText = 'สมการไม่สมบูรณ์';
+          }
+        } else {
+          preview.innerText = 'เครื่องหมายไม่ถูกต้อง';
+        }
+      } catch (e) {
+        preview.innerText = '...';
+      }
+    }
+
+    async function handleSubmit() {
+      if (!isRoundActive || isSubmitting) return;
+      const sid = document.getElementById('studentId').value.trim();
+      const sname = document.getElementById('stName').value.trim();
+      const stSol = document.getElementById('stSolutionInput').value.trim();
+      const stAnsText = document.getElementById('stAnswerPreview').innerText;
+      const stAnsNum = Number(stAnsText);
+
+      if (!sid || !sname) return alert('กรุณากรอกเลขที่และชื่อก่อนส่งครับ');
+      if (!stSol || isNaN(stAnsNum) || !Number.isInteger(stAnsNum)) {
+        return alert('กรุณากรอกสมการให้สมบูรณ์และได้ผลลัพธ์เป็นจำนวนเต็มก่อนส่งครับ');
+      }
+
+      const timeUsed = Math.min(currentTimeLimit, Math.max(0.1, (Date.now() - clientStartTime) / 1000)).toFixed(2);
+      const btn = document.getElementById('submitBtn');
+      isSubmitting = true;
+      btn.disabled = true;
+      btn.innerText = '⏳ กำลังส่งข้อมูล...';
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'submit',
+            roundId: currentRoundId,
+            studentId: sid,
+            stName: sname,
+            stAnswer: stAnsNum,
+            stSolution: stSol,
+            timeUsed: timeUsed
+          })
+        });
+        const json = await res.json();
+        if (json.success) {
+          submittedRounds[currentRoundId] = true;
+          localStorage.setItem('math_submitted_p13', JSON.stringify(submittedRounds));
+          isRoundActive = false;
+          btn.innerText = '✅ ส่งคำตอบข้อนี้เรียบร้อยแล้ว';
+          alert(`🎉 ${json.message}\nเวลาที่ใช้: ${json.timeUsed} วินาที\nคะแนนที่ได้: ${json.stScore} คะแนน`);
+        } else {
+          alert('❌ ' + json.message);
+          btn.disabled = false;
+          btn.innerText = '🚀 ส่งคำตอบทันที';
+        }
+      } catch (e) {
+        alert('เกิดข้อผิดพลาดในการส่ง: ' + e.message);
+        btn.disabled = false;
+        btn.innerText = '🚀 ส่งคำตอบทันที';
+      } finally {
+        isSubmitting = false;
+      }
+    }
+
+    pollLoop();
+  </script>
+</body>
+</html>
